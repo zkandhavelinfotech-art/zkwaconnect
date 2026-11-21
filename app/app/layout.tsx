@@ -385,6 +385,51 @@ export default function AppLayout({ children }:{ children:React.ReactNode }) {
               </>}
               <span style={{fontFamily:"Sora,sans-serif",fontSize:15,fontWeight:600,color:"#fff",whiteSpace:"nowrap"}}>{activeItem?.label ?? "ZKWAConnect"}</span>
             </nav>
+            {me?.workspaces && me.workspaces.length > 1 && (
+              <div style={{ marginLeft: 6 }} className="zk-hide-xs">
+                <select
+                  aria-label="Active Project Workspace"
+                  value={me.workspace.id}
+                  onChange={async (e) => {
+                    const orgId = e.target.value
+                    if (orgId === "__NEW__") {
+                      setCreateWorkspaceOpen(true)
+                      return
+                    }
+                    try {
+                      const res = await fetch("/api/workspaces/select", {
+                        method: "POST",
+                        headers: { "Content-Type": "application/json" },
+                        body: JSON.stringify({ organizationId: orgId }),
+                      })
+                      if (res.ok) window.location.reload()
+                    } catch {}
+                  }}
+                  style={{
+                    background: "rgba(0, 0, 0, 0.3)",
+                    color: "#86efac",
+                    border: "1.5px solid rgba(134, 239, 172, 0.5)",
+                    borderRadius: 20,
+                    padding: "4px 10px",
+                    fontSize: 12,
+                    fontWeight: 700,
+                    cursor: "pointer",
+                    outline: "none",
+                  }}
+                >
+                  {me.workspaces.map(w => (
+                    <option key={w.id} value={w.id} style={{ background: "#054640", color: "#fff" }}>
+                      🏢 {w.name} {w.id === me.workspace.id ? "(Current)" : ""}
+                    </option>
+                  ))}
+                  {me?.user.isPlatformAdmin && (
+                    <option value="__NEW__" style={{ background: "#065f46", color: "#86efac", fontWeight: 700 }}>
+                      ➕ + Create New Project…
+                    </option>
+                  )}
+                </select>
+              </div>
+            )}
           </div>
           <div style={{display:"flex",alignItems:"center",gap:12}}>
             {me && !me.whatsapp.connected && <a href={me.user.isPlatformAdmin?"/onboarding":"/app/meta-account"} className="zk-hide-sm" style={{fontSize:12,color:"#053d36",fontWeight:700,textDecoration:"none",
