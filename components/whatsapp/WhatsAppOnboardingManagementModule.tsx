@@ -87,6 +87,11 @@ export function WhatsAppOnboardingManagementModule() {
   const [testRecipient, setTestRecipient] = useState("")
   const [testText, setTestText] = useState("Hello from ZKWAConnect! Your WhatsApp Business API connection is verified and active. 🚀")
   const [testResult, setTestResult] = useState<any>(null)
+  const [testMode, setTestMode] = useState<"template" | "text">("template")
+  const [availableTemplates, setAvailableTemplates] = useState<any[]>([])
+  const [selectedTemplateName, setSelectedTemplateName] = useState("")
+  const [templateParamsInput, setTemplateParamsInput] = useState("")
+  const [windowExpiredNotice, setWindowExpiredNotice] = useState(false)
 
   // Audit Logs & Diagnostics state
   const [auditLogs, setAuditLogs] = useState<any[]>([])
@@ -291,6 +296,19 @@ export function WhatsAppOnboardingManagementModule() {
       loadAuditLogs()
     }
   }, [activeTab, loadAuditLogs])
+
+  useEffect(() => {
+    if (activeTab === "test" && availableTemplates.length === 0) {
+      fetch("/api/templates")
+        .then(res => res.json())
+        .then(data => {
+          const list = (data.templates || []).filter((t: any) => t.status === "APPROVED" || t.status === "approved")
+          setAvailableTemplates(list.length ? list : (data.templates || []))
+          if (list.length && !selectedTemplateName) setSelectedTemplateName(list[0].name)
+        })
+        .catch(() => {})
+    }
+  }, [activeTab, availableTemplates.length, selectedTemplateName])
 
   // 1. Fetch current WhatsApp connection & health
   const refreshAccounts = useCallback(async () => {
@@ -585,28 +603,43 @@ export function WhatsAppOnboardingManagementModule() {
     }
   }
 
-  // 10. Send Live Test Message
+  // 10. Send Live Test Message with 24-Hour Rule Guard
   const handleSendTestMessage = async (e: React.FormEvent) => {
     e.preventDefault()
     if (!data?.primaryAccount?.phone?.id) return
     setBusy(true)
     setTestResult(null)
     setErrorMessage(null)
+    setWindowExpiredNotice(false)
     try {
+      const parsedParams = templateParamsInput
+        .split(",")
+        .map(p => p.trim())
+        .filter(Boolean)
+
       const res = await fetch(`/api/whatsapp/accounts/${data.primaryAccount.phone.id}/test-message`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           recipientPhone: testRecipient,
+          mode: testMode,
           messageText: testText,
+          templateName: testMode === "template" ? selectedTemplateName : undefined,
+          templateParams: testMode === "template" && parsedParams.length > 0 ? parsedParams : undefined,
         }),
       })
       const json = await res.json()
       if (res.ok) {
         setTestResult(json)
-        setActionMessage(`✓ Test message sent to ${json.recipient}! Message ID: ${json.messageId}`)
+        setActionMessage(json.message || `✓ Test message sent to ${json.recipient}! Message ID: ${json.messageId}`)
       } else {
-        setErrorMessage(json.error || "Failed to send test message.")
+        if (json.isWindowExpired || json.code === 131047) {
+          setWindowExpiredNotice(true)
+          setTestMode("template")
+          setErrorMessage(json.error || "Meta 24-Hour window expired. Auto-switched to Approved Template mode.")
+        } else {
+          setErrorMessage(json.error || "Failed to send test message.")
+        }
       }
     } catch (err: any) {
       setErrorMessage(err.message)
@@ -1212,7 +1245,7 @@ export function WhatsAppOnboardingManagementModule() {
             </div>
           )}
 
-          {/* TAB 4: LIVE MESSAGING TEST */}
+          {/* TAB 4: LIVE MESSAGING TEST WITH 24-HOUR RULE GUARD */}
           {isConnected && activeTab === "test" && (
             <form onSubmit={handleSendTestMessage} style={{ display: "grid", gap: 16 }}>
               <div style={{ borderBottom: "1px solid #f1f5f9", paddingBottom: 12 }}>
@@ -1223,6 +1256,63 @@ export function WhatsAppOnboardingManagementModule() {
                   Send a live test message from your connected WhatsApp number ({phone?.phoneNumber}) to any recipient to verify connectivity.
                 </p>
               </div>
+
+              {/* 24-Hour Rule Guard Mode Switcher */}
+              <div style={{ background: "#f8fafc", border: "1px solid #e2e8f0", borderRadius: 10, padding: 12 }}>
+                <div style={{ fontSize: 12, fontWeight: 700, color: "#334155", marginBottom: 8 }}>
+                  Dispatch Mode & 24-Hour Rule Guard
+                </div>
+                <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
+                  <button
+                    type="button"
+                    onClick={() => { setTestMode("template"); setWindowExpiredNotice(false); }}
+                    style={{
+                      flex: 1,
+                      padding: "8px 12px",
+                      borderRadius: 8,
+                      border: testMode === "template" ? "2px solid #16a34a" : "1px solid #cbd5e1",
+                      background: testMode === "template" ? "#f0fdf4" : "#fff",
+                      color: testMode === "template" ? "#166534" : "#475569",
+                      fontWeight: 700,
+                      fontSize: 12,
+                      cursor: "pointer",
+                      textAlign: "left",
+                    }}
+                  >
+                    <div>📋 Approved Template (Safe Re-Engagement)</div>
+                    <div style={{ fontSize: 10, fontWeight: 400, color: "#64748b", marginTop: 2 }}>
+                      Guaranteed delivery even if 24h customer window is closed
+                    </div>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setTestMode("text")}
+                    style={{
+                      flex: 1,
+                      padding: "8px 12px",
+                      borderRadius: 8,
+                      border: testMode === "text" ? "2px solid #2563eb" : "1px solid #cbd5e1",
+                      background: testMode === "text" ? "#eff6ff" : "#fff",
+                      color: testMode === "text" ? "#1e40af" : "#475569",
+                      fontWeight: 700,
+                      fontSize: 12,
+                      cursor: "pointer",
+                      textAlign: "left",
+                    }}
+                  >
+                    <div>💬 Free-Form Text</div>
+                    <div style={{ fontSize: 10, fontWeight: 400, color: "#64748b", marginTop: 2 }}>
+                      Requires customer to have messaged you within the last 24h
+                    </div>
+                  </button>
+                </div>
+              </div>
+
+              {windowExpiredNotice && (
+                <div style={{ background: "#fef2f2", border: "1px solid #fecaca", borderRadius: 8, padding: "10px 14px", fontSize: 12, color: "#991b1b" }}>
+                  <strong>⚠️ 24-Hour Customer Window Expired:</strong> Meta Cloud API rejected free-form text with code <code>#131047</code>. We have automatically switched you to <strong>Approved Template</strong> dispatch mode to re-open the window safely.
+                </div>
+              )}
 
               <div>
                 <label style={formLabel}>Recipient WhatsApp Number (with country code)</label>
@@ -1236,15 +1326,66 @@ export function WhatsAppOnboardingManagementModule() {
                 />
               </div>
 
-              <div>
-                <label style={formLabel}>Message Text</label>
-                <textarea
-                  rows={3}
-                  value={testText}
-                  onChange={e => setTestText(e.target.value)}
-                  style={formInput}
-                />
-              </div>
+              {testMode === "template" ? (
+                <>
+                  <div>
+                    <label style={formLabel}>Select Approved Meta Template</label>
+                    {availableTemplates.length > 0 ? (
+                      <select
+                        value={selectedTemplateName}
+                        onChange={e => setSelectedTemplateName(e.target.value)}
+                        style={formInput}
+                      >
+                        {availableTemplates.map(t => (
+                          <option key={t.id || t.name} value={t.name}>
+                            {t.name} ({t.language || "en"} - {t.category || "UTILITY"})
+                          </option>
+                        ))}
+                      </select>
+                    ) : (
+                      <div style={{ display: "flex", gap: 8 }}>
+                        <input
+                          type="text"
+                          value={selectedTemplateName}
+                          onChange={e => setSelectedTemplateName(e.target.value)}
+                          placeholder="e.g. hello_world or zk_lead_welcome"
+                          style={formInput}
+                        />
+                      </div>
+                    )}
+                    <span style={{ fontSize: 11, color: "#64748b", display: "block", marginTop: 4 }}>
+                      Templates must be approved in your Meta WhatsApp Manager or Templates hub.
+                    </span>
+                  </div>
+
+                  <div>
+                    <label style={formLabel}>Template Body Parameters (comma-separated, optional)</label>
+                    <input
+                      type="text"
+                      value={templateParamsInput}
+                      onChange={e => setTemplateParamsInput(e.target.value)}
+                      placeholder="e.g. Swaminathan, ZKCommerce"
+                      style={formInput}
+                    />
+                    <span style={{ fontSize: 11, color: "#64748b", display: "block", marginTop: 4 }}>
+                      Replaces variables &#123;&#123;1&#125;&#125;, &#123;&#123;2&#125;&#125; in the template body in order.
+                    </span>
+                  </div>
+                </>
+              ) : (
+                <div>
+                  <label style={formLabel}>Message Text (24h Service Window Only)</label>
+                  <textarea
+                    rows={3}
+                    value={testText}
+                    onChange={e => setTestText(e.target.value)}
+                    style={formInput}
+                  />
+                  <span style={{ fontSize: 11, color: "#b45309", display: "block", marginTop: 4 }}>
+                    ⚠️ Free-form messages will fail with error #131047 if the recipient has not messaged you in the last 24 hours.
+                  </span>
+                </div>
+              )}
 
               {testResult && (
                 <div style={{ background: "#f0fdf4", border: "1px solid #bbf7d0", borderRadius: 8, padding: 12, fontSize: 12, color: "#166534" }}>
@@ -1255,10 +1396,10 @@ export function WhatsAppOnboardingManagementModule() {
               <div style={{ display: "flex", justifyContent: "flex-end" }}>
                 <button
                   type="submit"
-                  disabled={busy || !testRecipient}
+                  disabled={busy || !testRecipient || (testMode === "template" && !selectedTemplateName)}
                   style={{ background: "#25D366", color: "#052e2b", border: 0, borderRadius: 8, padding: "10px 20px", fontSize: 13, fontWeight: 850, cursor: busy ? "not-allowed" : "pointer" }}
                 >
-                  {busy ? "Sending…" : "🚀 Send Live Test Message"}
+                  {busy ? "Sending…" : testMode === "template" ? "🚀 Dispatch Approved Template" : "💬 Send Free-Form Message"}
                 </button>
               </div>
             </form>

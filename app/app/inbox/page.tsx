@@ -396,6 +396,26 @@ export default function InboxPage() {
               <div style={{fontSize:12,color:"#64748b"}}>{conversation.channel==="INSTAGRAM"
                 ?<>📸 Instagram · @{conversation.instagramAccount?.username||"account"}</>
                 :<>+{contact!.phone} · via {conversation.phoneNumber?.displayName||conversation.phoneNumber?.phoneNumber}</>}</div>
+              {conversation.channel !== "INSTAGRAM" && (
+                <div style={{
+                  marginTop: 4,
+                  display: "inline-flex",
+                  alignItems: "center",
+                  gap: 6,
+                  fontSize: 11,
+                  fontWeight: 700,
+                  borderRadius: 12,
+                  padding: "2px 8px",
+                  background: detail.windowOpen ? "rgba(34, 197, 94, 0.12)" : "rgba(239, 68, 68, 0.12)",
+                  color: detail.windowOpen ? "#15803d" : "#b91c1c",
+                  border: `1px solid ${detail.windowOpen ? "#bbf7d0" : "#fecaca"}`,
+                }}>
+                  <span style={{ width: 6, height: 6, borderRadius: "50%", background: detail.windowOpen ? "#22c55e" : "#ef4444" }} />
+                  {detail.windowOpen
+                    ? `🟢 24h Window Active (${hoursLeft > 0 ? `${hoursLeft}h left` : "closing soon"})`
+                    : "🔴 24h Window Expired · Approved Template Required"}
+                </div>
+              )}
               {detail.adReferral&&<div title={detail.adReferral.body||""} style={{display:"inline-block",marginTop:3,fontSize:10,fontWeight:700,color:"#1d4ed8",background:"#eff6ff",borderRadius:10,padding:"2px 8px"}}>
                 📣 From {detail.adReferral.sourceType==="ad"?"ad":"post"}{detail.adReferral.headline?`: ${detail.adReferral.headline}`:""}</div>}
             </div>
@@ -504,20 +524,88 @@ export default function InboxPage() {
                 style={{border:0,borderRadius:6,padding:"4px 10px",fontSize:11,fontWeight:700,cursor:"pointer",
                   background:mode===value?(value==="note"?"#fef9c3":"#dcfce7"):"#f1f5f9",color:mode===value?(value==="note"?"#854d0e":"#166534"):"#64748b"}}>{label}</button>)}
             </div>
-            {mode==="reply"&&!detail.windowOpen&&!showTemplates&&<div style={{fontSize:12,color:"#92400e",background:"#fffbeb",border:"1px solid #fde68a",borderRadius:8,padding:"8px 10px",marginBottom:8,display:"flex",justifyContent:"space-between",alignItems:"center",flexWrap:"wrap",gap:8}}>
-              <div>
-                <strong>⚠️ 24-Hour Reply Window Closed:</strong> {conversation.channel==="INSTAGRAM"
-                  ?"Instagram only allows replies within 24 hours of customer's message."
-                  :"Customer hasn't messaged yet. WhatsApp recommends sending an approved template, or you can send directly."}
+            {mode==="reply"&&!detail.windowOpen&&!forceDirectOutbound?(
+              <div style={{background:"#fffbeb",border:"1.5px solid #f59e0b",borderRadius:10,padding:14,marginBottom:6}}>
+                <div style={{display:"flex",justifyContent:"space-between",alignItems:"flex-start",gap:10,flexWrap:"wrap",marginBottom:10}}>
+                  <div>
+                    <div style={{fontSize:13,fontWeight:800,color:"#92400e",display:"flex",alignItems:"center",gap:6}}>
+                      <span>⚠️</span> 24-Hour Customer Window Expired (Meta Policy #131047)
+                    </div>
+                    <div style={{fontSize:12,color:"#78350f",marginTop:2,lineHeight:1.4}}>
+                      Customer has not messaged your WhatsApp number in the past 24 hours. Free-form text and attachments are blocked by Meta Cloud API. <strong>Select an approved Template below to re-open the conversation:</strong>
+                    </div>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={()=>setForceDirectOutbound(true)}
+                    style={{background:"#fff",border:"1px solid #d97706",borderRadius:6,padding:"3px 8px",fontSize:10,color:"#92400e",fontWeight:700,cursor:"pointer"}}
+                    title="Attempt sending plain text anyway (Meta may reject with #131047)"
+                  >
+                    ⚡ Force Plain Text (Advanced)
+                  </button>
+                </div>
+
+                <div style={{background:"#fff",border:"1px solid #fed7aa",borderRadius:8,padding:12}}>
+                  <label style={{display:"block",fontSize:11,fontWeight:700,color:"#475569",marginBottom:6}}>
+                    Approved WhatsApp Template ({templatesList.length} available):
+                  </label>
+                  <select
+                    aria-label="Approved Template"
+                    value={templateId}
+                    onChange={event=>{setTemplateId(event.target.value);setTemplateParams([])}}
+                    style={{width:"100%",border:"1.5px solid #cbd5e1",borderRadius:8,padding:"8px 10px",fontSize:13,fontWeight:600,color:"#0f172a",outline:"none",marginBottom:10}}
+                  >
+                    <option value="">-- Choose an approved template --</option>
+                    {templatesList.map(item=><option key={item.id} value={item.id}>{item.name} ({item.language})</option>)}
+                  </select>
+
+                  {template?(
+                    <div>
+                      {templateVars.length>0&&(
+                        <div style={{display:"grid",gridTemplateColumns:"repeat(auto-fit,minmax(160px,1fr))",gap:8,marginBottom:10}}>
+                          {templateVars.map(number=>(
+                            <div key={number}>
+                              <span style={{fontSize:10,fontWeight:700,color:"#64748b"}}>Variable {"{{" + number + "}}"}:</span>
+                              <input
+                                placeholder={`Value for {{${number}}}`}
+                                value={templateParams[number-1]||""}
+                                onChange={event=>setTemplateParams(curr=>{const n=[...curr];n[number-1]=event.target.value;return n})}
+                                style={{width:"100%",boxSizing:"border-box",border:"1px solid #cbd5e1",borderRadius:6,padding:"6px 8px",fontSize:12}}
+                              />
+                            </div>
+                          ))}
+                        </div>
+                      )}
+                      <div style={{fontSize:12,color:"#1e293b",background:"#f8fafc",border:"1px solid #e2e8f0",borderRadius:6,padding:"8px 12px",marginBottom:12,whiteSpace:"pre-wrap"}}>
+                        {(template.content||template.name).replace(/\{\{(\d+)\}\}/g,(match,number)=>templateParams[Number(number)-1]||match)}
+                      </div>
+                      <div style={{display:"flex",justifyContent:"flex-end"}}>
+                        <button
+                          type="button"
+                          onClick={sendTemplate}
+                          disabled={sending||templateVars.some(number=>!templateParams[number-1]?.trim())}
+                          style={{background:"#075e54",color:"#fff",border:0,borderRadius:8,padding:"9px 18px",fontSize:13,fontWeight:800,cursor:"pointer",display:"inline-flex",alignItems:"center",gap:6}}
+                        >
+                          {sending?"Dispatching…":"📤 Re-Engage Customer with Template →"}
+                        </button>
+                      </div>
+                    </div>
+                  ):(
+                    <div style={{fontSize:12,color:"#64748b",fontStyle:"italic"}}>
+                      Choose an approved template above to preview variables and dispatch.
+                    </div>
+                  )}
+                </div>
               </div>
-              <div style={{display:"flex",gap:6}}>
-                {conversation.channel!=="INSTAGRAM"&&<button onClick={()=>setShowTemplates(true)} style={{background:"#075e54",color:"#fff",border:0,borderRadius:6,padding:"4px 10px",fontWeight:700,cursor:"pointer",fontSize:11}}>📋 Send a template →</button>}
-                <button type="button" onClick={()=>setForceDirectOutbound(!forceDirectOutbound)} style={{background:forceDirectOutbound?"#16a34a":"#fff",color:forceDirectOutbound?"#fff":"#334155",border:forceDirectOutbound?"0":"1px solid #cbd5e1",borderRadius:6,padding:"4px 10px",fontWeight:700,cursor:"pointer",fontSize:11}}>
-                  {forceDirectOutbound?"✓ Direct Outbound Active":"⚡ Direct Outbound Send"}
+            ):mode==="reply"&&forceDirectOutbound&&!detail.windowOpen?(
+              <div style={{background:"#fef2f2",border:"1px solid #fecaca",borderRadius:8,padding:"8px 12px",marginBottom:8,display:"flex",justifyContent:"space-between",alignItems:"center",fontSize:12,color:"#991b1b"}}>
+                <span>⚡ <strong>Force Plain Text Active:</strong> Bypassing 24h Guard. If recipient has not messaged, Meta will reject with #131047.</span>
+                <button type="button" onClick={()=>setForceDirectOutbound(false)} style={{background:"#075e54",color:"#fff",border:0,borderRadius:6,padding:"4px 8px",fontSize:11,fontWeight:700,cursor:"pointer"}}>
+                  Restore Template Guard
                 </button>
               </div>
-            </div>}
-            {mode==="reply"&&showTemplates?<div>
+            ):null}
+            {mode==="reply"&&showTemplates&&detail.windowOpen?<div>
               <div style={{display:"flex",gap:8,alignItems:"center",marginBottom:8}}>
                 <select aria-label="Template" value={templateId} onChange={event=>{setTemplateId(event.target.value);setTemplateParams([])}}
                   style={{flex:1,border:"1px solid #cbd5e1",borderRadius:8,padding:"8px 10px",fontSize:13}}>
@@ -538,7 +626,7 @@ export default function InboxPage() {
                   style={{border:0,borderRadius:8,padding:"9px 16px",background:"#075e54",color:"#fff",fontSize:13,fontWeight:700,cursor:"pointer"}}>
                   {sending?"Sending…":"Send template"}</button>
               </>}
-            </div>:<div style={{position:"relative"}}>
+            </div>:(mode==="note"||detail.windowOpen||forceDirectOutbound)?<div style={{position:"relative"}}>
               {mode==="reply"&&quickMatches.length>0&&(slash!==null||quickOpen)&&<div role="listbox" aria-label="Quick replies" style={{position:"absolute",bottom:"100%",left:0,right:0,marginBottom:6,
                 background:"#fff",border:"1px solid #e2e8f0",borderRadius:10,boxShadow:"0 8px 24px rgba(15,23,42,.12)",maxHeight:240,overflowY:"auto",zIndex:5}}>
                 {quickMatches.map(item=><button key={item.id} role="option" aria-selected={false} onClick={()=>useQuickReply(item)} style={{display:"block",width:"100%",textAlign:"left",border:0,
@@ -585,7 +673,7 @@ export default function InboxPage() {
               </div>}
               {mode==="reply"&&quickOpen&&!detail.quickReplies.length&&<div style={{fontSize:11,color:"#64748b",marginTop:6}}>
                 No quick replies yet. <a href="/app/inbox/settings" style={{color:"#075e54",fontWeight:700}}>Create some →</a></div>}
-            </div>}
+            </div>:null}
           </div>
         </>}
       </div>

@@ -8,11 +8,15 @@ export const runtime = "nodejs"
 
 const schema = z.object({
   recipientPhone: z.string().min(10).max(20),
-  messageText: z.string().min(1).max(1000).default("Hello from ZKWAConnect! Your WhatsApp Business API connection is verified and active. 🚀"),
+  mode: z.enum(["text", "template"]).default("text"),
+  messageText: z.string().max(1000).optional().default("Hello from ZKWAConnect! Your WhatsApp Business API connection is verified and active. 🚀"),
+  templateName: z.string().optional(),
+  templateLanguage: z.string().optional().default("en_US"),
+  templateParams: z.array(z.string()).optional(),
 })
 
 // POST /api/whatsapp/accounts/[id]/test-message
-// Sends a live test outbound message via Meta Cloud API to verify the connection.
+// Sends a live test outbound message via Meta Cloud API with 24-Hour Rule Guard support.
 export async function POST(
   request: Request,
   { params }: { params: Promise<{ id: string }> }
@@ -48,41 +52,99 @@ export async function POST(
     // Clean recipient phone number (remove spaces, dashes, leading plus)
     const cleanedRecipient = input.recipientPhone.replace(/[\s\-\(\)\+]/g, "")
 
-    // Send test text message via Meta Cloud API
-    const response = await metaGraph<{ messages?: { id: string }[] }>(
-      `${phone.phoneNumberId}/messages`,
-      accessToken,
-      {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          messaging_product: "whatsapp",
-          recipient_type: "individual",
-          to: cleanedRecipient,
-          type: "text",
-          text: {
-            preview_url: false,
-            body: input.messageText,
-          },
-        }),
+    let metaPayload: any
+
+    if (input.mode === "template" && input.templateName) {
+      // 24h Guard: Send approved template message to initiate / re-engage contact
+      metaPayload = {
+        messaging_product: "whatsapp",
+        recipient_type: "individual",
+        to: cleanedRecipient,
+        type: "template",
+        template: {
+          name: input.templateName,
+          language: { code: input.templateLanguage || "en_US" },
+          ...(input.templateParams && input.templateParams.length > 0
+            ? {
+                components: [
+                  {
+                    type: "body",
+                    parameters: input.templateParams.map(param => ({
+                      type: "text",
+                      text: param,
+                    })),
+                  },
+                ],
+              }
+            : {}),
+        },
       }
-    )
+    } else {
+      // Free-form text message (valid within 24h of customer's last message)
+      metaPayload = {
+        messaging_product: "whatsapp",
+        recipient_type: "individual",
+        to: cleanedRecipient,
+        type: "text",
+        text: {
+          preview_url: false,
+          body: input.messageText || "Hello from ZKWAConnect! Your WhatsApp connection is active.",
+        },
+      }
+    }
 
-    const messageId = response?.messages?.[0]?.id || `test_${Date.now()}`
+    try {
+      const response = await metaGraph<{ messages?: { id: string }[] }>(
+        `${phone.phoneNumberId}/messages`,
+        accessToken,
+        {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(metaPayload),
+        }
+      )
 
-    return NextResponse.json({
-      ok: true,
-      messageId,
-      recipient: cleanedRecipient,
-      status: "SENT",
-      senderNumber: phone.phoneNumber,
-      message: `✓ Test message dispatched successfully to +${cleanedRecipient}! Delivery receipt pending.`,
-    })
+      const messageId = response?.messages?.[0]?.id || `test_${Date.now()}`
+
+      return NextResponse.json({
+        ok: true,
+        messageId,
+        recipient: cleanedRecipient,
+        mode: input.mode,
+        templateName: input.templateName || null,
+        status: "SENT",
+        senderNumber: phone.phoneNumber,
+        message: input.mode === "template"
+          ? `✓ Approved Template '${input.templateName}' dispatched successfully to +${cleanedRecipient}! (24-Hour window re-opened)`
+          : `✓ Test message dispatched successfully to +${cleanedRecipient}! Delivery receipt pending.`,
+      })
+    } catch (metaErr: any) {
+      const errMsg = metaErr.message || ""
+      const isWindowExpired =
+        errMsg.includes("131047") ||
+        errMsg.toLowerCase().includes("re-engagement") ||
+        errMsg.toLowerCase().includes("24 hours")
+
+      if (isWindowExpired) {
+        return NextResponse.json(
+          {
+            ok: false,
+            code: 131047,
+            isWindowExpired: true,
+            error: "Meta Policy #131047: Recipient is outside the 24-hour service window. Free-form text was rejected by Meta. Please switch to 'Approved Template' to re-open the window.",
+            suggestTemplate: true,
+          },
+          { status: 400 }
+        )
+      }
+
+      throw metaErr
+    }
   } catch (error: any) {
     console.error("[WHATSAPP_TEST_MESSAGE_ERROR]", error)
     return NextResponse.json(
       {
-        error: error?.message || "Failed to send test message. Ensure recipient is within the 24h customer service window or use an approved template.",
+        error: error?.message || "Failed to send test message.",
       },
       { status: 500 }
     )
