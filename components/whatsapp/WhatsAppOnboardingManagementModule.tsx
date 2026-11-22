@@ -2,6 +2,7 @@
 
 import React, { useState, useEffect, useCallback } from "react"
 import { VERTICALS, type Vertical } from "@/lib/meta/profile"
+import ZeroDowntimeMigrationWizard from "./ZeroDowntimeMigrationWizard"
 
 
 type OnboardingState = {
@@ -53,11 +54,12 @@ type OnboardingState = {
   }
 }
 
-type HubTab = "overview" | "profile" | "pin" | "test" | "greentick" | "logs" | "danger"
+type HubTab = "overview" | "profile" | "pin" | "test" | "greentick" | "migration" | "logs" | "danger"
 
 export function WhatsAppOnboardingManagementModule() {
   const [data, setData] = useState<OnboardingState | null>(null)
   const [activeTab, setActiveTab] = useState<HubTab>("overview")
+  const [showMigrationWizard, setShowMigrationWizard] = useState(false)
   const [loading, setLoading] = useState(true)
   const [busy, setBusy] = useState(false)
   const [actionMessage, setActionMessage] = useState<string | null>(null)
@@ -756,6 +758,7 @@ export function WhatsAppOnboardingManagementModule() {
             <TabButton active={activeTab === "pin"} onClick={() => setActiveTab("pin")} label="🔐 Numbers & 2-Step PIN" />
             <TabButton active={activeTab === "test"} onClick={() => setActiveTab("test")} label="💬 Live Messaging Test" />
             <TabButton active={activeTab === "greentick"} onClick={() => setActiveTab("greentick")} label="🛡️ Green Tick & Multi-Number" />
+            <TabButton active={activeTab === "migration"} onClick={() => setActiveTab("migration")} label="🔄 Zero-Downtime Migration" />
             <TabButton active={activeTab === "logs"} onClick={() => setActiveTab("logs")} label="📋 Audit Logs & Diagnostics" />
             <TabButton active={activeTab === "danger"} onClick={() => setActiveTab("danger")} label="⚙️ Account Management" />
           </div>
@@ -826,6 +829,27 @@ export function WhatsAppOnboardingManagementModule() {
 
                   <button
                     type="button"
+                    onClick={() => setShowMigrationWizard(v => !v)}
+                    style={{
+                      background: showMigrationWizard ? "#0f172a" : "#065f46",
+                      color: "#ffffff",
+                      border: 0,
+                      borderRadius: 8,
+                      padding: "13px 22px",
+                      fontSize: 13,
+                      fontWeight: 800,
+                      cursor: "pointer",
+                      display: "inline-flex",
+                      alignItems: "center",
+                      gap: 8,
+                      boxShadow: "0 6px 18px rgba(6,95,70,0.25)",
+                    }}
+                  >
+                    🔄 {showMigrationWizard ? "Hide Migration Wizard" : "Zero-Downtime BSP Migration"}
+                  </button>
+
+                  <button
+                    type="button"
                     onClick={() => setShowSupportModal(true)}
                     style={{
                       background: "#f1f5f9",
@@ -842,8 +866,14 @@ export function WhatsAppOnboardingManagementModule() {
                   </button>
                 </div>
 
+                {showMigrationWizard && (
+                  <div style={{ marginTop: 24, textAlign: "left" }}>
+                    <ZeroDowntimeMigrationWizard onMigrationSuccess={() => { setShowMigrationWizard(false); refreshAccounts(); }} />
+                  </div>
+                )}
+
                 {/* TRUST & SECURITY BADGES */}
-                <div style={{ fontSize: 11, color: "#94a3b8", display: "flex", justifyContent: "center", gap: 16, flexWrap: "wrap" }}>
+                <div style={{ fontSize: 11, color: "#94a3b8", display: "flex", justifyContent: "center", gap: 16, flexWrap: "wrap", marginTop: showMigrationWizard ? 20 : 0 }}>
                   <span>🔒 End-to-End Encrypted</span>
                   <span>⚡ Official Meta Embedded Signup v4</span>
                   <span>🛡️ Zero Password Sharing</span>
@@ -1612,6 +1642,11 @@ export function WhatsAppOnboardingManagementModule() {
                 </div>
               </div>
             </div>
+          )}
+
+          {/* TAB: ZERO-DOWNTIME BSP MIGRATION */}
+          {isConnected && activeTab === "migration" && (
+            <ZeroDowntimeMigrationWizard onMigrationSuccess={refreshAccounts} />
           )}
 
           {/* TAB 6: AUDIT LOGS & DIAGNOSTICS */}

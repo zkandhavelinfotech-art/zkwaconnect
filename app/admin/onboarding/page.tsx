@@ -2,6 +2,7 @@
 
 import React, { useState, useEffect, useCallback } from "react"
 import { useRouter } from "next/navigation"
+import ZeroDowntimeMigrationWizard from "@/components/whatsapp/ZeroDowntimeMigrationWizard"
 
 type SessionItem = {
   organizationId: string
@@ -27,7 +28,7 @@ export default function AdminOnboardingPage() {
   const router = useRouter()
   const [sessions, setSessions] = useState<SessionItem[]>([])
   const [tickets, setTickets] = useState<any[]>([])
-  const [activeConsoleTab, setActiveConsoleTab] = useState<"tenants" | "tickets">("tenants")
+  const [activeConsoleTab, setActiveConsoleTab] = useState<"tenants" | "tickets" | "migration">("tenants")
   const [summary, setSummary] = useState<Summary>({ total: 0, connected: 0, pending: 0, notStarted: 0 })
   const [loading, setLoading] = useState(true)
   const [search, setSearch] = useState("")
@@ -204,7 +205,7 @@ export default function AdminOnboardingPage() {
       const res = await fetch("/api/meta/permissions-request")
       const json = await res.json()
       if (res.ok) setPermissionsData(json)
-    } catch {}
+    } catch { }
     finally {
       setPermissionsLoading(false)
     }
@@ -424,9 +425,32 @@ export default function AdminOnboardingPage() {
               </span>
             )}
           </button>
+          <button
+            type="button"
+            onClick={() => setActiveConsoleTab("migration")}
+            style={{
+              background: activeConsoleTab === "migration" ? "#10b981" : "transparent",
+              color: "#fff",
+              border: 0,
+              borderRadius: 8,
+              padding: "9px 18px",
+              fontSize: 13,
+              fontWeight: 800,
+              cursor: "pointer",
+              display: "inline-flex",
+              alignItems: "center",
+              gap: 8,
+            }}
+          >
+            <span>🔄 Zero-Downtime BSP Migration</span>
+          </button>
         </div>
 
-        {activeConsoleTab === "tickets" ? (
+        {activeConsoleTab === "migration" ? (
+          <div style={{ marginBottom: 30 }}>
+            <ZeroDowntimeMigrationWizard onMigrationSuccess={loadSessions} />
+          </div>
+        ) : activeConsoleTab === "tickets" ? (
           /* ASSISTED ONBOARDING TICKETS VIEW */
           <div style={{ background: "#172235", border: "1px solid rgba(255,255,255,0.08)", borderRadius: 14, overflow: "hidden", marginBottom: 30 }}>
             <div style={{ padding: "16px 20px", borderBottom: "1px solid rgba(255,255,255,0.06)", display: "flex", justifyContent: "space-between", alignItems: "center" }}>
