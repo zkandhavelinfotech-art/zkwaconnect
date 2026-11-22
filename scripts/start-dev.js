@@ -63,12 +63,15 @@ if (isProduction) {
 
   console.log(`[ZKWAConnect] Starting local development server on port ${port}...`)
   
-  // Cross-platform spawn of Next.js CLI
+  // Cross-platform spawn of Next.js CLI with extended heap space to avoid RangeError on Windows webpack caching
   const nextBin = path.join(__dirname, "..", "node_modules", "next", "dist", "bin", "next")
+  const nodeOptions = process.env.NODE_OPTIONS
+    ? `${process.env.NODE_OPTIONS} --max-old-space-size=4096`
+    : "--max-old-space-size=4096"
   const child = spawn(process.execPath, [nextBin, "dev", "-p", String(port)], {
     stdio: "inherit",
     cwd: rootPath,
-    env: { ...process.env, PORT: String(port) },
+    env: { ...process.env, PORT: String(port), NODE_OPTIONS: nodeOptions },
   })
 
   child.on("error", err => {
