@@ -55,6 +55,13 @@ const nextConfig: NextConfig = {
   images: {
     remotePatterns: [{ protocol: 'https', hostname: '**' }],
   },
+  webpack: (config, { dev }) => {
+    if (dev) {
+      // Use in-memory cache in development to eliminate Windows PackFileCacheStrategy ArrayBuffer RangeErrors on Node 24
+      config.cache = { type: 'memory' }
+    }
+    return config
+  },
   experimental: {
     serverActions: {
       allowedOrigins: [

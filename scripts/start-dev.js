@@ -23,24 +23,19 @@ if (isProduction) {
   const fs = require("node:fs")
   const port = process.env.PORT || 3002
 
-  // Auto-clean stale production chunks from .next to prevent 'Cannot find module ./XXXX.js' collisions in next dev
+  // Auto-clean stale production and dev chunks to prevent collisions in next dev
   const rootPath = path.resolve(__dirname, "..")
-  const nextDir = path.join(rootPath, ".next")
-  const buildIdFile = path.join(nextDir, "BUILD_ID")
-  const staleServer = path.join(nextDir, "server")
-
-  if (fs.existsSync(buildIdFile) || fs.existsSync(staleServer)) {
-    console.log("==================================================================")
-    console.log("🧹 [ZKWAConnect] Flushing stale webpack cache to prevent chunk collisions...")
-    try {
-      fs.rmSync(staleServer, { recursive: true, force: true })
-      fs.rmSync(path.join(nextDir, "cache"), { recursive: true, force: true })
-      fs.rmSync(buildIdFile, { force: true })
-      console.log("✅ [ZKWAConnect] Dev cache cleaned successfully!")
-    } catch (cleanErr) {
-      console.warn("⚠️ [ZKWAConnect] Cache clean notice:", cleanErr?.message || cleanErr)
+  for (const dirName of [".next", ".next-dev"]) {
+    const dir = path.join(rootPath, dirName)
+    const buildIdFile = path.join(dir, "BUILD_ID")
+    const staleServer = path.join(dir, "server")
+    if (fs.existsSync(buildIdFile) || fs.existsSync(staleServer)) {
+      try {
+        fs.rmSync(staleServer, { recursive: true, force: true })
+        fs.rmSync(path.join(dir, "cache"), { recursive: true, force: true })
+        fs.rmSync(buildIdFile, { force: true })
+      } catch {}
     }
-    console.log("==================================================================")
   }
 
   // Pre-check port 3002 to avoid EACCES / EADDRINUSE from abandoned background node processes
@@ -63,11 +58,12 @@ if (isProduction) {
 
   console.log(`[ZKWAConnect] Starting local development server on port ${port}...`)
   
-  // Cross-platform spawn of Next.js CLI with extended heap space to avoid RangeError on Windows webpack caching
+  // Cross-platform spawn of Next.js CLI with extended heap space and semi-space to avoid RangeError on Windows Node 24
   const nextBin = path.join(__dirname, "..", "node_modules", "next", "dist", "bin", "next")
+  const memoryFlags = "--max-old-space-size=4096 --max-semi-space-size=128"
   const nodeOptions = process.env.NODE_OPTIONS
-    ? `${process.env.NODE_OPTIONS} --max-old-space-size=4096`
-    : "--max-old-space-size=4096"
+    ? `${process.env.NODE_OPTIONS} ${memoryFlags}`
+    : memoryFlags
   const child = spawn(process.execPath, [nextBin, "dev", "-p", String(port)], {
     stdio: "inherit",
     cwd: rootPath,
