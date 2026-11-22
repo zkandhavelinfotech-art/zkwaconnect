@@ -58,29 +58,72 @@ if (isProduction) {
 
   console.log(`[ZKWAConnect] Starting local development server on port ${port}...`)
   
-  // Cross-platform spawn of Next.js CLI with extended heap space and semi-space to avoid RangeError on Windows Node 24
+  // Cross-platform spawn of Next.js CLI with auto-healing supervisor and extended heap space
   const nextBin = path.join(__dirname, "..", "node_modules", "next", "dist", "bin", "next")
   const memoryFlags = "--max-old-space-size=4096 --max-semi-space-size=128"
   const nodeOptions = process.env.NODE_OPTIONS
     ? `${process.env.NODE_OPTIONS} ${memoryFlags}`
     : memoryFlags
-  const child = spawn(process.execPath, [nextBin, "dev", "-p", String(port)], {
-    stdio: "inherit",
-    cwd: rootPath,
-    env: { ...process.env, PORT: String(port), NODE_OPTIONS: nodeOptions },
+
+  let currentChild = null
+  let isShuttingDown = false
+
+  function cleanStalePids() {
+    try {
+      if (process.platform === "win32") {
+        const netstat = execSync(`netstat -ano | findstr :${port}`, { encoding: "utf8", stdio: ["pipe", "pipe", "ignore"] }).trim()
+        const lines = netstat.split("\n")
+        for (const line of lines) {
+          const parts = line.trim().split(/\s+/)
+          const pid = parts[parts.length - 1]
+          if (pid && Number(pid) > 0 && Number(pid) !== process.pid && Number(pid) !== (currentChild?.pid || 0)) {
+            try {
+              process.kill(Number(pid), "SIGKILL")
+              console.log(`🔌 [ZKWAConnect] Freed port ${port} from stale PID ${pid}.`)
+            } catch {}
+          }
+        }
+      }
+    } catch {}
+  }
+
+  function launchDevServer() {
+    if (isShuttingDown) return
+    cleanStalePids()
+    console.log(`[ZKWAConnect] Starting local development server on port ${port}...`)
+
+    currentChild = spawn(process.execPath, [nextBin, "dev", "-p", String(port)], {
+      stdio: "inherit",
+      cwd: rootPath,
+      env: { ...process.env, PORT: String(port), NODE_OPTIONS: nodeOptions },
+    })
+
+    currentChild.on("error", err => {
+      console.error("[ZKWAConnect] Failed to start next dev:", err)
+      if (!isShuttingDown) setTimeout(launchDevServer, 2000)
+    })
+
+    currentChild.on("exit", (code, signal) => {
+      console.log(`[ZKWAConnect] Next.js process exited (code: ${code}, signal: ${signal}).`)
+      if (!isShuttingDown) {
+        console.log(`[ZKWAConnect] Self-healing supervisor: Auto-restarting server in 2s...`)
+        setTimeout(launchDevServer, 2000)
+      }
+    })
+  }
+
+  process.on("SIGINT", () => {
+    isShuttingDown = true
+    if (currentChild) currentChild.kill("SIGINT")
+    setTimeout(() => process.exit(0), 1000)
   })
 
-  child.on("error", err => {
-    console.error("[ZKWAConnect] Failed to start next dev:", err)
-    process.exit(1)
+  process.on("SIGTERM", () => {
+    isShuttingDown = true
+    if (currentChild) currentChild.kill("SIGTERM")
+    setTimeout(() => process.exit(0), 1000)
   })
 
-  child.on("exit", (code, signal) => {
-    console.log(`[ZKWAConnect] Next.js process exited. code: ${code}, signal: ${signal}`)
-    process.exit(code ?? (signal ? 1 : 0))
-  })
-
-  process.on("SIGINT", () => child.kill("SIGINT"))
-  process.on("SIGTERM", () => child.kill("SIGTERM"))
+  launchDevServer()
 }
 
