@@ -69,7 +69,7 @@ if (isProduction) {
     ? `${process.env.NODE_OPTIONS} --max-old-space-size=4096`
     : "--max-old-space-size=4096"
   const child = spawn(process.execPath, [nextBin, "dev", "-p", String(port)], {
-    stdio: "inherit",
+    stdio: ["ignore", "inherit", "inherit"],
     cwd: rootPath,
     env: { ...process.env, PORT: String(port), NODE_OPTIONS: nodeOptions },
   })
