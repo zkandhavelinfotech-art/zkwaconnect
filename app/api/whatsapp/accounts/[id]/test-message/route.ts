@@ -66,16 +66,16 @@ export async function POST(
           language: { code: input.templateLanguage || "en_US" },
           ...(input.templateParams && input.templateParams.length > 0
             ? {
-                components: [
-                  {
-                    type: "body",
-                    parameters: input.templateParams.map(param => ({
-                      type: "text",
-                      text: param,
-                    })),
-                  },
-                ],
-              }
+              components: [
+                {
+                  type: "body",
+                  parameters: input.templateParams.map(param => ({
+                    type: "text",
+                    text: param,
+                  })),
+                },
+              ],
+            }
             : {}),
         },
       }

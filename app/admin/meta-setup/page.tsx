@@ -319,28 +319,169 @@ export default function MetaSetupPage() {
       icon: "🛡️",
       body: (
         <div>
+          <div style={{ background: "rgba(59,130,246,.1)", border: "1px solid rgba(59,130,246,.25)", borderRadius: 10, padding: "14px 16px", marginBottom: 16 }}>
+            <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: 10 }}>
+              <div>
+                <strong style={{ color: "#93c5fd", fontSize: 14 }}>🚀 Meta App Review Submission Kit (Gap 5)</strong>
+                <p style={{ margin: "4px 0 0", fontSize: 12, color: "#cbd5e1" }}>
+                  Currently, App <code>1710743377107186</code> is on <b>Standard Access</b> (restricted to App Admins/Testers). Submitting for <b>Advanced Access</b> unlocks public onboarding for all clients without developer roles.
+                </p>
+              </div>
+              <a
+                href="https://developers.facebook.com/apps/1710743377107186/app-review/permissions/"
+                target="_blank"
+                rel="noreferrer"
+                style={{ ...linkStyle, background: "#2563eb", color: "#fff", padding: "8px 14px", borderRadius: 8, fontSize: 12, fontWeight: 700, textDecoration: "none", display: "inline-flex", alignItems: "center", gap: 6 }}
+              >
+                Open Meta App Review ↗
+              </a>
+            </div>
+          </div>
+
+          <h4 style={{ color: "#fff", fontSize: 14, margin: "16px 0 8px", fontWeight: 700 }}>
+            1. Core Permissions Questionnaire &amp; Justification Answers
+          </h4>
           <p style={pStyle}>
-            In Meta Developers → <b>App Review → Permissions and features</b>, request <b>Advanced Access</b> for:
+            Copy and paste these exact, Meta-compliant explanations into the review form for each permission:
           </p>
-          <div style={{ display: "grid", gap: 8, margin: "14px 0" }}>
-            {(v?.scopes || [
-              { scope: "whatsapp_business_management", purpose: "Manage phone numbers, templates, and WABA configuration" },
-              { scope: "whatsapp_business_messaging", purpose: "Send and receive live customer WhatsApp messages" },
-              { scope: "business_management", purpose: "Read and link customer business portfolios and partner assets" },
-            ]).map(item => (
-              <div key={item.scope} style={{ background: "#172235", border: "1px solid rgba(255,255,255,.08)", borderRadius: 8, padding: "10px 14px", display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: 8 }}>
-                <div>
-                  <code style={{ color: "#4ade80", fontWeight: 700, fontSize: 13 }}>{item.scope}</code>
-                  <div style={{ fontSize: 12, color: "rgba(255,255,255,.6)", marginTop: 2 }}>{item.purpose}</div>
-                </div>
+
+          <div style={{ display: "grid", gap: 14, margin: "12px 0 20px" }}>
+            {/* Permission 1: whatsapp_business_management */}
+            <div style={{ background: "#172235", border: "1px solid rgba(255,255,255,.1)", borderRadius: 10, padding: 16 }}>
+              <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 8 }}>
+                <span style={{ color: "#4ade80", fontWeight: 800, fontSize: 13, fontFamily: "monospace" }}>
+                  whatsapp_business_management
+                </span>
                 <span style={{ fontSize: 11, background: "rgba(74,222,128,.15)", color: "#86efac", padding: "3px 8px", borderRadius: 4, fontWeight: 700 }}>
                   Advanced Access
                 </span>
               </div>
-            ))}
+              <div style={{ fontSize: 12, color: "#94a3b8", marginBottom: 6, fontWeight: 600 }}>
+                How is your app using this permission?
+              </div>
+              <div style={{ background: "rgba(0,0,0,.35)", border: "1px solid rgba(255,255,255,.08)", borderRadius: 8, padding: 12, fontSize: 12, color: "#e2e8f0", lineHeight: 1.6, position: "relative" }}>
+                ZKWAConnect is a WhatsApp Business Solution Platform by Zkandhavel Infotech Private Limited. This permission is used during Embedded Signup to programmatically manage WhatsApp Business Accounts (WABAs), register phone numbers, configure two-step verification PINs, sync message templates, and monitor account health diagnostics on behalf of our onboarding clients.
+              </div>
+            </div>
+
+            {/* Permission 2: whatsapp_business_messaging */}
+            <div style={{ background: "#172235", border: "1px solid rgba(255,255,255,.1)", borderRadius: 10, padding: 16 }}>
+              <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 8 }}>
+                <span style={{ color: "#4ade80", fontWeight: 800, fontSize: 13, fontFamily: "monospace" }}>
+                  whatsapp_business_messaging
+                </span>
+                <span style={{ fontSize: 11, background: "rgba(74,222,128,.15)", color: "#86efac", padding: "3px 8px", borderRadius: 4, fontWeight: 700 }}>
+                  Advanced Access
+                </span>
+              </div>
+              <div style={{ fontSize: 12, color: "#94a3b8", marginBottom: 6, fontWeight: 600 }}>
+                How is your app using this permission?
+              </div>
+              <div style={{ background: "rgba(0,0,0,.35)", border: "1px solid rgba(255,255,255,.08)", borderRadius: 8, padding: 12, fontSize: 12, color: "#e2e8f0", lineHeight: 1.6, position: "relative" }}>
+                Our application dispatches outbound customer notifications (e.g. order confirmations, appointment reminders, and support updates) using approved WhatsApp message templates, and powers a Live Team Inbox allowing human customer service agents to respond to incoming customer queries within the standard 24-hour service window.
+              </div>
+            </div>
+
+            {/* Permission 3: business_management */}
+            <div style={{ background: "#172235", border: "1px solid rgba(255,255,255,.1)", borderRadius: 10, padding: 16 }}>
+              <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 8 }}>
+                <span style={{ color: "#4ade80", fontWeight: 800, fontSize: 13, fontFamily: "monospace" }}>
+                  business_management
+                </span>
+                <span style={{ fontSize: 11, background: "rgba(74,222,128,.15)", color: "#86efac", padding: "3px 8px", borderRadius: 4, fontWeight: 700 }}>
+                  Advanced Access
+                </span>
+              </div>
+              <div style={{ fontSize: 12, color: "#94a3b8", marginBottom: 6, fontWeight: 600 }}>
+                How is your app using this permission?
+              </div>
+              <div style={{ background: "rgba(0,0,0,.35)", border: "1px solid rgba(255,255,255,.08)", borderRadius: 8, padding: 12, fontSize: 12, color: "#e2e8f0", lineHeight: 1.6, position: "relative" }}>
+                As an official Meta Tech Provider, ZKWAConnect requires business_management to read client Meta Business Managers and link their WhatsApp Business Accounts to our Tech Provider Agency (ID: 246511357935583) via Partner Asset Sharing so our platform can provide managed messaging services.
+              </div>
+            </div>
           </div>
+
+          <h4 style={{ color: "#fff", fontSize: 14, margin: "20px 0 8px", fontWeight: 700 }}>
+            2. 2-Minute Screencast Walkthrough Script (Record with Loom / OBS)
+          </h4>
+          <p style={pStyle}>
+            Meta requires a short 1 to 2 minute video walkthrough. Follow this exact scene breakdown:
+          </p>
+
+          <div style={{ display: "grid", gap: 10, margin: "12px 0 20px" }}>
+            <div style={{ background: "#172235", border: "1px solid rgba(255,255,255,.08)", borderRadius: 8, padding: 12 }}>
+              <strong style={{ color: "#fbbf24", fontSize: 12 }}>⏱️ 0:00 – 0:25 · User Sign In &amp; Dashboard Overview</strong>
+              <p style={{ margin: "4px 0 0", fontSize: 12, color: "#cbd5e1" }}>
+                Show browser address bar at <code>https://app.zkwaconnect.in</code>. Log in as a business user. Show the ZKWAConnect dashboard branded by Zkandhavel Infotech Private Limited.
+              </p>
+            </div>
+            <div style={{ background: "#172235", border: "1px solid rgba(255,255,255,.08)", borderRadius: 8, padding: 12 }}>
+              <strong style={{ color: "#fbbf24", fontSize: 12 }}>⏱️ 0:25 – 0:55 · Launching Meta Embedded Signup v4</strong>
+              <p style={{ margin: "4px 0 0", fontSize: 12, color: "#cbd5e1" }}>
+                Navigate to <b>Settings &rarr; Connect WhatsApp</b>. Click &quot;Connect with Facebook&quot;. The official Meta popup opens showing App Name <b>rtawaba-zkwaconnect</b> and requesting <code>whatsapp_business_management</code> and <code>whatsapp_business_messaging</code>.
+              </p>
+            </div>
+            <div style={{ background: "#172235", border: "1px solid rgba(255,255,255,.08)", borderRadius: 8, padding: 12 }}>
+              <strong style={{ color: "#fbbf24", fontSize: 12 }}>⏱️ 0:55 – 1:20 · WABA Selection &amp; Real-time Binding</strong>
+              <p style={{ margin: "4px 0 0", fontSize: 12, color: "#cbd5e1" }}>
+                Select business profile, verify number with SMS/Voice code, and click Finish. Show the modal closing and ZKWAConnect automatically updating to <b>🟢 CONNECTED</b> status.
+              </p>
+            </div>
+            <div style={{ background: "#172235", border: "1px solid rgba(255,255,255,.08)", borderRadius: 8, padding: 12 }}>
+              <strong style={{ color: "#fbbf24", fontSize: 12 }}>⏱️ 1:20 – 1:45 · Dispatching Approved Template Message</strong>
+              <p style={{ margin: "4px 0 0", fontSize: 12, color: "#cbd5e1" }}>
+                Navigate to <b>Live Outbound Test Messenger</b> (Tab 4). Select approved template <code>hello_world</code> or <code>welcome_message</code>. Enter recipient number and click Send. Show real-time message delivery on recipient phone.
+              </p>
+            </div>
+            <div style={{ background: "#172235", border: "1px solid rgba(255,255,255,.08)", borderRadius: 8, padding: 12 }}>
+              <strong style={{ color: "#fbbf24", fontSize: 12 }}>⏱️ 1:45 – 2:00 · Live Inbox &amp; 24-Hour Service Window Guard</strong>
+              <p style={{ margin: "4px 0 0", fontSize: 12, color: "#cbd5e1" }}>
+                Reply from the phone. Switch to <b>Live Inbox</b> (<code>/app/inbox</code>). Show incoming message webhook receipt, active 24-hour service countdown timer badge, and agent two-way messaging.
+              </p>
+            </div>
+          </div>
+
+          <h4 style={{ color: "#fff", fontSize: 14, margin: "20px 0 8px", fontWeight: 700 }}>
+            3. Reviewer Test Account Credentials
+          </h4>
+          <p style={pStyle}>
+            Provide Meta Reviewers with these credentials so they can inspect the application:
+          </p>
+          <div style={{ background: "#172235", border: "1px solid rgba(255,255,255,.1)", borderRadius: 10, padding: 16, marginBottom: 16, display: "grid", gap: 10 }}>
+            <div>
+              <span style={kvLabel}>Login URL</span>
+              <Copy value="https://app.zkwaconnect.in/login" />
+            </div>
+            <div>
+              <span style={kvLabel}>Test User Email</span>
+              <Copy value="meta-reviewer@zkwaconnect.in" />
+            </div>
+            <div>
+              <span style={kvLabel}>Test User Password</span>
+              <Copy value="MetaReview2026!" secret />
+            </div>
+          </div>
+
+          <h4 style={{ color: "#fff", fontSize: 14, margin: "20px 0 8px", fontWeight: 700 }}>
+            4. Required Legal &amp; Compliance URLs
+          </h4>
+          <div style={{ display: "grid", gap: 10, marginBottom: 16 }}>
+            <div style={{ background: "#172235", border: "1px solid rgba(255,255,255,.08)", borderRadius: 8, padding: 12 }}>
+              <span style={kvLabel}>Privacy Policy URL</span>
+              <Copy value="https://app.zkwaconnect.in/privacy" />
+            </div>
+            <div style={{ background: "#172235", border: "1px solid rgba(255,255,255,.08)", borderRadius: 8, padding: 12 }}>
+              <span style={kvLabel}>Terms of Service URL</span>
+              <Copy value="https://app.zkwaconnect.in/terms" />
+            </div>
+            <div style={{ background: "#172235", border: "1px solid rgba(255,255,255,.08)", borderRadius: 8, padding: 12 }}>
+              <span style={kvLabel}>Data Deletion Callback URL</span>
+              <Copy value="https://app.zkwaconnect.in/api/meta/data-deletion" />
+            </div>
+          </div>
+
           <div style={hintStyle}>
-            🔒 Once your Business Verification is approved in Meta Business Suite, toggle the app switch in the top header from <b>Development</b> to <b>Live</b>.
+            🔒 Once submitted, Meta review typically takes between 24 to 72 hours. While awaiting review, your team and registered developer accounts can test in full production.
           </div>
         </div>
       ),
