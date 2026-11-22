@@ -69,7 +69,7 @@ if (isProduction) {
     ? `${process.env.NODE_OPTIONS} --max-old-space-size=4096`
     : "--max-old-space-size=4096"
   const child = spawn(process.execPath, [nextBin, "dev", "-p", String(port)], {
-    stdio: ["ignore", "inherit", "inherit"],
+    stdio: "inherit",
     cwd: rootPath,
     env: { ...process.env, PORT: String(port), NODE_OPTIONS: nodeOptions },
   })
@@ -79,8 +79,12 @@ if (isProduction) {
     process.exit(1)
   })
 
-  child.on("exit", code => {
-    process.exit(code || 0)
+  child.on("exit", (code, signal) => {
+    console.log(`[ZKWAConnect] Next.js process exited. code: ${code}, signal: ${signal}`)
+    process.exit(code ?? (signal ? 1 : 0))
   })
+
+  process.on("SIGINT", () => child.kill("SIGINT"))
+  process.on("SIGTERM", () => child.kill("SIGTERM"))
 }
 
