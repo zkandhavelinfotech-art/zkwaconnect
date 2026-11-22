@@ -24,6 +24,7 @@ export default function AutomationPage() {
   const [error,setError]=useState("")
   const [notice,setNotice]=useState("")
   const [refresh,setRefresh]=useState(0)
+  const [deployingMaster, setDeployingMaster] = useState(false)
 
   useEffect(()=>{
     let active=true
@@ -64,6 +65,25 @@ export default function AutomationPage() {
     }catch(reason){setError(reason instanceof Error?reason.message:"Could not update workflow.")}
     finally{setWorkingId("")}
   }
+
+  async function deployMasterFlow() {
+    setDeployingMaster(true)
+    setError("")
+    setNotice("")
+    try {
+      const res = await fetch("/api/workflows/deploy-master", { method: "POST" })
+      const data = await res.json()
+      if (!res.ok) throw new Error(data.error || "Failed to deploy master workflow.")
+      setNotice(data.message)
+      setRefresh(v => v + 1)
+    } catch (err: any) {
+      setError(err.message || "Could not deploy master workflow.")
+    } finally {
+      setDeployingMaster(false)
+    }
+  }
+
+  const masterWorkflow = workflows.find(w => w.name.includes("Zkandhavel Infotech") || w.name.includes("Multi-Product"))
 
   function triggerLabel(workflow:Workflow){
     return workflow.triggerType==="ANY_MESSAGE"?"Any message":`“${workflow.triggerValue}”`
@@ -114,6 +134,130 @@ export default function AutomationPage() {
 
       {error&&<div role="alert" style={{padding:11,background:"#fff1f0",color:"#9f2d22",borderRadius:6,marginBottom:14,fontSize:13}}>{error}</div>}
       {notice&&<div role="status" style={{padding:11,background:"#eaf8f1",color:"#176b4b",borderRadius:6,marginBottom:14,fontSize:13}}>{notice}</div>}
+
+      {/* Flagship Master Multi-Product Chatbot Card */}
+      <div style={{
+        background: "linear-gradient(135deg, #054640 0%, #065f46 55%, #0f172a 100%)",
+        border: "1.5px solid #25D366",
+        borderRadius: 14,
+        padding: "20px 24px",
+        marginBottom: 22,
+        boxShadow: "0 10px 25px rgba(5, 70, 64, 0.25)",
+        color: "#fff",
+      }}>
+        <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", flexWrap: "wrap", gap: 14 }}>
+          <div>
+            <div style={{ display: "flex", alignItems: "center", gap: 10, flexWrap: "wrap", marginBottom: 6 }}>
+              <span style={{ fontSize: 20 }}>🚀</span>
+              <h2 style={{ fontFamily: "Sora,sans-serif", fontSize: 18, fontWeight: 800, margin: 0, color: "#fff" }}>
+                Zkandhavel Infotech — Master Multi-Product Chatbot
+              </h2>
+              <span style={{
+                background: masterWorkflow?.status === "ACTIVE" ? "rgba(37, 211, 102, 0.2)" : "rgba(245, 158, 11, 0.2)",
+                color: masterWorkflow?.status === "ACTIVE" ? "#86efac" : "#fde68a",
+                border: `1px solid ${masterWorkflow?.status === "ACTIVE" ? "#22c55e" : "#f59e0b"}`,
+                borderRadius: 20,
+                padding: "2px 10px",
+                fontSize: 11,
+                fontWeight: 800,
+                display: "inline-flex",
+                alignItems: "center",
+                gap: 5,
+              }}>
+                <span style={{ width: 6, height: 6, borderRadius: "50%", background: masterWorkflow?.status === "ACTIVE" ? "#22c55e" : "#f59e0b" }} />
+                {masterWorkflow?.status === "ACTIVE" ? "ACTIVE & ROUTING ON +91 78240 55634" : "READY TO DEPLOY"}
+              </span>
+            </div>
+            <p style={{ fontSize: 13, color: "rgba(255,255,255,0.85)", margin: 0, maxWidth: 740, lineHeight: 1.5 }}>
+              Automated flagship chatbot that greets incoming WhatsApp inquiries, educates prospects across your SaaS &amp; IT solutions portfolio, captures lead requirements &amp; verified emails, and hands off qualified hot leads to your team inbox.
+            </p>
+          </div>
+
+          <div style={{ display: "flex", gap: 10, alignItems: "center", flexWrap: "wrap" }}>
+            <button
+              type="button"
+              onClick={deployMasterFlow}
+              disabled={deployingMaster}
+              style={{
+                background: "#25D366",
+                color: "#053d36",
+                border: 0,
+                borderRadius: 8,
+                padding: "10px 18px",
+                fontSize: 13,
+                fontWeight: 800,
+                cursor: "pointer",
+                boxShadow: "0 4px 12px rgba(37, 211, 102, 0.3)",
+                opacity: deployingMaster ? 0.7 : 1,
+              }}
+            >
+              {deployingMaster ? "Deploying…" : masterWorkflow ? "↻ Re-Deploy / Sync Flow" : "⚡ 1-Click Deploy to Workspace"}
+            </button>
+            {masterWorkflow && (
+              <Link
+                href={`/app/automation/flows/${masterWorkflow.id}`}
+                style={{
+                  background: "rgba(255,255,255,0.12)",
+                  color: "#fff",
+                  border: "1px solid rgba(255,255,255,0.25)",
+                  borderRadius: 8,
+                  padding: "9px 16px",
+                  fontSize: 13,
+                  fontWeight: 700,
+                  textDecoration: "none",
+                  display: "inline-flex",
+                  alignItems: "center",
+                  gap: 6,
+                }}
+              >
+                <span>✏️</span> Open in FlowBuilder
+              </Link>
+            )}
+          </div>
+        </div>
+
+        {/* 6 Automated Product Tracks */}
+        <div style={{
+          marginTop: 18,
+          paddingTop: 16,
+          borderTop: "1px solid rgba(255,255,255,0.12)",
+          display: "grid",
+          gridTemplateColumns: "repeat(auto-fit, minmax(180px, 1fr))",
+          gap: 10,
+        }}>
+          {[
+            { icon: "🛍️", name: "ZKCommerce", desc: "Catalog Store, Cart & Payments" },
+            { icon: "📢", name: "ZKMetaAds", desc: "CTWA Ads & Lead Attribution" },
+            { icon: "📈", name: "ZKGrowth360", desc: "Growth CRM & Auto Follow-ups" },
+            { icon: "💬", name: "ZKWAConnect", desc: "Cloud API Gateway & Broadcasts" },
+            { icon: "💻", name: "Custom IT Services", desc: "Web, Mobile App & ERP Dev" },
+            { icon: "🧑‍💼", name: "Live Team Inbox", desc: "Qualified Agent Handoff" },
+          ].map(track => (
+            <div key={track.name} style={{
+              background: "rgba(0,0,0,0.25)",
+              border: "1px solid rgba(255,255,255,0.1)",
+              borderRadius: 8,
+              padding: "10px 12px",
+            }}>
+              <div style={{ fontSize: 13, fontWeight: 700, color: "#86efac", display: "flex", alignItems: "center", gap: 6 }}>
+                <span>{track.icon}</span> {track.name}
+              </div>
+              <div style={{ fontSize: 11, color: "rgba(255,255,255,0.7)", marginTop: 2 }}>{track.desc}</div>
+            </div>
+          ))}
+        </div>
+
+        {/* Triggers & Keywords summary */}
+        <div style={{ marginTop: 14, display: "flex", alignItems: "center", gap: 8, flexWrap: "wrap", fontSize: 11, color: "rgba(255,255,255,0.7)" }}>
+          <span style={{ fontWeight: 700, color: "#86efac" }}>Trigger Keywords:</span>
+          {["hi", "hello", "hey", "start", "menu", "demo", "pricing", "zk", "zkwa", "products"].map(k => (
+            <code key={k} style={{ background: "rgba(0,0,0,0.3)", padding: "1px 6px", borderRadius: 4, color: "#fff" }}>
+              {k}
+            </code>
+          ))}
+          <span style={{ marginLeft: "auto", color: "rgba(255,255,255,0.5)" }}>17 Flow Nodes · 27 Routing Edges</span>
+        </div>
+      </div>
 
       <IceBreakers />
 
