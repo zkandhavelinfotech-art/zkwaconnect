@@ -54,7 +54,7 @@ const requestSchema = z.discriminatedUnion("action", [
 ])
 
 // Preset client migration profiles for rapid onboarding
-export const PRESET_CLIENTS = [
+const PRESET_CLIENTS = [
   {
     id: "saimangala",
     name: "Sai Mangala Homecare Service",

@@ -71,6 +71,36 @@ export function WhatsAppOnboardingManagementModule() {
   const [metaConfig, setMetaConfig] = useState<any>(null)
   const [settingDefault, setSettingDefault] = useState<string | null>(null)
 
+  // In-App Direct Add Phone state
+  const [addPhoneTab, setAddPhoneTab] = useState<"direct" | "embedded" | "meta">("direct")
+  const [directPhoneForm, setDirectPhoneForm] = useState({
+    wabaId: "",
+    phoneNumber: "",
+    displayName: "",
+    pin: "123456",
+    phoneNumberId: "",
+    countryCode: "91",
+  })
+  const [addingPhone, setAddingPhone] = useState(false)
+
+  // In-App Delete Confirmation states
+  const [phoneToDelete, setPhoneToDelete] = useState<{ id: string; phoneNumber: string; displayName?: string | null } | null>(null)
+  const [deletingPhone, setDeletingPhone] = useState(false)
+  const [wabaToDelete, setWabaToDelete] = useState<{ id: string; wabaId: string; name: string } | null>(null)
+  const [deletingWaba, setDeletingWaba] = useState(false)
+
+  // Developer App & Permissions Inspector state
+  const [showPermissionsInspector, setShowPermissionsInspector] = useState(false)
+  const [permissionsData, setPermissionsData] = useState<any>(null)
+  const [permissionsLoading, setPermissionsLoading] = useState(false)
+  const [inspectorTab, setInspectorTab] = useState<"permissions" | "api_test" | "roles">("permissions")
+  const [newRoleUserId, setNewRoleUserId] = useState("")
+  const [newRoleType, setNewRoleType] = useState<"testers" | "developers" | "administrators">("testers")
+  const [roleSubmitting, setRoleSubmitting] = useState(false)
+  const [roleActionResult, setRoleActionResult] = useState<any>(null)
+  const [apiTesting, setApiTesting] = useState(false)
+  const [apiTestResult, setApiTestResult] = useState<any>(null)
+
   // Profile Form state
   const [profileForm, setProfileForm] = useState({
     about: "",
@@ -160,6 +190,160 @@ export function WhatsAppOnboardingManagementModule() {
       setErrorMessage(err?.message || "Could not set default phone number.")
     } finally {
       setSettingDefault(null)
+    }
+  }
+
+  const handleDirectAddPhone = async (e: React.FormEvent) => {
+    e.preventDefault()
+    const targetWabaId = directPhoneForm.wabaId || data?.primaryAccount?.wabaId || data?.primaryAccount?.id
+    if (!targetWabaId) {
+      setErrorMessage("No target WhatsApp Business Account found in workspace.")
+      return
+    }
+    if (!directPhoneForm.phoneNumber || directPhoneForm.phoneNumber.trim().length < 8) {
+      setErrorMessage("Please enter a valid WhatsApp phone number.")
+      return
+    }
+    try {
+      setAddingPhone(true)
+      setErrorMessage(null)
+      setActionMessage(null)
+      const res = await fetch(`/api/whatsapp/accounts/${targetWabaId}/phone`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          phoneNumber: directPhoneForm.phoneNumber,
+          displayName: directPhoneForm.displayName || "WhatsApp Business",
+          pin: directPhoneForm.pin || "123456",
+          phoneNumberId: directPhoneForm.phoneNumberId || undefined,
+          countryCode: directPhoneForm.countryCode || "91",
+        }),
+      })
+      const json = await res.json()
+      if (!res.ok) {
+        throw new Error(json.error || "Failed to register phone number.")
+      }
+      setActionMessage(`✓ ${json.message || "Phone number registered and added to workspace successfully!"}`)
+      setShowAddPhoneModal(false)
+      setDirectPhoneForm({
+        wabaId: "",
+        phoneNumber: "",
+        displayName: "",
+        pin: "123456",
+        phoneNumberId: "",
+        countryCode: "91",
+      })
+      await refreshAccounts()
+    } catch (err: any) {
+      setErrorMessage(err.message || "Failed to register phone number.")
+    } finally {
+      setAddingPhone(false)
+    }
+  }
+
+  const handleDeletePhone = async () => {
+    if (!phoneToDelete) return
+    try {
+      setDeletingPhone(true)
+      setErrorMessage(null)
+      setActionMessage(null)
+      const res = await fetch(`/api/whatsapp/accounts/phone/${phoneToDelete.id}?force=true`, {
+        method: "DELETE",
+      })
+      const json = await res.json()
+      if (!res.ok) {
+        throw new Error(json.error || "Failed to delete phone number.")
+      }
+      setActionMessage(`✓ ${json.message || "Phone number removed from workspace successfully."}`)
+      setPhoneToDelete(null)
+      await refreshAccounts()
+    } catch (err: any) {
+      setErrorMessage(err.message || "Could not delete phone number.")
+    } finally {
+      setDeletingPhone(false)
+    }
+  }
+
+  const handleDeleteWaba = async () => {
+    if (!wabaToDelete) return
+    try {
+      setDeletingWaba(true)
+      setErrorMessage(null)
+      setActionMessage(null)
+      const res = await fetch(`/api/whatsapp/accounts/${wabaToDelete.id}?force=true`, {
+        method: "DELETE",
+      })
+      const json = await res.json()
+      if (!res.ok) {
+        throw new Error(json.error || "Failed to delete account.")
+      }
+      setActionMessage(`✓ ${json.message || "Account removed from workspace successfully."}`)
+      setWabaToDelete(null)
+      await refreshAccounts()
+    } catch (err: any) {
+      setErrorMessage(err.message || "Could not delete account.")
+    } finally {
+      setDeletingWaba(false)
+    }
+  }
+
+  const loadPermissionsInspector = useCallback(async () => {
+    try {
+      setPermissionsLoading(true)
+      const res = await fetch("/api/meta/permissions-request")
+      const json = await res.json()
+      if (res.ok) {
+        setPermissionsData(json)
+      }
+    } catch {}
+    finally {
+      setPermissionsLoading(false)
+    }
+  }, [])
+
+  const handleGrantRole = async (e: React.FormEvent) => {
+    e.preventDefault()
+    if (!newRoleUserId.trim()) return
+    try {
+      setRoleSubmitting(true)
+      setRoleActionResult(null)
+      const res = await fetch("/api/meta/permissions-request", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          action: "grant_role",
+          userId: newRoleUserId.trim(),
+          role: newRoleType,
+        }),
+      })
+      const json = await res.json()
+      setRoleActionResult(json)
+      if (res.ok && json.ok) {
+        setNewRoleUserId("")
+        loadPermissionsInspector()
+      }
+    } catch (err: any) {
+      setRoleActionResult({ ok: false, error: err.message || "Failed to grant role." })
+    } finally {
+      setRoleSubmitting(false)
+    }
+  }
+
+  const handleRunApiTest = async () => {
+    try {
+      setApiTesting(true)
+      setApiTestResult(null)
+      const res = await fetch("/api/meta/permissions-request", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ action: "test_api" }),
+      })
+      const json = await res.json()
+      setApiTestResult(json)
+    } catch (err: any) {
+      setApiTestResult({ ok: false, error: err.message || "Handshake failed." })
+    } finally {
+      setApiTesting(false)
     }
   }
 
@@ -736,16 +920,62 @@ export function WhatsAppOnboardingManagementModule() {
                 >
                   🤝 Assisted Setup
                 </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setShowPermissionsInspector(true)
+                    loadPermissionsInspector()
+                  }}
+                  style={{
+                    background: "#ede9fe",
+                    border: "1px solid #c4b5fd",
+                    borderRadius: 8,
+                    padding: "7px 12px",
+                    fontSize: 12,
+                    fontWeight: 700,
+                    color: "#5b21b6",
+                    cursor: "pointer",
+                    display: "inline-flex",
+                    alignItems: "center",
+                    gap: 6,
+                  }}
+                >
+                  🛡️ Permissions Inspector
+                </button>
               </>
             ) : (
-              <button
-                type="button"
-                onClick={handleStartOnboarding}
-                disabled={busy}
-                style={{ background: "#16a34a", color: "#ffffff", border: 0, borderRadius: 8, padding: "9px 18px", fontSize: 13, fontWeight: 800, cursor: busy ? "not-allowed" : "pointer", boxShadow: "0 4px 14px rgba(22,163,74,0.3)" }}
-              >
-                {busy ? "Connecting…" : "🚀 Connect WhatsApp Number"}
-              </button>
+              <div style={{ display: "flex", gap: 8, alignItems: "center" }}>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setShowPermissionsInspector(true)
+                    loadPermissionsInspector()
+                  }}
+                  style={{
+                    background: "#ede9fe",
+                    border: "1px solid #c4b5fd",
+                    borderRadius: 8,
+                    padding: "8px 14px",
+                    fontSize: 12,
+                    fontWeight: 700,
+                    color: "#5b21b6",
+                    cursor: "pointer",
+                    display: "inline-flex",
+                    alignItems: "center",
+                    gap: 6,
+                  }}
+                >
+                  🛡️ Permissions Inspector
+                </button>
+                <button
+                  type="button"
+                  onClick={handleStartOnboarding}
+                  disabled={busy}
+                  style={{ background: "#16a34a", color: "#ffffff", border: 0, borderRadius: 8, padding: "9px 18px", fontSize: 13, fontWeight: 800, cursor: busy ? "not-allowed" : "pointer", boxShadow: "0 4px 14px rgba(22,163,74,0.3)" }}
+                >
+                  {busy ? "Connecting…" : "🚀 Connect WhatsApp Number"}
+                </button>
+              </div>
             )}
           </div>
         </div>
@@ -1059,7 +1289,7 @@ export function WhatsAppOnboardingManagementModule() {
                             </div>
                           </div>
 
-                          <div>
+                          <div style={{ display: "flex", gap: 8, alignItems: "center" }}>
                             {isDefaultNumber ? (
                               <span style={{ fontSize: 12, fontWeight: 800, color: "#166534", display: "inline-flex", alignItems: "center", gap: 4 }}>
                                 <span>✓</span> Active Sender
@@ -1083,6 +1313,23 @@ export function WhatsAppOnboardingManagementModule() {
                                 {settingDefault === p.phoneNumberId ? "Setting…" : "⭐ Set as Workspace Default"}
                               </button>
                             )}
+                            <button
+                              type="button"
+                              onClick={() => setPhoneToDelete({ id: p.id, phoneNumber: p.phoneNumber, displayName: p.displayName })}
+                              style={{
+                                background: "#fee2e2",
+                                color: "#dc2626",
+                                border: "1px solid #fca5a5",
+                                borderRadius: 8,
+                                padding: "6px 10px",
+                                fontSize: 12,
+                                fontWeight: 700,
+                                cursor: "pointer",
+                              }}
+                              title="Delete phone number from workspace"
+                            >
+                              🗑️
+                            </button>
                           </div>
                         </div>
                       )
@@ -1208,12 +1455,35 @@ export function WhatsAppOnboardingManagementModule() {
           {isConnected && activeTab === "pin" && (
             <div style={{ display: "grid", gap: 20 }}>
               <div>
-                <h3 style={{ fontFamily: "Sora, sans-serif", fontSize: 15, fontWeight: 800, margin: "0 0 4px", color: "#0f172a" }}>
-                  Connected Phone Numbers
-                </h3>
-                <p style={{ fontSize: 12, color: "#64748b", margin: "0 0 14px" }}>
-                  Active phone numbers provisioned on the Meta Cloud API under this workspace.
-                </p>
+                <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 14 }}>
+                  <div>
+                    <h3 style={{ fontFamily: "Sora, sans-serif", fontSize: 15, fontWeight: 800, margin: "0 0 4px", color: "#0f172a" }}>
+                      Connected Phone Numbers
+                    </h3>
+                    <p style={{ fontSize: 12, color: "#64748b", margin: 0 }}>
+                      Active phone numbers provisioned on the Meta Cloud API under this workspace.
+                    </p>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => setShowAddPhoneModal(true)}
+                    style={{
+                      background: "#075e54",
+                      color: "#fff",
+                      border: 0,
+                      borderRadius: 8,
+                      padding: "8px 14px",
+                      fontSize: 12,
+                      fontWeight: 700,
+                      cursor: "pointer",
+                      display: "inline-flex",
+                      alignItems: "center",
+                      gap: 6,
+                    }}
+                  >
+                    ➕ Add Phone Number
+                  </button>
+                </div>
 
                 <div style={{ border: "1px solid #e2e8f0", borderRadius: 8, overflow: "hidden" }}>
                   <table style={{ width: "100%", borderCollapse: "collapse", fontSize: 12, textAlign: "left" }}>
@@ -1224,6 +1494,7 @@ export function WhatsAppOnboardingManagementModule() {
                         <th style={{ padding: "10px 14px" }}>Display Name</th>
                         <th style={{ padding: "10px 14px" }}>Status</th>
                         <th style={{ padding: "10px 14px" }}>Quality</th>
+                        <th style={{ padding: "10px 14px", textAlign: "right" }}>Actions</th>
                       </tr>
                     </thead>
                     <tbody>
@@ -1238,6 +1509,25 @@ export function WhatsAppOnboardingManagementModule() {
                             </span>
                           </td>
                           <td style={{ padding: "12px 14px" }}>{data.health.qualityRating || "GREEN"}</td>
+                          <td style={{ padding: "12px 14px", textAlign: "right" }}>
+                            <button
+                              type="button"
+                              onClick={() => setPhoneToDelete({ id: p.id, phoneNumber: p.phoneNumber, displayName: p.displayName })}
+                              style={{
+                                background: "#fee2e2",
+                                color: "#dc2626",
+                                border: "1px solid #fca5a5",
+                                borderRadius: 6,
+                                padding: "4px 10px",
+                                fontSize: 11,
+                                fontWeight: 700,
+                                cursor: "pointer",
+                              }}
+                              title="Delete phone number from workspace"
+                            >
+                              🗑️ Delete
+                            </button>
+                          </td>
                         </tr>
                       ))}
                     </tbody>
@@ -1783,21 +2073,90 @@ export function WhatsAppOnboardingManagementModule() {
             </div>
           )}
 
-          {/* TAB 6: DANGER ZONE & ACCOUNT MANAGEMENT */}
+          {/* TAB 7: DANGER ZONE & ACCOUNT MANAGEMENT */}
           {isConnected && activeTab === "danger" && (
-            <div style={{ display: "grid", gap: 16 }}>
+            <div style={{ display: "grid", gap: 20 }}>
               <div style={{ borderBottom: "1px solid #f1f5f9", paddingBottom: 12 }}>
-                <h3 style={{ fontFamily: "Sora, sans-serif", fontSize: 15, fontWeight: 800, margin: "0 0 4px", color: "#991b1b" }}>
-                  Account Management &amp; Disconnect Safety
+                <h3 style={{ fontFamily: "Sora, sans-serif", fontSize: 15, fontWeight: 800, margin: "0 0 4px", color: "#0f172a" }}>
+                  ⚙️ Workspace Accounts &amp; Channel Management
                 </h3>
                 <p style={{ fontSize: 12, color: "#64748b", margin: 0 }}>
-                  Control your Meta Business Account linking and active phone routing.
+                  Manage WhatsApp Business Accounts connected to this workspace. You can clean up duplicate, stale, or test accounts directly in-app without needing to open Meta Business Suite.
                 </p>
               </div>
 
+              {/* LIST OF WABAS IN THIS WORKSPACE */}
+              <div>
+                <h4 style={{ fontSize: 13, fontWeight: 800, color: "#334155", margin: "0 0 10px" }}>
+                  Connected WABA Accounts in this Workspace ({data?.accounts?.length || 0})
+                </h4>
+                <div style={{ display: "grid", gap: 10 }}>
+                  {data?.accounts?.map(acc => {
+                    const isPrimary = acc.id === data?.primaryAccount?.id || acc.wabaId === data?.primaryAccount?.wabaId
+                    return (
+                      <div
+                        key={acc.id}
+                        style={{
+                          background: isPrimary ? "#f0fdf4" : "#ffffff",
+                          border: `1.5px solid ${isPrimary ? "#86efac" : "#e2e8f0"}`,
+                          borderRadius: 10,
+                          padding: 16,
+                          display: "flex",
+                          justifyContent: "space-between",
+                          alignItems: "center",
+                          flexWrap: "wrap",
+                          gap: 12,
+                        }}
+                      >
+                        <div>
+                          <div style={{ display: "flex", alignItems: "center", gap: 8, flexWrap: "wrap" }}>
+                            <strong style={{ fontSize: 14, color: "#0f172a" }}>{acc.name}</strong>
+                            {isPrimary && (
+                              <span style={{ fontSize: 10, fontWeight: 800, background: "#dcfce7", color: "#15803d", padding: "2px 8px", borderRadius: 10, border: "1px solid #86efac" }}>
+                                ⭐ PRIMARY WABA
+                              </span>
+                            )}
+                            <span style={{ fontSize: 10, fontWeight: 700, color: acc.status === "CONNECTED" ? "#16a34a" : "#ca8a04" }}>
+                              ● {acc.status}
+                            </span>
+                          </div>
+                          <div style={{ fontSize: 11, color: "#64748b", marginTop: 4 }}>
+                            WABA ID: <code>{acc.wabaId}</code> &bull; Phone Numbers ({acc.phoneNumbers?.length || 0}):{" "}
+                            {acc.phoneNumbers?.map(p => `${p.phoneNumber} (${p.displayName || "Default"})`).join(", ") || "None"}
+                          </div>
+                        </div>
+
+                        <div style={{ display: "flex", gap: 8, alignItems: "center" }}>
+                          <button
+                            type="button"
+                            onClick={() => setWabaToDelete({ id: acc.id, wabaId: acc.wabaId, name: acc.name })}
+                            style={{
+                              background: "#fee2e2",
+                              color: "#991b1b",
+                              border: "1px solid #fecaca",
+                              borderRadius: 8,
+                              padding: "7px 14px",
+                              fontSize: 12,
+                              fontWeight: 700,
+                              cursor: "pointer",
+                              display: "inline-flex",
+                              alignItems: "center",
+                              gap: 6,
+                            }}
+                          >
+                            🗑️ Delete Account from Workspace
+                          </button>
+                        </div>
+                      </div>
+                    )
+                  })}
+                </div>
+              </div>
+
+              {/* DISCONNECT BOX */}
               <div style={{ background: "#fef2f2", border: "1px solid #fecaca", borderRadius: 10, padding: 20 }}>
                 <h4 style={{ fontSize: 14, fontWeight: 800, color: "#991b1b", margin: "0 0 6px" }}>
-                  Disconnect WhatsApp Account
+                  Disconnect All WhatsApp Routing
                 </h4>
                 <p style={{ fontSize: 12, color: "#7f1d1d", margin: "0 0 16px", lineHeight: 1.6 }}>
                   Disconnecting parks the WhatsApp connection. Your historic conversations, contact tags, campaigns, templates, and analytics will remain securely preserved in your workspace.
@@ -1879,12 +2238,15 @@ export function WhatsAppOnboardingManagementModule() {
 
       {/* ADD ADDITIONAL PHONE NUMBER MODAL */}
       {showAddPhoneModal && (
-        <div style={{ position: "fixed", top: 0, left: 0, right: 0, bottom: 0, background: "rgba(15,23,42,0.6)", display: "flex", alignItems: "center", justifyContent: "center", zIndex: 100, padding: 20 }}>
-          <div style={{ background: "#ffffff", borderRadius: 14, maxWidth: 500, width: "100%", padding: 24, boxShadow: "0 20px 40px rgba(0,0,0,0.2)" }}>
+        <div style={{ position: "fixed", top: 0, left: 0, right: 0, bottom: 0, background: "rgba(15,23,42,0.65)", display: "flex", alignItems: "center", justifyContent: "center", zIndex: 100, padding: 20 }}>
+          <div style={{ background: "#ffffff", borderRadius: 16, maxWidth: 560, width: "100%", padding: 24, boxShadow: "0 20px 40px rgba(0,0,0,0.25)", maxHeight: "90vh", overflowY: "auto" }}>
             <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 12 }}>
-              <h3 style={{ fontFamily: "Sora, sans-serif", fontSize: 17, fontWeight: 800, color: "#0f172a", margin: 0 }}>
-                📱 Add Another Phone Number
-              </h3>
+              <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
+                <span style={{ fontSize: 22 }}>📱</span>
+                <h3 style={{ fontFamily: "Sora, sans-serif", fontSize: 17, fontWeight: 800, color: "#0f172a", margin: 0 }}>
+                  Add &amp; Provision Phone Number
+                </h3>
+              </div>
               <button
                 type="button"
                 onClick={() => setShowAddPhoneModal(false)}
@@ -1893,49 +2255,239 @@ export function WhatsAppOnboardingManagementModule() {
                 ✕
               </button>
             </div>
-            <p style={{ fontSize: 13, color: "#64748b", margin: "0 0 16px", lineHeight: 1.5 }}>
-              You can connect multiple phone numbers (e.g. Sales, Support, VIP) to your active WhatsApp Business Account <strong>{data?.primaryAccount?.name}</strong> (<code>{data?.primaryAccount?.wabaId}</code>).
+            <p style={{ fontSize: 12, color: "#64748b", margin: "0 0 16px", lineHeight: 1.5 }}>
+              Attach a new phone number to your active WhatsApp Business Account <strong>{data?.primaryAccount?.name}</strong> (<code>{data?.primaryAccount?.wabaId}</code>) without leaving the app.
             </p>
 
-            <div style={{ display: "grid", gap: 12, marginBottom: 20 }}>
-              <div style={{ background: "#f0fdf4", border: "1.5px solid #86efac", borderRadius: 10, padding: 14 }}>
-                <div style={{ fontSize: 12, fontWeight: 800, color: "#166534", marginBottom: 4 }}>
-                  Option 1: Guided Meta Embedded Signup (Recommended)
-                </div>
-                <p style={{ fontSize: 11, color: "#334155", margin: "0 0 10px", lineHeight: 1.5 }}>
-                  Launch official Meta dialog, enter your new phone number, and verify with SMS/Voice OTP. It will automatically attach to this workspace.
-                </p>
-                <button
-                  type="button"
-                  onClick={() => {
-                    setShowAddPhoneModal(false)
-                    launchMetaEmbeddedSignup()
-                  }}
-                  style={{
-                    background: "#16a34a",
-                    color: "#fff",
-                    border: 0,
-                    borderRadius: 6,
-                    padding: "8px 14px",
-                    fontSize: 12,
-                    fontWeight: 700,
-                    cursor: "pointer",
-                  }}
-                >
-                  ⚡ Launch Meta Dialog to Add Number →
-                </button>
-              </div>
+            {/* TAB SELECTOR */}
+            <div style={{ display: "flex", background: "#f8fafc", border: "1px solid #e2e8f0", borderRadius: 8, padding: 3, marginBottom: 16 }}>
+              <button
+                type="button"
+                onClick={() => setAddPhoneTab("direct")}
+                style={{
+                  flex: 1,
+                  padding: "7px 10px",
+                  borderRadius: 6,
+                  border: 0,
+                  fontSize: 11,
+                  fontWeight: 700,
+                  cursor: "pointer",
+                  background: addPhoneTab === "direct" ? "#ffffff" : "transparent",
+                  color: addPhoneTab === "direct" ? "#0f172a" : "#64748b",
+                  boxShadow: addPhoneTab === "direct" ? "0 1px 3px rgba(0,0,0,0.1)" : "none",
+                }}
+              >
+                ⚡ In-App Registration
+              </button>
+              <button
+                type="button"
+                onClick={() => setAddPhoneTab("embedded")}
+                style={{
+                  flex: 1,
+                  padding: "7px 10px",
+                  borderRadius: 6,
+                  border: 0,
+                  fontSize: 11,
+                  fontWeight: 700,
+                  cursor: "pointer",
+                  background: addPhoneTab === "embedded" ? "#ffffff" : "transparent",
+                  color: addPhoneTab === "embedded" ? "#0f172a" : "#64748b",
+                  boxShadow: addPhoneTab === "embedded" ? "0 1px 3px rgba(0,0,0,0.1)" : "none",
+                }}
+              >
+                🌐 Meta Embedded Signup
+              </button>
+              <button
+                type="button"
+                onClick={() => setAddPhoneTab("meta")}
+                style={{
+                  flex: 1,
+                  padding: "7px 10px",
+                  borderRadius: 6,
+                  border: 0,
+                  fontSize: 11,
+                  fontWeight: 700,
+                  cursor: "pointer",
+                  background: addPhoneTab === "meta" ? "#ffffff" : "transparent",
+                  color: addPhoneTab === "meta" ? "#0f172a" : "#64748b",
+                  boxShadow: addPhoneTab === "meta" ? "0 1px 3px rgba(0,0,0,0.1)" : "none",
+                }}
+              >
+                ↗️ Meta WhatsApp Manager
+              </button>
+            </div>
 
-              <div style={{ background: "#f8fafc", border: "1px solid #e2e8f0", borderRadius: 10, padding: 14 }}>
-                <div style={{ fontSize: 12, fontWeight: 800, color: "#0f172a", marginBottom: 4 }}>
-                  Option 2: Meta WhatsApp Manager Link
+            {/* TAB 1: IN-APP DIRECT REGISTRATION */}
+            {addPhoneTab === "direct" && (
+              <form onSubmit={handleDirectAddPhone} style={{ display: "grid", gap: 14 }}>
+                {data?.accounts && data.accounts.length > 1 && (
+                  <div>
+                    <label style={formLabel}>Target WhatsApp Account (WABA)</label>
+                    <select
+                      value={directPhoneForm.wabaId || data.primaryAccount?.wabaId || ""}
+                      onChange={e => setDirectPhoneForm({ ...directPhoneForm, wabaId: e.target.value })}
+                      style={formInput}
+                    >
+                      {data.accounts.map(acc => (
+                        <option key={acc.id} value={acc.wabaId}>
+                          {acc.name} ({acc.wabaId})
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+                )}
+
+                <div style={{ display: "grid", gridTemplateColumns: "100px 1fr", gap: 10 }}>
+                  <div>
+                    <label style={formLabel}>Country Code</label>
+                    <input
+                      type="text"
+                      value={directPhoneForm.countryCode}
+                      onChange={e => setDirectPhoneForm({ ...directPhoneForm, countryCode: e.target.value.replace(/\D/g, "") })}
+                      placeholder="91"
+                      style={formInput}
+                    />
+                  </div>
+                  <div>
+                    <label style={formLabel}>Phone Number *</label>
+                    <input
+                      type="text"
+                      required
+                      value={directPhoneForm.phoneNumber}
+                      onChange={e => setDirectPhoneForm({ ...directPhoneForm, phoneNumber: e.target.value })}
+                      placeholder="e.g. 7824055618 or 7358012119"
+                      style={formInput}
+                    />
+                  </div>
                 </div>
-                <p style={{ fontSize: 11, color: "#64748b", margin: "0 0 10px", lineHeight: 1.5 }}>
-                  If you already added a number in Meta Business Suite, click below to open your phone numbers list or sync immediately into ZKWAConnect.
+
+                <div>
+                  <label style={formLabel}>Display Name (Verified WhatsApp Name) *</label>
+                  <input
+                    type="text"
+                    required
+                    value={directPhoneForm.displayName}
+                    onChange={e => setDirectPhoneForm({ ...directPhoneForm, displayName: e.target.value })}
+                    placeholder="e.g. ZKWAConnect Sales or Sai Mangala Care"
+                    style={formInput}
+                  />
+                  <span style={{ fontSize: 10, color: "#64748b", marginTop: 2, display: "block" }}>
+                    Must follow Meta Display Name Guidelines (represents your verified business name).
+                  </span>
+                </div>
+
+                <div style={{ display: "grid", gridTemplateColumns: "130px 1fr", gap: 10 }}>
+                  <div>
+                    <label style={formLabel}>6-Digit PIN *</label>
+                    <input
+                      type="password"
+                      maxLength={6}
+                      required
+                      value={directPhoneForm.pin}
+                      onChange={e => setDirectPhoneForm({ ...directPhoneForm, pin: e.target.value.replace(/\D/g, "") })}
+                      placeholder="123456"
+                      style={{ ...formInput, textAlign: "center", letterSpacing: "0.2em", fontWeight: 800 }}
+                    />
+                  </div>
+                  <div>
+                    <label style={formLabel}>Meta Phone ID (Optional if known)</label>
+                    <input
+                      type="text"
+                      value={directPhoneForm.phoneNumberId}
+                      onChange={e => setDirectPhoneForm({ ...directPhoneForm, phoneNumberId: e.target.value })}
+                      placeholder="Auto-provisioned on Meta if empty"
+                      style={formInput}
+                    />
+                  </div>
+                </div>
+
+                <div style={{ background: "#f8fafc", border: "1px solid #e2e8f0", borderRadius: 8, padding: "10px 12px", fontSize: 11, color: "#475569", lineHeight: 1.5 }}>
+                  💡 <strong>Direct Cloud API Binding:</strong> This sends a registration command straight to Meta Cloud API and provisions the channel inside ZKWAConnect immediately.
+                </div>
+
+                <div style={{ display: "flex", justifyContent: "flex-end", gap: 10, marginTop: 4 }}>
+                  <button
+                    type="button"
+                    onClick={() => setShowAddPhoneModal(false)}
+                    style={{ background: "#f1f5f9", border: "1px solid #cbd5e1", borderRadius: 8, padding: "8px 16px", fontSize: 12, fontWeight: 700, color: "#334155", cursor: "pointer" }}
+                  >
+                    Cancel
+                  </button>
+                  <button
+                    type="submit"
+                    disabled={addingPhone}
+                    style={{
+                      background: "#16a34a",
+                      color: "#fff",
+                      border: 0,
+                      borderRadius: 8,
+                      padding: "8px 18px",
+                      fontSize: 12,
+                      fontWeight: 800,
+                      cursor: addingPhone ? "not-allowed" : "pointer",
+                      display: "inline-flex",
+                      alignItems: "center",
+                      gap: 6,
+                    }}
+                  >
+                    {addingPhone ? "Registering on Meta…" : "🚀 Register & Connect Number"}
+                  </button>
+                </div>
+              </form>
+            )}
+
+            {/* TAB 2: GUIDED META EMBEDDED SIGNUP */}
+            {addPhoneTab === "embedded" && (
+              <div style={{ background: "#f0fdf4", border: "1.5px solid #86efac", borderRadius: 10, padding: 16 }}>
+                <div style={{ fontSize: 13, fontWeight: 800, color: "#166534", marginBottom: 6 }}>
+                  Guided Meta Embedded Signup Dialog
+                </div>
+                <p style={{ fontSize: 12, color: "#334155", margin: "0 0 14px", lineHeight: 1.5 }}>
+                  Launch official Meta dialog, enter your new phone number, and verify with SMS/Voice OTP. It will automatically attach to this workspace upon completion.
                 </p>
-                <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
+                <div style={{ display: "flex", justifyContent: "flex-end", gap: 10 }}>
+                  <button
+                    type="button"
+                    onClick={() => setShowAddPhoneModal(false)}
+                    style={{ background: "#ffffff", border: "1px solid #cbd5e1", borderRadius: 8, padding: "8px 14px", fontSize: 12, fontWeight: 700, color: "#334155", cursor: "pointer" }}
+                  >
+                    Cancel
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setShowAddPhoneModal(false)
+                      launchMetaEmbeddedSignup()
+                    }}
+                    style={{
+                      background: "#16a34a",
+                      color: "#fff",
+                      border: 0,
+                      borderRadius: 8,
+                      padding: "8px 18px",
+                      fontSize: 12,
+                      fontWeight: 700,
+                      cursor: "pointer",
+                    }}
+                  >
+                    ⚡ Launch Meta Dialog →
+                  </button>
+                </div>
+              </div>
+            )}
+
+            {/* TAB 3: META WHATSAPP MANAGER */}
+            {addPhoneTab === "meta" && (
+              <div style={{ background: "#f8fafc", border: "1px solid #e2e8f0", borderRadius: 10, padding: 16 }}>
+                <div style={{ fontSize: 13, fontWeight: 800, color: "#0f172a", marginBottom: 6 }}>
+                  Meta WhatsApp Manager &amp; Sync
+                </div>
+                <p style={{ fontSize: 12, color: "#64748b", margin: "0 0 14px", lineHeight: 1.5 }}>
+                  If you already added or migrated a phone number in Meta Business Suite, open WhatsApp Manager directly or click Sync to fetch all active numbers.
+                </p>
+                <div style={{ display: "flex", gap: 10, flexWrap: "wrap", justifyContent: "flex-end" }}>
                   <a
-                    href={`https://business.facebook.com/latest/whatsapp_manager/phone_numbers?business_id=${data?.primaryAccount?.businessId || "1185206983626614"}`}
+                    href={`https://business.facebook.com/latest/whatsapp_manager/phone_numbers?business_id=${data?.primaryAccount?.businessId || "246511357935583"}`}
                     target="_blank"
                     rel="noreferrer"
                     style={{
@@ -1943,9 +2495,9 @@ export function WhatsAppOnboardingManagementModule() {
                       border: "1px solid #cbd5e1",
                       color: "#2563eb",
                       textDecoration: "none",
-                      borderRadius: 6,
-                      padding: "7px 12px",
-                      fontSize: 11,
+                      borderRadius: 8,
+                      padding: "8px 14px",
+                      fontSize: 12,
                       fontWeight: 700,
                       display: "inline-flex",
                       alignItems: "center",
@@ -1964,9 +2516,9 @@ export function WhatsAppOnboardingManagementModule() {
                       background: "#0f172a",
                       color: "#fff",
                       border: 0,
-                      borderRadius: 6,
-                      padding: "7px 14px",
-                      fontSize: 11,
+                      borderRadius: 8,
+                      padding: "8px 16px",
+                      fontSize: 12,
                       fontWeight: 700,
                       cursor: "pointer",
                     }}
@@ -1975,17 +2527,7 @@ export function WhatsAppOnboardingManagementModule() {
                   </button>
                 </div>
               </div>
-            </div>
-
-            <div style={{ display: "flex", justifyContent: "flex-end" }}>
-              <button
-                type="button"
-                onClick={() => setShowAddPhoneModal(false)}
-                style={{ background: "#f1f5f9", border: "1px solid #cbd5e1", borderRadius: 8, padding: "8px 16px", fontSize: 12, fontWeight: 700, color: "#334155", cursor: "pointer" }}
-              >
-                Close
-              </button>
-            </div>
+            )}
           </div>
         </div>
       )}
@@ -2086,6 +2628,394 @@ export function WhatsAppOnboardingManagementModule() {
                 </button>
               </div>
             </form>
+          </div>
+        </div>
+      )}
+
+      {/* DELETE PHONE NUMBER CONFIRMATION MODAL */}
+      {phoneToDelete && (
+        <div style={{ position: "fixed", top: 0, left: 0, right: 0, bottom: 0, background: "rgba(15,23,42,0.65)", display: "flex", alignItems: "center", justifyContent: "center", zIndex: 110, padding: 20 }}>
+          <div style={{ background: "#ffffff", borderRadius: 14, maxWidth: 440, width: "100%", padding: 24, boxShadow: "0 20px 40px rgba(0,0,0,0.25)" }}>
+            <h3 style={{ fontFamily: "Sora, sans-serif", fontSize: 16, fontWeight: 800, color: "#991b1b", margin: "0 0 8px" }}>
+              🗑️ Delete Phone Number from Workspace?
+            </h3>
+            <p style={{ fontSize: 13, color: "#475569", margin: "0 0 12px", lineHeight: 1.5 }}>
+              Are you sure you want to delete phone number <strong>{phoneToDelete.phoneNumber}</strong> ({phoneToDelete.displayName || "Default"}) from this workspace?
+            </p>
+            <div style={{ background: "#fef2f2", border: "1px solid #fecaca", borderRadius: 8, padding: 10, fontSize: 11, color: "#7f1d1d", marginBottom: 16 }}>
+              ⚠️ This will remove the phone routing channel from ZKWAConnect. It does <strong>not</strong> alter your Meta Business Suite configuration.
+            </div>
+            <div style={{ display: "flex", justifyContent: "flex-end", gap: 10 }}>
+              <button
+                type="button"
+                onClick={() => setPhoneToDelete(null)}
+                style={{ background: "#f1f5f9", border: "1px solid #cbd5e1", borderRadius: 8, padding: "8px 14px", fontSize: 12, fontWeight: 700, color: "#334155", cursor: "pointer" }}
+              >
+                Cancel
+              </button>
+              <button
+                type="button"
+                onClick={handleDeletePhone}
+                disabled={deletingPhone}
+                style={{ background: "#dc2626", border: 0, borderRadius: 8, padding: "8px 16px", fontSize: 12, fontWeight: 800, color: "#ffffff", cursor: deletingPhone ? "not-allowed" : "pointer" }}
+              >
+                {deletingPhone ? "Deleting…" : "Confirm Delete Number"}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* DELETE WABA ACCOUNT CONFIRMATION MODAL */}
+      {wabaToDelete && (
+        <div style={{ position: "fixed", top: 0, left: 0, right: 0, bottom: 0, background: "rgba(15,23,42,0.65)", display: "flex", alignItems: "center", justifyContent: "center", zIndex: 110, padding: 20 }}>
+          <div style={{ background: "#ffffff", borderRadius: 14, maxWidth: 460, width: "100%", padding: 24, boxShadow: "0 20px 40px rgba(0,0,0,0.25)" }}>
+            <h3 style={{ fontFamily: "Sora, sans-serif", fontSize: 16, fontWeight: 800, color: "#991b1b", margin: "0 0 8px" }}>
+              🗑️ Delete WhatsApp Account from Workspace?
+            </h3>
+            <p style={{ fontSize: 13, color: "#475569", margin: "0 0 12px", lineHeight: 1.5 }}>
+              Are you sure you want to remove account <strong>{wabaToDelete.name}</strong> (<code>{wabaToDelete.wabaId}</code>) from this workspace?
+            </p>
+            <div style={{ background: "#fef2f2", border: "1px solid #fecaca", borderRadius: 8, padding: 10, fontSize: 11, color: "#7f1d1d", marginBottom: 16 }}>
+              ⚠️ This removes the duplicate or stale account record and its associated phone channels from this tenant workspace. This action does <strong>not</strong> delete the account from Meta Business Suite.
+            </div>
+            <div style={{ display: "flex", justifyContent: "flex-end", gap: 10 }}>
+              <button
+                type="button"
+                onClick={() => setWabaToDelete(null)}
+                style={{ background: "#f1f5f9", border: "1px solid #cbd5e1", borderRadius: 8, padding: "8px 14px", fontSize: 12, fontWeight: 700, color: "#334155", cursor: "pointer" }}
+              >
+                Cancel
+              </button>
+              <button
+                type="button"
+                onClick={handleDeleteWaba}
+                disabled={deletingWaba}
+                style={{ background: "#dc2626", border: 0, borderRadius: 8, padding: "8px 16px", fontSize: 12, fontWeight: 800, color: "#ffffff", cursor: deletingWaba ? "not-allowed" : "pointer" }}
+              >
+                {deletingWaba ? "Deleting…" : "Confirm Delete Account"}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* DEVELOPER APP & PERMISSIONS INSPECTOR MODAL */}
+      {showPermissionsInspector && (
+        <div style={{ position: "fixed", top: 0, left: 0, right: 0, bottom: 0, background: "rgba(15,23,42,0.65)", display: "flex", alignItems: "center", justifyContent: "center", zIndex: 100, padding: 20 }}>
+          <div style={{ background: "#ffffff", borderRadius: 16, maxWidth: 680, width: "100%", maxHeight: "90vh", display: "flex", flexDirection: "column", boxShadow: "0 25px 50px rgba(0,0,0,0.25)", overflow: "hidden" }}>
+            {/* MODAL HEADER */}
+            <div style={{ padding: "18px 24px", background: "linear-gradient(135deg, #4f46e5 0%, #7c3aed 100%)", color: "#fff", display: "flex", justifyContent: "space-between", alignItems: "center" }}>
+              <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
+                <span style={{ fontSize: 22 }}>🛡️</span>
+                <div>
+                  <h3 style={{ fontFamily: "Sora, sans-serif", fontSize: 16, fontWeight: 800, margin: 0 }}>
+                    Developer App &amp; Permissions Inspector
+                  </h3>
+                  <div style={{ fontSize: 11, opacity: 0.9, marginTop: 2 }}>
+                    Meta Developer App ID: <code>{permissionsData?.appId || "1710743377107186"}</code> &bull; Partner ID: <code>{permissionsData?.businessId || "246511357935583"}</code>
+                  </div>
+                </div>
+              </div>
+              <button
+                type="button"
+                onClick={() => setShowPermissionsInspector(false)}
+                style={{ background: "rgba(255,255,255,0.2)", border: 0, color: "#fff", borderRadius: "50%", width: 28, height: 28, display: "flex", alignItems: "center", justifyContent: "center", cursor: "pointer", fontSize: 16, fontWeight: 800 }}
+              >
+                ✕
+              </button>
+            </div>
+
+            {/* MODAL TABS */}
+            <div style={{ display: "flex", background: "#f8fafc", borderBottom: "1px solid #e2e8f0", padding: "0 18px" }}>
+              <TabButton active={inspectorTab === "permissions"} onClick={() => setInspectorTab("permissions")} label="🔑 App Review & Permissions" />
+              <TabButton active={inspectorTab === "api_test"} onClick={() => setInspectorTab("api_test")} label="⚡ Live Graph API Handshake" />
+              <TabButton active={inspectorTab === "roles"} onClick={() => setInspectorTab("roles")} label="👥 Sandbox Roles & Whitelist" />
+            </div>
+
+            {/* MODAL BODY */}
+            <div style={{ padding: 20, overflowY: "auto", flex: 1 }}>
+              {permissionsLoading ? (
+                <div style={{ textAlign: "center", padding: "40px 20px", color: "#64748b" }}>
+                  <div style={{ fontSize: 24, marginBottom: 8 }}>🔄</div>
+                  <div>Inspecting live Meta Graph API permissions and app configuration…</div>
+                </div>
+              ) : (
+                <>
+                  {/* TAB 1: PERMISSIONS & APP REVIEW */}
+                  {inspectorTab === "permissions" && (
+                    <div style={{ display: "grid", gap: 16 }}>
+                      {/* ACCESS TIER BADGE */}
+                      <div style={{
+                        background: permissionsData?.allAdvancedGranted ? "#f0fdf4" : "#fffbeb",
+                        border: `1.5px solid ${permissionsData?.allAdvancedGranted ? "#86efac" : "#fcd34d"}`,
+                        borderRadius: 10,
+                        padding: 14,
+                        display: "flex",
+                        alignItems: "flex-start",
+                        gap: 12
+                      }}>
+                        <span style={{ fontSize: 20 }}>{permissionsData?.allAdvancedGranted ? "✅" : "⚠️"}</span>
+                        <div>
+                          <strong style={{ fontSize: 13, color: permissionsData?.allAdvancedGranted ? "#166534" : "#92400e" }}>
+                            {permissionsData?.allAdvancedGranted
+                              ? "Full Production Advanced Access Active"
+                              : "Standard Access Active (App Review Required for General Public Onboarding)"}
+                          </strong>
+                          <p style={{ margin: "4px 0 0", fontSize: 11, color: "#475569", lineHeight: 1.5 }}>
+                            {permissionsData?.allAdvancedGranted
+                              ? "Any client or business can onboard their number without needing manual developer/tester role registration."
+                              : "Currently in Standard Access. External clients must be added under the 'Sandbox Roles' tab to send/receive live WhatsApp messages until Advanced Access is approved."}
+                          </p>
+                        </div>
+                      </div>
+
+                      {/* PERMISSIONS TABLE */}
+                      <div style={{ border: "1px solid #e2e8f0", borderRadius: 10, overflow: "hidden" }}>
+                        <table style={{ width: "100%", borderCollapse: "collapse", fontSize: 12, textAlign: "left" }}>
+                          <thead style={{ background: "#f8fafc", color: "#64748b" }}>
+                            <tr>
+                              <th style={{ padding: "10px 14px" }}>Permission</th>
+                              <th style={{ padding: "10px 14px" }}>Access Tier</th>
+                              <th style={{ padding: "10px 14px", textAlign: "right" }}>App Review Action</th>
+                            </tr>
+                          </thead>
+                          <tbody>
+                            {permissionsData?.requiredPermissions?.map((p: any) => (
+                              <tr key={p.permission} style={{ borderTop: "1px solid #f1f5f9" }}>
+                                <td style={{ padding: "12px 14px" }}>
+                                  <strong style={{ color: "#0f172a", display: "block" }}><code>{p.permission}</code></strong>
+                                  <span style={{ fontSize: 11, color: "#64748b" }}>{p.description}</span>
+                                </td>
+                                <td style={{ padding: "12px 14px" }}>
+                                  <span style={{
+                                    background: p.isAdvancedAccess ? "#dcfce7" : "#fef3c7",
+                                    color: p.isAdvancedAccess ? "#166534" : "#92400e",
+                                    padding: "3px 8px",
+                                    borderRadius: 12,
+                                    fontSize: 10,
+                                    fontWeight: 800,
+                                    textTransform: "uppercase"
+                                  }}>
+                                    {p.currentTier || "standard_access"}
+                                  </span>
+                                </td>
+                                <td style={{ padding: "12px 14px", textAlign: "right" }}>
+                                  <a
+                                    href={p.directSubmissionUrl}
+                                    target="_blank"
+                                    rel="noreferrer"
+                                    style={{
+                                      display: "inline-block",
+                                      background: p.isAdvancedAccess ? "#f1f5f9" : "#4f46e5",
+                                      color: p.isAdvancedAccess ? "#475569" : "#ffffff",
+                                      textDecoration: "none",
+                                      padding: "5px 10px",
+                                      borderRadius: 6,
+                                      fontSize: 11,
+                                      fontWeight: 700
+                                    }}
+                                  >
+                                    {p.isAdvancedAccess ? "View Details ↗" : "Request Advanced Access ↗"}
+                                  </a>
+                                </td>
+                              </tr>
+                            ))}
+                          </tbody>
+                        </table>
+                      </div>
+
+                      {/* QUICK LINKS */}
+                      <div style={{ display: "flex", gap: 10, flexWrap: "wrap", fontSize: 11 }}>
+                        <a href={permissionsData?.links?.appReviewDashboard} target="_blank" rel="noreferrer" style={{ color: "#4f46e5", fontWeight: 700, textDecoration: "none" }}>
+                          📋 Meta App Review Dashboard ↗
+                        </a>
+                        <span style={{ color: "#cbd5e1" }}>•</span>
+                        <a href={permissionsData?.links?.permissionsAndFeatures} target="_blank" rel="noreferrer" style={{ color: "#4f46e5", fontWeight: 700, textDecoration: "none" }}>
+                          🔑 Permissions &amp; Features Page ↗
+                        </a>
+                        <span style={{ color: "#cbd5e1" }}>•</span>
+                        <a href={permissionsData?.links?.appDashboard} target="_blank" rel="noreferrer" style={{ color: "#4f46e5", fontWeight: 700, textDecoration: "none" }}>
+                          ⚙️ Meta App Dashboard ↗
+                        </a>
+                      </div>
+                    </div>
+                  )}
+
+                  {/* TAB 2: LIVE GRAPH API HANDSHAKE */}
+                  {inspectorTab === "api_test" && (
+                    <div style={{ display: "grid", gap: 16 }}>
+                      <div style={{ background: "#f8fafc", border: "1px solid #e2e8f0", borderRadius: 10, padding: 16 }}>
+                        <h4 style={{ fontSize: 13, fontWeight: 800, color: "#0f172a", margin: "0 0 6px" }}>
+                          Live Meta Cloud API Connectivity Test
+                        </h4>
+                        <p style={{ fontSize: 12, color: "#64748b", margin: "0 0 14px", lineHeight: 1.5 }}>
+                          Tests bidirectional Graph API communication directly with Meta servers using your App credentials (<code>{permissionsData?.appId}</code>).
+                        </p>
+                        <button
+                          type="button"
+                          onClick={handleRunApiTest}
+                          disabled={apiTesting}
+                          style={{
+                            background: "#4f46e5",
+                            color: "#fff",
+                            border: 0,
+                            borderRadius: 8,
+                            padding: "9px 18px",
+                            fontSize: 12,
+                            fontWeight: 800,
+                            cursor: apiTesting ? "not-allowed" : "pointer",
+                          }}
+                        >
+                          {apiTesting ? "Testing Graph API Handshake…" : "⚡ Run Live Graph API Diagnostic Handshake"}
+                        </button>
+                      </div>
+
+                      {apiTestResult && (
+                        <div style={{
+                          background: apiTestResult.ok ? "#f0fdf4" : "#fef2f2",
+                          border: `1.5px solid ${apiTestResult.ok ? "#86efac" : "#fecaca"}`,
+                          borderRadius: 10,
+                          padding: 14
+                        }}>
+                          <div style={{ display: "flex", alignItems: "center", gap: 8, marginBottom: 6 }}>
+                            <span>{apiTestResult.ok ? "✅" : "❌"}</span>
+                            <strong style={{ fontSize: 13, color: apiTestResult.ok ? "#166534" : "#991b1b" }}>
+                              {apiTestResult.message || apiTestResult.error}
+                            </strong>
+                          </div>
+                          {apiTestResult.app && (
+                            <pre style={{ margin: "8px 0 0", background: "#fff", padding: 10, borderRadius: 6, fontSize: 11, color: "#334155", overflowX: "auto" }}>
+                              {JSON.stringify(apiTestResult.app, null, 2)}
+                            </pre>
+                          )}
+                        </div>
+                      )}
+                    </div>
+                  )}
+
+                  {/* TAB 3: ROLES & WHITELIST */}
+                  {inspectorTab === "roles" && (
+                    <div style={{ display: "grid", gap: 16 }}>
+                      <div style={{ background: "#eff6ff", border: "1px solid #bfdbfe", borderRadius: 10, padding: 14 }}>
+                        <div style={{ fontSize: 12, fontWeight: 800, color: "#1e40af", marginBottom: 4 }}>
+                          ℹ️ Why Add Roles? (Meta Standard Access Rule)
+                        </div>
+                        <p style={{ fontSize: 11, color: "#1e3a8a", margin: 0, lineHeight: 1.5 }}>
+                          Until Meta approves Advanced Access, only accounts added to the Developer App (as Tester, Developer, or Admin) can send/receive live WhatsApp messages. Add client Facebook IDs here to enable testing immediately.
+                        </p>
+                      </div>
+
+                      {/* ROLE GRANTER FORM */}
+                      <form onSubmit={handleGrantRole} style={{ background: "#f8fafc", border: "1px solid #e2e8f0", borderRadius: 10, padding: 16 }}>
+                        <h4 style={{ fontSize: 13, fontWeight: 800, color: "#0f172a", margin: "0 0 10px" }}>
+                          ➕ Grant App Access to Client / Tester
+                        </h4>
+                        <div style={{ display: "grid", gridTemplateColumns: "1fr 140px auto", gap: 10 }}>
+                          <input
+                            type="text"
+                            required
+                            placeholder="Enter Meta User ID (e.g. 100085492...)"
+                            value={newRoleUserId}
+                            onChange={e => setNewRoleUserId(e.target.value)}
+                            style={formInput}
+                          />
+                          <select
+                            value={newRoleType}
+                            onChange={e => setNewRoleType(e.target.value as any)}
+                            style={formInput}
+                          >
+                            <option value="testers">Tester</option>
+                            <option value="developers">Developer</option>
+                            <option value="administrators">Administrator</option>
+                          </select>
+                          <button
+                            type="submit"
+                            disabled={roleSubmitting || !newRoleUserId.trim()}
+                            style={{
+                              background: "#0f172a",
+                              color: "#fff",
+                              border: 0,
+                              borderRadius: 8,
+                              padding: "0 16px",
+                              fontSize: 12,
+                              fontWeight: 800,
+                              cursor: roleSubmitting ? "not-allowed" : "pointer"
+                            }}
+                          >
+                            {roleSubmitting ? "Granting…" : "Grant Role"}
+                          </button>
+                        </div>
+                      </form>
+
+                      {roleActionResult && (
+                        <div style={{
+                          background: roleActionResult.ok ? "#f0fdf4" : "#fef2f2",
+                          border: `1.5px solid ${roleActionResult.ok ? "#86efac" : "#fecaca"}`,
+                          borderRadius: 8,
+                          padding: 12,
+                          fontSize: 12,
+                          color: roleActionResult.ok ? "#166534" : "#991b1b"
+                        }}>
+                          {roleActionResult.message || roleActionResult.error}
+                          {roleActionResult.directUrl && (
+                            <div style={{ marginTop: 6 }}>
+                              <a href={roleActionResult.directUrl} target="_blank" rel="noreferrer" style={{ color: "#2563eb", fontWeight: 700, textDecoration: "none" }}>
+                                Open Meta Roles Console Directly ↗
+                              </a>
+                            </div>
+                          )}
+                        </div>
+                      )}
+
+                      {/* ACTIVE APP ROLES LIST */}
+                      <div>
+                        <h4 style={{ fontSize: 13, fontWeight: 800, color: "#334155", margin: "0 0 8px" }}>
+                          Current Registered App Roles
+                        </h4>
+                        <div style={{ border: "1px solid #e2e8f0", borderRadius: 8, overflow: "hidden" }}>
+                          <table style={{ width: "100%", borderCollapse: "collapse", fontSize: 12, textAlign: "left" }}>
+                            <thead style={{ background: "#f8fafc", color: "#64748b" }}>
+                              <tr>
+                                <th style={{ padding: "8px 12px" }}>User ID</th>
+                                <th style={{ padding: "8px 12px" }}>Role</th>
+                              </tr>
+                            </thead>
+                            <tbody>
+                              {permissionsData?.appRoles && permissionsData.appRoles.length > 0 ? (
+                                permissionsData.appRoles.map((r: any, idx: number) => (
+                                  <tr key={idx} style={{ borderTop: "1px solid #f1f5f9" }}>
+                                    <td style={{ padding: "8px 12px", fontFamily: "monospace" }}>{r.user || r.id}</td>
+                                    <td style={{ padding: "8px 12px", textTransform: "capitalize", fontWeight: 700 }}>{r.role}</td>
+                                  </tr>
+                                ))
+                              ) : (
+                                <tr>
+                                  <td colSpan={2} style={{ padding: "12px", textAlign: "center", color: "#64748b" }}>
+                                    No custom roles loaded or roles query requires Meta App Roles Console.
+                                  </td>
+                                </tr>
+                              )}
+                            </tbody>
+                          </table>
+                        </div>
+                      </div>
+                    </div>
+                  )}
+                </>
+              )}
+            </div>
+
+            {/* MODAL FOOTER */}
+            <div style={{ padding: "14px 20px", background: "#f8fafc", borderTop: "1px solid #e2e8f0", display: "flex", justifyContent: "flex-end" }}>
+              <button
+                type="button"
+                onClick={() => setShowPermissionsInspector(false)}
+                style={{ background: "#0f172a", color: "#fff", border: 0, borderRadius: 8, padding: "8px 18px", fontSize: 12, fontWeight: 800, cursor: "pointer" }}
+              >
+                Close Inspector
+              </button>
+            </div>
           </div>
         </div>
       )}
