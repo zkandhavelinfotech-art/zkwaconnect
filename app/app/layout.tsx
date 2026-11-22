@@ -97,6 +97,7 @@ export default function AppLayout({ children }:{ children:React.ReactNode }) {
   const [flyout, setFlyout] = useState<{id:string;top:number}|null>(null)
   const [drawer, setDrawer] = useState(false)
   const [createWorkspaceOpen, setCreateWorkspaceOpen] = useState(false)
+  const [switchingWorkspace, setSwitchingWorkspace] = useState(false)
   const flyoutRef = useRef<HTMLDivElement>(null)
 
   const active = findActive(pathname)
@@ -386,40 +387,62 @@ export default function AppLayout({ children }:{ children:React.ReactNode }) {
               <span style={{fontFamily:"Sora,sans-serif",fontSize:15,fontWeight:600,color:"#fff",whiteSpace:"nowrap"}}>{activeItem?.label ?? "ZKWAConnect"}</span>
             </nav>
             {me?.workspaces && me.workspaces.length > 1 && (
-              <div style={{ marginLeft: 6 }} className="zk-hide-xs">
+              <div style={{ marginLeft: 8, display: "inline-flex", alignItems: "center", gap: 6, position: "relative" }}>
+                <span
+                  title="Workspace Active Status"
+                  style={{
+                    display: "inline-block",
+                    width: 8,
+                    height: 8,
+                    borderRadius: "50%",
+                    background: "#25D366",
+                    boxShadow: "0 0 8px #25D366",
+                    flexShrink: 0,
+                  }}
+                />
                 <select
                   aria-label="Active Project Workspace"
                   value={me.workspace.id}
+                  disabled={switchingWorkspace}
                   onChange={async (e) => {
                     const orgId = e.target.value
                     if (orgId === "__NEW__") {
                       setCreateWorkspaceOpen(true)
                       return
                     }
+                    setSwitchingWorkspace(true)
                     try {
                       const res = await fetch("/api/workspaces/select", {
                         method: "POST",
                         headers: { "Content-Type": "application/json" },
                         body: JSON.stringify({ organizationId: orgId }),
                       })
-                      if (res.ok) window.location.reload()
-                    } catch {}
+                      if (res.ok) {
+                        window.location.reload()
+                      } else {
+                        setSwitchingWorkspace(false)
+                      }
+                    } catch {
+                      setSwitchingWorkspace(false)
+                    }
                   }}
                   style={{
-                    background: "rgba(0, 0, 0, 0.3)",
-                    color: "#86efac",
-                    border: "1.5px solid rgba(134, 239, 172, 0.5)",
+                    background: "rgba(0, 32, 26, 0.45)",
+                    color: "#a7f3d0",
+                    border: "1.5px solid rgba(37, 211, 102, 0.6)",
                     borderRadius: 20,
-                    padding: "4px 10px",
+                    padding: "4px 12px",
                     fontSize: 12,
                     fontWeight: 700,
-                    cursor: "pointer",
+                    cursor: switchingWorkspace ? "wait" : "pointer",
                     outline: "none",
+                    maxWidth: 240,
+                    textOverflow: "ellipsis",
                   }}
                 >
                   {me.workspaces.map(w => (
                     <option key={w.id} value={w.id} style={{ background: "#054640", color: "#fff" }}>
-                      🏢 {w.name} {w.id === me.workspace.id ? "(Current)" : ""}
+                      🏢 {w.name} {w.id === me.workspace.id ? "✓ (Active)" : ""}
                     </option>
                   ))}
                   {me?.user.isPlatformAdmin && (
@@ -428,6 +451,9 @@ export default function AppLayout({ children }:{ children:React.ReactNode }) {
                     </option>
                   )}
                 </select>
+                {switchingWorkspace && (
+                  <span style={{ fontSize: 11, color: "#86efac", fontWeight: 600 }}>Switching…</span>
+                )}
               </div>
             )}
           </div>

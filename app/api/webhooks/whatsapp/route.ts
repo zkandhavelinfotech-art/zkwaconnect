@@ -167,10 +167,12 @@ async function processMessage(
     update: profileName ? { name: profileName } : {},
   })
 
+  let isNewConversation = false
   let conversation = await prisma.conversation.findFirst({
     where: { organizationId, phoneNumberId: phoneNumber.id, contactId: contact.id, status: "OPEN" },
   })
   if (!conversation) {
+    isNewConversation = true
     conversation = await prisma.conversation.create({
       data: {
         organizationId,
@@ -237,7 +239,7 @@ async function processMessage(
   })
 
   // Trigger automation flow engine if applicable
-  if (body || replyId) {
+  if (body || replyId || message.type === "order") {
     try {
       await handleInboundMessage({
         organizationId,
@@ -247,6 +249,8 @@ async function processMessage(
         contact,
         text: body,
         replyId,
+        welcome: isNewConversation,
+        order: message.type === "order" ? (message as any).order : undefined,
         getAccessToken: async () => {
           const accessToken = await getMetaAccessToken(organizationId)
           if (!accessToken) throw new Error("No connected Meta token is available to send the workflow reply.")

@@ -5,7 +5,8 @@ import { FEATURES, type FeatureKey } from "@/lib/billing/features"
 
 type Stats = { openConversations: number; unread: number; contacts: number; optedIn: number; runningCampaigns: number; messagesSent: number; activeFlows: number
   whatsapp: { phoneNumber: string; displayName: string | null } | null }
-type Me = { user: { name: string; isPlatformAdmin?:boolean }; workspace: { name: string; walletBalance: number; currency: string }
+type Me = { user: { name: string; isPlatformAdmin?:boolean }; workspace: { id: string; name: string; walletBalance: number; currency: string }
+  workspaces?: { id: string; name: string; slug: string; role: string; isCurrent: boolean }[]
   plan: { name: string; status: string; interval: string; renewsOn: string | null; trialEndsAt: string | null } | null
   whatsapp: { connected: boolean; phoneNumber: string | null }
   access?: { onFree: boolean; internal?: boolean; planName: string | null; features: FeatureKey[]; messagesUsed: number; messagesLimit: number | null
@@ -50,9 +51,47 @@ export default function DashboardPage() {
         .zk-actions{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
         @media(max-width:1250px){.zk-dash-grid{grid-template-columns:minmax(0,1fr)}.zk-stats{grid-template-columns:repeat(2,minmax(0,1fr))}}
         @media(max-width:640px){.zk-stats,.zk-actions{grid-template-columns:minmax(0,1fr)}}`}</style>
-      <div style={{ marginBottom: 20 }}>
-        <h1 style={{ fontFamily: "Sora,sans-serif", fontSize: 24, fontWeight: 700, margin: 0 }}>{me?.workspace.name || "Dashboard"}</h1>
-        <p style={{ fontSize: 13, color: "#475569", margin: "4px 0 0" }}>Welcome back{me?.user.name ? `, ${me.user.name.split(" ")[0]}` : ""} 👋 Here&apos;s what&apos;s happening on WhatsApp.</p>
+      <div style={{ marginBottom: 20, display: "flex", justifyContent: "space-between", alignItems: "flex-end", flexWrap: "wrap", gap: 12 }}>
+        <div>
+          <h1 style={{ fontFamily: "Sora,sans-serif", fontSize: 24, fontWeight: 700, margin: 0 }}>{me?.workspace.name || "Dashboard"}</h1>
+          <p style={{ fontSize: 13, color: "#475569", margin: "4px 0 0" }}>Welcome back{me?.user.name ? `, ${me.user.name.split(" ")[0]}` : ""} 👋 Here&apos;s what&apos;s happening on WhatsApp.</p>
+        </div>
+        {me?.workspaces && me.workspaces.length > 1 && (
+          <div style={{ display: "inline-flex", alignItems: "center", gap: 8, background: "#fff", border: "1.5px solid #cbd5e1", borderRadius: 10, padding: "6px 14px", boxShadow: "0 1px 3px rgba(0,0,0,0.05)" }}>
+            <span style={{ fontSize: 14 }}>🏢</span>
+            <span style={{ fontSize: 12, fontWeight: 700, color: "#475569" }}>Workspace:</span>
+            <select
+              aria-label="Partner Workspace"
+              value={me.workspace.id}
+              onChange={async (e) => {
+                const orgId = e.target.value
+                try {
+                  const res = await fetch("/api/workspaces/select", {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({ organizationId: orgId }),
+                  })
+                  if (res.ok) window.location.reload()
+                } catch {}
+              }}
+              style={{
+                border: "none",
+                background: "transparent",
+                color: "#054640",
+                fontSize: 13,
+                fontWeight: 700,
+                cursor: "pointer",
+                outline: "none",
+              }}
+            >
+              {me.workspaces.map(w => (
+                <option key={w.id} value={w.id}>
+                  {w.name} {w.id === me.workspace.id ? "(Active)" : ""}
+                </option>
+              ))}
+            </select>
+          </div>
+        )}
       </div>
 
       <div className="zk-dash-grid">
