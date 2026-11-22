@@ -1,6 +1,7 @@
 "use client"
 import { useCallback, useEffect, useRef, useState } from "react"
 import { ProductPicker } from "@/components/inbox/ProductPicker"
+import { SendPaymentLinkModal } from "@/components/commerce/SendPaymentLinkModal"
 
 type Status = "OPEN"|"PENDING"|"RESOLVED"
 type ListItem = {
@@ -95,6 +96,7 @@ export default function InboxPage() {
   const [file,setFile] = useState<File|null>(null)
   const [quickOpen,setQuickOpen] = useState(false)
   const [productsOpen,setProductsOpen] = useState(false)
+  const [paymentModalOpen,setPaymentModalOpen] = useState(false)
   const [accessIssue,setAccessIssue] = useState<AccessIssue|null>(null)
   const fileRef = useRef<HTMLInputElement>(null)
   const endRef = useRef<HTMLDivElement>(null)
@@ -666,6 +668,7 @@ export default function InboxPage() {
                 <span style={{display:"flex",gap:6,visibility:conversation.channel==="INSTAGRAM"?"hidden":"visible"}}>
                   <button onClick={()=>setShowTemplates(true)} style={{border:"1px solid #e2e8f0",borderRadius:6,background:"#f8fafc",padding:"3px 9px",fontSize:11,color:"#475569",cursor:"pointer"}}>📋 Template</button>
                   <button onClick={()=>setProductsOpen(value=>!value)} style={{border:"1px solid #e2e8f0",borderRadius:6,background:"#f8fafc",padding:"3px 9px",fontSize:11,color:"#475569",cursor:"pointer"}}>🛍️ Products</button>
+                  <button onClick={()=>setPaymentModalOpen(true)} style={{border:"1.5px solid #86efac",borderRadius:6,background:"#f0fdf4",padding:"3px 9px",fontSize:11,color:"#166534",fontWeight:700,cursor:"pointer"}}>💳 Pay Link</button>
                   <button onClick={()=>setQuickOpen(value=>!value)} style={{border:"1px solid #e2e8f0",borderRadius:6,background:"#f8fafc",padding:"3px 9px",fontSize:11,color:"#475569",cursor:"pointer"}}>
                     ⚡ Quick replies{detail.quickReplies.length?` (${detail.quickReplies.length})`:""}</button>
                 </span>
@@ -864,6 +867,25 @@ export default function InboxPage() {
             </form>
           </div>
         </div>
+      )}
+
+      {paymentModalOpen && conversation && (
+        <SendPaymentLinkModal
+          order={{
+            id: `temp-${Date.now()}`,
+            orderNumber: `WA-${Date.now().toString(36).toUpperCase()}`,
+            total: 0,
+            currency: "INR",
+            customerName: contact?.name || null,
+            customerPhone: contact?.phone || null,
+            conversationId: conversation.id,
+          }}
+          onClose={() => setPaymentModalOpen(false)}
+          onSuccess={() => {
+            setPaymentModalOpen(false)
+            if (selectedId) loadDetail(selectedId).catch(() => null)
+          }}
+        />
       )}
     </div>
   )

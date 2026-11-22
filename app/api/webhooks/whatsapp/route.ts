@@ -6,6 +6,7 @@ import { getMetaAccessToken } from "@/lib/onboarding/context"
 import { handleInboundMessage } from "@/lib/flows/engine"
 import { applyTemplateEvent } from "@/lib/whatsapp/template-events"
 import { emitEvent } from "@/lib/developer/webhooks"
+import { recordWhatsAppOrder } from "@/lib/commerce/orders"
 
 export const runtime = "nodejs"
 
@@ -143,7 +144,7 @@ async function processMessage(
   })
   if (prior) return
 
-  const body =
+  let body =
     message.text?.body ||
     message.interactive?.button_reply?.title ||
     message.interactive?.list_reply?.title ||
@@ -179,6 +180,27 @@ async function processMessage(
         lastMessageAt: parseTimestamp(message.timestamp),
       },
     })
+  }
+
+  // In-Chat Cart / Order handling (Meta WhatsApp Commerce for ZKCommerce)
+  if (message.type === "order" && (message as any).order) {
+    try {
+      const token = await getMetaAccessToken(organizationId)
+      const orderRes = await recordWhatsAppOrder({
+        organizationId,
+        contactId: contact.id,
+        conversationId: conversation.id,
+        messageId: message.id,
+        order: (message as any).order,
+        customerName: profileName || null,
+        phone: message.from,
+        token,
+      })
+      body = orderRes.summary || "🛒 Order Received"
+    } catch (orderErr) {
+      console.error("[Webhook] Failed to record WhatsApp order:", orderErr)
+      body = "🛒 Incoming Cart / Order"
+    }
   }
 
   const createdMessage = await prisma.message.create({

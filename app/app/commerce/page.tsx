@@ -1,6 +1,7 @@
 "use client"
 import { useCallback, useEffect, useState } from "react"
 import { AbandonedCartBotManager } from "@/components/commerce/AbandonedCartBotManager"
+import { SendPaymentLinkModal } from "@/components/commerce/SendPaymentLinkModal"
 
 type Item = { sku: string; name: string; quantity: number; price: number }
 type Order = { id: string; source: string; orderNumber: string | null; status: string; paymentMethod: string | null; codStatus: string | null; currency: string; total: number
@@ -24,6 +25,7 @@ function Orders() {
   const [q, setQ] = useState("")
   const [editing, setEditing] = useState<{ id: string; status: string; trackingNumber: string; trackingUrl: string; notify: boolean } | null>(null)
   const [message, setMessage] = useState("")
+  const [paymentModalOrder, setPaymentModalOrder] = useState<Order | null>(null)
   const load = useCallback(() => fetch(`/api/commerce/orders?${new URLSearchParams({ ...(tab ? { status: tab } : {}), ...(q ? { q } : {}) })}`)
     .then(response => response.json()).then(body => body.error ? setMessage(body.error) : setData(body)), [tab, q])
   useEffect(() => { load() }, [load])
@@ -66,9 +68,25 @@ function Orders() {
               <td style={{ padding: 10 }}><span style={{ background: bg, color: fg, borderRadius: 20, padding: "3px 9px", fontWeight: 700, fontSize: 11 }}>{order.status === "CHECKOUT" ? "Abandoned" : order.status.toLowerCase()}</span>
                 {order.trackingNumber && <div style={{ color: "#71817e", marginTop: 4 }}>🚚 {order.trackingNumber}</div>}</td>
               <td style={{ padding: 10, whiteSpace: "nowrap" }}>
-                {order.conversationId && <a href="/app/inbox" style={{ color: "#075e54", fontWeight: 700, marginRight: 10, textDecoration: "none" }}>Chat</a>}
-                {order.contactId && order.source === "WHATSAPP" && <a href={`/app/payments?contact=${order.contactId}&order=${order.id}&amount=${order.total}&description=${encodeURIComponent(`Order ${order.orderNumber || ""}`)}`}
-                  style={{ color: "#075e54", fontWeight: 700, marginRight: 10, textDecoration: "none" }}>Payment link</a>}
+                {order.conversationId && <a href={`/app/inbox?c=${order.conversationId}`} style={{ color: "#075e54", fontWeight: 700, marginRight: 8, textDecoration: "none" }}>Chat</a>}
+                <button
+                  type="button"
+                  onClick={() => setPaymentModalOrder(order)}
+                  style={{
+                    border: "1.5px solid #86efac",
+                    borderRadius: 6,
+                    background: "#f0fdf4",
+                    color: "#166534",
+                    fontWeight: 700,
+                    fontSize: 11,
+                    padding: "4px 8px",
+                    cursor: "pointer",
+                    marginRight: 8,
+                  }}
+                  title="Generate & Dispatch UPI or Razorpay payment link"
+                >
+                  💳 Pay Link
+                </button>
                 {order.status !== "CHECKOUT" && <button onClick={() => setEditing({ id: order.id, status: order.status, trackingNumber: order.trackingNumber || "", trackingUrl: order.trackingUrl || "", notify: order.source === "WHATSAPP" })}
                   style={{ border: 0, background: "none", color: "#075e54", fontWeight: 700, cursor: "pointer", padding: 0 }}>Update</button>}
                 {editing?.id === order.id && <div style={{ display: "grid", gap: 6, marginTop: 8, minWidth: 220 }}>
@@ -81,6 +99,14 @@ function Orders() {
                 </div>}
               </td></tr> })}</tbody></table></div>}
     </section>
+
+    {paymentModalOrder && (
+      <SendPaymentLinkModal
+        order={paymentModalOrder}
+        onClose={() => setPaymentModalOrder(null)}
+        onSuccess={() => load()}
+      />
+    )}
   </>
 }
 
@@ -88,6 +114,7 @@ function Catalog() {
   const [accounts, setAccounts] = useState<Account[] | null>(null)
   const [catalogs, setCatalogs] = useState<{ id: string; name: string; product_count?: number }[]>([])
   const [choice, setChoice] = useState("")
+  const [manualCatalogId, setManualCatalogId] = useState("")
   const [products, setProducts] = useState<Product[] | null>(null)
   const [q, setQ] = useState("")
   const [adding, setAdding] = useState(false)
@@ -122,15 +149,81 @@ function Catalog() {
     {notice && <div role="status" style={{ padding: 10, background: "#eaf8f1", color: "#176b4b", borderRadius: 6, marginBottom: 12, fontSize: 13 }}>{notice}</div>}
     {accounts.map(account => <section key={account.id} style={card}>
       <h2 style={{ fontFamily: "Sora,sans-serif", fontSize: 15, margin: "0 0 8px" }}>{account.name}</h2>
-      {account.catalog && "id" in account.catalog ? <div style={{ fontSize: 13 }}>📦 Catalog connected: <strong>{account.catalog.name}</strong> <span style={{ color: "#94a3b8" }}>({account.catalog.id})</span>
-        <a href={`https://business.facebook.com/commerce/catalogs/${account.catalog.id}/products`} target="_blank" rel="noreferrer" style={{ marginLeft: 10, color: "#075e54", fontWeight: 700, fontSize: 12 }}>Open in Commerce Manager ↗</a></div>
-        : <div style={{ display: "flex", gap: 8, flexWrap: "wrap", alignItems: "center", fontSize: 13 }}>
-          No catalog connected.
-          {catalogs.length ? <><select value={choice} onChange={event => setChoice(event.target.value)} style={input}><option value="">Choose a catalog…</option>
-            {catalogs.map(item => <option key={item.id} value={item.id}>{item.name}{item.product_count !== undefined ? ` (${item.product_count} products)` : ""}</option>)}</select>
-            <button disabled={!choice} onClick={async () => { if (await post("/api/commerce", { action: "connect", wabaId: account.id, catalogId: choice })) load() }} style={primary}>Connect</button></>
-            : <a href="https://business.facebook.com/commerce/" target="_blank" rel="noreferrer" style={{ color: "#075e54", fontWeight: 700 }}>Create a catalog in Commerce Manager ↗</a>}
-        </div>}
+      {account.catalog && "id" in account.catalog ? (
+        <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: 10, background: "#f0fdf4", border: "1px solid #bbf7d0", padding: "10px 14px", borderRadius: 8 }}>
+          <div style={{ fontSize: 13 }}>
+            📦 Catalog Connected: <strong>{account.catalog.name}</strong> <span style={{ color: "#64748b" }}>({account.catalog.id})</span>
+            <a href={`https://business.facebook.com/commerce/catalogs/${account.catalog.id}/products`} target="_blank" rel="noreferrer" style={{ marginLeft: 12, color: "#166534", fontWeight: 700, fontSize: 12 }}>Open in Meta Commerce Manager ↗</a>
+          </div>
+          <button
+            type="button"
+            onClick={async () => {
+              if (account.catalog && "id" in account.catalog && confirm(`Disconnect catalog from ${account.name}?`)) {
+                if (await post("/api/commerce", { action: "disconnect", wabaId: account.id, catalogId: account.catalog.id })) load()
+              }
+            }}
+            style={{ ...primary, background: "#fee2e2", color: "#991b1b", border: "1px solid #fecaca", padding: "6px 12px" }}
+          >
+            Disconnect Catalog
+          </button>
+        </div>
+      ) : (
+        <div style={{ display: "grid", gap: 10, background: "#f8fafc", border: "1px solid #e2e8f0", padding: 14, borderRadius: 8 }}>
+          <div style={{ fontSize: 13, fontWeight: 700, color: "#334155" }}>
+            Connect Meta Commerce Manager Catalog
+          </div>
+          <p style={{ fontSize: 12, color: "#64748b", margin: 0 }}>
+            Connect your Facebook Catalog so customers can browse products, send in-chat carts, and receive Single / Multi-product message cards.
+          </p>
+
+          <div style={{ display: "flex", gap: 8, flexWrap: "wrap", alignItems: "center", fontSize: 13, marginTop: 4 }}>
+            {catalogs.length > 0 && (
+              <>
+                <select value={choice} onChange={event => setChoice(event.target.value)} style={input}>
+                  <option value="">Select Discovered Catalog…</option>
+                  {catalogs.map(item => (
+                    <option key={item.id} value={item.id}>
+                      {item.name} {item.product_count !== undefined ? `(${item.product_count} products)` : ""}
+                    </option>
+                  ))}
+                </select>
+                <button
+                  disabled={!choice}
+                  onClick={async () => {
+                    if (await post("/api/commerce", { action: "connect", wabaId: account.id, catalogId: choice })) load()
+                  }}
+                  style={primary}
+                >
+                  Connect Selected
+                </button>
+                <span style={{ fontSize: 12, color: "#94a3b8" }}>— OR —</span>
+              </>
+            )}
+
+            <input
+              value={manualCatalogId}
+              onChange={event => setManualCatalogId(event.target.value.replace(/\D/g, ""))}
+              placeholder="Paste Facebook Catalog ID (e.g. 1290742346350527)"
+              style={{ ...input, minWidth: 260 }}
+            />
+            <button
+              disabled={!manualCatalogId}
+              onClick={async () => {
+                if (await post("/api/commerce", { action: "connect", wabaId: account.id, catalogId: manualCatalogId })) {
+                  setManualCatalogId("")
+                  load()
+                }
+              }}
+              style={{ ...primary, background: "#16a34a" }}
+            >
+              Connect Catalog ID
+            </button>
+            <a href="https://business.facebook.com/commerce/" target="_blank" rel="noreferrer" style={{ marginLeft: 6, color: "#075e54", fontWeight: 700, fontSize: 12 }}>
+              Create in Commerce Manager ↗
+            </a>
+          </div>
+        </div>
+      )}
       {account.phones.map(phone => "error" in phone.settings ? <p key={phone.id} style={{ fontSize: 12, color: "#94a3b8" }}>{phone.phoneNumber}: shopping settings unavailable ({phone.settings.error})</p> :
         <div key={phone.id} style={{ display: "flex", gap: 14, alignItems: "center", flexWrap: "wrap", marginTop: 10, fontSize: 13 }}>
           <strong>{phone.displayName || phone.phoneNumber}</strong>

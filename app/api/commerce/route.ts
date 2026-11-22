@@ -3,7 +3,7 @@ import { z } from "zod"
 import { prisma } from "@/lib/db/prisma"
 import { errorStatus, requireMember } from "@/lib/auth/member"
 import { getMetaAccessToken } from "@/lib/onboarding/context"
-import { businessCatalogs, commerceSettings, connectCatalog, connectedCatalog, updateCommerceSettings } from "@/lib/commerce/catalog"
+import { businessCatalogs, commerceSettings, connectCatalog, connectedCatalog, disconnectCatalog, updateCommerceSettings } from "@/lib/commerce/catalog"
 
 const fail = (error: unknown) => NextResponse.json({ error: error instanceof z.ZodError ? error.issues[0]?.message : error instanceof Error ? error.message : "Failed" },
   { status: errorStatus(error) })
@@ -30,7 +30,8 @@ export async function GET() {
 }
 
 const schema = z.discriminatedUnion("action", [
-  z.object({ action: z.literal("connect"), wabaId: z.string().min(1), catalogId: z.string().regex(/^\d+$/, "Pick a catalog.") }),
+  z.object({ action: z.literal("connect"), wabaId: z.string().min(1), catalogId: z.string().regex(/^\d+$/, "Catalog ID must be a numeric ID (e.g. 1290742346350527).") }),
+  z.object({ action: z.literal("disconnect"), wabaId: z.string().min(1), catalogId: z.string().min(1) }),
   z.object({ action: z.literal("settings"), phoneId: z.string().min(1), cartEnabled: z.boolean(), catalogVisible: z.boolean() }),
 ])
 
@@ -41,10 +42,16 @@ export async function POST(request: Request) {
     if (!token) return NextResponse.json({ error: "Connect Facebook first." }, { status: 409 })
     const input = schema.parse(await request.json())
     if (input.action === "connect") {
-      const waba = await prisma.waba.findFirst({ where: { id: input.wabaId, organizationId } })
+      const waba = await prisma.waba.findFirst({ where: { OR: [{ id: input.wabaId }, { wabaId: input.wabaId }], organizationId } })
       if (!waba) return NextResponse.json({ error: "WhatsApp account not found." }, { status: 404 })
       await connectCatalog(waba.wabaId, input.catalogId, token)
-      return NextResponse.json({ ok: true, message: "Catalog connected. Turn on the cart and catalog for your number below." })
+      return NextResponse.json({ ok: true, message: `Catalog ${input.catalogId} connected to ${waba.name}. Turn on the cart and catalog for your number below.` })
+    }
+    if (input.action === "disconnect") {
+      const waba = await prisma.waba.findFirst({ where: { OR: [{ id: input.wabaId }, { wabaId: input.wabaId }], organizationId } })
+      if (!waba) return NextResponse.json({ error: "WhatsApp account not found." }, { status: 404 })
+      await disconnectCatalog(waba.wabaId, input.catalogId, token)
+      return NextResponse.json({ ok: true, message: `Catalog disconnected from ${waba.name}.` })
     }
     const phone = await prisma.phoneNumber.findFirst({ where: { id: input.phoneId, waba: { organizationId } } })
     if (!phone) return NextResponse.json({ error: "Phone number not found." }, { status: 404 })

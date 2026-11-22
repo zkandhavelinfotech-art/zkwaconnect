@@ -20,6 +20,10 @@ export async function connectCatalog(wabaId: string, catalogId: string, token: s
   await metaGraph(`${wabaId}/product_catalogs`, token, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ catalog_id: catalogId }) })
 }
 
+export async function disconnectCatalog(wabaId: string, catalogId: string, token: string) {
+  await metaGraph(`${wabaId}/product_catalogs?catalog_id=${catalogId}`, token, { method: "DELETE" })
+}
+
 export async function commerceSettings(phoneNumberId: string, token: string) {
   const result = await metaGraph<{ data?: { is_cart_enabled?: boolean; is_catalog_visible?: boolean }[] }>(`${phoneNumberId}/whatsapp_commerce_settings`, token)
   return { cartEnabled: Boolean(result.data?.[0]?.is_cart_enabled), catalogVisible: Boolean(result.data?.[0]?.is_catalog_visible) }

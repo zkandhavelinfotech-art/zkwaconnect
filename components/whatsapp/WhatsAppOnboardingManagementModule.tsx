@@ -1182,6 +1182,37 @@ export function WhatsAppOnboardingManagementModule() {
                   <HealthBox label="Quality Rating" value={phone?.qualityRating || "GREEN"} />
                   <HealthBox label="Messaging Tier" value={data?.health.messagingLimit || "TIER_250"} />
                 </div>
+
+                {/* ZKCOMMERCE & META CATALOG INTEGRATION CARD */}
+                <div style={{ marginTop: 14, background: "linear-gradient(135deg, #f0fdf4 0%, #eff6ff 100%)", border: "1.5px solid #86efac", borderRadius: 10, padding: "14px 18px", display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: 12 }}>
+                  <div>
+                    <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
+                      <span style={{ fontSize: 18 }}>🛍️</span>
+                      <strong style={{ fontSize: 13, color: "#166534" }}>ZKCommerce Meta Catalog &amp; Cart Engine</strong>
+                      <span style={{ background: "#dcfce7", color: "#15803d", padding: "2px 8px", borderRadius: 10, fontSize: 10, fontWeight: 800 }}>ACTIVE</span>
+                    </div>
+                    <div style={{ fontSize: 12, color: "#334155", marginTop: 4 }}>
+                      Send Single &amp; Multi-Product cards, receive WhatsApp carts, and dispatch instant UPI / Razorpay payment links.
+                    </div>
+                  </div>
+                  <a
+                    href="/app/commerce#catalog"
+                    style={{
+                      background: "#075e54",
+                      color: "#fff",
+                      textDecoration: "none",
+                      padding: "8px 14px",
+                      borderRadius: 8,
+                      fontSize: 12,
+                      fontWeight: 700,
+                      display: "inline-flex",
+                      alignItems: "center",
+                      gap: 6,
+                    }}
+                  >
+                    Manage Facebook Catalog →
+                  </a>
+                </div>
               </div>
 
               {/* 6-STAGE STEPPER */}
