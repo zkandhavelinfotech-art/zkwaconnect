@@ -651,7 +651,7 @@ export function RtaConnectorHub() {
       if (!res.ok && !json.dbDeleted) throw new Error(json.error || "Failed to delete duplicate account")
       setDuplicateActionAlert({
         type: "success",
-        text: json.message || `✓ Duplicate account ${waba.id} successfully purged from your workspace!`,
+        text: json.message || `✓ Duplicate account ${waba.id} processed successfully.`,
       })
       setDuplicateToDelete(null)
       await loadData()
@@ -2654,9 +2654,6 @@ export function RtaConnectorHub() {
                     </div>
                   </div>
                 )}
-              </div>
-            )
-          })()}
               </div>
             )
           })()}

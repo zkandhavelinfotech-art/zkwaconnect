@@ -31,7 +31,7 @@ async function inspectPublicFacebookUrl(url: string) {
 
     const html = await res.text()
     const ogTitle = html.match(/<meta\s+property=["']og:title["']\s+content=["']([^"']+)["']/i) ||
-                    html.match(/<title>([^<]+)<\/title>/i)
+      html.match(/<title>([^<]+)<\/title>/i)
     const title = ogTitle ? ogTitle[1].replace(/\s*\|\s*Facebook$/i, "").trim() : null
 
     const alUrl = html.match(/content=["']fb:\/\/(?:profile|page)\/(\d+)["']/i)
@@ -115,8 +115,8 @@ export async function GET(request: NextRequest) {
 
     const token = connection?.accessTokenEncrypted
       ? (() => {
-          try { return decryptMetaToken(connection.accessTokenEncrypted!) } catch { return null }
-        })()
+        try { return decryptMetaToken(connection.accessTokenEncrypted!) } catch { return null }
+      })()
       : null
 
     // 1. Fetch Business Portfolio details & Cross-Portfolio WABAs
@@ -163,7 +163,7 @@ export async function GET(request: NextRequest) {
           token
         )
         if (wabasRes.data) ownedWabas.push(...wabasRes.data)
-      } catch (_) {}
+      } catch (_) { }
 
       // 1d. Direct Live Probe for Official RTA WABA 1290742346350527
       try {
@@ -174,7 +174,7 @@ export async function GET(request: NextRequest) {
         if (directWaba?.id && !ownedWabas.some(w => w.id === directWaba.id)) {
           ownedWabas.unshift(directWaba)
         }
-      } catch (_) {}
+      } catch (_) { }
 
       // 1e. Fetch phone numbers for each WABA
       for (const w of ownedWabas) {
@@ -196,17 +196,17 @@ export async function GET(request: NextRequest) {
       try {
         const appsRes = await metaGraph<{ data: any[] }>(`${RTA_PRIMARY_WABA_ID}/subscribed_apps`, token)
         subscribedApps = appsRes.data || []
-      } catch (_) {}
+      } catch (_) { }
 
       try {
         const usersRes = await metaGraph<{ data: any[] }>(`${RTA_PRIMARY_WABA_ID}/assigned_users?fields=id,name,tasks`, token)
         assignedUsers = usersRes.data || []
-      } catch (_) {}
+      } catch (_) { }
 
       try {
         const tplRes = await metaGraph<{ data: any[] }>(`${RTA_PRIMARY_WABA_ID}/message_templates?status=APPROVED&limit=15`, token)
         approvedTemplates = tplRes.data || []
-      } catch (_) {}
+      } catch (_) { }
 
       // Direct Live Probe for RTA Phone 1065285676669805 (+91 77957 83535)
       try {
@@ -520,8 +520,8 @@ export async function POST(request: NextRequest) {
 
     const token = connection?.accessTokenEncrypted
       ? (() => {
-          try { return decryptMetaToken(connection.accessTokenEncrypted!) } catch { return null }
-        })()
+        try { return decryptMetaToken(connection.accessTokenEncrypted!) } catch { return null }
+      })()
       : null
 
     if (!token) {
@@ -750,7 +750,7 @@ export async function POST(request: NextRequest) {
           if (ownedRes.data && ownedRes.data.length > 0) {
             resolvedWabaId = ownedRes.data[0].id
           }
-        } catch (_) {}
+        } catch (_) { }
       }
 
       // If still no WABA found, create a new one automatically under the Business Portfolio (AiSensy method)
@@ -788,7 +788,7 @@ export async function POST(request: NextRequest) {
           resolvedPhoneId = match.id
           verificationStatus = match.code_verification_status || "PENDING_VERIFICATION"
         }
-      } catch (_) {}
+      } catch (_) { }
 
       let partnerConflict = false
       let partnerConflictMessage = ""
@@ -874,7 +874,7 @@ export async function POST(request: NextRequest) {
       })
 
       // Subscribe webhooks
-      try { await subscribeWaba(resolvedWabaId, token) } catch (_) {}
+      try { await subscribeWaba(resolvedWabaId, token) } catch (_) { }
 
       return NextResponse.json({
         ok: true,
@@ -957,7 +957,7 @@ export async function POST(request: NextRequest) {
         if (metaPhoneDetails?.code_verification_status === "VERIFIED" || metaPhoneDetails?.status === "CONNECTED") {
           isAlreadyVerifiedOnMeta = true
         }
-      } catch (_) {}
+      } catch (_) { }
 
       // 1. Verify OTP with Meta (only if not already marked verified)
       if (!isAlreadyVerifiedOnMeta) {
@@ -992,7 +992,7 @@ export async function POST(request: NextRequest) {
             body: regParams,
           }
         )
-      } catch (_) {}
+      } catch (_) { }
 
       // 3. Ensure RTA WABA exists in DB
       let rtaWaba = await prisma.waba.findFirst({
@@ -1190,7 +1190,7 @@ export async function POST(request: NextRequest) {
         })
 
         // Subscribe webhooks
-        try { await subscribeWaba(newWabaId, token) } catch (_) {}
+        try { await subscribeWaba(newWabaId, token) } catch (_) { }
 
         return NextResponse.json({
           ok: true,
@@ -1330,77 +1330,77 @@ export async function POST(request: NextRequest) {
           console.warn(`Phone deregistration notice for ${phoneNumberId}:`, deregErr.message)
         }
 
-        try {
-          await metaGraph(`${phoneNumberId}`, token, { method: "DELETE" })
-          phoneDeletedSuccess = true
-        } catch (delPhoneErr: any) {
-          console.warn(`Phone delete notice for ${phoneNumberId}:`, delPhoneErr.message)
+          try {
+            await metaGraph(`${phoneNumberId}`, token, { method: "DELETE" })
+            phoneDeletedSuccess = true
+          } catch (delPhoneErr: any) {
+            console.warn(`Phone delete notice for ${phoneNumberId}:`, delPhoneErr.message)
+          }
         }
-      }
 
-      // 2. Attempt to unsubscribe apps from this duplicate WABA
-      try {
-        await metaGraph(`${wabaId}/subscribed_apps`, token, { method: "DELETE" })
-        appUnsubscribed = true
-      } catch (_) {}
+        // 2. Attempt to unsubscribe apps from this duplicate WABA
+        try {
+          await metaGraph(`${wabaId}/subscribed_apps`, token, { method: "DELETE" })
+          appUnsubscribed = true
+        } catch (_) { }
 
-      // 3. Purge from local workspace database (phone numbers + WABA)
-      let dbDeleted = false
-      try {
-        const deletedPhones = await prisma.phoneNumber.deleteMany({
-          where: {
-            OR: [
-              { waba: { wabaId } },
-              ...(phoneNumberId && phoneNumberId !== RTA_PRIMARY_PHONE_ID ? [{ phoneNumberId }] : []),
-            ],
-          },
+        // 3. Purge from local workspace database (phone numbers + WABA)
+        let dbDeleted = false
+        try {
+          const deletedPhones = await prisma.phoneNumber.deleteMany({
+            where: {
+              OR: [
+                { waba: { wabaId } },
+                ...(phoneNumberId && phoneNumberId !== RTA_PRIMARY_PHONE_ID ? [{ phoneNumberId }] : []),
+              ],
+            },
+          })
+          const deletedWaba = await prisma.waba.deleteMany({
+            where: { wabaId },
+          })
+          dbDeleted = (deletedPhones.count > 0 || deletedWaba.count > 0)
+        } catch (dbErr: any) {
+          console.warn("DB purge error:", dbErr)
+        }
+
+        // 4. Mark WABA as purged so it dynamically updates the count
+        await markWabasAsPurged([wabaId])
+
+        return NextResponse.json({
+          ok: true,
+          success: true,
+          wabaId,
+          metaDeleted: deregisterSuccess || phoneDeletedSuccess || appUnsubscribed,
+          dbDeleted: true,
+          deregisterSuccess,
+          phoneDeletedSuccess,
+          appUnsubscribed,
+          metaNotice: "Meta Cloud API policy does not permit HTTP DELETE on top-level business accounts (WABAs). Top-level containers must be removed via Meta Business Suite. The duplicate WABA has been unlinked and purged from this workspace.",
+          message: `✓ Duplicate account ${wabaId} successfully purged from your workspace! Attached test numbers deregistered. To permanently delete the empty asset container from Meta, click the direct link below to Meta Business Suite.`,
+          deepLink: `https://business.facebook.com/latest/settings/business_users?business_id=${RTA_WABA_PORTFOLIO_ID}`,
         })
-        const deletedWaba = await prisma.waba.deleteMany({
-          where: { wabaId },
-        })
-        dbDeleted = (deletedPhones.count > 0 || deletedWaba.count > 0)
-      } catch (dbErr: any) {
-        console.warn("DB purge error:", dbErr)
       }
-
-      // 4. Mark WABA as purged so it dynamically updates the count
-      await markWabasAsPurged([wabaId])
-
-      return NextResponse.json({
-        ok: true,
-        success: true,
-        wabaId,
-        metaDeleted: deregisterSuccess || phoneDeletedSuccess || appUnsubscribed,
-        dbDeleted: true,
-        deregisterSuccess,
-        phoneDeletedSuccess,
-        appUnsubscribed,
-        metaNotice: "Meta Cloud API policy does not permit HTTP DELETE on top-level business accounts (WABAs). Top-level containers must be removed via Meta Business Suite. The duplicate WABA has been unlinked and purged from this workspace.",
-        message: `✓ Duplicate account ${wabaId} successfully purged from your workspace! Attached test numbers deregistered. To permanently delete the empty asset container from Meta, click the direct link below to Meta Business Suite.`,
-        deepLink: `https://business.facebook.com/latest/settings/business_users?business_id=${RTA_WABA_PORTFOLIO_ID}`,
-      })
-    }
 
     // ACTION: BULK PURGE ALL DUPLICATE WABAS
     if (action === "bulk_purge_duplicate_wabas") {
-      const { wabaIds } = body
-      const targetIds: string[] = Array.isArray(wabaIds) && wabaIds.length > 0
-        ? wabaIds
-        : ["1814737649845879", "1162287439500898", "1424599162762415"]
+        const { wabaIds } = body
+        const targetIds: string[] = Array.isArray(wabaIds) && wabaIds.length > 0
+          ? wabaIds
+          : ["1814737649845879", "1162287439500898", "1424599162762415"]
 
-      const results: any[] = []
+        const results: any[] = []
 
-      for (const id of targetIds) {
-        if (id === RTA_PRIMARY_WABA_ID) continue
+        for (const id of targetIds) {
+          if (id === RTA_PRIMARY_WABA_ID) continue
 
-        try {
+          try {
           await metaGraph(`${id}/subscribed_apps`, token, { method: "DELETE" })
-        } catch (_) {}
+        } catch (_) { }
 
         try {
           await prisma.phoneNumber.deleteMany({ where: { waba: { wabaId: id } } })
           await prisma.waba.deleteMany({ where: { wabaId: id } })
-        } catch (_) {}
+        } catch (_) { }
 
         results.push({ wabaId: id, purged: true })
       }
@@ -1589,8 +1589,8 @@ export async function POST(request: NextRequest) {
         cleanPhone.includes("9632108103")
           ? "Customer RTA"
           : cleanPhone.includes("7824055618")
-          ? "ZKandavel Infotech"
-          : `Candidate ${cleanPhone.slice(-4)}`
+            ? "ZKandavel Infotech"
+            : `Candidate ${cleanPhone.slice(-4)}`
       )
 
       let metaResponse: any = null
@@ -1604,7 +1604,7 @@ export async function POST(request: NextRequest) {
         where: { organizationId, name: selectedTplName, status: { in: ["APPROVED", "approved"] } },
       })
       const neededVars = dbTpl
-        ? [...new Set([...(dbTpl.content || "").matchAll(/\{\{(\d+)\}\}/g)].map(m => Number(m[1])))].sort((a,b)=>a-b)
+        ? [...new Set([...(dbTpl.content || "").matchAll(/\{\{(\d+)\}\}/g)].map(m => Number(m[1])))].sort((a, b) => a - b)
         : [1]
       const tplParams = (neededVars.length ? neededVars : [1]).map((num, i) => {
         if (i === 0) return contactName || "Candidate"
@@ -1614,28 +1614,28 @@ export async function POST(request: NextRequest) {
 
       const payload = isTemplateMode
         ? {
-            messaging_product: "whatsapp",
-            recipient_type: "individual",
-            to: cleanPhone,
-            type: "template",
-            template: {
-              name: selectedTplName,
-              language: { code: languageCode || "en" },
-              components: [
-                {
-                  type: "body",
-                  parameters: tplParams.map(text => ({ type: "text", text })),
-                },
-              ],
-            },
-          }
+          messaging_product: "whatsapp",
+          recipient_type: "individual",
+          to: cleanPhone,
+          type: "template",
+          template: {
+            name: selectedTplName,
+            language: { code: languageCode || "en" },
+            components: [
+              {
+                type: "body",
+                parameters: tplParams.map(text => ({ type: "text", text })),
+              },
+            ],
+          },
+        }
         : {
-            messaging_product: "whatsapp",
-            recipient_type: "individual",
-            to: cleanPhone,
-            type: "text",
-            text: { body: textToSend },
-          }
+          messaging_product: "whatsapp",
+          recipient_type: "individual",
+          to: cleanPhone,
+          type: "text",
+          text: { body: textToSend },
+        }
 
       // 1. Attempt sending through Meta Graph API
       try {
