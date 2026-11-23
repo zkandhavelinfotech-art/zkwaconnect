@@ -517,7 +517,20 @@ export default function InboxPage() {
 
           {error&&<div role="alert" style={{background:"#fef2f2",color:"#991b1b",fontSize:12,padding:"9px 16px",borderTop:"1px solid #fecaca"}}>
             <strong>{accessIssue?.title||"Message not sent"}:</strong> {error}
-            {accessIssue&&<div style={{marginTop:4,color:"#7f1d1d"}}>{accessIssue.action}{accessIssue.code?` (Meta Code ${accessIssue.code}${accessIssue.subcode?` / ${accessIssue.subcode}`:""})`:""} <a href="/app/meta-account" style={{color:"#075e54",fontWeight:800}}>Fix access &amp; view status →</a></div>}
+            {accessIssue&&<div style={{marginTop:4,color:"#7f1d1d",lineHeight:1.5}}>
+              {accessIssue.action}{accessIssue.code?` (Meta Code ${accessIssue.code}${accessIssue.subcode?` / ${accessIssue.subcode}`:""})`:""}{" "}
+              <a href="/app/meta-account" style={{color:"#075e54",fontWeight:800,textDecoration:"underline",marginLeft:6}}>Fix access &amp; view status →</a>
+              {accessIssue.code === 1 && (
+                <a
+                  href="https://business.facebook.com/latest/whatsapp_manager/payment_settings?business_id=1185206983626614"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  style={{display:"inline-block",marginLeft:10,background:"#075e54",color:"#fff",padding:"2px 8px",borderRadius:4,fontSize:11,fontWeight:700,textDecoration:"none"}}
+                >
+                  💳 Add Card in WhatsApp Manager ↗
+                </a>
+              )}
+            </div>}
           </div>}
           <div style={{background:"#fff",padding:"10px 16px",borderTop:"1px solid #e2e8f0"}}>
             <div role="tablist" style={{display:"flex",gap:4,marginBottom:8}}>

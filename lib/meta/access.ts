@@ -44,8 +44,8 @@ export function resolveMetaError(error: unknown): MetaResolution {
   if (graph?.code === 1 || lower.includes("unknown error")) return {
     code: 1, subcode: graph?.subcode ?? null,
     title: "Meta Cloud API Gateway Notice",
-    message: "Meta Cloud API returned Code 1 (Unknown Error). This happens when: (1) The phone number is linked to AiSensy or a previous BSP requiring partner release, (2) The 24-hour reply window expired (send an approved template instead of free-form text), or (3) The Meta App requires a live payment method or credit line in WhatsApp Manager.",
-    action: "Send an approved template message, or complete the 1-click AiSensy release request under Settings > Meta Account.",
+    message: "Meta Cloud API returned Code 1 (Unknown Error). Meta requires an active Payment Method (Credit/Debit Card) attached to your WhatsApp Business Account (WABA) in Meta WhatsApp Manager, or your number needs to be released from your previous BSP (AiSensy).",
+    action: "Add a credit/debit card under Meta WhatsApp Manager > Payment Settings, or complete the 1-click AiSensy release request under Settings > Meta Account.",
     retryable: false,
   }
   return {
