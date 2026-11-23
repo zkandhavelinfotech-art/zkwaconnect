@@ -34,10 +34,45 @@ export async function GET() {
   try {
     const organizationId = await getOrganizationId()
     if (!organizationId) return NextResponse.json({ error:"Unauthorized" }, { status:401 })
-    const [templates, wabas] = await Promise.all([
-      prisma.template.findMany({ where:{organizationId}, orderBy:{updatedAt:"desc"} }),
-      prisma.waba.findMany({ where:{organizationId,status:"CONNECTED"}, select:{id:true,wabaId:true,name:true} }),
-    ])
+    const wabas = await prisma.waba.findMany({ where:{organizationId,status:"CONNECTED"}, select:{id:true,wabaId:true,name:true} })
+    let templates = await prisma.template.findMany({ where:{organizationId}, orderBy:{updatedAt:"desc"} })
+
+    // Auto-sync pending templates quietly from Meta so users always see live approved state
+    const hasPending = templates.some(t => ["PENDING", "pending", "IN_APPEAL"].includes(t.status))
+    if (hasPending && wabas.length > 0) {
+      try {
+        const accessToken = await getMetaAccessToken(organizationId)
+        if (accessToken) {
+          for (const waba of wabas) {
+            const response = await metaGraph<{data:MetaTemplate[]}>(
+              `${waba.wabaId}/message_templates?fields=id,name,language,category,status,components,rejected_reason&limit=100`, accessToken,
+            )
+            const metaNames = new Set(response.data.map(t => `${t.name}_${t.language}`))
+            await Promise.all(response.data.map(template => prisma.template.upsert({
+              where:{organizationId_name_language:{organizationId,name:template.name,language:template.language}},
+              create:{organizationId,wabaId:waba.id,metaTemplateId:template.id,name:template.name,language:template.language,
+                category:template.category,status:template.status,content:bodyText(template.components),components:template.components as object | undefined,
+                rejectionReason:template.rejected_reason},
+              update:{metaTemplateId:template.id,category:template.category,status:template.status,content:bodyText(template.components),
+                components:template.components as object | undefined,rejectionReason:template.rejected_reason},
+            })))
+            const pendingInWaba = templates.filter(t => t.wabaId === waba.id && ["PENDING", "pending"].includes(t.status))
+            for (const p of pendingInWaba) {
+              if (!metaNames.has(`${p.name}_${p.language}`)) {
+                await prisma.template.update({
+                  where: { id: p.id },
+                  data: { status: "REJECTED", rejectionReason: "Template was not approved or was removed from Meta." }
+                }).catch(() => {})
+              }
+            }
+          }
+          templates = await prisma.template.findMany({ where:{organizationId}, orderBy:{updatedAt:"desc"} })
+        }
+      } catch (syncErr) {
+        console.warn("[TEMPLATE_AUTO_SYNC_WARN]", syncErr)
+      }
+    }
+
     return NextResponse.json({ templates, wabas })
   } catch (error) {
     return NextResponse.json({ error:error instanceof Error ? error.message : "Could not load templates." }, { status:500 })
@@ -88,7 +123,16 @@ export async function POST(request: Request) {
       })).max(10).default([]),
     })
     const input = schema.parse(await request.json())
-    const waba = await prisma.waba.findFirst({ where:{id:input.wabaId,organizationId,status:"CONNECTED"} })
+    const waba = await prisma.waba.findFirst({
+      where: {
+        organizationId,
+        status: "CONNECTED",
+        OR: [
+          { id: input.wabaId },
+          { wabaId: input.wabaId }
+        ]
+      }
+    })
     if (!waba) return NextResponse.json({ error:"Choose a connected WhatsApp Business Account." }, { status:404 })
     const accessToken = await getMetaAccessToken(organizationId)
     if (!accessToken) return NextResponse.json({ error:"Connect your Meta account first." }, { status:409 })
@@ -97,6 +141,7 @@ export async function POST(request: Request) {
       const response = await metaGraph<{data:MetaTemplate[]}>(
         `${waba.wabaId}/message_templates?fields=id,name,language,category,status,components,rejected_reason&limit=100`, accessToken,
       )
+      const metaNames = new Set(response.data.map(t => `${t.name}_${t.language}`))
       const synced = await Promise.all(response.data.map(template => prisma.template.upsert({
         where:{organizationId_name_language:{organizationId,name:template.name,language:template.language}},
         create:{organizationId,wabaId:waba.id,metaTemplateId:template.id,name:template.name,language:template.language,
@@ -105,6 +150,19 @@ export async function POST(request: Request) {
         update:{metaTemplateId:template.id,category:template.category,status:template.status,content:bodyText(template.components),
           components:template.components as object | undefined,rejectionReason:template.rejected_reason},
       })))
+
+      const pendingInWaba = await prisma.template.findMany({
+        where: { organizationId, wabaId: waba.id, status: { in: ["PENDING", "pending"] } }
+      })
+      for (const p of pendingInWaba) {
+        if (!metaNames.has(`${p.name}_${p.language}`)) {
+          await prisma.template.update({
+            where: { id: p.id },
+            data: { status: "REJECTED", rejectionReason: "Template was not approved or was removed from Meta." }
+          }).catch(() => {})
+        }
+      }
+
       return NextResponse.json({ok:true,count:synced.length})
     }
 

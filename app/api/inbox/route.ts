@@ -49,11 +49,11 @@ export async function GET(request: Request) {
     const conversationId = url.searchParams.get("conversationId")
 
     if (conversationId) {
-      const conversation = await prisma.conversation.findFirst({
+      let conversation = await prisma.conversation.findFirst({
         where:{ id:conversationId, organizationId },
         include:{
           contact:{ select:{ id:true, name:true, phone:true, email:true, tags:true, metadata:true, optedIn:true, source:true, createdAt:true } },
-          phoneNumber:{ select:{ phoneNumber:true, displayName:true, wabaId:true } },
+          phoneNumber:{ select:{ id:true, phoneNumber:true, displayName:true, wabaId:true } },
           instagramAccount:{ select:{ username:true } },
           assignedUser:{ select:{ id:true, name:true } },
           messages:{ orderBy:{ createdAt:"desc" }, take:300,
@@ -62,6 +62,22 @@ export async function GET(request: Request) {
         },
       })
       if (!conversation) return NextResponse.json({ error:"Conversation not found." }, { status:404 })
+
+      // Auto-heal: If conversation has no phone linked but workspace has an active WhatsApp number, link it now
+      if (!conversation.phoneNumberId && conversation.channel !== "INSTAGRAM") {
+        const activePhone = await prisma.phoneNumber.findFirst({
+          where: { waba: { organizationId, status: "CONNECTED" }, status: "CONNECTED" },
+          select: { id: true, phoneNumber: true, displayName: true, wabaId: true }
+        })
+        if (activePhone) {
+          await prisma.conversation.update({
+            where: { id: conversation.id },
+            data: { phoneNumberId: activePhone.id }
+          }).catch(() => {})
+          conversation = { ...conversation, phoneNumber: activePhone, phoneNumberId: activePhone.id }
+        }
+      }
+
       if (conversation.unreadCount) await prisma.conversation.update({ where:{ id:conversation.id }, data:{ unreadCount:0 } })
       const [inboundAt, templates, quickReplies, adReferral] = await Promise.all([
         lastInboundAt(conversation.id),
@@ -251,7 +267,7 @@ export async function POST(request: Request) {
         senderUserId:member.userId, status:"NOTE", sentAt:new Date() } })
       return NextResponse.json({ ok:true }, { status:201 })
     }
-    if (conversation.channel === "INSTAGRAM" || !conversation.phoneNumber) {
+    if (conversation.channel === "INSTAGRAM") {
       if (!("text" in input)) return NextResponse.json({ error:"Templates are WhatsApp-only. Send a text reply on Instagram." }, { status:400 })
       await sendInstagramText(conversation.id, input.text, member.userId)
       await prisma.conversation.update({ where:{ id:conversation.id }, data:{ ...(conversation.assignedUserId ? {} : { assignedUserId:member.userId }) } })
@@ -267,7 +283,15 @@ export async function POST(request: Request) {
       : (activeOrgPhone || conversation.phoneNumber)
 
     if (!phone) {
-      return NextResponse.json({ error: "No active WhatsApp phone number found for this workspace." }, { status: 400 })
+      return NextResponse.json({ error: "No active WhatsApp phone number found for this workspace. Please connect a number in WhatsApp Settings." }, { status: 400 })
+    }
+
+    // Auto-heal missing or detached phoneNumberId on the conversation
+    if (!conversation.phoneNumberId && phone.id) {
+      await prisma.conversation.update({
+        where: { id: conversation.id },
+        data: { phoneNumberId: phone.id }
+      }).catch(() => {})
     }
 
     const accessToken = (await getMetaAccessToken(organizationId)) || (await getMetaAccessTokenForWaba(organizationId, phone.waba?.wabaId || ""))
@@ -461,8 +485,23 @@ async function sendAttachment(request: Request, member: { organizationId: string
   const conversation = await prisma.conversation.findFirst({ where:{ id:String(form.get("conversationId") || ""), organizationId:member.organizationId },
     include:{ contact:true, phoneNumber:{include:{waba:{select:{wabaId:true}}}} } })
   if (!conversation) return NextResponse.json({ error:"Conversation not found." }, { status:404 })
-  const phone = conversation.phoneNumber
+
+  const activeOrgPhone = await prisma.phoneNumber.findFirst({
+    where: { waba: { organizationId: member.organizationId, status: "CONNECTED" }, status: "CONNECTED" },
+    include: { waba: { select: { wabaId: true } } },
+  })
+  const phone = (conversation.phoneNumber && conversation.phoneNumber.status === "CONNECTED")
+    ? conversation.phoneNumber
+    : (activeOrgPhone || conversation.phoneNumber)
+
   if (!phone) return NextResponse.json({ error:"File sending is available for WhatsApp chats." }, { status:400 })
+
+  if (!conversation.phoneNumberId && phone.id) {
+    await prisma.conversation.update({
+      where: { id: conversation.id },
+      data: { phoneNumberId: phone.id }
+    }).catch(() => {})
+  }
   if (!(file instanceof File) || !file.size) return NextResponse.json({ error:"Choose a file to send." }, { status:400 })
   const rule = attachmentRule(file.type)
   if (file.size > rule.maxBytes) return NextResponse.json({ error:`This ${rule.kind} is too large. WhatsApp allows up to ${rule.maxBytes / 1024 / 1024} MB.` }, { status:400 })

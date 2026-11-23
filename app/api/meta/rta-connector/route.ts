@@ -1664,9 +1664,9 @@ export async function POST(request: NextRequest) {
             organizationId,
             phone: cleanPhone,
             name: contactName,
-            tags: ["Fresher HR", "Direct RTA Test"],
+            tags: ["ZKWAConnect", "Official WhatsApp"],
             optedIn: true,
-            source: "RTA_GATEWAY",
+            source: "ZKWAConnect Gateway (ZKandhavel Infotech)",
           },
         })
       }
@@ -1693,6 +1693,11 @@ export async function POST(request: NextRequest) {
             lastMessageAt: new Date(),
           },
         })
+      } else if (!conversation.phoneNumberId && phoneRecord?.id) {
+        await prisma.conversation.update({
+          where: { id: conversation.id },
+          data: { phoneNumberId: phoneRecord.id },
+        })
       }
 
       // 4. Create Message record in database so it shows up in /app/inbox immediately
@@ -1707,7 +1712,7 @@ export async function POST(request: NextRequest) {
           status: messageId ? "SENT" : metaError ? "FAILED" : "QUEUED",
           sentAt: new Date(),
           metadata: {
-            source: "RTA_GATEWAY_TESTER",
+            source: "ZKWAConnect Gateway Tester",
             senderBusinessPhone: "+91 77957 83535",
             recipientName: contactName,
             metaError,
