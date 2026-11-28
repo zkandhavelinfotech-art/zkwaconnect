@@ -1,15 +1,8 @@
 import crypto from "node:crypto"
 import { NextRequest, NextResponse } from "next/server"
+import { getGoogleRedirectUri } from "@/lib/auth/google"
 
 export const runtime = "nodejs"
-
-export function googleRedirectUri(origin: string) {
-  // If running on localhost, use current machine origin
-  const local = /^https?:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/.test(origin)
-  if (local) return `${origin}/api/auth/callback/google`
-  const configured = process.env.APP_URL || "https://app.zkwaconnect.in"
-  return `${configured.replace(/\/+$/, "")}/api/auth/callback/google`
-}
 
 // GET /api/auth/google/start
 // Initiates official Google OAuth 2.0 Web Client authentication flow
@@ -20,7 +13,7 @@ export async function GET(request: NextRequest) {
   }
 
   const origin = request.nextUrl.origin
-  const redirectUri = googleRedirectUri(origin)
+  const redirectUri = getGoogleRedirectUri(origin)
 
   const returnTo = request.nextUrl.searchParams.get("returnTo") || "/app/dashboard"
   const statePayload = JSON.stringify({

@@ -65,6 +65,11 @@ export function middleware(req: NextRequest) {
     if (pathname === "/") {
       return NextResponse.redirect(new URL(hasSession ? "/app/dashboard" : "/login", req.url))
     }
+
+    // Super Admin belongs on main domain (zkwaconnect.in/admin)
+    if (pathname.startsWith("/admin") && isProduction && !host.includes("localhost")) {
+      return NextResponse.redirect(new URL(`https://zkwaconnect.in${pathname}`, req.url))
+    }
   }
 
   // ---------------------------------------------------------------------------

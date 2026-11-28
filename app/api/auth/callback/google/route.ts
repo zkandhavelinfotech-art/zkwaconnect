@@ -2,7 +2,7 @@ import crypto from "node:crypto"
 import { NextRequest, NextResponse } from "next/server"
 import { prisma } from "@/lib/db/prisma"
 import { createSession, setActiveWorkspace } from "@/lib/auth/session"
-import { googleRedirectUri } from "@/app/api/auth/google/start/route"
+import { getGoogleRedirectUri } from "@/lib/auth/google"
 
 export const runtime = "nodejs"
 
@@ -60,7 +60,7 @@ export async function GET(request: NextRequest) {
 
   const clientId = process.env.GOOGLE_CLIENT_ID || process.env.NEXT_PUBLIC_GOOGLE_CLIENT_ID || ""
   const clientSecret = process.env.GOOGLE_CLIENT_SECRET || ""
-  const redirectUri = googleRedirectUri(origin)
+  const redirectUri = getGoogleRedirectUri(origin)
 
   try {
     // 1. Exchange authorization code for Google access token
