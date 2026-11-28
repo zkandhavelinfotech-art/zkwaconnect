@@ -214,8 +214,8 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
         .zk-flyout a:hover{background:#f0f2f5}
         .zk-flyout a.active{background:#dcf8c6;color:#054640;font-weight:700}
         .zk-collapse{border:1px solid rgba(255,255,255,.18);background:rgba(0,0,0,.14);color:#fff;border-radius:8px;width:30px;height:30px;cursor:pointer;flex-shrink:0}
-        .zk-topbar{background:#008069;padding:0 24px;height:56px;display:flex;align-items:center;
-          justify-content:space-between;gap:12px;position:sticky;top:0;z-index:40;box-shadow:0 2px 8px rgba(0,64,52,.25)}
+        .zk-topbar{background:#008069;padding:0 20px;height:56px;display:flex;align-items:center;
+          justify-content:space-between;gap:16px;position:sticky;top:0;z-index:40;box-shadow:0 2px 8px rgba(0,64,52,.25)}
         .zk-burger{display:none;border:1px solid rgba(255,255,255,.3);background:rgba(255,255,255,.12);border-radius:8px;width:36px;height:36px;font-size:17px;cursor:pointer;color:#fff}
         .zk-content h1{color:#054640 !important}
         .zk-content > div > section, .zk-content section[style*="border"]{border-radius:12px !important;box-shadow:0 1px 3px rgba(11,20,26,.08)}
@@ -481,6 +481,38 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
                 )}
               </div>
             )}
+          </div>
+          {/* Centered Gateway Status Badge to balance topbar spacing */}
+          <div
+            className="zk-hide-sm"
+            style={{
+              display: "inline-flex",
+              alignItems: "center",
+              gap: 8,
+              background: "rgba(0, 32, 26, 0.45)",
+              border: "1px solid rgba(37, 211, 102, 0.35)",
+              borderRadius: 20,
+              padding: "5px 14px",
+              fontSize: 12,
+              color: "#a7f3d0",
+              fontWeight: 600,
+              letterSpacing: ".02em",
+              whiteSpace: "nowrap",
+            }}
+          >
+            <span
+              style={{
+                width: 7,
+                height: 7,
+                borderRadius: "50%",
+                background: "#25D366",
+                boxShadow: "0 0 6px #25D366",
+                display: "inline-block",
+              }}
+            />
+            <span>WhatsApp Cloud API</span>
+            <span style={{ color: "rgba(255,255,255,0.4)" }}>•</span>
+            <span style={{ color: "#fff", fontWeight: 700 }}>v5.2.0 Gateway</span>
           </div>
           <div style={{ display: "flex", alignItems: "center", gap: 12 }}>
             {me?.user.isPlatformAdmin && (

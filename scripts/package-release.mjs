@@ -35,7 +35,19 @@ if (fs.existsSync(stagingDir)) fs.rmSync(stagingDir, { recursive: true, force: t
 if (fs.existsSync(zipPath)) fs.rmSync(zipPath, { force: true })
 fs.mkdirSync(stagingDir, { recursive: true })
 
-// Step 0: Ensure fresh production build before packaging
+// Step 0: Ensure fresh Prisma Client generation and production build before packaging
+console.log("⚙️  Generating Prisma Client...")
+try {
+  execSync("npx prisma generate", {
+    stdio: "inherit",
+    cwd: rootDir,
+    env: { ...process.env, NODE_OPTIONS: "--max-old-space-size=4096" },
+  })
+  console.log("✅ Prisma Client generation completed!")
+} catch (prismaErr) {
+  console.warn("⚠️ Prisma generate warning:", prismaErr?.message || prismaErr)
+}
+
 const localNextDir = path.join(rootDir, ".next")
 const localBuildId = path.join(localNextDir, "BUILD_ID")
 if (!fs.existsSync(localBuildId)) {

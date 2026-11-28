@@ -1,7 +1,7 @@
 node_modules/
 .next/
 .next-dev/
-generated/
+# generated/ is tracked so Prisma Client is available in headless build environments
 .env
 .env.local
 *.log

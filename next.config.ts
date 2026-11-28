@@ -55,19 +55,30 @@ const nextConfig: NextConfig = {
   images: {
     remotePatterns: [{ protocol: 'https', hostname: '**' }],
   },
-  webpack: (config, { dev }) => {
-    if (dev) {
-      // Use in-memory cache in development to eliminate Windows PackFileCacheStrategy ArrayBuffer RangeErrors on Node 24
-      config.cache = { type: 'memory' }
-    }
+  webpack: (config) => {
+    // Use in-memory cache to eliminate Windows PackFileCacheStrategy ArrayBuffer RangeErrors on Node 22/24
+    config.cache = { type: 'memory' }
+
+    config.resolve = config.resolve || {}
+    config.resolve.alias = config.resolve.alias || {}
+    config.resolve.alias['@/generated'] = path.resolve(__dirname, 'generated')
+    config.resolve.alias['@'] = path.resolve(__dirname)
+
     return config
   },
   experimental: {
     serverActions: {
       allowedOrigins: [
         'localhost:3000',
+        'localhost:3002',
+        'localhost:3005',
         'app.zkwaconnect.in',
         'zkwaconnect.in',
+        'adsapp.zkmetaads.in',
+        'zkmetaads.in',
+        'adsapi.zkwaconnect.in',
+        'watsapp.zkwaconnect.in',
+        'watsapi.zkwaconnect.in',
       ],
     },
   },
