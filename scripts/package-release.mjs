@@ -150,8 +150,8 @@ PORT=3002
 DATABASE_URL="mysql://zkwaconnect_user:YourStrongPassword@localhost:3306/zkwaconnect_prod"
 
 # Production Domains
-NEXT_PUBLIC_APP_URL="https://app.zkwaconnect.in"
-NEXT_PUBLIC_API_URL="https://api.zkwaconnect.in/api/v1"
+NEXT_PUBLIC_APP_URL="https://watsapp.zkwaconnect.in"
+NEXT_PUBLIC_API_URL="https://watsapi.zkwaconnect.in/api/v1"
 NEXT_PUBLIC_MARKETING_URL="https://zkwaconnect.in"
 
 # Master Security Secrets

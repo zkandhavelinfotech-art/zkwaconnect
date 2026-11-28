@@ -7,15 +7,20 @@ export function middleware(req: NextRequest) {
   const hasSession = Boolean(req.cookies.get("zkwaconnect_session")?.value)
 
   // ---------------------------------------------------------------------------
-  // 1. API Subdomain Routing: api.zkwaconnect.in
+  // 1. API Subdomain Routing: watsapi.zkwaconnect.in (and legacy api.zkwaconnect.in)
   // ---------------------------------------------------------------------------
-  if (host.startsWith("api.")) {
+  if (host.startsWith("watsapi.") || host.startsWith("api.")) {
     if (pathname === "/") {
       return NextResponse.json({
         status: "ok",
-        service: "ZKWAConnect Official WhatsApp Business API Gateway",
+        service: "ZKWAConnect Official WhatsApp Business REST API Gateway",
         version: "5.2.0",
-        docs: "https://zkwaconnect.in/app/developers",
+        documentation: "https://zkwaconnect.in/app/developers",
+        endpoints: {
+          v1: "/api/v1",
+          webhooks: "/api/webhooks/whatsapp",
+          metaWebhooks: "/api/whatsapp/webhooks/meta",
+        },
       })
     }
 
@@ -26,8 +31,13 @@ export function middleware(req: NextRequest) {
       return NextResponse.rewrite(url)
     }
 
-    // Rewrite endpoints like /whatsapp/webhooks to /api/whatsapp/webhooks if needed
-    if (!pathname.startsWith("/api/") && !pathname.startsWith("/_next")) {
+    // Direct /api/v1/... as-is
+    if (pathname.startsWith("/api/")) {
+      return NextResponse.next()
+    }
+
+    // Rewrite any remaining API endpoint (e.g. /whatsapp/...) to /api/...
+    if (!pathname.startsWith("/_next")) {
       const url = req.nextUrl.clone()
       url.pathname = `/api${pathname}`
       return NextResponse.rewrite(url)
@@ -35,10 +45,10 @@ export function middleware(req: NextRequest) {
   }
 
   // ---------------------------------------------------------------------------
-  // 2. Client Dashboard Subdomain Routing: app.zkwaconnect.in
+  // 2. Client Dashboard Subdomain Routing: watsapp.zkwaconnect.in (and app.zkwaconnect.in)
   // ---------------------------------------------------------------------------
-  if (host.startsWith("app.")) {
-    // If user opens app.zkwaconnect.in root, send straight to /app or /login
+  if (host.startsWith("watsapp.") || host.startsWith("app.")) {
+    // If user opens watsapp.zkwaconnect.in root, send straight to /app or /login
     if (pathname === "/") {
       return NextResponse.redirect(new URL(hasSession ? "/app" : "/login", req.url))
     }
@@ -53,9 +63,9 @@ export function middleware(req: NextRequest) {
   // 3. Marketing & Super Admin Domain: zkwaconnect.in / www.zkwaconnect.in
   // ---------------------------------------------------------------------------
   if (host === "zkwaconnect.in" || host === "www.zkwaconnect.in") {
-    // If client opens /app from marketing domain, route to dedicated app subdomain
+    // If client opens /app from marketing domain, route to dedicated watsapp subdomain
     if (pathname.startsWith("/app") && isProduction) {
-      return NextResponse.redirect(new URL(`https://app.zkwaconnect.in${pathname}`, req.url))
+      return NextResponse.redirect(new URL(`https://watsapp.zkwaconnect.in${pathname}`, req.url))
     }
 
     // Root serves marketing landing page
