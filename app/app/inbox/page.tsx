@@ -3,13 +3,14 @@ import { useCallback, useEffect, useRef, useState } from "react"
 import { ProductPicker } from "@/components/inbox/ProductPicker"
 import { SendPaymentLinkModal } from "@/components/commerce/SendPaymentLinkModal"
 
-type Status = "OPEN"|"PENDING"|"RESOLVED"
+type Status = "OPEN"|"PENDING"|"RESOLVED"|"AFTER_HOURS"
 type ListItem = {
   id:string; status:Status; unreadCount:number; lastMessageAt:string|null; channel?:string; instagramAccount?:{username:string}|null
-  contact:{id:string;name:string|null;phone:string}
+  contact:{id:string;name:string|null;phone:string;tags?:unknown}
   phoneNumber?:{id:string;phoneNumber:string;displayName:string|null}|null
   assignedUser:{id:string;name:string}|null
   messages:{content:string|null;type:string;direction:string;createdAt:string}[]
+  awayMessageAt?:string|null
 }
 type Message = {
   id:string; direction:"INBOUND"|"OUTBOUND"|"NOTE"; type:string; content:string|null; status:string|null; createdAt:string; sentAt:string|null
@@ -26,7 +27,7 @@ type Detail = {
     messages:Message[]
   }
   windowOpen:boolean; windowEndsAt:string|null
-  templates:{id:string;name:string;language:string;content:string|null}[]
+  templates:{id:string;name:string;language:string;content:string|null;components?:any;mediaAssets?:any}[]
   quickReplies:QuickReply[]; adReferral:AdReferral|null
 }
 
@@ -34,6 +35,7 @@ const STATUS_STYLE:Record<Status,{bg:string;border:string;color:string}> = {
   OPEN:{bg:"#f0fdf4",border:"#bbf7d0",color:"#15803d"},
   PENDING:{bg:"#fffbeb",border:"#fde68a",color:"#b45309"},
   RESOLVED:{bg:"#eff6ff",border:"#bfdbfe",color:"#1d4ed8"},
+  AFTER_HOURS:{bg:"#fef3c7",border:"#fde68a",color:"#92400e"},
 }
 const COLORS = ["#075E54","#1d4ed8","#7c3aed","#d97706","#dc2626","#0891b2"]
 const TYPE_LABEL:Record<string,string> = {IMAGE:"📷 Photo",VIDEO:"🎥 Video",AUDIO:"🎤 Voice message",DOCUMENT:"📄 Document",STICKER:"Sticker",
@@ -65,9 +67,10 @@ function ticks(status:string|null){
 export default function InboxPage() {
   const [status,setStatus] = useState<Status|"ALL">("OPEN")
   const [mine,setMine] = useState(false)
+  const [businessHours,setBusinessHours] = useState<{openNow:boolean;summary:string;nextOpenTime:string}|null>(null)
   const [selectedPhoneId,setSelectedPhoneId] = useState<string>("ALL")
   const [phoneNumbers,setPhoneNumbers] = useState<{id:string;phoneNumber:string;displayName:string|null;status?:string}[]>([])
-  const [availableTemplates,setAvailableTemplates] = useState<{id:string;name:string;language:string;content:string|null}[]>([])
+  const [availableTemplates,setAvailableTemplates] = useState<{id:string;name:string;language:string;content:string|null;components?:any;mediaAssets?:any}[]>([])
   const [newChatOpen,setNewChatOpen] = useState(false)
   const [newChatPhone,setNewChatPhone] = useState("")
   const [newChatName,setNewChatName] = useState("")
@@ -75,17 +78,22 @@ export default function InboxPage() {
   const [newChatWithTemplate,setNewChatWithTemplate] = useState(false)
   const [newChatTemplateId,setNewChatTemplateId] = useState("")
   const [newChatTemplateParams,setNewChatTemplateParams] = useState<string[]>([])
+  const [newChatHeaderFile,setNewChatHeaderFile] = useState<{dataUrl:string;name:string}|null>(null)
+  const [newChatHeaderUrl,setNewChatHeaderUrl] = useState("")
   const [creatingChat,setCreatingChat] = useState(false)
   const [search,setSearch] = useState("")
   const [query,setQuery] = useState("")
   const [list,setList] = useState<ListItem[]>([])
   const [counts,setCounts] = useState<Record<string,number>>({})
   const [members,setMembers] = useState<{id:string;name:string}[]>([])
+  const [currentUserId,setCurrentUserId] = useState<string|null>(null)
   const [selectedId,setSelectedId] = useState<string|null>(null)
   const [detail,setDetail] = useState<Detail|null>(null)
   const [text,setText] = useState("")
   const [templateId,setTemplateId] = useState("")
   const [templateParams,setTemplateParams] = useState<string[]>([])
+  const [headerFile,setHeaderFile] = useState<{dataUrl:string;name:string}|null>(null)
+  const [headerUrl,setHeaderUrl] = useState("")
   const [showTemplates,setShowTemplates] = useState(false)
   const [loadingList,setLoadingList] = useState(true)
   const [sending,setSending] = useState(false)
@@ -114,6 +122,7 @@ export default function InboxPage() {
     setList(body.conversations)
     setCounts(body.counts||{})
     setMembers(body.members||[])
+    if(body.me)setCurrentUserId(body.me)
     if(body.phoneNumbers)setPhoneNumbers(body.phoneNumbers)
     if(body.templates)setAvailableTemplates(body.templates)
   },[status,query,mine,selectedPhoneId])
@@ -127,6 +136,20 @@ export default function InboxPage() {
 
   useEffect(()=>{const timer = setTimeout(()=>setQuery(search.trim()),300);return ()=>clearTimeout(timer)},[search])
   useEffect(()=>{ const id = new URLSearchParams(window.location.search).get("c"); if(id){ setStatus("ALL"); setSelectedId(id) } },[])
+  useEffect(()=>{
+    fetch("/api/inbox/settings")
+      .then(r=>r.json())
+      .then(data=>{
+        if(data.settings){
+          setBusinessHours({
+            openNow:Boolean(data.openNow),
+            summary:data.summary||"Mon–Sat 9AM–7PM IST",
+            nextOpenTime:data.nextOpenTime||"",
+          })
+        }
+      })
+      .catch(()=>null)
+  },[])
 
   // Poll for new messages: the list every 8s, the open chat every 4s.
   useEffect(()=>{
@@ -149,7 +172,7 @@ export default function InboxPage() {
   },[detail])
 
   function open(id:string){
-    setSelectedId(id);setDetail(null);setText("");setShowTemplates(false);setTemplateId("");setError("");setMode("reply");setFile(null);setQuickOpen(false)
+    setSelectedId(id);setDetail(null);setText("");setShowTemplates(false);setTemplateId("");setHeaderFile(null);setHeaderUrl("");setError("");setMode("reply");setFile(null);setQuickOpen(false)
     lastMessageId.current = ""
   }
 
@@ -165,12 +188,22 @@ export default function InboxPage() {
     if(!selectedId)return false
     setSending(true);setError("");setAccessIssue(null)
     try{
-      const response = await fetch("/api/inbox",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({conversationId:selectedId,...payload})})
+      const response = await fetch("/api/inbox",{
+        method:"POST",
+        headers:{"Content-Type":"application/json"},
+        body:JSON.stringify({ conversationId: selectedId, ...payload })
+      })
       const body = await response.json()
-      if(!response.ok){if(body.resolution)setAccessIssue(body.resolution);throw new Error(body.error||"Message could not be sent.")}
+      if(!response.ok){
+        if(body.resolution) setAccessIssue(body.resolution)
+        throw new Error(body.error||"Message could not be sent.")
+      }
       await loadDetail(selectedId)
       return true
-    }catch(reason){setError(reason instanceof Error?reason.message:"Message could not be sent.");return false}
+    }catch(reason){
+      setError(reason instanceof Error?reason.message:"Message could not be sent.")
+      return false
+    }
     finally{setSending(false)}
   }
 
@@ -196,7 +229,10 @@ export default function InboxPage() {
         body: JSON.stringify({ conversationId: selectedId, retryMessageId: messageId }),
       })
       const body = await response.json()
-      if (!response.ok) { if(body.resolution)setAccessIssue(body.resolution); throw new Error(body.error || "Retry failed.") }
+      if (!response.ok) {
+        if(body.resolution) setAccessIssue(body.resolution)
+        throw new Error(body.error || "Retry failed.")
+      }
       await loadDetail(selectedId)
     } catch (reason) {
       setError(reason instanceof Error ? reason.message : "Retry failed.")
@@ -241,6 +277,11 @@ export default function InboxPage() {
   const templatesList = detail?.templates?.length ? detail.templates : availableTemplates
   const template = templatesList.find(item=>item.id===templateId)
   const templateVars = [...new Set([...(template?.content||"").matchAll(/\{\{(\d+)\}\}/g)].map(match=>Number(match[1])))].sort((a,b)=>a-b)
+  const headerComponent = ((template?.components as any[]) || []).find(
+    (c: any) => c.type?.toUpperCase() === "HEADER" && ["IMAGE", "VIDEO", "DOCUMENT"].includes(c.format?.toUpperCase())
+  )
+  const headerKind = headerComponent?.format?.toLowerCase() as "image" | "video" | "document" | undefined
+  const storedHeader = (template?.mediaAssets as any)?.header
 
   async function sendTemplate(){
     if(!template)return
@@ -248,8 +289,9 @@ export default function InboxPage() {
       const val = templateParams[number-1] || templateParams[idx]
       return (val && val.trim()) ? val.trim() : (detail?.conversation.contact.name || "Customer")
     })
-    if(await send({templateId,parameters:paramsToSend})){
-      setTemplateId("");setTemplateParams([]);setShowTemplates(false)
+    const headerMedia = headerFile ? headerFile : (headerUrl.trim() ? { url: headerUrl.trim() } : undefined)
+    if(await send({templateId, parameters:paramsToSend, ...(headerMedia ? { headerMedia } : {}) })){
+      setTemplateId("");setTemplateParams([]);setShowTemplates(false);setHeaderFile(null);setHeaderUrl("")
     }
   }
 
@@ -266,6 +308,10 @@ export default function InboxPage() {
     setCreatingChat(true)
     setError("")
     try {
+      const headerMedia = (newChatWithTemplate && newChatTemplateId)
+        ? (newChatHeaderFile ? newChatHeaderFile : (newChatHeaderUrl.trim() ? { url: newChatHeaderUrl.trim() } : undefined))
+        : undefined
+
       const res = await fetch("/api/inbox", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
@@ -276,6 +322,7 @@ export default function InboxPage() {
           phoneNumberId: newChatPhoneId || undefined,
           templateId: (newChatWithTemplate && newChatTemplateId) ? newChatTemplateId : undefined,
           parameters: (newChatWithTemplate && newChatTemplateId) ? newChatTemplateParams : undefined,
+          headerMedia,
         }),
       })
       const body = await res.json()
@@ -285,6 +332,8 @@ export default function InboxPage() {
       setNewChatName("")
       setNewChatTemplateId("")
       setNewChatTemplateParams([])
+      setNewChatHeaderFile(null)
+      setNewChatHeaderUrl("")
       setNewChatWithTemplate(false)
       await loadList()
       if (body.conversationId) open(body.conversationId)
@@ -308,6 +357,17 @@ export default function InboxPage() {
       {/* Conversation list */}
       <div className="zk-inbox-list" style={{width:300,flexShrink:0,borderRight:"1px solid #e2e8f0",display:"flex",flexDirection:"column"}}>
         <div style={{padding:12,borderBottom:"1px solid #e2e8f0"}}>
+          {/* Business Hours Live Status Banner */}
+          <div style={{display:"flex",justifyContent:"space-between",alignItems:"center",marginBottom:8,padding:"5px 8px",background:businessHours?.openNow?"#f0fdf4":"#fffbeb",borderRadius:6,border:`1px solid ${businessHours?.openNow?"#bbf7d0":"#fde68a"}`}}>
+            <span style={{fontSize:11,fontWeight:700,color:businessHours?.openNow?"#166534":"#92400e",display:"inline-flex",alignItems:"center",gap:5}}>
+              <span>{businessHours?.openNow ? "●" : "🌙"}</span>
+              {businessHours ? (businessHours.openNow ? "Open (9AM–7PM IST)" : "After Hours (Closed)") : "Business Hours"}
+            </span>
+            <a href="/app/inbox/settings" style={{fontSize:10,fontWeight:700,color:"#075e54",textDecoration:"none",display:"inline-flex",alignItems:"center",gap:2}}>
+              {businessHours && !businessHours.openNow && businessHours.nextOpenTime ? `Opens ${businessHours.nextOpenTime.split(" ")[0]} ⚙️` : "Config ⚙️"}
+            </a>
+          </div>
+
           {/* Multi-Number Phone Line Selector & New Chat Action */}
           <div style={{display:"flex",gap:6,marginBottom:8,alignItems:"center"}}>
             <select
@@ -338,19 +398,21 @@ export default function InboxPage() {
 
           <input aria-label="Search conversations" value={search} onChange={event=>setSearch(event.target.value)} placeholder="🔍 Search name or number"
             style={{width:"100%",boxSizing:"border-box",border:"1px solid #e2e8f0",borderRadius:8,padding:"8px 12px",fontSize:13,outline:"none"}}/>
-          <div style={{display:"flex",gap:5,marginTop:8}}>
-            {(["OPEN","PENDING","RESOLVED","ALL"] as const).map(item=>{
-              const on = status===item, style = item==="ALL"?{bg:"#f1f5f9",border:"#cbd5e1",color:"#334155"}:STATUS_STYLE[item]
-              return <button key={item} onClick={()=>setStatus(item)} style={{flex:1,padding:"5px 2px",borderRadius:6,fontSize:10,fontWeight:700,cursor:"pointer",
-                background:on?style.bg:"#f8fafc",border:`1px solid ${on?style.border:"#e2e8f0"}`,color:on?style.color:"#64748b"}}>
-                {item}{item!=="ALL"&&counts[item]?` ${counts[item]}`:""}</button>
+          <div style={{display:"grid",gridTemplateColumns:"repeat(5, 1fr)",gap:3,marginTop:8}}>
+            {(["OPEN","AFTER_HOURS","PENDING","RESOLVED","ALL"] as const).map(item=>{
+              const on = status===item
+              const label = item === "AFTER_HOURS" ? "🌙 Queue" : item
+              const count = item === "AFTER_HOURS" ? counts.AFTER_HOURS : counts[item]
+              return <button key={item} onClick={()=>setStatus(item)} style={{padding:"5px 1px",borderRadius:6,fontSize:9.5,fontWeight:700,cursor:"pointer",
+                background:on?"#075e54":"#f8fafc",border:`1px solid ${on?"#075e54":"#e2e8f0"}`,color:on?"#fff":"#64748b",textAlign:"center"}}>
+                {label}{count?` ${count}`:""}</button>
             })}
           </div>
           <div style={{display:"flex",alignItems:"center",justifyContent:"space-between",marginTop:8}}>
             <label style={{display:"flex",alignItems:"center",gap:6,fontSize:11,color:"#64748b"}}>
               <input type="checkbox" checked={mine} onChange={event=>setMine(event.target.checked)}/> Assigned to me
             </label>
-            <a href="/app/inbox/settings" title="Quick replies, auto-assignment, business hours" style={{fontSize:11,color:"#075e54",fontWeight:700,textDecoration:"none"}}>⚙ Inbox settings</a>
+            <a href="/app/inbox/settings" title="Quick replies, auto-assignment, business hours" style={{fontSize:11,color:"#075e54",fontWeight:700,textDecoration:"none"}}>⚙ Business Hours &amp; Rules</a>
           </div>
         </div>
         <div style={{flex:1,overflowY:"auto"}}>
@@ -370,14 +432,20 @@ export default function InboxPage() {
                   {item.unreadCount>0&&<span style={{background:"#25D366",color:"#fff",borderRadius:10,minWidth:18,height:18,padding:"0 5px",boxSizing:"border-box",
                     display:"flex",alignItems:"center",justifyContent:"center",fontSize:10,fontWeight:700,flexShrink:0}}>{item.unreadCount}</span>}
                 </span>
-                <div style={{display:"flex",alignItems:"center",gap:6,marginTop:3,flexWrap:"wrap"}}>
+                <div style={{display:"flex",alignItems:"center",gap:5,marginTop:3,flexWrap:"wrap"}}>
                   {item.phoneNumber&&<span style={{fontSize:9,fontWeight:700,background:"#ecfdf5",color:"#065f46",border:"1px solid #a7f3d0",borderRadius:4,padding:"1px 5px"}}>📱 {item.phoneNumber.displayName||item.phoneNumber.phoneNumber}</span>}
+                  {(Array.isArray(item.contact?.tags) && (item.contact.tags as any[]).some(t => ["vip", "high value", "enterprise", "wholesale", "premium"].includes(String(t).toLowerCase()))) && (
+                    <span style={{fontSize:9,fontWeight:800,background:"#fef3c7",color:"#92400e",border:"1px solid #fde68a",borderRadius:4,padding:"1px 5px"}}>⭐ VIP Line</span>
+                  )}
+                  {(item.awayMessageAt || (Array.isArray(item.contact?.tags) && item.contact.tags.includes("After Hours"))) && (
+                    <span style={{fontSize:9,fontWeight:700,background:"#fef3c7",color:"#92400e",border:"1px solid #fde68a",borderRadius:4,padding:"1px 5px"}}>🌙 After Hours</span>
+                  )}
                   {item.assignedUser&&<span style={{fontSize:10,color:"#94a3b8"}}>👤 {item.assignedUser.name}</span>}
                 </div>
               </span>
             </button>):
             <div style={{padding:20,fontSize:12,color:"#64748b",lineHeight:1.6}}>
-              {search?"No conversations match your search.":`No ${status==="ALL"?"":status.toLowerCase()+" "}conversations. New WhatsApp messages appear here automatically.`}</div>}
+              {search?"No conversations match your search.":`No ${status==="ALL"?"":status==="AFTER_HOURS"?"after-hours queued ":status.toLowerCase()+" "}conversations. New WhatsApp messages appear here automatically.`}</div>}
         </div>
       </div>
 
@@ -424,6 +492,46 @@ export default function InboxPage() {
             <div style={{marginLeft:"auto",display:"flex",gap:6,flexWrap:"wrap",alignItems:"center"}}>
               {conversation.channel!=="INSTAGRAM"&&<a href={`/app/calls?contact=${contact!.id}`} title="WhatsApp call" aria-label="WhatsApp call"
                 style={{fontSize:13,border:"1px solid #e2e8f0",borderRadius:6,padding:"4px 8px",background:"#fff",textDecoration:"none"}}>📞</a>}
+              {currentUserId && conversation.assignedUser?.id !== currentUserId && (
+                <button
+                  type="button"
+                  onClick={()=>patch({assignedUserId:currentUserId})}
+                  title="Claim and assign this conversation to yourself"
+                  style={{
+                    fontSize:11,
+                    fontWeight:700,
+                    borderRadius:6,
+                    padding:"5px 9px",
+                    background:"#eff6ff",
+                    color:"#1d4ed8",
+                    border:"1px solid #bfdbfe",
+                    cursor:"pointer",
+                    display:"inline-flex",
+                    alignItems:"center",
+                    gap:3,
+                  }}
+                >
+                  <span>🙋</span> Claim Chat
+                </button>
+              )}
+              {currentUserId && conversation.assignedUser?.id === currentUserId && (
+                <span
+                  style={{
+                    fontSize:11,
+                    fontWeight:700,
+                    borderRadius:6,
+                    padding:"4px 8px",
+                    background:"#f0fdf4",
+                    color:"#166534",
+                    border:"1px solid #bbf7d0",
+                    display:"inline-flex",
+                    alignItems:"center",
+                    gap:3,
+                  }}
+                >
+                  <span>✓</span> Assigned to you
+                </span>
+              )}
               <select aria-label="Assign conversation" value={conversation.assignedUser?.id||""} onChange={event=>patch({assignedUserId:event.target.value||null})}
                 style={{fontSize:12,border:"1px solid #e2e8f0",borderRadius:6,padding:"5px 8px",background:"#fff"}}>
                 <option value="">Unassigned</option>{members.map(item=><option key={item.id} value={item.id}>{item.name}</option>)}
@@ -532,7 +640,7 @@ export default function InboxPage() {
               )}
             </div>}
           </div>}
-          <div style={{background:"#fff",padding:"10px 16px",borderTop:"1px solid #e2e8f0"}}>
+          <div style={{background:"#fff",padding:"10px 16px",borderTop:"1px solid #e2e8f0",overflowY:"auto",maxHeight:"60vh",flexShrink:0}}>
             <div role="tablist" style={{display:"flex",gap:4,marginBottom:8}}>
               {([["reply","💬 Reply"],["note","📝 Internal note"]] as const).map(([value,label])=><button key={value} role="tab" aria-selected={mode===value}
                 onClick={()=>{setMode(value);setShowTemplates(false);if(value==="note")setFile(null)}}
@@ -540,7 +648,7 @@ export default function InboxPage() {
                   background:mode===value?(value==="note"?"#fef9c3":"#dcfce7"):"#f1f5f9",color:mode===value?(value==="note"?"#854d0e":"#166534"):"#64748b"}}>{label}</button>)}
             </div>
             {mode==="reply"&&!detail.windowOpen&&!forceDirectOutbound?(
-              <div style={{background:"#fffbeb",border:"1.5px solid #f59e0b",borderRadius:10,padding:14,marginBottom:6}}>
+              <div style={{background:"#fffbeb",border:"1.5px solid #f59e0b",borderRadius:10,padding:14,marginBottom:6,maxHeight:"50vh",overflowY:"auto"}}>
                 <div style={{display:"flex",justifyContent:"space-between",alignItems:"flex-start",gap:10,flexWrap:"wrap",marginBottom:10}}>
                   <div>
                     <div style={{fontSize:13,fontWeight:800,color:"#92400e",display:"flex",alignItems:"center",gap:6}}>
@@ -567,7 +675,7 @@ export default function InboxPage() {
                   <select
                     aria-label="Approved Template"
                     value={templateId}
-                    onChange={event=>{setTemplateId(event.target.value);setTemplateParams([])}}
+                    onChange={event=>{setTemplateId(event.target.value);setTemplateParams([]);setHeaderFile(null);setHeaderUrl("")}}
                     style={{width:"100%",border:"1.5px solid #cbd5e1",borderRadius:8,padding:"8px 10px",fontSize:13,fontWeight:600,color:"#0f172a",outline:"none",marginBottom:10}}
                   >
                     <option value="">-- Choose an approved template --</option>
@@ -576,6 +684,59 @@ export default function InboxPage() {
 
                   {template?(
                     <div>
+                      {headerKind && (
+                        <div style={{ background: "#f8fafc", border: "1.5px dashed #cbd5e1", borderRadius: 8, padding: "10px 12px", marginBottom: 12 }}>
+                          <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 6 }}>
+                            <span style={{ fontSize: 11, fontWeight: 700, color: "#1e293b", display: "flex", alignItems: "center", gap: 5 }}>
+                              {headerKind === "image" ? "📷" : headerKind === "video" ? "🎥" : "📄"}
+                              Template Header {headerKind.toUpperCase()} (Required by Meta):
+                            </span>
+                            {storedHeader && !headerFile && (
+                              <span style={{ fontSize: 10, background: "#dcfce7", color: "#166534", padding: "1px 6px", borderRadius: 4, fontWeight: 700 }}>
+                                ✓ Stored: {storedHeader.name}
+                              </span>
+                            )}
+                          </div>
+
+                          <div style={{ display: "flex", gap: 8, alignItems: "center", flexWrap: "wrap" }}>
+                            <label style={{ background: "#fff", border: "1px solid #cbd5e1", borderRadius: 6, padding: "5px 10px", fontSize: 11, fontWeight: 600, color: "#0f172a", cursor: "pointer", display: "inline-flex", alignItems: "center", gap: 4 }}>
+                              <span>📁 {headerFile ? "Change File" : storedHeader ? "Replace Stored File" : "Upload " + headerKind.toUpperCase()}</span>
+                              <input
+                                type="file"
+                                hidden
+                                accept={headerKind === "image" ? "image/jpeg,image/png" : headerKind === "video" ? "video/mp4,video/3gpp" : "application/pdf"}
+                                onChange={e => {
+                                  const f = e.target.files?.[0]
+                                  if (!f) return
+                                  const reader = new FileReader()
+                                  reader.onload = ev => {
+                                    if (typeof ev.target?.result === "string") {
+                                      setHeaderFile({ dataUrl: ev.target.result, name: f.name })
+                                    }
+                                  }
+                                  reader.readAsDataURL(f)
+                                }}
+                              />
+                            </label>
+
+                            {headerFile && (
+                              <span style={{ fontSize: 11, color: "#0f172a", fontWeight: 600, display: "flex", alignItems: "center", gap: 4 }}>
+                                📎 {headerFile.name}
+                                <button type="button" onClick={() => setHeaderFile(null)} style={{ border: 0, background: "none", color: "#dc2626", cursor: "pointer", fontSize: 12 }}>✕</button>
+                              </span>
+                            )}
+
+                            <span style={{ fontSize: 11, color: "#64748b" }}>or Media URL:</span>
+                            <input
+                              placeholder={`https://example.com/asset.${headerKind === "image" ? "jpg" : headerKind === "video" ? "mp4" : "pdf"}`}
+                              value={headerUrl}
+                              onChange={e => setHeaderUrl(e.target.value)}
+                              style={{ flex: 1, minWidth: 160, border: "1px solid #cbd5e1", borderRadius: 6, padding: "5px 8px", fontSize: 11 }}
+                            />
+                          </div>
+                        </div>
+                      )}
+
                       {templateVars.length>0&&(
                         <div style={{display:"grid",gridTemplateColumns:"repeat(auto-fit,minmax(160px,1fr))",gap:8,marginBottom:10}}>
                           {templateVars.map(number=>(
@@ -591,17 +752,17 @@ export default function InboxPage() {
                           ))}
                         </div>
                       )}
-                      <div style={{fontSize:12,color:"#1e293b",background:"#f8fafc",border:"1px solid #e2e8f0",borderRadius:6,padding:"8px 12px",marginBottom:12,whiteSpace:"pre-wrap"}}>
+                      <div style={{fontSize:12,color:"#1e293b",background:"#f8fafc",border:"1px solid #e2e8f0",borderRadius:6,padding:"8px 12px",marginBottom:12,whiteSpace:"pre-wrap",maxHeight:140,overflowY:"auto",lineHeight:1.5}}>
                         {(template.content||template.name).replace(/\{\{(\d+)\}\}/g,(match,number)=>templateParams[Number(number)-1]||match)}
                       </div>
-                      <div style={{display:"flex",justifyContent:"flex-end"}}>
+                      <div style={{display:"flex",justifyContent:"flex-end",position:"sticky",bottom:0,background:"#fff",paddingTop:8,borderTop:"1px solid #fed7aa",zIndex:2}}>
                         <button
                           type="button"
                           onClick={sendTemplate}
-                          disabled={sending||templateVars.some(number=>!templateParams[number-1]?.trim())}
-                          style={{background:"#075e54",color:"#fff",border:0,borderRadius:8,padding:"9px 18px",fontSize:13,fontWeight:800,cursor:"pointer",display:"inline-flex",alignItems:"center",gap:6}}
+                          disabled={sending||templateVars.some(number=>!templateParams[number-1]?.trim())||Boolean(headerKind && !storedHeader && !headerFile && !headerUrl.trim())}
+                          style={{background:"#075e54",color:"#fff",border:0,borderRadius:8,padding:"10px 20px",fontSize:13,fontWeight:800,cursor:"pointer",display:"inline-flex",alignItems:"center",gap:6,boxShadow:"0 2px 6px rgba(7,94,84,0.3)"}}
                         >
-                          {sending?"Dispatching…":"📤 Re-Engage Customer with Template →"}
+                          {sending?"Dispatching…":"📤 Send Approved Template →"}
                         </button>
                       </div>
                     </div>
@@ -622,7 +783,7 @@ export default function InboxPage() {
             ):null}
             {mode==="reply"&&showTemplates&&detail.windowOpen?<div>
               <div style={{display:"flex",gap:8,alignItems:"center",marginBottom:8}}>
-                <select aria-label="Template" value={templateId} onChange={event=>{setTemplateId(event.target.value);setTemplateParams([])}}
+                <select aria-label="Template" value={templateId} onChange={event=>{setTemplateId(event.target.value);setTemplateParams([]);setHeaderFile(null);setHeaderUrl("")}}
                   style={{flex:1,border:"1px solid #cbd5e1",borderRadius:8,padding:"8px 10px",fontSize:13}}>
                   <option value="">{templatesList.length?`Choose an approved template (${templatesList.length} available)`:"No approved templates for this number"}</option>
                   {templatesList.map(item=><option key={item.id} value={item.id}>{item.name} · {item.language}</option>)}
@@ -630,14 +791,60 @@ export default function InboxPage() {
                 <button onClick={()=>setShowTemplates(false)} style={{border:"1px solid #e2e8f0",borderRadius:8,background:"#fff",padding:"8px 10px",fontSize:12,cursor:"pointer"}}>Cancel</button>
               </div>
               {template&&<>
+                {headerKind && (
+                  <div style={{ background: "#f8fafc", border: "1.5px dashed #cbd5e1", borderRadius: 8, padding: "8px 10px", marginBottom: 8 }}>
+                    <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 4 }}>
+                      <span style={{ fontSize: 11, fontWeight: 700, color: "#1e293b" }}>
+                        {headerKind === "image" ? "📷" : headerKind === "video" ? "🎥" : "📄"} Header {headerKind.toUpperCase()} (Required):
+                      </span>
+                      {storedHeader && !headerFile && (
+                        <span style={{ fontSize: 10, background: "#dcfce7", color: "#166534", padding: "1px 5px", borderRadius: 4, fontWeight: 700 }}>
+                          ✓ Stored: {storedHeader.name}
+                        </span>
+                      )}
+                    </div>
+                    <div style={{ display: "flex", gap: 6, alignItems: "center", flexWrap: "wrap" }}>
+                      <label style={{ background: "#fff", border: "1px solid #cbd5e1", borderRadius: 6, padding: "4px 8px", fontSize: 11, fontWeight: 600, color: "#0f172a", cursor: "pointer" }}>
+                        <span>📁 {headerFile ? "Change File" : storedHeader ? "Replace File" : "Upload " + headerKind.toUpperCase()}</span>
+                        <input
+                          type="file"
+                          hidden
+                          accept={headerKind === "image" ? "image/jpeg,image/png" : headerKind === "video" ? "video/mp4,video/3gpp" : "application/pdf"}
+                          onChange={e => {
+                            const f = e.target.files?.[0]
+                            if (!f) return
+                            const reader = new FileReader()
+                            reader.onload = ev => {
+                              if (typeof ev.target?.result === "string") {
+                                setHeaderFile({ dataUrl: ev.target.result, name: f.name })
+                              }
+                            }
+                            reader.readAsDataURL(f)
+                          }}
+                        />
+                      </label>
+                      {headerFile && (
+                        <span style={{ fontSize: 11, color: "#0f172a", fontWeight: 600 }}>
+                          📎 {headerFile.name} <button type="button" onClick={() => setHeaderFile(null)} style={{ border: 0, background: "none", color: "#dc2626", cursor: "pointer" }}>✕</button>
+                        </span>
+                      )}
+                      <input
+                        placeholder={`or URL (https://.../${headerKind === "image" ? "img.jpg" : "file.pdf"})`}
+                        value={headerUrl}
+                        onChange={e => setHeaderUrl(e.target.value)}
+                        style={{ flex: 1, minWidth: 140, border: "1px solid #cbd5e1", borderRadius: 6, padding: "4px 6px", fontSize: 11 }}
+                      />
+                    </div>
+                  </div>
+                )}
                 {templateVars.length>0&&<div style={{display:"grid",gridTemplateColumns:"repeat(auto-fit,minmax(140px,1fr))",gap:6,marginBottom:8}}>
                   {templateVars.map(number=><input key={number} aria-label={`Variable ${number}`} placeholder={`{{${number}}}`} value={templateParams[number-1]||""}
                     onChange={event=>setTemplateParams(current=>{const next = [...current];next[number-1] = event.target.value;return next})}
                     style={{border:"1px solid #cbd5e1",borderRadius:6,padding:"7px 9px",fontSize:12}}/>)}
                 </div>}
-                <div style={{fontSize:12,color:"#334155",background:"#f8fafc",borderRadius:8,padding:"8px 10px",marginBottom:8,whiteSpace:"pre-wrap"}}>
+                <div style={{fontSize:12,color:"#334155",background:"#f8fafc",borderRadius:8,padding:"8px 10px",marginBottom:8,whiteSpace:"pre-wrap",maxHeight:140,overflowY:"auto",lineHeight:1.5}}>
                   {(template.content||template.name).replace(/\{\{(\d+)\}\}/g,(match,number)=>templateParams[Number(number)-1]||match)}</div>
-                <button onClick={sendTemplate} disabled={sending||templateVars.some(number=>!templateParams[number-1]?.trim())}
+                <button onClick={sendTemplate} disabled={sending||templateVars.some(number=>!templateParams[number-1]?.trim())||Boolean(headerKind && !storedHeader && !headerFile && !headerUrl.trim())}
                   style={{border:0,borderRadius:8,padding:"9px 16px",background:"#075e54",color:"#fff",fontSize:13,fontWeight:700,cursor:"pointer"}}>
                   {sending?"Sending…":"Send template"}</button>
               </>}
@@ -657,6 +864,28 @@ export default function InboxPage() {
                 <span style={{color:"#64748b"}}>{(file.size/1024/1024).toFixed(1)} MB · the text below becomes the caption</span>
                 <button onClick={()=>{setFile(null);if(fileRef.current)fileRef.current.value=""}} aria-label="Remove file" style={{marginLeft:"auto",border:0,background:"none",cursor:"pointer",color:"#b91c1c"}}>✕</button>
               </div>}
+              {/* ⚡ Fast 1-Click Canned Response Pills (Interakt / Wati Parity) */}
+              {mode === "reply" && detail?.quickReplies && detail.quickReplies.length > 0 && (
+                <div style={{ display: "flex", gap: 5, overflowX: "auto", paddingBottom: 4, marginBottom: 4 }}>
+                  <span style={{ fontSize: 10, color: "#64748b", fontWeight: 700, alignSelf: "center", textTransform: "uppercase", marginRight: 2 }}>Quick:</span>
+                  {detail.quickReplies.slice(0, 6).map(qr => (
+                    <button
+                      key={qr.id}
+                      type="button"
+                      onClick={() => useQuickReply(qr)}
+                      style={{
+                        border: "1px solid #cbd5e1", borderRadius: 14, background: "#f8fafc",
+                        padding: "2px 8px", fontSize: 10.5, color: "#334155", cursor: "pointer",
+                        whiteSpace: "nowrap", display: "inline-flex", alignItems: "center", gap: 3,
+                        fontWeight: 600
+                      }}
+                      title={qr.content}
+                    >
+                      <span style={{ color: "#075e54" }}>/{qr.shortcut}</span>
+                    </button>
+                  ))}
+                </div>
+              )}
               <div style={{display:"flex",gap:8,alignItems:"flex-end"}}>
                 {mode==="reply"&&conversation.channel!=="INSTAGRAM"&&<>
                   <input ref={fileRef} type="file" hidden onChange={pickFile}
@@ -829,8 +1058,57 @@ export default function InboxPage() {
                       const sel = availableTemplates.find(t=>t.id===newChatTemplateId)
                       if (!sel) return null
                       const vars = [...new Set([...(sel.content||"").matchAll(/\{\{(\d+)\}\}/g)].map(m=>Number(m[1])))].sort((a,b)=>a-b)
+                      const selHeader = ((sel.components as any[]) || []).find((c: any) => c.type?.toUpperCase() === "HEADER" && ["IMAGE", "VIDEO", "DOCUMENT"].includes(c.format?.toUpperCase()))
+                      const selHeaderKind = selHeader?.format?.toLowerCase() as "image" | "video" | "document" | undefined
+                      const selStoredHeader = (sel.mediaAssets as any)?.header
+
                       return (
                         <div>
+                          {selHeaderKind && (
+                            <div style={{ background: "#fff", border: "1.5px dashed #cbd5e1", borderRadius: 6, padding: "8px 10px", marginBottom: 8 }}>
+                              <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 4, fontSize: 11, fontWeight: 700, color: "#1e293b" }}>
+                                <span>{selHeaderKind === "image" ? "📷" : selHeaderKind === "video" ? "🎥" : "📄"} Header {selHeaderKind.toUpperCase()} Required:</span>
+                                {selStoredHeader && !newChatHeaderFile && (
+                                  <span style={{ fontSize: 10, background: "#dcfce7", color: "#166534", padding: "1px 5px", borderRadius: 4 }}>
+                                    ✓ Stored: {selStoredHeader.name}
+                                  </span>
+                                )}
+                              </div>
+                              <div style={{ display: "flex", gap: 6, alignItems: "center", flexWrap: "wrap" }}>
+                                <label style={{ background: "#f8fafc", border: "1px solid #cbd5e1", borderRadius: 6, padding: "4px 8px", fontSize: 10.5, fontWeight: 600, color: "#0f172a", cursor: "pointer" }}>
+                                  <span>📁 {newChatHeaderFile ? "Change" : selStoredHeader ? "Replace" : "Upload " + selHeaderKind.toUpperCase()}</span>
+                                  <input
+                                    type="file"
+                                    hidden
+                                    accept={selHeaderKind === "image" ? "image/jpeg,image/png" : selHeaderKind === "video" ? "video/mp4,video/3gpp" : "application/pdf"}
+                                    onChange={e => {
+                                      const f = e.target.files?.[0]
+                                      if (!f) return
+                                      const reader = new FileReader()
+                                      reader.onload = ev => {
+                                        if (typeof ev.target?.result === "string") {
+                                          setNewChatHeaderFile({ dataUrl: ev.target.result, name: f.name })
+                                        }
+                                      }
+                                      reader.readAsDataURL(f)
+                                    }}
+                                  />
+                                </label>
+                                {newChatHeaderFile && (
+                                  <span style={{ fontSize: 10.5, color: "#0f172a", fontWeight: 600 }}>
+                                    📎 {newChatHeaderFile.name} <button type="button" onClick={() => setNewChatHeaderFile(null)} style={{ border: 0, background: "none", color: "#dc2626", cursor: "pointer" }}>✕</button>
+                                  </span>
+                                )}
+                                <input
+                                  placeholder="or media URL (https://...)"
+                                  value={newChatHeaderUrl}
+                                  onChange={e => setNewChatHeaderUrl(e.target.value)}
+                                  style={{ flex: 1, minWidth: 120, border: "1px solid #cbd5e1", borderRadius: 6, padding: "4px 6px", fontSize: 10.5 }}
+                                />
+                              </div>
+                            </div>
+                          )}
+
                           {vars.length > 0 && (
                             <div style={{display:"grid",gap:6,marginBottom:6}}>
                               {vars.map(v => (

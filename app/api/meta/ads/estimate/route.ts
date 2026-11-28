@@ -1,6 +1,8 @@
 import { NextResponse } from "next/server"
 import { z } from "zod"
 import { getMetaAccessToken, getOnboardingOrganizationId } from "@/lib/onboarding/context"
+import { getSession } from "@/lib/auth/session"
+import { getScopedAdAccounts } from "@/lib/meta/ad-account-scope"
 import { metaGraph } from "@/lib/meta/graph"
 import { AD_TYPES, SPECIAL_CATEGORIES, buildTargeting, type AdType } from "@/lib/meta/ads"
 
@@ -22,11 +24,20 @@ type Estimate = { data?: { estimate_mau_lower_bound?: number; estimate_mau_upper
 // Monthly audience size Meta expects for this targeting.
 export async function POST(request: Request) {
   try {
+    const session = await getSession()
     const organizationId = await getOnboardingOrganizationId()
     if (!organizationId) return NextResponse.json({ error: "Sign in to continue." }, { status: 401 })
     const accessToken = await getMetaAccessToken(organizationId)
     if (!accessToken) return NextResponse.json({ error: "Connect Facebook first." }, { status: 409 })
     const input = schema.parse(await request.json())
+
+    // Enforce that client tenants cannot inspect another client's ad account
+    const accountsResult = await metaGraph<{ data: Array<{ id: string; name?: string }> }>("me/adaccounts?fields=id,name&limit=100", accessToken).catch(() => ({ data: [] }))
+    const { accounts, isSuperAdmin } = await getScopedAdAccounts(organizationId, accountsResult.data, session?.user)
+    if (!isSuperAdmin && !accounts.some(acc => acc.id === input.adAccountId)) {
+      return NextResponse.json({ error: "Unauthorized ad account for this workspace." }, { status: 403 })
+    }
+
     const spec = encodeURIComponent(JSON.stringify(buildTargeting(input.targeting, input.adType as AdType)))
     const result = await metaGraph<Estimate>(`${input.adAccountId}/delivery_estimate?optimization_goal=${AD_TYPES[input.adType as AdType].optimizationGoal}&targeting_spec=${spec}`, accessToken)
     const row = result.data?.[0]

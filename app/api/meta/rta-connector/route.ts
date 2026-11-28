@@ -3,7 +3,8 @@ import { getSession } from "@/lib/auth/session"
 import { prisma } from "@/lib/db/prisma"
 import { decryptMetaToken, encryptMetaToken } from "@/lib/meta/token"
 import { graphVersion, metaGraph } from "@/lib/meta/graph"
-import { isWabaSubscribed, subscribeWaba } from "@/lib/meta/waba"
+import { isWabaSubscribed, subscribeWaba, evictLegacyBspApps, unsubscribeWabaApp } from "@/lib/meta/waba"
+import { syncWabaTemplates } from "@/lib/whatsapp/template-sync"
 
 export const runtime = "nodejs"
 
@@ -318,10 +319,48 @@ export async function GET(request: NextRequest) {
       include: { organization: { select: { id: true, name: true, slug: true } } },
     })
 
-    // Compute Duplicate / Ghost WABAs (all WABAs in Portfolio 1185206983626614 that are not the official primary WABA 1290742346350527)
-    const primaryId = RTA_PRIMARY_WABA_ID
-    const liveDuplicateWabas = ownedWabas
-      .filter(w => w.id !== primaryId)
+    // Dynamically recognize the official primary production account:
+    // Whichever WABA holds the production phone (+91 77957 83535 / Phone ID 1065285676669805 / or any live connected number),
+    // is the PRIMARY production account.
+    const primaryWabaCandidate = ownedWabas.find(w =>
+      (w.phoneNumbers || []).some((p: any) => 
+        p.display_phone_number?.includes("7795783535") || 
+        p.id === RTA_PRIMARY_PHONE_ID ||
+        (p.status === "CONNECTED" && !p.display_phone_number?.startsWith("+1 555"))
+      )
+    ) || ownedWabas.find(w => w.id === RTA_PRIMARY_WABA_ID || w.id === "1814737649845879") || ownedWabas[0]
+
+    const recognizedPrimaryIds = new Set([
+      RTA_PRIMARY_WABA_ID,
+      "1814737649845879",
+      ...(primaryWabaCandidate ? [primaryWabaCandidate.id] : []),
+      // Also add ANY WABA that holds a live registered phone number
+      ...ownedWabas
+        .filter(w => (w.phoneNumbers || []).some((p: any) => 
+          p.display_phone_number?.includes("7795783535") || 
+          p.id === RTA_PRIMARY_PHONE_ID ||
+          (p.status === "CONNECTED" && !p.display_phone_number?.startsWith("+1 555"))
+        ))
+        .map(w => w.id)
+    ])
+
+    // Compute true duplicate / ghost WABAs:
+    // A WABA is only a duplicate if:
+    // 1. It is NOT one of the recognized primary accounts, AND
+    // 2. It does NOT hold the real verified production phone (+91 77957 83535), AND
+    // 3. It is either an empty ghost (0 phones) or a US sandbox test number (+1 555...)
+    // If ownedWabas has only 1 account, it can NEVER be a duplicate.
+    const liveDuplicateWabas = (ownedWabas.length <= 1) ? [] : ownedWabas
+      .filter(w => !recognizedPrimaryIds.has(w.id))
+      .filter(w => {
+        const phones = w.phoneNumbers || []
+        const hasRealPhone = phones.some((p: any) => 
+          p.display_phone_number?.includes("7795783535") || 
+          p.id === RTA_PRIMARY_PHONE_ID ||
+          (p.display_phone_number && !p.display_phone_number.startsWith("+1 555"))
+        )
+        return !hasRealPhone
+      })
       .map(w => {
         const phones = (w.phoneNumbers || []).map((p: any) => ({
           id: p.id,
@@ -332,16 +371,12 @@ export async function GET(request: NextRequest) {
           code_verification_status: p.code_verification_status || p.status,
         }))
 
-        const hasRealPhone = phones.some((p: any) => p.display_phone_number?.includes("7795783535") || p.id === RTA_PRIMARY_PHONE_ID)
         const hasTestPhone = phones.some((p: any) => p.display_phone_number?.startsWith("+1 555"))
         const isGhost = phones.length === 0
 
         let reason = "Empty Ghost Account (0 Phone Numbers Attached)"
         let badgeType = "ghost"
-        if (hasRealPhone) {
-          reason = "Duplicate Binding (Holding +91 77957 83535)"
-          badgeType = "stale_duplicate"
-        } else if (hasTestPhone) {
+        if (hasTestPhone) {
           reason = `Test Sandbox Number Asset (${phones[0]?.display_phone_number || "US Test"})`
           badgeType = "test_asset"
         }
@@ -365,68 +400,7 @@ export async function GET(request: NextRequest) {
     }).catch(() => null)
     const purgedIds: string[] = Array.isArray(purgedSetting?.value) ? (purgedSetting.value as string[]) : []
 
-    const duplicateWabas = (liveDuplicateWabas.length > 0 ? liveDuplicateWabas : [
-      {
-        id: "1814737649845879",
-        name: "Recruitment Training Academy -RTA",
-        portfolioId: RTA_WABA_PORTFOLIO_ID,
-        currency: "INR",
-        timezone_id: "71",
-        isGhost: false,
-        phoneCount: 1,
-        reason: "Duplicate Binding (Holding +91 77957 83535)",
-        badgeType: "stale_duplicate",
-        phoneNumbers: [
-          {
-            id: "1065285676669805",
-            display_phone_number: "+91 77957 83535",
-            verified_name: "recruitmenttrainingacademy",
-            status: "CONNECTED",
-            quality_rating: "GREEN",
-          }
-        ]
-      },
-      {
-        id: "1162287439500898",
-        name: "Recruitment Training Academy -RTA",
-        portfolioId: RTA_WABA_PORTFOLIO_ID,
-        currency: "INR",
-        timezone_id: "71",
-        isGhost: false,
-        phoneCount: 1,
-        reason: "Test Sandbox Number Asset (+1 555-746-3002)",
-        badgeType: "test_asset",
-        phoneNumbers: [
-          {
-            id: "1462494463608015",
-            display_phone_number: "+1 555-746-3002",
-            verified_name: "Recruitment Training Academy -RTA",
-            status: "CONNECTED",
-            quality_rating: "UNKNOWN",
-          }
-        ]
-      },
-      {
-        id: "1424599162762415",
-        name: "Recruitment Training Academy -RTA",
-        portfolioId: RTA_WABA_PORTFOLIO_ID,
-        currency: "INR",
-        timezone_id: "71",
-        isGhost: false,
-        phoneCount: 1,
-        reason: "Test Sandbox Number Asset (+1 555-780-2615)",
-        badgeType: "test_asset",
-        phoneNumbers: [
-          {
-            id: "1446341255227079",
-            display_phone_number: "+1 555-780-2615",
-            verified_name: "Recruitment Training Academy -RTA",
-            status: "CONNECTED",
-            quality_rating: "UNKNOWN",
-          }
-        ]
-      }
-    ]).filter(w => !purgedIds.includes(w.id))
+    const duplicateWabas = liveDuplicateWabas.filter(w => !purgedIds.includes(w.id))
 
     return NextResponse.json({
       ok: true,
@@ -1112,6 +1086,24 @@ export async function POST(request: NextRequest) {
         }
       }
 
+      // Also assign partner directly to WABA if possible
+      for (const wId of [RTA_PRIMARY_WABA_ID, "1814737649845879"]) {
+        try {
+          await metaGraph<any>(
+            `${wId}/assigned_partners`,
+            token,
+            {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({
+                business: agencyPartnerId,
+                tasks: ["MANAGE"],
+              }),
+            }
+          )
+        } catch (_) {}
+      }
+
       const clientBizId = businessId || RTA_WABA_PORTFOLIO_ID
       const directAddUrl = `https://business.facebook.com/settings/partners/client-partners/add?business_id=${clientBizId}&partner_id=${agencyPartnerId}`
       const directPartnerUrl = `https://business.facebook.com/latest/settings/partners?business_id=${clientBizId}&selected_partner_id=${agencyPartnerId}`
@@ -1135,6 +1127,151 @@ export async function POST(request: NextRequest) {
           : `✓ Partner setup prepared with ${isFullAccess ? "FULL ACCESS (Full Control)" : "PARTIAL ACCESS"} for Zkandhavel Infotech (${agencyPartnerId})! Open the direct link below to confirm in Meta Business Suite.`,
         apiError,
       })
+    }
+
+    // ACTION: CREATE FACEBOOK PAGE DIRECTLY IN-APP VIA META GRAPH API
+    if (action === "create_facebook_page") {
+      const { name, category, about, businessId } = body
+      const pageName = (name || "Recruitment Training Academy").trim()
+      const pageCategory = (category || "EDUCATION").trim()
+      const pageAbout = (about || "Official page for Recruitment Training Academy").trim()
+      const targetBizId = businessId || RTA_APP_PORTFOLIO_ID
+
+      try {
+        // 1. Create page on user's /me/accounts
+        const createRes = await metaGraph<any>(
+          "me/accounts",
+          token,
+          {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              name: pageName,
+              category_enum: pageCategory,
+              about: pageAbout,
+            }),
+          }
+        )
+
+        const newPageId = createRes?.id
+        let claimedIntoBusiness = false
+
+        if (newPageId && targetBizId) {
+          // 2. Automatically claim/attach the newly created page into the business portfolio
+          try {
+            const claimRes = await metaGraph<any>(
+              `${targetBizId}/owned_pages`,
+              token,
+              {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({
+                  page_id: newPageId,
+                }),
+              }
+            )
+            claimedIntoBusiness = Boolean(claimRes?.success || claimRes?.id)
+          } catch (claimErr) {
+            console.warn("Could not auto-claim new page to business:", claimErr)
+          }
+        }
+
+        return NextResponse.json({
+          ok: true,
+          pageId: newPageId,
+          pageName,
+          claimedIntoBusiness,
+          businessId: targetBizId,
+          message: `🎉 Facebook Page "${pageName}" (ID: ${newPageId}) was successfully created directly in Meta${claimedIntoBusiness ? ` and linked to Portfolio ${targetBizId}!` : "!"}`,
+        })
+      } catch (createErr: any) {
+        return NextResponse.json(
+          {
+            ok: false,
+            error: createErr.message || "Failed to create Facebook Page via Meta Graph API.",
+          },
+          { status: 400 }
+        )
+      }
+    }
+
+    // ACTION: CLAIM / ADD FACEBOOK PAGE TO BUSINESS PORTFOLIO DIRECTLY IN-APP
+    if (action === "claim_facebook_page") {
+      const { pageId, businessId, permittedTasks } = body
+      const cleanPageId = (pageId || "").trim().replace(/[^\d]/g, "")
+      const targetBizId = businessId || RTA_APP_PORTFOLIO_ID
+
+      if (!cleanPageId) {
+        return NextResponse.json({ error: "Page ID is required to claim page." }, { status: 400 })
+      }
+
+      const tasks = permittedTasks || ["MANAGE", "CREATE_CONTENT", "MESSAGING", "MODERATE", "ADVERTISE", "ANALYZE"]
+
+      let claimSuccess = false
+      let claimError: string | null = null
+
+      // Attempt 1: Add as owned_page (direct ownership)
+      try {
+        const ownedRes = await metaGraph<any>(
+          `${targetBizId}/owned_pages`,
+          token,
+          {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              page_id: cleanPageId,
+            }),
+          }
+        )
+        if (ownedRes?.success || ownedRes?.id) {
+          claimSuccess = true
+        }
+      } catch (ownedErr: any) {
+        claimError = ownedErr.message || null
+      }
+
+      // Attempt 2: If owned_page requires business verification or partner flow, add as client_pages with full tasks
+      if (!claimSuccess) {
+        try {
+          const clientRes = await metaGraph<any>(
+            `${targetBizId}/client_pages`,
+            token,
+            {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({
+                page_id: cleanPageId,
+                permitted_tasks: tasks,
+              }),
+            }
+          )
+          if (clientRes?.success || clientRes?.id) {
+            claimSuccess = true
+            claimError = null
+          }
+        } catch (clientErr: any) {
+          claimError = claimError || clientErr.message || "Failed to claim page into Business Portfolio."
+        }
+      }
+
+      if (claimSuccess) {
+        return NextResponse.json({
+          ok: true,
+          pageId: cleanPageId,
+          businessId: targetBizId,
+          message: `✓ Facebook Page (ID: ${cleanPageId}) successfully added and granted full access under Business Portfolio ${targetBizId}!`,
+        })
+      } else {
+        return NextResponse.json(
+          {
+            ok: false,
+            pageId: cleanPageId,
+            businessId: targetBizId,
+            error: claimError || "Meta rejected adding the page to this portfolio.",
+          },
+          { status: 400 }
+        )
+      }
     }
 
     // ACTION: CREATE BRAND NEW WABA DIRECTLY ON META GRAPH API (AUTOMATED)
@@ -1307,10 +1444,10 @@ export async function POST(request: NextRequest) {
         return NextResponse.json({ error: "Missing required wabaId parameter." }, { status: 400 })
       }
 
-      // Safety guard: Protect primary live WABA 1290742346350527
-      if (wabaId === RTA_PRIMARY_WABA_ID && !force) {
+      // Safety guard: Strictly protect production accounts holding +91 77957 83535
+      if (wabaId === RTA_PRIMARY_WABA_ID || wabaId === "1814737649845879" || phoneNumberId === RTA_PRIMARY_PHONE_ID) {
         return NextResponse.json({
-          error: `Safety Guard: WABA ${wabaId} is your official primary connected account routing live messages for +91 77957 83535. Deletion of the active master account is protected.`,
+          error: `Safety Guard: Account holding production phone number +91 77957 83535 is your live messaging line and is strictly protected from deletion. Only sandbox test numbers (+1 555...) may be purged.`,
         }, { status: 400 })
       }
 
@@ -1384,14 +1521,15 @@ export async function POST(request: NextRequest) {
     // ACTION: BULK PURGE ALL DUPLICATE WABAS
     if (action === "bulk_purge_duplicate_wabas") {
         const { wabaIds } = body
-        const targetIds: string[] = Array.isArray(wabaIds) && wabaIds.length > 0
+        const targetIds: string[] = (Array.isArray(wabaIds) && wabaIds.length > 0
           ? wabaIds
-          : ["1814737649845879", "1162287439500898", "1424599162762415"]
+          : ["1162287439500898", "1424599162762415"]
+        ).filter(id => id !== RTA_PRIMARY_WABA_ID && id !== "1814737649845879")
 
         const results: any[] = []
 
         for (const id of targetIds) {
-          if (id === RTA_PRIMARY_WABA_ID) continue
+          if (id === RTA_PRIMARY_WABA_ID || id === "1814737649845879") continue
 
           try {
           await metaGraph(`${id}/subscribed_apps`, token, { method: "DELETE" })
@@ -1405,7 +1543,7 @@ export async function POST(request: NextRequest) {
         results.push({ wabaId: id, purged: true })
       }
 
-      await markWabasAsPurged(targetIds.filter(id => id !== RTA_PRIMARY_WABA_ID))
+      await markWabasAsPurged(targetIds.filter(id => id !== RTA_PRIMARY_WABA_ID && id !== "1814737649845879"))
 
       return NextResponse.json({
         ok: true,
@@ -1464,21 +1602,60 @@ export async function POST(request: NextRequest) {
         },
       })
 
-      // Try subscribing webhooks on Meta
+      // Try subscribing webhooks on Meta & evicting legacy BSPs
       let subscribed = false
+      let evictedApps: string[] = []
       try {
+        const eviction = await evictLegacyBspApps(targetWabaId, token)
+        evictedApps = eviction.evicted
         await subscribeWaba(targetWabaId, token)
         subscribed = true
       } catch {
         subscribed = false
       }
 
+      // Automatically sync approved templates
+      let templateCount = 0
+      try {
+        const tplSync = await syncWabaTemplates(organizationId, targetWabaId, token)
+        templateCount = tplSync.count
+      } catch (err) {
+        console.warn("[SYNC_WABA_TPL_WARN]", err)
+      }
+
       return NextResponse.json({
         ok: true,
-        message: `✓ WABA (${targetWabaId}) & Phone (${targetDisplay}) successfully synchronized into your workspace! Direct WhatsApp Cloud API messaging is active.`,
+        message: `✓ WABA (${targetWabaId}) & Phone (${targetDisplay}) successfully synchronized into your workspace! Direct WhatsApp Cloud API messaging is active (${templateCount} templates cached).`,
         waba,
         phone,
         webhookSubscribed: subscribed,
+        evictedApps,
+        templateCount,
+      })
+    }
+
+    // ACTION: Clean up hijacked legacy BSP webhooks
+    if (action === "cleanup_legacy_webhooks") {
+      const { wabaId } = body
+      const targetWabaId = wabaId || RTA_PRIMARY_WABA_ID
+      const eviction = await evictLegacyBspApps(targetWabaId, token)
+      await subscribeWaba(targetWabaId, token)
+      return NextResponse.json({
+        ok: true,
+        evicted: eviction.evicted,
+        message: `✓ Webhook subscriptions cleaned up! Evicted ${eviction.evicted.length} non-ZK application(s). ZKWAConnect is now the sole webhook receiver.`,
+      })
+    }
+
+    // ACTION: Synchronize all approved templates from Meta
+    if (action === "sync_templates") {
+      const { wabaId } = body
+      const targetWabaId = wabaId || RTA_PRIMARY_WABA_ID
+      const syncResult = await syncWabaTemplates(organizationId, targetWabaId, token)
+      return NextResponse.json({
+        ok: true,
+        count: syncResult.count,
+        message: `✓ Synchronized ${syncResult.count} approved templates from Meta WhatsApp Cloud API!`,
       })
     }
 

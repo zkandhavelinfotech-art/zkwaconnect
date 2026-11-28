@@ -10,6 +10,7 @@ import { getMetaAccessToken } from "@/lib/onboarding/context"
 import { findOrCreateConversation } from "@/lib/whatsapp/conversation"
 import { materializeRecipients } from "./audience"
 import { classifyFailure, MAX_ATTEMPTS, RETRY_DELAYS_MS } from "./errors"
+import { evaluatePhoneThrottle, sleepJitter } from "./throttle"
 
 // Broadcast sender. Each tick: start due scheduled campaigns, then send up to CAMPAIGN_SEND_RATE
 // messages (per second) shared across running campaigns. Recipients are claimed with
@@ -155,6 +156,7 @@ async function sendOne(campaignId: string, context: Context, recipient: Claimed)
     throw error
   }
   try {
+    await sleepJitter(25, 75)
     const result = await metaGraph<{ messages?: { id: string }[] }>(`${context.metaPhoneNumberId}/messages`, context.token, {
       method: "POST", headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ messaging_product: "whatsapp", recipient_type: "individual", to: recipient.phone, type: "template", template: await withTrackedButtons(context, campaignId, recipient, templateFor(context.base, values)) }),
@@ -201,20 +203,30 @@ async function finishIfDone(campaignId: string) {
 }
 
 async function runCampaign(campaignId: string, budget: number) {
-  const claimed = await claimBatch(campaignId, budget)
+  const context = await prepare(campaignId)
+  if (typeof context === "string") {
+    await pauseCampaign(campaignId, context)
+    return 0
+  }
+
+  // Smart Broadcast Throttle & Tier Warming (Anti-Ban & Meta 24-hr Policy Engine)
+  const throttle = await evaluatePhoneThrottle(context.phoneNumberId)
+  if (!throttle.canSend) {
+    await pauseCampaign(campaignId, throttle.pauseReason || "Phone number throttled by Meta limits.")
+    return 0
+  }
+
+  const effectiveBudget = Math.min(budget, throttle.batchSize)
+  const claimed = await claimBatch(campaignId, effectiveBudget)
   if (!claimed.length) {
     await finishIfDone(campaignId)
     return 0
   }
-  const context = await prepare(campaignId)
-  if (typeof context === "string") {
-    await releaseClaims(claimed.map(item => item.id))
-    await pauseCampaign(campaignId, context)
-    return 0
-  }
+
   let pauseReason: string | null = null
   const queue = [...claimed]
-  await Promise.all(Array.from({ length: Math.min(CONCURRENCY, queue.length) }, async () => {
+  const concurrency = throttle.effectiveSendRate <= 5 ? 3 : Math.min(CONCURRENCY, queue.length)
+  await Promise.all(Array.from({ length: concurrency }, async () => {
     for (let next = queue.shift(); next; next = queue.shift()) {
       if (pauseReason) { await releaseClaims([next.id]); continue }
       const reason = await sendOne(campaignId, context, next)

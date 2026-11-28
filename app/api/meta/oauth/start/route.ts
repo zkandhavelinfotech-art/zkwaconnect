@@ -18,7 +18,7 @@ export async function GET(request: NextRequest) {
       : NextResponse.redirect(new URL("/login", request.url))
 
   const requested = request.nextUrl.searchParams.get("returnTo") || ""
-  const returnTo = requested.startsWith("/onboarding") && !requested.startsWith("//") ? requested.split("?")[0] : ""
+  const returnTo = (requested.startsWith("/onboarding") || requested.startsWith("/app")) && !requested.startsWith("//") ? requested.split("?")[0] : ""
   if (!metaLoginConfig().ready)
     return popup ? popupResult(request.nextUrl.origin, { ok: false, error: "meta_config_missing" }, returnTo || "/onboarding/meta-connect")
       : NextResponse.redirect(new URL(`${returnTo || "/onboarding/meta-connect"}?error=meta_config_missing`, request.url))
@@ -35,7 +35,13 @@ export async function GET(request: NextRequest) {
   oauthUrl.searchParams.set("redirect_uri", metaRedirectUri(request.nextUrl.origin))
   oauthUrl.searchParams.set("state", state)
   oauthUrl.searchParams.set("response_type", "code")
-  oauthUrl.searchParams.set("scope", META_SCOPES.map(item => item.scope).join(","))
+
+  const configId = request.nextUrl.searchParams.get("config_id") || process.env.META_CONFIG_ID || ""
+  if (configId && !/your-|replace-|example|changeme/i.test(configId)) {
+    oauthUrl.searchParams.set("config_id", configId)
+  } else {
+    oauthUrl.searchParams.set("scope", META_SCOPES.map(item => item.scope).join(","))
+  }
   // Facebook's compact dialog for login in a popup window.
   if (popup) oauthUrl.searchParams.set("display", "popup")
   const response = NextResponse.redirect(oauthUrl)
@@ -44,13 +50,23 @@ export async function GET(request: NextRequest) {
     secure: process.env.NODE_ENV === "production",
     sameSite: "lax",
     maxAge: 600,
-    path: "/api/meta/oauth",
+    path: "/",
   })
   // Lets the setup wizard (/onboarding) receive the user back instead of the separate step pages.
-  response.cookies.set("meta_oauth_popup", popup ? "1" : "", { httpOnly: true, secure: process.env.NODE_ENV === "production",
-    sameSite: "lax", maxAge: popup ? 600 : 0, path: "/api/meta/oauth" })
+  response.cookies.set("meta_oauth_popup", popup ? "1" : "", {
+    httpOnly: true,
+    secure: process.env.NODE_ENV === "production",
+    sameSite: "lax",
+    maxAge: popup ? 600 : 0,
+    path: "/",
+  })
   if (returnTo)
-    response.cookies.set("meta_oauth_return", returnTo, { httpOnly: true, secure: process.env.NODE_ENV === "production",
-      sameSite: "lax", maxAge: 600, path: "/api/meta/oauth" })
+    response.cookies.set("meta_oauth_return", returnTo, {
+      httpOnly: true,
+      secure: process.env.NODE_ENV === "production",
+      sameSite: "lax",
+      maxAge: 600,
+      path: "/",
+    })
   return response
 }

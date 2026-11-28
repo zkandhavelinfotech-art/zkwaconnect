@@ -269,11 +269,31 @@ export default function AdminDashboard() {
       fontFamily:"DM Sans,sans-serif"}}>
       <div style={{background:"linear-gradient(120deg,#121f35 0%,#152a3b 55%,#12382f 100%)",borderBottom:"1px solid rgba(255,255,255,.08)",
         padding:"18px clamp(18px,3vw,36px)",display:"flex",alignItems:"center",justifyContent:"space-between",gap:20,flexWrap:"wrap"}}>
-        <div style={{fontFamily:"Sora,sans-serif",fontSize:18,fontWeight:700}}>
-          ZKWAConnect Control Center
-          <span style={{marginLeft:12,background:"rgba(220,38,38,.15)",
+        <div style={{fontFamily:"Sora,sans-serif",fontSize:18,fontWeight:700,display:"flex",alignItems:"center",gap:10}}>
+          <span>ZKWAConnect Control Center</span>
+          <span style={{background:"rgba(220,38,38,.15)",
             border:"1px solid rgba(220,38,38,.3)",color:"#fca5a5",
             borderRadius:20,padding:"2px 10px",fontSize:11,fontWeight:700}}>SUPER ADMIN</span>
+          <a
+            href="/app/dashboard"
+            title="Switch to Client App Workspace"
+            style={{
+              marginLeft: 8,
+              background: "#25D366",
+              color: "#052e2b",
+              borderRadius: 20,
+              padding: "4px 12px",
+              fontSize: 11.5,
+              fontWeight: 800,
+              textDecoration: "none",
+              display: "inline-flex",
+              alignItems: "center",
+              gap: 5,
+              boxShadow: "0 2px 8px rgba(37, 211, 102, 0.3)",
+            }}
+          >
+            <span>📱</span> Open Client Workspace ↗
+          </a>
         </div>
         <div style={{display:"flex",gap:8,flexWrap:"wrap"}}>
           <button type="button" onClick={()=>setTab("meta")} style={{background:"#25D366",border:0,color:"#052e2b",borderRadius:8,padding:"8px 13px",fontSize:12,fontWeight:800,cursor:"pointer"}}>

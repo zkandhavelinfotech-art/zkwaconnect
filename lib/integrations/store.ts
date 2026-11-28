@@ -11,6 +11,7 @@ import { findOrCreateConversation } from "@/lib/whatsapp/conversation"
 import { sendAndRecord } from "@/lib/whatsapp/send"
 import { buildTemplateMessage } from "@/lib/whatsapp/template-media"
 import { itemsOf, itemsText, orderEvent, type OrderItem } from "@/lib/commerce/orders"
+import { sweepAbandonedCartSequences } from "@/lib/commerce/abandoned-cart"
 
 // ---------- configuration ----------
 export const AUTOMATIONS = {
@@ -380,6 +381,9 @@ async function noteError(integrationId: string, error: unknown) {
 
 // Background job: abandoned-cart reminders that are due.
 export async function sendDueCartReminders(limit = 20) {
+  // 1. Process 2-step automated sequence (Step 1 at 15m, Step 2 at 6h with 10% coupon SAVE10)
+  await sweepAbandonedCartSequences().catch(() => null)
+
   const due = await prisma.order.findMany({ where: { status: "CHECKOUT", remindAt: { lte: new Date() }, integrationId: { not: null } }, take: limit })
   for (const cart of due) {
     const claimed = await prisma.order.updateMany({ where: { id: cart.id, remindAt: cart.remindAt }, data: { remindAt: null } })

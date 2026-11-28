@@ -263,8 +263,21 @@ export default function DevelopersPage() {
   const [error, setError] = useState("")
   const [notice, setNotice] = useState("")
   const [copiedBaseUrl, setCopiedBaseUrl] = useState(false)
+  const [selectedEnv, setSelectedEnv] = useState<"localhost" | "production">("localhost")
+  const [currentOrigin, setCurrentOrigin] = useState("http://localhost:3002")
 
-  const apiBaseUrl = "https://api.zkwaconnect.in/api/v1"
+  useEffect(() => {
+    if (typeof window !== "undefined") {
+      const origin = window.location.origin
+      setCurrentOrigin(origin)
+      const isLocal = window.location.hostname === "localhost" || window.location.hostname === "127.0.0.1"
+      setSelectedEnv(isLocal ? "localhost" : "production")
+    }
+  }, [])
+
+  const localhostBaseUrl = `${currentOrigin}/api/v1`
+  const productionBaseUrl = "https://api.zkwaconnect.in/api/v1"
+  const apiBaseUrl = selectedEnv === "localhost" ? localhostBaseUrl : productionBaseUrl
 
   async function load() {
     const [a, b] = await Promise.all([fetch("/api/developer/keys"), fetch("/api/developer/webhooks")])
@@ -398,13 +411,13 @@ async function sendWhatsAppAlert(phone, text) {
         </div>
       </div>
 
-      {/* Domain Architecture Notice Banner */}
+      {/* Domain Architecture & Environment Toggle Banner */}
       <div
         style={{
           background: "linear-gradient(135deg, #075e54 0%, #128c7e 100%)",
           color: "#fff",
-          borderRadius: 10,
-          padding: "16px 20px",
+          borderRadius: 12,
+          padding: "18px 22px",
           marginBottom: 24,
           display: "flex",
           justifyContent: "space-between",
@@ -414,36 +427,89 @@ async function sendWhatsAppAlert(phone, text) {
           boxShadow: "0 4px 6px -1px rgba(7,94,84,0.15)",
         }}
       >
-        <div>
-          <div style={{ fontSize: 11, textTransform: "uppercase", letterSpacing: 0.8, color: "#a7f3d0", fontWeight: 700, marginBottom: 2 }}>
-            Official REST API Endpoint
+        <div style={{ flex: 1, minWidth: 280 }}>
+          <div style={{ display: "flex", alignItems: "center", gap: 10, marginBottom: 6 }}>
+            <span style={{ fontSize: 11, textTransform: "uppercase", letterSpacing: 0.8, color: "#a7f3d0", fontWeight: 800 }}>
+              API Base URL Target:
+            </span>
+            <div style={{ display: "inline-flex", background: "rgba(0,0,0,0.2)", borderRadius: 6, padding: 2 }}>
+              <button
+                type="button"
+                onClick={() => setSelectedEnv("localhost")}
+                style={{
+                  background: selectedEnv === "localhost" ? "#ffffff" : "transparent",
+                  color: selectedEnv === "localhost" ? "#075e54" : "#e2e8f0",
+                  border: 0,
+                  borderRadius: 5,
+                  padding: "4px 10px",
+                  fontSize: 11.5,
+                  fontWeight: 800,
+                  cursor: "pointer",
+                  transition: "all 0.15s ease",
+                }}
+              >
+                💻 Localhost (Dev)
+              </button>
+              <button
+                type="button"
+                onClick={() => setSelectedEnv("production")}
+                style={{
+                  background: selectedEnv === "production" ? "#ffffff" : "transparent",
+                  color: selectedEnv === "production" ? "#075e54" : "#e2e8f0",
+                  border: 0,
+                  borderRadius: 5,
+                  padding: "4px 10px",
+                  fontSize: 11.5,
+                  fontWeight: 800,
+                  cursor: "pointer",
+                  transition: "all 0.15s ease",
+                }}
+              >
+                🌐 Production (Live)
+              </button>
+            </div>
           </div>
-          <div style={{ fontSize: 18, fontWeight: 700, fontFamily: "monospace", color: "#fff" }}>
+          <div style={{ fontSize: 19, fontWeight: 800, fontFamily: "monospace", color: "#fff", wordBreak: "break-all" }}>
             {apiBaseUrl}
           </div>
-          <div style={{ fontSize: 12, color: "#d1fae5", marginTop: 4 }}>
-            <b>Architecture:</b> <code>zkwaconnect.in</code> (Website) &nbsp;·&nbsp; <code>app.zkwaconnect.in</code> (Dashboard) &nbsp;·&nbsp; <code>api.zkwaconnect.in</code> (Public API)
+          <div style={{ fontSize: 12, color: "#d1fae5", marginTop: 6, lineHeight: 1.4 }}>
+            {selectedEnv === "localhost" ? (
+              <span>
+                ⚡ <b>Local Development Mode:</b> Direct calls from Postman/cURL/SDK to your running dev server at <code>{localhostBaseUrl}</code>.
+              </span>
+            ) : (
+              <span>
+                🌐 <b>Production Cloud Mode:</b> Multi-tenant REST API routed through <code>https://api.zkwaconnect.in/api/v1</code>.
+              </span>
+            )}
           </div>
         </div>
-        <button
-          onClick={async () => {
-            await navigator.clipboard.writeText(apiBaseUrl)
-            setCopiedBaseUrl(true)
-            setTimeout(() => setCopiedBaseUrl(false), 2000)
-          }}
-          style={{
-            border: "1px solid rgba(255,255,255,0.4)",
-            borderRadius: 6,
-            padding: "8px 14px",
-            background: "rgba(255,255,255,0.15)",
-            color: "#fff",
-            fontSize: 12,
-            fontWeight: 700,
-            cursor: "pointer",
-          }}
-        >
-          {copiedBaseUrl ? "Base URL Copied ✓" : "Copy Base URL"}
-        </button>
+
+        <div style={{ display: "flex", alignItems: "center", gap: 10, flexWrap: "wrap" }}>
+          <button
+            onClick={async () => {
+              await navigator.clipboard.writeText(apiBaseUrl)
+              setCopiedBaseUrl(true)
+              setTimeout(() => setCopiedBaseUrl(false), 2000)
+            }}
+            style={{
+              border: "1.5px solid rgba(255,255,255,0.4)",
+              borderRadius: 8,
+              padding: "9px 16px",
+              background: "rgba(255,255,255,0.18)",
+              color: "#fff",
+              fontSize: 12.5,
+              fontWeight: 800,
+              cursor: "pointer",
+              transition: "all 0.15s ease",
+              display: "inline-flex",
+              alignItems: "center",
+              gap: 6,
+            }}
+          >
+            <span>{copiedBaseUrl ? "✓ Copied!" : "📋 Copy Base URL"}</span>
+          </button>
+        </div>
       </div>
 
       {error && (

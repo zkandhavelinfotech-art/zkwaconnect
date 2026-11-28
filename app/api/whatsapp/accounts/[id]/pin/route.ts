@@ -7,11 +7,14 @@ import { metaGraph } from "@/lib/meta/graph"
 export const runtime = "nodejs"
 
 const pinSchema = z.object({
-  pin: z.string().regex(/^\d{6}$/, "PIN must be exactly 6 digits"),
+  action: z.enum(["set_pin", "request_reset_code", "verify_reset_code"]).default("set_pin"),
+  pin: z.string().regex(/^\d{6}$/, "PIN must be exactly 6 digits").optional().default("123456"),
+  codeMethod: z.enum(["SMS", "VOICE"]).optional().default("SMS"),
+  resetCode: z.string().min(4).max(10).optional(),
 })
 
 // POST /api/whatsapp/accounts/[id]/pin
-// Sets or changes the Two-Step Verification PIN on Meta Cloud API for a phone number.
+// Sets, resets, or verifies the Two-Step Verification PIN on Meta Cloud API for a phone number.
 export async function POST(
   request: Request,
   { params }: { params: Promise<{ id: string }> }
@@ -42,7 +45,78 @@ export async function POST(
       return NextResponse.json({ error: "No active Meta authorization token found." }, { status: 400 })
     }
 
-    // Call Meta Cloud API to update 2FA PIN
+    // Action A: Request Reset Code via SMS/VOICE
+    if (input.action === "request_reset_code") {
+      await metaGraph<{ success?: boolean }>(
+        `${phone.phoneNumberId}/request_code`,
+        accessToken,
+        {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            code_method: input.codeMethod || "SMS",
+            language: "en_US",
+          }),
+        }
+      )
+
+      return NextResponse.json({
+        ok: true,
+        action: "request_reset_code",
+        phoneNumber: phone.phoneNumber,
+        message: `✓ Two-step verification reset code sent via ${input.codeMethod || "SMS"} to ${phone.phoneNumber}! Enter the code to reset your PIN.`,
+      })
+    }
+
+    // Action B: Verify Reset Code & Set New PIN
+    if (input.action === "verify_reset_code") {
+      if (!input.resetCode) {
+        return NextResponse.json({ error: "Verification code is required." }, { status: 400 })
+      }
+
+      await metaGraph<{ success?: boolean }>(
+        `${phone.phoneNumberId}/verify_code`,
+        accessToken,
+        {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            code: input.resetCode,
+          }),
+        }
+      )
+
+      // After verifying code, register / set the new PIN
+      await metaGraph<{ success?: boolean }>(
+        `${phone.phoneNumberId}/register`,
+        accessToken,
+        {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            messaging_product: "whatsapp",
+            pin: input.pin || "123456",
+          }),
+        }
+      )
+
+      await prisma.phoneNumber.update({
+        where: { id: phone.id },
+        data: {
+          verificationStatus: "VERIFIED",
+          status: "CONNECTED",
+        },
+      })
+
+      return NextResponse.json({
+        ok: true,
+        action: "verify_reset_code",
+        phoneNumber: phone.phoneNumber,
+        message: `🎉 PIN successfully reset and registered! Number ${phone.phoneNumber} is verified and LIVE on WhatsApp Cloud API!`,
+      })
+    }
+
+    // Action C: Direct Update PIN
     await metaGraph<{ success?: boolean }>(
       `${phone.phoneNumberId}`,
       accessToken,

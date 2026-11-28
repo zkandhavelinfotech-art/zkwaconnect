@@ -5,6 +5,7 @@ import { Prisma } from "@/generated/prisma/client"
 import { getSession } from "@/lib/auth/session"
 import { prisma } from "@/lib/db/prisma"
 import { normalizePhone } from "@/lib/contacts/phone"
+import { trackContactLeadCapi } from "@/lib/meta/capi"
 
 async function getOrganizationId() {
   const session = await getSession()
@@ -151,6 +152,22 @@ export async function POST(request: Request) {
     const updated = updates.length
     if (input.action === "create" && invalid.length)
       return NextResponse.json({ error:"Enter a valid mobile number with country code, e.g. 919876543210." }, { status:400 })
+
+    // Meta Conversions API (CAPI): Fire Lead event on single contact create if tagged as a lead
+    if (input.action === "create" && fresh.length) {
+      prisma.contact.findFirst({
+        where: { organizationId, phone: fresh[0].phone },
+        select: { id: true, tags: true },
+      }).then(createdContact => {
+        if (createdContact) {
+          const tags = Array.isArray(createdContact.tags) ? (createdContact.tags as string[]) : []
+          if (tags.some(t => /lead|qualified|buyer|customer|vip|order|sale/i.test(t))) {
+            trackContactLeadCapi(organizationId, createdContact.id).catch(() => null)
+          }
+        }
+      }).catch(() => null)
+    }
+
     return NextResponse.json({ created, updated, invalid:invalid.slice(0, 20), invalidCount:invalid.length,
       message: input.action === "create" ? (created ? "Contact added." : "Contact updated.")
         : `${created} added, ${updated} updated${invalid.length ? `, ${invalid.length} skipped (invalid number)` : ""}.` }, { status:201 })
@@ -189,6 +206,16 @@ export async function PATCH(request: Request) {
       const tags = action === "addTag" ? [...new Set([...current, tag])] : current.filter(item => item !== tag)
       return prisma.contact.update({ where:{ id:contact.id }, data:{ tags } })
     }))
+
+    // Meta Conversions API (CAPI): Fire Lead event when a high-intent or customer tag is applied
+    if (action === "addTag" && tag && /lead|qualified|buyer|customer|vip|order|sale/i.test(tag)) {
+      for (const contact of contacts) {
+        trackContactLeadCapi(organizationId, contact.id).catch(err => {
+          console.warn("[Meta CAPI] Contact lead trigger failed:", err)
+        })
+      }
+    }
+
     return NextResponse.json({ message:`Tag “${tag}” ${action === "addTag" ? "added to" : "removed from"} ${contacts.length} contact(s).` })
   } catch (error) {
     return NextResponse.json({ error: error instanceof Error ? error.message : "Could not update contacts." }, { status: 400 })

@@ -12,89 +12,106 @@ import { featureForPage, type FeatureKey, type PlanSummary } from "@/lib/billing
 import { LockedFeature } from "@/components/billing/LockedFeature"
 import { WorkspaceCreatorModal } from "@/components/workspaces/WorkspaceCreatorModal"
 
-type NavItem = { href:string; icon:string; label:string }
-type NavGroup = { id:string; icon:string; label:string; items:NavItem[] }
+type NavItem = { href: string; icon: string; label: string }
+type NavGroup = { id: string; icon: string; label: string; items: NavItem[] }
 
-const NAV:NavGroup[] = [
-  { id:"overview", icon:"🏠", label:"Overview", items:[
-    { href:"/app/dashboard", icon:"📊", label:"Dashboard" },
-    { href:"/app/analytics", icon:"📈", label:"Analytics" },
-  ]},
-  { id:"chat", icon:"💬", label:"Live Chat", items:[
-    { href:"/app/inbox", icon:"💬", label:"Inbox" },
-    { href:"/app/calls", icon:"📞", label:"Calls" },
-  ]},
-  { id:"campaigns", icon:"📣", label:"Campaigns", items:[
-    { href:"/app/campaigns",  icon:"📣", label:"Broadcasts" },
-    { href:"/app/ads/create", icon:"✨", label:"Create New Ad" },
-    { href:"/app/ads",        icon:"📢", label:"Ads Manager" },
-    { href:"/app/templates",  icon:"📋", label:"Templates" },
-    { href:"/app/pages",      icon:"🌐", label:"WhatsApp Pages" },
-  ]},
-  { id:"flows", icon:"🔀", label:"Flows", items:[
-    { href:"/app/automation", icon:"🔀", label:"Flow Builder" },
-    { href:"/app/forms",      icon:"📝", label:"WhatsApp Forms" },
-  ]},
-  { id:"audience", icon:"👥", label:"Audience", items:[
-    { href:"/app/contacts", icon:"👥", label:"Contacts" },
-    { href:"/app/leads",    icon:"🎯", label:"Leads" },
-  ]},
-  { id:"payments", icon:"🛍️", label:"Commerce", items:[
-    { href:"/app/commerce",     icon:"📦", label:"Orders & Catalog" },
-    { href:"/app/payments",     icon:"₹", label:"Payments" },
-    { href:"/app/integrations", icon:"🔌", label:"Integrations" },
-  ]},
-  { id:"account", icon:"⚙️", label:"Account", items:[
-    { href:"/app/profile",      icon:"👤", label:"My Profile" },
-    { href:"/app/team",         icon:"👥", label:"Team" },
-    { href:"/app/meta-account", icon:"🔗", label:"Channel status" },
-    { href:"/app/settings",     icon:"⚙️", label:"Settings" },
-    { href:"/app/billing",      icon:"💳", label:"Billing" },
-    { href:"/app/green-tick",   icon:"✔️", label:"Green tick" },
-    { href:"/app/developers",   icon:"🧩", label:"Developers" },
-    { href:"/partner",          icon:"🤝", label:"Partner programme" },
-  ]},
+const NAV: NavGroup[] = [
+  {
+    id: "overview", icon: "🏠", label: "Overview", items: [
+      { href: "/app/dashboard", icon: "📊", label: "Dashboard" },
+      { href: "/app/analytics", icon: "📈", label: "Analytics" },
+    ]
+  },
+  {
+    id: "chat", icon: "💬", label: "Live Chat", items: [
+      { href: "/app/inbox", icon: "💬", label: "Inbox" },
+      { href: "/app/calls", icon: "📞", label: "Calls" },
+    ]
+  },
+  {
+    id: "campaigns", icon: "📣", label: "Campaigns", items: [
+      { href: "/app/campaigns", icon: "📣", label: "Broadcasts" },
+      { href: "/app/ads/create", icon: "✨", label: "Create New Ad" },
+      { href: "/app/ads", icon: "📢", label: "Ads Manager" },
+      { href: "/app/templates", icon: "📋", label: "Templates" },
+      { href: "/app/pages", icon: "🌐", label: "WhatsApp Pages" },
+    ]
+  },
+  {
+    id: "flows", icon: "🔀", label: "Flows", items: [
+      { href: "/app/automation", icon: "🔀", label: "Flow Builder" },
+      { href: "/app/flows", icon: "📱", label: "WhatsApp Native Flows" },
+      { href: "/app/forms", icon: "📝", label: "Hosted Forms" },
+    ]
+  },
+  {
+    id: "audience", icon: "👥", label: "Audience", items: [
+      { href: "/app/contacts", icon: "👥", label: "Contacts" },
+      { href: "/app/leads", icon: "🎯", label: "Leads" },
+    ]
+  },
+  {
+    id: "payments", icon: "🛍️", label: "Commerce", items: [
+      { href: "/app/commerce", icon: "📦", label: "Orders & Catalog" },
+      { href: "/app/payments", icon: "₹", label: "Payments" },
+      { href: "/app/integrations", icon: "🔌", label: "Integrations" },
+    ]
+  },
+  {
+    id: "account", icon: "⚙️", label: "Account", items: [
+      { href: "/app/profile", icon: "👤", label: "My Profile" },
+      { href: "/app/team", icon: "👥", label: "Team" },
+      { href: "/app/meta-account", icon: "🔗", label: "Channel status" },
+      { href: "/app/settings", icon: "⚙️", label: "Settings" },
+      { href: "/app/billing", icon: "💳", label: "Billing" },
+      { href: "/app/green-tick", icon: "✔️", label: "Green tick" },
+      { href: "/app/developers", icon: "🧩", label: "Developers" },
+      { href: "/partner", icon: "🤝", label: "Partner programme" },
+    ]
+  },
 ]
 
 const OPEN_KEY = "zk-sidebar-open"
 const RAIL_KEY = "zk-sidebar-rail"
-const matches = (pathname:string, href:string) => pathname === href || pathname.startsWith(`${href}/`)
+const matches = (pathname: string, href: string) => pathname === href || pathname.startsWith(`${href}/`)
 
 // The most specific menu entry wins (/app/ads/create over /app/ads).
-function findActive(pathname:string) {
-  let best:{group:NavGroup;item:NavItem}|null = null
+function findActive(pathname: string) {
+  let best: { group: NavGroup; item: NavItem } | null = null
   for (const group of NAV) for (const item of group.items)
     if (matches(pathname, item.href) && (!best || item.href.length > best.item.href.length)) best = { group, item }
   return best
 }
 
 type Me = {
-  user:{name:string;email:string;isPlatformAdmin?:boolean}
-  workspace:{id:string;name:string;role:string;walletBalance:number;currency:string;count:number}
-  workspaces?:{id:string;name:string;slug:string;role:string;isCurrent:boolean}[]
-  plan:{name:string;status:string;interval:string;renewsOn:string|null;trialEndsAt:string|null}|null
-  whatsapp:{connected:boolean;phoneNumber:string|null}
-  brand?:{name:string;logoUrl:string|null;primaryColor:string|null;hidePoweredBy:boolean}|null
-  partner?:{status:string;model:string}|null
-  access?:{active:boolean;onFree:boolean;internal?:boolean;status:string;endsAt:string|null;planName:string|null;features:FeatureKey[];messagesUsed:number;messagesLimit:number|null;
-    nearLimit:boolean;atLimit:boolean;next:{name:string;adds:FeatureKey[]}|null;plans:PlanSummary[]}
+  user: { name: string; email: string; isPlatformAdmin?: boolean }
+  workspace: { id: string; name: string; role: string; walletBalance: number; currency: string; count: number }
+  workspaces?: { id: string; name: string; slug: string; role: string; isCurrent: boolean }[]
+  plan: { name: string; status: string; interval: string; renewsOn: string | null; trialEndsAt: string | null } | null
+  whatsapp: { connected: boolean; phoneNumber: string | null }
+  brand?: { name: string; logoUrl: string | null; primaryColor: string | null; hidePoweredBy: boolean } | null
+  partner?: { status: string; model: string } | null
+  access?: {
+    active: boolean; onFree: boolean; internal?: boolean; status: string; endsAt: string | null; planName: string | null; features: FeatureKey[]; messagesUsed: number; messagesLimit: number | null;
+    nearLimit: boolean; atLimit: boolean; next: { name: string; adds: FeatureKey[] } | null; plans: PlanSummary[]
+  }
 }
 
 // Hide pages the member's role can't use (the server enforces the same rules).
-function allowed(role:string|undefined, href:string) {
+function allowed(role: string | undefined, href: string) {
   if (!role) return true
   const rule = Object.keys(PAGE_MIN_ROLE).filter(prefix => href === prefix || href.startsWith(`${prefix}/`)).sort((a, b) => b.length - a.length)[0]
   return !rule || atLeast(role, PAGE_MIN_ROLE[rule])
 }
 
-export default function AppLayout({ children }:{ children:React.ReactNode }) {
+export default function AppLayout({ children }: { children: React.ReactNode }) {
   const pathname = usePathname()
-  const router   = useRouter()
-  const [ready,  setReady]  = useState(false)
-  const [me, setMe] = useState<Me|null>(null)
-  const [open, setOpen] = useState<Record<string,boolean>>({})
+  const router = useRouter()
+  const [ready, setReady] = useState(false)
+  const [me, setMe] = useState<Me | null>(null)
+  const [open, setOpen] = useState<Record<string, boolean>>({})
   const [rail, setRail] = useState(false)
-  const [flyout, setFlyout] = useState<{id:string;top:number}|null>(null)
+  const [flyout, setFlyout] = useState<{ id: string; top: number } | null>(null)
   const [drawer, setDrawer] = useState(false)
   const [createWorkspaceOpen, setCreateWorkspaceOpen] = useState(false)
   const [switchingWorkspace, setSwitchingWorkspace] = useState(false)
@@ -104,33 +121,33 @@ export default function AppLayout({ children }:{ children:React.ReactNode }) {
   const activeGroup = active?.group
   const activeItem = active?.item
 
-  useEffect(()=>{
+  useEffect(() => {
     try {
       setOpen(JSON.parse(localStorage.getItem(OPEN_KEY) || "{}"))
       setRail(localStorage.getItem(RAIL_KEY) === "1")
     } catch { /* storage unavailable */ }
     fetch("/api/me").then(response => response.ok ? response.json() : null).then(setMe).catch(() => null)
     setReady(true)
-  },[])
+  }, [])
   // White-label: the partner's name in the browser tab.
-  useEffect(()=>{ if (me?.brand?.name) document.title = me.brand.name },[me?.brand?.name])
+  useEffect(() => { if (me?.brand?.name) document.title = me.brand.name }, [me?.brand?.name])
 
   // Keep the current page's group open; close the drawer and flyout after navigating.
-  useEffect(()=>{
+  useEffect(() => {
     if (activeGroup) setOpen(current => current[activeGroup.id] === true ? current : { ...current, [activeGroup.id]: true })
     setDrawer(false); setFlyout(null)
-  },[pathname]) // eslint-disable-line react-hooks/exhaustive-deps
+  }, [pathname]) // eslint-disable-line react-hooks/exhaustive-deps
 
-  useEffect(()=>{
+  useEffect(() => {
     if (!flyout) return
-    function close(event:MouseEvent){ if (!flyoutRef.current?.contains(event.target as Node)) setFlyout(null) }
-    function escape(event:KeyboardEvent){ if (event.key === "Escape") setFlyout(null) }
+    function close(event: MouseEvent) { if (!flyoutRef.current?.contains(event.target as Node)) setFlyout(null) }
+    function escape(event: KeyboardEvent) { if (event.key === "Escape") setFlyout(null) }
     const timer = setTimeout(() => document.addEventListener("mousedown", close))
     document.addEventListener("keydown", escape)
     return () => { clearTimeout(timer); document.removeEventListener("mousedown", close); document.removeEventListener("keydown", escape) }
-  },[flyout])
+  }, [flyout])
 
-  function toggle(id:string) {
+  function toggle(id: string) {
     setOpen(current => {
       const next = { ...current, [id]: !(current[id] ?? false) }
       try { localStorage.setItem(OPEN_KEY, JSON.stringify(next)) } catch { /* storage unavailable */ }
@@ -145,10 +162,12 @@ export default function AppLayout({ children }:{ children:React.ReactNode }) {
     setFlyout(null)
   }
 
-  if(!ready) return (
-    <div style={{minHeight:"100vh",background:"#075E54",display:"flex",
-      alignItems:"center",justifyContent:"center"}}>
-      <div style={{color:"rgba(255,255,255,.6)",fontSize:13,fontFamily:"DM Sans,sans-serif"}}>
+  if (!ready) return (
+    <div style={{
+      minHeight: "100vh", background: "#075E54", display: "flex",
+      alignItems: "center", justifyContent: "center"
+    }}>
+      <div style={{ color: "rgba(255,255,255,.6)", fontSize: 13, fontFamily: "DM Sans,sans-serif" }}>
         Loading…
       </div>
     </div>
@@ -217,32 +236,34 @@ export default function AppLayout({ children }:{ children:React.ReactNode }) {
 
       {/* Sidebar */}
       <aside className={`zk-sidebar${drawer ? " open" : ""}`} aria-label="Main navigation">
-        <div style={{padding:compact?"16px 0 12px":"16px 12px 12px 16px",borderBottom:"1px solid rgba(255,255,255,.1)",display:"flex",
-          alignItems:"center",justifyContent:compact?"center":"space-between",gap:8,flexDirection:compact?"column":"row"}}>
-          <Link href="/app/dashboard" style={{textDecoration:"none"}} title={me?.brand?.name || "ZKWAConnect"}>
-            {me?.brand ? <span style={{display:"flex",alignItems:"center",gap:8,color:"#fff"}}>
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                {me.brand.logoUrl ? <img src={me.brand.logoUrl} alt="" height={compact?34:32} style={{borderRadius:6,background:"#fff",maxWidth:compact?38:120,objectFit:"contain"}} /> : <span style={{fontSize:22}}>💬</span>}
-                {!compact && <strong style={{fontFamily:"Sora,sans-serif",fontSize:15}}>{me.brand.name}</strong>}</span>
+        <div style={{
+          padding: compact ? "16px 0 12px" : "16px 12px 12px 16px", borderBottom: "1px solid rgba(255,255,255,.1)", display: "flex",
+          alignItems: "center", justifyContent: compact ? "center" : "space-between", gap: 8, flexDirection: compact ? "column" : "row"
+        }}>
+          <Link href="/app/dashboard" style={{ textDecoration: "none" }} title={me?.brand?.name || "ZKWAConnect"}>
+            {me?.brand ? <span style={{ display: "flex", alignItems: "center", gap: 8, color: "#fff" }}>
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              {me.brand.logoUrl ? <img src={me.brand.logoUrl} alt="" height={compact ? 34 : 32} style={{ borderRadius: 6, background: "#fff", maxWidth: compact ? 38 : 120, objectFit: "contain" }} /> : <span style={{ fontSize: 22 }}>💬</span>}
+              {!compact && <strong style={{ fontFamily: "Sora,sans-serif", fontSize: 15 }}>{me.brand.name}</strong>}</span>
               : compact ? <LogoIcon size={38} /> : <Logo size={36} showText />}
           </Link>
           <button type="button" className="zk-collapse" onClick={toggleRail}
             aria-label={compact ? "Expand sidebar" : "Collapse sidebar"} title={compact ? "Expand sidebar" : "Collapse sidebar"}>{compact ? "»" : "«"}</button>
         </div>
 
-        {!compact && <div style={{margin:"12px 12px 4px",background:"rgba(0,0,0,.14)",border:"1px solid rgba(255,255,255,.12)",borderRadius:10,padding:"9px 12px"}}>
-          <div style={{display:"flex",justifyContent:"space-between",alignItems:"center",marginBottom:6}}>
-            <span style={{fontSize:10,color:"rgba(255,255,255,.5)",textTransform:"uppercase",letterSpacing:".06em"}}>Project Workspace</span>
-            <div style={{display:"flex",gap:8,alignItems:"center"}}>
-              {me?.user.isPlatformAdmin&&<button
+        {!compact && <div style={{ margin: "12px 12px 4px", background: "rgba(0,0,0,.14)", border: "1px solid rgba(255,255,255,.12)", borderRadius: 10, padding: "9px 12px" }}>
+          <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 6 }}>
+            <span style={{ fontSize: 10, color: "rgba(255,255,255,.5)", textTransform: "uppercase", letterSpacing: ".06em" }}>Project Workspace</span>
+            <div style={{ display: "flex", gap: 8, alignItems: "center" }}>
+              {me?.user.isPlatformAdmin && <button
                 type="button"
-                onClick={()=>setCreateWorkspaceOpen(true)}
-                style={{border:0,background:"none",fontSize:10,color:"#86efac",fontWeight:700,cursor:"pointer",padding:0}}
+                onClick={() => setCreateWorkspaceOpen(true)}
+                style={{ border: 0, background: "none", fontSize: 10, color: "#86efac", fontWeight: 700, cursor: "pointer", padding: 0 }}
                 title="Create a new brand / multi-tenant workspace"
               >
                 + New
               </button>}
-              <Link href="/projects" style={{fontSize:10,color:"rgba(255,255,255,.7)",textDecoration:"none"}}>All ⇄</Link>
+              <Link href="/projects" style={{ fontSize: 10, color: "rgba(255,255,255,.7)", textDecoration: "none" }}>All ⇄</Link>
             </div>
           </div>
           {me?.workspaces && me.workspaces.length > 1 ? (
@@ -285,106 +306,110 @@ export default function AppLayout({ children }:{ children:React.ReactNode }) {
                   {w.name}
                 </option>
               ))}
-              {me?.user.isPlatformAdmin&&<option value="__NEW__" style={{ background: "#065f46", color: "#86efac", fontWeight: 700 }}>
+              {me?.user.isPlatformAdmin && <option value="__NEW__" style={{ background: "#065f46", color: "#86efac", fontWeight: 700 }}>
                 ➕ Create New Project…
               </option>}
             </select>
           ) : (
-            <div style={{display:"flex",justifyContent:"space-between",alignItems:"center"}}>
-              <div style={{fontSize:13,fontWeight:600,color:"#fff",fontFamily:"Sora,sans-serif",overflow:"hidden",textOverflow:"ellipsis",whiteSpace:"nowrap"}}>{workspace}</div>
-              {me?.user.isPlatformAdmin&&<button
+            <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
+              <div style={{ fontSize: 13, fontWeight: 600, color: "#fff", fontFamily: "Sora,sans-serif", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{workspace}</div>
+              {me?.user.isPlatformAdmin && <button
                 type="button"
-                onClick={()=>setCreateWorkspaceOpen(true)}
-                style={{border:0,background:"rgba(255,255,255,.15)",color:"#86efac",fontSize:10,fontWeight:700,borderRadius:4,padding:"2px 6px",cursor:"pointer"}}
+                onClick={() => setCreateWorkspaceOpen(true)}
+                style={{ border: 0, background: "rgba(255,255,255,.15)", color: "#86efac", fontSize: 10, fontWeight: 700, borderRadius: 4, padding: "2px 6px", cursor: "pointer" }}
               >
                 + Add
               </button>}
             </div>
           )}
-          <div style={{display:"flex",alignItems:"center",gap:6,fontSize:11,marginTop:6,color:me?.whatsapp.connected?"#86efac":"rgba(255,255,255,.55)"}}>
-            <span style={{width:7,height:7,borderRadius:"50%",background:me?.whatsapp.connected?"#25D366":"#f59e0b"}}/>
+          <div style={{ display: "flex", alignItems: "center", gap: 6, fontSize: 11, marginTop: 6, color: me?.whatsapp.connected ? "#86efac" : "rgba(255,255,255,.55)" }}>
+            <span style={{ width: 7, height: 7, borderRadius: "50%", background: me?.whatsapp.connected ? "#25D366" : "#f59e0b" }} />
             {me?.whatsapp.connected ? `WhatsApp · ${me.whatsapp.phoneNumber}` : "WhatsApp not connected"}
           </div>
         </div>}
 
-        <nav className="zk-nav" style={compact ? {padding:"8px 6px"} : undefined}>
-          {NAV.map(group => ({ ...group, items:group.items.filter(item => allowed(me?.workspace.role, item.href))
-            .map(item => { const feature = featureForPage(item.href); return feature && me?.access && !me.access.features.includes(feature) ? { ...item, label:`${item.label} 🔒` } : item }) }))
+        <nav className="zk-nav" style={compact ? { padding: "8px 6px" } : undefined}>
+          {NAV.map(group => ({
+            ...group, items: group.items.filter(item => allowed(me?.workspace.role, item.href))
+              .map(item => { const feature = featureForPage(item.href); return feature && me?.access && !me.access.features.includes(feature) ? { ...item, label: `${item.label} 🔒` } : item })
+          }))
             .filter(group => group.items.length).map(group => {
-            const hasActive = group.id === activeGroup?.id
-            const single = group.items.length === 1 ? group.items[0] : null
-            if (compact) {
-              const content = <><span className="zk-rail-icon">{group.icon}</span>{group.label}</>
-              return single
-                ? <Link key={group.id} href={single.href} className={`zk-rail-btn${hasActive ? " has-active" : ""}`} title={group.label}>{content}</Link>
-                : <button key={group.id} type="button" className={`zk-rail-btn${hasActive ? " has-active" : ""}`} aria-haspopup="menu"
+              const hasActive = group.id === activeGroup?.id
+              const single = group.items.length === 1 ? group.items[0] : null
+              if (compact) {
+                const content = <><span className="zk-rail-icon">{group.icon}</span>{group.label}</>
+                return single
+                  ? <Link key={group.id} href={single.href} className={`zk-rail-btn${hasActive ? " has-active" : ""}`} title={group.label}>{content}</Link>
+                  : <button key={group.id} type="button" className={`zk-rail-btn${hasActive ? " has-active" : ""}`} aria-haspopup="menu"
                     aria-expanded={flyout?.id === group.id} title={group.label}
-                    onClick={event => { const rect = event.currentTarget.getBoundingClientRect(); setFlyout(flyout?.id === group.id ? null : { id:group.id, top:rect.top }) }}>
+                    onClick={event => { const rect = event.currentTarget.getBoundingClientRect(); setFlyout(flyout?.id === group.id ? null : { id: group.id, top: rect.top }) }}>
                     {content}</button>
-            }
-            if (single) return <div key={group.id} className="zk-group">
-              <Link href={single.href} className={`zk-group-btn single${hasActive ? " has-active" : ""}`} aria-current={hasActive ? "page" : undefined}>
-                <span style={{fontSize:14,width:18,textAlign:"center",letterSpacing:0}}>{group.icon}</span>{group.label}
-              </Link>
-            </div>
-            const isOpen = open[group.id] ?? hasActive
-            return <div key={group.id} className="zk-group">
-              <button type="button" className={`zk-group-btn${hasActive ? " has-active" : ""}`} aria-expanded={isOpen}
-                aria-controls={`zk-group-${group.id}`} onClick={() => toggle(group.id)}>
-                <span style={{fontSize:14,width:18,textAlign:"center",letterSpacing:0}}>{group.icon}</span>
-                {group.label}
-                {hasActive && !isOpen && <span className="zk-dot" />}
-                <span className={`zk-chevron${isOpen ? " open" : ""}`} style={hasActive && !isOpen ? {marginLeft:8} : undefined}>▶</span>
-              </button>
-              {isOpen && <div id={`zk-group-${group.id}`} className="zk-items">
-                {group.items.map(item => {
-                  const current = item.href === activeItem?.href
-                  return <Link key={item.href} href={item.href} className={`zk-item${current ? " active" : ""}`} aria-current={current ? "page" : undefined}>
-                    <span style={{fontSize:14,width:18,textAlign:"center"}}>{item.icon}</span>{item.label}
-                  </Link>
-                })}
-              </div>}
-            </div>
-          })}
+              }
+              if (single) return <div key={group.id} className="zk-group">
+                <Link href={single.href} className={`zk-group-btn single${hasActive ? " has-active" : ""}`} aria-current={hasActive ? "page" : undefined}>
+                  <span style={{ fontSize: 14, width: 18, textAlign: "center", letterSpacing: 0 }}>{group.icon}</span>{group.label}
+                </Link>
+              </div>
+              const isOpen = open[group.id] ?? hasActive
+              return <div key={group.id} className="zk-group">
+                <button type="button" className={`zk-group-btn${hasActive ? " has-active" : ""}`} aria-expanded={isOpen}
+                  aria-controls={`zk-group-${group.id}`} onClick={() => toggle(group.id)}>
+                  <span style={{ fontSize: 14, width: 18, textAlign: "center", letterSpacing: 0 }}>{group.icon}</span>
+                  {group.label}
+                  {hasActive && !isOpen && <span className="zk-dot" />}
+                  <span className={`zk-chevron${isOpen ? " open" : ""}`} style={hasActive && !isOpen ? { marginLeft: 8 } : undefined}>▶</span>
+                </button>
+                {isOpen && <div id={`zk-group-${group.id}`} className="zk-items">
+                  {group.items.map(item => {
+                    const current = item.href === activeItem?.href
+                    return <Link key={item.href} href={item.href} className={`zk-item${current ? " active" : ""}`} aria-current={current ? "page" : undefined}>
+                      <span style={{ fontSize: 14, width: 18, textAlign: "center" }}>{item.icon}</span>{item.label}
+                    </Link>
+                  })}
+                </div>}
+              </div>
+            })}
         </nav>
 
-        <div style={{padding:compact?"10px 6px 12px":"10px 10px 12px",borderTop:"1px solid rgba(255,255,255,.1)"}}>
-          {me && !compact && <div style={{display:"flex",alignItems:"center",gap:10,padding:"6px 8px 10px"}}>
-            <span style={{width:32,height:32,borderRadius:"50%",background:"#25D366",color:"#054640",display:"grid",placeItems:"center",fontWeight:800,fontSize:13,flexShrink:0}}>
+        <div style={{ padding: compact ? "10px 6px 12px" : "10px 10px 12px", borderTop: "1px solid rgba(255,255,255,.1)" }}>
+          {me && !compact && <div style={{ display: "flex", alignItems: "center", gap: 10, padding: "6px 8px 10px" }}>
+            <span style={{ width: 32, height: 32, borderRadius: "50%", background: "#25D366", color: "#054640", display: "grid", placeItems: "center", fontWeight: 800, fontSize: 13, flexShrink: 0 }}>
               {(me.user.name || me.user.email)[0]?.toUpperCase()}</span>
-            <span style={{minWidth:0}}>
-              <span style={{display:"block",fontSize:12,fontWeight:600,color:"#fff",overflow:"hidden",textOverflow:"ellipsis",whiteSpace:"nowrap"}}>{me.user.name}</span>
-              <span style={{display:"block",fontSize:11,color:"rgba(255,255,255,.5)",overflow:"hidden",textOverflow:"ellipsis",whiteSpace:"nowrap"}}>{me.user.email}</span>
+            <span style={{ minWidth: 0 }}>
+              <span style={{ display: "block", fontSize: 12, fontWeight: 600, color: "#fff", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{me.user.name}</span>
+              <span style={{ display: "block", fontSize: 11, color: "rgba(255,255,255,.5)", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{me.user.email}</span>
             </span>
           </div>}
-          <button onClick={async()=>{
-            await fetch("/api/auth/logout",{method:"POST"})
+          <button onClick={async () => {
+            await fetch("/api/auth/logout", { method: "POST" })
             router.replace("/login")
-          }} title="Sign out" style={{width:"100%",display:"flex",alignItems:"center",justifyContent:compact?"center":"flex-start",gap:10,
-            padding:"9px 12px",background:"rgba(0,0,0,.14)",border:"1px solid rgba(255,255,255,.1)",cursor:"pointer",borderRadius:8,color:"rgba(255,255,255,.75)",fontSize:13}}>
-            <span style={{fontSize:15}}>🚪</span>{!compact && "Sign out"}
+          }} title="Sign out" style={{
+            width: "100%", display: "flex", alignItems: "center", justifyContent: compact ? "center" : "flex-start", gap: 10,
+            padding: "9px 12px", background: "rgba(0,0,0,.14)", border: "1px solid rgba(255,255,255,.1)", cursor: "pointer", borderRadius: 8, color: "rgba(255,255,255,.75)", fontSize: 13
+          }}>
+            <span style={{ fontSize: 15 }}>🚪</span>{!compact && "Sign out"}
           </button>
         </div>
       </aside>
 
       {compact && flyoutGroup && flyout && <div ref={flyoutRef} className="zk-flyout" role="menu" aria-label={flyoutGroup.label}
-        style={{top:Math.min(flyout.top, window.innerHeight - 60 - flyoutGroup.items.length * 42)}}>
-        <div style={{fontSize:11,fontWeight:700,color:"#64748b",textTransform:"uppercase",letterSpacing:".06em",padding:"6px 12px 8px"}}>{flyoutGroup.label}</div>
+        style={{ top: Math.min(flyout.top, window.innerHeight - 60 - flyoutGroup.items.length * 42) }}>
+        <div style={{ fontSize: 11, fontWeight: 700, color: "#64748b", textTransform: "uppercase", letterSpacing: ".06em", padding: "6px 12px 8px" }}>{flyoutGroup.label}</div>
         {flyoutGroup.items.map(item => <Link key={item.href} href={item.href} role="menuitem" className={item.href === activeItem?.href ? "active" : ""}>
-          <span style={{width:18,textAlign:"center"}}>{item.icon}</span>{item.label}</Link>)}
+          <span style={{ width: 18, textAlign: "center" }}>{item.icon}</span>{item.label}</Link>)}
       </div>}
 
       {/* Main */}
       <div className="zk-main">
         <header className="zk-topbar">
-          <div style={{display:"flex",alignItems:"center",gap:12,minWidth:0}}>
+          <div style={{ display: "flex", alignItems: "center", gap: 12, minWidth: 0 }}>
             <button type="button" className="zk-burger" aria-label="Open menu" onClick={() => setDrawer(true)}>☰</button>
-            <nav aria-label="Breadcrumb" style={{display:"flex",alignItems:"center",gap:8,minWidth:0}}>
+            <nav aria-label="Breadcrumb" style={{ display: "flex", alignItems: "center", gap: 8, minWidth: 0 }}>
               {activeGroup && activeGroup.items.length > 1 && <>
-                <span className="zk-hide-sm" style={{fontSize:13,color:"rgba(255,255,255,.75)"}}>{activeGroup.label}</span>
-                <span className="zk-hide-sm" style={{fontSize:12,color:"rgba(255,255,255,.5)"}}>›</span>
+                <span className="zk-hide-sm" style={{ fontSize: 13, color: "rgba(255,255,255,.75)" }}>{activeGroup.label}</span>
+                <span className="zk-hide-sm" style={{ fontSize: 12, color: "rgba(255,255,255,.5)" }}>›</span>
               </>}
-              <span style={{fontFamily:"Sora,sans-serif",fontSize:15,fontWeight:600,color:"#fff",whiteSpace:"nowrap"}}>{activeItem?.label ?? "ZKWAConnect"}</span>
+              <span style={{ fontFamily: "Sora,sans-serif", fontSize: 15, fontWeight: 600, color: "#fff", whiteSpace: "nowrap" }}>{activeItem?.label ?? "ZKWAConnect"}</span>
             </nav>
             {me?.workspaces && me.workspaces.length > 1 && (
               <div style={{ marginLeft: 8, display: "inline-flex", alignItems: "center", gap: 6, position: "relative" }}>
@@ -457,14 +482,41 @@ export default function AppLayout({ children }:{ children:React.ReactNode }) {
               </div>
             )}
           </div>
-          <div style={{display:"flex",alignItems:"center",gap:12}}>
-            {me && !me.whatsapp.connected && <a href={me.user.isPlatformAdmin?"/onboarding":"/app/meta-account"} className="zk-hide-sm" style={{fontSize:12,color:"#053d36",fontWeight:700,textDecoration:"none",
-              background:"#dcf8c6",borderRadius:20,padding:"6px 12px",whiteSpace:"nowrap"}}>{me.user.isPlatformAdmin?"Finish customer setup →":"View channel status →"}</a>}
-            {me && <span className="zk-hide-sm" style={{fontSize:13,color:"rgba(255,255,255,.85)",whiteSpace:"nowrap"}}>
-              Current Plan : <strong style={{color:"#fff"}}>{me.access?.internal ? "INTERNAL" : me.plan ? me.plan.name.toUpperCase() : "FREE"}</strong>{" "}
-              <span style={{fontSize:11,opacity:.8}}>({me.access?.internal ? "all features" : me.plan?.status === "TRIAL" ? "trial" : me.plan ? me.plan.interval : "forever"})</span></span>}
-            {!me?.access?.internal && <a href="/app/billing" style={{display:"inline-flex",alignItems:"center",gap:6,background:"#25D366",color:"#053d36",fontSize:13,fontWeight:700,
-              textDecoration:"none",borderRadius:8,padding:"7px 14px",whiteSpace:"nowrap"}}>💎 {me?.access?.status === "TRIAL" ? "Upgrade" : "Explore Plans"}</a>}
+          <div style={{ display: "flex", alignItems: "center", gap: 12 }}>
+            {me?.user.isPlatformAdmin && (
+              <a
+                href="/admin/dashboard"
+                className="zk-hide-sm"
+                title="Super Admin Control Center"
+                style={{
+                  fontSize: 12,
+                  color: "#fde68a",
+                  fontWeight: 800,
+                  textDecoration: "none",
+                  background: "rgba(0,0,0,0.3)",
+                  border: "1px solid rgba(250,204,21,0.4)",
+                  borderRadius: 20,
+                  padding: "5px 12px",
+                  whiteSpace: "nowrap",
+                  display: "inline-flex",
+                  alignItems: "center",
+                  gap: 5,
+                }}
+              >
+                <span>👑</span> Admin Portal
+              </a>
+            )}
+            {me && !me.whatsapp.connected && <a href={me.user.isPlatformAdmin ? "/onboarding" : "/app/meta-account"} className="zk-hide-sm" style={{
+              fontSize: 12, color: "#053d36", fontWeight: 700, textDecoration: "none",
+              background: "#dcf8c6", borderRadius: 20, padding: "6px 12px", whiteSpace: "nowrap"
+            }}>{me.user.isPlatformAdmin ? "Finish customer setup →" : "View channel status →"}</a>}
+            {me && <span className="zk-hide-sm" style={{ fontSize: 13, color: "rgba(255,255,255,.85)", whiteSpace: "nowrap" }}>
+              Current Plan : <strong style={{ color: "#fff" }}>{me.access?.internal ? "INTERNAL" : me.plan ? me.plan.name.toUpperCase() : "FREE"}</strong>{" "}
+              <span style={{ fontSize: 11, opacity: .8 }}>({me.access?.internal ? "all features" : me.plan?.status === "TRIAL" ? "trial" : me.plan ? me.plan.interval : "forever"})</span></span>}
+            {!me?.access?.internal && <a href="/app/billing" style={{
+              display: "inline-flex", alignItems: "center", gap: 6, background: "#25D366", color: "#053d36", fontSize: 13, fontWeight: 700,
+              textDecoration: "none", borderRadius: 8, padding: "7px 14px", whiteSpace: "nowrap"
+            }}>💎 {me?.access?.status === "TRIAL" ? "Upgrade" : "Explore Plans"}</a>}
             {me && <NotificationBell />}
             {me?.access?.features.includes("calling") && <CallManager />}
             <InstallButton />
@@ -473,28 +525,32 @@ export default function AppLayout({ children }:{ children:React.ReactNode }) {
         </header>
         <main className="zk-content">
           {me?.access && (!me.access.active || me.access.onFree || me.access.nearLimit || (me.access.status === "TRIAL" && me.access.active && !me.access.onFree && me.access.endsAt)) &&
-            <div role="status" style={{display:"flex",gap:10,alignItems:"center",flexWrap:"wrap",borderRadius:10,padding:"10px 14px",marginBottom:16,fontSize:13,
-              background:!me.access.active||me.access.atLimit?"#fef2f2":me.access.onFree?"#eff6ff":"#fffbeb",border:`1px solid ${!me.access.active||me.access.atLimit?"#fecaca":"#fde68a"}`,color:!me.access.active||me.access.atLimit?"#991b1b":"#92400e"}}>
-              <span style={{flex:1}}>{!me.access.active
+            <div role="status" style={{
+              display: "flex", gap: 10, alignItems: "center", flexWrap: "wrap", borderRadius: 10, padding: "10px 14px", marginBottom: 16, fontSize: 13,
+              background: !me.access.active || me.access.atLimit ? "#fef2f2" : me.access.onFree ? "#eff6ff" : "#fffbeb", border: `1px solid ${!me.access.active || me.access.atLimit ? "#fecaca" : "#fde68a"}`, color: !me.access.active || me.access.atLimit ? "#991b1b" : "#92400e"
+            }}>
+              <span style={{ flex: 1 }}>{!me.access.active
                 ? `Your ${me.access.status === "TRIAL" ? "free trial has ended" : me.access.status === "NONE" ? "workspace has no active plan" : "plan has expired"} — sending messages, broadcasts and chatbot replies are paused.`
                 : me.access.onFree && !me.access.atLimit ? `You're on the Free plan${me.access.messagesLimit ? ` (${me.access.messagesLimit.toLocaleString("en-IN")} messages/month)` : ""}${me.access.status === "TRIAL" ? " — your trial has ended" : ""}. Upgrade to unlock broadcasts, chatbots and more.`
-                : me.access.atLimit ? `You've used all ${me.access.messagesLimit?.toLocaleString("en-IN")} messages for this month — sending is paused until the 1st or until you upgrade.`
-                : me.access.nearLimit ? `You've used ${me.access.messagesUsed.toLocaleString("en-IN")} of ${me.access.messagesLimit?.toLocaleString("en-IN")} messages this month.`
-                : (() => { const days = Math.max(0, Math.ceil((new Date(me.access.endsAt!).getTime() - Date.now()) / 86_400_000))
-                    return `${days <= 1 ? "Your free trial ends tomorrow" : `${days} days left in your free ${me.access.planName || ""} trial`} (ends ${new Date(me.access.endsAt!).toLocaleDateString("en-IN",{day:"numeric",month:"short"})}). Upgrade now so broadcasts, chatbots and other features keep working — otherwise the workspace moves to the Free plan.` })()}</span>
-              {atLeast(me.workspace.role, "ADMIN") ? <a href="/app/billing" style={{background:"#075e54",color:"#fff",borderRadius:6,padding:"6px 12px",fontWeight:700,textDecoration:"none",fontSize:12}}>
-                {me.access.active ? "Upgrade" : "Renew plan"}</a> : <span style={{fontSize:12}}>Ask your workspace owner to renew.</span>}
+                  : me.access.atLimit ? `You've used all ${me.access.messagesLimit?.toLocaleString("en-IN")} messages for this month — sending is paused until the 1st or until you upgrade.`
+                    : me.access.nearLimit ? `You've used ${me.access.messagesUsed.toLocaleString("en-IN")} of ${me.access.messagesLimit?.toLocaleString("en-IN")} messages this month.`
+                      : (() => {
+                        const days = Math.max(0, Math.ceil((new Date(me.access.endsAt!).getTime() - Date.now()) / 86_400_000))
+                        return `${days <= 1 ? "Your free trial ends tomorrow" : `${days} days left in your free ${me.access.planName || ""} trial`} (ends ${new Date(me.access.endsAt!).toLocaleDateString("en-IN", { day: "numeric", month: "short" })}). Upgrade now so broadcasts, chatbots and other features keep working — otherwise the workspace moves to the Free plan.`
+                      })()}</span>
+              {atLeast(me.workspace.role, "ADMIN") ? <a href="/app/billing" style={{ background: "#075e54", color: "#fff", borderRadius: 6, padding: "6px 12px", fontWeight: 700, textDecoration: "none", fontSize: 12 }}>
+                {me.access.active ? "Upgrade" : "Renew plan"}</a> : <span style={{ fontSize: 12 }}>Ask your workspace owner to renew.</span>}
             </div>}
-          {(()=>{
+          {(() => {
             // Pages the plan doesn't include show an upgrade screen instead (the server refuses the actions too).
             const feature = featureForPage(pathname)
             if (feature && me?.access && !me.access.features.includes(feature))
-              return <LockedFeature feature={feature} plans={me.access.plans} currentPlan={me.access.planName} canUpgrade={atLeast(me.workspace.role, "ADMIN")}/>
+              return <LockedFeature feature={feature} plans={me.access.plans} currentPlan={me.access.planName} canUpgrade={atLeast(me.workspace.role, "ADMIN")} />
             return children
           })()}
         </main>
       </div>
-      {me?.user.isPlatformAdmin&&<WorkspaceCreatorModal isOpen={createWorkspaceOpen} onClose={()=>setCreateWorkspaceOpen(false)}/>}
+      {me?.user.isPlatformAdmin && <WorkspaceCreatorModal isOpen={createWorkspaceOpen} onClose={() => setCreateWorkspaceOpen(false)} />}
     </div>
   )
 }

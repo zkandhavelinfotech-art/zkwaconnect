@@ -42,6 +42,48 @@ export default function ZeroDowntimeMigrationWizard({
   const [pinInput, setPinInput] = useState("123456")
   const [transferPhoneId, setTransferPhoneId] = useState("")
   const [migrationResult, setMigrationResult] = useState<any>(null)
+  const [creatingWaba, setCreatingWaba] = useState(false)
+
+  const handleCreateNewWaba = async () => {
+    setCreatingWaba(true)
+    setError(null)
+    setNotice(null)
+    try {
+      const res = await fetch("/api/whatsapp/accounts", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          action: "create_waba_and_phone",
+          businessName: clientName || "New WhatsApp Business Account",
+          phoneNumber: phoneNumber,
+          displayName: clientName || "WhatsApp Business",
+          pin: pinInput || "123456",
+          businessId: businessId || undefined,
+        }),
+      })
+      const data = await res.json()
+      if (res.ok) {
+        setWabaId(data.wabaId)
+        if (data.phoneNumberId) {
+          setTransferPhoneId(data.phoneNumberId)
+        }
+        setNotice(data.message)
+        setMigrationResult({
+          message: data.message,
+          wabaId: data.wabaId,
+          phoneNumberId: data.phoneNumberId,
+        })
+        setStep(4)
+        onMigrationSuccess?.()
+      } else {
+        setError(data.error || "Failed to create WABA in Meta. Please check your Meta connection.")
+      }
+    } catch (err: any) {
+      setError(err.message || "Failed to create WABA.")
+    } finally {
+      setCreatingWaba(false)
+    }
+  }
 
   useEffect(() => {
     fetch("/api/whatsapp/migration")
@@ -464,8 +506,8 @@ export default function ZeroDowntimeMigrationWizard({
                   Zero downtime, no phone OTP needed, templates and quality ratings stay 100% active.
                 </p>
                 {wabaId ? (
-                  <div style={{ marginTop: 12, fontSize: 11, color: "#94a3b8" }}>
-                    Target WABA: <code>{wabaId}</code>
+                  <div style={{ marginTop: 12, fontSize: 11, color: "#94a3b8", background: "rgba(16,185,129,0.1)", border: "1px solid rgba(16,185,129,0.3)", borderRadius: 6, padding: "8px 10px" }}>
+                    <span style={{ color: "#34d399", fontWeight: 700 }}>✓ Target WABA:</span> <code>{wabaId}</code>
                   </div>
                 ) : (
                   <div style={{ marginTop: 12 }}>
@@ -477,6 +519,40 @@ export default function ZeroDowntimeMigrationWizard({
                       onChange={e => setWabaId(e.target.value)}
                       style={{ width: "100%", boxSizing: "border-box", background: "#1e293b", border: "1px solid #334155", borderRadius: 6, padding: "6px 10px", color: "#fff", fontSize: 12 }}
                     />
+
+                    {/* HELPER FOR USERS WITHOUT AN EXISTING WABA */}
+                    <div style={{ marginTop: 10, background: "rgba(59,130,246,0.1)", border: "1px solid rgba(59,130,246,0.3)", borderRadius: 8, padding: 10 }}>
+                      <div style={{ fontSize: 11, fontWeight: 700, color: "#93c5fd", marginBottom: 4 }}>
+                        💡 Don&apos;t have a WABA ID from Meta yet?
+                      </div>
+                      <p style={{ fontSize: 10.5, color: "#94a3b8", lineHeight: 1.4, margin: "0 0 8px" }}>
+                        No existing Meta IDs required. This creates a brand new WABA and provisions your phone number directly through Meta Graph API without leaving this application:
+                      </p>
+                      <button
+                        type="button"
+                        onClick={handleCreateNewWaba}
+                        disabled={creatingWaba}
+                        style={{
+                          width: "100%",
+                          background: "#2563eb",
+                          color: "#fff",
+                          border: 0,
+                          borderRadius: 6,
+                          padding: "9px 12px",
+                          fontSize: 11.5,
+                          fontWeight: 800,
+                          cursor: creatingWaba ? "not-allowed" : "pointer",
+                          display: "inline-flex",
+                          alignItems: "center",
+                          justifyContent: "center",
+                          gap: 6,
+                          boxShadow: "0 2px 4px rgba(37,99,235,0.3)",
+                        }}
+                      >
+                        <span>{creatingWaba ? "⏳" : "⚡"}</span>
+                        <span>{creatingWaba ? "Creating WABA & Phone in Meta…" : "Create & Provision WABA + Phone in Meta (100% In-App)"}</span>
+                      </button>
+                    </div>
                   </div>
                 )}
               </div>

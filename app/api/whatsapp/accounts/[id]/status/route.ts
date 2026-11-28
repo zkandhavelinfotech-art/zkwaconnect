@@ -42,17 +42,25 @@ export async function GET(
       try {
         if (primaryPhone) {
           liveMetaStatus = await metaGraph<any>(
-            `${primaryPhone.phoneNumberId}?fields=id,display_phone_number,verified_name,code_verification_status,quality_rating`,
+            `${primaryPhone.phoneNumberId}?fields=id,display_phone_number,verified_name,code_verification_status,quality_rating,messaging_limit_tier`,
             accessToken
           )
 
+          const updateData: Record<string, any> = {}
           if (liveMetaStatus?.quality_rating && liveMetaStatus.quality_rating !== primaryPhone.qualityRating) {
+            updateData.qualityRating = liveMetaStatus.quality_rating
+          }
+          if (liveMetaStatus?.verified_name && liveMetaStatus.verified_name !== primaryPhone.displayName) {
+            updateData.displayName = liveMetaStatus.verified_name
+          }
+          if (liveMetaStatus?.messaging_limit_tier && liveMetaStatus.messaging_limit_tier !== primaryPhone.messagingLimit) {
+            updateData.messagingLimit = liveMetaStatus.messaging_limit_tier
+          }
+
+          if (Object.keys(updateData).length > 0) {
             await prisma.phoneNumber.update({
               where: { id: primaryPhone.id },
-              data: {
-                qualityRating: liveMetaStatus.quality_rating,
-                displayName: liveMetaStatus.verified_name || primaryPhone.displayName,
-              },
+              data: updateData,
             })
           }
         }
@@ -80,7 +88,8 @@ export async function GET(
             displayName: primaryPhone.displayName,
             status: primaryPhone.status,
             verificationStatus: primaryPhone.verificationStatus,
-            qualityRating: primaryPhone.qualityRating,
+            qualityRating: liveMetaStatus?.quality_rating || primaryPhone.qualityRating,
+            messagingLimit: liveMetaStatus?.messaging_limit_tier || primaryPhone.messagingLimit,
           }
         : null,
       liveMetaStatus,

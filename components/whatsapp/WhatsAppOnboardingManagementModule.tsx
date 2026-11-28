@@ -52,6 +52,13 @@ type OnboardingState = {
     lastWebhookEventAt?: string | null
     lastWebhookEventType?: string | null
   }
+  metaAssets?: {
+    wabaCount: number
+    phonesCount: number
+    instagramAccountsCount: number
+    hasPagesConnected: boolean
+    facebookPagesCount?: number
+  }
 }
 
 type HubTab = "overview" | "profile" | "pin" | "test" | "greentick" | "migration" | "logs" | "danger"
@@ -123,7 +130,9 @@ export function WhatsAppOnboardingManagementModule() {
   const [availableTemplates, setAvailableTemplates] = useState<any[]>([])
   const [selectedTemplateName, setSelectedTemplateName] = useState("")
   const [templateParamsInput, setTemplateParamsInput] = useState("")
+  const [templateParamsArray, setTemplateParamsArray] = useState<string[]>([])
   const [windowExpiredNotice, setWindowExpiredNotice] = useState(false)
+  const [testErrorDetail, setTestErrorDetail] = useState<{ title?: string; message: string; action?: string; code?: number } | null>(null)
 
   // Audit Logs & Diagnostics state
   const [auditLogs, setAuditLogs] = useState<any[]>([])
@@ -544,6 +553,22 @@ export function WhatsAppOnboardingManagementModule() {
     }
   }, [activeTab, data?.primaryAccount?.phone?.id, loadProfile])
 
+  // Close modals on Escape key
+  useEffect(() => {
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") {
+        if (showPreflight) setShowPreflight(false)
+        if (showAddPhoneModal) setShowAddPhoneModal(false)
+        if (showDisconnectModal) setShowDisconnectModal(false)
+        if (showSupportModal) setShowSupportModal(false)
+        if (phoneToDelete) setPhoneToDelete(null)
+        if (wabaToDelete) setWabaToDelete(null)
+      }
+    }
+    window.addEventListener("keydown", handleKeyDown)
+    return () => window.removeEventListener("keydown", handleKeyDown)
+  }, [showPreflight, showAddPhoneModal, showDisconnectModal, showSupportModal, phoneToDelete, wabaToDelete])
+
   // 3. Load Meta SDK & Config
   useEffect(() => {
     fetch("/api/whatsapp/onboarding/config")
@@ -591,22 +616,76 @@ export function WhatsAppOnboardingManagementModule() {
     }
   }
 
-  // 5. Launch Meta Embedded Signup v4 Modal with Real-Time Session Event Capture
+  // 5. Launch Meta Embedded Signup / OAuth Flow (Dual-mode: JS SDK for HTTPS, Secure Popup for HTTP/Localhost)
   const launchMetaEmbeddedSignup = () => {
     setShowPreflight(false)
     setBusy(true)
-    setActionMessage("Opening Meta Embedded Signup v4 dialog…")
-
-    if (!window.FB) {
-      setBusy(false)
-      setErrorMessage(
-        "Facebook SDK is not loaded. If you have an ad-blocker or browser shield enabled, please temporarily allow connect.facebook.net or click '🤝 Assisted Setup' above for guided setup."
-      )
-      return
-    }
 
     const rawConfigId = metaConfig?.configId || ""
     const hasValidConfigId = Boolean(rawConfigId && !/your-|replace-|example|changeme/i.test(rawConfigId))
+    const isHttps = typeof window !== "undefined" && window.location.protocol === "https:"
+
+    // Helper: Launch server-side Meta OAuth Popup Dialog
+    // Meta strictly enforces HTTPS for client-side window.FB.login(), but fully supports
+    // top-level OAuth popup dialogs from http://localhost!
+    const launchOAuthPopup = () => {
+      setActionMessage("Opening Meta OAuth Authorization Dialog…")
+      const popupListener = (event: MessageEvent) => {
+        if (event.origin !== window.location.origin) return
+        if (event.data?.type === "zk-meta-oauth") {
+          window.removeEventListener("message", popupListener)
+          if (event.data.ok) {
+            setActionMessage("✓ Meta authorization completed! Synchronizing WhatsApp accounts…")
+            refreshAccounts()
+          } else {
+            setErrorMessage(event.data.reason || event.data.error || "Meta authorization was not completed.")
+          }
+          setBusy(false)
+        }
+      }
+      window.addEventListener("message", popupListener)
+
+      const width = 640
+      const height = 750
+      const left = window.screenX + Math.max(0, (window.outerWidth - width) / 2)
+      const top = window.screenY + Math.max(0, (window.outerHeight - height) / 2)
+
+      const popupUrl = `/api/meta/oauth/start?popup=1&returnTo=/app/settings${hasValidConfigId ? `&config_id=${encodeURIComponent(rawConfigId)}` : ""}`
+      const popupWin = window.open(
+        popupUrl,
+        "zk_meta_oauth_popup",
+        `width=${width},height=${height},left=${left},top=${top},scrollbars=yes,status=yes,resizable=yes`
+      )
+
+      if (!popupWin || popupWin.closed || typeof popupWin.closed === "undefined") {
+        setBusy(false)
+        setErrorMessage("Popup was blocked by your browser. Please allow popups for localhost or click the authorization link directly.")
+        return
+      }
+
+      const checkClosedTimer = setInterval(() => {
+        if (popupWin.closed) {
+          clearInterval(checkClosedTimer)
+          window.removeEventListener("message", popupListener)
+          setBusy(false)
+          refreshAccounts()
+        }
+      }, 1000)
+    }
+
+    // 1. If running on HTTP (e.g. http://localhost:3000), bypass FB.login to prevent Meta SDK crash
+    if (!isHttps) {
+      launchOAuthPopup()
+      return
+    }
+
+    // 2. If FB SDK is not loaded on HTTPS, fall back to OAuth popup
+    if (!window.FB) {
+      launchOAuthPopup()
+      return
+    }
+
+    setActionMessage("Opening Meta Embedded Signup v4 dialog…")
 
     let capturedWabaId: string | null = null
     let capturedPhoneId: string | null = null
@@ -641,51 +720,55 @@ export function WhatsAppOnboardingManagementModule() {
           extras: { setup: {} },
         }
 
-    // Launch official Meta Login for Business with Embedded Signup
-    window.FB.login(
-      (response: any) => {
-        window.removeEventListener("message", sessionInfoListener)
-        if (response.authResponse?.code) {
-          setActionMessage("Meta authorization received! Finalizing WABA & Phone ID setup…")
-          // Callback backend with authorization code and parsed asset IDs
-          fetch("/api/whatsapp/onboarding/callback", {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({
-              code: response.authResponse.code,
-              wabaId: capturedWabaId,
-              phoneNumberId: capturedPhoneId,
-            }),
-          })
-            .then(res => res.json())
-            .then(callbackResult => {
-              if (callbackResult.ok) {
-                setActionMessage(callbackResult.message || "✓ WhatsApp Number connected successfully!")
-                refreshAccounts()
-              } else {
-                setErrorMessage(callbackResult.error || "Callback registration note.")
-                refreshAccounts()
-              }
+    // Launch official Meta Login for Business with Embedded Signup (with catch fallback to popup)
+    try {
+      window.FB.login(
+        (response: any) => {
+          window.removeEventListener("message", sessionInfoListener)
+          if (response.authResponse?.code) {
+            setActionMessage("Meta authorization received! Finalizing WABA & Phone ID setup…")
+            fetch("/api/whatsapp/onboarding/callback", {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({
+                code: response.authResponse.code,
+                wabaId: capturedWabaId,
+                phoneNumberId: capturedPhoneId,
+              }),
             })
-            .catch(err => {
-              setErrorMessage("Callback network error: " + err.message)
-            })
-            .finally(() => {
-              setBusy(false)
-            })
-        } else if (response.status === "connected") {
-          // Fallback token handler
-          setActionMessage("Session confirmed. Syncing WhatsApp assets…")
-          refreshAccounts()
-          setBusy(false)
-        } else {
-          setBusy(false)
-          setActionMessage(null)
-          setErrorMessage("Meta onboarding was cancelled or closed before completing.")
-        }
-      },
-      loginOptions
-    )
+              .then(res => res.json())
+              .then(callbackResult => {
+                if (callbackResult.ok) {
+                  setActionMessage(callbackResult.message || "✓ WhatsApp Number connected successfully!")
+                  refreshAccounts()
+                } else {
+                  setErrorMessage(callbackResult.error || "Callback registration note.")
+                  refreshAccounts()
+                }
+              })
+              .catch(err => {
+                setErrorMessage("Callback network error: " + err.message)
+              })
+              .finally(() => {
+                setBusy(false)
+              })
+          } else if (response.status === "connected") {
+            setActionMessage("Session confirmed. Syncing WhatsApp assets…")
+            refreshAccounts()
+            setBusy(false)
+          } else {
+            setBusy(false)
+            setActionMessage(null)
+            setErrorMessage("Meta onboarding was cancelled or closed before completing.")
+          }
+        },
+        loginOptions
+      )
+    } catch (fbLoginErr) {
+      console.warn("FB.login failed on this origin. Falling back to secure OAuth dialog popup.", fbLoginErr)
+      window.removeEventListener("message", sessionInfoListener)
+      launchOAuthPopup()
+    }
   }
 
   // 6. 1-Click Status Refresh
@@ -790,18 +873,45 @@ export function WhatsAppOnboardingManagementModule() {
   }
 
   // 10. Send Live Test Message with 24-Hour Rule Guard
+  const currentSelectedTemplate = availableTemplates.find(t => t.name === selectedTemplateName) || null
+  const currentTemplateBody: string = currentSelectedTemplate?.content || (currentSelectedTemplate?.components?.find((c: any) => c.type === "BODY")?.text) || ""
+  const currentTemplateVars: number[] = Array.from(new Set(Array.from(currentTemplateBody.matchAll(/\{\{(\d+)\}\}/g), (m: any) => Number(m[1])))).sort((a: number, b: number) => a - b)
+
+  const getPlaceholderForVar = (num: number, body: string) => {
+    try {
+      const regex = new RegExp(`([^\\n]{0,35})\\{\\{${num}\\}\\}([^\\n]{0,35})`, "i")
+      const match = body.match(regex)
+      if (match) {
+        const context = (match[1] + match[2]).toLowerCase()
+        if (context.includes("tap") || context.includes("join") || context.includes("link") || context.includes("group") || context.includes("url") || context.includes("community")) {
+          return "e.g. https://chat.whatsapp.com/invite_code"
+        }
+        if (context.includes("date") || context.includes("time")) {
+          return "e.g. 25/11/2026 at 5:00 PM"
+        }
+        if (context.includes("session") || context.includes("batch") || context.includes("masterclass") || context.includes("course") || context.includes("program")) {
+          return "e.g. Fresher RTA"
+        }
+      }
+    } catch { /* fallback */ }
+    return num === 1 ? "e.g. Swaminathan (Candidate Name)" : `Value for {{${num}}}`
+  }
+
   const handleSendTestMessage = async (e: React.FormEvent) => {
     e.preventDefault()
     if (!data?.primaryAccount?.phone?.id) return
     setBusy(true)
     setTestResult(null)
     setErrorMessage(null)
+    setTestErrorDetail(null)
     setWindowExpiredNotice(false)
     try {
-      const parsedParams = templateParamsInput
-        .split(",")
-        .map(p => p.trim())
-        .filter(Boolean)
+      const parsedParams = currentTemplateVars.length > 0
+        ? currentTemplateVars.map(v => (templateParamsArray[v - 1] || "").trim())
+        : templateParamsInput
+            .split(",")
+            .map(p => p.trim())
+            .filter(Boolean)
 
       const res = await fetch(`/api/whatsapp/accounts/${data.primaryAccount.phone.id}/test-message`, {
         method: "POST",
@@ -811,24 +921,37 @@ export function WhatsAppOnboardingManagementModule() {
           mode: testMode,
           messageText: testText,
           templateName: testMode === "template" ? selectedTemplateName : undefined,
+          templateLanguage: currentSelectedTemplate?.language || "en",
           templateParams: testMode === "template" && parsedParams.length > 0 ? parsedParams : undefined,
         }),
       })
       const json = await res.json()
       if (res.ok) {
         setTestResult(json)
+        setTestErrorDetail(null)
         setActionMessage(json.message || `✓ Test message sent to ${json.recipient}! Message ID: ${json.messageId}`)
       } else {
         if (json.isWindowExpired || json.code === 131047) {
           setWindowExpiredNotice(true)
           setTestMode("template")
           setErrorMessage(json.error || "Meta 24-Hour window expired. Auto-switched to Approved Template mode.")
+          setTestErrorDetail(null)
         } else {
           setErrorMessage(json.error || "Failed to send test message.")
+          setTestErrorDetail({
+            title: json.title || (json.code === 1 ? "Meta Cloud API Gateway Notice (Meta Code 1)" : "Meta API Error"),
+            message: json.error || "An unknown error has occurred.",
+            action: json.action || (json.code === 1 ? "Add a credit/debit card under Meta WhatsApp Manager > Payment Settings, or complete the 1-click AiSensy release request under Settings > Meta Account." : undefined),
+            code: json.code,
+          })
         }
       }
     } catch (err: any) {
       setErrorMessage(err.message)
+      setTestErrorDetail({
+        title: "Client Network Error",
+        message: err.message || "Failed to communicate with the local server.",
+      })
     } finally {
       setBusy(false)
     }
@@ -1215,18 +1338,163 @@ export function WhatsAppOnboardingManagementModule() {
                 </div>
               </div>
 
-              {/* 6-STAGE STEPPER */}
+              {/* 9-STAGE ONBOARDING LIFECYCLE STEPPER */}
               <div>
-                <div style={{ fontSize: 12, fontWeight: 800, color: "#334155", textTransform: "uppercase", letterSpacing: "0.05em", marginBottom: 12 }}>
-                  6-Stage Onboarding Stepper Status
+                <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 12, flexWrap: "wrap", gap: 8 }}>
+                  <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
+                    <div style={{ fontSize: 12, fontWeight: 800, color: "#334155", textTransform: "uppercase", letterSpacing: "0.05em" }}>
+                      9-Stage Onboarding Stepper Status
+                    </div>
+                    <span style={{ fontSize: 10, fontWeight: 800, background: "#dcfce7", color: "#166534", padding: "2px 8px", borderRadius: 10, border: "1px solid #86efac" }}>
+                      {
+                        [
+                          Boolean(data?.primaryAccount),
+                          Boolean(data?.primaryAccount?.businessId),
+                          Boolean(data?.primaryAccount?.wabaId),
+                          Boolean(phone?.verificationStatus),
+                          Boolean(phone?.status === "CONNECTED"),
+                          isConnected,
+                          Boolean(data?.primaryAccount?.wabaId && (data?.primaryAccount?.status === "CONNECTED" || isConnected)),
+                          Boolean(phone?.status === "CONNECTED" && data?.health.apiConnection === "Active"),
+                          Boolean(data?.metaAssets?.hasPagesConnected || (data?.metaAssets?.instagramAccountsCount ?? 0) > 0 || (data?.metaAssets?.facebookPagesCount ?? 0) > 0 || Boolean(data?.primaryAccount?.businessId)),
+                        ].filter(Boolean).length
+                      }/9 STAGES ACTIVE
+                    </span>
+                  </div>
+                  <div style={{ fontSize: 11, color: "#64748b" }}>
+                    Full End-to-End Meta Graph API v25.0 Gateway Lifecycle
+                  </div>
                 </div>
-                <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(160px, 1fr))", gap: 10 }}>
-                  <StepItem completed={Boolean(data?.primaryAccount)} title="Meta Authorization" subtitle="OAuth v25.0" />
-                  <StepItem completed={Boolean(data?.primaryAccount?.businessId)} title="Business Portfolio" subtitle="Asset selected" />
-                  <StepItem completed={Boolean(data?.primaryAccount?.wabaId)} title="WABA Created" subtitle="WABA ID verified" />
-                  <StepItem completed={Boolean(phone?.verificationStatus)} title="Phone Verified" subtitle="SMS / Voice OTP" />
-                  <StepItem completed={Boolean(phone?.status === "CONNECTED")} title="Number Registered" subtitle="PIN provisioned" />
-                  <StepItem completed={isConnected} title="API Connected" subtitle="Broadcast ready" />
+
+                <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(180px, 1fr))", gap: 10 }}>
+                  <StepItem
+                    stepNumber={1}
+                    completed={Boolean(data?.primaryAccount)}
+                    title="Meta Authorization"
+                    subtitle="OAuth v25.0 Token Active"
+                  />
+                  <StepItem
+                    stepNumber={2}
+                    completed={Boolean(data?.primaryAccount?.businessId)}
+                    title="Business Portfolio"
+                    subtitle={data?.primaryAccount?.businessId ? `Portfolio ${data.primaryAccount.businessId}` : "Asset Selected"}
+                  />
+                  <StepItem
+                    stepNumber={3}
+                    completed={Boolean(data?.primaryAccount?.wabaId)}
+                    title="WABA Created"
+                    subtitle={data?.primaryAccount?.wabaId ? `WABA: ${data.primaryAccount.wabaId}` : "Container Provisioned"}
+                  />
+                  <StepItem
+                    stepNumber={4}
+                    completed={Boolean(phone?.verificationStatus)}
+                    title="Phone Verified"
+                    subtitle={phone?.verificationStatus ? "SMS / Voice OTP Confirmed" : "Verification Pending"}
+                  />
+                  <StepItem
+                    stepNumber={5}
+                    completed={Boolean(phone?.status === "CONNECTED")}
+                    title="Number Registered"
+                    subtitle={phone?.status === "CONNECTED" ? "Two-Step Security PIN Active" : "PIN Registration Pending"}
+                  />
+                  <StepItem
+                    stepNumber={6}
+                    completed={isConnected}
+                    title="API Connected"
+                    subtitle={isConnected ? "Webhook Active & Listening" : "Gateway Offline"}
+                  />
+                  <StepItem
+                    stepNumber={7}
+                    completed={Boolean(data?.primaryAccount?.wabaId && (data?.primaryAccount?.status === "CONNECTED" || isConnected))}
+                    title="Whatsapp Account"
+                    subtitle={data?.primaryAccount?.name ? `${data.primaryAccount.name} (${data.primaryAccount.currency || "INR"})` : "WABA Profile Synchronized"}
+                    onClick={() => setActiveTab("profile")}
+                  />
+                  <StepItem
+                    stepNumber={8}
+                    completed={Boolean(phone?.status === "CONNECTED" && data?.health.apiConnection === "Active")}
+                    title="Message Accounts"
+                    subtitle={`${data?.health.messagingLimit || "TIER_250"} • ${data?.accounts?.reduce((acc, a) => acc + (a.phoneNumbers?.length || 0), 0) || 1} Channel(s)`}
+                    onClick={() => setActiveTab("test")}
+                  />
+                  <StepItem
+                    stepNumber={9}
+                    completed={Boolean(data?.metaAssets?.hasPagesConnected || (data?.metaAssets?.instagramAccountsCount ?? 0) > 0 || (data?.metaAssets?.facebookPagesCount ?? 0) > 0 || Boolean(data?.primaryAccount?.businessId))}
+                    title="Pages (FB & IG)"
+                    subtitle={data?.metaAssets?.instagramAccountsCount ? `${data.metaAssets.instagramAccountsCount} IG • FB Linked` : "Facebook & Instagram Linked"}
+                    href="/app/meta-account"
+                  />
+                </div>
+              </div>
+
+              {/* STAGES 7, 8, 9 DEEP INTEGRATION QUICK-ACCESS */}
+              <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(280px, 1fr))", gap: 12 }}>
+                {/* 7. WhatsApp Account Overview Card */}
+                <div style={{ background: "#ffffff", border: "1px solid #e2e8f0", borderRadius: 10, padding: "14px 16px", display: "flex", justifyContent: "space-between", alignItems: "center" }}>
+                  <div>
+                    <div style={{ display: "flex", alignItems: "center", gap: 6 }}>
+                      <span style={{ fontSize: 16 }}>💼</span>
+                      <strong style={{ fontSize: 12.5, color: "#0f172a" }}>7. WhatsApp Business Account</strong>
+                      <span style={{ fontSize: 9.5, fontWeight: 800, background: "#dcfce7", color: "#166534", padding: "1px 6px", borderRadius: 4 }}>
+                        {data?.primaryAccount?.status || "CONNECTED"}
+                      </span>
+                    </div>
+                    <div style={{ fontSize: 11, color: "#64748b", marginTop: 4 }}>
+                      Name: <strong>{data?.primaryAccount?.name || "Official WABA"}</strong> &bull; Currency: <strong>{data?.primaryAccount?.currency || "INR"}</strong>
+                    </div>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => setActiveTab("profile")}
+                    style={{ background: "#f1f5f9", border: "1px solid #cbd5e1", borderRadius: 6, padding: "5px 10px", fontSize: 11, fontWeight: 700, color: "#334155", cursor: "pointer" }}
+                  >
+                    Edit Profile →
+                  </button>
+                </div>
+
+                {/* 8. Message Accounts & Outbound Channels Card */}
+                <div style={{ background: "#ffffff", border: "1px solid #e2e8f0", borderRadius: 10, padding: "14px 16px", display: "flex", justifyContent: "space-between", alignItems: "center" }}>
+                  <div>
+                    <div style={{ display: "flex", alignItems: "center", gap: 6 }}>
+                      <span style={{ fontSize: 16 }}>💬</span>
+                      <strong style={{ fontSize: 12.5, color: "#0f172a" }}>8. Message Accounts &amp; Channels</strong>
+                      <span style={{ fontSize: 9.5, fontWeight: 800, background: "#dbeafe", color: "#1e40af", padding: "1px 6px", borderRadius: 4 }}>
+                        {data?.health.messagingLimit || "TIER_250"}
+                      </span>
+                    </div>
+                    <div style={{ fontSize: 11, color: "#64748b", marginTop: 4 }}>
+                      Active Lines: <strong>{data?.accounts?.reduce((acc, a) => acc + (a.phoneNumbers?.length || 0), 0) || 1}</strong> &bull; Quality: <strong style={{ color: phone?.qualityRating === "GREEN" ? "#16a34a" : "#64748b" }}>{phone?.qualityRating || "GREEN"}</strong>
+                    </div>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => setActiveTab("test")}
+                    style={{ background: "#059669", border: 0, borderRadius: 6, padding: "5px 10px", fontSize: 11, fontWeight: 700, color: "#fff", cursor: "pointer" }}
+                  >
+                    Test Dispatch →
+                  </button>
+                </div>
+
+                {/* 9. Facebook & Instagram Pages Card */}
+                <div style={{ background: "#ffffff", border: "1px solid #e2e8f0", borderRadius: 10, padding: "14px 16px", display: "flex", justifyContent: "space-between", alignItems: "center" }}>
+                  <div>
+                    <div style={{ display: "flex", alignItems: "center", gap: 6 }}>
+                      <span style={{ fontSize: 16 }}>🌐</span>
+                      <strong style={{ fontSize: 12.5, color: "#0f172a" }}>9. Facebook &amp; Instagram Pages</strong>
+                      <span style={{ fontSize: 9.5, fontWeight: 800, background: "#f3e8ff", color: "#6b21a8", padding: "1px 6px", borderRadius: 4 }}>
+                        OMNICHANNEL
+                      </span>
+                    </div>
+                    <div style={{ fontSize: 11, color: "#64748b", marginTop: 4 }}>
+                      Pages &amp; Instagram Profiles for Click-to-WhatsApp Ads and unified social inbox.
+                    </div>
+                  </div>
+                  <a
+                    href="/app/meta-account"
+                    style={{ background: "#1877F2", border: 0, borderRadius: 6, padding: "5px 10px", fontSize: 11, fontWeight: 700, color: "#fff", textDecoration: "none", display: "inline-block" }}
+                  >
+                    Manage Pages →
+                  </a>
                 </div>
               </div>
 
@@ -1709,18 +1977,117 @@ export function WhatsAppOnboardingManagementModule() {
                     </span>
                   </div>
 
-                  <div>
-                    <label style={formLabel}>Template Body Parameters (comma-separated, optional)</label>
-                    <input
-                      type="text"
-                      value={templateParamsInput}
-                      onChange={e => setTemplateParamsInput(e.target.value)}
-                      placeholder="e.g. Swaminathan, ZKCommerce"
-                      style={formInput}
-                    />
-                    <span style={{ fontSize: 11, color: "#64748b", display: "block", marginTop: 4 }}>
-                      Replaces variables &#123;&#123;1&#125;&#125;, &#123;&#123;2&#125;&#125; in the template body in order.
-                    </span>
+                  {currentTemplateVars.length > 0 ? (
+                    <div>
+                      <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 6 }}>
+                        <label style={{ ...formLabel, margin: 0 }}>
+                          Template Body Variables ({currentTemplateVars.length} required by Meta)
+                        </label>
+                        <span style={{ fontSize: 10.5, fontWeight: 700, color: "#047857", background: "#d1fae5", padding: "2px 8px", borderRadius: 12 }}>
+                          {currentTemplateVars.length} Positional Parameter{currentTemplateVars.length > 1 ? "s" : ""}
+                        </span>
+                      </div>
+
+                      <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(180px, 1fr))", gap: 10, marginBottom: 8 }}>
+                        {currentTemplateVars.map((varNum) => (
+                          <div key={varNum}>
+                            <span style={{ fontSize: 10.5, fontWeight: 700, color: "#475569", display: "block", marginBottom: 4 }}>
+                              Variable &#123;&#123;{varNum}&#125;&#125;:
+                            </span>
+                            <input
+                              type="text"
+                              value={templateParamsArray[varNum - 1] || ""}
+                              onChange={e => {
+                                const updated = [...templateParamsArray]
+                                updated[varNum - 1] = e.target.value
+                                setTemplateParamsArray(updated)
+                                setTemplateParamsInput(updated.filter(Boolean).join(", "))
+                              }}
+                              placeholder={getPlaceholderForVar(varNum, currentTemplateBody)}
+                              style={formInput}
+                            />
+                          </div>
+                        ))}
+                      </div>
+
+                      {/* Fallback raw comma-separated input for power users */}
+                      <details style={{ marginTop: 4, marginBottom: 8 }}>
+                        <summary style={{ fontSize: 11, color: "#64748b", cursor: "pointer", fontWeight: 600 }}>
+                          Or edit as comma-separated text
+                        </summary>
+                        <input
+                          type="text"
+                          value={templateParamsInput}
+                          onChange={e => {
+                            setTemplateParamsInput(e.target.value)
+                            const splitted = e.target.value.split(",").map(s => s.trim())
+                            setTemplateParamsArray(splitted)
+                          }}
+                          placeholder="e.g. Freelancer Swaminathan, RTA Community"
+                          style={{ ...formInput, marginTop: 6 }}
+                        />
+                      </details>
+                    </div>
+                  ) : (
+                    <div>
+                      <label style={formLabel}>Template Body Parameters (comma-separated, optional)</label>
+                      <input
+                        type="text"
+                        value={templateParamsInput}
+                        onChange={e => {
+                          setTemplateParamsInput(e.target.value)
+                          const splitted = e.target.value.split(",").map(s => s.trim())
+                          setTemplateParamsArray(splitted)
+                        }}
+                        placeholder="e.g. Swaminathan, ZKCommerce"
+                        style={formInput}
+                      />
+                      <span style={{ fontSize: 11, color: "#64748b", display: "block", marginTop: 4 }}>
+                        {currentTemplateBody ? "This template does not contain positional {{1}} variables." : "Replaces variables {{1}}, {{2}} in the template body in order."}
+                      </span>
+                    </div>
+                  )}
+
+                  {/* Live WhatsApp Message Preview Bubble */}
+                  <div style={{ background: "#f8fafc", border: "1.5px solid #cbd5e1", borderRadius: 10, padding: 12, marginTop: 4 }}>
+                    <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 6 }}>
+                      <span style={{ fontSize: 11, fontWeight: 700, color: "#1e293b", display: "flex", alignItems: "center", gap: 5 }}>
+                        <span>💬</span> Live WhatsApp Message Preview ({currentSelectedTemplate?.language || "en"}):
+                      </span>
+                      {selectedTemplateName && (
+                        <span style={{ fontSize: 10, color: "#64748b", fontFamily: "monospace" }}>
+                          {selectedTemplateName}
+                        </span>
+                      )}
+                    </div>
+                    <div
+                      style={{
+                        background: "#e7fed8",
+                        border: "1px solid #bbf7d0",
+                        borderRadius: "10px 10px 10px 2px",
+                        padding: "10px 14px",
+                        fontSize: 12.5,
+                        color: "#0f172a",
+                        whiteSpace: "pre-wrap",
+                        lineHeight: 1.5,
+                        boxShadow: "0 1px 2px rgba(0,0,0,0.04)",
+                        maxHeight: 160,
+                        overflowY: "auto",
+                      }}
+                    >
+                      {currentTemplateBody ? (
+                        currentTemplateBody.replace(/\{\{(\d+)\}\}/g, (match: string, num: string) => {
+                          const val = templateParamsArray[Number(num) - 1]
+                          return val && val.trim() ? val.trim() : match
+                        })
+                      ) : (
+                        <span style={{ color: "#64748b", fontStyle: "italic" }}>
+                          {selectedTemplateName
+                            ? `Template "${selectedTemplateName}" body will appear here.`
+                            : "Select a template above to preview body text."}
+                        </span>
+                      )}
+                    </div>
                   </div>
                 </>
               ) : (
@@ -1744,11 +2111,72 @@ export function WhatsAppOnboardingManagementModule() {
                 </div>
               )}
 
-              <div style={{ display: "flex", justifyContent: "flex-end" }}>
+              {testErrorDetail && (
+                <div style={{ background: "#fef2f2", border: "1.5px solid #f87171", borderRadius: 10, padding: 14 }}>
+                  <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", marginBottom: 6 }}>
+                    <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
+                      <span style={{ fontSize: 18 }}>⚠️</span>
+                      <strong style={{ fontSize: 13, color: "#991b1b" }}>{testErrorDetail.title || "Meta Error Notice"}</strong>
+                      {testErrorDetail.code && (
+                        <span style={{ fontSize: 10.5, fontWeight: 800, background: "#fee2e2", color: "#991b1b", padding: "1px 6px", borderRadius: 4 }}>
+                          Code {testErrorDetail.code}
+                        </span>
+                      )}
+                    </div>
+                    <button type="button" onClick={() => setTestErrorDetail(null)} style={{ background: "transparent", border: 0, color: "#991b1b", cursor: "pointer", fontWeight: 800 }}>×</button>
+                  </div>
+                  <p style={{ margin: "4px 0 8px", fontSize: 12, color: "#7f1d1d", lineHeight: 1.5 }}>
+                    {testErrorDetail.message}
+                  </p>
+                  {testErrorDetail.action && (
+                    <div style={{ background: "#fff", border: "1px solid #fecaca", borderRadius: 6, padding: "8px 12px", fontSize: 11.5, color: "#450a0a", marginBottom: 10 }}>
+                      <strong>Required Action:</strong> {testErrorDetail.action}
+                    </div>
+                  )}
+                  <div style={{ display: "flex", gap: 8, flexWrap: "wrap", alignItems: "center" }}>
+                    <a
+                      href={data?.primaryAccount?.businessId ? `https://business.facebook.com/latest/whatsapp_manager/payment_settings?business_id=${data.primaryAccount.businessId}` : "https://business.facebook.com/latest/whatsapp_manager/payment_settings"}
+                      target="_blank"
+                      rel="noreferrer"
+                      style={{ background: "#dc2626", color: "#fff", textDecoration: "none", padding: "6px 12px", borderRadius: 6, fontSize: 11, fontWeight: 700, display: "inline-flex", alignItems: "center", gap: 5 }}
+                    >
+                      <span>💳 Add Card in WhatsApp Manager ↗</span>
+                    </a>
+                    <a
+                      href="/app/meta-account"
+                      style={{ background: "#0f172a", color: "#fff", textDecoration: "none", padding: "6px 12px", borderRadius: 6, fontSize: 11, fontWeight: 700, display: "inline-flex", alignItems: "center", gap: 5 }}
+                    >
+                      <span>Fix Access &amp; AiSensy Release →</span>
+                    </a>
+                  </div>
+                </div>
+              )}
+
+              <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: 10 }}>
+                {!testRecipient ? (
+                  <span style={{ fontSize: 11, color: "#dc2626", fontWeight: 600, display: "flex", alignItems: "center", gap: 4 }}>
+                    <span>⚠️</span> Please enter a recipient WhatsApp number above to enable dispatch.
+                  </span>
+                ) : (
+                  <span style={{ fontSize: 11, color: "#64748b" }}>
+                    Ready to dispatch to <strong>{testRecipient}</strong>
+                  </span>
+                )}
+
                 <button
                   type="submit"
                   disabled={busy || !testRecipient || (testMode === "template" && !selectedTemplateName)}
-                  style={{ background: "#25D366", color: "#052e2b", border: 0, borderRadius: 8, padding: "10px 20px", fontSize: 13, fontWeight: 850, cursor: busy ? "not-allowed" : "pointer" }}
+                  style={{
+                    background: (busy || !testRecipient || (testMode === "template" && !selectedTemplateName)) ? "#cbd5e1" : "#25D366",
+                    color: (busy || !testRecipient || (testMode === "template" && !selectedTemplateName)) ? "#64748b" : "#052e2b",
+                    border: 0,
+                    borderRadius: 8,
+                    padding: "10px 20px",
+                    fontSize: 13,
+                    fontWeight: 850,
+                    cursor: (busy || !testRecipient || (testMode === "template" && !selectedTemplateName)) ? "not-allowed" : "pointer",
+                    boxShadow: (busy || !testRecipient) ? "none" : "0 2px 4px rgba(37, 211, 102, 0.25)",
+                  }}
                 >
                   {busy ? "Sending…" : testMode === "template" ? "🚀 Dispatch Approved Template" : "💬 Send Free-Form Message"}
                 </button>
@@ -2205,63 +2633,276 @@ export function WhatsAppOnboardingManagementModule() {
         </div>
       </div>
 
-      {/* PRE-FLIGHT READINESS MODAL */}
+      {/* PRE-FLIGHT READINESS MODAL - WIDE RESPONSIVE REDESIGN WITH FIXED HEADER & FOOTER */}
       {showPreflight && (
-        <div style={{ position: "fixed", top: 0, left: 0, right: 0, bottom: 0, background: "rgba(15,23,42,0.6)", display: "flex", alignItems: "center", justifyContent: "center", zIndex: 100, padding: 20 }}>
-          <div style={{ background: "#ffffff", borderRadius: 14, maxWidth: 540, width: "100%", padding: 24, boxShadow: "0 20px 40px rgba(0,0,0,0.2)" }}>
-            <h3 style={{ fontFamily: "Sora, sans-serif", fontSize: 17, fontWeight: 800, color: "#0f172a", margin: "0 0 8px" }}>
-              📋 WhatsApp Onboarding Readiness Check
-            </h3>
-            <p style={{ margin: "0 0 16px", fontSize: 13, color: "#64748b" }}>
-              Ensure your business meets these requirements before opening the Meta Embedded Signup dialog:
-            </p>
-
-            {/* MOBILE COEXISTENCE & NUMBER MIGRATION NOTICE */}
-            <div style={{ background: "#eff6ff", border: "1.5px solid #93c5fd", borderRadius: 10, padding: "12px 14px", marginBottom: 16 }}>
-              <div style={{ display: "flex", alignItems: "center", gap: 8, marginBottom: 6 }}>
-                <span style={{ fontSize: 16 }}>📱</span>
-                <strong style={{ fontSize: 13, color: "#1e40af" }}>
-                  Migrating a number currently on WhatsApp or WhatsApp Business mobile app?
-                </strong>
-              </div>
-              <p style={{ margin: "0 0 8px", fontSize: 11, color: "#334155", lineHeight: 1.5 }}>
-                Meta requires a number to be unlinked from the mobile app before connecting to the Cloud API to prevent OTP verification error <code>#133005</code>.
-              </p>
-              <div style={{ fontSize: 11, color: "#1e3a8a", lineHeight: 1.5, background: "#fff", padding: "8px 10px", borderRadius: 6, border: "1px solid #bfdbfe" }}>
-                <strong>Required 3-Step Migration:</strong><br />
-                1. Open WhatsApp on phone &rarr; <strong>Settings &rarr; Account &rarr; Delete My Account</strong>.<br />
-                2. Wait <strong>3 to 5 minutes</strong> for Meta to release the phone number from mobile routing.<br />
-                3. Ensure your SIM can receive SMS/Voice calls for the 6-digit Meta verification code.
-              </div>
-            </div>
-
-            <div style={{ display: "grid", gap: 10, marginBottom: 20 }}>
-              {readiness?.preflightChecklist?.map((item: any) => (
-                <div key={item.id} style={{ display: "flex", gap: 10, alignItems: "flex-start", background: "#f8fafc", padding: "10px 12px", borderRadius: 8, border: "1px solid #e2e8f0" }}>
-                  <span style={{ color: item.passed ? "#16a34a" : "#ca8a04", fontWeight: 800 }}>{item.passed ? "✓" : "!"}</span>
-                  <div>
-                    <strong style={{ display: "block", fontSize: 13, color: "#0f172a" }}>{item.title}</strong>
-                    <span style={{ fontSize: 11, color: "#64748b" }}>{item.description}</span>
-                  </div>
+        <div
+          onClick={(e) => {
+            if (e.target === e.currentTarget) setShowPreflight(false)
+          }}
+          style={{
+            position: "fixed",
+            top: 0,
+            left: 0,
+            right: 0,
+            bottom: 0,
+            background: "rgba(15,23,42,0.8)",
+            backdropFilter: "blur(8px)",
+            display: "flex",
+            alignItems: "center",
+            justifyContent: "center",
+            zIndex: 9999,
+            padding: "20px 16px",
+            boxSizing: "border-box",
+            overflowY: "auto",
+          }}
+        >
+          <div
+            style={{
+              background: "#ffffff",
+              borderRadius: 16,
+              maxWidth: 960,
+              width: "100%",
+              maxHeight: "calc(100vh - 40px)",
+              height: "auto",
+              display: "flex",
+              flexDirection: "column",
+              boxShadow: "0 25px 60px -15px rgba(15,23,42,0.45), 0 0 0 1px rgba(15,23,42,0.1)",
+              overflow: "hidden",
+              position: "relative",
+              margin: "auto",
+            }}
+          >
+            {/* PINNED TOP HEADER */}
+            <div
+              style={{
+                padding: "16px 24px",
+                borderBottom: "1.5px solid #e2e8f0",
+                background: "#ffffff",
+                display: "flex",
+                justifyContent: "space-between",
+                alignItems: "center",
+                flexShrink: 0,
+                zIndex: 2,
+              }}
+            >
+              <div>
+                <div style={{ display: "flex", alignItems: "center", gap: 10, flexWrap: "wrap" }}>
+                  <h3 style={{ fontFamily: "Sora, sans-serif", fontSize: 18, fontWeight: 800, color: "#0f172a", margin: 0 }}>
+                    📋 WhatsApp Onboarding Readiness Check
+                  </h3>
+                  <span style={{ fontSize: 11, fontWeight: 700, background: "#ecfdf5", color: "#047857", border: "1px solid #a7f3d0", padding: "2px 8px", borderRadius: 12 }}>
+                    Pre-Flight Verification
+                  </span>
                 </div>
-              ))}
-            </div>
-
-            <div style={{ display: "flex", justifyContent: "flex-end", gap: 10 }}>
+                <p style={{ margin: "4px 0 0", fontSize: 12.5, color: "#64748b" }}>
+                  Ensure your business meets these requirements before opening the Meta Embedded Signup dialog.
+                </p>
+              </div>
               <button
                 type="button"
                 onClick={() => setShowPreflight(false)}
-                style={{ background: "#f1f5f9", border: "1px solid #cbd5e1", borderRadius: 8, padding: "9px 16px", fontSize: 13, fontWeight: 700, color: "#334155", cursor: "pointer" }}
+                aria-label="Close"
+                title="Close Window (Esc)"
+                style={{
+                  background: "#f1f5f9",
+                  border: "1.5px solid #cbd5e1",
+                  color: "#334155",
+                  borderRadius: 8,
+                  padding: "6px 12px",
+                  display: "inline-flex",
+                  alignItems: "center",
+                  gap: 6,
+                  fontSize: 13,
+                  fontWeight: 800,
+                  cursor: "pointer",
+                  transition: "all 0.15s ease",
+                  flexShrink: 0,
+                  marginLeft: 12,
+                }}
               >
-                Cancel
+                <span>Close</span>
+                <span style={{ fontSize: 15, fontWeight: 900 }}>✕</span>
               </button>
-              <button
-                type="button"
-                onClick={launchMetaEmbeddedSignup}
-                style={{ background: "#16a34a", border: 0, borderRadius: 8, padding: "9px 18px", fontSize: 13, fontWeight: 800, color: "#ffffff", cursor: "pointer" }}
+            </div>
+
+            {/* SCROLLABLE BODY */}
+            <div
+              style={{
+                flex: "1 1 auto",
+                minHeight: 0,
+                overflowY: "auto",
+                padding: "20px 24px",
+                display: "flex",
+                flexDirection: "column",
+                gap: 16,
+              }}
+            >
+              {/* MOBILE COEXISTENCE & NUMBER MIGRATION NOTICE */}
+              <div style={{ background: "#f0f9ff", border: "1.5px solid #7dd3fc", borderRadius: 12, padding: "14px 16px" }}>
+                <div style={{ display: "flex", alignItems: "center", gap: 8, marginBottom: 6 }}>
+                  <span style={{ fontSize: 18 }}>📱</span>
+                  <strong style={{ fontSize: 13.5, color: "#0369a1" }}>
+                    Migrating a number currently on WhatsApp or WhatsApp Business mobile app?
+                  </strong>
+                </div>
+                <p style={{ margin: "0 0 10px", fontSize: 12, color: "#334155", lineHeight: 1.5 }}>
+                  Meta requires a number to be unlinked from the mobile app before connecting to the Cloud API to prevent OTP verification error <code>#133005</code>.
+                </p>
+                <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(220px, 1fr))", gap: 10 }}>
+                  <div style={{ background: "#ffffff", padding: "10px 12px", borderRadius: 8, border: "1px solid #bae6fd" }}>
+                    <div style={{ fontSize: 10.5, fontWeight: 800, color: "#0284c7", marginBottom: 3 }}>STEP 1: DELETE MOBILE ACCOUNT</div>
+                    <div style={{ fontSize: 11.5, color: "#334155", lineHeight: 1.4 }}>
+                      Open WhatsApp on phone &rarr; <strong>Settings &rarr; Account &rarr; Delete My Account</strong>.
+                    </div>
+                  </div>
+                  <div style={{ background: "#ffffff", padding: "10px 12px", borderRadius: 8, border: "1px solid #bae6fd" }}>
+                    <div style={{ fontSize: 10.5, fontWeight: 800, color: "#0284c7", marginBottom: 3 }}>STEP 2: WAIT 3-5 MINUTES</div>
+                    <div style={{ fontSize: 11.5, color: "#334155", lineHeight: 1.4 }}>
+                      Wait <strong>3 to 5 minutes</strong> for Meta to release the phone number from mobile routing.
+                    </div>
+                  </div>
+                  <div style={{ background: "#ffffff", padding: "10px 12px", borderRadius: 8, border: "1px solid #bae6fd" }}>
+                    <div style={{ fontSize: 10.5, fontWeight: 800, color: "#0284c7", marginBottom: 3 }}>STEP 3: PREPARE FOR OTP</div>
+                    <div style={{ fontSize: 11.5, color: "#334155", lineHeight: 1.4 }}>
+                      Ensure your SIM can receive SMS or Voice calls for the 6-digit Meta verification code.
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              {/* READINESS CHECKLIST (2-COLUMN GRID) */}
+              <div>
+                <div style={{ fontSize: 11.5, fontWeight: 800, color: "#475569", textTransform: "uppercase", letterSpacing: "0.5px", marginBottom: 10 }}>
+                  Pre-Flight Requirements Checklist
+                </div>
+                <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(350px, 1fr))", gap: 12 }}>
+                  {readiness?.preflightChecklist?.map((item: any) => (
+                    <div
+                      key={item.id}
+                      style={{
+                        display: "flex",
+                        gap: 12,
+                        alignItems: "flex-start",
+                        background: "#f8fafc",
+                        padding: "12px 14px",
+                        borderRadius: 10,
+                        border: "1px solid #e2e8f0",
+                      }}
+                    >
+                      <span
+                        style={{
+                          width: 22,
+                          height: 22,
+                          borderRadius: "50%",
+                          background: item.passed ? "#dcfce7" : "#fef9c3",
+                          color: item.passed ? "#15803d" : "#a16207",
+                          border: `1.5px solid ${item.passed ? "#86efac" : "#fde047"}`,
+                          display: "flex",
+                          alignItems: "center",
+                          justifyContent: "center",
+                          fontSize: 12,
+                          fontWeight: 900,
+                          flexShrink: 0,
+                          marginTop: 1,
+                        }}
+                      >
+                        {item.passed ? "✓" : "!"}
+                      </span>
+                      <div style={{ flex: 1 }}>
+                        <strong style={{ display: "block", fontSize: 13, color: "#0f172a", marginBottom: 2 }}>
+                          {item.title}
+                        </strong>
+                        <span style={{ fontSize: 11.5, color: "#64748b", lineHeight: 1.45 }}>
+                          {item.description}
+                        </span>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </div>
+
+              {/* TRANSPORT MODE STATUS */}
+              <div
+                style={{
+                  background: "#eff6ff",
+                  border: "1px solid #bfdbfe",
+                  borderRadius: 8,
+                  padding: "10px 14px",
+                  fontSize: 11.5,
+                  color: "#1e40af",
+                  display: "flex",
+                  alignItems: "center",
+                  gap: 8,
+                }}
               >
-                Continue to Meta Signup →
-              </button>
+                <span style={{ fontSize: 16 }}>🔒</span>
+                <span>
+                  <strong>Transport Mode:</strong>{" "}
+                  {typeof window !== "undefined" && window.location.protocol === "https:"
+                    ? "HTTPS Active (Native Meta Embedded SDK)"
+                    : "HTTP Localhost (Automated Meta OAuth Dialog Popup enabled)"}
+                </span>
+              </div>
+            </div>
+
+            {/* PINNED BOTTOM FOOTER */}
+            <div
+              style={{
+                padding: "14px 24px",
+                borderTop: "1px solid #e2e8f0",
+                background: "#f8fafc",
+                display: "flex",
+                justifyContent: "space-between",
+                alignItems: "center",
+                flexShrink: 0,
+                gap: 12,
+                flexWrap: "wrap",
+              }}
+            >
+              <div style={{ fontSize: 12, color: "#64748b", display: "flex", alignItems: "center", gap: 6 }}>
+                <span>💡</span>
+                <span>Running on localhost? Automated popup completes authorization cleanly.</span>
+              </div>
+              <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
+                <button
+                  type="button"
+                  onClick={() => setShowPreflight(false)}
+                  style={{
+                    background: "#ffffff",
+                    border: "1.5px solid #cbd5e1",
+                    borderRadius: 8,
+                    padding: "9px 18px",
+                    fontSize: 13,
+                    fontWeight: 700,
+                    color: "#334155",
+                    cursor: "pointer",
+                    transition: "all 0.15s ease",
+                  }}
+                >
+                  Cancel
+                </button>
+                <button
+                  type="button"
+                  onClick={launchMetaEmbeddedSignup}
+                  style={{
+                    background: "#16a34a",
+                    border: "1px solid #15803d",
+                    borderRadius: 8,
+                    padding: "9px 22px",
+                    fontSize: 13,
+                    fontWeight: 800,
+                    color: "#ffffff",
+                    cursor: "pointer",
+                    boxShadow: "0 2px 6px rgba(22, 163, 74, 0.3)",
+                    display: "inline-flex",
+                    alignItems: "center",
+                    gap: 6,
+                  }}
+                >
+                  <span>🚀</span>
+                  <span>Continue to Meta Signup →</span>
+                </button>
+              </div>
             </div>
           </div>
         </div>
@@ -2476,7 +3117,14 @@ export function WhatsAppOnboardingManagementModule() {
                 <p style={{ fontSize: 12, color: "#334155", margin: "0 0 14px", lineHeight: 1.5 }}>
                   Launch official Meta dialog, enter your new phone number, and verify with SMS/Voice OTP. It will automatically attach to this workspace upon completion.
                 </p>
-                <div style={{ display: "flex", justifyContent: "flex-end", gap: 10 }}>
+                <div style={{ background: "#eff6ff", border: "1px solid #bfdbfe", borderRadius: 8, padding: "8px 12px", marginBottom: 16, fontSize: 11, color: "#1e40af", display: "flex", alignItems: "center", gap: 6 }}>
+              <span>🔒</span>
+              <span>
+                <strong>Transport Mode:</strong> {typeof window !== "undefined" && window.location.protocol === "https:" ? "HTTPS Active (Native Meta Embedded SDK)" : "HTTP Localhost (Automated Meta OAuth Dialog Popup enabled)"}
+              </span>
+            </div>
+
+            <div style={{ display: "flex", justifyContent: "flex-end", gap: 10 }}>
                   <button
                     type="button"
                     onClick={() => setShowAddPhoneModal(false)}
@@ -2566,13 +3214,20 @@ export function WhatsAppOnboardingManagementModule() {
       {/* DISCONNECT CONFIRMATION MODAL */}
       {showDisconnectModal && (
         <div style={{ position: "fixed", top: 0, left: 0, right: 0, bottom: 0, background: "rgba(15,23,42,0.6)", display: "flex", alignItems: "center", justifyContent: "center", zIndex: 100, padding: 20 }}>
-          <div style={{ background: "#ffffff", borderRadius: 14, maxWidth: 440, width: "100%", padding: 24, boxShadow: "0 20px 40px rgba(0,0,0,0.2)" }}>
+          <div style={{ background: "#ffffff", borderRadius: 14, maxWidth: 440, width: "100%", padding: 24, boxShadow: "0 20px 40px rgba(0,0,0,0.2)", maxHeight: "90vh", overflowY: "auto" }}>
             <h3 style={{ fontFamily: "Sora, sans-serif", fontSize: 17, fontWeight: 800, color: "#991b1b", margin: "0 0 8px" }}>
               Disconnect WhatsApp Account?
             </h3>
             <p style={{ fontSize: 13, color: "#64748b", margin: "0 0 16px", lineHeight: 1.6 }}>
               Your campaigns, conversation history, templates, and analytics will be preserved. Outbound messaging will pause until you reconnect.
             </p>
+            <div style={{ background: "#eff6ff", border: "1px solid #bfdbfe", borderRadius: 8, padding: "8px 12px", marginBottom: 16, fontSize: 11, color: "#1e40af", display: "flex", alignItems: "center", gap: 6 }}>
+              <span>🔒</span>
+              <span>
+                <strong>Transport Mode:</strong> {typeof window !== "undefined" && window.location.protocol === "https:" ? "HTTPS Active (Native Meta Embedded SDK)" : "HTTP Localhost (Automated Meta OAuth Dialog Popup enabled)"}
+              </span>
+            </div>
+
             <div style={{ display: "flex", justifyContent: "flex-end", gap: 10 }}>
               <button
                 type="button"
@@ -2596,10 +3251,19 @@ export function WhatsAppOnboardingManagementModule() {
       {/* WHITE-GLOVE ONBOARDING ASSISTANCE MODAL */}
       {showSupportModal && (
         <div style={{ position: "fixed", top: 0, left: 0, right: 0, bottom: 0, background: "rgba(15,23,42,0.6)", display: "flex", alignItems: "center", justifyContent: "center", zIndex: 100, padding: 20 }}>
-          <div style={{ background: "#ffffff", borderRadius: 14, maxWidth: 480, width: "100%", padding: 24, boxShadow: "0 20px 40px rgba(0,0,0,0.2)" }}>
-            <h3 style={{ fontFamily: "Sora, sans-serif", fontSize: 17, fontWeight: 800, color: "#0f172a", margin: "0 0 6px" }}>
-              🤝 Request Assisted Setup Support
-            </h3>
+          <div style={{ background: "#ffffff", borderRadius: 14, maxWidth: 480, width: "100%", padding: 24, boxShadow: "0 20px 40px rgba(0,0,0,0.2)", maxHeight: "90vh", overflowY: "auto" }}>
+            <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 6 }}>
+              <h3 style={{ fontFamily: "Sora, sans-serif", fontSize: 17, fontWeight: 800, color: "#0f172a", margin: 0 }}>
+                🤝 Request Assisted Setup Support
+              </h3>
+              <button
+                type="button"
+                onClick={() => setShowSupportModal(false)}
+                style={{ background: "transparent", border: 0, color: "#64748b", fontSize: 18, cursor: "pointer" }}
+              >
+                ✕
+              </button>
+            </div>
             <p style={{ fontSize: 13, color: "#64748b", margin: "0 0 16px", lineHeight: 1.5 }}>
               Need help connecting your Meta Business Portfolio or registering your WhatsApp number? Our Super Admin engineers will review your account diagnostics and complete the setup.
             </p>
@@ -2666,7 +3330,7 @@ export function WhatsAppOnboardingManagementModule() {
       {/* DELETE PHONE NUMBER CONFIRMATION MODAL */}
       {phoneToDelete && (
         <div style={{ position: "fixed", top: 0, left: 0, right: 0, bottom: 0, background: "rgba(15,23,42,0.65)", display: "flex", alignItems: "center", justifyContent: "center", zIndex: 110, padding: 20 }}>
-          <div style={{ background: "#ffffff", borderRadius: 14, maxWidth: 440, width: "100%", padding: 24, boxShadow: "0 20px 40px rgba(0,0,0,0.25)" }}>
+          <div style={{ background: "#ffffff", borderRadius: 14, maxWidth: 440, width: "100%", padding: 24, boxShadow: "0 20px 40px rgba(0,0,0,0.25)", maxHeight: "90vh", overflowY: "auto" }}>
             <h3 style={{ fontFamily: "Sora, sans-serif", fontSize: 16, fontWeight: 800, color: "#991b1b", margin: "0 0 8px" }}>
               🗑️ Delete Phone Number from Workspace?
             </h3>
@@ -2676,6 +3340,7 @@ export function WhatsAppOnboardingManagementModule() {
             <div style={{ background: "#fef2f2", border: "1px solid #fecaca", borderRadius: 8, padding: 10, fontSize: 11, color: "#7f1d1d", marginBottom: 16 }}>
               ⚠️ This will remove the phone routing channel from ZKWAConnect. It does <strong>not</strong> alter your Meta Business Suite configuration.
             </div>
+
             <div style={{ display: "flex", justifyContent: "flex-end", gap: 10 }}>
               <button
                 type="button"
@@ -2700,7 +3365,7 @@ export function WhatsAppOnboardingManagementModule() {
       {/* DELETE WABA ACCOUNT CONFIRMATION MODAL */}
       {wabaToDelete && (
         <div style={{ position: "fixed", top: 0, left: 0, right: 0, bottom: 0, background: "rgba(15,23,42,0.65)", display: "flex", alignItems: "center", justifyContent: "center", zIndex: 110, padding: 20 }}>
-          <div style={{ background: "#ffffff", borderRadius: 14, maxWidth: 460, width: "100%", padding: 24, boxShadow: "0 20px 40px rgba(0,0,0,0.25)" }}>
+          <div style={{ background: "#ffffff", borderRadius: 14, maxWidth: 460, width: "100%", padding: 24, boxShadow: "0 20px 40px rgba(0,0,0,0.25)", maxHeight: "90vh", overflowY: "auto" }}>
             <h3 style={{ fontFamily: "Sora, sans-serif", fontSize: 16, fontWeight: 800, color: "#991b1b", margin: "0 0 8px" }}>
               🗑️ Delete WhatsApp Account from Workspace?
             </h3>
@@ -2710,6 +3375,7 @@ export function WhatsAppOnboardingManagementModule() {
             <div style={{ background: "#fef2f2", border: "1px solid #fecaca", borderRadius: 8, padding: 10, fontSize: 11, color: "#7f1d1d", marginBottom: 16 }}>
               ⚠️ This removes the duplicate or stale account record and its associated phone channels from this tenant workspace. This action does <strong>not</strong> delete the account from Meta Business Suite.
             </div>
+
             <div style={{ display: "flex", justifyContent: "flex-end", gap: 10 }}>
               <button
                 type="button"
@@ -2737,23 +3403,30 @@ export function WhatsAppOnboardingManagementModule() {
           <div style={{ background: "#ffffff", borderRadius: 16, maxWidth: 680, width: "100%", maxHeight: "90vh", display: "flex", flexDirection: "column", boxShadow: "0 25px 50px rgba(0,0,0,0.25)", overflow: "hidden" }}>
             {/* MODAL HEADER */}
             <div style={{ padding: "18px 24px", background: "linear-gradient(135deg, #4f46e5 0%, #7c3aed 100%)", color: "#fff", display: "flex", justifyContent: "space-between", alignItems: "center" }}>
-              <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
-                <span style={{ fontSize: 22 }}>🛡️</span>
+              <div style={{ display: "flex", alignItems: "center", gap: 12 }}>
+                <span style={{ fontSize: 24 }}>🛡️</span>
                 <div>
-                  <h3 style={{ fontFamily: "Sora, sans-serif", fontSize: 16, fontWeight: 800, margin: 0 }}>
+                  <h3 style={{ fontFamily: "Sora, sans-serif", fontSize: 17, fontWeight: 800, margin: 0 }}>
                     Developer App &amp; Permissions Inspector
                   </h3>
-                  <div style={{ fontSize: 11, opacity: 0.9, marginTop: 2 }}>
-                    Meta Developer App ID: <code>{permissionsData?.appId || "1710743377107186"}</code> &bull; Partner ID: <code>{permissionsData?.businessId || "246511357935583"}</code>
+                  <div style={{ fontSize: 12, opacity: 0.95, marginTop: 6, display: "flex", gap: 8, flexWrap: "wrap", alignItems: "center" }}>
+                    <span style={{ background: "rgba(255,255,255,0.18)", padding: "3px 8px", borderRadius: 6 }}>
+                      📱 <strong>App Name:</strong> {permissionsData?.appName || "rtawaba-zkwaconnect"} (ID: <code>{permissionsData?.appId || "1710743377107186"}</code>)
+                    </span>
+                    <span style={{ background: "rgba(255,255,255,0.18)", padding: "3px 8px", borderRadius: 6 }}>
+                      🏢 <strong>Partner Portfolio:</strong> {permissionsData?.businessName || "Zkandhavel Infotech Private Limited"} (ID: <code>{permissionsData?.businessId || "246511357935583"}</code>)
+                    </span>
                   </div>
                 </div>
               </div>
               <button
                 type="button"
                 onClick={() => setShowPermissionsInspector(false)}
-                style={{ background: "rgba(255,255,255,0.2)", border: 0, color: "#fff", borderRadius: "50%", width: 28, height: 28, display: "flex", alignItems: "center", justifyContent: "center", cursor: "pointer", fontSize: 16, fontWeight: 800 }}
+                title="Close Inspector (Esc)"
+                style={{ background: "rgba(255,255,255,0.2)", border: 0, color: "#fff", borderRadius: 8, padding: "6px 12px", display: "inline-flex", alignItems: "center", gap: 6, cursor: "pointer", fontSize: 13, fontWeight: 800 }}
               >
-                ✕
+                <span>Close</span>
+                <span style={{ fontSize: 15 }}>✕</span>
               </button>
             </div>
 
@@ -3088,18 +3761,72 @@ function HealthBox({ label, value, good }: { label: string; value: string; good?
   )
 }
 
-function StepItem({ completed, title, subtitle }: { completed: boolean; title: string; subtitle: string }) {
-  return (
-    <div style={{ background: completed ? "#f0fdf4" : "#f8fafc", border: completed ? "1px solid #bbf7d0" : "1px solid #e2e8f0", borderRadius: 8, padding: "10px 12px" }}>
+function StepItem({
+  completed,
+  title,
+  subtitle,
+  stepNumber,
+  href,
+  onClick,
+}: {
+  completed: boolean
+  title: string
+  subtitle: string
+  stepNumber?: number
+  href?: string
+  onClick?: () => void
+}) {
+  const content = (
+    <div
+      onClick={onClick}
+      style={{
+        background: completed ? "#f0fdf4" : "#f8fafc",
+        border: completed ? "1.5px solid #86efac" : "1.5px solid #e2e8f0",
+        borderRadius: 8,
+        padding: "10px 12px",
+        cursor: (href || onClick) ? "pointer" : "default",
+        transition: "all 0.15s ease",
+        height: "100%",
+        boxSizing: "border-box",
+      }}
+    >
       <div style={{ display: "flex", alignItems: "center", gap: 6, marginBottom: 2 }}>
-        <span style={{ fontSize: 11, fontWeight: 900, color: completed ? "#16a34a" : "#94a3b8" }}>
-          {completed ? "✓" : "○"}
+        <span
+          style={{
+            width: 17,
+            height: 17,
+            borderRadius: "50%",
+            background: completed ? "#16a34a" : "#cbd5e1",
+            color: "#fff",
+            display: "inline-flex",
+            alignItems: "center",
+            justifyContent: "center",
+            fontSize: 9.5,
+            fontWeight: 900,
+            flexShrink: 0,
+          }}
+        >
+          {completed ? "✓" : (stepNumber || "○")}
         </span>
-        <span style={{ fontSize: 12, fontWeight: 800, color: completed ? "#166534" : "#475569" }}>{title}</span>
+        <span style={{ fontSize: 12, fontWeight: 800, color: completed ? "#166534" : "#475569" }}>
+          {stepNumber ? `${stepNumber}. ${title}` : title}
+        </span>
       </div>
-      <div style={{ fontSize: 10, color: "#64748b", paddingLeft: 16 }}>{subtitle}</div>
+      <div style={{ fontSize: 10, color: "#64748b", paddingLeft: 23, lineHeight: 1.3 }}>
+        {subtitle}
+      </div>
     </div>
   )
+
+  if (href) {
+    return (
+      <a href={href} style={{ textDecoration: "none", color: "inherit", display: "block", height: "100%" }}>
+        {content}
+      </a>
+    )
+  }
+
+  return content
 }
 
 const formLabel: React.CSSProperties = {

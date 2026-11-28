@@ -8,6 +8,7 @@ import { itemsOf, orderEvent, ORDER_STATUSES } from "@/lib/commerce/orders"
 import { serviceWindowOpen } from "@/lib/billing/messaging"
 import { getMetaAccessToken } from "@/lib/onboarding/context"
 import { sendAndRecord } from "@/lib/whatsapp/send"
+import { trackOrderPurchaseCapi } from "@/lib/meta/capi"
 
 const fail = (error: unknown) => NextResponse.json({ error: error instanceof z.ZodError ? error.issues[0]?.message : error instanceof Error ? error.message : "Failed" },
   { status: errorStatus(error) })
@@ -49,6 +50,15 @@ export async function PATCH(request: Request) {
     const updated = await prisma.order.update({ where: { id: order.id }, data: { status: input.status,
       ...(input.trackingNumber !== undefined ? { trackingNumber: input.trackingNumber || null } : {}), ...(input.trackingUrl !== undefined ? { trackingUrl: input.trackingUrl || null } : {}) } })
     await emitEvent(organizationId, "order.updated", orderEvent(updated, itemsOf(updated.items)))
+    
+    // Meta Conversions API (CAPI) Auto-Attribution:
+    // When an order is confirmed or paid, fire a Purchase conversion event back to Meta Pixel with ctwa_clid
+    if (["CONFIRMED", "PAID"].includes(input.status)) {
+      trackOrderPurchaseCapi(organizationId, updated.id).catch(err => {
+        console.warn("[Meta CAPI] Order purchase trigger failed:", err)
+      })
+    }
+
     let notice = "Order updated."
     // Optional WhatsApp update to the customer (free-form, so only inside the 24-hour window).
     if (input.notify && MESSAGES[input.status] && updated.conversationId) {

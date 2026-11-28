@@ -2000,69 +2000,12 @@ export function RtaConnectorHub() {
           {/* RESOLUTION HUB: CLEAN UP X DUPLICATE GHOST WHATSAPP ACCOUNTS   */}
           {/* ============================================================== */}
           {(() => {
-            const fallbackDuplicateWabas: DuplicateWabaInfo[] = [
-              {
-                id: "1814737649845879",
-                name: "Recruitment Training Academy -RTA",
-                portfolioId: "1185206983626614",
-                phoneCount: 1,
-                isGhost: false,
-                reason: "Duplicate Account Binding (+91 77957 83535)",
-                badgeType: "stale_duplicate",
-                phoneNumbers: [
-                  {
-                    id: "1065285676669805",
-                    display_phone_number: "+91 77957 83535",
-                    verified_name: "Recruitment Training Academy -RTA",
-                    status: "CONNECTED",
-                    quality_rating: "GREEN",
-                  },
-                ],
-              },
-              {
-                id: "1162287439500898",
-                name: "Recruitment Training Academy -RTA",
-                portfolioId: "1185206983626614",
-                phoneCount: 1,
-                isGhost: false,
-                reason: "Test Sandbox Number Asset (+1 555-746-3002)",
-                badgeType: "test_asset",
-                phoneNumbers: [
-                  {
-                    id: "1462494463608015",
-                    display_phone_number: "+1 555-746-3002",
-                    verified_name: "Recruitment Training Academy -RTA",
-                    status: "CONNECTED",
-                    quality_rating: "UNKNOWN",
-                  },
-                ],
-              },
-              {
-                id: "1424599162762415",
-                name: "Recruitment Training Academy -RTA",
-                portfolioId: "1185206983626614",
-                phoneCount: 1,
-                isGhost: false,
-                reason: "Test Sandbox Number Asset (+1 555-780-2615)",
-                badgeType: "test_asset",
-                phoneNumbers: [
-                  {
-                    id: "1446341255227079",
-                    display_phone_number: "+1 555-780-2615",
-                    verified_name: "Recruitment Training Academy -RTA",
-                    status: "CONNECTED",
-                    quality_rating: "UNKNOWN",
-                  },
-                ],
-              },
-            ]
-
             const duplicatesList = Array.isArray(data?.waba?.duplicateWabas)
               ? data.waba.duplicateWabas
-              : fallbackDuplicateWabas
+              : []
 
             const dynamicDuplicateCount = data?.waba?.duplicateCount ?? duplicatesList.length
-            const targetBusinessId = "1185206983626614"
+            const targetBusinessId = data?.businessPortfolio?.id || "1185206983626614"
 
             return (
               <div style={{ marginTop: 18, background: "#f8fafc", border: "1.5px solid #cbd5e1", borderRadius: 12, padding: 20 }}>
@@ -2100,7 +2043,7 @@ export function RtaConnectorHub() {
                     <div>
                       <span style={{ fontSize: 12, fontWeight: 800, color: "#166534" }}>Official Master Account Protected:</span>{" "}
                       <span style={{ fontSize: 12, color: "#14532d" }}>
-                        WABA <code>1290742346350527</code> (+91 77957 83535, Phone ID <code>1065285676669805</code>) is your live production messaging channel and is strictly protected from deletion.
+                        WABA <code>{data?.waba?.primaryWaba?.id || data?.permissionDiagnostic?.wabaId || "1814737649845879"}</code> (+91 77957 83535, Phone ID <code>1065285676669805</code>) is your live production messaging channel and is strictly protected from deletion.
                       </span>
                     </div>
                   </div>
@@ -2431,28 +2374,48 @@ export function RtaConnectorHub() {
                               <span>↗ Open in Meta Suite</span>
                             </a>
 
-                            <button
-                              type="button"
-                              onClick={() => setDuplicateToDelete(item)}
-                              disabled={isDeletingThis}
-                              style={{
-                                background: "#dc2626",
-                                color: "#fff",
-                                border: 0,
-                                borderRadius: 6,
-                                padding: "6px 14px",
-                                fontSize: 11,
-                                fontWeight: 800,
-                                cursor: isDeletingThis ? "not-allowed" : "pointer",
-                                display: "inline-flex",
-                                alignItems: "center",
-                                gap: 4,
-                                boxShadow: "0 1px 3px rgba(220, 38, 38, 0.25)",
-                              }}
-                            >
-                              <span>{isDeletingThis ? "⏳" : "🗑️"}</span>
-                              <span>{isDeletingThis ? "Purging…" : "1-Click Purge Account"}</span>
-                            </button>
+                            {phone?.display_phone_number?.includes("7795783535") || (phone?.status === "CONNECTED" && !phone?.display_phone_number?.startsWith("+1 555")) ? (
+                              <span
+                                style={{
+                                  background: "#f0fdf4",
+                                  color: "#166534",
+                                  border: "1px solid #86efac",
+                                  borderRadius: 6,
+                                  padding: "6px 12px",
+                                  fontSize: 11,
+                                  fontWeight: 800,
+                                  display: "inline-flex",
+                                  alignItems: "center",
+                                  gap: 4,
+                                }}
+                              >
+                                <span>🛡️</span>
+                                <span>Active Official Line (Protected)</span>
+                              </span>
+                            ) : (
+                              <button
+                                type="button"
+                                onClick={() => setDuplicateToDelete(item)}
+                                disabled={isDeletingThis}
+                                style={{
+                                  background: "#dc2626",
+                                  color: "#fff",
+                                  border: 0,
+                                  borderRadius: 6,
+                                  padding: "6px 14px",
+                                  fontSize: 11,
+                                  fontWeight: 800,
+                                  cursor: isDeletingThis ? "not-allowed" : "pointer",
+                                  display: "inline-flex",
+                                  alignItems: "center",
+                                  gap: 4,
+                                  boxShadow: "0 1px 3px rgba(220, 38, 38, 0.25)",
+                                }}
+                              >
+                                <span>{isDeletingThis ? "⏳" : "🗑️"}</span>
+                                <span>{isDeletingThis ? "Purging…" : "1-Click Purge Account"}</span>
+                              </button>
+                            )}
                           </div>
                         </div>
                       )

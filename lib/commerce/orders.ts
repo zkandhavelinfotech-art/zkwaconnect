@@ -2,6 +2,7 @@ import { Prisma } from "@/generated/prisma/client"
 import { prisma } from "@/lib/db/prisma"
 import { emitEvent } from "@/lib/developer/webhooks"
 import { orderSummary, productsByRetailerId } from "./catalog"
+import { sendCapiEvent } from "@/lib/meta/capi"
 
 export type OrderItem = { sku: string; name: string; quantity: number; price: number; currency?: string }
 export const ORDER_STATUSES = ["CHECKOUT", "NEW", "CONFIRMED", "PAID", "SHIPPED", "DELIVERED", "CANCELLED", "RECOVERED"] as const
@@ -23,7 +24,39 @@ export async function recordWhatsAppOrder(input: { organizationId: string; conta
   const order = await prisma.order.create({ data: { organizationId: input.organizationId, contactId: input.contactId, conversationId: input.conversationId, source: "WHATSAPP",
     externalId: input.messageId, orderNumber: `WA-${Date.now().toString(36).toUpperCase()}`, status: "NEW", currency, total, items: items as Prisma.InputJsonValue,
     customerName: input.customerName, customerPhone: input.phone, note: input.order.text?.slice(0, 1000) || null } })
-  await emitEvent(input.organizationId, "order.created", orderEvent(order, items))
+  await emitEvent(input.organizationId, "order.created", orderEvent(order, items));
+  
+  // Meta Conversions API (CAPI): Fire InitiateCheckout when a customer sends a cart from WhatsApp catalog
+  (async () => {
+    try {
+      const referral = await prisma.adReferral.findFirst({
+        where: { contactId: input.contactId },
+        orderBy: { createdAt: "desc" },
+      }).catch(() => null)
+
+      await sendCapiEvent(input.organizationId, {
+        eventName: "InitiateCheckout",
+        eventId: `checkout_${order.id}`,
+        actionSource: "chat",
+        userData: {
+          phone: input.phone,
+          firstName: input.customerName || null,
+          ctwaClid: referral?.ctwaClid || null,
+          country: "in",
+        },
+        customData: {
+          currency,
+          value: total,
+          orderId: order.orderNumber || order.id,
+          content_type: "product",
+          contents: items.map(i => ({ id: i.sku, quantity: i.quantity, item_price: i.price, title: i.name })),
+        },
+      })
+    } catch (e) {
+      console.warn("[Meta CAPI] InitiateCheckout trigger failed:", e)
+    }
+  })()
+
   await prisma.notification.create({ data: { organizationId: input.organizationId, type: "ORDER_RECEIVED", title: "New WhatsApp order",
     message: `${input.customerName || `+${input.phone}`} sent a cart: ${orderSummary(items, total, currency)}`, metadata: { orderId: order.id, conversationId: input.conversationId } } }).catch(() => null)
   return { order, items, summary: orderSummary(items, total, currency), created: true }

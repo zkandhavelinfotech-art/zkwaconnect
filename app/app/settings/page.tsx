@@ -239,8 +239,15 @@ export default function SettingsPage() {
           <p style={{ fontSize: 12, color: "#64748b", margin: "0 0 12px" }}>
             Connect custom CRMs, internal databases, or checkout webhooks via REST API.
           </p>
-          <div style={{ background: "#f8fafc", border: "1px solid #e2e8f0", padding: "10px 12px", borderRadius: 8, fontSize: 12, fontFamily: "monospace", color: "#0f172a", fontWeight: 700, marginBottom: 14 }}>
-            https://api.zkwaconnect.in/api/v1
+          <div style={{ background: "#f8fafc", border: "1px solid #e2e8f0", padding: "10px 14px", borderRadius: 8, fontSize: 12, marginBottom: 14, display: "grid", gap: 6 }}>
+            <div>
+              <span style={{ fontSize: 10.5, fontWeight: 800, color: "#166534", background: "#dcfce7", padding: "1px 6px", borderRadius: 4, marginRight: 6 }}>LOCAL DEV:</span>
+              <code style={{ fontFamily: "monospace", color: "#0f172a", fontWeight: 700 }}>http://localhost:3002/api/v1</code>
+            </div>
+            <div>
+              <span style={{ fontSize: 10.5, fontWeight: 800, color: "#1e40af", background: "#dbeafe", padding: "1px 6px", borderRadius: 4, marginRight: 6 }}>PRODUCTION:</span>
+              <code style={{ fontFamily: "monospace", color: "#0f172a", fontWeight: 700 }}>https://api.zkwaconnect.in/api/v1</code>
+            </div>
           </div>
           <div style={{ display: "flex", gap: 10, flexWrap: "wrap" }}>
             <a

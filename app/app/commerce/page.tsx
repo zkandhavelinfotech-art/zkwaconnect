@@ -2,6 +2,8 @@
 import { useCallback, useEffect, useState } from "react"
 import { AbandonedCartBotManager } from "@/components/commerce/AbandonedCartBotManager"
 import { SendPaymentLinkModal } from "@/components/commerce/SendPaymentLinkModal"
+import { AntiRtoCodManager } from "@/components/commerce/AntiRtoCodManager"
+import { ShippingAlertModal } from "@/components/commerce/ShippingAlertModal"
 
 type Item = { sku: string; name: string; quantity: number; price: number }
 type Order = { id: string; source: string; orderNumber: string | null; status: string; paymentMethod: string | null; codStatus: string | null; currency: string; total: number
@@ -26,6 +28,7 @@ function Orders() {
   const [editing, setEditing] = useState<{ id: string; status: string; trackingNumber: string; trackingUrl: string; notify: boolean } | null>(null)
   const [message, setMessage] = useState("")
   const [paymentModalOrder, setPaymentModalOrder] = useState<Order | null>(null)
+  const [shippingModalOrder, setShippingModalOrder] = useState<Order | null>(null)
   const load = useCallback(() => fetch(`/api/commerce/orders?${new URLSearchParams({ ...(tab ? { status: tab } : {}), ...(q ? { q } : {}) })}`)
     .then(response => response.json()).then(body => body.error ? setMessage(body.error) : setData(body)), [tab, q])
   useEffect(() => { load() }, [load])
@@ -87,6 +90,24 @@ function Orders() {
                 >
                   💳 Pay Link
                 </button>
+                <button
+                  type="button"
+                  onClick={() => setShippingModalOrder(order)}
+                  style={{
+                    border: "1.5px solid #7dd3fc",
+                    borderRadius: 6,
+                    background: "#f0f9ff",
+                    color: "#0369a1",
+                    fontWeight: 700,
+                    fontSize: 11,
+                    padding: "4px 8px",
+                    cursor: "pointer",
+                    marginRight: 8,
+                  }}
+                  title="Dispatch Live Shipping & Tracking WhatsApp alert"
+                >
+                  🚚 Ship Alert
+                </button>
                 {order.status !== "CHECKOUT" && <button onClick={() => setEditing({ id: order.id, status: order.status, trackingNumber: order.trackingNumber || "", trackingUrl: order.trackingUrl || "", notify: order.source === "WHATSAPP" })}
                   style={{ border: 0, background: "none", color: "#075e54", fontWeight: 700, cursor: "pointer", padding: 0 }}>Update</button>}
                 {editing?.id === order.id && <div style={{ display: "grid", gap: 6, marginTop: 8, minWidth: 220 }}>
@@ -104,6 +125,14 @@ function Orders() {
       <SendPaymentLinkModal
         order={paymentModalOrder}
         onClose={() => setPaymentModalOrder(null)}
+        onSuccess={() => load()}
+      />
+    )}
+
+    {shippingModalOrder && (
+      <ShippingAlertModal
+        order={shippingModalOrder}
+        onClose={() => setShippingModalOrder(null)}
         onSuccess={() => load()}
       />
     )}
@@ -262,23 +291,24 @@ function Catalog() {
 }
 
 export default function CommercePage() {
-  const [tab, setTab] = useState<"orders" | "abandoned" | "catalog">("orders")
+  const [tab, setTab] = useState<"orders" | "abandoned" | "antirto" | "catalog">("orders")
   useEffect(() => {
     if (window.location.hash === "#catalog") setTab("catalog")
     if (window.location.hash === "#abandoned") setTab("abandoned")
+    if (window.location.hash === "#antirto") setTab("antirto")
   }, [])
   return <div>
     <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", gap: 12, flexWrap: "wrap", marginBottom: 16 }}>
       <div>
         <h1 style={{ fontFamily: "Sora,sans-serif", fontSize: 22, fontWeight: 700, color: "#0f172a", margin: 0 }}>Commerce</h1>
-        <p style={{ fontSize: 13, color: "#64748b", margin: "4px 0 0" }}>Sell on WhatsApp: share products, recover abandoned carts with automated bots, and sync orders from Shopify or WooCommerce.</p>
+        <p style={{ fontSize: 13, color: "#64748b", margin: "4px 0 0" }}>Sell on WhatsApp: share products, recover abandoned carts with automated bots, verify COD orders to prevent RTO, and sync orders from Shopify or WooCommerce.</p>
       </div>
       <a href="/app/integrations" style={{ ...primary, background: "#fff", color: "#075e54", border: "1px solid #cbd5d3", textDecoration: "none" }}>Connect Shopify / WooCommerce →</a>
     </div>
     <div role="tablist" style={{ display: "flex", gap: 6, marginBottom: 14, flexWrap: "wrap" }}>
-      {([["orders", "📦 Orders"], ["abandoned", "🛒 Abandoned Cart Recovery Bot"], ["catalog", "🛍️ Catalog & cart"]] as const).map(([value, label]) => <button key={value} role="tab" aria-selected={tab === value} onClick={() => setTab(value)}
+      {([["orders", "📦 Orders"], ["antirto", "🛡️ Anti-RTO & COD Verification"], ["abandoned", "🛒 Abandoned Cart Recovery Bot"], ["catalog", "🛍️ Catalog & cart"]] as const).map(([value, label]) => <button key={value} role="tab" aria-selected={tab === value} onClick={() => setTab(value)}
         style={{ border: 0, borderRadius: 8, padding: "8px 14px", fontSize: 13, fontWeight: 700, cursor: "pointer", background: tab === value ? "#075e54" : "#e9efed", color: tab === value ? "#fff" : "#49615e" }}>{label}</button>)}
     </div>
-    {tab === "orders" ? <Orders /> : tab === "abandoned" ? <AbandonedCartBotManager /> : <Catalog />}
+    {tab === "orders" ? <Orders /> : tab === "antirto" ? <AntiRtoCodManager /> : tab === "abandoned" ? <AbandonedCartBotManager /> : <Catalog />}
   </div>
 }

@@ -67,6 +67,8 @@ if (isProduction) {
 
   let currentChild = null
   let isShuttingDown = false
+  let crashCount = 0
+  let lastLaunchTime = 0
 
   function cleanStalePids() {
     try {
@@ -91,23 +93,45 @@ if (isProduction) {
     if (isShuttingDown) return
     cleanStalePids()
     console.log(`[ZKWAConnect] Starting local development server on port ${port}...`)
+    lastLaunchTime = Date.now()
 
+    const stdinMode = process.stdin.isTTY ? "inherit" : "ignore"
     currentChild = spawn(process.execPath, [nextBin, "dev", "-p", String(port)], {
-      stdio: "inherit",
+      stdio: [stdinMode, "inherit", "inherit"],
       cwd: rootPath,
       env: { ...process.env, PORT: String(port), NODE_OPTIONS: nodeOptions },
     })
 
     currentChild.on("error", err => {
       console.error("[ZKWAConnect] Failed to start next dev:", err)
-      if (!isShuttingDown) setTimeout(launchDevServer, 2000)
+      if (!isShuttingDown) setTimeout(launchDevServer, 3000)
     })
 
     currentChild.on("exit", (code, signal) => {
       console.log(`[ZKWAConnect] Next.js process exited (code: ${code}, signal: ${signal}).`)
+
+      // Clean exit (user stopped server or sent kill signal) -> exit supervisor immediately
+      if (code === 0 || signal === "SIGINT" || signal === "SIGTERM" || isShuttingDown) {
+        process.exit(0)
+      }
+
+      // Circuit breaker: detect rapid crash loops (exited in less than 6 seconds)
+      const uptime = Date.now() - lastLaunchTime
+      if (uptime < 6000) {
+        crashCount++
+        if (crashCount >= 3) {
+          console.error(`\n❌ [ZKWAConnect] Server exited rapidly 3 times in a row.`)
+          console.error(`👉 Stopping auto-restart loop to prevent port fighting.`)
+          console.error(`👉 Check for other running terminals or port ${port} conflicts with: netstat -ano | findstr :${port}\n`)
+          process.exit(1)
+        }
+      } else {
+        crashCount = 0
+      }
+
       if (!isShuttingDown) {
-        console.log(`[ZKWAConnect] Self-healing supervisor: Auto-restarting server in 2s...`)
-        setTimeout(launchDevServer, 2000)
+        console.log(`[ZKWAConnect] Self-healing supervisor: Auto-restarting server in 3s (attempt ${crashCount}/3)...`)
+        setTimeout(launchDevServer, 3000)
       }
     })
   }

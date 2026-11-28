@@ -259,25 +259,46 @@ export function AbandonedCartBotManager() {
 
         {/* Live Preview Box */}
         <div style={{ background: "#ffffff", border: "1px solid #e2e8f0", borderRadius: 12, padding: 20 }}>
-          <h3 style={{ fontFamily: "Sora,sans-serif", fontSize: 16, fontWeight: 700, color: "#0f172a", margin: "0 0 10px" }}>
-            📱 Customer WhatsApp Preview
-          </h3>
-          <div style={{ background: "#efeae2", borderRadius: 12, padding: 16, minHeight: 180, display: "flex", flexDirection: "column", justifyContent: "flex-end" }}>
-            <div style={{ background: "#d9fdd3", borderRadius: "10px 10px 2px 10px", padding: "10px 12px", fontSize: 12.5, color: "#111b21", lineHeight: 1.5, boxShadow: "0 1px 1px rgba(0,0,0,0.1)" }}>
-              <div>Hi Rahul! 👋 We noticed you left <strong>2 × Wireless Headphones</strong> in your cart (Total: ₹2,499.00).</div>
-              <div style={{ marginTop: 8 }}>
-                Complete your order now with <strong>{discountCode || "SAVE10"}</strong> for an exclusive {discountPercent}% discount!
+          <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 10 }}>
+            <h3 style={{ fontFamily: "Sora,sans-serif", fontSize: 16, fontWeight: 700, color: "#0f172a", margin: 0 }}>
+              📱 2-Step Automated Recovery Journey
+            </h3>
+            <span style={{ fontSize: 11, background: "#f0fdf4", color: "#166534", padding: "2px 8px", borderRadius: 12, fontWeight: 700 }}>
+              ⚡ 15m ➔ 6h Multi-Step
+            </span>
+          </div>
+
+          <div style={{ display: "grid", gap: 10 }}>
+            {/* Step 1 Preview */}
+            <div style={{ background: "#f8fafc", border: "1px solid #cbd5e1", borderRadius: 8, padding: 12 }}>
+              <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 6 }}>
+                <strong style={{ fontSize: 12, color: "#0369a1" }}>Step 1 &bull; 15 Mins Inactivity (Cart Reminder)</strong>
+                <span style={{ fontSize: 10, background: "#e0f2fe", color: "#0369a1", padding: "1px 6px", borderRadius: 4, fontWeight: 700 }}>15 min</span>
               </div>
-              <div style={{ marginTop: 8, color: "#0369a1", textDecoration: "underline" }}>
-                https://zkwaconnect.in/pay/WA-98F12X
+              <div style={{ background: "#d9fdd3", borderRadius: "8px 8px 2px 8px", padding: "8px 10px", fontSize: 11.5, color: "#111b21", lineHeight: 1.4 }}>
+                Hi Rahul! 👋 We noticed you left <strong>2 × Wireless Headphones</strong> in your cart (Total: ₹2,499.00).
+                <div style={{ marginTop: 4 }}>Your items are reserved, but stocks are running fast!</div>
+                <div style={{ marginTop: 6, color: "#0369a1", fontWeight: 700 }}>👉 Tap here to complete your order</div>
               </div>
-              <div style={{ fontSize: 9.5, color: "#667781", textAlign: "right", marginTop: 4 }}>
-                {new Date().toLocaleTimeString([], { hour: "numeric", minute: "2-digit" })} · ✓✓
+            </div>
+
+            {/* Step 2 Preview */}
+            <div style={{ background: "#f8fafc", border: "1px solid #cbd5e1", borderRadius: 8, padding: 12 }}>
+              <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 6 }}>
+                <strong style={{ fontSize: 12, color: "#b45309" }}>Step 2 &bull; 6 Hours (Limited-Time 10% Discount)</strong>
+                <span style={{ fontSize: 10, background: "#fef3c7", color: "#b45309", padding: "1px 6px", borderRadius: 4, fontWeight: 700 }}>6 hours</span>
+              </div>
+              <div style={{ background: "#d9fdd3", borderRadius: "8px 8px 2px 8px", padding: "8px 10px", fontSize: 11.5, color: "#111b21", lineHeight: 1.4 }}>
+                ⏰ <strong>Special 10% OFF for Rahul!</strong> Still thinking about <strong>Wireless Headphones</strong>? Complete your purchase now and save an extra <strong>10% OFF</strong>!
+                <div style={{ marginTop: 4, fontWeight: 700, color: "#166534" }}>🎟️ Coupon Code: {discountCode || "SAVE10"}</div>
+                <div style={{ marginTop: 4, color: "#0369a1", fontWeight: 700 }}>👉 Claim 10% Discount & Checkout</div>
+                <div style={{ fontSize: 10, color: "#dc2626", marginTop: 2 }}>⚡ Hurry: Offer expires in 4 hours!</div>
               </div>
             </div>
           </div>
-          <div style={{ fontSize: 11, color: "#64748b", marginTop: 8 }}>
-            Alerts include direct payment links with UPI QR, cards, and NetBanking pre-filled.
+
+          <div style={{ fontSize: 11, color: "#64748b", marginTop: 10 }}>
+            Automatically tracks cart checkout state. If the customer completes payment at Step 1, Step 2 is cancelled automatically.
           </div>
         </div>
       </div>

@@ -3,6 +3,7 @@ import { z } from "zod"
 import { prisma } from "@/lib/db/prisma"
 import { getMetaAccessToken, getOnboardingOrganizationId } from "@/lib/onboarding/context"
 import { metaGraph } from "@/lib/meta/graph"
+import { resolveMetaError } from "@/lib/meta/access"
 
 export const runtime = "nodejs"
 
@@ -13,6 +14,13 @@ const schema = z.object({
   templateName: z.string().optional(),
   templateLanguage: z.string().optional().default("en_US"),
   templateParams: z.array(z.string()).optional(),
+  headerMediaUrl: z.string().optional(),
+  headerTextParam: z.string().optional(),
+  buttonParams: z.array(z.object({
+    index: z.union([z.number(), z.string()]),
+    type: z.enum(["url", "quick_reply", "payload"]).default("url"),
+    value: z.string(),
+  })).optional(),
 })
 
 // POST /api/whatsapp/accounts/[id]/test-message
@@ -56,6 +64,78 @@ export async function POST(
 
     if (input.mode === "template" && input.templateName) {
       // 24h Guard: Send approved template message to initiate / re-engage contact
+      // Look up template in DB to get exact approved language (e.g. 'en' vs 'en_US')
+      const dbTpl = await prisma.template.findFirst({
+        where: {
+          name: input.templateName,
+          organizationId,
+        },
+      })
+      const resolvedLanguage = dbTpl?.language || (input.templateLanguage && input.templateLanguage !== "en_US" ? input.templateLanguage : "en")
+
+      // Build template components dynamically (header, body, buttons)
+      const components: any[] = []
+      const rawComponents = Array.isArray(dbTpl?.components) ? (dbTpl.components as any[]) : []
+
+      // 1. HEADER (Image, Video, Document, Text)
+      const headerComp = rawComponents.find(c => c.type?.toUpperCase() === "HEADER")
+      if (headerComp) {
+        const headerFormat = (headerComp.format || "TEXT").toUpperCase()
+        if (["IMAGE", "VIDEO", "DOCUMENT"].includes(headerFormat)) {
+          const kind = headerFormat.toLowerCase()
+          const mediaLink = input.headerMediaUrl || "https://images.unsplash.com/photo-1579208575657-c595a05383b7"
+          components.push({
+            type: "header",
+            parameters: [
+              {
+                type: kind,
+                [kind]: {
+                  link: mediaLink,
+                  ...(kind === "document" ? { filename: "document.pdf" } : {}),
+                },
+              },
+            ],
+          })
+        } else if (headerFormat === "TEXT" && input.headerTextParam) {
+          components.push({
+            type: "header",
+            parameters: [{ type: "text", text: input.headerTextParam }],
+          })
+        }
+      }
+
+      // 2. BODY parameters
+      if (input.templateParams && input.templateParams.length > 0) {
+        components.push({
+          type: "body",
+          parameters: input.templateParams.map(param => ({
+            type: "text",
+            text: param,
+          })),
+        })
+      }
+
+      // 3. BUTTONS (Dynamic URL or Quick Reply)
+      if (input.buttonParams && input.buttonParams.length > 0) {
+        for (const btn of input.buttonParams) {
+          if (btn.type === "url") {
+            components.push({
+              type: "button",
+              sub_type: "url",
+              index: String(btn.index),
+              parameters: [{ type: "text", text: btn.value }],
+            })
+          } else {
+            components.push({
+              type: "button",
+              sub_type: "quick_reply",
+              index: String(btn.index),
+              parameters: [{ type: "payload", payload: btn.value }],
+            })
+          }
+        }
+      }
+
       metaPayload = {
         messaging_product: "whatsapp",
         recipient_type: "individual",
@@ -63,20 +143,8 @@ export async function POST(
         type: "template",
         template: {
           name: input.templateName,
-          language: { code: input.templateLanguage || "en_US" },
-          ...(input.templateParams && input.templateParams.length > 0
-            ? {
-              components: [
-                {
-                  type: "body",
-                  parameters: input.templateParams.map(param => ({
-                    type: "text",
-                    text: param,
-                  })),
-                },
-              ],
-            }
-            : {}),
+          language: { code: resolvedLanguage },
+          ...(components.length > 0 ? { components } : {}),
         },
       }
     } else {
@@ -138,13 +206,30 @@ export async function POST(
         )
       }
 
-      throw metaErr
+      const resolution = resolveMetaError(metaErr)
+      return NextResponse.json(
+        {
+          ok: false,
+          code: resolution.code,
+          subcode: resolution.subcode,
+          title: resolution.title,
+          error: resolution.message,
+          action: resolution.action,
+          retryable: resolution.retryable,
+        },
+        { status: 400 }
+      )
     }
   } catch (error: any) {
     console.error("[WHATSAPP_TEST_MESSAGE_ERROR]", error)
+    const resolution = resolveMetaError(error)
     return NextResponse.json(
       {
-        error: error?.message || "Failed to send test message.",
+        ok: false,
+        code: resolution.code,
+        title: resolution.title,
+        error: resolution.message,
+        action: resolution.action,
       },
       { status: 500 }
     )

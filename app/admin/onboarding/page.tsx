@@ -944,7 +944,7 @@ export default function AdminOnboardingPage() {
                   </h3>
                   <div style={{ fontSize: 12, color: "rgba(255,255,255,0.6)", marginTop: 4, display: "flex", gap: 12, flexWrap: "wrap" }}>
                     <span>App ID: <code style={{ color: "#38bdf8", background: "rgba(56,189,248,0.15)", padding: "1px 6px", borderRadius: 4 }}>{permissionsData?.appId || "1710743377107186"}</code></span>
-                    <span>Portfolio ID: <code style={{ color: "#86efac", background: "rgba(14,139,113,0.2)", padding: "1px 6px", borderRadius: 4 }}>{permissionsData?.businessId || "246511357935583"}</code></span>
+                    <span>Partner Portfolio: <strong>{permissionsData?.businessName || "Zkandhavel Infotech Private Limited"}</strong> (<code style={{ color: "#86efac", background: "rgba(14,139,113,0.2)", padding: "1px 6px", borderRadius: 4 }}>{permissionsData?.businessId || "246511357935583"}</code>)</span>
                     <span style={{ color: "#fbbf24" }}>🛠️ Development Mode (Roles &amp; Testers Active)</span>
                   </div>
                 </div>

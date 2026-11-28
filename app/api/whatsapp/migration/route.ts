@@ -4,7 +4,8 @@ import { prisma } from "@/lib/db/prisma"
 import { getSession } from "@/lib/auth/session"
 import { getMetaAccessToken, getOnboardingOrganizationId } from "@/lib/onboarding/context"
 import { metaGraph } from "@/lib/meta/graph"
-import { subscribeWaba } from "@/lib/meta/waba"
+import { subscribeWaba, assignWabaPartner, evictLegacyBspApps } from "@/lib/meta/waba"
+import { syncWabaTemplates } from "@/lib/whatsapp/template-sync"
 
 export const runtime = "nodejs"
 
@@ -46,11 +47,32 @@ const verifyOtpSchema = z.object({
   organizationId: z.string().optional(),
 })
 
+const createWabaSchema = z.object({
+  action: z.literal("create_waba"),
+  name: z.string().min(2),
+  businessId: z.string().optional(),
+  currency: z.string().default("INR"),
+  timezoneId: z.string().default("1"),
+  organizationId: z.string().optional(),
+})
+
+const createPhoneSchema = z.object({
+  action: z.literal("create_phone"),
+  wabaId: z.string().min(5),
+  phoneNumber: z.string().min(8),
+  countryCode: z.string().default("91"),
+  displayName: z.string().min(2),
+  pin: z.string().length(6).default("123456"),
+  organizationId: z.string().optional(),
+})
+
 const requestSchema = z.discriminatedUnion("action", [
   precheckSchema,
   partnerLinkSchema,
   requestOtpSchema,
   verifyOtpSchema,
+  createWabaSchema,
+  createPhoneSchema,
 ])
 
 // Preset client migration profiles for rapid onboarding
@@ -283,14 +305,50 @@ export async function POST(request: NextRequest) {
         })
       }
 
-      // 3. Subscribe Meta Webhooks for this WABA
+      // 3. Assign ZK Tech Provider as Partner on WABA with MANAGE tasks (Credit Line & WABA Management)
+      const partnerResult = await assignWabaPartner(input.targetWabaId, ZK_TECH_PROVIDER_BM_ID, accessToken)
+
+      // 4. Evict legacy BSP apps (e.g. AiSensy) from hijacking webhooks
+      const evictionResult = await evictLegacyBspApps(input.targetWabaId, accessToken)
+
+      // 5. Subscribe ZKWAConnect Meta Webhooks for this WABA
       try {
         await subscribeWaba(input.targetWabaId, accessToken)
       } catch (subErr) {
         console.warn("[MIGRATION_WEBHOOK_SUBSCRIBE_NOTE]", subErr)
       }
 
-      // 4. Log Migration Audit Event
+      // 6. Automatically synchronize all approved message templates into local database
+      const syncResult = await syncWabaTemplates(targetOrgId, input.targetWabaId, accessToken)
+
+      // 7. Attempt automatic 2-step verification registration with standard PIN (123456)
+      let pinResetRequired = false
+      let alreadyRegistered = false
+      try {
+        await metaGraph<{ success?: boolean }>(
+          `${input.targetPhoneId}/register`,
+          accessToken,
+          {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              messaging_product: "whatsapp",
+              pin: "123456",
+            }),
+          }
+        )
+      } catch (regErr: any) {
+        const errMsg = (regErr?.message || "").toLowerCase()
+        if (regErr?.code === 133010 || errMsg.includes("133010") || errMsg.includes("pin")) {
+          pinResetRequired = true
+        } else if (regErr?.code === 133006 || errMsg.includes("already registered")) {
+          alreadyRegistered = true
+        } else {
+          console.warn("[MIGRATION_AUTO_REGISTER_NOTE]", regErr?.message || regErr)
+        }
+      }
+
+      // 8. Log Migration Audit Event
       await prisma.webhookEvent.create({
         data: {
           organizationId: targetOrgId,
@@ -303,6 +361,11 @@ export async function POST(request: NextRequest) {
             wabaId: input.targetWabaId,
             phoneId: input.targetPhoneId,
             techProviderId: ZK_TECH_PROVIDER_BM_ID,
+            partnerAssigned: partnerResult.success,
+            evictedApps: evictionResult.evicted,
+            syncedTemplatesCount: syncResult.count,
+            pinResetRequired,
+            alreadyRegistered,
             migratedAt: new Date().toISOString(),
           },
           status: "PROCESSED",
@@ -316,6 +379,11 @@ export async function POST(request: NextRequest) {
         wabaId: waba.wabaId,
         phoneNumberId: phone.phoneNumberId,
         status: "CONNECTED",
+        partnerAssigned: partnerResult.success,
+        evictedLegacyApps: evictionResult.evicted,
+        syncedTemplatesCount: syncResult.count,
+        pinResetRequired,
+        alreadyRegistered,
       })
     }
 
@@ -423,6 +491,164 @@ export async function POST(request: NextRequest) {
         phoneNumberId: input.phoneNumberId,
         status: "CONNECTED",
       })
+    }
+
+    // =========================================================================
+    // ACTION 5: CREATE BRAND NEW WABA DIRECTLY UNDER BUSINESS PORTFOLIO
+    // =========================================================================
+    if (input.action === "create_waba") {
+      const conn = await prisma.metaConnection.findFirst({
+        where: { organizationId: targetOrgId, status: "CONNECTED" },
+        orderBy: { updatedAt: "desc" },
+      })
+      const targetBizId = input.businessId?.trim() || conn?.businessManagerId || ZK_TECH_PROVIDER_BM_ID
+
+      try {
+        const createRes = await metaGraph<{ id: string }>(
+          `${targetBizId}/owned_whatsapp_business_accounts`,
+          accessToken,
+          {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              name: input.name.trim(),
+              currency: input.currency || "INR",
+              timezone_id: input.timezoneId || "1",
+            }),
+          }
+        )
+
+        const newWabaId = createRes?.id
+        if (!newWabaId) {
+          throw new Error("Meta Graph API did not return a valid WABA ID.")
+        }
+
+        // Subscribe our Meta App to this new WABA so webhooks are delivered
+        await subscribeWaba(newWabaId, accessToken).catch((subErr) => {
+          console.warn("[SUBSCRIBE_NEW_WABA_WARN]", subErr)
+        })
+
+        // Also assign ZK Tech Provider partner if created under a client business
+        if (targetBizId !== ZK_TECH_PROVIDER_BM_ID) {
+          await assignWabaPartner(newWabaId, ZK_TECH_PROVIDER_BM_ID, accessToken).catch(() => {})
+        }
+
+        // Save to Database
+        let waba = await prisma.waba.findFirst({
+          where: { organizationId: targetOrgId, wabaId: newWabaId },
+        })
+
+        if (!waba) {
+          waba = await prisma.waba.create({
+            data: {
+              organizationId: targetOrgId,
+              wabaId: newWabaId,
+              name: input.name.trim(),
+              status: "CONNECTED",
+              metaBusinessId: targetBizId,
+            },
+          })
+        }
+
+        return NextResponse.json({
+          ok: true,
+          wabaId: newWabaId,
+          businessId: targetBizId,
+          name: input.name.trim(),
+          message: `✓ Successfully created new WhatsApp Business Account in Meta: "${input.name}" (WABA ID: ${newWabaId}) under Portfolio ${targetBizId}!`,
+        })
+      } catch (err: any) {
+        return NextResponse.json(
+          {
+            error: err.message || "Failed to create WABA in Meta. Check portfolio permissions.",
+            details: "Ensure your Meta token has whatsapp_business_management and business_management permissions.",
+          },
+          { status: 400 }
+        )
+      }
+    }
+
+    // =========================================================================
+    // ACTION 6: CREATE / REGISTER PHONE NUMBER UNDER WABA
+    // =========================================================================
+    if (input.action === "create_phone") {
+      const cleanNumber = input.phoneNumber.replace(/[\s\-\(\)\+]/g, "")
+      try {
+        const addPhoneRes = await metaGraph<{ id: string }>(
+          `${input.wabaId}/phone_numbers`,
+          accessToken,
+          {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              cc: input.countryCode || "91",
+              phone_number: cleanNumber,
+              verified_name: input.displayName || cleanNumber,
+            }),
+          }
+        )
+
+        const newPhoneId = addPhoneRes?.id
+        if (!newPhoneId) {
+          throw new Error("Meta Graph API did not return a valid Phone Number ID.")
+        }
+
+        // Register two-step verification PIN with Meta
+        if (input.pin) {
+          await metaGraph(
+            `${newPhoneId}/register`,
+            accessToken,
+            {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({
+                messaging_product: "whatsapp",
+                pin: input.pin,
+              }),
+            }
+          ).catch((regErr) => {
+            console.warn("[REGISTER_PIN_WARN]", regErr)
+          })
+        }
+
+        // Save phone number to database
+        const wabaRecord = await prisma.waba.findFirst({
+          where: { organizationId: targetOrgId, wabaId: input.wabaId },
+        })
+
+        if (wabaRecord) {
+          await prisma.phoneNumber.upsert({
+            where: { phoneNumberId: newPhoneId },
+            create: {
+              wabaId: wabaRecord.id,
+              phoneNumberId: newPhoneId,
+              phoneNumber: cleanNumber,
+              displayName: input.displayName || cleanNumber,
+              status: "CONNECTED",
+            },
+            update: {
+              wabaId: wabaRecord.id,
+              phoneNumber: cleanNumber,
+              displayName: input.displayName || cleanNumber,
+              status: "CONNECTED",
+            },
+          })
+        }
+
+        return NextResponse.json({
+          ok: true,
+          phoneId: newPhoneId,
+          wabaId: input.wabaId,
+          message: `✓ Successfully provisioned Phone Number ID: ${newPhoneId} under WABA ${input.wabaId}!`,
+        })
+      } catch (err: any) {
+        return NextResponse.json(
+          {
+            error: err.message || "Failed to provision Phone Number in Meta.",
+          },
+          { status: 400 }
+        )
+      }
     }
 
     return NextResponse.json({ error: "Invalid action." }, { status: 400 })

@@ -41,10 +41,31 @@ export function resolveMetaError(error: unknown): MetaResolution {
     code: graph?.code ?? null, subcode: graph?.subcode ?? null, title: "Meta is rate limiting requests", message,
     action: "Wait a few minutes and retry. Do not repeatedly reconnect the account.", retryable: true,
   }
+  if (graph?.code === 133010 || lower.includes("pin") || lower.includes("two-step")) return {
+    code: 133010, subcode: graph?.subcode ?? null,
+    title: "Two-Step Verification PIN Mismatch",
+    message: "Meta Cloud API rejected the registration PIN because a custom 6-digit Two-Step Verification PIN was configured under your previous WhatsApp provider.",
+    action: "Use the 1-Click Two-Step PIN Reset in Settings > Meta Account to send an SMS/Voice OTP and set a new PIN.",
+    retryable: false,
+  }
+  if (graph?.code === 133006 || lower.includes("already registered")) return {
+    code: 133006, subcode: graph?.subcode ?? null,
+    title: "Phone Number Already Registered",
+    message: "This phone number is already registered and active on Meta WhatsApp Cloud API.",
+    action: "No further registration required. Your number is live.",
+    retryable: false,
+  }
+  if (graph?.code === 132000 || lower.includes("number of parameters") || lower.includes("expected number of params")) return {
+    code: 132000, subcode: graph?.subcode ?? null,
+    title: "Template Variable Count Mismatch",
+    message: "Meta rejected the template dispatch because the number of variable parameters provided does not match the parameters required by this approved template.",
+    action: "Enter values for all positional parameters (e.g. Variable {{1}}, {{2}}, {{3}}, {{4}}) shown in the template preview above.",
+    retryable: false,
+  }
   if (graph?.code === 1 || lower.includes("unknown error")) return {
     code: 1, subcode: graph?.subcode ?? null,
-    title: "Meta Cloud API Gateway Notice",
-    message: "Meta Cloud API returned Code 1 (Unknown Error). Meta requires an active Payment Method (Credit/Debit Card) attached to your WhatsApp Business Account (WABA) in Meta WhatsApp Manager, or your number needs to be released from your previous BSP (AiSensy).",
+    title: "Meta Cloud API Gateway Notice (Meta Code 1)",
+    message: "Meta Cloud API returned Code 1 (Unknown Error). The most common causes are: (1) Missing Payment Method (Credit/Debit Card) on this WABA in Meta WhatsApp Manager, (2) Template parameters mismatch, or (3) Previous BSP (AiSensy) phone line coexistence lock.",
     action: "Add a credit/debit card under Meta WhatsApp Manager > Payment Settings, or complete the 1-click AiSensy release request under Settings > Meta Account.",
     retryable: false,
   }

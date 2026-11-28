@@ -81,7 +81,9 @@ export async function GET() {
   return NextResponse.json({
     ok: true,
     appId,
+    appName: appDetails?.name || "rtawaba-zkwaconnect",
     businessId,
+    businessName: "Zkandhavel Infotech Private Limited",
     appDetails: appDetails || {
       name: "rtawaba-zkwaconnect",
       category: "Education",

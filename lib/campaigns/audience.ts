@@ -11,6 +11,33 @@ export async function audienceWhere(organizationId: string, audienceType: string
     if (!segmentId) throw Object.assign(new Error("Choose a saved segment."), { status: 400 })
     return { AND: [await segmentWhere(organizationId, segmentId), { optedIn: true }, { NOT: { phone: { startsWith: "ig:" } } }] }
   }
+  if (audienceType === "RETARGET") {
+    const sourceCampaignId = labels[0]
+    const filterType = labels[1] || "READ"
+    if (sourceCampaignId) {
+      let recipientWhere: Prisma.CampaignRecipientWhereInput = { campaignId: sourceCampaignId }
+      if (filterType === "READ") {
+        recipientWhere = { campaignId: sourceCampaignId, status: "READ" }
+      } else if (filterType === "UNREAD") {
+        recipientWhere = { campaignId: sourceCampaignId, status: "DELIVERED" }
+      } else if (filterType === "FAILED") {
+        recipientWhere = { campaignId: sourceCampaignId, status: "FAILED" }
+      } else if (filterType === "DELIVERED") {
+        recipientWhere = { campaignId: sourceCampaignId, status: { in: ["DELIVERED", "READ"] } }
+      }
+      const recipients = await prisma.campaignRecipient.findMany({
+        where: recipientWhere,
+        select: { contactId: true }
+      })
+      const contactIds = recipients.map(r => r.contactId).filter(Boolean) as string[]
+      return {
+        organizationId,
+        optedIn: true,
+        NOT: { phone: { startsWith: "ig:" } },
+        id: { in: contactIds.length ? contactIds : ["__none__"] }
+      }
+    }
+  }
   return {
     organizationId, optedIn: true, NOT: { phone: { startsWith: "ig:" } },
     ...(audienceType === "TAGS" ? { OR: labels.map(label => ({ tags: { array_contains: [label] } })) } : {}),

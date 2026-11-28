@@ -28,6 +28,8 @@ export type Location = { key: string; name: string; type: "country" | "region" |
 export type Targeting = {
   locations: Location[]; ageMin: number; ageMax: number; gender: "ALL" | "MALE" | "FEMALE"; platforms: ("facebook" | "instagram")[]
   specialCategory: typeof SPECIAL_CATEGORIES[number]
+  customAudienceId?: string
+  audienceStrategy?: "ADVANTAGE_PLUS" | "CUSTOM_AUDIENCE" | "LOOKALIKE"
 }
 
 // Meta budgets are in the currency's smallest unit; these currencies have no minor unit.
@@ -54,6 +56,7 @@ export function buildTargeting(targeting: Targeting, adType: AdType) {
     age_max: special ? 65 : targeting.ageMax,
     ...(!special && targeting.gender !== "ALL" ? { genders: [targeting.gender === "MALE" ? 1 : 2] } : {}),
     ...(platforms.length === 1 ? { publisher_platforms: platforms } : {}),
+    ...(targeting.customAudienceId ? { custom_audiences: [{ id: targeting.customAudienceId }] } : {}),
     targeting_automation: { advantage_audience: 0 },
   }
 }

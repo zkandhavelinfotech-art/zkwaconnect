@@ -10,6 +10,7 @@ export const runtime = "nodejs"
 
 const paymentLinkSchema = z.object({
   orderId: z.string().min(1),
+  amount: z.number().positive().optional(),
   method: z.enum(["UPI", "RAZORPAY"]).default("UPI"),
   upiVpa: z.string().optional(),
   payeeName: z.string().optional(),
@@ -33,7 +34,7 @@ export async function POST(request: Request) {
       return NextResponse.json({ error: "Order not found." }, { status: 404 })
     }
 
-    const totalAmount = Number(order.total)
+    const totalAmount = input.amount && input.amount > 0 ? input.amount : Number(order.total)
     const amountInPaise = Math.round(totalAmount * 100)
     const payeeName = input.payeeName?.trim() || "ZKCommerce"
     const upiVpa = input.upiVpa?.trim() || process.env.MERCHANT_UPI_VPA || "7824055634@okbizaxis"
@@ -102,6 +103,7 @@ export async function POST(request: Request) {
       data: {
         checkoutUrl: paymentUrl,
         paymentMethod: providerUsed,
+        ...(input.amount && input.amount > 0 ? { total: input.amount } : {}),
       },
     })
 

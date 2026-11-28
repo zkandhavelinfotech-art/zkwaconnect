@@ -2,6 +2,8 @@ import { NextResponse } from "next/server"
 import { z } from "zod"
 import { prisma } from "@/lib/db/prisma"
 import { getMetaAccessToken, getOnboardingOrganizationId } from "@/lib/onboarding/context"
+import { getSession } from "@/lib/auth/session"
+import { getScopedAdAccounts } from "@/lib/meta/ad-account-scope"
 import { metaGraph } from "@/lib/meta/graph"
 import { AD_TYPES, SPECIAL_CATEGORIES, buildTargeting, toMinorUnits, type AdType } from "@/lib/meta/ads"
 
@@ -27,8 +29,9 @@ function failure(error: unknown) {
 // Everything the wizard needs: ad accounts, Pages (with linked Instagram), Lead Forms, WhatsApp numbers and permissions.
 export async function GET() {
   try {
+    const session = await getSession()
     const { organizationId, accessToken } = await context()
-    const [permissions, accounts, pages, phones] = await Promise.all([
+    const [permissions, accountsResult, pages, phones] = await Promise.all([
       metaGraph<Edge<{ permission: string; status: string }>>("me/permissions", accessToken).catch(() => ({ data: [] })),
       metaGraph<Edge<{ id: string; name?: string; account_status?: number; currency?: string; timezone_name?: string }>>(
         "me/adaccounts?fields=id,name,account_status,currency,timezone_name&limit=100", accessToken).catch(() => ({ data: [] })),
@@ -36,6 +39,7 @@ export async function GET() {
         .catch(() => ({ data: [] as Page[] })),
       prisma.phoneNumber.findMany({ where: { status: "CONNECTED", waba: { organizationId, status: "CONNECTED" } }, select: { phoneNumber: true, displayName: true } }),
     ])
+    const { accounts, isSuperAdmin } = await getScopedAdAccounts(organizationId, accountsResult.data, session?.user)
     const granted = new Set(permissions.data.filter(item => item.status === "granted").map(item => item.permission))
     const missing = ["ads_management", "pages_manage_ads", "pages_show_list"].filter(scope => !granted.has(scope))
     const leadForms = await Promise.all(pages.data.map(page =>
@@ -43,9 +47,10 @@ export async function GET() {
         .then(edge => edge.data.filter(form => form.status !== "ARCHIVED").map(form => ({ id: form.id, name: form.name, pageId: page.id })))
         .catch(() => [])))
     return NextResponse.json({
+      isSuperAdmin,
       missingPermissions: missing,
-      adAccounts: accounts.data.map(account => ({ id: account.id, name: account.name || account.id, currency: account.currency || "INR",
-        timezone: account.timezone_name || null, active: account.account_status === 1 })),
+      adAccounts: accounts.map(account => ({ id: account.id, name: account.name || account.id, currency: account.currency || "INR",
+        timezone: account.timezone || null, active: account.active !== false })),
       pages: pages.data.map(page => ({ id: page.id, name: page.name, picture: page.picture?.data?.url || null,
         instagram: page.instagram_business_account ? { id: page.instagram_business_account.id, username: page.instagram_business_account.username || null,
           picture: page.instagram_business_account.profile_picture_url || null } : null })),
@@ -69,10 +74,13 @@ const createSchema = z.object({
     gender: z.enum(["ALL", "MALE", "FEMALE"]),
     platforms: z.array(z.enum(["facebook", "instagram"])).min(1),
     specialCategory: z.enum(SPECIAL_CATEGORIES),
+    audienceStrategy: z.enum(["ADVANTAGE_PLUS", "CUSTOM_AUDIENCE", "LOOKALIKE"]).optional(),
+    customAudienceId: z.string().optional(),
   }),
   dailyBudget: z.number().positive().max(10_000_000),
   startTime: z.string().datetime({ offset: true }).optional().or(z.literal("")),
   endTime: z.string().datetime({ offset: true }).optional().or(z.literal("")),
+  runLive: z.boolean().optional(),
   creative: z.object({
     primaryText: z.string().trim().min(1).max(2000),
     headline: z.string().trim().max(255).default(""),
@@ -80,8 +88,10 @@ const createSchema = z.object({
     websiteUrl: z.string().trim().url().optional().or(z.literal("")),
     callToAction: z.string().min(2).max(40),
     leadFormId: z.string().regex(/^\d+$/).optional().or(z.literal("")),
-    imageBase64: z.string().min(100).max(7_500_000),
+    imageBase64: z.string().max(7_500_000).optional().default(""),
     imageName: z.string().max(200).default("ad-image.jpg"),
+    format: z.string().optional().default("single"),
+    cards: z.array(z.any()).optional(),
   }),
 })
 
@@ -90,9 +100,18 @@ export async function POST(request: Request) {
   let campaignId: string | null = null
   let accessToken = ""
   try {
+    const session = await getSession()
     const ctx = await context()
     accessToken = ctx.accessToken
     const input = createSchema.parse(await request.json())
+
+    // Enforce that client tenants cannot create ads in another client's ad account
+    const accountsResult = await metaGraph<Edge<{ id: string; name?: string }>>("me/adaccounts?fields=id,name&limit=100", accessToken).catch(() => ({ data: [] }))
+    const { accounts, isSuperAdmin } = await getScopedAdAccounts(ctx.organizationId, accountsResult.data, session?.user)
+    if (!isSuperAdmin && !accounts.some(acc => acc.id === input.adAccountId)) {
+      return NextResponse.json({ error: "Unauthorized ad account: You can only create campaigns in your workspace's assigned ad account." }, { status: 403 })
+    }
+
     const type = AD_TYPES[input.adType as AdType]
     if (input.targeting.ageMin > input.targeting.ageMax) return NextResponse.json({ error: "Minimum age must be below maximum age." }, { status: 400 })
     if (input.adType === "WEBSITE" && !input.creative.websiteUrl) return NextResponse.json({ error: "Add the website URL people should visit." }, { status: 400 })
@@ -104,8 +123,10 @@ export async function POST(request: Request) {
     const post = <T>(path: string, body: Record<string, unknown>) => metaGraph<T>(path, accessToken, {
       method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) })
 
+    const targetStatus = input.runLive ? "ACTIVE" : "PAUSED"
+
     const campaign = await post<{ id: string }>(`${input.adAccountId}/campaigns`, {
-      name: input.name, objective: type.objective, status: "PAUSED",
+      name: input.name, objective: type.objective, status: targetStatus,
       special_ad_categories: input.targeting.specialCategory === "NONE" ? [] : [input.targeting.specialCategory],
       is_adset_budget_sharing_enabled: false,
     })
@@ -113,7 +134,7 @@ export async function POST(request: Request) {
 
     const start = input.startTime ? new Date(input.startTime) : new Date(Date.now() + 10 * 60_000)
     const adSet = await post<{ id: string }>(`${input.adAccountId}/adsets`, {
-      name: `${input.name} · Ad set`, campaign_id: campaign.id, status: "PAUSED",
+      name: `${input.name} · Ad set`, campaign_id: campaign.id, status: targetStatus,
       daily_budget: toMinorUnits(input.dailyBudget, account.currency || "INR"),
       billing_event: "IMPRESSIONS", optimization_goal: type.optimizationGoal, bid_strategy: "LOWEST_COST_WITHOUT_CAP",
       destination_type: type.destinationType, promoted_object: { page_id: input.pageId },
@@ -121,32 +142,73 @@ export async function POST(request: Request) {
       start_time: start.toISOString(), ...(input.endTime ? { end_time: new Date(input.endTime).toISOString() } : {}),
     })
 
-    const upload = await post<{ images?: Record<string, { hash: string }> }>(`${input.adAccountId}/adimages`, {
-      bytes: input.creative.imageBase64.replace(/^data:image\/\w+;base64,/, ""), name: input.creative.imageName })
-    const imageHash = Object.values(upload.images || {})[0]?.hash
-    if (!imageHash) throw new Error("Meta didn't accept the image.")
-
     const cta = input.creative.callToAction
-    const linkData: Record<string, unknown> = { message: input.creative.primaryText, image_hash: imageHash,
-      ...(input.creative.headline ? { name: input.creative.headline } : {}), ...(input.creative.description ? { description: input.creative.description } : {}) }
-    if (input.adType === "WHATSAPP") Object.assign(linkData, { link: "https://api.whatsapp.com/send",
-      call_to_action: { type: cta, value: { app_destination: "WHATSAPP" } } })
-    if (input.adType === "INSTAGRAM_DIRECT") Object.assign(linkData, { link: "https://www.instagram.com/",
-      call_to_action: { type: cta, value: { app_destination: "INSTAGRAM_DIRECT" } } })
-    if (input.adType === "WEBSITE") Object.assign(linkData, { link: input.creative.websiteUrl, call_to_action: { type: cta, value: { link: input.creative.websiteUrl } } })
-    if (input.adType === "LEAD_FORM") Object.assign(linkData, { link: "http://fb.me/", call_to_action: { type: cta, value: { lead_gen_form_id: input.creative.leadFormId } } })
+    let linkData: Record<string, unknown>
+
+    if (input.creative.format === "carousel" && Array.isArray(input.creative.cards) && input.creative.cards.length > 0) {
+      const isWhatsApp = input.adType === "WHATSAPP"
+      const isInstagram = input.adType === "INSTAGRAM_DIRECT"
+      const defaultLink = isWhatsApp
+        ? "https://api.whatsapp.com/send"
+        : isInstagram
+        ? "https://www.instagram.com/"
+        : (input.creative.websiteUrl || "https://smeram-naturals.in")
+
+      linkData = {
+        message: input.creative.primaryText,
+        link: defaultLink,
+        child_attachments: input.creative.cards.map((card: any) => {
+          const cardLink = isWhatsApp
+            ? "https://api.whatsapp.com/send"
+            : isInstagram
+            ? "https://www.instagram.com/"
+            : (card.destinationUrl || input.creative.websiteUrl || "https://smeram-naturals.in")
+
+          const cardCta = isWhatsApp
+            ? { type: cta, value: { app_destination: "WHATSAPP" } }
+            : isInstagram
+            ? { type: cta, value: { app_destination: "INSTAGRAM_DIRECT" } }
+            : { type: cta, value: { link: cardLink } }
+
+          return {
+            name: card.headline || "Product",
+            description: card.description || "",
+            link: cardLink,
+            picture: card.imageUrl?.startsWith("http") ? card.imageUrl : `https://smeram-naturals.in${card.imageUrl || "/img/smeram/product-hair-oil.jpg"}`,
+            call_to_action: cardCta,
+          }
+        }),
+      }
+    } else {
+      const upload = await post<{ images?: Record<string, { hash: string }> }>(`${input.adAccountId}/adimages`, {
+        bytes: input.creative.imageBase64.replace(/^data:image\/\w+;base64,/, ""), name: input.creative.imageName })
+      const imageHash = Object.values(upload.images || {})[0]?.hash
+      if (!imageHash) throw new Error("Meta didn't accept the image.")
+
+      linkData = { message: input.creative.primaryText, image_hash: imageHash,
+        ...(input.creative.headline ? { name: input.creative.headline } : {}), ...(input.creative.description ? { description: input.creative.description } : {}) }
+      if (input.adType === "WHATSAPP") Object.assign(linkData, { link: "https://api.whatsapp.com/send",
+        call_to_action: { type: cta, value: { app_destination: "WHATSAPP" } } })
+      if (input.adType === "INSTAGRAM_DIRECT") Object.assign(linkData, { link: "https://www.instagram.com/",
+        call_to_action: { type: cta, value: { app_destination: "INSTAGRAM_DIRECT" } } })
+      if (input.adType === "WEBSITE") Object.assign(linkData, { link: input.creative.websiteUrl, call_to_action: { type: cta, value: { link: input.creative.websiteUrl } } })
+      if (input.adType === "LEAD_FORM") Object.assign(linkData, { link: "http://fb.me/", call_to_action: { type: cta, value: { lead_gen_form_id: input.creative.leadFormId } } })
+    }
 
     const creative = await post<{ id: string }>(`${input.adAccountId}/adcreatives`, {
       name: `${input.name} · Creative`,
       object_story_spec: { page_id: input.pageId, ...(input.instagramUserId ? { instagram_user_id: input.instagramUserId } : {}), link_data: linkData },
     })
     const ad = await post<{ id: string }>(`${input.adAccountId}/ads`, {
-      name: `${input.name} · Ad`, adset_id: adSet.id, creative: { creative_id: creative.id }, status: "PAUSED" })
+      name: `${input.name} · Ad`, adset_id: adSet.id, creative: { creative_id: creative.id }, status: targetStatus })
 
     const accountNumber = input.adAccountId.replace("act_", "")
     return NextResponse.json({ ok: true, campaignId: campaign.id, adSetId: adSet.id, adId: ad.id, creativeId: creative.id,
+      status: targetStatus,
       adsManagerUrl: `https://adsmanager.facebook.com/adsmanager/manage/campaigns?act=${accountNumber}&selected_campaign_ids=${campaign.id}`,
-      message: "Ad created and paused. Review it, then activate to start spending." }, { status: 201 })
+      message: input.runLive
+        ? "🚀 Ad successfully synchronized with Meta and is now RUNNING live!"
+        : "Ad created as paused. Review it, then activate to start spending." }, { status: 201 })
   } catch (error) {
     // Don't leave a half-built campaign behind in the customer's ad account.
     if (campaignId && accessToken) await metaGraph(campaignId, accessToken, { method: "DELETE" }).catch(() => null)

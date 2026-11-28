@@ -15,3 +15,58 @@ export async function isWabaSubscribed(wabaId: string, accessToken: string) {
 export async function subscribeWaba(wabaId: string, accessToken: string) {
   await metaGraph<{ success?: boolean }>(`${wabaId}/subscribed_apps`, accessToken, { method: "POST" })
 }
+
+// Unsubscribes legacy/competing BSP apps (e.g. AiSensy/Wati) from intercepting webhooks
+export async function unsubscribeWabaApp(wabaId: string, appId: string, accessToken: string) {
+  try {
+    await metaGraph<{ success?: boolean }>(`${wabaId}/subscribed_apps`, accessToken, {
+      method: "DELETE",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ app_id: appId }),
+    })
+    return true
+  } catch (err) {
+    console.warn(`[UNSUBSCRIBE_WABA_APP_WARN] Failed to unsubscribe app ${appId}:`, err)
+    return false
+  }
+}
+
+// Automatically evicts known legacy BSP apps (e.g. AiSensy app ID 799369954601524) from stealing webhooks
+export async function evictLegacyBspApps(wabaId: string, accessToken: string): Promise<{ evicted: string[]; errors: string[] }> {
+  const current = await isWabaSubscribed(wabaId, accessToken).catch(() => ({ subscribed: false, apps: [] }))
+  const zkAppId = process.env.META_APP_ID
+  const knownLegacyIds = ["799369954601524"] // AiSensy legacy app
+  const evicted: string[] = []
+  const errors: string[] = []
+
+  for (const app of current.apps) {
+    if (!app.id) continue
+    if (app.id !== zkAppId || knownLegacyIds.includes(app.id)) {
+      const ok = await unsubscribeWabaApp(wabaId, app.id, accessToken)
+      if (ok) evicted.push(app.id)
+      else errors.push(app.id)
+    }
+  }
+
+  return { evicted, errors }
+}
+
+// Assigns partner agency with credit line / management tasks
+export async function assignWabaPartner(
+  wabaId: string,
+  partnerBusinessId: string,
+  accessToken: string,
+  tasks: string[] = ["MANAGE"]
+): Promise<{ success: boolean; error?: string }> {
+  try {
+    await metaGraph<{ success?: boolean }>(
+      `${wabaId}/assigned_partners?business=${encodeURIComponent(partnerBusinessId)}&tasks=${encodeURIComponent(JSON.stringify(tasks))}`,
+      accessToken,
+      { method: "POST" }
+    )
+    return { success: true }
+  } catch (err: any) {
+    console.warn(`[ASSIGN_WABA_PARTNER_WARN] Failed to assign partner ${partnerBusinessId} to WABA ${wabaId}:`, err?.message || err)
+    return { success: false, error: err?.message || "Failed to assign partner" }
+  }
+}

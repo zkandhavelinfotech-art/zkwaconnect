@@ -73,8 +73,8 @@ export function FacebookPageAccessManager() {
   } | null>(null)
 
   // Direct Partner Assignment state
-  const [partnerPageInput, setPartnerPageInput] = useState("100075867504434")
-  const [partnerBizId, setPartnerBizId] = useState("1707214344108990")
+  const [partnerPageInput, setPartnerPageInput] = useState("")
+  const [partnerBizId, setPartnerBizId] = useState("")
   const [partnerTasks, setPartnerTasks] = useState<string[]>(["ADVERTISE", "MESSAGING", "CREATE_CONTENT", "MODERATE", "ANALYZE"])
   const [assigningPartner, setAssigningPartner] = useState(false)
   const [assignResult, setAssignResult] = useState<{
@@ -91,6 +91,18 @@ export function FacebookPageAccessManager() {
   const [autoAssigningAgency, setAutoAssigningAgency] = useState(false)
   const [autoAssignResult, setAutoAssignResult] = useState<any>(null)
 
+  // In-App Create Page state
+  const [newPageName, setNewPageName] = useState("")
+  const [newPageCategory, setNewPageCategory] = useState("EDUCATION")
+  const [newPageAbout, setNewPageAbout] = useState("")
+  const [creatingPage, setCreatingPage] = useState(false)
+  const [createPageResult, setCreatePageResult] = useState<any>(null)
+
+  // In-App Claim / Give Access to Page state
+  const [claimPageId, setClaimPageId] = useState("")
+  const [claimingPage, setClaimingPage] = useState(false)
+  const [claimPageResult, setClaimPageResult] = useState<any>(null)
+
   const loadPages = useCallback(async () => {
     setLoading(true)
     setError("")
@@ -99,8 +111,17 @@ export function FacebookPageAccessManager() {
       const body = await res.json()
       if (!res.ok) throw new Error(body.error || "Failed to load Facebook Pages.")
       setData(body)
-      if (body.businessPortfolios?.[0]?.businessId) {
-        setSelectedBusinessId(body.businessPortfolios[0].businessId)
+      const primaryBizId = body.businessPortfolios?.[0]?.businessId || body.businessId || ""
+      if (primaryBizId) {
+        setSelectedBusinessId(primaryBizId)
+        setPartnerBizId(primaryBizId)
+      }
+      if (body.managedPages?.[0]?.id) {
+        setPartnerPageInput(body.managedPages[0].id)
+      }
+      if (body.businessPortfolios?.[0]?.businessName) {
+        setNewPageName(body.businessPortfolios[0].businessName)
+        setNewPageAbout(`Official Facebook Page for ${body.businessPortfolios[0].businessName}`)
       }
     } catch (err) {
       setError(err instanceof Error ? err.message : "Error loading pages")
@@ -159,8 +180,8 @@ export function FacebookPageAccessManager() {
 
   async function handleAssignPartner(e?: React.FormEvent) {
     if (e) e.preventDefault()
-    const pageTarget = partnerPageInput.trim() || targetPageInput.trim() || "100075867504434"
-    const partnerId = partnerBizId.trim() || selectedBusinessId || "1707214344108990"
+    const pageTarget = partnerPageInput.trim() || targetPageInput.trim() || data?.managedPages?.[0]?.id || ""
+    const partnerId = partnerBizId.trim() || selectedBusinessId || data?.businessId || ""
     setAssigningPartner(true)
     setAssignResult(null)
     setError("")
@@ -200,6 +221,75 @@ export function FacebookPageAccessManager() {
     }
   }
 
+  async function handleCreatePageInApp() {
+    if (!newPageName.trim()) {
+      setError("Please provide a name for the Facebook Page.")
+      return
+    }
+    setCreatingPage(true)
+    setError("")
+    setNotice("")
+    setCreatePageResult(null)
+    try {
+      const res = await fetch("/api/meta/rta-connector", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          action: "create_facebook_page",
+          name: newPageName.trim(),
+          category: newPageCategory,
+          about: newPageAbout.trim(),
+          businessId: selectedBusinessId || data?.businessId || "",
+        }),
+      })
+      const body = await res.json()
+      if (!res.ok || !body.ok) {
+        throw new Error(body.error || "Failed to create Facebook Page.")
+      }
+      setCreatePageResult(body)
+      setNotice(body.message || `Facebook Page "${newPageName}" created successfully!`)
+      await loadPages()
+    } catch (err: any) {
+      setError(err.message || "Failed to create Facebook Page.")
+    } finally {
+      setCreatingPage(false)
+    }
+  }
+
+  async function handleClaimPageInApp() {
+    const pageToClaim = claimPageId.trim() || targetPageInput.trim() || data?.managedPages?.[0]?.id || ""
+    if (!pageToClaim) {
+      setError("Please select or enter a Facebook Page ID to add to your portfolio.")
+      return
+    }
+    setClaimingPage(true)
+    setError("")
+    setNotice("")
+    setClaimPageResult(null)
+    try {
+      const res = await fetch("/api/meta/rta-connector", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          action: "claim_facebook_page",
+          pageId: pageToClaim,
+          businessId: selectedBusinessId || data?.businessId || "",
+        }),
+      })
+      const body = await res.json()
+      if (!res.ok || !body.ok) {
+        throw new Error(body.error || "Failed to add Facebook Page to business portfolio.")
+      }
+      setClaimPageResult(body)
+      setNotice(body.message || `Facebook Page added to portfolio successfully!`)
+      await loadPages()
+    } catch (err: any) {
+      setError(err.message || "Failed to add Facebook Page to business portfolio.")
+    } finally {
+      setClaimingPage(false)
+    }
+  }
+
   async function handleAutoAssignAgency() {
     setAutoAssigningAgency(true)
     setError("")
@@ -211,16 +301,14 @@ export function FacebookPageAccessManager() {
         body: JSON.stringify({
           action: "auto_assign_agency_partner",
           accessLevel: agencyAccessLevel,
-          businessId: data?.businessId || "1707214344108990",
+          businessId: selectedBusinessId || data?.businessId || "",
           partnerBusinessId: "246511357935583",
         }),
       })
       const body = await res.json()
       setAutoAssignResult(body)
-      setNotice(body.message || "Agency Partner (246511357935583) assignment initiated!")
-      if (body.directAddUrl) {
-        window.open(body.directAddUrl, "_blank", "noopener,noreferrer")
-      }
+      setNotice(body.message || `✓ Agency Partner (246511357935583) successfully updated with ${agencyAccessLevel === "full" ? "Full Control" : "Partial Access"}!`)
+      await loadPages()
     } catch (err) {
       setError(err instanceof Error ? err.message : "Failed to auto-assign agency partner.")
     } finally {
@@ -416,7 +504,7 @@ export function FacebookPageAccessManager() {
               <input
                 value={targetPageInput}
                 onChange={e => setTargetPageInput(e.target.value)}
-                placeholder="e.g. 100075867504434 or facebook.com/Recruitmenttrainingacademy"
+                placeholder="e.g. 1466798486509943 or facebook.com/your-page"
                 required
                 style={{
                   width: "100%",
@@ -575,7 +663,7 @@ export function FacebookPageAccessManager() {
               <span>Facebook Page &amp; Partner Assignment Center</span>
             </div>
             <span style={{ fontSize: 11, background: "#e0f2fe", color: "#0369a1", padding: "3px 10px", borderRadius: 12, fontWeight: 700 }}>
-              Your Business ID: {data?.businessId || "1707214344108990"}
+              Your Business ID: {data?.businessId || selectedBusinessId || "Connected Portfolio"}
             </span>
           </div>
 
@@ -584,7 +672,7 @@ export function FacebookPageAccessManager() {
             <strong>💡 Important Meta Rule &mdash; Why Meta says &ldquo;Partner business ID cannot be your own&rdquo;:</strong>
             <ul style={{ margin: "6px 0 0", paddingLeft: 18 }}>
               <li>
-                <strong>You are already the Owner:</strong> Your Business Portfolio is <strong>Recruitment Training Academy (ID: {data?.businessId || "1707214344108990"})</strong>. Because you own this portfolio, Meta rejects adding <code>1707214344108990</code> as a partner to itself.
+                <strong>You are already the Owner:</strong> Your Business Portfolio is <strong>{data?.businessPortfolios?.[0]?.businessName || "Your Portfolio"} (ID: {data?.businessId || selectedBusinessId || "Connected"})</strong>. Because you own this portfolio, Meta rejects adding this portfolio ID as a partner to itself.
               </li>
               <li>
                 <strong>Direct Assets (No Partner Needed):</strong> If you want to connect a Facebook Page to your portfolio, you simply claim it under <strong>Accounts &rarr; Pages</strong> in Meta Business Suite.
@@ -596,79 +684,197 @@ export function FacebookPageAccessManager() {
           </div>
 
           <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(320px, 1fr))", gap: 14 }}>
-            {/* Card A: Direct Ownership (No Partner Needed) */}
-            <div style={{ background: "#fff", border: "1.5px solid #86efac", borderRadius: 8, padding: 14 }}>
-              <div style={{ fontSize: 13, fontWeight: 800, color: "#14532d", marginBottom: 6, display: "flex", alignItems: "center", gap: 6 }}>
-                <span>🏢</span> Solution 1: Add Facebook Page to Your Business Portfolio
+            {/* IN-APP TOOL 1: CREATE FACEBOOK PAGE HERE */}
+            <div style={{ background: "#fff", border: "1.5px solid #86efac", borderRadius: 10, padding: 16 }}>
+              <div style={{ fontSize: 13.5, fontWeight: 800, color: "#14532d", marginBottom: 6, display: "flex", alignItems: "center", gap: 6 }}>
+                <span>✨</span> 1. Create Facebook Page Here (In-App)
               </div>
-              <p style={{ fontSize: 11, color: "#475569", lineHeight: 1.5, margin: "0 0 10px" }}>
-                Add your Facebook Page directly into Business Portfolio <strong>Recruitment Training Academy ({data?.businessId || "1707214344108990"})</strong> without partner requests:
+              <p style={{ fontSize: 11.5, color: "#475569", lineHeight: 1.5, margin: "0 0 10px" }}>
+                Create a Facebook Page directly via Meta Graph API without leaving ZKWAConnect:
               </p>
 
-              <div style={{ background: "#f0fdf4", padding: 10, borderRadius: 6, border: "1px solid #bbf7d0", fontSize: 11, marginBottom: 10 }}>
-                <div><strong>1.</strong> Click the button below to open Meta Business Suite Pages.</div>
-                <div style={{ marginTop: 4 }}><strong>2.</strong> Click <strong>Add &rarr; Add a Page</strong> (or <em>Create a new Page</em>).</div>
-                <div style={{ marginTop: 4 }}><strong>3.</strong> Enter your Page name or URL &rarr; Click <strong>Add Page</strong>.</div>
+              <div style={{ display: "grid", gap: 8, marginBottom: 10 }}>
+                <div>
+                  <label style={{ display: "block", fontSize: 11, fontWeight: 700, color: "#334155", marginBottom: 3 }}>
+                    Page Name:
+                  </label>
+                  <input
+                    type="text"
+                    value={newPageName}
+                    onChange={e => setNewPageName(e.target.value)}
+                    placeholder="e.g. Recruitment Training Academy"
+                    style={{ width: "100%", border: "1px solid #cbd5e1", borderRadius: 6, padding: "6px 8px", fontSize: 12, boxSizing: "border-box" }}
+                  />
+                </div>
+
+                <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 8 }}>
+                  <div>
+                    <label style={{ display: "block", fontSize: 11, fontWeight: 700, color: "#334155", marginBottom: 3 }}>
+                      Category:
+                    </label>
+                    <select
+                      value={newPageCategory}
+                      onChange={e => setNewPageCategory(e.target.value)}
+                      style={{ width: "100%", border: "1px solid #cbd5e1", borderRadius: 6, padding: "6px 8px", fontSize: 11.5, boxSizing: "border-box" }}
+                    >
+                      <option value="EDUCATION">Education</option>
+                      <option value="CONSULTING_AGENCY">Consulting Agency</option>
+                      <option value="COMMUNITY">Community</option>
+                      <option value="BUSINESS_SERVICE">Business Service</option>
+                      <option value="INTERNET_COMPANY">Internet Company</option>
+                    </select>
+                  </div>
+                  <div>
+                    <label style={{ display: "block", fontSize: 11, fontWeight: 700, color: "#334155", marginBottom: 3 }}>
+                      Target Portfolio:
+                    </label>
+                    <input
+                      type="text"
+                      disabled
+                      value={selectedBusinessId || data?.businessId || ""}
+                      style={{ width: "100%", border: "1px solid #e2e8f0", background: "#f8fafc", borderRadius: 6, padding: "6px 8px", fontSize: 11.5, boxSizing: "border-box", color: "#64748b" }}
+                    />
+                  </div>
+                </div>
+
+                <div>
+                  <label style={{ display: "block", fontSize: 11, fontWeight: 700, color: "#334155", marginBottom: 3 }}>
+                    About / Bio:
+                  </label>
+                  <input
+                    type="text"
+                    value={newPageAbout}
+                    onChange={e => setNewPageAbout(e.target.value)}
+                    placeholder="e.g. Official Facebook Page for your business"
+                    style={{ width: "100%", border: "1px solid #cbd5e1", borderRadius: 6, padding: "6px 8px", fontSize: 12, boxSizing: "border-box" }}
+                  />
+                </div>
               </div>
 
-              <div style={{ display: "flex", gap: 6, flexWrap: "wrap" }}>
-                <a
-                  href={`https://business.facebook.com/settings/pages?business_id=${data?.businessId || "1707214344108990"}`}
-                  target="_blank"
-                  rel="noreferrer"
-                  style={{
-                    background: "#15803d",
-                    color: "#fff",
-                    padding: "8px 12px",
-                    borderRadius: 6,
-                    fontSize: 11,
-                    fontWeight: 700,
-                    textDecoration: "none",
-                    display: "inline-flex",
-                    alignItems: "center",
-                    gap: 4,
-                  }}
-                >
-                  Open Business Suite &rarr; Pages (Add Page) ↗
-                </a>
-                <a
-                  href="https://www.facebook.com/pages/create/"
-                  target="_blank"
-                  rel="noreferrer"
-                  style={{
-                    background: "#f8fafc",
-                    color: "#334155",
-                    border: "1px solid #cbd5e1",
-                    padding: "8px 12px",
-                    borderRadius: 6,
-                    fontSize: 11,
-                    fontWeight: 700,
-                    textDecoration: "none",
-                    display: "inline-flex",
-                    alignItems: "center",
-                    gap: 4,
-                  }}
-                >
-                  Create New Facebook Page ↗
-                </a>
-              </div>
+              <button
+                type="button"
+                onClick={handleCreatePageInApp}
+                disabled={creatingPage || !newPageName.trim()}
+                style={{
+                  width: "100%",
+                  background: creatingPage ? "#94a3b8" : "#15803d",
+                  color: "#fff",
+                  border: 0,
+                  borderRadius: 6,
+                  padding: "9px 12px",
+                  fontSize: 12,
+                  fontWeight: 800,
+                  cursor: creatingPage ? "not-allowed" : "pointer",
+                  display: "inline-flex",
+                  alignItems: "center",
+                  justifyContent: "center",
+                  gap: 6,
+                  boxShadow: "0 2px 4px rgba(21, 128, 61, 0.2)",
+                }}
+              >
+                <span>{creatingPage ? "⏳" : "✨"}</span>
+                <span>{creatingPage ? "Creating Page via Meta API…" : "Create Facebook Page In-App (1-Click)"}</span>
+              </button>
+
+              {createPageResult && (
+                <div style={{ marginTop: 10, background: "#f0fdf4", border: "1px solid #86efac", borderRadius: 6, padding: "8px 10px", fontSize: 11.5, color: "#166534" }}>
+                  <strong>✓ Page Created:</strong> {createPageResult.pageName} (ID: <code>{createPageResult.pageId}</code>)
+                  {createPageResult.claimedIntoBusiness && <div style={{ marginTop: 2, color: "#15803d" }}>✓ Automatically linked to Business Portfolio!</div>}
+                </div>
+              )}
             </div>
 
-            {/* Card B: Assign ZKWAConnect Agency Partner */}
-            <div style={{ background: "#fff", border: "1.5px solid #93c5fd", borderRadius: 8, padding: 14 }}>
-              <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", gap: 8, marginBottom: 6, flexWrap: "wrap" }}>
-                <div style={{ fontSize: 13, fontWeight: 800, color: "#1e40af", display: "flex", alignItems: "center", gap: 6 }}>
-                  <span>🤝</span> Solution 2: Assign ZKWAConnect Agency as Partner (Zero-Copy)
-                </div>
-                <span style={{ fontSize: 10, fontWeight: 800, background: "#1e40af", color: "#fff", padding: "2px 8px", borderRadius: 10 }}>
-                  AUTOMATED
-                </span>
+            {/* IN-APP TOOL 2: GIVE ACCESS / CLAIM PAGE HERE */}
+            <div style={{ background: "#fff", border: "1.5px solid #93c5fd", borderRadius: 10, padding: 16 }}>
+              <div style={{ fontSize: 13.5, fontWeight: 800, color: "#1e40af", marginBottom: 6, display: "flex", alignItems: "center", gap: 6 }}>
+                <span>🏢</span> 2. Give Access / Claim Page to Portfolio (In-App)
               </div>
-              <p style={{ fontSize: 11, color: "#475569", lineHeight: 1.5, margin: "0 0 10px" }}>
-                To give ZKWAConnect Agency (<strong>Zkandhavel Infotech Private Limited</strong>) partner access, select the permission tier below and click assign:
+              <p style={{ fontSize: 11.5, color: "#475569", lineHeight: 1.5, margin: "0 0 10px" }}>
+                Add your Facebook Page directly into Portfolio <strong>{selectedBusinessId || data?.businessId || ""}</strong> without partner requests:
               </p>
 
-              <div style={{ display: "flex", gap: 10, marginBottom: 12, flexWrap: "wrap" }}>
+              <div style={{ display: "grid", gap: 8, marginBottom: 10 }}>
+                {data?.managedPages && data.managedPages.length > 0 && (
+                  <div>
+                    <label style={{ display: "block", fontSize: 11, fontWeight: 700, color: "#334155", marginBottom: 3 }}>
+                      Select Page You Manage:
+                    </label>
+                    <select
+                      value={claimPageId}
+                      onChange={e => setClaimPageId(e.target.value)}
+                      style={{ width: "100%", border: "1px solid #cbd5e1", borderRadius: 6, padding: "6px 8px", fontSize: 12, boxSizing: "border-box" }}
+                    >
+                      <option value="">-- Choose from your managed pages --</option>
+                      {data.managedPages.map(p => (
+                        <option key={p.id} value={p.id}>
+                          {p.name} (ID: {p.id})
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+                )}
+
+                <div>
+                  <label style={{ display: "block", fontSize: 11, fontWeight: 700, color: "#334155", marginBottom: 3 }}>
+                    Or Enter Page ID / URL to Claim:
+                  </label>
+                  <input
+                    type="text"
+                    value={claimPageId}
+                    onChange={e => setClaimPageId(e.target.value)}
+                    placeholder="e.g. 1466798486509943 or Facebook Page ID"
+                    style={{ width: "100%", border: "1px solid #cbd5e1", borderRadius: 6, padding: "6px 8px", fontSize: 12, boxSizing: "border-box" }}
+                  />
+                </div>
+              </div>
+
+              <button
+                type="button"
+                onClick={handleClaimPageInApp}
+                disabled={claimingPage || !claimPageId.trim()}
+                style={{
+                  width: "100%",
+                  background: claimingPage ? "#94a3b8" : "#2563eb",
+                  color: "#fff",
+                  border: 0,
+                  borderRadius: 6,
+                  padding: "9px 12px",
+                  fontSize: 12,
+                  fontWeight: 800,
+                  cursor: claimingPage ? "not-allowed" : "pointer",
+                  display: "inline-flex",
+                  alignItems: "center",
+                  justifyContent: "center",
+                  gap: 6,
+                  boxShadow: "0 2px 4px rgba(37, 99, 235, 0.2)",
+                }}
+              >
+                <span>{claimingPage ? "⏳" : "🔗"}</span>
+                <span>{claimingPage ? "Claiming Page via Meta API…" : "Add Page to Business Portfolio In-App (1-Click)"}</span>
+              </button>
+
+              {claimPageResult && (
+                <div style={{ marginTop: 10, background: "#f0fdf4", border: "1px solid #86efac", borderRadius: 6, padding: "8px 10px", fontSize: 11.5, color: "#166534" }}>
+                  <strong>✓ Page Added:</strong> {claimPageResult.message}
+                </div>
+              )}
+            </div>
+
+            {/* IN-APP TOOL 3: ASSIGN AGENCY PARTNER HERE */}
+            <div style={{ background: "#fff", border: "1.5px solid #a855f7", borderRadius: 10, padding: 16 }}>
+              <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", gap: 8, marginBottom: 6, flexWrap: "wrap" }}>
+                <div style={{ fontSize: 13.5, fontWeight: 800, color: "#7e22ce", display: "flex", alignItems: "center", gap: 6 }}>
+                  <span>🤝</span> 3. Assign Agency Partner Here (Zero Redirects)
+                </div>
+                <span style={{ fontSize: 10, fontWeight: 800, background: "#7e22ce", color: "#fff", padding: "2px 8px", borderRadius: 10 }}>
+                  IN-APP 1-CLICK
+                </span>
+              </div>
+              <p style={{ fontSize: 11.5, color: "#475569", lineHeight: 1.5, margin: "0 0 10px" }}>
+                Grant ZKWAConnect Agency (<strong>Zkandhavel Infotech Private Limited</strong>) partner access directly in Meta:
+              </p>
+
+              <div style={{ display: "flex", gap: 8, marginBottom: 10, flexWrap: "wrap" }}>
                 <label
                   style={{
                     display: "inline-flex",
@@ -677,11 +883,11 @@ export function FacebookPageAccessManager() {
                     fontSize: 11,
                     fontWeight: 700,
                     cursor: "pointer",
-                    background: agencyAccessLevel === "full" ? "#dcfce7" : "#fff",
-                    color: agencyAccessLevel === "full" ? "#166534" : "#475569",
+                    background: agencyAccessLevel === "full" ? "#f3e8ff" : "#fff",
+                    color: agencyAccessLevel === "full" ? "#6b21a8" : "#475569",
                     padding: "4px 10px",
                     borderRadius: 6,
-                    border: `1px solid ${agencyAccessLevel === "full" ? "#86efac" : "#cbd5e1"}`,
+                    border: `1px solid ${agencyAccessLevel === "full" ? "#d8b4fe" : "#cbd5e1"}`,
                   }}
                 >
                   <input
@@ -718,125 +924,40 @@ export function FacebookPageAccessManager() {
                 </label>
               </div>
 
-              <div style={{ display: "flex", gap: 8, flexWrap: "wrap", marginBottom: 10 }}>
-                <button
-                  type="button"
-                  onClick={handleAutoAssignAgency}
-                  disabled={autoAssigningAgency}
-                  style={{
-                    background: "#16a34a",
-                    color: "#fff",
-                    border: 0,
-                    borderRadius: 6,
-                    padding: "8px 14px",
-                    fontSize: 12,
-                    fontWeight: 800,
-                    cursor: autoAssigningAgency ? "not-allowed" : "pointer",
-                    display: "inline-flex",
-                    alignItems: "center",
-                    gap: 6,
-                    boxShadow: "0 2px 6px rgba(22, 163, 74, 0.25)",
-                  }}
-                >
-                  {autoAssigningAgency ? "Assigning Partner via API…" : "⚡ Automatically Assign Agency Partner (1-Click)"}
-                </button>
-
-                <a
-                  href={`https://business.facebook.com/settings/partners/client-partners/add?business_id=${data?.businessId || "1707214344108990"}&partner_id=246511357935583`}
-                  target="_blank"
-                  rel="noreferrer"
-                  style={{
-                    background: "#eff6ff",
-                    color: "#1d4ed8",
-                    border: "1px solid #93c5fd",
-                    padding: "8px 12px",
-                    borderRadius: 6,
-                    fontSize: 11,
-                    fontWeight: 700,
-                    textDecoration: "none",
-                    display: "inline-flex",
-                    alignItems: "center",
-                    gap: 4,
-                  }}
-                >
-                  🔗 Pre-Filled Partner Direct Launcher ↗
-                </a>
+              <div style={{ background: "#f8fafc", border: "1px solid #e2e8f0", borderRadius: 6, padding: "6px 10px", fontSize: 11, color: "#475569", marginBottom: 10 }}>
+                Agency Partner ID: <strong>246511357935583</strong> &bull; Zkandhavel Infotech Private Limited
               </div>
 
+              <button
+                type="button"
+                onClick={handleAutoAssignAgency}
+                disabled={autoAssigningAgency}
+                style={{
+                  width: "100%",
+                  background: autoAssigningAgency ? "#94a3b8" : "#7e22ce",
+                  color: "#fff",
+                  border: 0,
+                  borderRadius: 6,
+                  padding: "9px 14px",
+                  fontSize: 12,
+                  fontWeight: 800,
+                  cursor: autoAssigningAgency ? "not-allowed" : "pointer",
+                  display: "inline-flex",
+                  alignItems: "center",
+                  justifyContent: "center",
+                  gap: 6,
+                  boxShadow: "0 2px 6px rgba(126, 34, 206, 0.25)",
+                }}
+              >
+                <span>{autoAssigningAgency ? "⏳" : "⚡"}</span>
+                <span>{autoAssigningAgency ? "Assigning Agency via API…" : "Assign Agency Partner In-App (No Redirects)"}</span>
+              </button>
+
               {autoAssignResult && (
-                <div style={{ marginBottom: 10, background: "#f0fdf4", border: "1px solid #bbf7d0", borderRadius: 6, padding: "8px 12px", fontSize: 11, color: "#166534" }}>
+                <div style={{ marginTop: 10, background: "#f0fdf4", border: "1px solid #bbf7d0", borderRadius: 6, padding: "8px 12px", fontSize: 11, color: "#166534" }}>
                   <div><strong>✓ Result:</strong> {autoAssignResult.message}</div>
                 </div>
               )}
-
-              <div style={{ display: "flex", alignItems: "center", gap: 8, background: "#f8fafc", padding: "8px 10px", borderRadius: 6, border: "1px solid #cbd5e1", marginBottom: 10 }}>
-                <div style={{ flex: 1, fontFamily: "monospace", fontWeight: 700, fontSize: 12, color: "#0f172a" }}>
-                  Agency Partner ID: 246511357935583
-                </div>
-                <button
-                  type="button"
-                  onClick={() => {
-                    navigator.clipboard.writeText("246511357935583")
-                    setCopiedId(true)
-                    setTimeout(() => setCopiedId(false), 2500)
-                  }}
-                  style={{
-                    background: copiedId ? "#16a34a" : "#64748b",
-                    color: "#fff",
-                    border: 0,
-                    borderRadius: 4,
-                    padding: "4px 10px",
-                    fontSize: 11,
-                    fontWeight: 700,
-                    cursor: "pointer",
-                    whiteSpace: "nowrap",
-                  }}
-                >
-                  {copiedId ? "✓ Copied!" : "📋 Copy Agency ID (Optional)"}
-                </button>
-              </div>
-
-              <div style={{ display: "flex", gap: 6, flexWrap: "wrap" }}>
-                <a
-                  href={`https://business.facebook.com/settings/partners?business_id=${data?.businessId || "1707214344108990"}`}
-                  target="_blank"
-                  rel="noreferrer"
-                  style={{
-                    background: "#1877F2",
-                    color: "#fff",
-                    padding: "8px 12px",
-                    borderRadius: 6,
-                    fontSize: 11,
-                    fontWeight: 700,
-                    textDecoration: "none",
-                    display: "inline-flex",
-                    alignItems: "center",
-                    gap: 4,
-                  }}
-                >
-                  Open Meta Business Suite &rarr; Partners ↗
-                </a>
-                <a
-                  href={`https://business.facebook.com/settings/domains?business_id=${data?.businessId || "1707214344108990"}`}
-                  target="_blank"
-                  rel="noreferrer"
-                  style={{
-                    background: "#f8fafc",
-                    color: "#334155",
-                    border: "1px solid #cbd5e1",
-                    padding: "8px 12px",
-                    borderRadius: 6,
-                    fontSize: 11,
-                    fontWeight: 700,
-                    textDecoration: "none",
-                    display: "inline-flex",
-                    alignItems: "center",
-                    gap: 4,
-                  }}
-                >
-                  Open Domains (Share with Partner) ↗
-                </a>
-              </div>
             </div>
           </div>
 
@@ -844,7 +965,7 @@ export function FacebookPageAccessManager() {
           <div style={{ marginTop: 14, background: "#ecfdf5", border: "1px solid #a7f3d0", padding: "10px 14px", borderRadius: 8, fontSize: 12, color: "#065f46", display: "flex", alignItems: "center", gap: 8 }}>
             <span style={{ fontSize: 18 }}>💡</span>
             <div>
-              <strong>Good News for WhatsApp Business:</strong> A Facebook Page is <strong>NOT required</strong> to send and receive WhatsApp messages! Your WhatsApp Cloud API gateway operates directly on your verified WhatsApp Business Account (WABA) under Business Portfolio <strong>{data?.businessId || "1707214344108990"}</strong>.
+              <strong>Good News for WhatsApp Business:</strong> A Facebook Page is <strong>NOT required</strong> to send and receive WhatsApp messages! Your WhatsApp Cloud API gateway operates directly on your verified WhatsApp Business Account (WABA) under Business Portfolio <strong>{data?.businessId || selectedBusinessId || "Connected Portfolio"}</strong>.
             </div>
           </div>
         </div>

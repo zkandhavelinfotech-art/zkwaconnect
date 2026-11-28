@@ -53,6 +53,10 @@ export const TEMPLATE_LIBRARY:LibraryTemplate[] = [
     examples:["Rahul","ZKandavel Infotech"]},
 
   // E-commerce
+  {id:"smeram_ayurveda_carousel",name:"smeram_ayurveda_carousel",title:"Smeram 5-Product Carousel",category:"MARKETING",industry:"E-commerce",
+    header:"Ayurvedic Wellness 🌿",body:"Hello {{1}}! Explore Smeram Naturals authentic Ayurvedic health & wellness essentials made with 100% natural herbs. Free shipping across India!",
+    footer:"100% Pure Ayurveda • No Chemicals",buttons:[{type:"URL",text:"Shop on Website",url:"https://smeram-naturals.in"},{type:"QUICK_REPLY",text:"Chat with Specialist"}],
+    examples:["Customer"]},
   {id:"order_confirmation",name:"order_confirmation",title:"Order confirmation",category:"UTILITY",industry:"E-commerce",
     header:"Order confirmed ✅",body:"Hi {{1}}, thank you for your order! Your order {{2}} of ₹{{3}} has been confirmed and will be shipped soon.",
     footer:"Reply HELP for support",buttons:[{type:"URL",text:"Track order",url:"https://example.com/orders"}],examples:["Priya","#ZK1042","1,499"]},

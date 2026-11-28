@@ -78,10 +78,10 @@ export function WhatsAppGatewaySettings() {
   const [showProvisionForm, setShowProvisionForm] = useState(true)
   const [provWabaId, setProvWabaId] = useState("")
   const [provPhoneId, setProvPhoneId] = useState("")
-  const [provPhone, setProvPhone] = useState("+91 77957 83535")
-  const [provName, setProvName] = useState("Recruitment Training Academy")
+  const [provPhone, setProvPhone] = useState("")
+  const [provName, setProvName] = useState("")
   const [provPin, setProvPin] = useState("123456")
-  const [provBizId, setProvBizId] = useState("1707214344108990")
+  const [provBizId, setProvBizId] = useState("")
   const [provisioning, setProvisioning] = useState(false)
   const [provResult, setProvResult] = useState<{ ok: boolean; message: string } | null>(null)
 
@@ -102,6 +102,12 @@ export function WhatsAppGatewaySettings() {
       if (body.gateway?.phone) {
         setCallingEnabled(Boolean(body.gateway.phone.callingEnabled))
         setCountryCode(body.gateway.phone.countryCode || "IN")
+        if (body.gateway.phone.phoneNumber) setProvPhone(body.gateway.phone.phoneNumber)
+        if (body.gateway.phone.phoneNumberId) setProvPhoneId(body.gateway.phone.phoneNumberId)
+      }
+      if (body.gateway?.waba) {
+        if (body.gateway.waba.name) setProvName(body.gateway.waba.name)
+        if (body.gateway.waba.metaBusinessId) setProvBizId(body.gateway.waba.metaBusinessId)
       }
     } catch (err) {
       setError(err instanceof Error ? err.message : "Error loading gateway")
@@ -498,7 +504,7 @@ export function WhatsAppGatewaySettings() {
                 <input
                   value={provBizId}
                   onChange={e => setProvBizId(e.target.value)}
-                  placeholder="1707214344108990"
+                  placeholder="Enter Meta Business Portfolio ID (e.g. from /me/businesses)"
                   required
                   style={{ width: "100%", boxSizing: "border-box", border: "1.5px solid #cbd5e1", borderRadius: 6, padding: "8px 10px", fontSize: 12, fontFamily: "monospace" }}
                 />

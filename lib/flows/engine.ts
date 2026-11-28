@@ -213,6 +213,47 @@ class FlowRun {
     await this.send({ type: "template", template: message }, preview, { workflowId: workflow.id, flowNodeId: node.id, templateId: template.id })
   }
 
+  async sendCustomText(text: string, meta: Record<string, unknown> = {}) {
+    const body = this.personalize(text)
+    await this.send({ type: "text", text: { preview_url: true, body } }, body, meta)
+  }
+
+  async sendInteractiveIcebreakers(header: string, bodyText: string, icebreakers: string[], meta: Record<string, unknown> = {}) {
+    const body = this.personalize(bodyText || "How can we help you today?")
+    const buttons = icebreakers.slice(0, 3).filter(Boolean).map((title, i) => ({
+      type: "reply" as const,
+      reply: { id: `icebreaker_${i}`, title: title.slice(0, 20) },
+    }))
+    if (!buttons.length) {
+      return this.sendCustomText(body, meta)
+    }
+    await this.send({
+      type: "interactive",
+      interactive: {
+        type: "button",
+        ...(header ? { header: { type: "text", text: this.personalize(header) } } : {}),
+        body: { text: body },
+        action: { buttons },
+      },
+    }, `${body}\n${buttons.map(b => `[${b.reply.title}]`).join(" ")}`, meta)
+  }
+
+  async sendTemplateByName(templateName: string, language: string = "en", meta: Record<string, unknown> = {}) {
+    const template = await prisma.template.findFirst({
+      where: { name: templateName, organizationId: this.ctx.organizationId, status: "APPROVED" },
+    })
+    if (!template) return false
+    const count = new Set([...(template.content || "").matchAll(/\{\{(\d+)\}\}/g)].map(match => match[1])).size
+    const parameters = Array.from({ length: count }, () => "-")
+    this.accessToken ??= await this.ctx.getAccessToken()
+    const message = await buildTemplateMessage(template, parameters, {
+      accessToken: this.accessToken,
+      metaPhoneNumberId: this.ctx.metaPhoneNumberId,
+    })
+    await this.send({ type: "template", template: message }, template.name, { ...meta, templateId: template.id })
+    return true
+  }
+
   async setAttribute(attribute: string, value: string) {
     this.attributes[attribute] = value.slice(0, 500)
     await this.saveContact(attribute === "name" && value ? { name: value.slice(0, 120) } : attribute === "email" && value ? { email: value.slice(0, 200) } : {})
@@ -387,8 +428,58 @@ export async function handleInboundMessage(ctx: InboundContext): Promise<boolean
     await runner.run(orderFlow.workflow, orderFlow.flow, orderFlow.flow.nodes.find(node => node.type === "start")?.id, "")
     return true
   }
-  // Chat opened from a Click-to-WhatsApp ad: an "ad" flow (for this ad, or any ad) takes priority.
+  // Chat opened from a Click-to-WhatsApp ad: check campaign automations (Thank-You message, icebreakers, templates & linked workflow)
   if (ctx.referral?.sourceType === "ad") {
+    try {
+      const automationsKey = `campaign_automations_${ctx.organizationId}`
+      const automationsSetting = await prisma.platformSetting.findUnique({ where: { key: automationsKey } }).catch(() => null)
+      const automationsMap: Record<string, any> = automationsSetting?.value
+        ? typeof automationsSetting.value === "string"
+          ? JSON.parse(automationsSetting.value)
+          : automationsSetting.value
+        : {}
+
+      const sourceId = ctx.referral.sourceId?.trim() || ""
+      // Look up matching automation by ad/campaign ID or fallback to the first active campaign automation
+      const auto = (sourceId && automationsMap[sourceId]) || Object.values(automationsMap)[0] || null
+
+      if (auto && auto.autoReplyEnabled !== false) {
+        let sentMessage = false
+        if (auto.templateName) {
+          sentMessage = await runner.sendTemplateByName(auto.templateName, auto.templateLanguage || "en", { sourceType: "ad", sourceId })
+        } else if (auto.thankYouMessage) {
+          if (Array.isArray(auto.icebreakers) && auto.icebreakers.length > 0) {
+            await runner.sendInteractiveIcebreakers("", auto.thankYouMessage, auto.icebreakers, { sourceType: "ad", sourceId })
+          } else {
+            await runner.sendCustomText(auto.thankYouMessage, { sourceType: "ad", sourceId })
+          }
+          sentMessage = true
+        } else if (Array.isArray(auto.icebreakers) && auto.icebreakers.length > 0) {
+          await runner.sendInteractiveIcebreakers("", "Welcome! Choose an option below to get started:", auto.icebreakers, { sourceType: "ad", sourceId })
+          sentMessage = true
+        }
+
+        if (auto.workflowId) {
+          const linkedWf = workflows.find(w => w.id === auto.workflowId) || await prisma.workflow.findFirst({
+            where: { id: auto.workflowId, organizationId: ctx.organizationId },
+            select: { id: true, name: true, triggerType: true, triggerValue: true, replyText: true, handoffToHuman: true, flow: true }
+          })
+          if (linkedWf) {
+            const flow = parseFlow(linkedWf.flow)
+            if (flow) {
+              await runner.setState(null)
+              await runner.run(linkedWf, flow, flow.nodes.find(n => n.type === "start")?.id, ctx.text)
+              return true
+            }
+          }
+        }
+
+        if (sentMessage) return true
+      }
+    } catch (autoErr) {
+      console.warn("[flows] error processing campaign automation:", autoErr)
+    }
+
     const adFlow = workflows.map(workflow => ({ workflow, flow: parseFlow(workflow.flow) })).map(item => ({ ...item, start: item.flow?.nodes.find(node => node.type === "start") }))
       .filter(item => item.start?.data.triggerType === "AD")
       .sort((a, b) => (b.start!.data.adIds || []).length - (a.start!.data.adIds || []).length)
@@ -422,7 +513,28 @@ export async function handleInboundMessage(ctx: InboundContext): Promise<boolean
     await runner.setState(null)
   }
 
-  if (!trigger) return false
+  if (!trigger) {
+    const rawLower = (ctx.text || "").toLowerCase().trim()
+    if (
+      rawLower.includes("other product") ||
+      rawLower === "other products" ||
+      rawLower.includes("catalog") ||
+      rawLower.includes("smeram-naturals.in") ||
+      rawLower.includes("visit our site") ||
+      rawLower.includes("site for shopping") ||
+      rawLower.includes("all product")
+    ) {
+      const catalogMsg = `🌿 *Smeram Naturals — Authentic Ayurvedic Product Catalog* 🛍️\n\nExplore our 100% natural, chemical-free wellness products:\n\n1️⃣ *Smeram Naturals Hair Oil (100ml)* — ₹349\n✨ Traditional Sneha Kalka Drava method. Stops hair fall & stimulates dense regrowth.\n👉 https://smeram-naturals.in/product/hair-oil\n\n2️⃣ *Smeram Naturals – Virali Thailam Ortho Joint Pain Oil (100ml)* — ₹379\n✨ Ancient herbal pain relief formulation for joints, back & muscles.\n👉 https://smeram-naturals.in/product/virali-thailam\n\n3️⃣ *Smeram Naturals – Ayurgold Face pack (100g)* — ₹349\n✨ Red Sanders, Wild Turmeric & Sandalwood for radiant, clear skin.\n👉 https://smeram-naturals.in/product/ayurgold-facepack\n\n4️⃣ *Smeram Naturals – Health Mix with Nuts (500g)* — ₹378\n✨ 24 Sprouted grains, millets & nuts for complete daily nutrition.\n👉 https://smeram-naturals.in/product/health-mix\n\n5️⃣ *Complete Ayurvedic Care Combo (4-in-1)* — ₹1,299 (Save ₹156)\n✨ Hair Oil + Virali Thailam + Face pack + Health Mix bundle.\n👉 https://smeram-naturals.in/product/ayurvedic-combo\n\n🛒 *Visit our official online store for shopping & deals:*\n👉 https://smeram-naturals.in/collections/all`
+
+      await runner.sendInteractiveIcebreakers(
+        "🌿 Smeram Naturals Catalog",
+        catalogMsg,
+        ["💰 Today's Offers", "📦 Track My Order", "🌿 Free Scalp Advice"]
+      )
+      return true
+    }
+    return false
+  }
   const flow = parseFlow(trigger.flow)
   if (!flow) { await runner.runLegacyRule(trigger); return true }
   const start = flow.nodes.find(node => node.type === "start")

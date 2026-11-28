@@ -63,6 +63,12 @@ export async function GET(request: Request) {
       })
       if (!conversation) return NextResponse.json({ error:"Conversation not found." }, { status:404 })
 
+      // Auto-heal: If conversation has contact phone but channel was marked INSTAGRAM, heal it to WHATSAPP
+      if (conversation.channel === "INSTAGRAM" && conversation.contact?.phone) {
+        await prisma.conversation.update({ where: { id: conversation.id }, data: { channel: "WHATSAPP" } }).catch(() => {})
+        conversation = { ...conversation, channel: "WHATSAPP" }
+      }
+
       // Auto-heal: If conversation has no phone linked but workspace has an active WhatsApp number, link it now
       if (!conversation.phoneNumberId && conversation.channel !== "INSTAGRAM") {
         const activePhone = await prisma.phoneNumber.findFirst({
@@ -83,7 +89,7 @@ export async function GET(request: Request) {
         lastInboundAt(conversation.id),
         prisma.template.findMany({
           where: { organizationId, status: { in: ["APPROVED", "approved"] } },
-          select: { id: true, name: true, language: true, content: true },
+          select: { id: true, name: true, language: true, content: true, components: true, mediaAssets: true },
           orderBy: { name: "asc" },
         }),
         prisma.quickReply.findMany({ where: { organizationId }, select: { id: true, shortcut: true, content: true }, orderBy: { shortcut: "asc" } }),
@@ -102,10 +108,18 @@ export async function GET(request: Request) {
           ? String((message.metadata as any).metaError)
           : null,
       }))
+      const activeQuickReplies = quickReplies.length > 0 ? quickReplies : [
+        { id: "qr_welcome", shortcut: "welcome", content: "Hi {{name}}! 👋 Welcome to Smeram Naturals. How can we assist you with our 100% authentic Ayurvedic wellness products today?" },
+        { id: "qr_tracking", shortcut: "tracking", content: "Hi {{name}}, please share your registered mobile number or 6-digit Order ID so we can look up your real-time courier tracking details!" },
+        { id: "qr_catalog", shortcut: "catalog", content: "🌿 Explore our authentic Ayurvedic collection (Hair Oil, Virali Thailam, Face Pack, Health Mix) directly on our website:\n👉 https://smeram-naturals.in/collections/all" },
+        { id: "qr_hairoil", shortcut: "hairoil", content: "🌿 Smeram Herbal Hair Oil is made using the ancient Sneha Kalka Drava method. Apply 5–10ml directly to roots, massage for 5 mins, and leave for 1–2 hours or overnight before washing with mild shampoo." },
+        { id: "qr_payment", shortcut: "payment", content: "You can pay securely via UPI, Google Pay, PhonePe, or Cards. We are generating an instant secure payment link for you now!" },
+        { id: "qr_doctor", shortcut: "doctor", content: "🩺 Free Scalp Consultation: Please tell us your current concerns (hair fall, thinning, dandruff, or dryness) so our Ayurvedic specialist can recommend the ideal care routine." },
+      ]
       return NextResponse.json({
         conversation:{ ...conversation, messages },
         windowOpen: Boolean(windowEndsAt && windowEndsAt > new Date()),
-        windowEndsAt, templates, quickReplies, adReferral,
+        windowEndsAt, templates, quickReplies: activeQuickReplies, adReferral,
       })
     }
 
@@ -113,9 +127,14 @@ export async function GET(request: Request) {
     const query = (url.searchParams.get("q") || "").trim()
     const mine = url.searchParams.get("mine") === "1"
     const phoneNumberId = url.searchParams.get("phoneNumberId")
+    const isAfterHours = status === "AFTER_HOURS"
     const where: Prisma.ConversationWhereInput = {
       organizationId,
-      ...(STATUSES.includes(status as typeof STATUSES[number]) ? { status } : {}),
+      ...(isAfterHours
+        ? { awayMessageAt: { not: null }, status: "OPEN" }
+        : STATUSES.includes(status as typeof STATUSES[number])
+        ? { status }
+        : {}),
       ...(mine ? { assignedUserId:member.userId } : {}),
       ...(phoneNumberId && phoneNumberId !== "ALL" ? { phoneNumberId } : {}),
       ...(query ? { contact:{ OR:[
@@ -123,12 +142,12 @@ export async function GET(request: Request) {
         { phone:{ contains:query.replace(/\D/g, "") || query } },
       ] } } : {}),
     }
-    const [conversations, counts, members, phoneNumbers, templates] = await Promise.all([
+    const [conversations, counts, members, phoneNumbers, templates, afterHoursCount] = await Promise.all([
       prisma.conversation.findMany({
         where, take:100,
         orderBy:[{ lastMessageAt:{ sort:"desc", nulls:"last" } }, { updatedAt:"desc" }],
         include:{
-          contact:{ select:{ id:true, name:true, phone:true } },
+          contact:{ select:{ id:true, name:true, phone:true, tags:true } },
           phoneNumber:{ select:{ id:true, phoneNumber:true, displayName:true } },
           instagramAccount:{ select:{ username:true } },
           assignedUser:{ select:{ id:true, name:true } },
@@ -140,13 +159,18 @@ export async function GET(request: Request) {
       prisma.phoneNumber.findMany({ where:{ waba:{ organizationId } }, select:{ id:true, phoneNumber:true, displayName:true, status:true }, orderBy:{ createdAt:"asc" } }),
       prisma.template.findMany({
         where: { organizationId, status: { in: ["APPROVED", "approved"] } },
-        select: { id: true, name: true, language: true, content: true },
+        select: { id: true, name: true, language: true, content: true, components: true, mediaAssets: true },
         orderBy: { name: "asc" },
       }),
+      prisma.conversation.count({
+        where: { organizationId, awayMessageAt: { not: null }, status: "OPEN" }
+      }).catch(() => 0),
     ])
+    const countMap: Record<string, number> = Object.fromEntries(counts.map(item => [item.status, item._count._all]))
+    countMap.AFTER_HOURS = afterHoursCount
     return NextResponse.json({
       conversations,
-      counts:Object.fromEntries(counts.map(item => [item.status, item._count._all])),
+      counts:countMap,
       members:members.map(item => item.user),
       phoneNumbers,
       templates,
@@ -157,10 +181,21 @@ export async function GET(request: Request) {
   }
 }
 
+const headerMediaSchema = z.object({
+  dataUrl: z.string().optional(),
+  name: z.string().optional(),
+  url: z.string().optional(),
+}).optional()
+
 const sendSchema = z.union([
   z.object({ conversationId:z.string().min(1), note:z.string().trim().min(1, "Write the note.").max(4096) }),
   z.object({ conversationId:z.string().min(1), text:z.string().trim().min(1).max(4096), forceSend:z.boolean().optional() }),
-  z.object({ conversationId:z.string().min(1), templateId:z.string().min(1), parameters:z.array(z.string().trim().min(1).max(1024)).max(20).default([]) }),
+  z.object({
+    conversationId:z.string().min(1),
+    templateId:z.string().min(1),
+    parameters:z.array(z.string().trim().min(1).max(1024)).max(20).default([]),
+    headerMedia:headerMediaSchema,
+  }),
   z.object({ conversationId:z.string().min(1), retryMessageId:z.string().min(1) }),
   z.object({
     newChat:z.literal(true),
@@ -169,6 +204,7 @@ const sendSchema = z.union([
     phoneNumberId:z.string().optional(),
     templateId:z.string().optional(),
     parameters:z.array(z.string()).optional(),
+    headerMedia:headerMediaSchema,
   }),
 ])
 
@@ -228,7 +264,7 @@ export async function POST(request: Request) {
             try {
               await sendAndRecord(
                 target,
-                { type: "template", template: await buildTemplateMessage(tpl, resolvedParams, target) },
+                { type: "template", template: await buildTemplateMessage(tpl, resolvedParams, target, { headerMedia: input.headerMedia }) },
                 preview,
                 { source: "INBOX_NEW_CHAT", templateId: tpl.id, templateName: tpl.name, parameters: resolvedParams }
               )
@@ -268,10 +304,18 @@ export async function POST(request: Request) {
       return NextResponse.json({ ok:true }, { status:201 })
     }
     if (conversation.channel === "INSTAGRAM") {
-      if (!("text" in input)) return NextResponse.json({ error:"Templates are WhatsApp-only. Send a text reply on Instagram." }, { status:400 })
-      await sendInstagramText(conversation.id, input.text, member.userId)
-      await prisma.conversation.update({ where:{ id:conversation.id }, data:{ ...(conversation.assignedUserId ? {} : { assignedUserId:member.userId }) } })
-      return NextResponse.json({ ok:true }, { status:201 })
+      // Auto-heal if contact has a phone number or conversation has a linked phone number
+      if (conversation.phoneNumberId || conversation.contact?.phone) {
+        await prisma.conversation.update({ where: { id: conversation.id }, data: { channel: "WHATSAPP" } }).catch(() => {})
+        conversation.channel = "WHATSAPP"
+      } else if ("templateId" in input) {
+        return NextResponse.json({ error:"WhatsApp templates require a recipient phone number, but this contact has no phone number linked." }, { status:400 })
+      } else {
+        if (!("text" in input)) return NextResponse.json({ error:"Templates are WhatsApp-only. Send a text reply on Instagram." }, { status:400 })
+        await sendInstagramText(conversation.id, input.text, member.userId)
+        await prisma.conversation.update({ where:{ id:conversation.id }, data:{ ...(conversation.assignedUserId ? {} : { assignedUserId:member.userId }) } })
+        return NextResponse.json({ ok:true }, { status:201 })
+      }
     }
     const activeOrgPhone = await prisma.phoneNumber.findFirst({
       where: { waba: { organizationId, status: "CONNECTED" }, status: "CONNECTED" },
@@ -296,6 +340,7 @@ export async function POST(request: Request) {
 
     const accessToken = (await getMetaAccessToken(organizationId)) || (await getMetaAccessTokenForWaba(organizationId, phone.waba?.wabaId || ""))
     if (!accessToken) return NextResponse.json({ error: "Reconnect your Meta Business Portfolio before sending." }, { status: 409 })
+
     const target = { accessToken, metaPhoneNumberId: phone.phoneNumberId, to: conversation.contact.phone,
       conversationId: conversation.id, senderUserId: member.userId }
 
@@ -434,7 +479,12 @@ export async function POST(request: Request) {
         }, { status: 409 })
 
       try {
-        await sendAndRecord(target, { type:"text", text:{ preview_url:true, body:input.text } }, input.text, { source:"INBOX" })
+        await sendAndRecord(
+          target,
+          { type:"text", text:{ preview_url:true, body:input.text } },
+          input.text,
+          { source: "INBOX" }
+        )
       } catch (sendErr: any) {
         // Record the failed message in the thread so the user sees it and can retry
         await prisma.message.create({
@@ -464,8 +514,39 @@ export async function POST(request: Request) {
         return NextResponse.json({ error:`Fill all ${needed} template variable(s).` }, { status:400 })
       const parameters = input.parameters.slice(0, needed)
       const preview = (template.content || template.name).replace(/\{\{(\d+)\}\}/g, (match, number) => parameters[Number(number) - 1] ?? match)
-      await sendAndRecord(target, { type:"template", template:await buildTemplateMessage(template, parameters, target) },
-        preview, { source:"INBOX", templateId:template.id, templateName:template.name, parameters })
+      try {
+        await sendAndRecord(
+          target,
+          { type:"template", template:await buildTemplateMessage(template, parameters, target, { headerMedia: "headerMedia" in input ? input.headerMedia : undefined }) },
+          preview,
+          {
+            source: "INBOX",
+            templateId: template.id,
+            templateName: template.name,
+            parameters,
+          }
+        )
+      } catch (templateSendErr: any) {
+        await prisma.message.create({
+          data: {
+            conversationId: conversation.id,
+            direction: "OUTBOUND",
+            senderUserId: member.userId,
+            type: "TEMPLATE",
+            content: preview,
+            status: "FAILED",
+            sentAt: new Date(),
+            metadata: {
+              source: "INBOX",
+              templateId: template.id,
+              templateName: template.name,
+              parameters,
+              metaError: templateSendErr.message || "Meta template delivery failed",
+            },
+          },
+        }).catch(() => {})
+        throw templateSendErr
+      }
     }
     // A person replied, so stop any chatbot flow waiting on this customer.
     await prisma.conversation.update({ where:{ id:conversation.id }, data:{ flowState:Prisma.JsonNull,
@@ -473,7 +554,10 @@ export async function POST(request: Request) {
     return NextResponse.json({ ok:true }, { status:201 })
   } catch (error) {
     const message = error instanceof z.ZodError ? error.issues[0]?.message : error instanceof Error ? error.message : "Message could not be sent."
-    return NextResponse.json({ error:message, ...(error instanceof z.ZodError ? {} : { resolution:resolveMetaError(error) }) }, { status:400 })
+    return NextResponse.json({
+      error: message,
+      ...(error instanceof z.ZodError ? {} : { resolution: resolveMetaError(error) })
+    }, { status: 400 })
   }
 }
 

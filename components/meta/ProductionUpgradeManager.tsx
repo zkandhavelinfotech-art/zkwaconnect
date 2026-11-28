@@ -362,7 +362,7 @@ export function ProductionUpgradeManager() {
             </div>
 
             <p style={{ fontSize: 12, color: "#64748b", margin: "0 0 14px", lineHeight: 1.5 }}>
-              The accounts and phone numbers below are dynamically queried from Meta Graph API under Business Portfolio <code>{data?.businessManagerId || "1707214344108990"}</code>. Click <strong>Auto-Activate</strong> to connect any number directly into your workspace without manual typing.
+              The accounts and phone numbers below are dynamically queried from Meta Graph API under Business Portfolio <code>{data?.businessManagerId || "Connected Portfolio"}</code>. Click <strong>Auto-Activate</strong> to connect any number directly into your workspace without manual typing.
             </p>
 
             {data?.livePhones && data.livePhones.length > 0 ? (
@@ -468,11 +468,11 @@ export function ProductionUpgradeManager() {
                   🌟 Path 1: Create 2nd WABA (Recommended)
                 </div>
                 <p style={{ fontSize: 11, color: "#7c2d12", margin: "0 0 12px", lineHeight: 1.5 }}>
-                  Portfolio <code>1707214344108990</code> can hold multiple WABAs. Create a 2nd WABA in Meta Business Suite, add +91 77957 83535 there, and click Rescan above — our app auto-detects and activates it with 1 click!
+                  Your Business Portfolio can hold multiple WABAs. Create a 2nd WABA in Meta Business Suite, add your number there, and click Rescan above — our app auto-detects and activates it with 1 click!
                 </p>
                 <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
                   <a
-                    href="https://business.facebook.com/latest/settings/whatsapp_accounts?business_id=1707214344108990"
+                    href={`https://business.facebook.com/latest/settings/whatsapp_accounts?business_id=${data?.businessManagerId || ""}`}
                     target="_blank"
                     rel="noreferrer"
                     style={{
@@ -589,7 +589,7 @@ export function ProductionUpgradeManager() {
                 </p>
                 <div style={{ display: "grid", gap: 8, margin: "0 0 12px" }}>
                   <div style={{ background: "#fff", border: "1px solid #fde68a", borderRadius: 8, padding: "10px 12px" }}>
-                    <strong>Option 1 (Recommended &bull; Keep Both Numbers):</strong> Create a separate official WABA under Business Portfolio <code>1707214344108990</code> in Meta Business Suite. Then paste its WABA ID &amp; Phone ID into <strong>Tab 2 (Manual Connect)</strong>.
+                    <strong>Option 1 (Recommended &bull; Keep Both Numbers):</strong> Create a separate official WABA under Business Portfolio in Meta Business Suite. Then paste its WABA ID &amp; Phone ID into <strong>Tab 2 (Manual Connect)</strong>.
                   </div>
                   <div style={{ background: "#fff", border: "1px solid #fde68a", borderRadius: 8, padding: "10px 12px" }}>
                     <strong>Option 2 (Unlock 2nd Number Slot):</strong> Add a payment method (Card/UPI) to WABA <code>{methodAWabaId}</code> in Meta WhatsApp Manager. Meta immediately raises the limit from 1 to 2 numbers (first 1,000 conversations/month remain 100% free).
@@ -597,7 +597,7 @@ export function ProductionUpgradeManager() {
                 </div>
                 <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
                   <a
-                    href="https://business.facebook.com/latest/settings/whatsapp_accounts?business_id=1707214344108990"
+                    href={`https://business.facebook.com/latest/settings/whatsapp_accounts?business_id=${data?.businessManagerId || ""}`}
                     target="_blank"
                     rel="noreferrer"
                     style={{
@@ -893,7 +893,7 @@ export function ProductionUpgradeManager() {
 
             <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
               <a
-                href={`https://business.facebook.com/latest/settings/whatsapp_accounts?business_id=${data?.businessManagerId || "1707214344108990"}`}
+                href={data?.businessManagerId ? `https://business.facebook.com/latest/settings/whatsapp_accounts?business_id=${data.businessManagerId}` : "https://business.facebook.com/latest/settings/whatsapp_accounts"}
                 target="_blank"
                 rel="noreferrer"
                 style={{

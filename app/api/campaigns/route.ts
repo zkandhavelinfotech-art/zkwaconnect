@@ -5,6 +5,7 @@ import { prisma }        from "@/lib/db/prisma"
 import { getSession }    from "@/lib/auth/session"
 import { getMetaAccessToken } from "@/lib/onboarding/context"
 import { metaGraph } from "@/lib/meta/graph"
+import { audienceWhere } from "@/lib/campaigns/audience"
 
 export const maxDuration=60
 
@@ -21,9 +22,11 @@ export async function GET(req: Request) {
     const url    = new URL(req.url)
     const status = url.searchParams.get("status")
     if (url.searchParams.has("estimate")) {
+      const audienceType = url.searchParams.get("audienceType") || (url.searchParams.get("labels") ? "TAGS" : "ALL")
       const labels = (url.searchParams.get("labels") || "").split(",").map(label => label.trim()).filter(Boolean)
-      const count = await prisma.contact.count({ where: { organizationId, optedIn: true,
-        ...(labels.length ? { OR: labels.map(label => ({ tags: { array_contains: [label] } })) } : {}) } })
+      const count = await prisma.contact.count({
+        where: await audienceWhere(organizationId, audienceType, labels)
+      })
       return NextResponse.json({ count })
     }
     const [campaigns, phoneNumbers, templates, audienceTags] = await Promise.all([
@@ -56,8 +59,8 @@ const createSchema = z.object({
   name: z.string().trim().min(2).max(100),
   phoneNumberId: z.string().min(1),
   templateId: z.string().min(1),
-  audienceType: z.enum(["ALL", "TAGS"]),
-  audienceLabels: z.array(z.string().trim().min(1).max(40)).max(20).default([]),
+  audienceType: z.enum(["ALL", "TAGS", "RETARGET"]),
+  audienceLabels: z.array(z.string().trim().min(1).max(80)).max(20).default([]),
   templateParameters: z.record(z.string().regex(/^\d{1,2}$/),z.string().max(1024)).default({}),
 })
 
@@ -67,6 +70,8 @@ export async function POST(req: Request) {
     const input = createSchema.parse(await req.json())
     if (input.audienceType === "TAGS" && input.audienceLabels.length === 0)
       return NextResponse.json({ error: "Choose at least one contact label." }, { status: 400 })
+    if (input.audienceType === "RETARGET" && input.audienceLabels.length === 0)
+      return NextResponse.json({ error: "Invalid retargeting campaign configuration." }, { status: 400 })
 
     const [phoneNumber, template] = await Promise.all([
       prisma.phoneNumber.findFirst({
@@ -81,14 +86,8 @@ export async function POST(req: Request) {
     if (template.wabaId !== phoneNumber.wabaId)
       return NextResponse.json({ error: "The selected template belongs to a different WhatsApp account." }, { status: 400 })
 
-    const audienceWhere = {
-      organizationId,
-      optedIn: true,
-      ...(input.audienceType === "TAGS" ? {
-        OR: input.audienceLabels.map(label => ({ tags: { array_contains: [label] } })),
-      } : {}),
-    }
-    const totalCount = await prisma.contact.count({ where: audienceWhere })
+    const audienceWhereClause = await audienceWhere(organizationId, input.audienceType, input.audienceLabels)
+    const totalCount = await prisma.contact.count({ where: audienceWhereClause })
     const campaign = await prisma.campaign.create({
       data: {
         organizationId,
@@ -96,7 +95,7 @@ export async function POST(req: Request) {
         templateId: template.id,
         name: input.name,
         audienceType: input.audienceType,
-        audienceLabels: input.audienceType === "TAGS" ? input.audienceLabels : undefined,
+        audienceLabels: input.audienceType !== "ALL" ? input.audienceLabels : undefined,
         templateParameters: input.templateParameters as Prisma.InputJsonValue,
         totalCount,
         status: "DRAFT",

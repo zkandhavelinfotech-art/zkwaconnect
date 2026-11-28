@@ -4,9 +4,14 @@ import { Prisma } from "@/generated/prisma/client"
 import { prisma } from "@/lib/db/prisma"
 import { getMetaAccessToken } from "@/lib/onboarding/context"
 import { handleInboundMessage } from "@/lib/flows/engine"
+import { sendAwayMessageIfClosed, autoAssignConversation } from "@/lib/inbox/automation"
 import { applyTemplateEvent } from "@/lib/whatsapp/template-events"
 import { emitEvent } from "@/lib/developer/webhooks"
 import { recordWhatsAppOrder } from "@/lib/commerce/orders"
+import { trackContactLeadCapi, trackOrderPurchaseCapi } from "@/lib/meta/capi"
+import { handleCodReply } from "@/lib/integrations/store"
+import { sendAndRecord } from "@/lib/whatsapp/send"
+import { generateOrderPaymentLink } from "@/lib/commerce/payment-links"
 
 export const runtime = "nodejs"
 
@@ -16,8 +21,28 @@ type IncomingMessage = {
   type: string
   timestamp?: string
   text?: { body?: string }
-  interactive?: { button_reply?: { id?: string; title?: string }; list_reply?: { id?: string; title?: string } }
+  interactive?: {
+    button_reply?: { id?: string; title?: string }
+    list_reply?: { id?: string; title?: string }
+    nfm_reply?: {
+      name?: string
+      body?: string
+      response_json?: string
+    }
+  }
   button?: { text?: string; payload?: string }
+  referral?: {
+    source_type?: string
+    source_id?: string
+    source_url?: string
+    headline?: string
+    body?: string
+    media_type?: string
+    image_url?: string
+    video_url?: string
+    thumbnail_url?: string
+    ctwa_clid?: string
+  }
   [key: string]: unknown
 }
 
@@ -144,16 +169,39 @@ async function processMessage(
   })
   if (prior) return
 
+  let flowData: Record<string, any> | null = null
+  if (message.interactive?.nfm_reply?.response_json) {
+    try {
+      flowData = JSON.parse(message.interactive.nfm_reply.response_json)
+    } catch {
+      flowData = null
+    }
+  }
+
   let body =
     message.text?.body ||
     message.interactive?.button_reply?.title ||
     message.interactive?.list_reply?.title ||
+    (flowData ? `📋 Flow Form Submitted: ${Object.entries(flowData).map(([k, v]) => `${k}: ${v}`).join(", ")}` : "") ||
     message.button?.text ||
     ""
   const replyId =
     message.interactive?.button_reply?.id ||
     message.interactive?.list_reply?.id ||
+    message.interactive?.nfm_reply?.name ||
     message.button?.payload
+
+  const normalizedText = (body || "").trim().toUpperCase()
+  let optedInValue = true
+  let isOptOutChange = false
+
+  if (["STOP", "UNSUBSCRIBE", "STOPPROMO", "CANCEL", "QUIT", "OPTOUT"].includes(normalizedText)) {
+    optedInValue = false
+    isOptOutChange = true
+  } else if (["START", "UNSTOP", "RESUME"].includes(normalizedText)) {
+    optedInValue = true
+    isOptOutChange = true
+  }
 
   const contact = await prisma.contact.upsert({
     where: { organizationId_phone: { organizationId, phone: message.from } },
@@ -162,9 +210,12 @@ async function processMessage(
       phone: message.from,
       name: profileName || null,
       source: "WHATSAPP_INBOUND",
-      optedIn: true,
+      optedIn: optedInValue,
     },
-    update: profileName ? { name: profileName } : {},
+    update: {
+      ...(profileName ? { name: profileName } : {}),
+      ...(isOptOutChange ? { optedIn: optedInValue } : {}),
+    },
   })
 
   let isNewConversation = false
@@ -226,6 +277,99 @@ async function processMessage(
     },
   })
 
+  // Automated Opt-Out Compliance (Meta & Telecom Policy: STOP, UNSUBSCRIBE, STOPPROMO)
+  if (isOptOutChange) {
+    const complianceText = !optedInValue
+      ? "You have been successfully unsubscribed from promotional broadcasts. You will no longer receive marketing messages from this business. Reply START at any time to re-subscribe."
+      : "Welcome back! 🙏 You have been successfully re-subscribed to promotional updates."
+
+    try {
+      const token = await getMetaAccessToken(organizationId)
+      if (token) {
+        await sendAndRecord(
+          {
+            accessToken: token,
+            metaPhoneNumberId: phoneNumber.phoneNumberId,
+            to: message.from,
+            conversationId: conversation.id,
+          },
+          { type: "text", text: { preview_url: false, body: complianceText } },
+          complianceText,
+          { source: "OPT_OUT_COMPLIANCE", action: optedInValue ? "SUBSCRIBE" : "UNSUBSCRIBE" }
+        ).catch(err => console.warn("[Webhook] Opt-out compliance reply error:", err))
+      }
+    } catch (e) {
+      console.warn("[Webhook] Opt-out compliance reply error:", e)
+    }
+  }
+
+  // Record Click-to-WhatsApp (CTWA) Ad Referral if arriving from an ad
+  if (message.referral) {
+    try {
+      await prisma.adReferral.create({
+        data: {
+          organizationId,
+          contactId: contact.id,
+          conversationId: conversation.id,
+          messageId: createdMessage.id,
+          sourceType: message.referral.source_type || "ad",
+          sourceId: message.referral.source_id ? String(message.referral.source_id) : null,
+          sourceUrl: message.referral.source_url || null,
+          headline: message.referral.headline || null,
+          body: message.referral.body || null,
+          mediaType: message.referral.media_type || null,
+          ctwaClid: message.referral.ctwa_clid || null,
+        },
+      })
+    } catch (refErr) {
+      console.warn("[Webhook] Could not persist AdReferral:", refErr)
+    }
+  }
+
+  // Meta WhatsApp Native Flow (In-Chat Form) Submission Handling
+  if (flowData) {
+    try {
+      trackContactLeadCapi(organizationId, contact.id, 250).catch(err => console.warn("[Webhook] CAPI Flow Lead error:", err))
+
+      const currentMeta = (contact.metadata && typeof contact.metadata === "object") ? (contact.metadata as Record<string, any>) : {}
+      await prisma.contact.update({
+        where: { id: contact.id },
+        data: {
+          metadata: {
+            ...currentMeta,
+            attributes: { ...(currentMeta.attributes || {}), ...flowData },
+            lastFlowSubmission: { date: new Date().toISOString(), fields: flowData },
+          },
+        },
+      }).catch(() => null)
+    } catch (e) {
+      console.warn("[Webhook] Flow lead update error:", e)
+    }
+  }
+
+  // Record Icebreaker tap analytics if message text matches common icebreakers
+  if (body) {
+    const rawText = body.trim()
+    const cleanLower = rawText.toLowerCase()
+    if (cleanLower.includes("hair oil") || cleanLower.includes("price") || cleanLower.includes("offer") || cleanLower.includes("track") || cleanLower.includes("order") || cleanLower.includes("consult") || cleanLower.includes("product") || cleanLower.includes("catalog") || cleanLower.includes("shop") || cleanLower.includes("स्मेरम") || cleanLower.includes("ஸ்மேரம்")) {
+      (async () => {
+        try {
+          const key = `icebreaker_analytics_${organizationId}`
+          const setting = await prisma.platformSetting.findUnique({ where: { key } }).catch(() => null)
+          let counts: Record<string, number> = setting?.value
+            ? (typeof setting.value === "string" ? JSON.parse(setting.value) : setting.value)
+            : {}
+          counts[rawText] = (counts[rawText] || 0) + 1
+          await prisma.platformSetting.upsert({
+            where: { key },
+            create: { key, value: counts as any, updatedAt: new Date() },
+            update: { value: counts as any, updatedAt: new Date() },
+          })
+        } catch {}
+      })()
+    }
+  }
+
   // Emit developer webhook event
   await emitEvent(organizationId, "message.received", {
     messageId: createdMessage.id,
@@ -238,10 +382,117 @@ async function processMessage(
     timestamp: message.timestamp,
   })
 
-  // Trigger automation flow engine if applicable
-  if (body || replyId || message.type === "order") {
+  // Automated Anti-RTO: 1-Click WhatsApp Cash on Delivery (COD) Confirmation / Cancellation / Prepay Conversion
+  let codAction: string | null = null
+  let codOrderId: string | null = null
+
+  if (replyId && /^cod_(confirm|cancel|prepay):(.+)$/.test(replyId)) {
+    const match = /^cod_(confirm|cancel|prepay):(.+)$/.exec(replyId)
+    if (match) {
+      codAction = match[1]
+      codOrderId = match[2]
+    }
+  } else if (body) {
+    const cleanLower = body.trim().toLowerCase()
+    if (["confirm order", "confirm", "yes, confirm order", "confirm my order", "✅ confirm order", "order confirmed"].includes(cleanLower)) {
+      codAction = "confirm"
+    } else if (["cancel order", "cancel", "no, cancel order", "cancel my order", "❌ cancel order", "order cancelled"].includes(cleanLower)) {
+      codAction = "cancel"
+    } else if (["pay online", "online payment", "prepaid", "₹50 off", "50 off", "convert to online", "pay online (₹50 off)"].some(k => cleanLower.includes(k))) {
+      codAction = "prepay"
+    }
+
+    if (codAction) {
+      const pendingCodOrder = await prisma.order.findFirst({
+        where: { organizationId, contactId: contact.id, codStatus: "PENDING" },
+        orderBy: { createdAt: "desc" },
+      })
+      if (pendingCodOrder) {
+        codOrderId = pendingCodOrder.id
+      }
+    }
+  }
+
+  // Handle Convert to Online Payment (Get ₹50 Off)
+  if (codAction === "prepay" && codOrderId) {
     try {
-      await handleInboundMessage({
+      const order = await prisma.order.findUnique({ where: { id: codOrderId } })
+      if (order) {
+        const originalTotal = Number(order.total)
+        const discountedTotal = Math.max(1, originalTotal - 50)
+        const payment = await generateOrderPaymentLink({
+          orderId: order.id,
+          organizationId,
+          customAmount: discountedTotal,
+          discountNote: "Flat ₹50 OFF Prepaid Discount",
+        })
+
+        const orderNum = order.orderNumber || `WA-${order.id.slice(-6)}`
+        const replyText = `🎉 *Special Offer Applied: Flat ₹50 OFF!*\n\nConvert your COD order *#${orderNum}* to Online Payment and get instant *₹50 OFF*!\n\nOriginal Amount: ~₹${originalTotal.toFixed(2)}~\n*Discounted Amount: ₹${discountedTotal.toFixed(2)}*\n\n💳 *Pay instantly via UPI (GPay / PhonePe) / Cards / NetBanking:*\n👉 ${payment.paymentUrl}\n\n⚡ Once paid, your order gets *Same-Day Express Dispatch* & 100% Guaranteed Delivery! 🚀`
+
+        const token = await getMetaAccessToken(organizationId)
+        if (token) {
+          await sendAndRecord(
+            {
+              accessToken: token,
+              metaPhoneNumberId: phoneNumber.phoneNumberId,
+              to: message.from,
+              conversationId: conversation.id,
+            },
+            { type: "text", text: { preview_url: true, body: replyText } },
+            `💳 Sent ₹50 OFF Prepaid conversion link for Order #${orderNum}`,
+            { source: "COD_PREPAY_CONVERT", orderId: codOrderId, discountedTotal }
+          ).catch(err => console.warn("[Webhook] COD prepay WhatsApp reply error:", err))
+        }
+        return
+      }
+    } catch (prepayErr) {
+      console.error("[Webhook] Failed to process COD prepay offer:", prepayErr)
+    }
+  }
+
+  if (codAction && codOrderId) {
+    try {
+      const codResult = await handleCodReply(organizationId, `cod_${codAction}:${codOrderId}`)
+      if (codResult === "confirmed" || codResult === "cancelled") {
+        const isConfirmed = codResult === "confirmed"
+        const replyText = isConfirmed
+          ? `🎉 *Cash on Delivery Order Confirmed!*\n\nThank you for verifying your order! Our warehouse team is packing your items and will dispatch them shortly.\n\nWe'll send you tracking details as soon as it ships.`
+          : `❌ *Order Cancelled*\n\nYour Cash on Delivery order has been cancelled. If this was a mistake, you can place a new order anytime!`
+
+        const token = await getMetaAccessToken(organizationId)
+        if (token) {
+          await sendAndRecord(
+            {
+              accessToken: token,
+              metaPhoneNumberId: phoneNumber.phoneNumberId,
+              to: message.from,
+              conversationId: conversation.id,
+            },
+            { type: "text", text: { preview_url: false, body: replyText } },
+            replyText,
+            { source: "COD_AUTO_REPLY", codResult, orderId: codOrderId }
+          ).catch(err => console.warn("[Webhook] COD WhatsApp reply error:", err))
+        }
+
+        if (isConfirmed) {
+          // Meta Conversions API (CAPI) Closed-Loop ROAS Purchase Event
+          trackOrderPurchaseCapi(organizationId, codOrderId).catch(capiErr =>
+            console.warn("[Webhook] COD CAPI Purchase dispatch error:", capiErr)
+          )
+        }
+        return
+      }
+    } catch (codErr) {
+      console.error("[Webhook] Failed to process COD reply:", codErr)
+    }
+  }
+
+  // Trigger automation flow engine if applicable
+  let flowHandled = false
+  if (body || replyId || message.type === "order" || message.referral) {
+    try {
+      flowHandled = await handleInboundMessage({
         organizationId,
         metaPhoneNumberId: phoneNumber.phoneNumberId,
         conversationId: conversation.id,
@@ -250,6 +501,12 @@ async function processMessage(
         text: body,
         replyId,
         welcome: isNewConversation,
+        referral: message.referral
+          ? {
+              sourceType: message.referral.source_type || "ad",
+              sourceId: message.referral.source_id ? String(message.referral.source_id) : undefined,
+            }
+          : undefined,
         order: message.type === "order" ? (message as any).order : undefined,
         getAccessToken: async () => {
           const accessToken = await getMetaAccessToken(organizationId)
@@ -259,6 +516,32 @@ async function processMessage(
       })
     } catch (flowErr) {
       console.error("[WEBHOOK_FLOW_TRIGGER_ERROR]", flowErr)
+    }
+  }
+
+  // If no automation workflow handled this inbound message, evaluate Business Hours & Out-of-Office (OOO) Rules
+  if (!flowHandled) {
+    try {
+      const awaySent = await sendAwayMessageIfClosed({
+        organizationId,
+        conversationId: conversation.id,
+        contactId: contact.id,
+        contactName: profileName || contact.name,
+        to: message.from,
+        metaPhoneNumberId: phoneNumber.phoneNumberId,
+        getAccessToken: async () => {
+          const accessToken = await getMetaAccessToken(organizationId)
+          if (!accessToken) throw new Error("No connected Meta token available.")
+          return accessToken
+        },
+      })
+
+      // If open during business hours (no away message sent), run agent auto-assignment if enabled
+      if (!awaySent) {
+        await autoAssignConversation(organizationId, conversation.id).catch(() => null)
+      }
+    } catch (inboxErr) {
+      console.warn("[WEBHOOK_INBOX_AUTOMATION_WARN]", inboxErr)
     }
   }
 }

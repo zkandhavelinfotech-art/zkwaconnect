@@ -8,7 +8,7 @@ import { graphVersion } from "@/lib/meta/graph"
 
 export type MediaKind = "image" | "video" | "document"
 export type MediaAsset = { path: string; mime: string; name: string; size: number }
-export type MediaAssets = { header?: MediaAsset; cards?: MediaAsset[]; cache?: Record<string, { id: string; at: string }> }
+export type MediaAssets = { header?: MediaAsset; cards?: MediaAsset[]; cache?: Record<string, { id: string; at: string }>; catalogId?: string; sections?: Array<{ title: string; productRetailerIds: string[] }> }
 
 // WhatsApp template media rules (document capped lower than Meta's 100 MB to keep uploads practical).
 export const MEDIA_RULES: Record<MediaKind, { mimes: string[]; maxBytes: number; label: string }> = {
@@ -88,18 +88,65 @@ export async function trackedButtonComponents(template: TemplateRow, context: Li
   return components
 }
 
+export type HeaderMediaInput = {
+  dataUrl?: string
+  name?: string
+  url?: string
+}
+
 // Builds the "template" object for a send: body variables, media header and carousel cards.
 export async function buildTemplateMessage(template: TemplateRow, bodyParameters: string[], target: { accessToken: string; metaPhoneNumberId: string },
-  options: { links?: Partial<LinkContext> | false } = {}) {
+  options: { links?: Partial<LinkContext> | false; headerMedia?: HeaderMediaInput } = {}) {
   const components = (Array.isArray(template.components) ? template.components : []) as MetaComponent[]
   const assets = (template.mediaAssets || {}) as MediaAssets
   const out: Record<string, unknown>[] = []
   const header = components.find(item => item.type?.toUpperCase() === "HEADER")
   const headerKind = header?.format?.toLowerCase() as MediaKind | undefined
   if (headerKind && ["image", "video", "document"].includes(headerKind)) {
-    if (!assets.header) throw new Error(`Template “${template.name}” has a ${headerKind} header but no stored file. Re-create it in ZKWAConnect to send it.`)
-    const id = await mediaIdForSend(template.id, "header", assets.header, target.metaPhoneNumberId, target.accessToken)
-    out.push({ type: "header", parameters: [{ type: headerKind, [headerKind]: { id, ...(headerKind === "document" ? { filename: assets.header.name } : {}) } }] })
+    if (options.headerMedia?.url) {
+      out.push({
+        type: "header",
+        parameters: [{
+          type: headerKind,
+          [headerKind]: {
+            link: options.headerMedia.url,
+            ...(headerKind === "document" && options.headerMedia.name ? { filename: options.headerMedia.name } : {})
+          }
+        }]
+      })
+    } else if (options.headerMedia?.dataUrl) {
+      const defaultName = `header_${Date.now()}.${headerKind === "image" ? "jpg" : headerKind === "video" ? "mp4" : "pdf"}`
+      const savedAsset = await saveTemplateMedia(options.headerMedia.dataUrl, options.headerMedia.name || defaultName, headerKind)
+      await prisma.template.update({
+        where: { id: template.id },
+        data: { mediaAssets: { ...assets, header: savedAsset } as Prisma.InputJsonValue }
+      }).catch(() => {})
+      const id = await mediaIdForSend(template.id, "header", savedAsset, target.metaPhoneNumberId, target.accessToken)
+      out.push({
+        type: "header",
+        parameters: [{
+          type: headerKind,
+          [headerKind]: {
+            id,
+            ...(headerKind === "document" ? { filename: savedAsset.name } : {})
+          }
+        }]
+      })
+    } else if (assets.header) {
+      const id = await mediaIdForSend(template.id, "header", assets.header, target.metaPhoneNumberId, target.accessToken)
+      out.push({
+        type: "header",
+        parameters: [{
+          type: headerKind,
+          [headerKind]: {
+            id,
+            ...(headerKind === "document" ? { filename: assets.header.name } : {})
+          }
+        }]
+      })
+    } else {
+      throw new Error(`Template “${template.name}” has a ${headerKind} header but no file is attached. Please upload a ${headerKind} file or enter a media URL.`)
+    }
   }
   if (bodyParameters.length) out.push({ type: "body", parameters: bodyParameters.map(text => ({ type: "text", text })) })
   const carousel = components.find(item => item.type?.toUpperCase() === "CAROUSEL")

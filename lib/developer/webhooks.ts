@@ -15,6 +15,7 @@ export const WEBHOOK_EVENTS = {
   "contact.opted_out": "A contact replied STOP (unsubscribed from marketing)",
   "contact.opted_in": "A contact replied START (subscribed again)",
   "link.clicked": "A tracked link in a message was clicked",
+  "inbox.after_hours_received": "An inbound chat was received outside operational hours (OOO reply sent)",
 } as const
 export type WebhookEvent = keyof typeof WEBHOOK_EVENTS | "webhook.test"
 

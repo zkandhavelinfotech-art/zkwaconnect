@@ -5,6 +5,7 @@ import { prisma } from "@/lib/db/prisma"
 import { getMetaAccessToken } from "@/lib/onboarding/context"
 import { sendAndRecord } from "@/lib/whatsapp/send"
 import { itemsOf, itemsText } from "@/lib/commerce/orders"
+import { sweepAbandonedCartSequences } from "@/lib/commerce/abandoned-cart"
 
 export const runtime = "nodejs"
 
@@ -122,78 +123,16 @@ export async function POST(request: Request) {
       return NextResponse.json({ ok: true, message: "Abandoned cart recovery bot settings saved." })
     }
 
-    // Sweep and recover: send WhatsApp alerts for orders older than delayMinutes
-    const setting = await prisma.platformSetting.findUnique({
-      where: { key: `${SETTING_PREFIX}:${organizationId}` },
-    })
-    const config = (setting?.value as Record<string, unknown>) || {
-      enabled: true,
-      delayMinutes: 30,
-      discountCode: "SAVE10",
-    }
-
-    const delayMinutes = Number(config.delayMinutes) || 30
-    const cutoff = new Date(Date.now() - delayMinutes * 60 * 1000)
-
-    const candidates = await prisma.order.findMany({
-      where: {
-        organizationId,
-        status: { in: ["CHECKOUT", "NEW"] },
-        createdAt: { lte: cutoff },
-        customerPhone: { not: null },
-      },
-      include: {
-        contact: true,
-      },
-      take: 20,
-    })
-
-    const phoneRecord = await prisma.phoneNumber.findFirst({
-      where: { waba: { organizationId }, status: "CONNECTED" },
-    })
-
-    const accessToken = await getMetaAccessToken(organizationId)
-    let processed = 0
-    let alerted = 0
-
-    for (const order of candidates) {
-      processed++
-      const phone = order.customerPhone?.replace(/\D/g, "")
-      if (!phone) continue
-
-      const items = itemsOf(order.items)
-      const summary = itemsText(items)
-      const discount = String(config.discountCode || "SAVE10")
-
-      // Message content
-      const text = `Hi ${order.customerName || "there"}! 👋 We noticed you left *${summary}* in your cart (Total: ₹${order.total}).\n\nComplete your order now with *${discount}* for an exclusive discount! Click here to review and checkout: ${order.checkoutUrl || `https://zkwaconnect.in/pay/${order.orderNumber}`}`
-
-      if (accessToken && phoneRecord) {
-        try {
-          await sendAndRecord(
-            {
-              accessToken,
-              metaPhoneNumberId: phoneRecord.phoneNumberId,
-              to: phone,
-              conversationId: order.conversationId || "",
-              senderUserId: userId,
-            },
-            { type: "text", text: { body: text, preview_url: true } },
-            text,
-            { source: "ABANDONED_CART_BOT" }
-          )
-          alerted++
-        } catch {
-          // If 24h window closed, continue
-        }
-      }
-    }
+    // Execute 2-step automated sequence (Step 1 at 15m, Step 2 at 6h with 10% coupon)
+    const sweep = await sweepAbandonedCartSequences(organizationId)
 
     return NextResponse.json({
       ok: true,
-      message: `Recovery sweep completed. Scanned ${processed} abandoned cart(s), sent ${alerted} WhatsApp alert(s).`,
-      processed,
-      alerted,
+      message: `2-Step Recovery sweep completed: Sent ${sweep.step1Sent} Step 1 reminder(s) (15m checkout button) and ${sweep.step2Sent} Step 2 offer(s) (6h 10% discount).`,
+      step1Sent: sweep.step1Sent,
+      step2Sent: sweep.step2Sent,
+      skipped: sweep.skipped,
+      errors: sweep.errors,
     })
   } catch (error) {
     return NextResponse.json(

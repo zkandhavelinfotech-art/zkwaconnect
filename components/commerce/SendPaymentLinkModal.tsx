@@ -22,6 +22,7 @@ export function SendPaymentLinkModal({
   onSuccess?: (paymentUrl: string) => void
 }) {
   const [method, setMethod] = useState<"UPI" | "RAZORPAY">("UPI")
+  const [amount, setAmount] = useState<number>(order.total ? Number(order.total) : 0)
   const [upiVpa, setUpiVpa] = useState("7824055634@okbizaxis")
   const [payeeName, setPayeeName] = useState("ZKCommerce")
   const [customNote, setCustomNote] = useState("Please complete payment to start processing your order.")
@@ -42,6 +43,7 @@ export function SendPaymentLinkModal({
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           orderId: order.id,
+          amount: amount > 0 ? amount : undefined,
           method,
           upiVpa,
           payeeName,
@@ -163,6 +165,35 @@ export function SendPaymentLinkModal({
           </div>
         ) : (
           <form onSubmit={handleGenerateAndSend} style={{ display: "grid", gap: 12 }}>
+            {/* PAYMENT AMOUNT */}
+            <div>
+              <label style={{ display: "block", fontSize: 11, fontWeight: 800, color: "#475569", marginBottom: 4 }}>
+                PAYMENT AMOUNT (₹ INR)
+              </label>
+              <div style={{ position: "relative" }}>
+                <span style={{ position: "absolute", left: 10, top: 9, fontSize: 13, fontWeight: 700, color: "#64748b" }}>₹</span>
+                <input
+                  type="number"
+                  step="0.01"
+                  min="1"
+                  required
+                  value={amount || ""}
+                  onChange={e => setAmount(parseFloat(e.target.value) || 0)}
+                  placeholder="e.g. 499.00"
+                  style={{
+                    width: "100%",
+                    boxSizing: "border-box",
+                    border: "1.5px solid #cbd5e1",
+                    borderRadius: 8,
+                    padding: "8px 10px 8px 24px",
+                    fontSize: 14,
+                    fontWeight: 700,
+                    color: "#0f172a",
+                  }}
+                />
+              </div>
+            </div>
+
             {/* PAYMENT METHOD SELECTOR */}
             <div>
               <label style={{ display: "block", fontSize: 11, fontWeight: 800, color: "#475569", marginBottom: 6 }}>

@@ -13,10 +13,18 @@ export function AuthCard({ title, subtitle, children }: { title: string; subtitl
       {subtitle && <p style={{ fontSize: 13, color: "#64748b", margin: "0 0 22px", lineHeight: 1.5 }}>{subtitle}</p>}
       {children}
     </div>
-    <div style={{ marginTop: 16, fontSize: 11, display: "flex", gap: 14 }}>
-      {[["Privacy", "/privacy"], ["Terms", "/terms"], ["Refunds", "/refund-policy"]].map(([text, href]) =>
-        <a key={href} href={href} style={{ color: "rgba(255,255,255,.55)", textDecoration: "none" }}>{text}</a>)}
-    </div>
+    <footer style={{ marginTop: 20, fontSize: 12, display: "flex", gap: 16, flexWrap: "wrap", justifyContent: "center" }}>
+      {[
+        ["Privacy Policy", "/privacy-policy"],
+        ["Terms of Service", "/terms-of-service"],
+        ["Refund Policy", "/refund-policy"],
+        ["Data Deletion", "/data-deletion"],
+      ].map(([text, href]) => (
+        <a key={href} href={href} style={{ color: "rgba(255,255,255,.7)", textDecoration: "none", fontWeight: 600 }}>
+          {text}
+        </a>
+      ))}
+    </footer>
   </div>
 }
 

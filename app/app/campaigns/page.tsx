@@ -2,34 +2,94 @@
 import { useEffect, useState } from "react"
 
 type Phone = { id:string; phoneNumber:string; displayName:string|null; wabaId:string }
-type Template = { id:string; name:string; language:string; status:string; content:string|null }
+type Template = { id:string; name:string; language:string; status:string; content:string|null; components?:any }
 type Campaign = {
   id:string; name:string; status:string; audienceType:string; totalCount:number; sentCount:number;
-  deliveredCount:number; readCount:number; failedCount:number; createdAt:string;
+  deliveredCount:number; readCount:number; failedCount:number; createdAt:string; scheduledAt?:string|null;
+  phoneNumberId:string; templateId?:string|null; audienceLabels?:string[]|null; templateParameters?:Record<string,string>|null;
   phoneNumber:{displayName:string|null;phoneNumber:string}; template:{name:string;language:string;status:string;content:string|null}|null
 }
-const inputStyle: React.CSSProperties = {width:"100%",boxSizing:"border-box",minHeight:40,padding:"8px 10px",
-  border:"1px solid #cbd5d3",borderRadius:6,fontSize:13,color:"#183633",background:"#fff"}
+
+const inputStyle: React.CSSProperties = {
+  width:"100%",boxSizing:"border-box",minHeight:38,padding:"8px 11px",
+  border:"1.5px solid #cbd5e1",borderRadius:8,fontSize:13,color:"#0f172a",background:"#fff",outline:"none"
+}
+
+const STATUS_STYLE: Record<string, { bg: string; border: string; color: string; label: string }> = {
+  DRAFT: { bg: "#f1f5f9", border: "#cbd5e1", color: "#475569", label: "Draft" },
+  SCHEDULED: { bg: "#eff6ff", border: "#bfdbfe", color: "#1d4ed8", label: "Scheduled" },
+  RUNNING: { bg: "#f0fdf4", border: "#86efac", color: "#166534", label: "Sending ●" },
+  STARTING: { bg: "#f0fdf4", border: "#86efac", color: "#166534", label: "Starting…" },
+  COMPLETED: { bg: "#ecfdf5", border: "#a7f3d0", color: "#065f46", label: "Completed" },
+  PAUSED: { bg: "#fffbeb", border: "#fde68a", color: "#b45309", label: "Paused" },
+  FAILED: { bg: "#fef2f2", border: "#fecaca", color: "#991b1b", label: "Failed" },
+  CANCELLED: { bg: "#f8fafc", border: "#e2e8f0", color: "#64748b", label: "Cancelled" },
+}
 
 export default function CampaignsPage() {
   const [campaigns,setCampaigns]=useState<Campaign[]>([])
   const [phones,setPhones]=useState<Phone[]>([])
   const [templates,setTemplates]=useState<Template[]>([])
+  const [audienceTags,setAudienceTags]=useState<{tag:string;count:number}[]>([])
+  const [throttleReports, setThrottleReports] = useState<any[]>([])
+  
+  // Create state
+  const [createOpen, setCreateOpen] = useState(false)
   const [name,setName]=useState("")
   const [phoneNumberId,setPhoneNumberId]=useState("")
   const [templateId,setTemplateId]=useState("")
   const [templateParameters,setTemplateParameters]=useState<Record<string,string>>({})
   const [audienceType,setAudienceType]=useState<"ALL"|"TAGS">("ALL")
   const [labels,setLabels]=useState<string[]>([])
-  const [audienceTags,setAudienceTags]=useState<{tag:string;count:number}[]>([])
+  const [sendPacing,setSendPacing]=useState("AUTO")
   const [estimate,setEstimate]=useState<number|null>(null)
-  const [loading,setLoading]=useState(true)
   const [saving,setSaving]=useState(false)
+
+  // Edit state
+  const [editingCampaign, setEditingCampaign] = useState<Campaign | null>(null)
+  const [editName, setEditName] = useState("")
+  const [editPhoneNumberId, setEditPhoneNumberId] = useState("")
+  const [editTemplateId, setEditTemplateId] = useState("")
+  const [editAudienceType, setEditAudienceType] = useState<"ALL" | "TAGS">("ALL")
+  const [editLabels, setEditLabels] = useState<string[]>([])
+  const [editParameters, setEditParameters] = useState<Record<string, string>>({})
+  const [editEstimate, setEditEstimate] = useState<number | null>(null)
+  const [updating, setUpdating] = useState(false)
+  const [deletingId, setDeletingId] = useState<string | null>(null)
+
+  async function deleteCampaign(id: string, name: string) {
+    if (!window.confirm(`Are you sure you want to delete campaign "${name}"?`)) return
+    setDeletingId(id)
+    try {
+      const res = await fetch(`/api/campaigns?id=${id}`, { method: "DELETE" })
+      if (!res.ok) {
+        const body = await res.json()
+        throw new Error(body.error || "Failed to delete campaign.")
+      }
+      setEditingCampaign(null)
+      setRefresh(v => v + 1)
+    } catch (err: any) {
+      alert(err.message || "Could not delete campaign.")
+    } finally {
+      setDeletingId(null)
+    }
+  }
+
+  // Smart Retargeting state (AiSensy-Style Engine)
+  const [retargetModalCampaign, setRetargetModalCampaign] = useState<Campaign | null>(null)
+  const [retargetFilter, setRetargetFilter] = useState<"READ" | "UNREAD" | "FAILED" | "DELIVERED">("READ")
+  const [retargetTemplateId, setRetargetTemplateId] = useState("")
+  const [retargetParameters, setRetargetParameters] = useState<Record<string, string>>({})
+  const [retargetName, setRetargetName] = useState("")
+  const [retargeting, setRetargeting] = useState(false)
+
+  const [loading,setLoading]=useState(true)
   const [launchingId,setLaunchingId]=useState("")
   const [error,setError]=useState("")
   const [notice,setNotice]=useState("")
   const [refresh,setRefresh]=useState(0)
 
+  // Load initial campaigns, phones, templates, tags
   useEffect(()=>{
     let active=true
     setLoading(true)
@@ -37,13 +97,25 @@ export default function CampaignsPage() {
       .then(async response=>{
         const body=await response.json()
         if(!response.ok) throw new Error(body.error||"Could not load campaigns.")
-        if(active){setCampaigns(body.campaigns||[]);setPhones(body.phoneNumbers||[]);setTemplates(body.templates||[]);setAudienceTags(body.audienceTags||[])}
+        if(active){
+          setCampaigns(body.campaigns||[])
+          setPhones(body.phoneNumbers||[])
+          setTemplates(body.templates||[])
+          setAudienceTags(body.audienceTags||[])
+          if(body.phoneNumbers?.length && !phoneNumberId) setPhoneNumberId(body.phoneNumbers[0].id)
+        }
       })
       .catch(reason=>{if(active)setError(reason instanceof Error?reason.message:"Could not load campaigns.")})
       .finally(()=>{if(active)setLoading(false)})
+
+    fetch("/api/campaigns/throttle")
+      .then(r => r.json())
+      .then(d => { if (active && d.phoneNumbers) setThrottleReports(d.phoneNumbers) })
+      .catch(() => null)
     return ()=>{active=false}
   },[refresh])
 
+  // Live estimate for Create form
   useEffect(()=>{
     let active=true
     setEstimate(null)
@@ -53,11 +125,26 @@ export default function CampaignsPage() {
     return ()=>{active=false}
   },[audienceType,labels,refresh])
 
-  const selectedTemplate=templates.find(template=>template.id===templateId)
-  const templateVariables=[...new Set([...(selectedTemplate?.content||"").matchAll(/\{\{(\d+)\}\}/g)].map(match=>match[1]))]
-    .sort((a,b)=>Number(a)-Number(b))
+  // Live estimate for Edit form
+  useEffect(() => {
+    if (!editingCampaign) return
+    let active = true
+    setEditEstimate(null)
+    const query = new URLSearchParams({ estimate: "1", labels: editAudienceType === "TAGS" ? editLabels.join(",") : "" })
+    if (editAudienceType === "TAGS" && !editLabels.length) { setEditEstimate(0); return }
+    fetch(`/api/campaigns?${query.toString()}`).then(r => r.json()).then(b => { if (active && typeof b.count === "number") setEditEstimate(b.count) }).catch(() => {})
+    return () => { active = false }
+  }, [editingCampaign, editAudienceType, editLabels])
 
-  async function createCampaign(event:React.FormEvent){
+  const selectedTemplate = templates.find(template => template.id === templateId)
+  const templateVariables = [...new Set([...(selectedTemplate?.content || "").matchAll(/\{\{(\d+)\}\}/g)].map(match => match[1]))]
+    .sort((a,b) => Number(a) - Number(b))
+
+  const editSelectedTemplate = templates.find(template => template.id === editTemplateId)
+  const editTemplateVariables = [...new Set([...(editSelectedTemplate?.content || "").matchAll(/\{\{(\d+)\}\}/g)].map(match => match[1]))]
+    .sort((a,b) => Number(a) - Number(b))
+
+  async function createCampaign(event:React.FormEvent, launchImmediately = false){
     event.preventDefault();setSaving(true);setError("");setNotice("")
     try{
       const response=await fetch("/api/campaigns",{method:"POST",headers:{"Content-Type":"application/json"},
@@ -65,10 +152,105 @@ export default function CampaignsPage() {
           audienceLabels:audienceType==="TAGS"?labels:[],templateParameters})})
       const body=await response.json()
       if(!response.ok)throw new Error(body.error||"Could not save campaign draft.")
-      setNotice(`Draft saved for ${body.campaign.totalCount} opted-in contact(s). Click Launch in the list below to send.`)
-      setName("");setLabels([]);setTemplateParameters({});setRefresh(value=>value+1)
+      
+      if (launchImmediately && body.campaign?.id) {
+        await launchCampaign(body.campaign.id)
+      } else {
+        setNotice(`✓ Draft saved for ${body.campaign.totalCount} opted-in contact(s). Click Launch in the list below to send.`)
+      }
+      setName("");setLabels([]);setTemplateParameters({});setCreateOpen(false);setRefresh(value=>value+1)
     }catch(reason){setError(reason instanceof Error?reason.message:"Could not save campaign draft.")}
     finally{setSaving(false)}
+  }
+
+  function startEditing(c: Campaign) {
+    setEditingCampaign(c)
+    setEditName(c.name)
+    setEditPhoneNumberId(c.phoneNumberId)
+    setEditTemplateId(c.templateId || "")
+    setEditAudienceType((c.audienceType as "ALL" | "TAGS") || "ALL")
+    setEditLabels(Array.isArray(c.audienceLabels) ? (c.audienceLabels as string[]) : [])
+    setEditParameters(c.templateParameters && typeof c.templateParameters === "object" ? (c.templateParameters as Record<string, string>) : {})
+    setError("")
+    setNotice("")
+  }
+
+  async function saveCampaignEdits(launchNow = false) {
+    if (!editingCampaign) return
+    setUpdating(true)
+    setError("")
+    setNotice("")
+    try {
+      const res = await fetch(`/api/campaigns/${editingCampaign.id}`, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          name: editName,
+          phoneNumberId: editPhoneNumberId,
+          templateId: editTemplateId,
+          audienceType: editAudienceType,
+          audienceLabels: editAudienceType === "TAGS" ? editLabels : [],
+          templateParameters: editParameters,
+        }),
+      })
+      const json = await res.json()
+      if (!res.ok) throw new Error(json.error || "Failed to update campaign.")
+
+      if (launchNow) {
+        setEditingCampaign(null)
+        await launchCampaign(editingCampaign.id)
+      } else {
+        setNotice(`✓ Campaign "${editName}" updated successfully!`)
+        setEditingCampaign(null)
+        setRefresh(v => v + 1)
+      }
+    } catch (err: any) {
+      setError(err.message || "Failed to update campaign.")
+    } finally {
+      setUpdating(false)
+    }
+  }
+
+  function openRetargetModal(c: Campaign) {
+    setRetargetModalCampaign(c)
+    setRetargetFilter("READ")
+    setRetargetName(`[Retarget - Read] ${c.name}`)
+    setRetargetTemplateId(c.templateId || "")
+    setRetargetParameters({})
+  }
+
+  async function createRetargetCampaign(e: React.FormEvent, launchNow: boolean) {
+    e.preventDefault()
+    if (!retargetModalCampaign) return
+    setRetargeting(true)
+    setError(""); setNotice("")
+    try {
+      const res = await fetch("/api/campaigns", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          name: retargetName,
+          phoneNumberId: retargetModalCampaign.phoneNumberId,
+          templateId: retargetTemplateId,
+          audienceType: "RETARGET",
+          audienceLabels: [retargetModalCampaign.id, retargetFilter],
+          templateParameters: retargetParameters,
+        })
+      })
+      const body = await res.json()
+      if (!res.ok) throw new Error(body.error || "Failed to create retargeting campaign.")
+      if (launchNow && body.campaign?.id) {
+        await launchCampaign(body.campaign.id)
+      } else {
+        setNotice(`✓ Retargeting campaign draft "${retargetName}" created! Launch it when ready.`)
+      }
+      setRetargetModalCampaign(null)
+      setRefresh(v => v + 1)
+    } catch (err: any) {
+      setError(err.message || "Failed to create retargeting campaign.")
+    } finally {
+      setRetargeting(false)
+    }
   }
 
   async function launchCampaign(id:string){
@@ -83,76 +265,964 @@ export default function CampaignsPage() {
     finally{setLaunchingId("")}
   }
 
+  const approvedTemplates = templates.filter(t => t.status === "APPROVED")
+
   return (
-    <div>
-      <div style={{marginBottom:20}}>
-        <h1 style={{fontFamily:"Sora,sans-serif",fontSize:22,fontWeight:700,color:"#0f172a",margin:0}}>Campaigns</h1>
-        <p style={{fontSize:13,color:"#64748b",margin:"4px 0 0"}}>Send approved WhatsApp templates to opted-in contacts. Target everyone or pick contact tags.</p>
+    <div style={{ maxWidth: 1200, margin: "0 auto", paddingBottom: 60 }}>
+      {/* Header bar */}
+      <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", gap: 16, marginBottom: 20, flexWrap: "wrap" }}>
+        <div>
+          <h1 style={{ fontFamily: "Sora, sans-serif", fontSize: 24, fontWeight: 800, color: "#0f172a", margin: 0 }}>
+            WhatsApp Campaigns
+          </h1>
+          <p style={{ fontSize: 13, color: "#64748b", margin: "4px 0 0" }}>
+            Broadcast approved WhatsApp templates to opted-in audiences, edit campaign drafts, and track delivery analytics.
+          </p>
+        </div>
+        <button
+          type="button"
+          onClick={() => { setCreateOpen(v => !v); setEditingCampaign(null) }}
+          style={{
+            background: createOpen ? "#e2e8f0" : "#075e54",
+            color: createOpen ? "#334155" : "#fff",
+            border: 0,
+            borderRadius: 8,
+            padding: "10px 18px",
+            fontSize: 13,
+            fontWeight: 800,
+            cursor: "pointer",
+            display: "inline-flex",
+            alignItems: "center",
+            gap: 6,
+            boxShadow: createOpen ? "none" : "0 2px 6px rgba(7,94,84,0.3)"
+          }}
+        >
+          <span>{createOpen ? "✕ Close Form" : "➕ Create New Campaign"}</span>
+        </button>
       </div>
 
-      {error&&<div role="alert" style={{padding:11,background:"#fff1f0",color:"#9f2d22",borderRadius:6,marginBottom:14,fontSize:13}}>{error}</div>}
-      {notice&&<div role="status" style={{padding:11,background:"#eaf8f1",color:"#176b4b",borderRadius:6,marginBottom:14,fontSize:13}}>{notice}</div>}
+      {error && <div role="alert" style={{ padding: "12px 16px", background: "#fef2f2", border: "1px solid #fecaca", color: "#991b1b", borderRadius: 8, marginBottom: 16, fontSize: 13, fontWeight: 600 }}>{error}</div>}
+      {notice && <div role="status" style={{ padding: "12px 16px", background: "#f0fdf4", border: "1px solid #bbf7d0", color: "#166534", borderRadius: 8, marginBottom: 16, fontSize: 13, fontWeight: 700 }}>{notice}</div>}
 
-      <section style={{background:"#fff",border:"1px solid #e2e8f0",borderRadius:8,padding:20,marginBottom:18}}>
-        <h2 style={{fontFamily:"Sora,sans-serif",fontSize:15,margin:"0 0 14px",color:"#183633"}}>New campaign</h2>
-        {!phones.length||!templates.some(template=>template.status==="APPROVED") ? <div style={{fontSize:13,color:"#647b77"}}>
-          Connect a WhatsApp number and sync an approved template before creating a campaign. <a href="/app/templates" style={{color:"#087763",fontWeight:700}}>Open templates</a>
-        </div> : <form onSubmit={createCampaign}>
-          <div style={{display:"grid",gridTemplateColumns:"repeat(auto-fit,minmax(min(100%,220px),1fr))",gap:12}}>
-            <label><span style={{display:"block",fontSize:11,fontWeight:700,color:"#526763",marginBottom:6}}>Campaign name</span>
-              <input required minLength={2} maxLength={100} value={name} onChange={event=>setName(event.target.value)} style={inputStyle}/></label>
-            <label><span style={{display:"block",fontSize:11,fontWeight:700,color:"#526763",marginBottom:6}}>WhatsApp number</span>
-              <select required value={phoneNumberId} onChange={event=>setPhoneNumberId(event.target.value)} style={inputStyle}>
-                <option value="">Select a connected number</option>{phones.map(phone=><option key={phone.id} value={phone.id}>{phone.displayName||phone.phoneNumber} · {phone.phoneNumber}</option>)}
-              </select></label>
-            <label><span style={{display:"block",fontSize:11,fontWeight:700,color:"#526763",marginBottom:6}}>Approved template</span>
-              <select required value={templateId} onChange={event=>{setTemplateId(event.target.value);setTemplateParameters({})}} style={inputStyle}>
-                <option value="">Select template</option>{templates.filter(template=>template.status==="APPROVED").map(template=><option key={template.id} value={template.id}>{template.name} · {template.language}</option>)}
-              </select></label>
-            <label><span style={{display:"block",fontSize:11,fontWeight:700,color:"#526763",marginBottom:6}}>Audience</span>
-              <select value={audienceType} onChange={event=>setAudienceType(event.target.value as "ALL"|"TAGS")} style={inputStyle}>
-                <option value="ALL">All opted-in contacts</option><option value="TAGS">Contacts with selected tags</option>
-              </select></label>
+      {/* Smart Broadcast Throttle & Tier Warming Banner (Anti-Ban Guard) */}
+      {throttleReports.length > 0 && (
+        <section style={{ background: "#ffffff", border: "1px solid #cbd5e1", borderRadius: 12, padding: "14px 18px", marginBottom: 20, boxShadow: "0 2px 6px rgba(0,0,0,0.03)" }}>
+          <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: 10, marginBottom: 10 }}>
+            <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
+              <span style={{ fontSize: 18 }}>🛡️</span>
+              <h3 style={{ fontFamily: "Sora, sans-serif", fontSize: 13, fontWeight: 800, margin: 0, color: "#0f172a" }}>
+                Smart Broadcast Throttle &amp; Tier Warming (Anti-Ban &amp; Meta 24-hr Policy Engine)
+              </h3>
+            </div>
+            <span style={{ fontSize: 11, color: "#166534", background: "#f0fdf4", border: "1px solid #bbf7d0", padding: "2px 8px", borderRadius: 12, fontWeight: 700 }}>
+              ⚡ Dynamic Jitter (25ms–75ms) &amp; 24-hr Quota Watchdog Active
+            </span>
           </div>
-          {audienceType==="TAGS"&&<div style={{marginTop:12}}>
-            <span style={{display:"block",fontSize:11,fontWeight:700,color:"#526763",marginBottom:6}}>Send to contacts with any of these tags</span>
-            {audienceTags.length?<div style={{display:"flex",gap:6,flexWrap:"wrap"}}>{audienceTags.map(item=>{
-              const on=labels.includes(item.tag)
-              return <button type="button" key={item.tag} onClick={()=>setLabels(current=>on?current.filter(label=>label!==item.tag):[...current,item.tag])}
-                style={{border:`1px solid ${on?"#075e54":"#d7e2df"}`,background:on?"#075e54":"#fff",color:on?"#fff":"#365b57",borderRadius:14,
-                  padding:"5px 11px",fontSize:11,cursor:"pointer"}}>{on?"✓ ":""}{item.tag} · {item.count}</button>})}</div>:
-              <div style={{fontSize:12,color:"#8a5b00"}}>No opted-in contacts have tags yet. Tag contacts on the <a href="/app/contacts" style={{color:"#087763",fontWeight:700}}>Contacts</a> page or with a Tag step in a flow.</div>}
-          </div>}
-          <div style={{marginTop:12,fontSize:12,color:estimate===0?"#a83226":"#365b57"}}>
-            Audience: <strong>{estimate===null?"calculating…":`${estimate.toLocaleString()} opted-in contact(s)`}</strong>
-            {estimate!==null&&estimate>500&&<span style={{color:"#a86b06"}}> · launches are limited to 500 recipients, so narrow the audience with tags</span>}
+
+          <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(280px, 1fr))", gap: 10 }}>
+            {throttleReports.map(phone => {
+              const isRed = phone.qualityRating === "RED"
+              const isYellow = phone.qualityRating === "YELLOW"
+              return (
+                <div key={phone.id} style={{ background: "#f8fafc", border: "1px solid #e2e8f0", borderRadius: 8, padding: "10px 14px", fontSize: 12 }}>
+                  <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 4 }}>
+                    <span style={{ fontWeight: 700, color: "#1e293b" }}>📱 {phone.displayName || phone.phoneNumber}</span>
+                    <span style={{
+                      fontSize: 10,
+                      fontWeight: 800,
+                      padding: "2px 6px",
+                      borderRadius: 4,
+                      background: isRed ? "#fee2e2" : isYellow ? "#fef3c7" : "#dcfce7",
+                      color: isRed ? "#991b1b" : isYellow ? "#92400e" : "#166534",
+                    }}>
+                      {isRed ? "🔴 RED (Paused - Anti-Ban)" : isYellow ? "🟡 MEDIUM (Throttled)" : "🟢 HIGH Quality"}
+                    </span>
+                  </div>
+                  <div style={{ color: "#64748b", fontSize: 11, display: "flex", justifyContent: "space-between", marginTop: 4 }}>
+                    <span>Tier: <strong>{phone.messagingTier}</strong></span>
+                    <span>24h Remaining: <strong>{phone.dailyRemaining} msgs</strong></span>
+                  </div>
+                  {phone.isWarming && (
+                    <div style={{ marginTop: 6, fontSize: 10, color: "#0369a1", background: "#f0f9ff", border: "1px solid #bae6fd", padding: "3px 6px", borderRadius: 4, fontWeight: 600 }}>
+                      🌱 Tier Warming Active (Stage {phone.warmingStage}/3 &bull; Max {phone.effectiveSendRate} msg/s with Anti-Ban Jitter)
+                    </div>
+                  )}
+                </div>
+              )
+            })}
           </div>
-          {templateVariables.length>0&&<div style={{display:"grid",gridTemplateColumns:"repeat(auto-fit,minmax(min(100%,180px),1fr))",gap:10,marginTop:12}}>
-            {templateVariables.map(number=><label key={number}><span style={{display:"block",fontSize:11,fontWeight:700,color:"#526763",marginBottom:6}}>Template variable {`{{${number}}}`}</span>
-              <input required value={templateParameters[number]||""} onChange={event=>setTemplateParameters(current=>({...current,[number]:event.target.value}))} style={inputStyle}/></label>)}
-          </div>}
-          <button type="submit" disabled={saving||(audienceType==="TAGS"&&!labels.length)} style={{marginTop:14,border:0,borderRadius:6,padding:"10px 14px",
-            background:"#075e54",color:"#fff",fontSize:12,fontWeight:700,cursor:"pointer"}}>{saving?"Saving…":"Save draft"}</button>
-        </form>}
+        </section>
+      )}
+
+      {/* CREATE NEW CAMPAIGN (Collapsible) */}
+      {createOpen && (
+        <section style={{ background: "#fff", border: "1.5px solid #075e54", borderRadius: 12, padding: 22, marginBottom: 24, boxShadow: "0 10px 25px rgba(0,0,0,0.05)" }}>
+          <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 16, borderBottom: "1px solid #f1f5f9", paddingBottom: 10 }}>
+            <h2 style={{ fontFamily: "Sora, sans-serif", fontSize: 16, fontWeight: 800, margin: 0, color: "#075e54" }}>
+              ✨ Design New WhatsApp Campaign
+            </h2>
+            <span style={{ fontSize: 11, background: "#f0fdf4", color: "#166534", padding: "3px 8px", borderRadius: 12, fontWeight: 700 }}>
+              Draft Mode
+            </span>
+          </div>
+
+          {!phones.length || !approvedTemplates.length ? (
+            <div style={{ fontSize: 13, color: "#64748b", background: "#f8fafc", padding: 16, borderRadius: 8 }}>
+              ⚠️ You need a connected WhatsApp number and at least 1 approved template to launch campaigns. <a href="/app/templates" style={{ color: "#075e54", fontWeight: 700 }}>Open Templates</a>
+            </div>
+          ) : (
+            <form onSubmit={e => createCampaign(e, false)}>
+              <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(280px, 1fr))", gap: 16 }}>
+                <div>
+                  <label style={{ display: "block", fontSize: 11, fontWeight: 700, color: "#334155", marginBottom: 5 }}>
+                    Campaign Name <span style={{ color: "#dc2626" }}>*</span>
+                  </label>
+                  <input
+                    required
+                    minLength={2}
+                    maxLength={100}
+                    placeholder="e.g. November Masterclass Admission Offer"
+                    value={name}
+                    onChange={e => setName(e.target.value)}
+                    style={inputStyle}
+                  />
+                </div>
+
+                <div>
+                  <label style={{ display: "block", fontSize: 11, fontWeight: 700, color: "#334155", marginBottom: 5 }}>
+                    Sender WhatsApp Line <span style={{ color: "#dc2626" }}>*</span>
+                  </label>
+                  <select required value={phoneNumberId} onChange={e => setPhoneNumberId(e.target.value)} style={inputStyle}>
+                    {phones.map(p => (
+                      <option key={p.id} value={p.id}>
+                        📱 {p.displayName || p.phoneNumber} (+{p.phoneNumber})
+                      </option>
+                    ))}
+                  </select>
+                </div>
+              </div>
+
+              <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(280px, 1fr))", gap: 16, marginTop: 14 }}>
+                <div>
+                  <label style={{ display: "block", fontSize: 11, fontWeight: 700, color: "#334155", marginBottom: 5 }}>
+                    Approved WhatsApp Template ({approvedTemplates.length} available) <span style={{ color: "#dc2626" }}>*</span>
+                  </label>
+                  <select
+                    required
+                    value={templateId}
+                    onChange={e => { setTemplateId(e.target.value); setTemplateParameters({}) }}
+                    style={inputStyle}
+                  >
+                    <option value="">-- Choose an approved template --</option>
+                    {approvedTemplates.map(t => (
+                      <option key={t.id} value={t.id}>{t.name} ({t.language})</option>
+                    ))}
+                  </select>
+                </div>
+
+                <div>
+                  <label style={{ display: "block", fontSize: 11, fontWeight: 700, color: "#334155", marginBottom: 5 }}>
+                    Target Audience <span style={{ color: "#dc2626" }}>*</span>
+                  </label>
+                  <select value={audienceType} onChange={e => setAudienceType(e.target.value as "ALL" | "TAGS")} style={inputStyle}>
+                    <option value="ALL">All Opted-In Contacts</option>
+                    <option value="TAGS">Contacts Matching Specific Tags</option>
+                  </select>
+                </div>
+
+                <div>
+                  <label style={{ display: "block", fontSize: 11, fontWeight: 700, color: "#334155", marginBottom: 5 }}>
+                    ⚡ Send Pacing &amp; Anti-Ban Rate Limiter
+                  </label>
+                  <select value={sendPacing} onChange={e => setSendPacing(e.target.value)} style={inputStyle}>
+                    <option value="AUTO">🛡️ Safe Auto (Recommended &bull; Adheres to Phone Tier)</option>
+                    <option value="25">25 msgs/sec (Tier 1 safe limit)</option>
+                    <option value="50">50 msgs/sec (Tier 2 high throughput)</option>
+                    <option value="100">100 msgs/sec (Tier 3/4 turbo velocity)</option>
+                  </select>
+                </div>
+              </div>
+
+              {/* Tag filtering section */}
+              {audienceType === "TAGS" && (
+                <div style={{ marginTop: 14, background: "#f8fafc", border: "1px solid #e2e8f0", borderRadius: 8, padding: 12 }}>
+                  <span style={{ display: "block", fontSize: 11, fontWeight: 700, color: "#475569", marginBottom: 6 }}>
+                    Select Target Tags (Contacts with ANY of these tags will receive the campaign):
+                  </span>
+                  {audienceTags.length ? (
+                    <div style={{ display: "flex", gap: 6, flexWrap: "wrap" }}>
+                      {audienceTags.map(item => {
+                        const on = labels.includes(item.tag)
+                        return (
+                          <button
+                            type="button"
+                            key={item.tag}
+                            onClick={() => setLabels(curr => on ? curr.filter(l => l !== item.tag) : [...curr, item.tag])}
+                            style={{
+                              border: `1.5px solid ${on ? "#075e54" : "#cbd5e1"}`,
+                              background: on ? "#075e54" : "#fff",
+                              color: on ? "#fff" : "#334155",
+                              borderRadius: 14,
+                              padding: "5px 12px",
+                              fontSize: 11,
+                              fontWeight: 700,
+                              cursor: "pointer",
+                            }}
+                          >
+                            {on ? "✓ " : ""}{item.tag} ({item.count})
+                          </button>
+                        )
+                      })}
+                    </div>
+                  ) : (
+                    <div style={{ fontSize: 12, color: "#64748b" }}>
+                      No contact tags found. Tag contacts on the <a href="/app/contacts" style={{ color: "#075e54", fontWeight: 700 }}>Contacts</a> page to use tag filtering.
+                    </div>
+                  )}
+                </div>
+              )}
+
+              {/* Audience reach estimate */}
+              <div style={{ marginTop: 12, padding: "8px 12px", background: "#f1f5f9", borderRadius: 6, fontSize: 12, color: estimate === 0 ? "#b91c1c" : "#0f172a", display: "flex", alignItems: "center", gap: 8 }}>
+                <span>🎯 <strong>Audience Reach:</strong></span>
+                <span>{estimate === null ? "Calculating audience…" : `${estimate.toLocaleString()} opted-in contact(s)`}</span>
+                {estimate !== null && estimate > 500 && (
+                  <span style={{ color: "#b45309", marginLeft: "auto", fontSize: 11, fontWeight: 700 }}>
+                    ⚠️ Single launch capped at 500. Filter with tags to target smaller segments.
+                  </span>
+                )}
+              </div>
+
+              {/* Template variables & Live Preview */}
+              {selectedTemplate && (
+                <div style={{ marginTop: 16, display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(280px, 1fr))", gap: 16 }}>
+                  <div>
+                    <h4 style={{ fontSize: 12, fontWeight: 700, color: "#334155", margin: "0 0 8px" }}>
+                      Template Variables ({templateVariables.length} variable{templateVariables.length === 1 ? "" : "s"} required):
+                    </h4>
+                    {templateVariables.length > 0 ? (
+                      <div style={{ display: "grid", gap: 8 }}>
+                        {templateVariables.map(num => (
+                          <div key={num}>
+                            <span style={{ fontSize: 10, fontWeight: 700, color: "#64748b" }}>Variable {"{{" + num + "}}"}:</span>
+                            <input
+                              required
+                              placeholder={`Value for {{${num}}}`}
+                              value={templateParameters[num] || ""}
+                              onChange={e => setTemplateParameters(curr => ({ ...curr, [num]: e.target.value }))}
+                              style={inputStyle}
+                            />
+                          </div>
+                        ))}
+                      </div>
+                    ) : (
+                      <p style={{ fontSize: 11, color: "#64748b", margin: 0 }}>This template has no dynamic variables.</p>
+                    )}
+                  </div>
+
+                  <div>
+                    <h4 style={{ fontSize: 12, fontWeight: 700, color: "#334155", margin: "0 0 8px" }}>
+                      WhatsApp Message Preview:
+                    </h4>
+                    <div style={{ background: "#e5ddd5", padding: 14, borderRadius: 10, border: "1px solid #cbd5e1" }}>
+                      <div style={{ background: "#fff", padding: "10px 14px", borderRadius: 8, fontSize: 12, lineHeight: 1.5, color: "#0f172a", boxShadow: "0 1px 2px rgba(0,0,0,0.1)", whiteSpace: "pre-wrap" }}>
+                        {(selectedTemplate.content || selectedTemplate.name).replace(/\{\{(\d+)\}\}/g, (match, n) => templateParameters[n] || match)}
+                        <div style={{ textAlign: "right", fontSize: 9.5, color: "#94a3b8", marginTop: 4 }}>
+                          12:00 PM ✓✓
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              )}
+
+              {/* Action buttons */}
+              <div style={{ marginTop: 20, display: "flex", justifyContent: "flex-end", gap: 10, borderTop: "1px solid #f1f5f9", paddingTop: 14 }}>
+                <button
+                  type="button"
+                  onClick={() => setCreateOpen(false)}
+                  style={{ border: "1px solid #cbd5e1", borderRadius: 8, background: "#fff", padding: "9px 16px", fontSize: 12, fontWeight: 700, color: "#475569", cursor: "pointer" }}
+                >
+                  Cancel
+                </button>
+                <button
+                  type="submit"
+                  disabled={saving || (audienceType === "TAGS" && !labels.length)}
+                  style={{ border: 0, borderRadius: 8, background: "#075e54", color: "#fff", padding: "9px 20px", fontSize: 12, fontWeight: 800, cursor: "pointer" }}
+                >
+                  {saving ? "Saving…" : "💾 Save Draft"}
+                </button>
+                <button
+                  type="button"
+                  onClick={e => createCampaign(e, true)}
+                  disabled={saving || (audienceType === "TAGS" && !labels.length)}
+                  style={{ border: 0, borderRadius: 8, background: "#166534", color: "#fff", padding: "9px 20px", fontSize: 12, fontWeight: 800, cursor: "pointer", display: "inline-flex", alignItems: "center", gap: 6 }}
+                >
+                  <span>🚀</span>
+                  <span>{saving ? "Launching…" : "Save & Launch Now"}</span>
+                </button>
+              </div>
+            </form>
+          )}
+        </section>
+      )}
+
+      {/* EDIT CAMPAIGN MODAL / DRAWER */}
+      {editingCampaign && (
+        <div
+          role="dialog"
+          aria-modal="true"
+          onClick={() => setEditingCampaign(null)}
+          style={{
+            position: "fixed",
+            inset: 0,
+            background: "rgba(15, 23, 42, 0.65)",
+            backdropFilter: "blur(4px)",
+            zIndex: 100,
+            display: "flex",
+            alignItems: "center",
+            justifyContent: "center",
+            padding: 16,
+          }}
+        >
+          <div
+            onClick={e => e.stopPropagation()}
+            style={{
+              background: "#fff",
+              borderRadius: 14,
+              padding: 24,
+              width: "100%",
+              maxWidth: 720,
+              maxHeight: "90vh",
+              overflowY: "auto",
+              boxShadow: "0 25px 50px -12px rgba(0, 0, 0, 0.25)",
+            }}
+          >
+            <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 16, borderBottom: "1px solid #f1f5f9", paddingBottom: 10 }}>
+              <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
+                <span style={{ fontSize: 24 }}>✏️</span>
+                <div>
+                  <h3 style={{ fontFamily: "Sora, sans-serif", fontSize: 17, fontWeight: 800, color: "#0f172a", margin: 0 }}>
+                    Redesign &amp; Edit Campaign
+                  </h3>
+                  <div style={{ fontSize: 11, color: "#64748b" }}>
+                    ID: <code>{editingCampaign.id}</code> · Status: <span style={{ fontWeight: 700, color: STATUS_STYLE[editingCampaign.status]?.color || "#0f172a" }}>{editingCampaign.status}</span>
+                  </div>
+                </div>
+              </div>
+              <button
+                type="button"
+                onClick={() => setEditingCampaign(null)}
+                style={{ border: 0, background: "none", fontSize: 18, color: "#64748b", cursor: "pointer", fontWeight: 700 }}
+              >
+                ✕
+              </button>
+            </div>
+
+            {error && (
+              <div style={{ padding: "10px 14px", background: "#fef2f2", border: "1px solid #fecaca", borderRadius: 8, color: "#991b1b", fontSize: 12.5, marginBottom: 14, display: "flex", alignItems: "center", gap: 8 }}>
+                <span>⚠️</span> <div><strong>Error saving campaign:</strong> {error}</div>
+              </div>
+            )}
+
+            <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(280px, 1fr))", gap: 14 }}>
+              <div>
+                <label style={{ display: "block", fontSize: 11, fontWeight: 700, color: "#334155", marginBottom: 5 }}>
+                  Campaign Name <span style={{ color: "#dc2626" }}>*</span>
+                </label>
+                <input
+                  required
+                  value={editName}
+                  onChange={e => setEditName(e.target.value)}
+                  style={inputStyle}
+                />
+              </div>
+
+              <div>
+                <label style={{ display: "block", fontSize: 11, fontWeight: 700, color: "#334155", marginBottom: 5 }}>
+                  Sender WhatsApp Line
+                </label>
+                <select value={editPhoneNumberId} onChange={e => setEditPhoneNumberId(e.target.value)} style={inputStyle}>
+                  {phones.map(p => (
+                    <option key={p.id} value={p.id}>
+                      📱 {p.displayName || p.phoneNumber} (+{p.phoneNumber})
+                    </option>
+                  ))}
+                </select>
+              </div>
+            </div>
+
+            <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(280px, 1fr))", gap: 14, marginTop: 14 }}>
+              <div>
+                <label style={{ display: "block", fontSize: 11, fontWeight: 700, color: "#334155", marginBottom: 5 }}>
+                  Approved Template
+                </label>
+                <select
+                  value={editTemplateId}
+                  onChange={e => { setEditTemplateId(e.target.value); setEditParameters({}) }}
+                  style={inputStyle}
+                >
+                  <option value="">-- Choose template --</option>
+                  {approvedTemplates.map(t => (
+                    <option key={t.id} value={t.id}>{t.name} ({t.language})</option>
+                  ))}
+                </select>
+              </div>
+
+              <div>
+                <label style={{ display: "block", fontSize: 11, fontWeight: 700, color: "#334155", marginBottom: 5 }}>
+                  Audience Type
+                </label>
+                <select value={editAudienceType} onChange={e => setEditAudienceType(e.target.value as "ALL" | "TAGS")} style={inputStyle}>
+                  <option value="ALL">All Opted-In Contacts</option>
+                  <option value="TAGS">Filter by Contact Tags</option>
+                </select>
+              </div>
+            </div>
+
+            {/* Edit Tags */}
+            {editAudienceType === "TAGS" && (
+              <div style={{ marginTop: 14, background: "#f8fafc", border: "1px solid #e2e8f0", borderRadius: 8, padding: 12 }}>
+                <span style={{ display: "block", fontSize: 11, fontWeight: 700, color: "#475569", marginBottom: 6 }}>
+                  Choose Filter Tags:
+                </span>
+                <div style={{ display: "flex", gap: 6, flexWrap: "wrap" }}>
+                  {audienceTags.map(item => {
+                    const on = editLabels.includes(item.tag)
+                    return (
+                      <button
+                        type="button"
+                        key={item.tag}
+                        onClick={() => setEditLabels(curr => on ? curr.filter(l => l !== item.tag) : [...curr, item.tag])}
+                        style={{
+                          border: `1.5px solid ${on ? "#075e54" : "#cbd5e1"}`,
+                          background: on ? "#075e54" : "#fff",
+                          color: on ? "#fff" : "#334155",
+                          borderRadius: 14,
+                          padding: "5px 12px",
+                          fontSize: 11,
+                          fontWeight: 700,
+                          cursor: "pointer",
+                        }}
+                      >
+                        {on ? "✓ " : ""}{item.tag} ({item.count})
+                      </button>
+                    )
+                  })}
+                </div>
+              </div>
+            )}
+
+            {/* Live Audience calculation */}
+            <div style={{ marginTop: 12, padding: "8px 12px", background: "#f1f5f9", borderRadius: 6, fontSize: 12, color: "#0f172a" }}>
+              🎯 <strong>Updated Audience Reach:</strong>{" "}
+              {editEstimate === null ? "Calculating…" : `${editEstimate.toLocaleString()} contacts`}
+            </div>
+
+            {/* Template variables & WhatsApp preview */}
+            {editSelectedTemplate && (
+              <div style={{ marginTop: 14, display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(280px, 1fr))", gap: 14 }}>
+                <div>
+                  <h5 style={{ fontSize: 12, fontWeight: 700, color: "#334155", margin: "0 0 8px" }}>
+                    Configure Variables:
+                  </h5>
+                  {editTemplateVariables.length > 0 ? (
+                    <div style={{ display: "grid", gap: 8 }}>
+                      {editTemplateVariables.map(num => (
+                        <div key={num}>
+                          <span style={{ fontSize: 10, fontWeight: 700, color: "#64748b" }}>Variable {"{{" + num + "}}"}:</span>
+                          <input
+                            placeholder={`Value for {{${num}}}`}
+                            value={editParameters[num] || ""}
+                            onChange={e => setEditParameters(curr => ({ ...curr, [num]: e.target.value }))}
+                            style={inputStyle}
+                          />
+                        </div>
+                      ))}
+                    </div>
+                  ) : (
+                    <p style={{ fontSize: 11, color: "#64748b", margin: 0 }}>No dynamic variables in this template.</p>
+                  )}
+                </div>
+
+                <div>
+                  <h5 style={{ fontSize: 12, fontWeight: 700, color: "#334155", margin: "0 0 8px" }}>
+                    Live Preview:
+                  </h5>
+                  <div style={{ background: "#e5ddd5", padding: 12, borderRadius: 10, border: "1px solid #cbd5e1" }}>
+                    <div style={{ background: "#fff", padding: "10px 12px", borderRadius: 8, fontSize: 12, lineHeight: 1.5, color: "#0f172a", whiteSpace: "pre-wrap" }}>
+                      {(editSelectedTemplate.content || editSelectedTemplate.name).replace(/\{\{(\d+)\}\}/g, (match, n) => editParameters[n] || match)}
+                      <div style={{ textAlign: "right", fontSize: 9.5, color: "#94a3b8", marginTop: 4 }}>12:00 PM ✓✓</div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            )}
+
+            {/* Modal Bottom Buttons */}
+            <div style={{ marginTop: 20, display: "flex", justifyContent: "space-between", alignItems: "center", borderTop: "1px solid #f1f5f9", paddingTop: 14, flexWrap: "wrap", gap: 10 }}>
+              <button
+                type="button"
+                onClick={() => deleteCampaign(editingCampaign.id, editingCampaign.name)}
+                disabled={deletingId === editingCampaign.id}
+                style={{
+                  border: "1px solid #fecaca",
+                  borderRadius: 8,
+                  background: "#fef2f2",
+                  color: "#991b1b",
+                  padding: "8px 14px",
+                  fontSize: 12,
+                  fontWeight: 700,
+                  cursor: "pointer",
+                }}
+              >
+                {deletingId === editingCampaign.id ? "Deleting…" : "🗑️ Delete Campaign"}
+              </button>
+
+              <div style={{ display: "flex", gap: 8 }}>
+                <button
+                  type="button"
+                  onClick={() => setEditingCampaign(null)}
+                  style={{ border: "1px solid #cbd5e1", borderRadius: 8, background: "#fff", padding: "9px 16px", fontSize: 12, fontWeight: 700, color: "#475569", cursor: "pointer" }}
+                >
+                  Cancel
+                </button>
+                <button
+                  type="button"
+                  onClick={() => saveCampaignEdits(false)}
+                  disabled={updating}
+                  style={{ border: 0, borderRadius: 8, background: "#075e54", color: "#fff", padding: "9px 18px", fontSize: 12, fontWeight: 800, cursor: "pointer" }}
+                >
+                  {updating ? "Saving…" : "💾 Save Changes"}
+                </button>
+                {editingCampaign.status === "DRAFT" && (
+                  <button
+                    type="button"
+                    onClick={() => saveCampaignEdits(true)}
+                    disabled={updating}
+                    style={{ border: 0, borderRadius: 8, background: "#166534", color: "#fff", padding: "9px 18px", fontSize: 12, fontWeight: 800, cursor: "pointer" }}
+                  >
+                    🚀 Save &amp; Launch Now
+                  </button>
+                )}
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* CAMPAIGN LIST SECTION */}
+      <section style={{ background: "#fff", border: "1px solid #e2e8f0", borderRadius: 12, overflow: "hidden", boxShadow: "0 2px 8px rgba(0,0,0,0.03)" }}>
+        <div style={{ padding: "16px 20px", borderBottom: "1px solid #f1f5f9", display: "flex", justifyContent: "space-between", alignItems: "center" }}>
+          <div>
+            <h2 style={{ fontFamily: "Sora, sans-serif", fontSize: 16, margin: 0, color: "#0f172a", fontWeight: 800 }}>
+              Campaign History &amp; Broadcasts
+            </h2>
+            <span style={{ fontSize: 12, color: "#64748b" }}>{campaigns.length} total campaigns</span>
+          </div>
+          <button
+            type="button"
+            onClick={() => setRefresh(v => v + 1)}
+            style={{ border: "1px solid #cbd5e1", background: "#f8fafc", borderRadius: 6, padding: "6px 12px", fontSize: 11, fontWeight: 700, color: "#475569", cursor: "pointer" }}
+          >
+            🔄 Refresh
+          </button>
+        </div>
+
+        {loading ? (
+          <div style={{ padding: 30, textAlign: "center", fontSize: 13, color: "#64748b" }}>Loading campaigns…</div>
+        ) : campaigns.length ? (
+          <div style={{ overflowX: "auto" }}>
+            <table style={{ width: "100%", minWidth: 800, borderCollapse: "collapse", textAlign: "left", fontSize: 12.5 }}>
+              <thead style={{ background: "#f8fafc", color: "#475569", borderBottom: "1px solid #e2e8f0" }}>
+                <tr>
+                  <th style={{ padding: "12px 14px", fontWeight: 700 }}>Campaign</th>
+                  <th style={{ padding: "12px 14px", fontWeight: 700 }}>Template</th>
+                  <th style={{ padding: "12px 14px", fontWeight: 700 }}>Audience</th>
+                  <th style={{ padding: "12px 14px", fontWeight: 700 }}>Status</th>
+                  <th style={{ padding: "12px 14px", fontWeight: 700 }}>Sent / Deliv / Read</th>
+                  <th style={{ padding: "12px 14px", fontWeight: 700, textAlign: "right" }}>Actions</th>
+                </tr>
+              </thead>
+              <tbody>
+                {campaigns.map(campaign => {
+                  const badge = STATUS_STYLE[campaign.status] || STATUS_STYLE.DRAFT
+                  const isDraftOrPaused = ["DRAFT", "SCHEDULED", "PAUSED"].includes(campaign.status)
+
+                  return (
+                    <tr key={campaign.id} style={{ borderTop: "1px solid #f1f5f9" }}>
+                      <td style={{ padding: "12px 14px", fontWeight: 700, color: "#0f172a" }}>
+                        <div>{campaign.name}</div>
+                        <div style={{ fontSize: 11, color: "#64748b", fontWeight: 400, marginTop: 2 }}>
+                          📱 {campaign.phoneNumber?.displayName || campaign.phoneNumber?.phoneNumber} (+{campaign.phoneNumber?.phoneNumber})
+                        </div>
+                      </td>
+                      <td style={{ padding: "12px 14px" }}>
+                        <div style={{ fontWeight: 600, color: "#334155" }}>{campaign.template?.name || "—"}</div>
+                        <div style={{ fontSize: 10.5, color: "#94a3b8" }}>{campaign.template?.language || ""}</div>
+                      </td>
+                      <td style={{ padding: "12px 14px" }}>
+                        <span style={{ fontWeight: 600, color: "#0f172a" }}>{campaign.totalCount.toLocaleString()}</span>
+                        <div style={{ fontSize: 10.5, color: "#64748b" }}>
+                          {campaign.audienceType === "TAGS" ? `Tags (${Array.isArray(campaign.audienceLabels) ? campaign.audienceLabels.join(", ") : ""})` : "All Contacts"}
+                        </div>
+                      </td>
+                      <td style={{ padding: "12px 14px" }}>
+                        <span style={{
+                          background: badge.bg,
+                          border: `1px solid ${badge.border}`,
+                          color: badge.color,
+                          borderRadius: 12,
+                          padding: "3px 9px",
+                          fontSize: 11,
+                          fontWeight: 700,
+                          display: "inline-block"
+                        }}>
+                          {badge.label}
+                        </span>
+                      </td>
+                      <td style={{ padding: "12px 14px" }}>
+                        <div style={{ fontSize: 12 }}>
+                          <span style={{ color: "#0284c7", fontWeight: 700 }}>{campaign.sentCount}</span> /{" "}
+                          <span style={{ color: "#16a34a", fontWeight: 700 }}>{campaign.deliveredCount}</span> /{" "}
+                          <span style={{ color: "#075e54", fontWeight: 700 }}>{campaign.readCount}</span>
+                        </div>
+                        {campaign.failedCount > 0 && (
+                          <div style={{ fontSize: 11, color: "#dc2626", fontWeight: 600 }}>
+                            {campaign.failedCount} failed
+                          </div>
+                        )}
+                      </td>
+                      <td style={{ padding: "12px 14px", textAlign: "right" }}>
+                        <div style={{ display: "inline-flex", gap: 6, alignItems: "center" }}>
+                          {isDraftOrPaused && (
+                            <button
+                              type="button"
+                              onClick={() => startEditing(campaign)}
+                              style={{
+                                background: "#f8fafc",
+                                border: "1.5px solid #cbd5e1",
+                                color: "#0f172a",
+                                borderRadius: 6,
+                                padding: "5px 10px",
+                                fontSize: 11,
+                                fontWeight: 700,
+                                cursor: "pointer",
+                                display: "inline-flex",
+                                alignItems: "center",
+                                gap: 4,
+                              }}
+                            >
+                              <span>✏️</span>
+                              <span>Edit</span>
+                            </button>
+                          )}
+
+                          {campaign.status === "DRAFT" && (
+                            <button
+                              type="button"
+                              disabled={Boolean(launchingId)}
+                              onClick={() => launchCampaign(campaign.id)}
+                              style={{
+                                border: 0,
+                                borderRadius: 6,
+                                padding: "6px 12px",
+                                background: "#075e54",
+                                color: "#fff",
+                                fontSize: 11,
+                                fontWeight: 800,
+                                cursor: "pointer",
+                                display: "inline-flex",
+                                alignItems: "center",
+                                gap: 4,
+                              }}
+                            >
+                              <span>🚀</span>
+                              <span>{launchingId === campaign.id ? "Sending…" : "Launch"}</span>
+                            </button>
+                          )}
+
+                          <a
+                            href={`/app/campaigns/${campaign.id}`}
+                            style={{
+                              border: "1px solid #cbd5e1",
+                              borderRadius: 6,
+                              padding: "5px 10px",
+                              background: "#fff",
+                              color: "#334155",
+                              fontSize: 11,
+                              fontWeight: 700,
+                              textDecoration: "none",
+                              display: "inline-flex",
+                              alignItems: "center",
+                              gap: 4,
+                            }}
+                          >
+                            <span>📊</span>
+                            <span>Report</span>
+                          </a>
+
+                          {/* 🎯 Smart Campaign Retargeting (AiSensy Engine) */}
+                          {campaign.sentCount > 0 && (
+                            <button
+                              type="button"
+                              onClick={() => openRetargetModal(campaign)}
+                              style={{
+                                border: "1.5px solid #fed7aa",
+                                borderRadius: 6,
+                                padding: "5px 10px",
+                                background: "#fff7ed",
+                                color: "#c2410c",
+                                fontSize: 11,
+                                fontWeight: 800,
+                                cursor: "pointer",
+                                display: "inline-flex",
+                                alignItems: "center",
+                                gap: 4,
+                              }}
+                              title="1-Click Re-target Read, Unread, or Failed contacts"
+                            >
+                              <span>🎯</span>
+                              <span>Retarget</span>
+                            </button>
+                          )}
+
+                          {isDraftOrPaused && (
+                            <button
+                              type="button"
+                              onClick={() => deleteCampaign(campaign.id, campaign.name)}
+                              style={{
+                                border: "1px solid #fecaca",
+                                borderRadius: 6,
+                                padding: "5px 8px",
+                                background: "#fef2f2",
+                                color: "#dc2626",
+                                fontSize: 11,
+                                cursor: "pointer",
+                              }}
+                              title="Delete Draft"
+                            >
+                              🗑️
+                            </button>
+                          )}
+                        </div>
+                      </td>
+                    </tr>
+                  )
+                })}
+              </tbody>
+            </table>
+          </div>
+        ) : (
+          <div style={{ padding: 40, textAlign: "center", color: "#64748b" }}>
+            <div style={{ fontSize: 36, marginBottom: 8 }}>📢</div>
+            <h4 style={{ margin: 0, fontSize: 15, fontWeight: 700, color: "#0f172a" }}>No campaigns yet</h4>
+            <p style={{ margin: "4px 0 16px", fontSize: 12 }}>Create your first WhatsApp broadcast to engage your customers.</p>
+            <button
+              type="button"
+              onClick={() => setCreateOpen(true)}
+              style={{ background: "#075e54", color: "#fff", border: 0, borderRadius: 8, padding: "8px 18px", fontSize: 12, fontWeight: 800, cursor: "pointer" }}
+            >
+              + Create Campaign
+            </button>
+          </div>
+        )}
       </section>
 
-      <section style={{background:"#fff",border:"1px solid #e2e8f0",borderRadius:8,overflow:"hidden"}}>
-        <div style={{padding:"14px 18px",borderBottom:"1px solid #e8efee"}}><h2 style={{fontFamily:"Sora,sans-serif",fontSize:15,margin:0,color:"#183633"}}>Campaign history</h2></div>
-        {loading?<div style={{padding:20,fontSize:12,color:"#647b77"}}>Loading campaigns…</div>:campaigns.length?
-          <div style={{overflowX:"auto"}}><table style={{width:"100%",minWidth:720,borderCollapse:"collapse",textAlign:"left",fontSize:12}}>
-            <thead style={{background:"#f7faf9",color:"#647b77"}}><tr>{["Campaign","Template","Audience","Status","Sent","Delivered","Read","Action"].map(label=><th key={label} style={{padding:11,fontWeight:600}}>{label}</th>)}</tr></thead>
-            <tbody>{campaigns.map(campaign=><tr key={campaign.id} style={{borderTop:"1px solid #edf1f0"}}>
-              <td style={{padding:11,fontWeight:700,color:"#183633"}}>{campaign.name}<div style={{fontSize:10,color:"#71817e",marginTop:3}}>{campaign.phoneNumber.phoneNumber}</div></td>
-              <td style={{padding:11}}>{campaign.template?.name||"-"}<div style={{fontSize:10,color:"#71817e",marginTop:3}}>{campaign.template?.status||""}</div></td>
-              <td style={{padding:11}}>{campaign.audienceType} · {campaign.totalCount}</td>
-              <td style={{padding:11}}>{campaign.status}</td><td style={{padding:11}}>{campaign.sentCount}</td>
-              <td style={{padding:11}}>{campaign.deliveredCount}</td><td style={{padding:11}}>{campaign.readCount}</td>
-              <td style={{padding:11}}>{campaign.status==="DRAFT"&&<button disabled={Boolean(launchingId)} onClick={()=>launchCampaign(campaign.id)}
-                style={{border:0,borderRadius:4,padding:"7px 9px",background:"#075e54",color:"#fff",fontSize:10,fontWeight:700,cursor:"pointer"}}>
-                {launchingId===campaign.id?"Sending…":"Launch"}</button>}</td>
-            </tr>)}</tbody>
-          </table></div>:<div style={{padding:22,fontSize:12,color:"#71817e"}}>No campaign drafts yet.</div>}
-          </section>
+      {/* 🎯 Smart Campaign Retargeting Modal (AiSensy Engine) */}
+      {retargetModalCampaign && (
+        <div style={{
+          position: "fixed", inset: 0, background: "rgba(15, 23, 42, 0.7)",
+          backdropFilter: "blur(4px)", display: "flex", alignItems: "center", justifyContent: "center",
+          zIndex: 100, padding: 16
+        }}>
+          <div style={{
+            background: "#fff", borderRadius: 14, width: "100%", maxWidth: 640,
+            maxHeight: "90vh", overflowY: "auto", boxShadow: "0 25px 50px -12px rgba(0, 0, 0, 0.25)"
+          }}>
+            {/* Modal Header */}
+            <div style={{ padding: "16px 20px", borderBottom: "1px solid #f1f5f9", display: "flex", justifyContent: "space-between", alignItems: "center", background: "#fff7ed" }}>
+              <div>
+                <div style={{ fontSize: 16, fontWeight: 800, color: "#9a3412", display: "flex", alignItems: "center", gap: 6 }}>
+                  <span>🎯</span> Smart Campaign Retargeting (AiSensy Engine)
+                </div>
+                <div style={{ fontSize: 12, color: "#c2410c", marginTop: 2 }}>
+                  Source: <strong>{retargetModalCampaign.name}</strong> • Sent: {retargetModalCampaign.sentCount}
+                </div>
+              </div>
+              <button
+                type="button"
+                onClick={() => setRetargetModalCampaign(null)}
+                style={{ border: 0, background: "none", fontSize: 18, color: "#9a3412", cursor: "pointer", fontWeight: 700 }}
+              >
+                ✕
+              </button>
+            </div>
+
+            {/* Modal Body */}
+            <form onSubmit={e => createRetargetCampaign(e, false)} style={{ padding: 20 }}>
+              {/* Step 1: Audience Segmentation Selector */}
+              <div style={{ marginBottom: 16 }}>
+                <label style={{ display: "block", fontSize: 12, fontWeight: 700, color: "#334155", marginBottom: 6 }}>
+                  1. Select Retargeting Audience Segment
+                </label>
+                <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 8 }}>
+                  {/* Read Segment */}
+                  <div
+                    onClick={() => {
+                      setRetargetFilter("READ")
+                      setRetargetName(`[Retarget - Read] ${retargetModalCampaign.name}`)
+                    }}
+                    style={{
+                      border: `2px solid ${retargetFilter === "READ" ? "#075e54" : "#e2e8f0"}`,
+                      background: retargetFilter === "READ" ? "#f0fdf4" : "#fff",
+                      borderRadius: 8, padding: "10px 12px", cursor: "pointer", transition: "all 0.15s"
+                    }}
+                  >
+                    <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
+                      <span style={{ fontSize: 12.5, fontWeight: 700, color: "#065f46" }}>👁️ Read Contacts</span>
+                      <span style={{ fontSize: 13, fontWeight: 800, color: "#047857" }}>{retargetModalCampaign.readCount}</span>
+                    </div>
+                    <div style={{ fontSize: 10.5, color: "#64748b", marginTop: 3 }}>
+                      Opened &amp; read your message. Warmest leads for follow-up discount.
+                    </div>
+                  </div>
+
+                  {/* Delivered Unread Segment */}
+                  <div
+                    onClick={() => {
+                      setRetargetFilter("UNREAD")
+                      setRetargetName(`[Retarget - Unopened] ${retargetModalCampaign.name}`)
+                    }}
+                    style={{
+                      border: `2px solid ${retargetFilter === "UNREAD" ? "#075e54" : "#e2e8f0"}`,
+                      background: retargetFilter === "UNREAD" ? "#f0fdf4" : "#fff",
+                      borderRadius: 8, padding: "10px 12px", cursor: "pointer", transition: "all 0.15s"
+                    }}
+                  >
+                    <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
+                      <span style={{ fontSize: 12.5, fontWeight: 700, color: "#065f46" }}>📬 Delivered Unread</span>
+                      <span style={{ fontSize: 13, fontWeight: 800, color: "#0284c7" }}>
+                        {Math.max(0, retargetModalCampaign.deliveredCount - retargetModalCampaign.readCount)}
+                      </span>
+                    </div>
+                    <div style={{ fontSize: 10.5, color: "#64748b", marginTop: 3 }}>
+                      Received broadcast on WhatsApp but haven&apos;t opened yet.
+                    </div>
+                  </div>
+
+                  {/* Failed Segment */}
+                  <div
+                    onClick={() => {
+                      setRetargetFilter("FAILED")
+                      setRetargetName(`[Retarget - Retry Failed] ${retargetModalCampaign.name}`)
+                    }}
+                    style={{
+                      border: `2px solid ${retargetFilter === "FAILED" ? "#075e54" : "#e2e8f0"}`,
+                      background: retargetFilter === "FAILED" ? "#f0fdf4" : "#fff",
+                      borderRadius: 8, padding: "10px 12px", cursor: "pointer", transition: "all 0.15s"
+                    }}
+                  >
+                    <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
+                      <span style={{ fontSize: 12.5, fontWeight: 700, color: "#991b1b" }}>⚠️ Failed Delivery</span>
+                      <span style={{ fontSize: 13, fontWeight: 800, color: "#dc2626" }}>{retargetModalCampaign.failedCount}</span>
+                    </div>
+                    <div style={{ fontSize: 10.5, color: "#64748b", marginTop: 3 }}>
+                      Delivery failed. Retry with alternative template copy.
+                    </div>
+                  </div>
+
+                  {/* All Delivered Segment */}
+                  <div
+                    onClick={() => {
+                      setRetargetFilter("DELIVERED")
+                      setRetargetName(`[Retarget - All Reached] ${retargetModalCampaign.name}`)
+                    }}
+                    style={{
+                      border: `2px solid ${retargetFilter === "DELIVERED" ? "#075e54" : "#e2e8f0"}`,
+                      background: retargetFilter === "DELIVERED" ? "#f0fdf4" : "#fff",
+                      borderRadius: 8, padding: "10px 12px", cursor: "pointer", transition: "all 0.15s"
+                    }}
+                  >
+                    <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
+                      <span style={{ fontSize: 12.5, fontWeight: 700, color: "#334155" }}>👥 All Delivered</span>
+                      <span style={{ fontSize: 13, fontWeight: 800, color: "#334155" }}>{retargetModalCampaign.deliveredCount}</span>
+                    </div>
+                    <div style={{ fontSize: 10.5, color: "#64748b", marginTop: 3 }}>
+                      Re-engage all contacts who successfully received the original broadcast.
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              {/* Step 2: Retarget Campaign Name */}
+              <div style={{ marginBottom: 14 }}>
+                <label style={{ display: "block", fontSize: 12, fontWeight: 700, color: "#334155", marginBottom: 5 }}>
+                  2. Retargeting Campaign Name <span style={{ color: "#dc2626" }}>*</span>
+                </label>
+                <input
+                  required
+                  value={retargetName}
+                  onChange={e => setRetargetName(e.target.value)}
+                  style={inputStyle}
+                  placeholder="e.g. [Retarget - Read] Hair Oil Followup 10% Off"
+                />
+              </div>
+
+              {/* Step 3: Select Follow-up Template */}
+              <div style={{ marginBottom: 14 }}>
+                <label style={{ display: "block", fontSize: 12, fontWeight: 700, color: "#334155", marginBottom: 5 }}>
+                  3. Select Follow-Up WhatsApp Template <span style={{ color: "#dc2626" }}>*</span>
+                </label>
+                <select
+                  required
+                  value={retargetTemplateId}
+                  onChange={e => {
+                    setRetargetTemplateId(e.target.value)
+                    setRetargetParameters({})
+                  }}
+                  style={inputStyle}
+                >
+                  <option value="">-- Choose follow-up template --</option>
+                  {approvedTemplates.map(t => (
+                    <option key={t.id} value={t.id}>
+                      {t.name} ({t.language}) • {t.content ? t.content.slice(0, 45) + "…" : "Template"}
+                    </option>
+                  ))}
+                </select>
+              </div>
+
+              {/* Modal Footer Buttons */}
+              <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginTop: 20, paddingTop: 14, borderTop: "1px solid #f1f5f9" }}>
+                <button
+                  type="button"
+                  onClick={() => setRetargetModalCampaign(null)}
+                  style={{ border: "1px solid #cbd5e1", borderRadius: 8, padding: "8px 16px", background: "#fff", color: "#64748b", fontSize: 12, fontWeight: 700, cursor: "pointer" }}
+                >
+                  Cancel
+                </button>
+                <div style={{ display: "flex", gap: 8 }}>
+                  <button
+                    type="submit"
+                    disabled={retargeting}
+                    style={{ border: "1px solid #86efac", borderRadius: 8, padding: "8px 16px", background: "#f0fdf4", color: "#166534", fontSize: 12, fontWeight: 700, cursor: "pointer" }}
+                  >
+                    💾 Save Draft
+                  </button>
+                  <button
+                    type="button"
+                    disabled={retargeting}
+                    onClick={e => createRetargetCampaign(e, true)}
+                    style={{ border: 0, borderRadius: 8, padding: "8px 18px", background: "#075e54", color: "#fff", fontSize: 12, fontWeight: 800, cursor: "pointer" }}
+                  >
+                    {retargeting ? "Launching…" : "🚀 Retarget & Launch Now"}
+                  </button>
+                </div>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
     </div>
   )
 }

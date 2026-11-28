@@ -10,6 +10,7 @@ import { MetaAccountDetails } from "@/components/meta/MetaAccountDetails"
 import { InstagramConnect } from "@/components/meta/InstagramConnect"
 import { ProductionUpgradeManager } from "@/components/meta/ProductionUpgradeManager"
 import { WhatsAppOnboardingManagementModule } from "@/components/whatsapp/WhatsAppOnboardingManagementModule"
+import { MultiWabaRoutingManager } from "@/components/meta/MultiWabaRoutingManager"
 
 type MeData = {
   workspace: { id: string; name: string; role: string }
@@ -18,7 +19,7 @@ type MeData = {
 }
 
 export default function MetaAccountPage() {
-  const [activeTab, setActiveTab] = useState<"channels" | "pages" | "diagnostics">("channels")
+  const [activeTab, setActiveTab] = useState<"channels" | "routing" | "pages" | "diagnostics">("channels")
   const [showMultiClientUpgrade, setShowMultiClientUpgrade] = useState(false)
   const [me, setMe] = useState<MeData | null>(null)
   const [showRtaConsole, setShowRtaConsole] = useState(false)
@@ -29,8 +30,7 @@ export default function MetaAccountPage() {
       .then(res => res.json())
       .then(data => {
         setMe(data)
-        const isRtaOrg = data?.workspace?.name?.toLowerCase().includes("recruitment") || false
-        setShowRtaConsole(isRtaOrg)
+        setShowRtaConsole(false)
       })
       .catch(() => {})
   }, [])
@@ -181,6 +181,31 @@ export default function MetaAccountPage() {
 
           <button
             type="button"
+            onClick={() => {
+              setActiveTab("routing")
+              setShowMultiClientUpgrade(false)
+            }}
+            style={{
+              padding: "8px 16px",
+              border: 0,
+              borderRadius: 8,
+              fontSize: 13,
+              fontWeight: 800,
+              cursor: "pointer",
+              transition: "all 0.15s ease",
+              background: activeTab === "routing" ? "#065f46" : "transparent",
+              color: activeTab === "routing" ? "#fff" : "#475569",
+              boxShadow: activeTab === "routing" ? "0 2px 6px rgba(6, 95, 70, 0.2)" : "none",
+              display: "inline-flex",
+              alignItems: "center",
+              gap: 6,
+            }}
+          >
+            <span>⚖️</span> Multi-WABA Routing &amp; VIP Lines
+          </button>
+
+          <button
+            type="button"
             onClick={() => setActiveTab("pages")}
             style={{
               padding: "8px 16px",
@@ -304,11 +329,19 @@ export default function MetaAccountPage() {
         </div>
       )}
 
-      {/* TAB 2: Facebook Pages & Agency Partner */}
+      {/* TAB 2: Multi-WABA Routing & VIP Lines */}
+      {activeTab === "routing" && (
+        <div>
+          <MultiWabaRoutingManager />
+        </div>
+      )}
+
+      {/* TAB 3: Facebook Pages, Instagram & Agency Partner */}
       {activeTab === "pages" && (
         <div style={{ display: "grid", gap: 24 }}>
-          <FacebookPageAccessManager />
           <BusinessProfilesManager />
+          <InstagramConnect />
+          <FacebookPageAccessManager />
         </div>
       )}
 

@@ -2,6 +2,7 @@
 
 import React, { useCallback, useEffect, useState } from "react"
 import { useRouter } from "next/navigation"
+import { SuperAdminMetaCommandCenter } from "@/components/admin/SuperAdminMetaCommandCenter"
 
 type Status = "pass" | "warn" | "fail" | "info"
 type Check = { id: string; step: number; title: string; status: Status; detail: string }
@@ -21,6 +22,13 @@ type Result = {
     canWriteEnv: boolean
   }
   summary: { pass: number; attention: number }
+  developerApps?: any[]
+  businessPortfolios?: any[]
+  adAccounts?: any[]
+  wabaAccounts?: any[]
+  systemUsers?: any[]
+  peoples?: any[]
+  partners?: any[]
   checkedAt: string
 }
 
@@ -113,6 +121,7 @@ export default function MetaSetupPage() {
   const [error, setError] = useState("")
   const [activeStep, setActiveStep] = useState<number>(1)
   const [expandedMode, setExpandedMode] = useState(false)
+  const [viewMode, setViewMode] = useState<"command_center" | "wizard">("command_center")
 
   // Tenants data for Step 6
   const [tenants, setTenants] = useState<TenantItem[]>([])
@@ -761,6 +770,36 @@ export default function MetaSetupPage() {
             Admin Console
           </div>
           <nav style={{ display: "flex", flexDirection: "column", gap: 2 }}>
+            <button
+              type="button"
+              onClick={() => setViewMode("command_center")}
+              style={{
+                ...adminNavLink(viewMode === "command_center"),
+                border: 0,
+                width: "100%",
+                background: viewMode === "command_center" ? "rgba(37,211,102,.15)" : "transparent",
+                color: viewMode === "command_center" ? "#4ade80" : "rgba(255,255,255,.7)",
+                cursor: "pointer",
+                textAlign: "left",
+              }}
+            >
+              <span>👑</span> Tech Provider Hub (7 Pillars)
+            </button>
+            <button
+              type="button"
+              onClick={() => setViewMode("wizard")}
+              style={{
+                ...adminNavLink(viewMode === "wizard"),
+                border: 0,
+                width: "100%",
+                background: viewMode === "wizard" ? "rgba(37,211,102,.15)" : "transparent",
+                color: viewMode === "wizard" ? "#4ade80" : "rgba(255,255,255,.7)",
+                cursor: "pointer",
+                textAlign: "left",
+              }}
+            >
+              <span>⚙️</span> Meta Setup Wizard
+            </button>
             <a href="/admin/dashboard" style={adminNavLink(false)}>
               <span>📊</span> Dashboard
             </a>
@@ -939,6 +978,48 @@ export default function MetaSetupPage() {
           </div>
 
           <div style={{ display: "flex", alignItems: "center", gap: 12 }}>
+            {/* View Switcher Toggle */}
+            <div style={{ display: "flex", background: "rgba(0,0,0,.35)", padding: 3, borderRadius: 8, border: "1px solid rgba(255,255,255,.12)" }}>
+              <button
+                type="button"
+                onClick={() => setViewMode("command_center")}
+                style={{
+                  background: viewMode === "command_center" ? "#25D366" : "transparent",
+                  color: viewMode === "command_center" ? "#053d36" : "rgba(255,255,255,.7)",
+                  border: 0,
+                  borderRadius: 6,
+                  padding: "6px 12px",
+                  fontSize: 12,
+                  fontWeight: 800,
+                  cursor: "pointer",
+                  display: "flex",
+                  alignItems: "center",
+                  gap: 6,
+                }}
+              >
+                <span>👑</span> Tech Provider Hub (7 Pillars)
+              </button>
+              <button
+                type="button"
+                onClick={() => setViewMode("wizard")}
+                style={{
+                  background: viewMode === "wizard" ? "#25D366" : "transparent",
+                  color: viewMode === "wizard" ? "#053d36" : "rgba(255,255,255,.7)",
+                  border: 0,
+                  borderRadius: 6,
+                  padding: "6px 12px",
+                  fontSize: 12,
+                  fontWeight: 800,
+                  cursor: "pointer",
+                  display: "flex",
+                  alignItems: "center",
+                  gap: 6,
+                }}
+              >
+                <span>⚙️</span> Setup Wizard
+              </button>
+            </div>
+
             {result && (
               <div style={{ fontSize: 12, color: "rgba(255,255,255,.6)", background: "rgba(0,0,0,.25)", padding: "6px 12px", borderRadius: 8, border: "1px solid rgba(255,255,255,.08)" }}>
                 <span style={{ color: "#4ade80", fontWeight: 700 }}>{result.summary.pass} passing</span>
@@ -985,7 +1066,22 @@ export default function MetaSetupPage() {
           </div>
         </header>
 
-        {/* Stepper Tabs Bar (Compact Horizontal Wizard Indicator) */}
+        {viewMode === "command_center" ? (
+          <div style={{ flex: 1, padding: "24px 28px 60px", maxWidth: 1400, width: "100%", boxSizing: "border-box" }}>
+            <SuperAdminMetaCommandCenter
+              developerApps={result?.developerApps || []}
+              businessPortfolios={result?.businessPortfolios || []}
+              adAccounts={result?.adAccounts || []}
+              wabaAccounts={result?.wabaAccounts || []}
+              systemUsers={result?.systemUsers || []}
+              peoples={result?.peoples || []}
+              partners={result?.partners || []}
+              onRefresh={run}
+            />
+          </div>
+        ) : (
+          <>
+            {/* Stepper Tabs Bar (Compact Horizontal Wizard Indicator) */}
         <div style={{ background: "#172235", borderBottom: "1px solid rgba(255,255,255,.08)", padding: "10px 28px" }}>
           <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: 8 }}>
             <span style={{ fontSize: 12, fontWeight: 700, color: "#fff" }}>
@@ -1324,6 +1420,8 @@ export default function MetaSetupPage() {
             </div>
           )}
         </div>
+          </>
+        )}
       </main>
 
       {/* =========================================================================

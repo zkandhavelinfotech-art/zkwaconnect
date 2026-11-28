@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server"
+import { z } from "zod"
 import { Prisma } from "@/generated/prisma/client"
 import { prisma } from "@/lib/db/prisma"
 import { getSession } from "@/lib/auth/session"
@@ -71,4 +72,111 @@ export async function GET(request: Request, { params }: { params: Promise<{ id: 
     campaign, stats: stats.get(id), recipients, page, pageSize: PAGE_SIZE, matching,
     reasons: reasons.map(reason => ({ code: reason.errorCode, message: reason.errorMessage, count: reason._count._all })),
   })
+}
+
+const updateSchema = z.object({
+  name: z.string().trim().min(2).max(100).optional(),
+  phoneNumberId: z.string().min(1).optional(),
+  templateId: z.string().min(1).optional(),
+  audienceType: z.enum(["ALL", "TAGS"]).optional(),
+  audienceLabels: z.array(z.string().trim().min(1).max(40)).max(20).optional(),
+  templateParameters: z.record(z.string().regex(/^\d{1,2}$/), z.string().max(1024)).optional(),
+  scheduledAt: z.string().nullable().optional(),
+})
+
+export async function PATCH(request: Request, { params }: { params: Promise<{ id: string }> }) {
+  try {
+    const session = await getSession()
+    const membership = session?.user.memberships.find(item => item.status === "ACTIVE")
+    if (!membership) return NextResponse.json({ error: "Unauthorized" }, { status: 401 })
+    const { organizationId } = membership
+    const { id } = await params
+
+    const campaign = await prisma.campaign.findFirst({
+      where: { id, organizationId },
+      include: { template: true, phoneNumber: true },
+    })
+    if (!campaign) return NextResponse.json({ error: "Campaign not found." }, { status: 404 })
+
+    if (!["DRAFT", "SCHEDULED", "PAUSED"].includes(campaign.status)) {
+      return NextResponse.json({ error: `Cannot edit a campaign with status ${campaign.status}. Only DRAFT, SCHEDULED, or PAUSED campaigns can be updated.` }, { status: 400 })
+    }
+
+    const input = updateSchema.parse(await request.json())
+
+    let newTemplateId = campaign.templateId
+    let newPhoneId = campaign.phoneNumberId
+
+    if (input.phoneNumberId) {
+      const phone = await prisma.phoneNumber.findFirst({
+        where: { id: input.phoneNumberId, waba: { organizationId }, status: "CONNECTED" },
+      })
+      if (!phone) return NextResponse.json({ error: "Selected WhatsApp phone line not found or not connected." }, { status: 400 })
+      newPhoneId = phone.id
+    }
+
+    if (input.templateId) {
+      const tpl = await prisma.template.findFirst({
+        where: { id: input.templateId, organizationId, status: "APPROVED" },
+      })
+      if (!tpl) return NextResponse.json({ error: "Selected template not found or not approved." }, { status: 400 })
+      newTemplateId = tpl.id
+    }
+
+    const audienceType = input.audienceType ?? (campaign.audienceType as "ALL" | "TAGS")
+    const audienceLabels = input.audienceLabels ?? (Array.isArray(campaign.audienceLabels) ? campaign.audienceLabels as string[] : [])
+
+    const audienceWhere = {
+      organizationId,
+      optedIn: true,
+      ...(audienceType === "TAGS" ? {
+        OR: audienceLabels.map(label => ({ tags: { array_contains: [label] } })),
+      } : {}),
+    }
+    const totalCount = await prisma.contact.count({ where: audienceWhere })
+
+    const updated = await prisma.campaign.update({
+      where: { id },
+      data: {
+        ...(input.name ? { name: input.name } : {}),
+        phoneNumberId: newPhoneId,
+        templateId: newTemplateId,
+        audienceType,
+        audienceLabels: audienceType === "TAGS" ? audienceLabels : undefined,
+        ...(input.templateParameters ? { templateParameters: input.templateParameters as Prisma.InputJsonValue } : {}),
+        ...(input.scheduledAt !== undefined ? { scheduledAt: input.scheduledAt ? new Date(input.scheduledAt) : null } : {}),
+        totalCount,
+      },
+      include: {
+        phoneNumber: { select: { displayName: true, phoneNumber: true } },
+        template: { select: { name: true, language: true, status: true, content: true } },
+      },
+    })
+
+    return NextResponse.json({ ok: true, campaign: updated, message: "Campaign updated successfully." })
+  } catch (err: any) {
+    return NextResponse.json({ error: err.message || "Could not update campaign." }, { status: 400 })
+  }
+}
+
+export async function DELETE(request: Request, { params }: { params: Promise<{ id: string }> }) {
+  try {
+    const session = await getSession()
+    const membership = session?.user.memberships.find(item => item.status === "ACTIVE")
+    if (!membership) return NextResponse.json({ error: "Unauthorized" }, { status: 401 })
+    const { organizationId } = membership
+    const { id } = await params
+
+    const campaign = await prisma.campaign.findFirst({ where: { id, organizationId } })
+    if (!campaign) return NextResponse.json({ error: "Campaign not found." }, { status: 404 })
+
+    if (["RUNNING", "STARTING"].includes(campaign.status)) {
+      return NextResponse.json({ error: "Cannot delete an actively running campaign. Please pause or cancel it first." }, { status: 400 })
+    }
+
+    await prisma.campaign.delete({ where: { id } })
+    return NextResponse.json({ ok: true, message: `Campaign "${campaign.name}" was deleted.` })
+  } catch (err: any) {
+    return NextResponse.json({ error: err.message || "Could not delete campaign." }, { status: 400 })
+  }
 }

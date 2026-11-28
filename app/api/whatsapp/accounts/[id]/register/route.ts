@@ -48,18 +48,72 @@ export async function POST(
     }
 
     // Call Meta Cloud API 2-step registration endpoint
-    const res = await metaGraph<{ success?: boolean }>(
-      `${phone.phoneNumberId}/register`,
-      accessToken,
-      {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          messaging_product: "whatsapp",
-          pin: input.pin,
-        }),
+    try {
+      await metaGraph<{ success?: boolean }>(
+        `${phone.phoneNumberId}/register`,
+        accessToken,
+        {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            messaging_product: "whatsapp",
+            pin: input.pin,
+          }),
+        }
+      )
+    } catch (regError: any) {
+      const errMsg = (regError?.message || "").toLowerCase()
+      const isPinMismatch = regError?.code === 133010 || errMsg.includes("133010") || errMsg.includes("pin") || errMsg.includes("two-step")
+      const isAlreadyRegistered = regError?.code === 133006 || errMsg.includes("133006") || errMsg.includes("already registered")
+
+      if (isPinMismatch) {
+        return NextResponse.json(
+          {
+            ok: false,
+            code: 133010,
+            isPinInvalid: true,
+            canReset: true,
+            phoneNumberId: phone.phoneNumberId,
+            phoneNumber: phone.phoneNumber,
+            error: "Meta Error #133010: The Two-Step Verification PIN does not match the PIN set by your previous WhatsApp provider. Please use the 1-Click PIN Reset below to receive an SMS/Voice code and set a new PIN.",
+            action: "request_reset_code",
+          },
+          { status: 400 }
+        )
       }
-    )
+
+      if (isAlreadyRegistered) {
+        // Phone is already verified and registered on Meta Cloud API
+        await prisma.phoneNumber.update({
+          where: { id: phone.id },
+          data: {
+            status: "CONNECTED",
+            verificationStatus: "VERIFIED",
+          },
+        })
+        await prisma.onboarding.updateMany({
+          where: { organizationId },
+          data: {
+            phoneRegistered: true,
+            phoneVerified: true,
+            currentStep: "COMPLETED",
+            status: "COMPLETED",
+            completedAt: new Date(),
+          },
+        })
+        return NextResponse.json({
+          ok: true,
+          status: "CONNECTED",
+          phoneNumberId: phone.phoneNumberId,
+          phoneNumber: phone.phoneNumber,
+          registered: true,
+          alreadyRegistered: true,
+          message: `Phone number ${phone.phoneNumber} is already registered and verified on Meta WhatsApp Cloud API!`,
+        })
+      }
+
+      throw regError
+    }
 
     // Update phone status in database
     await prisma.phoneNumber.update({

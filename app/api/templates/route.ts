@@ -113,8 +113,16 @@ export async function POST(request: Request) {
       buttons: z.array(buttonSchema).max(10).default([]),
       examples: z.array(z.string().trim().max(200)).max(20).default([]),
       codeExpiryMinutes: z.number().int().min(1).max(90).default(10),
-      templateType: z.enum(["TEXT", "MEDIA", "CAROUSEL"]).default("TEXT"),
+      otpType: z.enum(["COPY_CODE", "ONE_TAP", "ZERO_TAP"]).default("COPY_CODE"),
+      packageName: z.string().trim().optional(),
+      signatureHash: z.string().trim().optional(),
+      templateType: z.enum(["TEXT", "MEDIA", "CAROUSEL", "CATALOG"]).default("TEXT"),
       headerFormat: z.enum(["IMAGE", "VIDEO", "DOCUMENT"]).default("IMAGE"),
+      catalogId: z.string().trim().optional(),
+      catalogSections: z.array(z.object({
+        title: z.string().trim().min(1).max(30),
+        productRetailerIds: z.array(z.string().trim().min(1)).min(1).max(30),
+      })).optional(),
       media: z.object({ dataUrl: z.string().min(50).max(30_000_000), name: z.string().max(200) }).optional(),
       cards: z.array(z.object({
         media: z.object({ dataUrl: z.string().min(50).max(30_000_000), name: z.string().max(200) }),
@@ -202,12 +210,51 @@ export async function POST(request: Request) {
       ]
       content = input.body!
       mediaAssets = { cards: cardAssets }
-    } else if (input.category === "AUTHENTICATION") {
-      // Meta only accepts its fixed OTP format for authentication templates.
+    } else if (input.templateType === "CATALOG") {
+      // Meta WhatsApp Catalog Multi-Product Message (MPM) Template format
+      const body = validateBody(input.body, input.examples)
+      if ("error" in body) return NextResponse.json({error:body.error},{status:400})
+      const headerComponent = input.header ? {type:"HEADER",format:"TEXT",text:input.header} : null
+      const catalogButton = {
+        type: "CATALOG",
+        text: "View items",
+      }
       components = [
-        {type:"BODY",add_security_recommendation:true},
-        {type:"FOOTER",code_expiration_minutes:input.codeExpiryMinutes},
-        {type:"BUTTONS",buttons:[{type:"OTP",otp_type:"COPY_CODE",text:"Copy code"}]},
+        ...(headerComponent ? [headerComponent] : []),
+        body.component,
+        ...(input.footer ? [{type:"FOOTER",text:input.footer}] : []),
+        {type:"BUTTONS",buttons:[catalogButton]},
+      ]
+      content = input.body!
+      mediaAssets = {
+        catalogId: input.catalogId || "smeram_ayurveda_catalog_v1",
+        sections: input.catalogSections || [
+          { title: "Hair Care & Growth", productRetailerIds: ["SMERAM_HAIR_OIL_100ML"] },
+          { title: "Joint & Pain Relief", productRetailerIds: ["SMERAM_VIRALI_THAILAM"] },
+          { title: "Skin Glow & Radiance", productRetailerIds: ["SMERAM_AYURGOLD_PACK"] },
+        ]
+      }
+    } else if (input.category === "AUTHENTICATION") {
+      // Meta accepts Copy Code or One-Tap Autofill for official authentication templates.
+      const otpButton: Record<string, unknown> = {
+        type: "OTP",
+        otp_type: input.otpType === "ONE_TAP" ? "ONE_TAP" : "COPY_CODE",
+        text: input.otpType === "ONE_TAP" ? "Autofill Code" : "Copy code",
+      }
+
+      if (input.otpType === "ONE_TAP" && input.packageName && input.signatureHash) {
+        otpButton.supported_apps = [
+          {
+            package_name: input.packageName,
+            signature_hash: input.signatureHash,
+          },
+        ]
+      }
+
+      components = [
+        { type: "BODY", add_security_recommendation: true },
+        { type: "FOOTER", code_expiration_minutes: input.codeExpiryMinutes },
+        { type: "BUTTONS", buttons: [otpButton] },
       ]
       content = "{{1}} is your verification code. For your security, do not share this code."
     } else {
