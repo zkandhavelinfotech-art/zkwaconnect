@@ -421,7 +421,7 @@ export default function MetaSetupPage() {
             <div style={{ background: "#172235", border: "1px solid rgba(255,255,255,.08)", borderRadius: 8, padding: 12 }}>
               <strong style={{ color: "#fbbf24", fontSize: 12 }}>⏱️ 0:00 – 0:25 · User Sign In &amp; Dashboard Overview</strong>
               <p style={{ margin: "4px 0 0", fontSize: 12, color: "#cbd5e1" }}>
-                Show browser address bar at <code>https://app.zkwaconnect.in</code>. Log in as a business user. Show the ZKWAConnect dashboard branded by Zkandhavel Infotech Private Limited.
+                Show browser address bar at <code>https://watsapp.zkwaconnect.in</code>. Log in as a business user. Show the ZKWAConnect dashboard branded by Zkandhavel Infotech Private Limited.
               </p>
             </div>
             <div style={{ background: "#172235", border: "1px solid rgba(255,255,255,.08)", borderRadius: 8, padding: 12 }}>
@@ -459,7 +459,7 @@ export default function MetaSetupPage() {
           <div style={{ background: "#172235", border: "1px solid rgba(255,255,255,.1)", borderRadius: 10, padding: 16, marginBottom: 16, display: "grid", gap: 10 }}>
             <div>
               <span style={kvLabel}>Login URL</span>
-              <Copy value="https://app.zkwaconnect.in/login" />
+              <Copy value="https://watsapp.zkwaconnect.in/login" />
             </div>
             <div>
               <span style={kvLabel}>Test User Email</span>
@@ -477,15 +477,15 @@ export default function MetaSetupPage() {
           <div style={{ display: "grid", gap: 10, marginBottom: 16 }}>
             <div style={{ background: "#172235", border: "1px solid rgba(255,255,255,.08)", borderRadius: 8, padding: 12 }}>
               <span style={kvLabel}>Privacy Policy URL</span>
-              <Copy value="https://app.zkwaconnect.in/privacy" />
+              <Copy value="https://watsapp.zkwaconnect.in/privacy" />
             </div>
             <div style={{ background: "#172235", border: "1px solid rgba(255,255,255,.08)", borderRadius: 8, padding: 12 }}>
               <span style={kvLabel}>Terms of Service URL</span>
-              <Copy value="https://app.zkwaconnect.in/terms" />
+              <Copy value="https://watsapp.zkwaconnect.in/terms" />
             </div>
             <div style={{ background: "#172235", border: "1px solid rgba(255,255,255,.08)", borderRadius: 8, padding: 12 }}>
               <span style={kvLabel}>Data Deletion Callback URL</span>
-              <Copy value="https://app.zkwaconnect.in/api/meta/data-deletion" />
+              <Copy value="https://watsapp.zkwaconnect.in/api/meta/data-deletion" />
             </div>
           </div>
 

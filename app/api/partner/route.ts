@@ -29,7 +29,7 @@ export async function GET() {
       upi: { upiId: process.env.UPI_ID || "", payeeName: process.env.COMPANY_NAME || "ZKandavel Infotech" },
       plans: plans.map(plan => ({ ...plan, monthlyPrice: Number(plan.monthlyPrice), annualPrice: plan.annualPrice === null ? null : Number(plan.annualPrice),
         wholesaleMonthly: wholesalePrice(Number(plan.monthlyPrice), discount), wholesaleAnnual: plan.annualPrice === null ? null : wholesalePrice(Number(plan.annualPrice), discount) })),
-      cnameTarget: (process.env.PARTNER_CNAME_TARGET || new URL(process.env.APP_URL || "https://app.zkwaconnect.in").host),
+      cnameTarget: (process.env.PARTNER_CNAME_TARGET || new URL(process.env.APP_URL || "https://watsapp.zkwaconnect.in").host),
     })
   } catch (error) { return fail(error) }
 }

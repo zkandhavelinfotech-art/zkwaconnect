@@ -55,7 +55,7 @@ export async function POST(request: Request) {
       return NextResponse.json({ ok: true, message: input.domain ? "Domain saved. Add the DNS record, then click Verify." : "Domain removed." })
     }
     if (!partner.customDomain) throw new Error("Save a domain first.")
-    const target = (process.env.PARTNER_CNAME_TARGET || new URL(process.env.APP_URL || "https://app.zkwaconnect.in").host).toLowerCase()
+    const target = (process.env.PARTNER_CNAME_TARGET || new URL(process.env.APP_URL || "https://watsapp.zkwaconnect.in").host).toLowerCase()
     const cnames = await dns.resolveCname(partner.customDomain).catch(() => [] as string[])
     let ok = cnames.some(name => name.toLowerCase().replace(/\.$/, "") === target)
     if (!ok) {

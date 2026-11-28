@@ -11,15 +11,14 @@ export async function GET() {
   const session = await getSession()
   const membership = session?.user.status === "ACTIVE" ? session.user.memberships[0] : undefined
   if (!session || !membership) return NextResponse.json({ error: "Sign in to continue." }, { status: 401 })
-  if (session.user.adminRole === "NONE")
-    return NextResponse.json({ error: "Workspace onboarding is managed by your SaaS provider. View channel status under Settings." }, { status: 403 })
   const organizationId = membership.organizationId
 
-  const [onboarding, connection, waba] = await Promise.all([
+  const [onboarding, connection, waba, organization] = await Promise.all([
     prisma.onboarding.findUnique({ where: { organizationId } }),
     prisma.metaConnection.findFirst({ where: { organizationId, status: "CONNECTED", accessTokenEncrypted: { not: null } },
       orderBy: { updatedAt: "desc" } }),
     prisma.waba.findFirst({ where: { organizationId, status: "CONNECTED" }, include: { phoneNumbers: true } }),
+    prisma.organization.findUnique({ where: { id: organizationId }, select: { name: true, legalName: true, phone: true, country: true } }),
   ])
 
   // "Connected" means Meta still accepts the stored token right now, not just that we once saved one.
@@ -39,7 +38,19 @@ export async function GET() {
 
   return NextResponse.json({
     account: { name: session.user.name, email: session.user.email, workspace: membership.organization.name, role: membership.role,
-      isPlatformAdmin: true },
+      isPlatformAdmin: session.user.adminRole !== "NONE" },
+    onboardingRequest: {
+      wabaIntent: onboarding?.wabaIntent || "CREATE_OR_SELECT",
+      hasMetaPortfolio: onboarding?.hasMetaPortfolio || null,
+      currentProvider: onboarding?.currentProvider || null,
+      migrationPhone: onboarding?.migrationPhone || null,
+      existingWabaId: onboarding?.existingWabaId || null,
+      issueType: onboarding?.issueType || null,
+      issueDetails: onboarding?.issueDetails || null,
+      businessName: organization?.legalName || organization?.name || membership.organization.name,
+      businessPhone: organization?.phone || null,
+      businessCountry: organization?.country || "IN",
+    },
     metaLogin,
     // Served at request time so admin changes to .env apply without rebuilding the browser bundle.
     embeddedSignup: metaLogin.ready && /^\d{5,25}$/.test(configId)

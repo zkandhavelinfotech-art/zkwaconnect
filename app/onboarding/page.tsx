@@ -4,6 +4,7 @@ import { OnboardingShell, Notice, primaryButton } from "@/components/onboarding/
 import { MetaConnectStep, useSetupStatus } from "@/components/onboarding/steps/MetaConnectStep"
 import { WabaStep } from "@/components/onboarding/steps/WabaStep"
 import { PhoneStep } from "@/components/onboarding/steps/PhoneStep"
+import ZeroDowntimeMigrationWizard from "@/components/whatsapp/ZeroDowntimeMigrationWizard"
 
 type StepId = "meta" | "waba" | "phone" | "done"
 
@@ -19,6 +20,7 @@ export default function SetupWizardPage() {
   }
   const current: StepId = !done.meta ? "meta" : !done.waba ? "waba" : !done.phone ? "phone" : "done"
   const active = open ?? current
+  const intent = status?.onboardingRequest.wabaIntent || "CREATE_OR_SELECT"
   useEffect(() => { setOpen(null) }, [current])
 
   async function advance() { await reload(); setOpen(null); window.scrollTo({ top: 0, behavior: "smooth" }) }
@@ -26,7 +28,7 @@ export default function SetupWizardPage() {
   const steps: { id: StepId; title: string; summary: string | null; locked: boolean }[] = [
     { id: "meta", title: "Connect Meta Business Manager", locked: false,
       summary: done.meta ? `Connected as ${status?.meta?.name || "your Facebook account"}` : null },
-    { id: "waba", title: "Choose WhatsApp Business Account", locked: !done.meta,
+    { id: "waba", title: intent === "MIGRATE" ? "Migrate WhatsApp Business Account" : "Choose WhatsApp Business Account", locked: !done.meta,
       summary: done.waba && status?.waba ? `${status.waba.name} · WABA ${status.waba.wabaId}` : null },
     { id: "phone", title: "Register phone number", locked: !done.waba,
       summary: done.phone && status?.phone ? `${status.phone.phoneNumber} · active` : null },
@@ -42,6 +44,9 @@ export default function SetupWizardPage() {
         <StepRow number={1} title="Register your business" state="done"
           summary={<>Signed in as <strong>{status.account.name}</strong> ({status.account.email}) · Workspace <strong>{status.account.workspace}</strong>
             {" · "}<a href="/api/auth/logout?next=/login" style={{ color: "#075E54", fontWeight: 700 }}>Not you?</a></>} />
+
+        {intent === "MIGRATE" && <Notice tone="warning"><strong>Migration request:</strong> Move {status.onboardingRequest.migrationPhone || "your WhatsApp number"} from {status.onboardingRequest.currentProvider || "the current provider"} to ZKWAConnect. Connect the Meta owner account first, then run the migration checks below.</Notice>}
+        {intent === "ISSUE_HELP" && <Notice tone="warning"><strong>Support request received:</strong> {status.onboardingRequest.issueType || "WABA issue"}. A high-priority ticket was created for the ZKWAConnect team. Initial review target: one business day. You may still connect Meta below so support can diagnose the account faster.</Notice>}
 
         {done.meta && (
           <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: 8, background: "#f0fdf4", border: "1px solid #bbf7d0", borderRadius: 8, padding: "9px 14px", fontSize: 12 }}>
@@ -63,7 +68,15 @@ export default function SetupWizardPage() {
             onToggle={step.locked ? undefined : () => setOpen(isOpen ? (isDone ? current : null) : step.id)}>
             {isOpen && step.id === "meta" && <MetaConnectStep status={status} reload={reload} returnTo="/onboarding" showAccount={false}
               onDone={() => advance()} />}
-            {isOpen && step.id === "waba" && <WabaStep onDone={() => advance()} />}
+            {isOpen && step.id === "waba" && (intent === "MIGRATE"
+              ? <ZeroDowntimeMigrationWizard
+                  initialClientName={status.onboardingRequest.businessName}
+                  initialPhone={status.onboardingRequest.migrationPhone || status.onboardingRequest.businessPhone || ""}
+                  initialProvider={status.onboardingRequest.currentProvider || ""}
+                  initialWabaId={status.onboardingRequest.existingWabaId || ""}
+                  initialCountryCode={({ IN: "91", AE: "971", US: "1", GB: "44", SG: "65" } as Record<string, string>)[status.onboardingRequest.businessCountry] || ""}
+                  onMigrationSuccess={() => advance()} />
+              : <WabaStep onDone={() => advance()} />)}
             {isOpen && step.id === "phone" && <PhoneStep onDone={() => advance()} />}
           </StepRow>
         })}

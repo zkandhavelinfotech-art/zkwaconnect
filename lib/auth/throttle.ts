@@ -20,6 +20,8 @@ export const LIMITS = {
   resetAccount: (email: string): Limit => ({ key: `reset:${email.toLowerCase()}`, max: 3, windowMinutes: 60, lockMinutes: 60 }),
   resetIp: (ip: string): Limit => ({ key: `reset-ip:${ip}`, max: 10, windowMinutes: 60, lockMinutes: 60 }),
   twoFactor: (userId: string): Limit => ({ key: `2fa:${userId}`, max: 5, windowMinutes: 15, lockMinutes: 15 }),
+  signupEmail: (email: string): Limit => ({ key: `signup:${email.toLowerCase()}`, max: 3, windowMinutes: 60, lockMinutes: 60 }),
+  signupIp: (ip: string): Limit => ({ key: `signup-ip:${ip}`, max: 10, windowMinutes: 60, lockMinutes: 60 }),
 }
 
 export async function clientIp() {
@@ -36,13 +38,16 @@ export async function assertNotLocked(...limits: Limit[]) {
 // Counts one failure (or one request, for rate limits); locks the key once it reaches the limit within the window.
 export async function recordFailure(...limits: Limit[]) {
   for (const limit of limits) {
-    await prisma.$executeRaw`
-      INSERT INTO auth_throttles (key, failures, "windowStart", "lockedUntil") VALUES (${limit.key}, 1, now(), CASE WHEN ${limit.max} <= 1 THEN now() + make_interval(mins => ${limit.lockMinutes}) END)
-      ON CONFLICT (key) DO UPDATE SET
-        failures = CASE WHEN auth_throttles."windowStart" < now() - make_interval(mins => ${limit.windowMinutes}) THEN 1 ELSE auth_throttles.failures + 1 END,
-        "windowStart" = CASE WHEN auth_throttles."windowStart" < now() - make_interval(mins => ${limit.windowMinutes}) THEN now() ELSE auth_throttles."windowStart" END,
-        "lockedUntil" = CASE WHEN (CASE WHEN auth_throttles."windowStart" < now() - make_interval(mins => ${limit.windowMinutes}) THEN 1 ELSE auth_throttles.failures + 1 END) >= ${limit.max}
-          THEN now() + make_interval(mins => ${limit.lockMinutes}) ELSE auth_throttles."lockedUntil" END`
+    const now = new Date()
+    const row = await prisma.authThrottle.findUnique({ where: { key: limit.key } })
+    const expired = !row || row.windowStart < new Date(now.getTime() - limit.windowMinutes * 60_000)
+    const failures = expired ? 1 : row.failures + 1
+    const lockedUntil = failures >= limit.max ? new Date(now.getTime() + limit.lockMinutes * 60_000) : (expired ? null : row?.lockedUntil || null)
+    await prisma.authThrottle.upsert({
+      where: { key: limit.key },
+      create: { key: limit.key, failures, windowStart: now, lockedUntil },
+      update: { failures, windowStart: expired ? now : row!.windowStart, lockedUntil },
+    })
   }
 }
 

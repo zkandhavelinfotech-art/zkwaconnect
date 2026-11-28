@@ -3,6 +3,7 @@ import { z } from "zod"
 import { prisma } from "@/lib/db/prisma"
 import { getOnboardingOrganizationId } from "@/lib/onboarding/context"
 import { recordLifecycleLog } from "@/lib/whatsapp/lifecycle"
+import { getSession } from "@/lib/auth/session"
 
 export const runtime = "nodejs"
 
@@ -26,6 +27,7 @@ export async function POST(request: Request) {
 
     const body = await request.json()
     const input = ticketSchema.parse(body)
+    const session = await getSession()
 
     const org = await prisma.organization.findUnique({
       where: { id: organizationId },
@@ -45,10 +47,17 @@ export async function POST(request: Request) {
       input.description,
     ].join("\n")
 
+    const duplicate = await prisma.supportTicket.findFirst({ where: {
+      organizationId, status: { in: ["OPEN", "IN_PROGRESS"] }, subject: { contains: input.subject },
+    } })
+    if (duplicate) return NextResponse.json({ ok: true, ticketId: duplicate.id, duplicate: true,
+      message: "An open request for this issue already exists. Support will continue on the existing ticket." })
+
     // Create SupportTicket record
     const ticket = await prisma.supportTicket.create({
       data: {
         organizationId,
+        createdBy: session?.user.id || null,
         subject: `[WABA Onboarding Assistance] ${input.subject}`,
         description: diagnosticDetails,
         priority: input.priority,

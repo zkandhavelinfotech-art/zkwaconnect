@@ -5,7 +5,7 @@ generator client {
 }
 
 datasource db {
-  provider = "mysql"
+  provider = "postgresql"
 }
 
 enum UserStatus {
@@ -62,6 +62,7 @@ enum OnboardingStep {
   PHONE_VERIFICATION_PENDING
   PHONE_VERIFIED
   ACTIVATION_PENDING
+  MANUAL_REVIEW
   COMPLETED
 }
 
@@ -94,22 +95,28 @@ enum PaymentMethod {
 }
 
 model User {
-  id                 String     @id @default(cuid())
-  email              String     @unique
-  phone              String?
-  passwordHash       String?
-  name               String
-  status             UserStatus @default(ACTIVE)
-  adminRole          AdminRole  @default(NONE)
-  emailVerifiedAt    DateTime?
-  lastLoginAt        DateTime?
+  id                         String     @id @default(cuid())
+  email                      String     @unique
+  phone                      String?
+  passwordHash               String?
+  name                       String
+  jobTitle                   String?
+  status                     UserStatus @default(ACTIVE)
+  adminRole                  AdminRole  @default(NONE)
+  emailVerifiedAt            DateTime?
+  emailVerificationTokenHash String?
+  emailVerificationExpiresAt DateTime?
+  termsAcceptedAt            DateTime?
+  termsVersion               String?
+  privacyVersion             String?
+  lastLoginAt                DateTime?
   // Two-factor sign-in (authenticator app): encrypted TOTP secret, set when 2FA is turned on; recovery codes are hashed
-  twoFactorSecret    String?
-  twoFactorEnabledAt DateTime?
-  twoFactorRecovery  Json?
-  passwordChangedAt  DateTime?
-  createdAt          DateTime   @default(now())
-  updatedAt          DateTime   @updatedAt
+  twoFactorSecret            String?
+  twoFactorEnabledAt         DateTime?
+  twoFactorRecovery          Json?
+  passwordChangedAt          DateTime?
+  createdAt                  DateTime   @default(now())
+  updatedAt                  DateTime   @updatedAt
 
   memberships           Membership[]
   passwordResets        PasswordReset[]
@@ -141,6 +148,9 @@ model Organization {
   name                 String
   slug                 String             @unique
   legalName            String?
+  businessType         String?
+  industry             String?
+  website              String?
   email                String?
   phone                String?
   country              String             @default("IN")
@@ -295,18 +305,27 @@ model PhoneNumber {
 }
 
 model Onboarding {
-  id              String         @id @default(cuid())
-  organizationId  String         @unique
-  currentStep     OnboardingStep @default(NOT_STARTED)
-  status          OnboardingStep @default(NOT_STARTED)
-  metaConnected   Boolean        @default(false)
-  wabaCreated     Boolean        @default(false)
-  phoneRegistered Boolean        @default(false)
-  phoneVerified   Boolean        @default(false)
-  completedAt     DateTime?
-  createdAt       DateTime       @default(now())
-  updatedAt       DateTime       @updatedAt
-  organization    Organization   @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  id                    String         @id @default(cuid())
+  organizationId        String         @unique
+  currentStep           OnboardingStep @default(NOT_STARTED)
+  status                OnboardingStep @default(NOT_STARTED)
+  metaConnected         Boolean        @default(false)
+  wabaCreated           Boolean        @default(false)
+  phoneRegistered       Boolean        @default(false)
+  phoneVerified         Boolean        @default(false)
+  wabaIntent            String? // CREATE_OR_SELECT | MIGRATE | ISSUE_HELP
+  currentProvider       String?
+  migrationPhone        String?
+  existingWabaId        String?
+  issueType             String?
+  issueDetails          String?
+  hasMetaPortfolio      Boolean?
+  migrationStatus       String?
+  migrationAuthorizedAt DateTime?
+  completedAt           DateTime?
+  createdAt             DateTime       @default(now())
+  updatedAt             DateTime       @updatedAt
+  organization          Organization   @relation(fields: [organizationId], references: [id], onDelete: Cascade)
 
   @@map("onboardings")
 }

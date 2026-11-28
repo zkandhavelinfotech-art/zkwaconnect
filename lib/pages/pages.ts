@@ -25,7 +25,7 @@ export async function poweredByFor(organizationId: string) {
   const { poweredBy } = await pageAllowance(organizationId)
   const brand = await brandForOrganization(organizationId)
   if (brand) return poweredBy || !brand.hidePoweredBy ? { name: brand.name, href: "/" } : null
-  return poweredBy ? { name: "ZKWAConnect", href: (process.env.APP_URL || "https://app.zkwaconnect.in").replace(/\/+$/, "") + "/marketing" } : null
+  return poweredBy ? { name: "ZKWAConnect", href: (process.env.APP_URL || "https://watsapp.zkwaconnect.in").replace(/\/+$/, "") + "/marketing" } : null
 }
 
 // ── Validation ────────────────────────────────────────────────────────────

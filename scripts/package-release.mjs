@@ -58,6 +58,7 @@ const dirsToCopy = [
   "app",
   "apps",
   "components",
+  "docs",
   "generated",
   "lib",
   "public",
@@ -153,25 +154,30 @@ DATABASE_URL="mysql://zkwaconnect_user:YourStrongPassword@localhost:3306/zkwacon
 NEXT_PUBLIC_APP_URL="https://watsapp.zkwaconnect.in"
 NEXT_PUBLIC_API_URL="https://watsapi.zkwaconnect.in/api/v1"
 NEXT_PUBLIC_MARKETING_URL="https://zkwaconnect.in"
+APP_URL="https://watsapp.zkwaconnect.in"
+META_OAUTH_REDIRECT_URI="https://watsapp.zkwaconnect.in/api/meta/oauth/callback"
+GOOGLE_OAUTH_REDIRECT_URI="https://watsapp.zkwaconnect.in/api/auth/callback/google"
 
 # Master Security Secrets
-NEXTAUTH_SECRET="zkwa_live_master_jwt_secret_32chars_long!"
+SESSION_SECRET="replace-with-a-unique-random-secret-of-at-least-32-characters"
 ENCRYPTION_KEY="zkwa_live_encryption_master_key_32chars!"
 `
   : `# ZKWAConnect v6 — Development / Localhost Environment
 NODE_ENV="development"
-PORT=3002
+PORT=3005
 
 # MySQL Localhost Database Connection (XAMPP / Local MySQL)
 DATABASE_URL="mysql://root:Admin%40123@localhost:3306/zkwaconnect_dev"
 
 # Development URLs
-NEXT_PUBLIC_APP_URL="http://localhost:3002"
-NEXT_PUBLIC_API_URL="http://localhost:3002/api/v1"
-NEXT_PUBLIC_MARKETING_URL="http://localhost:3002"
+NEXT_PUBLIC_APP_URL="http://watsapp.zkwaconnect.local:3005"
+NEXT_PUBLIC_API_URL="http://watsapi.zkwaconnect.local:3005/api/v1"
+NEXT_PUBLIC_MARKETING_URL="http://zkwaconnect.local:3005"
+APP_URL="http://watsapp.zkwaconnect.local:3005"
+GOOGLE_OAUTH_REDIRECT_URI="http://localhost:3005/api/auth/callback/google"
 
 # Local Secrets
-NEXTAUTH_SECRET="zkwa_dev_master_secret_key_32chars!"
+SESSION_SECRET="replace-with-a-local-random-secret-of-at-least-32-characters"
 ENCRYPTION_KEY="zkwa_dev_encryption_key_32chars_long!"
 `
 

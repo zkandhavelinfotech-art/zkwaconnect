@@ -8,7 +8,7 @@ The background worker (broadcasts, chatbot delays, cart and plan reminders) runs
 
 | Variable | Notes |
 |---|---|
-| `APP_URL`, `NEXT_PUBLIC_APP_URL` | `https://app.zkwaconnect.in` |
+| `APP_URL`, `NEXT_PUBLIC_APP_URL` | `https://watsapp.zkwaconnect.in` |
 | `SESSION_SECRET`, `ENCRYPTION_KEY` | 32+ random characters each (`openssl rand -base64 48`). **Never change `ENCRYPTION_KEY` after customers connect**: stored Meta tokens and 2FA secrets use it. |
 | `COMPANY_NAME`, `COMPANY_ADDRESS`, `GSTIN`, `SUPPORT_EMAIL`, `GRIEVANCE_OFFICER`, `LEGAL_JURISDICTION` | Shown on the invoices and legal pages |
 | `SMTP_*` | Password-reset emails |

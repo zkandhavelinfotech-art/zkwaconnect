@@ -1,15 +1,15 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="UTF-8"/>
   <meta name="viewport" content="width=device-width,initial-scale=1"/>
-  <title>Facebook Login · ZKWAConnect v3.3</title>
+  <title>Facebook Login Â· ZKWAConnect v3.3</title>
   <meta name="theme-color" content="#075E54"/>
   <link rel="icon" href="/icons/favicon.ico"/>
   <link rel="apple-touch-icon" href="/icons/zkwaconnect-icon-192.png"/>
   <link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;500;600;700;800&family=DM+Sans:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
   <style>
-  /* ── v3.3 Brand System ──────────────────────────────── */
+  /* â”€â”€ v3.3 Brand System â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */
   :root{
     --ink:#0f172a;
     --brand:#16a34a;
@@ -33,14 +33,14 @@
   body{font-family:var(--font-body);color:var(--ink);background:var(--warm);overflow-x:hidden}
   a{text-decoration:none;color:inherit}
 
-  /* ── Announcement bar ────────────────────────────────── */
+  /* â”€â”€ Announcement bar â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */
   .ann{background:#075E54;color:#fff;text-align:center;font-size:13px;
     font-family:var(--font-body);font-weight:500;position:sticky;top:0;z-index:9998;
     letter-spacing:.01em;height:40px;display:flex;align-items:center;
     justify-content:center;padding:0 20px}
   .ann a{color:#25D366;font-weight:700;text-decoration:underline}
 
-  /* ── Nav ─────────────────────────────────────────────── */
+  /* â”€â”€ Nav â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */
   .nav{position:sticky;top:40px;z-index:9999;background:rgba(7,94,84,.97);
     backdrop-filter:blur(14px);border-bottom:1px solid var(--border-dark);
     height:64px;display:flex;align-items:center;padding:0 5%}
@@ -73,7 +73,7 @@
     font-family:var(--font-display);transition:all .15s;white-space:nowrap}
   .btn-cta-sm:hover{background:var(--brand-mid);transform:translateY(-1px)}
 
-  /* ── Page hero ─────────────────────────────────────────── */
+  /* â”€â”€ Page hero â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */
   .page-hero{background:linear-gradient(135deg,#075E54 0%,#128C7E 50%,#075E54 100%);
     padding:60px 5% 50px;position:relative;overflow:hidden}
   .page-hero::before{content:'';position:absolute;inset:0;
@@ -95,11 +95,11 @@
     color:rgba(255,255,255,.85);font-family:var(--font-body)}
   .hero-badge-dot{width:6px;height:6px;border-radius:50%;background:#25D366;flex-shrink:0}
 
-  /* ── Page layout ──────────────────────────────────────── */
+  /* â”€â”€ Page layout â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */
   .page-body{max-width:1100px;margin:0 auto;padding:40px 5% 80px}
   .page-body-wide{max-width:1280px;margin:0 auto;padding:40px 5% 80px}
 
-  /* ── Cards ─────────────────────────────────────────────── */
+  /* â”€â”€ Cards â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */
   .card{background:#fff;border:1px solid var(--border);border-radius:var(--r);padding:24px;
     box-shadow:0 1px 4px rgba(0,0,0,.04)}
   .card-sm{background:#fff;border:1px solid var(--border);border-radius:10px;padding:16px}
@@ -109,7 +109,7 @@
     color:var(--ink);margin-bottom:6px}
   .card-sub{font-size:13px;color:var(--muted);line-height:1.6}
 
-  /* ── Badges / tags ─────────────────────────────────────── */
+  /* â”€â”€ Badges / tags â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */
   .badge{display:inline-flex;align-items:center;padding:3px 10px;border-radius:20px;
     font-size:11px;font-weight:600}
   .badge-green{background:#dcfce7;color:#15803d}
@@ -120,7 +120,7 @@
   .badge-slate{background:#f1f5f9;color:#64748b}
   .badge-wa{background:#dcfce7;color:#075E54}
 
-  /* ── Steps ─────────────────────────────────────────────── */
+  /* â”€â”€ Steps â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */
   .steps{display:flex;flex-direction:column;gap:0;position:relative}
   .step{display:flex;gap:20px;position:relative;padding-bottom:32px}
   .step:last-child{padding-bottom:0}
@@ -134,13 +134,13 @@
     color:var(--ink);margin-bottom:6px}
   .step-desc{font-size:13px;color:var(--muted);line-height:1.65}
 
-  /* ── Grid helpers ──────────────────────────────────────── */
+  /* â”€â”€ Grid helpers â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */
   .grid-2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
   .grid-3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
   .grid-4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
   @media(max-width:768px){.grid-2,.grid-3,.grid-4{grid-template-columns:1fr}}
 
-  /* ── Form elements ─────────────────────────────────────── */
+  /* â”€â”€ Form elements â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */
   .form-group{margin-bottom:16px}
   .form-label{display:block;font-size:12px;font-weight:600;color:var(--muted);
     text-transform:uppercase;letter-spacing:.06em;margin-bottom:6px}
@@ -153,7 +153,7 @@
     background:#fff;cursor:pointer;outline:none}
   .form-hint{font-size:11px;color:var(--muted);margin-top:5px;line-height:1.5}
 
-  /* ── Buttons ───────────────────────────────────────────── */
+  /* â”€â”€ Buttons â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */
   .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;
     font-family:var(--font-display);font-weight:700;border-radius:var(--rs);
     cursor:pointer;transition:all .15s;border:none;white-space:nowrap}
@@ -169,7 +169,7 @@
   .btn-sm{padding:7px 16px;font-size:13px}
   .btn-full{width:100%;justify-content:center}
 
-  /* ── Table ─────────────────────────────────────────────── */
+  /* â”€â”€ Table â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */
   .tbl{width:100%;border-collapse:collapse;font-size:13px}
   .tbl th{text-align:left;font-size:11px;font-weight:600;color:var(--muted);
     text-transform:uppercase;letter-spacing:.06em;padding:10px 14px;
@@ -178,7 +178,7 @@
   .tbl tr:hover td{background:var(--warm)}
   .tbl-mono{font-family:var(--font-mono);font-size:12px}
 
-  /* ── Alerts ─────────────────────────────────────────────── */
+  /* â”€â”€ Alerts â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */
   .alert{border-radius:var(--rs);padding:14px 16px;font-size:13px;line-height:1.6;
     display:flex;align-items:flex-start;gap:10px;margin-bottom:16px}
   .alert-info{background:#eff6ff;border:1px solid #bfdbfe;color:#1e40af}
@@ -187,7 +187,7 @@
   .alert-danger{background:#fef2f2;border:1px solid #fecaca;color:#991b1b}
   .alert-wa{background:#f0fdf4;border:1px solid #86efac;color:#075E54}
 
-  /* ── Footer ─────────────────────────────────────────────── */
+  /* â”€â”€ Footer â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */
   footer{background:#0f172a;color:rgba(255,255,255,.7);padding:40px 5% 24px;
     font-size:13px;font-family:var(--font-body)}
   .foot-inner{max-width:1280px;margin:0 auto}
@@ -208,14 +208,14 @@
 <body>
 
 <!-- Announcement bar -->
-<div class="ann">🚀 ZKWAConnect v3.3 is live · Audit logs · Flow Builder · .NET API all live · <a href="/auth/register">Start free trial →</a></div>
+<div class="ann">ðŸš€ ZKWAConnect v3.3 is live Â· Audit logs Â· Flow Builder Â· .NET API all live Â· <a href="/register">Start free trial â†’</a></div>
 
 <nav class="nav">
   <div class="nav-inner">
     <a class="nav-brand" href="/" style="display:flex;align-items:center;gap:10px;flex:1">
       <div class="nav-logo">
         <div class="nav-logo-zk"><span class="z">Z</span><span class="k">K</span></div>
-        <span class="nav-logo-tick">✓</span>
+        <span class="nav-logo-tick">âœ“</span>
       </div>
       <div>
         <div class="nav-name">ZKWA<span>Connect</span></div>
@@ -225,7 +225,7 @@
     <div class="nav-links"><a class="nav-link" href="/">Marketing</a><a class="nav-link" href="/whatsapp-setup">WA Setup</a><a class="nav-link" href="/whatsapp-manager">WA Manager</a><a class="nav-link" href="/wa-settings">Settings</a><a class="nav-link active" href="/fb-login">FB Login</a><a class="nav-link" href="/phone-registration">Phone Reg</a></div>
     <div class="nav-actions">
       <a class="btn-ghost-wh btn btn-sm" href="/auth/login">Sign In</a>
-      <a class="btn-cta-sm btn btn-sm" href="/auth/register">Start Free Trial</a>
+      <a class="btn-cta-sm btn btn-sm" href="/register">Start Free Trial</a>
     </div>
   </div>
 </nav>
@@ -233,7 +233,7 @@
 <!-- Page hero -->
 <div class="page-hero">
   <div class="page-hero-inner">
-    <div class="page-hero-eyebrow">📘 Step 1 of 4 · Facebook OAuth</div>
+    <div class="page-hero-eyebrow">ðŸ“˜ Step 1 of 4 Â· Facebook OAuth</div>
     <h1>Connect your <span class="hl">Facebook Business</span> account</h1>
     <p class="page-hero-sub">Link your Meta Business Manager to ZKWAConnect using secure OAuth 2.0. Takes under 2 minutes.</p>
     <div class="page-hero-badges"><span class="hero-badge"><span class="hero-badge-dot"></span>Meta Official Login</span><span class="hero-badge"><span class="hero-badge-dot"></span>API v20.0</span><span class="hero-badge"><span class="hero-badge-dot"></span>OAuth 2.0</span><span class="hero-badge"><span class="hero-badge-dot"></span>Encrypted storage</span></div>
@@ -248,14 +248,14 @@
   <div>
     <div class="card" style="margin-bottom:20px">
       <div style="display:flex;align-items:center;gap:10px;margin-bottom:16px">
-        <span style="font-size:28px">📘</span>
+        <span style="font-size:28px">ðŸ“˜</span>
         <div>
           <div class="card-head">Connect Facebook Account</div>
           <div class="card-sub">Link your Meta Business Manager to enable WhatsApp Business API</div>
         </div>
       </div>
       <div class="alert alert-info">
-        <span>ℹ️</span>
+        <span>â„¹ï¸</span>
         <div>You need a <strong>Meta Business Manager account</strong> and a <strong>verified business</strong> to use the WhatsApp Business API. Personal Facebook accounts cannot be used.</div>
       </div>
     </div>
@@ -266,7 +266,7 @@
         <div class="step-line"></div>
         <div class="step-body">
           <div class="step-title">Click "Login with Facebook" below</div>
-          <div class="step-desc">You will be redirected to Meta's secure OAuth page. ZKWAConnect uses the official Meta Business Login flow — we never store your Facebook password.</div>
+          <div class="step-desc">You will be redirected to Meta's secure OAuth page. ZKWAConnect uses the official Meta Business Login flow â€” we never store your Facebook password.</div>
         </div>
       </div>
       <div class="step">
@@ -295,7 +295,7 @@
         <div class="step-line"></div>
         <div class="step-body">
           <div class="step-title">Authorize ZKWAConnect</div>
-          <div class="step-desc">Click "Continue" to complete OAuth. You will be returned to ZKWAConnect automatically. Your access token is encrypted and stored securely — it is never exposed in the UI.</div>
+          <div class="step-desc">Click "Continue" to complete OAuth. You will be returned to ZKWAConnect automatically. Your access token is encrypted and stored securely â€” it is never exposed in the UI.</div>
         </div>
       </div>
       <div class="step">
@@ -345,16 +345,16 @@
 
       <div style="display:flex;flex-direction:column;gap:8px">
         <div style="display:flex;align-items:center;gap:8px;font-size:12px;color:var(--muted)">
-          <span style="color:#25D366;font-size:14px">✓</span> Official Meta Business Login
+          <span style="color:#25D366;font-size:14px">âœ“</span> Official Meta Business Login
         </div>
         <div style="display:flex;align-items:center;gap:8px;font-size:12px;color:var(--muted)">
-          <span style="color:#25D366;font-size:14px">✓</span> Encrypted token storage
+          <span style="color:#25D366;font-size:14px">âœ“</span> Encrypted token storage
         </div>
         <div style="display:flex;align-items:center;gap:8px;font-size:12px;color:var(--muted)">
-          <span style="color:#25D366;font-size:14px">✓</span> WhatsApp API v20.0
+          <span style="color:#25D366;font-size:14px">âœ“</span> WhatsApp API v20.0
         </div>
         <div style="display:flex;align-items:center;gap:8px;font-size:12px;color:var(--muted)">
-          <span style="color:#25D366;font-size:14px">✓</span> Revocable at any time in Meta settings
+          <span style="color:#25D366;font-size:14px">âœ“</span> Revocable at any time in Meta settings
         </div>
       </div>
     </div>
@@ -390,7 +390,7 @@
         </div>
       </div>
       <div class="alert alert-warning" style="margin-top:14px;margin-bottom:0">
-        <span>⚠️</span>
+        <span>âš ï¸</span>
         <div>If your phone number is currently active on WhatsApp personal or WhatsApp Business App, you <strong>must delete that account first</strong> before using it with the API.</div>
       </div>
     </div>
@@ -424,11 +424,11 @@ function fbOAuth() {
       <div class="foot-name">ZKWA<span>Connect</span></div>
     </div>
     <div style="font-size:12px;color:rgba(255,255,255,.45);margin-bottom:16px">
-      WhatsApp Business API Platform · ZKandhavel Infotech Pvt. Ltd.
+      WhatsApp Business API Platform Â· ZKandhavel Infotech Pvt. Ltd.
     </div>
     <hr class="foot-divider"/>
     <div class="foot-bottom">
-      <div>© 2026 ZKandhavel Infotech Pvt. Ltd. · All rights reserved</div>
+      <div>Â© 2026 ZKandhavel Infotech Pvt. Ltd. Â· All rights reserved</div>
       <div style="display:flex;align-items:center;gap:10px">
         <span class="foot-ver">v3.3.0</span>
         <a href="/auth/login" style="color:rgba(255,255,255,.5)">App Login</a>

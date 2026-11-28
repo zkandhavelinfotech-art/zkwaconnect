@@ -66,7 +66,12 @@ const nextConfig: NextConfig = {
     serverActions: {
       allowedOrigins: [
         'localhost:3000',
-        'app.zkwaconnect.in',
+        'localhost:3005',
+        'zkwaconnect.local:3005',
+        'watsapp.zkwaconnect.local:3005',
+        'watsapi.zkwaconnect.local:3005',
+        'watsapp.zkwaconnect.in',
+        'watsapi.zkwaconnect.in',
         'zkwaconnect.in',
       ],
     },

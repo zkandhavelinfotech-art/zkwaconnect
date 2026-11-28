@@ -2,7 +2,18 @@ import { NextRequest, NextResponse } from "next/server"
 
 export function middleware(req: NextRequest) {
   const { pathname } = req.nextUrl
-  const host = (req.headers.get("host") || "").toLowerCase()
+  const rawHost = (req.headers.get("x-forwarded-host") || req.headers.get("host") || "")
+    .split(",")[0]
+    .trim()
+    .toLowerCase()
+  // Strip the development port so the same host rules work for
+  // watsapp.zkwaconnect.local:3005 and the live HTTPS domains.
+  const host = rawHost.split(":")[0]
+  const forwardedProto = (req.headers.get("x-forwarded-proto") || req.nextUrl.protocol.replace(":", ""))
+    .split(",")[0]
+    .trim()
+  const requestedOrigin = rawHost ? `${forwardedProto}://${rawHost}` : req.nextUrl.origin
+  const requestedUrl = (path: string) => new URL(path, requestedOrigin)
   const isProduction = process.env.NODE_ENV === "production"
   const hasSession = Boolean(req.cookies.get("zkwaconnect_session")?.value)
 
@@ -15,7 +26,7 @@ export function middleware(req: NextRequest) {
         status: "ok",
         service: "ZKWAConnect Official WhatsApp Business REST API Gateway",
         version: "5.2.0",
-        documentation: "https://zkwaconnect.in/app/developers",
+        documentation: "https://watsapi.zkwaconnect.in/api/swagger",
         endpoints: {
           v1: "/api/v1",
           webhooks: "/api/webhooks/whatsapp",
@@ -48,9 +59,9 @@ export function middleware(req: NextRequest) {
   // 2. Client Dashboard Subdomain Routing: watsapp.zkwaconnect.in (and app.zkwaconnect.in)
   // ---------------------------------------------------------------------------
   if (host.startsWith("watsapp.") || host.startsWith("app.")) {
-    // If user opens watsapp.zkwaconnect.in root, send straight to /app or /login
+    // If user opens the client host root, send straight to the real dashboard.
     if (pathname === "/") {
-      return NextResponse.redirect(new URL(hasSession ? "/app" : "/login", req.url))
+      return NextResponse.redirect(requestedUrl(hasSession ? "/app/dashboard" : "/login"))
     }
 
     // Super Admin belongs on main domain (zkwaconnect.in/admin)
@@ -62,9 +73,17 @@ export function middleware(req: NextRequest) {
   // ---------------------------------------------------------------------------
   // 3. Marketing & Super Admin Domain: zkwaconnect.in / www.zkwaconnect.in
   // ---------------------------------------------------------------------------
-  if (host === "zkwaconnect.in" || host === "www.zkwaconnect.in") {
+  if (
+    host === "zkwaconnect.in" ||
+    host === "www.zkwaconnect.in" ||
+    host === "zkwaconnect.local" ||
+    host === "www.zkwaconnect.local"
+  ) {
     // If client opens /app from marketing domain, route to dedicated watsapp subdomain
-    if (pathname.startsWith("/app") && isProduction) {
+    if (
+      isProduction &&
+      (pathname.startsWith("/app") || pathname.startsWith("/onboarding") || pathname.startsWith("/projects") || pathname.startsWith("/partner"))
+    ) {
       return NextResponse.redirect(new URL(`https://watsapp.zkwaconnect.in${pathname}`, req.url))
     }
 
@@ -88,7 +107,7 @@ export function middleware(req: NextRequest) {
   // 5. Convenience Redirects
   // ---------------------------------------------------------------------------
   if (pathname === "/settings/developer/api-keys" || pathname === "/app/settings/developer/api-keys") {
-    return NextResponse.redirect(new URL("/app/developers", req.url))
+    return NextResponse.redirect(requestedUrl("/app/developers"))
   }
 
   // ---------------------------------------------------------------------------
@@ -96,7 +115,7 @@ export function middleware(req: NextRequest) {
   // ---------------------------------------------------------------------------
   if (pathname.startsWith("/admin") && !pathname.startsWith("/admin/login")) {
     if (!hasSession) {
-      return NextResponse.redirect(new URL("/admin/login", req.url))
+      return NextResponse.redirect(requestedUrl("/admin/login"))
     }
     return NextResponse.next()
   }
@@ -111,16 +130,19 @@ export function middleware(req: NextRequest) {
     pathname.startsWith("/partner")
   ) {
     if (!hasSession) {
-      const url = new URL("/login", req.url)
+      const url = requestedUrl("/login")
       url.searchParams.set("from", pathname)
       return NextResponse.redirect(url)
+    }
+    if (pathname === "/app") {
+      return NextResponse.redirect(requestedUrl("/app/dashboard"))
     }
     return NextResponse.next()
   }
 
   // If already logged in, redirect /login and /register to /app
   if ((pathname === "/login" || pathname === "/register") && hasSession) {
-    return NextResponse.redirect(new URL("/app", req.url))
+    return NextResponse.redirect(requestedUrl("/app/dashboard"))
   }
 
   return NextResponse.next()

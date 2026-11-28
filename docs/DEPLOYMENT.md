@@ -33,7 +33,7 @@ Use **one production database** (e.g. Railway Postgres or Neon) for all hosts yo
 
 | Name | Example |
 |---|---|
-| `NEXT_PUBLIC_APP_URL` | `https://app.zkwaconnect.in` |
+| `NEXT_PUBLIC_APP_URL` | `https://watsapp.zkwaconnect.in` |
 | `NEXT_PUBLIC_META_APP_ID` | your Meta app ID |
 | `NEXT_PUBLIC_META_CONFIG_ID` | Embedded Signup configuration ID |
 
@@ -42,10 +42,10 @@ Every host also needs the **runtime variables** from `.env.example` (DATABASE_UR
 ## Railway
 
 1. Create a project → **Deploy from GitHub repo is not needed** (the workflow uploads the code) → add an empty service, plus **Postgres** (or use Neon).
-2. Service → **Variables**: paste the runtime variables. Service → **Settings → Networking**: generate a domain or add `app.zkwaconnect.in`.
+2. Service → **Variables**: paste the runtime variables. Service → **Settings → Networking**: generate a domain or add `watsapp.zkwaconnect.in`.
 3. Service → **Volumes**: mount a volume at `/app/storage`.
 4. Account → **Tokens**: create a project token.
-5. GitHub secrets: `RAILWAY_TOKEN`, `RAILWAY_SERVICE_ID` (service → Settings → copy ID). Variable: `RAILWAY_APP_URL` (e.g. `https://app.zkwaconnect.in`).
+5. GitHub secrets: `RAILWAY_TOKEN`, `RAILWAY_SERVICE_ID` (service → Settings → copy ID). Variable: `RAILWAY_APP_URL` (e.g. `https://watsapp.zkwaconnect.in`).
 
 `railway.toml` sets the build, `npm start`, and the `/api/health` check.
 
@@ -80,7 +80,7 @@ GitHub secrets (use the `GODADDY_` or `HOSTGATOR_` prefix):
 | `GODADDY_APP_DIR` | `/home/USER/zkwaconnect` (application root) |
 | `GODADDY_NODE_ENV_ACTIVATE` | `/home/USER/nodevenv/zkwaconnect/20/bin/activate` |
 
-Variable: `GODADDY_APP_URL` (e.g. `https://app.zkwaconnect.in`). Same names with `HOSTGATOR_` for HostGator.
+Variable: `GODADDY_APP_URL` (e.g. `https://watsapp.zkwaconnect.in`). Same names with `HOSTGATOR_` for HostGator. For the complete main-domain and two-subdomain mapping, see [GODADDY_DOMAIN_SETUP.md](GODADDY_DOMAIN_SETUP.md).
 
 Each deploy uploads the build, runs `npm install --omit=dev` inside the app's Node environment, and restarts the app (`tmp/restart.txt`). `.env`, `storage/` and `node_modules` on the server are kept.
 

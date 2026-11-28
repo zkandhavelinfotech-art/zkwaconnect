@@ -18,7 +18,7 @@ export const metadata: Metadata = {
   applicationName: "ZKWAConnect",
   metadataBase: new URL(
     // || not ??: CI passes unset variables as empty strings
-    process.env.NEXT_PUBLIC_APP_URL || "https://app.zkwaconnect.in"
+    process.env.NEXT_PUBLIC_APP_URL || "https://watsapp.zkwaconnect.in"
   ),
   icons: {
     icon: [

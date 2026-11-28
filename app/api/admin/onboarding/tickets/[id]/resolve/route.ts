@@ -2,6 +2,7 @@ import { NextResponse } from "next/server"
 import { prisma } from "@/lib/db/prisma"
 import { getAdminSession } from "@/lib/auth/admin"
 import { recordLifecycleLog } from "@/lib/whatsapp/lifecycle"
+import { z } from "zod"
 
 export const runtime = "nodejs"
 
@@ -18,9 +19,10 @@ export async function POST(
     }
 
     const { id } = await params
-    const body = await request.json().catch(() => ({}))
-    const status = body.status || "RESOLVED"
-    const resolutionNotes = body.notes || "Setup completed by Super Admin."
+    const body = z.object({ status: z.enum(["OPEN", "IN_PROGRESS", "RESOLVED", "CLOSED"]).default("RESOLVED"),
+      notes: z.string().trim().min(3).max(2000).default("Setup completed by Super Admin.") }).parse(await request.json().catch(() => ({})))
+    const status = body.status
+    const resolutionNotes = body.notes
 
     const ticket = await prisma.supportTicket.findUnique({
       where: { id },
@@ -35,6 +37,7 @@ export async function POST(
       where: { id },
       data: {
         status,
+        assignedTo: admin.id,
         closedAt: status === "RESOLVED" || status === "CLOSED" ? new Date() : null,
         description: `${ticket.description}\n\n[Admin Resolution - ${new Date().toISOString()}]: ${resolutionNotes}`,
       },

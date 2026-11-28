@@ -1,15 +1,14 @@
 import { NextRequest, NextResponse } from "next/server"
 import { z } from "zod"
 import { prisma } from "@/lib/db/prisma"
-import { getSession } from "@/lib/auth/session"
 import { getMetaAccessToken, getOnboardingOrganizationId } from "@/lib/onboarding/context"
 import { metaGraph } from "@/lib/meta/graph"
-import { subscribeWaba, assignWabaPartner, evictLegacyBspApps } from "@/lib/meta/waba"
+import { subscribeWaba, assignWabaPartner } from "@/lib/meta/waba"
 import { syncWabaTemplates } from "@/lib/whatsapp/template-sync"
 
 export const runtime = "nodejs"
 
-const ZK_TECH_PROVIDER_BM_ID = "246511357935583" // Zkandhavel Infotech Private Limited
+const ZK_TECH_PROVIDER_BM_ID = process.env.META_AGENCY_BUSINESS_ID || ""
 
 const precheckSchema = z.object({
   action: z.literal("precheck"),
@@ -17,7 +16,7 @@ const precheckSchema = z.object({
   wabaId: z.string().optional(),
   businessId: z.string().optional(),
   currentBsp: z.string().optional().default("OTHER"),
-  organizationId: z.string().optional(),
+  countryCode: z.string().regex(/^\d{1,4}$/).default("91"),
 })
 
 const partnerLinkSchema = z.object({
@@ -26,7 +25,8 @@ const partnerLinkSchema = z.object({
   targetPhoneId: z.string().min(5),
   phoneNumber: z.string().min(8),
   displayName: z.string().optional(),
-  organizationId: z.string().optional(),
+  pin: z.string().regex(/^\d{6}$/).refine(value => !/^(\d)\1{5}$/.test(value), "Choose a non-repeating 6-digit PIN."),
+  confirmPartnerLink: z.literal(true),
 })
 
 const requestOtpSchema = z.object({
@@ -36,15 +36,14 @@ const requestOtpSchema = z.object({
   countryCode: z.string().default("91"),
   displayName: z.string().default("WhatsApp Business"),
   codeMethod: z.enum(["SMS", "VOICE"]).default("SMS"),
-  organizationId: z.string().optional(),
+  confirmTransfer: z.literal(true),
 })
 
 const verifyOtpSchema = z.object({
   action: z.literal("verify_otp"),
   phoneNumberId: z.string().min(5),
   code: z.string().min(4).max(10),
-  pin: z.string().length(6).default("123456"),
-  organizationId: z.string().optional(),
+  pin: z.string().regex(/^\d{6}$/).refine(value => !/^(\d)\1{5}$/.test(value), "Choose a non-repeating 6-digit PIN."),
 })
 
 const createWabaSchema = z.object({
@@ -53,7 +52,6 @@ const createWabaSchema = z.object({
   businessId: z.string().optional(),
   currency: z.string().default("INR"),
   timezoneId: z.string().default("1"),
-  organizationId: z.string().optional(),
 })
 
 const createPhoneSchema = z.object({
@@ -62,8 +60,7 @@ const createPhoneSchema = z.object({
   phoneNumber: z.string().min(8),
   countryCode: z.string().default("91"),
   displayName: z.string().min(2),
-  pin: z.string().length(6).default("123456"),
-  organizationId: z.string().optional(),
+  pin: z.string().regex(/^\d{6}$/).refine(value => !/^(\d)\1{5}$/.test(value), "Choose a non-repeating 6-digit PIN."),
 })
 
 const requestSchema = z.discriminatedUnion("action", [
@@ -75,45 +72,11 @@ const requestSchema = z.discriminatedUnion("action", [
   createPhoneSchema,
 ])
 
-// Preset client migration profiles for rapid onboarding
-const PRESET_CLIENTS = [
-  {
-    id: "saimangala",
-    name: "Sai Mangala Homecare Service",
-    email: "saimangalahomecare@gmail.com",
-    phone: "+91 73580 12119",
-    cleanPhone: "7358012119",
-    currentBsp: "Interakt / Meta Direct",
-    sourcePortfolioId: "106443145765734",
-    notes: "Partner access already given to zkandhavelinfotech@gmail.com. Ready for Zero-Downtime Partner Coexistence.",
-  },
-  {
-    id: "muruga",
-    name: "Muruga Homecare Service",
-    email: "murugahomecare@gmail.com",
-    phone: "+91 89256 77119",
-    cleanPhone: "8925677119",
-    currentBsp: "AiSensy / Wati",
-    sourcePortfolioId: "",
-    notes: "Needs separate onboarding workspace under ZK Tech Provider.",
-  },
-  {
-    id: "rta",
-    name: "Recruitment Training Academy (RTA)",
-    email: "rta@recruitmentacademy.com",
-    phone: "+91 77957 83535",
-    cleanPhone: "7795783535",
-    currentBsp: "Freelancer Swaminathan BM (1185206983626614)",
-    sourcePortfolioId: "1185206983626614",
-    notes: "Assigned partner access to Zkandhavel Infotech (246511357935583). Ready for WABA linking.",
-  },
-]
-
 // GET /api/whatsapp/migration
 // Returns preset client profiles and migration diagnostic capabilities
 export async function GET() {
-  const session = await getSession()
   const organizationId = await getOnboardingOrganizationId()
+  if (!organizationId) return NextResponse.json({ error: "Sign in to continue." }, { status: 401 })
 
   return NextResponse.json({
     ok: true,
@@ -122,7 +85,7 @@ export async function GET() {
       businessId: ZK_TECH_PROVIDER_BM_ID,
       role: "Meta Tech Provider / Solution Provider",
     },
-    presets: PRESET_CLIENTS,
+    presets: [],
     currentOrganizationId: organizationId,
     metaDeepLinks: {
       partnerInvites: `https://business.facebook.com/latest/settings/partners?business_id=${ZK_TECH_PROVIDER_BM_ID}`,
@@ -136,16 +99,25 @@ export async function GET() {
 // Zero-Downtime Migration Engine executing pre-check, partner linking, and cross-WABA transfer
 export async function POST(request: NextRequest) {
   try {
-    const session = await getSession()
     const activeOrgId = (await getOnboardingOrganizationId()) || ""
 
     const body = await request.json()
     const input = requestSchema.parse(body)
-    const targetOrgId = input.organizationId || activeOrgId
+    const targetOrgId = activeOrgId
 
     if (!targetOrgId) {
       return NextResponse.json({ error: "No target organization workspace selected." }, { status: 400 })
     }
+    if (!ZK_TECH_PROVIDER_BM_ID)
+      return NextResponse.json({ error: "Migration is unavailable until META_AGENCY_BUSINESS_ID is configured." }, { status: 503 })
+
+    const onboarding = await prisma.onboarding.findUnique({ where: { organizationId: targetOrgId } })
+    if (input.action === "partner_link" && ["PARTNER_LINKED", "COMPLETED"].includes(onboarding?.migrationStatus || ""))
+      return NextResponse.json({ error: "This migration has already been linked. Refresh the onboarding status instead of repeating it." }, { status: 409 })
+    if (input.action === "request_otp" && onboarding?.migrationStatus === "OTP_SENT" && onboarding.updatedAt > new Date(Date.now() - 5 * 60_000))
+      return NextResponse.json({ error: "A migration code was recently sent. Wait five minutes before requesting another." }, { status: 429 })
+    if (input.action === "verify_otp" && onboarding?.migrationStatus === "COMPLETED")
+      return NextResponse.json({ ok: true, status: "CONNECTED", message: "This migration is already complete." })
 
     const accessToken = await getMetaAccessToken(targetOrgId)
     if (!accessToken) {
@@ -162,7 +134,7 @@ export async function POST(request: NextRequest) {
     // =========================================================================
     if (input.action === "precheck") {
       const cleanNumber = input.phone.replace(/[\s\-\(\)\+]/g, "")
-      const cc = cleanNumber.startsWith("91") ? "91" : cleanNumber.slice(0, 2)
+      const cc = input.countryCode
       const nationalNumber = cleanNumber.startsWith(cc) ? cleanNumber.slice(cc.length) : cleanNumber
 
       // 1. Check if number is already in database
@@ -170,7 +142,7 @@ export async function POST(request: NextRequest) {
         where: {
           OR: [{ phoneNumber: cleanNumber }, { phoneNumber: `+${cleanNumber}` }],
         },
-        include: { waba: { include: { organization: true } } },
+        include: { waba: { select: { organizationId: true } } },
       })
 
       // 2. Query Meta Graph API if WABA ID is provided
@@ -218,7 +190,7 @@ export async function POST(request: NextRequest) {
         existingInDb: existingInDb
           ? {
               id: existingInDb.id,
-              organization: existingInDb.waba?.organization?.name || "Unknown Workspace",
+              organization: existingInDb.waba?.organizationId === targetOrgId ? "this workspace" : "another workspace",
               status: existingInDb.status,
             }
           : null,
@@ -230,12 +202,12 @@ export async function POST(request: NextRequest) {
         pathExplanations: {
           PARTNER_COEXISTENCE: {
             title: "Path A: Zero-Downtime Partner WABA Coexistence (Recommended)",
-            description: "Links client WABA to Zkandhavel Infotech Tech Provider without moving the phone number. 0 seconds downtime, no OTP verification needed, templates and quality ratings preserved.",
+            description: "Links the client WABA to Zkandhavel Infotech without moving the phone. Existing provider access remains unchanged until a separately approved cutover.",
             readyToLink: Boolean(metaWabaDetails?.id && metaPhoneDetails?.id),
           },
           CROSS_WABA_TRANSFER: {
             title: "Path B: Cross-BSP Number Transfer",
-            description: "Moves the phone number out of an existing 3rd-party WABA into Zkandhavel Infotech's WABA using Meta's official migration API. Requires SMS OTP verification.",
+            description: "Transfers an eligible phone number to the selected WABA through Meta. Requires owner authorization and SMS or voice verification and may involve a brief cutover.",
             readyToTransfer: true,
           },
         },
@@ -255,6 +227,14 @@ export async function POST(request: NextRequest) {
     // =========================================================================
     if (input.action === "partner_link") {
       const cleanNumber = input.phoneNumber.replace(/[\s\-\(\)\+]/g, "")
+      const metaPhones = await metaGraph<{ data: { id: string; display_phone_number?: string }[] }>(
+        `${input.targetWabaId}/phone_numbers?fields=id,display_phone_number`, accessToken
+      )
+      if (!metaPhones.data?.some(item => item.id === input.targetPhoneId))
+        return NextResponse.json({ error: "The selected phone does not belong to the selected WABA." }, { status: 400 })
+      const claimedWaba = await prisma.waba.findUnique({ where: { wabaId: input.targetWabaId } })
+      if (claimedWaba && claimedWaba.organizationId !== targetOrgId)
+        return NextResponse.json({ error: "This WABA belongs to another workspace." }, { status: 409 })
 
       // 1. Locate or create WABA record in ZKWAConnect database
       let waba = await prisma.waba.findFirst({
@@ -270,60 +250,63 @@ export async function POST(request: NextRequest) {
             organizationId: targetOrgId,
             wabaId: input.targetWabaId,
             name: input.displayName || `Migrated WABA ${input.targetWabaId}`,
-            status: "CONNECTED",
+            status: "PENDING",
           },
         })
       }
 
       // 2. Locate or create PhoneNumber record in ZKWAConnect database
-      let phone = await prisma.phoneNumber.findFirst({
+      const existingPhone = await prisma.phoneNumber.findFirst({
         where: {
           OR: [{ phoneNumberId: input.targetPhoneId }, { phoneNumber: cleanNumber }],
         },
+        include: { waba: { select: { organizationId: true } } },
       })
 
-      if (phone) {
-        phone = await prisma.phoneNumber.update({
-          where: { id: phone.id },
+      if (existingPhone && existingPhone.waba.organizationId !== targetOrgId)
+        return NextResponse.json({ error: "This phone number belongs to another workspace." }, { status: 409 })
+
+      const phone = existingPhone
+        ? await prisma.phoneNumber.update({
+          where: { id: existingPhone.id },
           data: {
             wabaId: waba.id,
             phoneNumberId: input.targetPhoneId,
             phoneNumber: cleanNumber,
-            displayName: input.displayName || phone.displayName || cleanNumber,
-            status: "CONNECTED",
+            displayName: input.displayName || existingPhone.displayName || cleanNumber,
+            status: "PENDING",
           },
         })
-      } else {
-        phone = await prisma.phoneNumber.create({
+        : await prisma.phoneNumber.create({
           data: {
             wabaId: waba.id,
             phoneNumberId: input.targetPhoneId,
             phoneNumber: cleanNumber,
             displayName: input.displayName || cleanNumber,
-            status: "CONNECTED",
+            status: "PENDING",
           },
         })
-      }
 
       // 3. Assign ZK Tech Provider as Partner on WABA with MANAGE tasks (Credit Line & WABA Management)
       const partnerResult = await assignWabaPartner(input.targetWabaId, ZK_TECH_PROVIDER_BM_ID, accessToken)
 
-      // 4. Evict legacy BSP apps (e.g. AiSensy) from hijacking webhooks
-      const evictionResult = await evictLegacyBspApps(input.targetWabaId, accessToken)
+      // Existing provider apps are never removed automatically. Provider access
+      // changes require a separate, audited administrator action after cutover.
 
-      // 5. Subscribe ZKWAConnect Meta Webhooks for this WABA
+      // 4. Subscribe ZKWAConnect Meta Webhooks for this WABA
       try {
         await subscribeWaba(input.targetWabaId, accessToken)
       } catch (subErr) {
         console.warn("[MIGRATION_WEBHOOK_SUBSCRIBE_NOTE]", subErr)
       }
 
-      // 6. Automatically synchronize all approved message templates into local database
+      // 5. Automatically synchronize all approved message templates into local database
       const syncResult = await syncWabaTemplates(targetOrgId, input.targetWabaId, accessToken)
 
-      // 7. Attempt automatic 2-step verification registration with standard PIN (123456)
+      // 6. Register using the customer-selected two-step verification PIN.
       let pinResetRequired = false
       let alreadyRegistered = false
+      let registeredNow = false
       try {
         await metaGraph<{ success?: boolean }>(
           `${input.targetPhoneId}/register`,
@@ -333,10 +316,11 @@ export async function POST(request: NextRequest) {
             headers: { "Content-Type": "application/json" },
             body: JSON.stringify({
               messaging_product: "whatsapp",
-              pin: "123456",
+              pin: input.pin,
             }),
           }
         )
+        registeredNow = true
       } catch (regErr: any) {
         const errMsg = (regErr?.message || "").toLowerCase()
         if (regErr?.code === 133010 || errMsg.includes("133010") || errMsg.includes("pin")) {
@@ -344,11 +328,12 @@ export async function POST(request: NextRequest) {
         } else if (regErr?.code === 133006 || errMsg.includes("already registered")) {
           alreadyRegistered = true
         } else {
-          console.warn("[MIGRATION_AUTO_REGISTER_NOTE]", regErr?.message || regErr)
+          throw regErr
         }
       }
+      const phoneReady = registeredNow || alreadyRegistered
 
-      // 8. Log Migration Audit Event
+      // 7. Log Migration Audit Event
       await prisma.webhookEvent.create({
         data: {
           organizationId: targetOrgId,
@@ -362,7 +347,7 @@ export async function POST(request: NextRequest) {
             phoneId: input.targetPhoneId,
             techProviderId: ZK_TECH_PROVIDER_BM_ID,
             partnerAssigned: partnerResult.success,
-            evictedApps: evictionResult.evicted,
+            evictedApps: [],
             syncedTemplatesCount: syncResult.count,
             pinResetRequired,
             alreadyRegistered,
@@ -372,15 +357,23 @@ export async function POST(request: NextRequest) {
           processedAt: new Date(),
         },
       })
+      await prisma.$transaction([
+        prisma.waba.update({ where: { id: waba.id }, data: { status: "CONNECTED" } }),
+        prisma.phoneNumber.update({ where: { id: phone.id }, data: { status: phoneReady ? "CONNECTED" : "PENDING", verificationStatus: phoneReady ? "VERIFIED" : "PIN_REQUIRED" } }),
+        prisma.onboarding.updateMany({ where: { organizationId: targetOrgId }, data: {
+          migrationStatus: "PARTNER_LINKED", migrationAuthorizedAt: new Date(), wabaCreated: true,
+          phoneRegistered: phoneReady, phoneVerified: phoneReady,
+        } }),
+      ])
 
       return NextResponse.json({
         ok: true,
-        message: `✓ Number +${cleanNumber} successfully migrated to Zkandhavel Infotech Tech Provider with zero downtime!`,
+        message: `Number +${cleanNumber} was linked to the Zkandhavel Infotech Tech Provider. Previous-provider access was left unchanged for a controlled cutover.`,
         wabaId: waba.wabaId,
         phoneNumberId: phone.phoneNumberId,
-        status: "CONNECTED",
+        status: phoneReady ? "CONNECTED" : "PIN_REQUIRED",
         partnerAssigned: partnerResult.success,
-        evictedLegacyApps: evictionResult.evicted,
+        evictedLegacyApps: [],
         syncedTemplatesCount: syncResult.count,
         pinResetRequired,
         alreadyRegistered,
@@ -394,6 +387,9 @@ export async function POST(request: NextRequest) {
       const cleanNumber = input.phoneNumber.replace(/[\s\-\(\)\+]/g, "")
       const cc = input.countryCode.replace(/\D/g, "")
       const rawNumber = cleanNumber.startsWith(cc) ? cleanNumber.slice(cc.length) : cleanNumber
+      const existingTargetWaba = await prisma.waba.findUnique({ where: { wabaId: input.targetWabaId } })
+      if (existingTargetWaba && existingTargetWaba.organizationId !== targetOrgId)
+        return NextResponse.json({ error: "This WABA belongs to another workspace." }, { status: 409 })
 
       // Call Meta Graph API to add number with migrate_phone_number flag
       const result = await metaGraph<{ id: string }>(
@@ -433,6 +429,17 @@ export async function POST(request: NextRequest) {
           }),
         }
       )
+
+      const targetWaba = existingTargetWaba
+        ? await prisma.waba.update({ where: { id: existingTargetWaba.id }, data: { status: "PENDING" } })
+        : await prisma.waba.create({ data: { organizationId: targetOrgId, wabaId: input.targetWabaId, name: input.displayName, status: "PENDING" } })
+      await prisma.phoneNumber.upsert({ where: { phoneNumberId }, create: {
+        wabaId: targetWaba.id, phoneNumberId, phoneNumber: cleanNumber, displayName: input.displayName, countryCode: cc,
+        status: "PENDING", verificationStatus: "CODE_REQUESTED",
+      }, update: { wabaId: targetWaba.id, phoneNumber: cleanNumber, countryCode: cc, status: "PENDING", verificationStatus: "CODE_REQUESTED" } })
+      await prisma.onboarding.updateMany({ where: { organizationId: targetOrgId }, data: {
+        migrationStatus: "OTP_SENT", migrationAuthorizedAt: new Date(), wabaCreated: true, phoneRegistered: false, phoneVerified: false,
+      } })
 
       return NextResponse.json({
         ok: true,
@@ -475,15 +482,18 @@ export async function POST(request: NextRequest) {
       const phone = await prisma.phoneNumber.findFirst({
         where: {
           OR: [{ phoneNumberId: input.phoneNumberId }, { id: input.phoneNumberId }],
+          waba: { organizationId: targetOrgId },
         },
       })
 
-      if (phone) {
-        await prisma.phoneNumber.update({
-          where: { id: phone.id },
-          data: { status: "CONNECTED" },
-        })
-      }
+      if (!phone) return NextResponse.json({ error: "This migration phone does not belong to the active workspace." }, { status: 403 })
+      await prisma.$transaction([
+        prisma.phoneNumber.update({ where: { id: phone.id }, data: { status: "CONNECTED", verificationStatus: "VERIFIED" } }),
+        prisma.waba.update({ where: { id: phone.wabaId }, data: { status: "CONNECTED" } }),
+        prisma.onboarding.updateMany({ where: { organizationId: targetOrgId }, data: {
+          migrationStatus: "COMPLETED", phoneRegistered: true, phoneVerified: true, currentStep: "PHONE_VERIFIED", status: "PHONE_VERIFIED",
+        } }),
+      ])
 
       return NextResponse.json({
         ok: true,

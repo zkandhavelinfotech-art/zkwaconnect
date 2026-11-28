@@ -2,7 +2,9 @@ import bcrypt from "bcryptjs"
 import { prisma } from "../lib/db/prisma"
 
 const email = (process.env.PRIMARY_ADMIN_EMAIL || process.env.SEED_ADMIN_EMAIL || "zkandhavelinfotech@gmail.com").toLowerCase()
-const designatedPassword = process.env.PRIMARY_ADMIN_PASSWORD || process.env.SEED_ADMIN_PASSWORD || "Admin@123"
+const configuredPassword = process.env.PRIMARY_ADMIN_PASSWORD || process.env.SEED_ADMIN_PASSWORD
+if (!configuredPassword || configuredPassword.length < 12) throw new Error("Set PRIMARY_ADMIN_PASSWORD (12+ characters) before running this script.")
+const designatedPassword: string = configuredPassword
 const legacyEmails = [
   "admin@zkwaconnect.in", "waba@zkandavelinfotech.com", "rta@recruitmentacademy.com",
   "rta@gmail.com", "smeram@smeramindustries.com", "smeram@gmail.com", "demo@zkwaconnect.in",

@@ -264,7 +264,7 @@ export default function DevelopersPage() {
   const [notice, setNotice] = useState("")
   const [copiedBaseUrl, setCopiedBaseUrl] = useState(false)
   const [selectedEnv, setSelectedEnv] = useState<"localhost" | "production">("localhost")
-  const [currentOrigin, setCurrentOrigin] = useState("http://localhost:3002")
+  const [currentOrigin, setCurrentOrigin] = useState("http://localhost:3005")
 
   useEffect(() => {
     if (typeof window !== "undefined") {
@@ -276,7 +276,7 @@ export default function DevelopersPage() {
   }, [])
 
   const localhostBaseUrl = `${currentOrigin}/api/v1`
-  const productionBaseUrl = "https://api.zkwaconnect.in/api/v1"
+  const productionBaseUrl = "https://watsapi.zkwaconnect.in/api/v1"
   const apiBaseUrl = selectedEnv === "localhost" ? localhostBaseUrl : productionBaseUrl
 
   async function load() {
@@ -479,7 +479,7 @@ async function sendWhatsAppAlert(phone, text) {
               </span>
             ) : (
               <span>
-                🌐 <b>Production Cloud Mode:</b> Multi-tenant REST API routed through <code>https://api.zkwaconnect.in/api/v1</code>.
+                🌐 <b>Production Cloud Mode:</b> Multi-tenant REST API routed through <code>https://watsapi.zkwaconnect.in/api/v1</code>.
               </span>
             )}
           </div>

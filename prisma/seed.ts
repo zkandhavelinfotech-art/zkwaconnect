@@ -70,7 +70,8 @@ async function main() {
 
   // WABA / Company Owner Account (ZKandhavel Infotech)
   const wabaEmail = (process.env.WABA_EMAIL || process.env.SEED_ADMIN_EMAIL || "zkandhavelinfotech@gmail.com").toLowerCase()
-  const wabaPassword = process.env.WABA_PASSWORD || process.env.SEED_ADMIN_PASSWORD || "Admin@123"
+  const wabaPassword = process.env.WABA_PASSWORD || process.env.SEED_ADMIN_PASSWORD || (production ? "" : randomBytes(18).toString("base64url"))
+  if (!wabaPassword) throw new Error("Set WABA_PASSWORD or SEED_ADMIN_PASSWORD before seeding production.")
   const existingWaba = await prisma.user.findUnique({ where: { email: wabaEmail } })
   const wabaUser = await prisma.user.upsert({
     where: { email: wabaEmail },
@@ -107,9 +108,10 @@ async function main() {
   })
 
   // Admin user
-  // Live: set SEED_ADMIN_EMAIL / SEED_ADMIN_PASSWORD, otherwise a default password is used.
+  // Live requires an explicit strong password; no shared fallback credential exists.
   const adminEmail = (process.env.SEED_ADMIN_EMAIL || "zkandhavelinfotech@gmail.com").toLowerCase()
-  const adminPassword = process.env.SEED_ADMIN_PASSWORD || (adminEmail === wabaEmail ? wabaPassword : "Admin@123")
+  const adminPassword = process.env.SEED_ADMIN_PASSWORD || (adminEmail === wabaEmail ? wabaPassword : (production ? "" : randomBytes(18).toString("base64url")))
+  if (!adminPassword) throw new Error("Set SEED_ADMIN_PASSWORD before seeding production.")
   const existingAdmin = await prisma.user.findUnique({ where: { email: adminEmail } })
   const adminUser = await prisma.user.upsert({
     where:  { email:adminEmail },

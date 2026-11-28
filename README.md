@@ -85,6 +85,9 @@ npm run dev
 
 ## GoDaddy / Railway / Neon Deployment
 
+For the production main domain plus `watsapp` and `watsapi` subdomains, and for
+matching local `.local` hostnames, follow [docs/GODADDY_DOMAIN_SETUP.md](docs/GODADDY_DOMAIN_SETUP.md).
+
 Use `db push` instead of `migrate dev`:
 ```bash
 npx prisma db push --accept-data-loss

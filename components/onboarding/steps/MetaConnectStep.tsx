@@ -27,6 +27,18 @@ const permissionLabels: Record<string, string> = {
 
 export type SetupStatus = {
   account: { name: string; email: string; workspace: string; role: string; isPlatformAdmin: boolean }
+  onboardingRequest: {
+    wabaIntent: "CREATE_OR_SELECT" | "MIGRATE" | "ISSUE_HELP"
+    hasMetaPortfolio: string | null
+    currentProvider: string | null
+    migrationPhone: string | null
+    existingWabaId: string | null
+    issueType: string | null
+    issueDetails: string | null
+    businessName: string
+    businessPhone: string | null
+    businessCountry: string
+  }
   metaLogin: { ready: boolean; missing: string[] }
   embeddedSignup: EmbeddedSignupConfig | null
   metaConnected: boolean

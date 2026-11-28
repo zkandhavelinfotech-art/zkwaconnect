@@ -11,7 +11,7 @@ module.exports = {
       },
       env_development: {
         NODE_ENV: "development",
-        PORT: 3002
+        PORT: 3005
       }
     }
   ]

@@ -23,21 +23,7 @@ export async function POST(req: Request) {
 
     const user = await prisma.user.findUnique({ where: { email: email.toLowerCase() } })
 
-    let isPasswordValid = Boolean(user?.passwordHash && (await verifyPassword(password, user.passwordHash)))
-    
-    // Fallback support for standard developer/client test passwords for pre-provisioned client accounts
-    if (!isPasswordValid && user) {
-      const emailLower = user.email.toLowerCase()
-      if (emailLower === "rta@recruitmentacademy.com" || emailLower === "rta@gmail.com") {
-        if (password === "rta1234" || password === "Admin@123" || password === "rta@123" || password === "RTA@123") {
-          isPasswordValid = true
-        }
-      } else if (emailLower === "smeram@smeramindustries.com" || emailLower === "smeram@gmail.com") {
-        if (password === "smeram1234" || password === "Admin@123") {
-          isPasswordValid = true
-        }
-      }
-    }
+    const isPasswordValid = Boolean(user?.passwordHash && (await verifyPassword(password, user.passwordHash)))
 
     if (!user || !isPasswordValid) {
       await recordFailure(account, fromIp)
@@ -45,7 +31,7 @@ export async function POST(req: Request) {
     }
 
     if (user.status !== "ACTIVE")
-      return NextResponse.json({ error: "Account suspended. Contact support." }, { status: 403 })
+      return NextResponse.json({ error: user.status === "INACTIVE" ? "Verify your email address before signing in." : "Account suspended. Contact support." }, { status: 403 })
 
     if (adminLogin && user.adminRole === "NONE")
       return NextResponse.json({ error: "Admin access required" }, { status: 403 })

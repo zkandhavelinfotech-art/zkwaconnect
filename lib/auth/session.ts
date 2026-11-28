@@ -10,6 +10,20 @@ const COOKIE  = "zkwaconnect_session"
 export const WORKSPACE_COOKIE = "zkwaconnect_workspace"
 const MAX_AGE = 60 * 60 * 24 * 30   // 30 days
 
+async function cookieDomain() {
+  const reqHeaders = await headers()
+  const host = (reqHeaders.get("x-forwarded-host") || reqHeaders.get("host") || "")
+    .split(",")[0]
+    .trim()
+    .toLowerCase()
+    .split(":")[0]
+  const configured = process.env.COOKIE_DOMAIN?.trim()
+  if (configured) return configured
+  return process.env.NODE_ENV === "production" && (host === "zkwaconnect.in" || host.endsWith(".zkwaconnect.in"))
+    ? ".zkwaconnect.in"
+    : undefined
+}
+
 function hashToken(token: string) {
   return crypto.createHash("sha256")
     .update(token + (process.env.SESSION_SECRET ?? "dev-secret"))
@@ -24,10 +38,7 @@ export async function createSession(userId: string) {
   await prisma.session.create({ data: { userId, tokenHash, expiresAt } })
 
   const jar = await cookies()
-  const reqHeaders = await headers()
-  const host = (reqHeaders.get("host") || "").toLowerCase()
-  const isZkwaDomain = host.includes("zkwaconnect.in")
-  const domain = process.env.COOKIE_DOMAIN || (process.env.NODE_ENV === "production" && isZkwaDomain ? ".zkwaconnect.in" : undefined)
+  const domain = await cookieDomain()
 
   jar.set(COOKIE, token, {
     httpOnly:  true,
@@ -87,8 +98,10 @@ export async function getSession() {
 
 export async function setActiveWorkspace(organizationId: string) {
   const jar = await cookies()
+  const domain = await cookieDomain()
   jar.set(WORKSPACE_COOKIE, organizationId, {
     httpOnly: true, secure: process.env.NODE_ENV === "production", sameSite: "lax", maxAge: 60 * 60 * 24 * 365, path: "/",
+    ...(domain ? { domain } : {}),
   })
 }
 
@@ -99,5 +112,8 @@ export async function deleteSession() {
     const tokenHash = hashToken(token)
     await prisma.session.deleteMany({ where: { tokenHash } }).catch(() => null)
   }
-  jar.delete(COOKIE)
+  const domain = await cookieDomain()
+  const expired = { httpOnly: true, secure: process.env.NODE_ENV === "production", sameSite: "lax" as const, maxAge: 0, path: "/", ...(domain ? { domain } : {}) }
+  jar.set(COOKIE, "", expired)
+  jar.set(WORKSPACE_COOKIE, "", expired)
 }

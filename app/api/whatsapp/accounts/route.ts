@@ -1,10 +1,24 @@
 import { NextRequest, NextResponse } from "next/server"
+import { z } from "zod"
 import { prisma } from "@/lib/db/prisma"
 import { getOnboardingOrganizationId, getMetaAccessToken } from "@/lib/onboarding/context"
 import { metaGraph } from "@/lib/meta/graph"
 import { subscribeWaba, assignWabaPartner } from "@/lib/meta/waba"
 
 export const runtime = "nodejs"
+
+const provisionSchema = z.object({
+  action: z.enum(["create_waba_and_phone", "create_waba"]).default("create_waba_and_phone"),
+  businessName: z.string().trim().min(2).max(120),
+  phoneNumber: z.string().trim().min(8).max(24).optional(),
+  countryCode: z.string().regex(/^\d{1,4}$/).default("91"),
+  displayName: z.string().trim().min(2).max(120),
+  pin: z.string().regex(/^\d{6}$/).refine(value => !/^(\d)\1{5}$/.test(value), "Choose a non-repeating 6-digit PIN."),
+  businessId: z.string().regex(/^\d{5,30}$/).optional(),
+  currency: z.string().regex(/^[A-Z]{3}$/).default("INR"),
+  timezoneId: z.string().max(10).default("1"),
+  confirmProvisioning: z.literal(true),
+})
 
 // GET /api/whatsapp/accounts
 // Retrieves connected WhatsApp accounts, phone numbers, and health metrics for the tenant.
@@ -143,8 +157,7 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ error: "Unauthorized. Sign in to continue." }, { status: 401 })
     }
 
-    const body = await request.json()
-    const { action, businessName, phoneNumber, countryCode = "91", displayName, pin = "123456", businessId, currency = "INR", timezoneId = "1" } = body
+    const { action, businessName, phoneNumber, countryCode, displayName, pin, businessId, currency, timezoneId } = provisionSchema.parse(await request.json())
 
     const token = await getMetaAccessToken(organizationId)
     if (!token) {
@@ -158,7 +171,8 @@ export async function POST(request: NextRequest) {
       where: { organizationId, status: "CONNECTED" },
       orderBy: { updatedAt: "desc" },
     })
-    const targetBizId = businessId?.trim() || conn?.businessManagerId || process.env.META_AGENCY_BUSINESS_ID || "246511357935583"
+    const targetBizId = businessId?.trim() || conn?.businessManagerId
+    if (!targetBizId) return NextResponse.json({ error: "No connected Meta Business Portfolio was found." }, { status: 409 })
 
     if (action === "create_waba_and_phone" || action === "create_waba" || !action) {
       const wabaName = (businessName || displayName || "WhatsApp Business").trim()
@@ -192,8 +206,9 @@ export async function POST(request: NextRequest) {
       await subscribeWaba(newWabaId, token).catch(() => {})
 
       // Step 3: Assign Tech Provider partner if under client business
-      if (targetBizId !== (process.env.META_AGENCY_BUSINESS_ID || "246511357935583")) {
-        await assignWabaPartner(newWabaId, process.env.META_AGENCY_BUSINESS_ID || "246511357935583", token).catch(() => {})
+      const agencyBusinessId = process.env.META_AGENCY_BUSINESS_ID
+      if (agencyBusinessId && targetBizId !== agencyBusinessId) {
+        await assignWabaPartner(newWabaId, agencyBusinessId, token).catch(() => {})
       }
 
       // Step 4: Persist WABA to DB
@@ -230,13 +245,16 @@ export async function POST(request: NextRequest) {
           newPhoneId = phoneRes?.id
 
           if (newPhoneId) {
-            // Register PIN
-            if (pin) {
+            let registered = false
+            try {
               await metaGraph(`${newPhoneId}/register`, token, {
                 method: "POST",
                 headers: { "Content-Type": "application/json" },
                 body: JSON.stringify({ messaging_product: "whatsapp", pin }),
-              }).catch(() => {})
+              })
+              registered = true
+            } catch (registerError) {
+              console.warn("[PHONE_REGISTER_PENDING]", registerError)
             }
 
             await prisma.phoneNumber.create({
@@ -246,7 +264,8 @@ export async function POST(request: NextRequest) {
                 phoneNumber: cleanPhone,
                 displayName: displayName || wabaName,
                 countryCode,
-                status: "CONNECTED",
+                status: registered ? "CONNECTED" : "PENDING",
+                verificationStatus: registered ? "VERIFIED" : "PENDING",
               },
             })
           }
