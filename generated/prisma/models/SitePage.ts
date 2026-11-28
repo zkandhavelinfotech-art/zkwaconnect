@@ -320,7 +320,6 @@ export type SitePageOrderByWithRelationInput = {
   updatedAt?: Prisma.SortOrder
   organization?: Prisma.OrganizationOrderByWithRelationInput
   clicks?: Prisma.PageClickOrderByRelationAggregateInput
-  _relevance?: Prisma.SitePageOrderByRelevanceInput
 }
 
 export type SitePageWhereUniqueInput = Prisma.AtLeast<{
@@ -547,12 +546,6 @@ export type SitePageListRelationFilter = {
 
 export type SitePageOrderByRelationAggregateInput = {
   _count?: Prisma.SortOrder
-}
-
-export type SitePageOrderByRelevanceInput = {
-  fields: Prisma.SitePageOrderByRelevanceFieldEnum | Prisma.SitePageOrderByRelevanceFieldEnum[]
-  sort: Prisma.SortOrder
-  search: string
 }
 
 export type SitePageCountOrderByAggregateInput = {
@@ -993,7 +986,47 @@ export type SitePageSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs
   _count?: boolean | Prisma.SitePageCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["sitePage"]>
 
+export type SitePageSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
+  id?: boolean
+  organizationId?: boolean
+  type?: boolean
+  slug?: boolean
+  title?: boolean
+  status?: boolean
+  whatsappNumber?: boolean
+  theme?: boolean
+  sections?: boolean
+  publishedTheme?: boolean
+  publishedSections?: boolean
+  seoTitle?: boolean
+  seoDescription?: boolean
+  views?: boolean
+  publishedAt?: boolean
+  createdAt?: boolean
+  updatedAt?: boolean
+  organization?: boolean | Prisma.OrganizationDefaultArgs<ExtArgs>
+}, ExtArgs["result"]["sitePage"]>
 
+export type SitePageSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
+  id?: boolean
+  organizationId?: boolean
+  type?: boolean
+  slug?: boolean
+  title?: boolean
+  status?: boolean
+  whatsappNumber?: boolean
+  theme?: boolean
+  sections?: boolean
+  publishedTheme?: boolean
+  publishedSections?: boolean
+  seoTitle?: boolean
+  seoDescription?: boolean
+  views?: boolean
+  publishedAt?: boolean
+  createdAt?: boolean
+  updatedAt?: boolean
+  organization?: boolean | Prisma.OrganizationDefaultArgs<ExtArgs>
+}, ExtArgs["result"]["sitePage"]>
 
 export type SitePageSelectScalar = {
   id?: boolean
@@ -1020,6 +1053,12 @@ export type SitePageInclude<ExtArgs extends runtime.Types.Extensions.InternalArg
   organization?: boolean | Prisma.OrganizationDefaultArgs<ExtArgs>
   clicks?: boolean | Prisma.SitePage$clicksArgs<ExtArgs>
   _count?: boolean | Prisma.SitePageCountOutputTypeDefaultArgs<ExtArgs>
+}
+export type SitePageIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  organization?: boolean | Prisma.OrganizationDefaultArgs<ExtArgs>
+}
+export type SitePageIncludeUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  organization?: boolean | Prisma.OrganizationDefaultArgs<ExtArgs>
 }
 
 export type $SitePagePayload<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -1164,6 +1203,30 @@ export interface SitePageDelegate<ExtArgs extends runtime.Types.Extensions.Inter
   createMany<T extends SitePageCreateManyArgs>(args?: Prisma.SelectSubset<T, SitePageCreateManyArgs<ExtArgs>>): Prisma.PrismaPromise<Prisma.BatchPayload>
 
   /**
+   * Create many SitePages and returns the data saved in the database.
+   * @param {SitePageCreateManyAndReturnArgs} args - Arguments to create many SitePages.
+   * @example
+   * // Create many SitePages
+   * const sitePage = await prisma.sitePage.createManyAndReturn({
+   *   data: [
+   *     // ... provide data here
+   *   ]
+   * })
+   * 
+   * // Create many SitePages and only return the `id`
+   * const sitePageWithIdOnly = await prisma.sitePage.createManyAndReturn({
+   *   select: { id: true },
+   *   data: [
+   *     // ... provide data here
+   *   ]
+   * })
+   * Note, that providing `undefined` is treated as the value not being there.
+   * Read more here: https://pris.ly/d/null-undefined
+   * 
+   */
+  createManyAndReturn<T extends SitePageCreateManyAndReturnArgs>(args?: Prisma.SelectSubset<T, SitePageCreateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$SitePagePayload<ExtArgs>, T, "createManyAndReturn", GlobalOmitOptions>>
+
+  /**
    * Delete a SitePage.
    * @param {SitePageDeleteArgs} args - Arguments to delete one SitePage.
    * @example
@@ -1226,6 +1289,36 @@ export interface SitePageDelegate<ExtArgs extends runtime.Types.Extensions.Inter
    * 
    */
   updateMany<T extends SitePageUpdateManyArgs>(args: Prisma.SelectSubset<T, SitePageUpdateManyArgs<ExtArgs>>): Prisma.PrismaPromise<Prisma.BatchPayload>
+
+  /**
+   * Update zero or more SitePages and returns the data updated in the database.
+   * @param {SitePageUpdateManyAndReturnArgs} args - Arguments to update many SitePages.
+   * @example
+   * // Update many SitePages
+   * const sitePage = await prisma.sitePage.updateManyAndReturn({
+   *   where: {
+   *     // ... provide filter here
+   *   },
+   *   data: [
+   *     // ... provide data here
+   *   ]
+   * })
+   * 
+   * // Update zero or more SitePages and only return the `id`
+   * const sitePageWithIdOnly = await prisma.sitePage.updateManyAndReturn({
+   *   select: { id: true },
+   *   where: {
+   *     // ... provide filter here
+   *   },
+   *   data: [
+   *     // ... provide data here
+   *   ]
+   * })
+   * Note, that providing `undefined` is treated as the value not being there.
+   * Read more here: https://pris.ly/d/null-undefined
+   * 
+   */
+  updateManyAndReturn<T extends SitePageUpdateManyAndReturnArgs>(args: Prisma.SelectSubset<T, SitePageUpdateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$SitePagePayload<ExtArgs>, T, "updateManyAndReturn", GlobalOmitOptions>>
 
   /**
    * Create or update one SitePage.
@@ -1672,6 +1765,29 @@ export type SitePageCreateManyArgs<ExtArgs extends runtime.Types.Extensions.Inte
 }
 
 /**
+ * SitePage createManyAndReturn
+ */
+export type SitePageCreateManyAndReturnArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the SitePage
+   */
+  select?: Prisma.SitePageSelectCreateManyAndReturn<ExtArgs> | null
+  /**
+   * Omit specific fields from the SitePage
+   */
+  omit?: Prisma.SitePageOmit<ExtArgs> | null
+  /**
+   * The data used to create many SitePages.
+   */
+  data: Prisma.SitePageCreateManyInput | Prisma.SitePageCreateManyInput[]
+  skipDuplicates?: boolean
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.SitePageIncludeCreateManyAndReturn<ExtArgs> | null
+}
+
+/**
  * SitePage update
  */
 export type SitePageUpdateArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -1713,6 +1829,36 @@ export type SitePageUpdateManyArgs<ExtArgs extends runtime.Types.Extensions.Inte
    * Limit how many SitePages to update.
    */
   limit?: number
+}
+
+/**
+ * SitePage updateManyAndReturn
+ */
+export type SitePageUpdateManyAndReturnArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the SitePage
+   */
+  select?: Prisma.SitePageSelectUpdateManyAndReturn<ExtArgs> | null
+  /**
+   * Omit specific fields from the SitePage
+   */
+  omit?: Prisma.SitePageOmit<ExtArgs> | null
+  /**
+   * The data used to update SitePages.
+   */
+  data: Prisma.XOR<Prisma.SitePageUpdateManyMutationInput, Prisma.SitePageUncheckedUpdateManyInput>
+  /**
+   * Filter which SitePages to update
+   */
+  where?: Prisma.SitePageWhereInput
+  /**
+   * Limit how many SitePages to update.
+   */
+  limit?: number
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.SitePageIncludeUpdateManyAndReturn<ExtArgs> | null
 }
 
 /**

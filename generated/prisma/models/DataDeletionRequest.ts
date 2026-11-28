@@ -226,7 +226,6 @@ export type DataDeletionRequestOrderByWithRelationInput = {
   note?: Prisma.SortOrderInput | Prisma.SortOrder
   completedAt?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
-  _relevance?: Prisma.DataDeletionRequestOrderByRelevanceInput
 }
 
 export type DataDeletionRequestWhereUniqueInput = Prisma.AtLeast<{
@@ -358,12 +357,6 @@ export type DataDeletionRequestUncheckedUpdateManyInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
-export type DataDeletionRequestOrderByRelevanceInput = {
-  fields: Prisma.DataDeletionRequestOrderByRelevanceFieldEnum | Prisma.DataDeletionRequestOrderByRelevanceFieldEnum[]
-  sort: Prisma.SortOrder
-  search: string
-}
-
 export type DataDeletionRequestCountOrderByAggregateInput = {
   id?: Prisma.SortOrder
   code?: Prisma.SortOrder
@@ -414,7 +407,29 @@ export type DataDeletionRequestSelect<ExtArgs extends runtime.Types.Extensions.I
   createdAt?: boolean
 }, ExtArgs["result"]["dataDeletionRequest"]>
 
+export type DataDeletionRequestSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
+  id?: boolean
+  code?: boolean
+  source?: boolean
+  email?: boolean
+  facebookUserId?: boolean
+  status?: boolean
+  note?: boolean
+  completedAt?: boolean
+  createdAt?: boolean
+}, ExtArgs["result"]["dataDeletionRequest"]>
 
+export type DataDeletionRequestSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
+  id?: boolean
+  code?: boolean
+  source?: boolean
+  email?: boolean
+  facebookUserId?: boolean
+  status?: boolean
+  note?: boolean
+  completedAt?: boolean
+  createdAt?: boolean
+}, ExtArgs["result"]["dataDeletionRequest"]>
 
 export type DataDeletionRequestSelectScalar = {
   id?: boolean
@@ -561,6 +576,30 @@ export interface DataDeletionRequestDelegate<ExtArgs extends runtime.Types.Exten
   createMany<T extends DataDeletionRequestCreateManyArgs>(args?: Prisma.SelectSubset<T, DataDeletionRequestCreateManyArgs<ExtArgs>>): Prisma.PrismaPromise<Prisma.BatchPayload>
 
   /**
+   * Create many DataDeletionRequests and returns the data saved in the database.
+   * @param {DataDeletionRequestCreateManyAndReturnArgs} args - Arguments to create many DataDeletionRequests.
+   * @example
+   * // Create many DataDeletionRequests
+   * const dataDeletionRequest = await prisma.dataDeletionRequest.createManyAndReturn({
+   *   data: [
+   *     // ... provide data here
+   *   ]
+   * })
+   * 
+   * // Create many DataDeletionRequests and only return the `id`
+   * const dataDeletionRequestWithIdOnly = await prisma.dataDeletionRequest.createManyAndReturn({
+   *   select: { id: true },
+   *   data: [
+   *     // ... provide data here
+   *   ]
+   * })
+   * Note, that providing `undefined` is treated as the value not being there.
+   * Read more here: https://pris.ly/d/null-undefined
+   * 
+   */
+  createManyAndReturn<T extends DataDeletionRequestCreateManyAndReturnArgs>(args?: Prisma.SelectSubset<T, DataDeletionRequestCreateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$DataDeletionRequestPayload<ExtArgs>, T, "createManyAndReturn", GlobalOmitOptions>>
+
+  /**
    * Delete a DataDeletionRequest.
    * @param {DataDeletionRequestDeleteArgs} args - Arguments to delete one DataDeletionRequest.
    * @example
@@ -623,6 +662,36 @@ export interface DataDeletionRequestDelegate<ExtArgs extends runtime.Types.Exten
    * 
    */
   updateMany<T extends DataDeletionRequestUpdateManyArgs>(args: Prisma.SelectSubset<T, DataDeletionRequestUpdateManyArgs<ExtArgs>>): Prisma.PrismaPromise<Prisma.BatchPayload>
+
+  /**
+   * Update zero or more DataDeletionRequests and returns the data updated in the database.
+   * @param {DataDeletionRequestUpdateManyAndReturnArgs} args - Arguments to update many DataDeletionRequests.
+   * @example
+   * // Update many DataDeletionRequests
+   * const dataDeletionRequest = await prisma.dataDeletionRequest.updateManyAndReturn({
+   *   where: {
+   *     // ... provide filter here
+   *   },
+   *   data: [
+   *     // ... provide data here
+   *   ]
+   * })
+   * 
+   * // Update zero or more DataDeletionRequests and only return the `id`
+   * const dataDeletionRequestWithIdOnly = await prisma.dataDeletionRequest.updateManyAndReturn({
+   *   select: { id: true },
+   *   where: {
+   *     // ... provide filter here
+   *   },
+   *   data: [
+   *     // ... provide data here
+   *   ]
+   * })
+   * Note, that providing `undefined` is treated as the value not being there.
+   * Read more here: https://pris.ly/d/null-undefined
+   * 
+   */
+  updateManyAndReturn<T extends DataDeletionRequestUpdateManyAndReturnArgs>(args: Prisma.SelectSubset<T, DataDeletionRequestUpdateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$DataDeletionRequestPayload<ExtArgs>, T, "updateManyAndReturn", GlobalOmitOptions>>
 
   /**
    * Create or update one DataDeletionRequest.
@@ -1035,6 +1104,25 @@ export type DataDeletionRequestCreateManyArgs<ExtArgs extends runtime.Types.Exte
 }
 
 /**
+ * DataDeletionRequest createManyAndReturn
+ */
+export type DataDeletionRequestCreateManyAndReturnArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the DataDeletionRequest
+   */
+  select?: Prisma.DataDeletionRequestSelectCreateManyAndReturn<ExtArgs> | null
+  /**
+   * Omit specific fields from the DataDeletionRequest
+   */
+  omit?: Prisma.DataDeletionRequestOmit<ExtArgs> | null
+  /**
+   * The data used to create many DataDeletionRequests.
+   */
+  data: Prisma.DataDeletionRequestCreateManyInput | Prisma.DataDeletionRequestCreateManyInput[]
+  skipDuplicates?: boolean
+}
+
+/**
  * DataDeletionRequest update
  */
 export type DataDeletionRequestUpdateArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -1060,6 +1148,32 @@ export type DataDeletionRequestUpdateArgs<ExtArgs extends runtime.Types.Extensio
  * DataDeletionRequest updateMany
  */
 export type DataDeletionRequestUpdateManyArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * The data used to update DataDeletionRequests.
+   */
+  data: Prisma.XOR<Prisma.DataDeletionRequestUpdateManyMutationInput, Prisma.DataDeletionRequestUncheckedUpdateManyInput>
+  /**
+   * Filter which DataDeletionRequests to update
+   */
+  where?: Prisma.DataDeletionRequestWhereInput
+  /**
+   * Limit how many DataDeletionRequests to update.
+   */
+  limit?: number
+}
+
+/**
+ * DataDeletionRequest updateManyAndReturn
+ */
+export type DataDeletionRequestUpdateManyAndReturnArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the DataDeletionRequest
+   */
+  select?: Prisma.DataDeletionRequestSelectUpdateManyAndReturn<ExtArgs> | null
+  /**
+   * Omit specific fields from the DataDeletionRequest
+   */
+  omit?: Prisma.DataDeletionRequestOmit<ExtArgs> | null
   /**
    * The data used to update DataDeletionRequests.
    */

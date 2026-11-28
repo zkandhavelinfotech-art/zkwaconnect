@@ -248,7 +248,6 @@ export type InstagramAccountOrderByWithRelationInput = {
   updatedAt?: Prisma.SortOrder
   organization?: Prisma.OrganizationOrderByWithRelationInput
   conversations?: Prisma.ConversationOrderByRelationAggregateInput
-  _relevance?: Prisma.InstagramAccountOrderByRelevanceInput
 }
 
 export type InstagramAccountWhereUniqueInput = Prisma.AtLeast<{
@@ -418,12 +417,6 @@ export type InstagramAccountOrderByRelationAggregateInput = {
 export type InstagramAccountNullableScalarRelationFilter = {
   is?: Prisma.InstagramAccountWhereInput | null
   isNot?: Prisma.InstagramAccountWhereInput | null
-}
-
-export type InstagramAccountOrderByRelevanceInput = {
-  fields: Prisma.InstagramAccountOrderByRelevanceFieldEnum | Prisma.InstagramAccountOrderByRelevanceFieldEnum[]
-  sort: Prisma.SortOrder
-  search: string
 }
 
 export type InstagramAccountCountOrderByAggregateInput = {
@@ -771,7 +764,35 @@ export type InstagramAccountSelect<ExtArgs extends runtime.Types.Extensions.Inte
   _count?: boolean | Prisma.InstagramAccountCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["instagramAccount"]>
 
+export type InstagramAccountSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
+  id?: boolean
+  organizationId?: boolean
+  pageId?: boolean
+  pageName?: boolean
+  igUserId?: boolean
+  username?: boolean
+  pictureUrl?: boolean
+  pageTokenEncrypted?: boolean
+  status?: boolean
+  createdAt?: boolean
+  updatedAt?: boolean
+  organization?: boolean | Prisma.OrganizationDefaultArgs<ExtArgs>
+}, ExtArgs["result"]["instagramAccount"]>
 
+export type InstagramAccountSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
+  id?: boolean
+  organizationId?: boolean
+  pageId?: boolean
+  pageName?: boolean
+  igUserId?: boolean
+  username?: boolean
+  pictureUrl?: boolean
+  pageTokenEncrypted?: boolean
+  status?: boolean
+  createdAt?: boolean
+  updatedAt?: boolean
+  organization?: boolean | Prisma.OrganizationDefaultArgs<ExtArgs>
+}, ExtArgs["result"]["instagramAccount"]>
 
 export type InstagramAccountSelectScalar = {
   id?: boolean
@@ -792,6 +813,12 @@ export type InstagramAccountInclude<ExtArgs extends runtime.Types.Extensions.Int
   organization?: boolean | Prisma.OrganizationDefaultArgs<ExtArgs>
   conversations?: boolean | Prisma.InstagramAccount$conversationsArgs<ExtArgs>
   _count?: boolean | Prisma.InstagramAccountCountOutputTypeDefaultArgs<ExtArgs>
+}
+export type InstagramAccountIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  organization?: boolean | Prisma.OrganizationDefaultArgs<ExtArgs>
+}
+export type InstagramAccountIncludeUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  organization?: boolean | Prisma.OrganizationDefaultArgs<ExtArgs>
 }
 
 export type $InstagramAccountPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -930,6 +957,30 @@ export interface InstagramAccountDelegate<ExtArgs extends runtime.Types.Extensio
   createMany<T extends InstagramAccountCreateManyArgs>(args?: Prisma.SelectSubset<T, InstagramAccountCreateManyArgs<ExtArgs>>): Prisma.PrismaPromise<Prisma.BatchPayload>
 
   /**
+   * Create many InstagramAccounts and returns the data saved in the database.
+   * @param {InstagramAccountCreateManyAndReturnArgs} args - Arguments to create many InstagramAccounts.
+   * @example
+   * // Create many InstagramAccounts
+   * const instagramAccount = await prisma.instagramAccount.createManyAndReturn({
+   *   data: [
+   *     // ... provide data here
+   *   ]
+   * })
+   * 
+   * // Create many InstagramAccounts and only return the `id`
+   * const instagramAccountWithIdOnly = await prisma.instagramAccount.createManyAndReturn({
+   *   select: { id: true },
+   *   data: [
+   *     // ... provide data here
+   *   ]
+   * })
+   * Note, that providing `undefined` is treated as the value not being there.
+   * Read more here: https://pris.ly/d/null-undefined
+   * 
+   */
+  createManyAndReturn<T extends InstagramAccountCreateManyAndReturnArgs>(args?: Prisma.SelectSubset<T, InstagramAccountCreateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$InstagramAccountPayload<ExtArgs>, T, "createManyAndReturn", GlobalOmitOptions>>
+
+  /**
    * Delete a InstagramAccount.
    * @param {InstagramAccountDeleteArgs} args - Arguments to delete one InstagramAccount.
    * @example
@@ -992,6 +1043,36 @@ export interface InstagramAccountDelegate<ExtArgs extends runtime.Types.Extensio
    * 
    */
   updateMany<T extends InstagramAccountUpdateManyArgs>(args: Prisma.SelectSubset<T, InstagramAccountUpdateManyArgs<ExtArgs>>): Prisma.PrismaPromise<Prisma.BatchPayload>
+
+  /**
+   * Update zero or more InstagramAccounts and returns the data updated in the database.
+   * @param {InstagramAccountUpdateManyAndReturnArgs} args - Arguments to update many InstagramAccounts.
+   * @example
+   * // Update many InstagramAccounts
+   * const instagramAccount = await prisma.instagramAccount.updateManyAndReturn({
+   *   where: {
+   *     // ... provide filter here
+   *   },
+   *   data: [
+   *     // ... provide data here
+   *   ]
+   * })
+   * 
+   * // Update zero or more InstagramAccounts and only return the `id`
+   * const instagramAccountWithIdOnly = await prisma.instagramAccount.updateManyAndReturn({
+   *   select: { id: true },
+   *   where: {
+   *     // ... provide filter here
+   *   },
+   *   data: [
+   *     // ... provide data here
+   *   ]
+   * })
+   * Note, that providing `undefined` is treated as the value not being there.
+   * Read more here: https://pris.ly/d/null-undefined
+   * 
+   */
+  updateManyAndReturn<T extends InstagramAccountUpdateManyAndReturnArgs>(args: Prisma.SelectSubset<T, InstagramAccountUpdateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$InstagramAccountPayload<ExtArgs>, T, "updateManyAndReturn", GlobalOmitOptions>>
 
   /**
    * Create or update one InstagramAccount.
@@ -1432,6 +1513,29 @@ export type InstagramAccountCreateManyArgs<ExtArgs extends runtime.Types.Extensi
 }
 
 /**
+ * InstagramAccount createManyAndReturn
+ */
+export type InstagramAccountCreateManyAndReturnArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the InstagramAccount
+   */
+  select?: Prisma.InstagramAccountSelectCreateManyAndReturn<ExtArgs> | null
+  /**
+   * Omit specific fields from the InstagramAccount
+   */
+  omit?: Prisma.InstagramAccountOmit<ExtArgs> | null
+  /**
+   * The data used to create many InstagramAccounts.
+   */
+  data: Prisma.InstagramAccountCreateManyInput | Prisma.InstagramAccountCreateManyInput[]
+  skipDuplicates?: boolean
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.InstagramAccountIncludeCreateManyAndReturn<ExtArgs> | null
+}
+
+/**
  * InstagramAccount update
  */
 export type InstagramAccountUpdateArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -1473,6 +1577,36 @@ export type InstagramAccountUpdateManyArgs<ExtArgs extends runtime.Types.Extensi
    * Limit how many InstagramAccounts to update.
    */
   limit?: number
+}
+
+/**
+ * InstagramAccount updateManyAndReturn
+ */
+export type InstagramAccountUpdateManyAndReturnArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the InstagramAccount
+   */
+  select?: Prisma.InstagramAccountSelectUpdateManyAndReturn<ExtArgs> | null
+  /**
+   * Omit specific fields from the InstagramAccount
+   */
+  omit?: Prisma.InstagramAccountOmit<ExtArgs> | null
+  /**
+   * The data used to update InstagramAccounts.
+   */
+  data: Prisma.XOR<Prisma.InstagramAccountUpdateManyMutationInput, Prisma.InstagramAccountUncheckedUpdateManyInput>
+  /**
+   * Filter which InstagramAccounts to update
+   */
+  where?: Prisma.InstagramAccountWhereInput
+  /**
+   * Limit how many InstagramAccounts to update.
+   */
+  limit?: number
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.InstagramAccountIncludeUpdateManyAndReturn<ExtArgs> | null
 }
 
 /**

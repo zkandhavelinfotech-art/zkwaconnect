@@ -233,7 +233,6 @@ export type WebhookEventOrderByWithRelationInput = {
   processedAt?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   organization?: Prisma.OrganizationOrderByWithRelationInput
-  _relevance?: Prisma.WebhookEventOrderByRelevanceInput
 }
 
 export type WebhookEventWhereUniqueInput = Prisma.AtLeast<{
@@ -383,12 +382,6 @@ export type WebhookEventListRelationFilter = {
 
 export type WebhookEventOrderByRelationAggregateInput = {
   _count?: Prisma.SortOrder
-}
-
-export type WebhookEventOrderByRelevanceInput = {
-  fields: Prisma.WebhookEventOrderByRelevanceFieldEnum | Prisma.WebhookEventOrderByRelevanceFieldEnum[]
-  sort: Prisma.SortOrder
-  search: string
 }
 
 export type WebhookEventCountOrderByAggregateInput = {
@@ -600,7 +593,33 @@ export type WebhookEventSelect<ExtArgs extends runtime.Types.Extensions.Internal
   organization?: boolean | Prisma.WebhookEvent$organizationArgs<ExtArgs>
 }, ExtArgs["result"]["webhookEvent"]>
 
+export type WebhookEventSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
+  id?: boolean
+  organizationId?: boolean
+  wabaId?: boolean
+  eventType?: boolean
+  externalEventId?: boolean
+  payload?: boolean
+  status?: boolean
+  error?: boolean
+  processedAt?: boolean
+  createdAt?: boolean
+  organization?: boolean | Prisma.WebhookEvent$organizationArgs<ExtArgs>
+}, ExtArgs["result"]["webhookEvent"]>
 
+export type WebhookEventSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
+  id?: boolean
+  organizationId?: boolean
+  wabaId?: boolean
+  eventType?: boolean
+  externalEventId?: boolean
+  payload?: boolean
+  status?: boolean
+  error?: boolean
+  processedAt?: boolean
+  createdAt?: boolean
+  organization?: boolean | Prisma.WebhookEvent$organizationArgs<ExtArgs>
+}, ExtArgs["result"]["webhookEvent"]>
 
 export type WebhookEventSelectScalar = {
   id?: boolean
@@ -617,6 +636,12 @@ export type WebhookEventSelectScalar = {
 
 export type WebhookEventOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "organizationId" | "wabaId" | "eventType" | "externalEventId" | "payload" | "status" | "error" | "processedAt" | "createdAt", ExtArgs["result"]["webhookEvent"]>
 export type WebhookEventInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  organization?: boolean | Prisma.WebhookEvent$organizationArgs<ExtArgs>
+}
+export type WebhookEventIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  organization?: boolean | Prisma.WebhookEvent$organizationArgs<ExtArgs>
+}
+export type WebhookEventIncludeUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   organization?: boolean | Prisma.WebhookEvent$organizationArgs<ExtArgs>
 }
 
@@ -754,6 +779,30 @@ export interface WebhookEventDelegate<ExtArgs extends runtime.Types.Extensions.I
   createMany<T extends WebhookEventCreateManyArgs>(args?: Prisma.SelectSubset<T, WebhookEventCreateManyArgs<ExtArgs>>): Prisma.PrismaPromise<Prisma.BatchPayload>
 
   /**
+   * Create many WebhookEvents and returns the data saved in the database.
+   * @param {WebhookEventCreateManyAndReturnArgs} args - Arguments to create many WebhookEvents.
+   * @example
+   * // Create many WebhookEvents
+   * const webhookEvent = await prisma.webhookEvent.createManyAndReturn({
+   *   data: [
+   *     // ... provide data here
+   *   ]
+   * })
+   * 
+   * // Create many WebhookEvents and only return the `id`
+   * const webhookEventWithIdOnly = await prisma.webhookEvent.createManyAndReturn({
+   *   select: { id: true },
+   *   data: [
+   *     // ... provide data here
+   *   ]
+   * })
+   * Note, that providing `undefined` is treated as the value not being there.
+   * Read more here: https://pris.ly/d/null-undefined
+   * 
+   */
+  createManyAndReturn<T extends WebhookEventCreateManyAndReturnArgs>(args?: Prisma.SelectSubset<T, WebhookEventCreateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$WebhookEventPayload<ExtArgs>, T, "createManyAndReturn", GlobalOmitOptions>>
+
+  /**
    * Delete a WebhookEvent.
    * @param {WebhookEventDeleteArgs} args - Arguments to delete one WebhookEvent.
    * @example
@@ -816,6 +865,36 @@ export interface WebhookEventDelegate<ExtArgs extends runtime.Types.Extensions.I
    * 
    */
   updateMany<T extends WebhookEventUpdateManyArgs>(args: Prisma.SelectSubset<T, WebhookEventUpdateManyArgs<ExtArgs>>): Prisma.PrismaPromise<Prisma.BatchPayload>
+
+  /**
+   * Update zero or more WebhookEvents and returns the data updated in the database.
+   * @param {WebhookEventUpdateManyAndReturnArgs} args - Arguments to update many WebhookEvents.
+   * @example
+   * // Update many WebhookEvents
+   * const webhookEvent = await prisma.webhookEvent.updateManyAndReturn({
+   *   where: {
+   *     // ... provide filter here
+   *   },
+   *   data: [
+   *     // ... provide data here
+   *   ]
+   * })
+   * 
+   * // Update zero or more WebhookEvents and only return the `id`
+   * const webhookEventWithIdOnly = await prisma.webhookEvent.updateManyAndReturn({
+   *   select: { id: true },
+   *   where: {
+   *     // ... provide filter here
+   *   },
+   *   data: [
+   *     // ... provide data here
+   *   ]
+   * })
+   * Note, that providing `undefined` is treated as the value not being there.
+   * Read more here: https://pris.ly/d/null-undefined
+   * 
+   */
+  updateManyAndReturn<T extends WebhookEventUpdateManyAndReturnArgs>(args: Prisma.SelectSubset<T, WebhookEventUpdateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$WebhookEventPayload<ExtArgs>, T, "updateManyAndReturn", GlobalOmitOptions>>
 
   /**
    * Create or update one WebhookEvent.
@@ -1254,6 +1333,29 @@ export type WebhookEventCreateManyArgs<ExtArgs extends runtime.Types.Extensions.
 }
 
 /**
+ * WebhookEvent createManyAndReturn
+ */
+export type WebhookEventCreateManyAndReturnArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the WebhookEvent
+   */
+  select?: Prisma.WebhookEventSelectCreateManyAndReturn<ExtArgs> | null
+  /**
+   * Omit specific fields from the WebhookEvent
+   */
+  omit?: Prisma.WebhookEventOmit<ExtArgs> | null
+  /**
+   * The data used to create many WebhookEvents.
+   */
+  data: Prisma.WebhookEventCreateManyInput | Prisma.WebhookEventCreateManyInput[]
+  skipDuplicates?: boolean
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.WebhookEventIncludeCreateManyAndReturn<ExtArgs> | null
+}
+
+/**
  * WebhookEvent update
  */
 export type WebhookEventUpdateArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -1295,6 +1397,36 @@ export type WebhookEventUpdateManyArgs<ExtArgs extends runtime.Types.Extensions.
    * Limit how many WebhookEvents to update.
    */
   limit?: number
+}
+
+/**
+ * WebhookEvent updateManyAndReturn
+ */
+export type WebhookEventUpdateManyAndReturnArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the WebhookEvent
+   */
+  select?: Prisma.WebhookEventSelectUpdateManyAndReturn<ExtArgs> | null
+  /**
+   * Omit specific fields from the WebhookEvent
+   */
+  omit?: Prisma.WebhookEventOmit<ExtArgs> | null
+  /**
+   * The data used to update WebhookEvents.
+   */
+  data: Prisma.XOR<Prisma.WebhookEventUpdateManyMutationInput, Prisma.WebhookEventUncheckedUpdateManyInput>
+  /**
+   * Filter which WebhookEvents to update
+   */
+  where?: Prisma.WebhookEventWhereInput
+  /**
+   * Limit how many WebhookEvents to update.
+   */
+  limit?: number
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.WebhookEventIncludeUpdateManyAndReturn<ExtArgs> | null
 }
 
 /**

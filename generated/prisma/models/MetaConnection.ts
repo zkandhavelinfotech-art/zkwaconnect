@@ -246,7 +246,6 @@ export type MetaConnectionOrderByWithRelationInput = {
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
   organization?: Prisma.OrganizationOrderByWithRelationInput
-  _relevance?: Prisma.MetaConnectionOrderByRelevanceInput
 }
 
 export type MetaConnectionWhereUniqueInput = Prisma.AtLeast<{
@@ -406,12 +405,6 @@ export type MetaConnectionListRelationFilter = {
 
 export type MetaConnectionOrderByRelationAggregateInput = {
   _count?: Prisma.SortOrder
-}
-
-export type MetaConnectionOrderByRelevanceInput = {
-  fields: Prisma.MetaConnectionOrderByRelevanceFieldEnum | Prisma.MetaConnectionOrderByRelevanceFieldEnum[]
-  sort: Prisma.SortOrder
-  search: string
 }
 
 export type MetaConnectionCountOrderByAggregateInput = {
@@ -640,7 +633,35 @@ export type MetaConnectionSelect<ExtArgs extends runtime.Types.Extensions.Intern
   organization?: boolean | Prisma.OrganizationDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["metaConnection"]>
 
+export type MetaConnectionSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
+  id?: boolean
+  organizationId?: boolean
+  metaUserId?: boolean
+  businessManagerId?: boolean
+  accessTokenEncrypted?: boolean
+  tokenExpiresAt?: boolean
+  status?: boolean
+  connectedAt?: boolean
+  lastSyncedAt?: boolean
+  createdAt?: boolean
+  updatedAt?: boolean
+  organization?: boolean | Prisma.OrganizationDefaultArgs<ExtArgs>
+}, ExtArgs["result"]["metaConnection"]>
 
+export type MetaConnectionSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
+  id?: boolean
+  organizationId?: boolean
+  metaUserId?: boolean
+  businessManagerId?: boolean
+  accessTokenEncrypted?: boolean
+  tokenExpiresAt?: boolean
+  status?: boolean
+  connectedAt?: boolean
+  lastSyncedAt?: boolean
+  createdAt?: boolean
+  updatedAt?: boolean
+  organization?: boolean | Prisma.OrganizationDefaultArgs<ExtArgs>
+}, ExtArgs["result"]["metaConnection"]>
 
 export type MetaConnectionSelectScalar = {
   id?: boolean
@@ -658,6 +679,12 @@ export type MetaConnectionSelectScalar = {
 
 export type MetaConnectionOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "organizationId" | "metaUserId" | "businessManagerId" | "accessTokenEncrypted" | "tokenExpiresAt" | "status" | "connectedAt" | "lastSyncedAt" | "createdAt" | "updatedAt", ExtArgs["result"]["metaConnection"]>
 export type MetaConnectionInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  organization?: boolean | Prisma.OrganizationDefaultArgs<ExtArgs>
+}
+export type MetaConnectionIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  organization?: boolean | Prisma.OrganizationDefaultArgs<ExtArgs>
+}
+export type MetaConnectionIncludeUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   organization?: boolean | Prisma.OrganizationDefaultArgs<ExtArgs>
 }
 
@@ -796,6 +823,30 @@ export interface MetaConnectionDelegate<ExtArgs extends runtime.Types.Extensions
   createMany<T extends MetaConnectionCreateManyArgs>(args?: Prisma.SelectSubset<T, MetaConnectionCreateManyArgs<ExtArgs>>): Prisma.PrismaPromise<Prisma.BatchPayload>
 
   /**
+   * Create many MetaConnections and returns the data saved in the database.
+   * @param {MetaConnectionCreateManyAndReturnArgs} args - Arguments to create many MetaConnections.
+   * @example
+   * // Create many MetaConnections
+   * const metaConnection = await prisma.metaConnection.createManyAndReturn({
+   *   data: [
+   *     // ... provide data here
+   *   ]
+   * })
+   * 
+   * // Create many MetaConnections and only return the `id`
+   * const metaConnectionWithIdOnly = await prisma.metaConnection.createManyAndReturn({
+   *   select: { id: true },
+   *   data: [
+   *     // ... provide data here
+   *   ]
+   * })
+   * Note, that providing `undefined` is treated as the value not being there.
+   * Read more here: https://pris.ly/d/null-undefined
+   * 
+   */
+  createManyAndReturn<T extends MetaConnectionCreateManyAndReturnArgs>(args?: Prisma.SelectSubset<T, MetaConnectionCreateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$MetaConnectionPayload<ExtArgs>, T, "createManyAndReturn", GlobalOmitOptions>>
+
+  /**
    * Delete a MetaConnection.
    * @param {MetaConnectionDeleteArgs} args - Arguments to delete one MetaConnection.
    * @example
@@ -858,6 +909,36 @@ export interface MetaConnectionDelegate<ExtArgs extends runtime.Types.Extensions
    * 
    */
   updateMany<T extends MetaConnectionUpdateManyArgs>(args: Prisma.SelectSubset<T, MetaConnectionUpdateManyArgs<ExtArgs>>): Prisma.PrismaPromise<Prisma.BatchPayload>
+
+  /**
+   * Update zero or more MetaConnections and returns the data updated in the database.
+   * @param {MetaConnectionUpdateManyAndReturnArgs} args - Arguments to update many MetaConnections.
+   * @example
+   * // Update many MetaConnections
+   * const metaConnection = await prisma.metaConnection.updateManyAndReturn({
+   *   where: {
+   *     // ... provide filter here
+   *   },
+   *   data: [
+   *     // ... provide data here
+   *   ]
+   * })
+   * 
+   * // Update zero or more MetaConnections and only return the `id`
+   * const metaConnectionWithIdOnly = await prisma.metaConnection.updateManyAndReturn({
+   *   select: { id: true },
+   *   where: {
+   *     // ... provide filter here
+   *   },
+   *   data: [
+   *     // ... provide data here
+   *   ]
+   * })
+   * Note, that providing `undefined` is treated as the value not being there.
+   * Read more here: https://pris.ly/d/null-undefined
+   * 
+   */
+  updateManyAndReturn<T extends MetaConnectionUpdateManyAndReturnArgs>(args: Prisma.SelectSubset<T, MetaConnectionUpdateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$MetaConnectionPayload<ExtArgs>, T, "updateManyAndReturn", GlobalOmitOptions>>
 
   /**
    * Create or update one MetaConnection.
@@ -1297,6 +1378,29 @@ export type MetaConnectionCreateManyArgs<ExtArgs extends runtime.Types.Extension
 }
 
 /**
+ * MetaConnection createManyAndReturn
+ */
+export type MetaConnectionCreateManyAndReturnArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the MetaConnection
+   */
+  select?: Prisma.MetaConnectionSelectCreateManyAndReturn<ExtArgs> | null
+  /**
+   * Omit specific fields from the MetaConnection
+   */
+  omit?: Prisma.MetaConnectionOmit<ExtArgs> | null
+  /**
+   * The data used to create many MetaConnections.
+   */
+  data: Prisma.MetaConnectionCreateManyInput | Prisma.MetaConnectionCreateManyInput[]
+  skipDuplicates?: boolean
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.MetaConnectionIncludeCreateManyAndReturn<ExtArgs> | null
+}
+
+/**
  * MetaConnection update
  */
 export type MetaConnectionUpdateArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -1338,6 +1442,36 @@ export type MetaConnectionUpdateManyArgs<ExtArgs extends runtime.Types.Extension
    * Limit how many MetaConnections to update.
    */
   limit?: number
+}
+
+/**
+ * MetaConnection updateManyAndReturn
+ */
+export type MetaConnectionUpdateManyAndReturnArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the MetaConnection
+   */
+  select?: Prisma.MetaConnectionSelectUpdateManyAndReturn<ExtArgs> | null
+  /**
+   * Omit specific fields from the MetaConnection
+   */
+  omit?: Prisma.MetaConnectionOmit<ExtArgs> | null
+  /**
+   * The data used to update MetaConnections.
+   */
+  data: Prisma.XOR<Prisma.MetaConnectionUpdateManyMutationInput, Prisma.MetaConnectionUncheckedUpdateManyInput>
+  /**
+   * Filter which MetaConnections to update
+   */
+  where?: Prisma.MetaConnectionWhereInput
+  /**
+   * Limit how many MetaConnections to update.
+   */
+  limit?: number
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.MetaConnectionIncludeUpdateManyAndReturn<ExtArgs> | null
 }
 
 /**

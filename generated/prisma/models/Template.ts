@@ -274,7 +274,6 @@ export type TemplateOrderByWithRelationInput = {
   organization?: Prisma.OrganizationOrderByWithRelationInput
   waba?: Prisma.WabaOrderByWithRelationInput
   campaigns?: Prisma.CampaignOrderByRelationAggregateInput
-  _relevance?: Prisma.TemplateOrderByRelevanceInput
 }
 
 export type TemplateWhereUniqueInput = Prisma.AtLeast<{
@@ -485,12 +484,6 @@ export type TemplateOrderByRelationAggregateInput = {
 export type TemplateNullableScalarRelationFilter = {
   is?: Prisma.TemplateWhereInput | null
   isNot?: Prisma.TemplateWhereInput | null
-}
-
-export type TemplateOrderByRelevanceInput = {
-  fields: Prisma.TemplateOrderByRelevanceFieldEnum | Prisma.TemplateOrderByRelevanceFieldEnum[]
-  sort: Prisma.SortOrder
-  search: string
 }
 
 export type TemplateOrganizationIdNameLanguageCompoundUniqueInput = {
@@ -1073,7 +1066,45 @@ export type TemplateSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs
   _count?: boolean | Prisma.TemplateCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["template"]>
 
+export type TemplateSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
+  id?: boolean
+  organizationId?: boolean
+  wabaId?: boolean
+  metaTemplateId?: boolean
+  name?: boolean
+  language?: boolean
+  category?: boolean
+  status?: boolean
+  content?: boolean
+  components?: boolean
+  mediaAssets?: boolean
+  trackedButtons?: boolean
+  rejectionReason?: boolean
+  createdAt?: boolean
+  updatedAt?: boolean
+  organization?: boolean | Prisma.OrganizationDefaultArgs<ExtArgs>
+  waba?: boolean | Prisma.WabaDefaultArgs<ExtArgs>
+}, ExtArgs["result"]["template"]>
 
+export type TemplateSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
+  id?: boolean
+  organizationId?: boolean
+  wabaId?: boolean
+  metaTemplateId?: boolean
+  name?: boolean
+  language?: boolean
+  category?: boolean
+  status?: boolean
+  content?: boolean
+  components?: boolean
+  mediaAssets?: boolean
+  trackedButtons?: boolean
+  rejectionReason?: boolean
+  createdAt?: boolean
+  updatedAt?: boolean
+  organization?: boolean | Prisma.OrganizationDefaultArgs<ExtArgs>
+  waba?: boolean | Prisma.WabaDefaultArgs<ExtArgs>
+}, ExtArgs["result"]["template"]>
 
 export type TemplateSelectScalar = {
   id?: boolean
@@ -1099,6 +1130,14 @@ export type TemplateInclude<ExtArgs extends runtime.Types.Extensions.InternalArg
   waba?: boolean | Prisma.WabaDefaultArgs<ExtArgs>
   campaigns?: boolean | Prisma.Template$campaignsArgs<ExtArgs>
   _count?: boolean | Prisma.TemplateCountOutputTypeDefaultArgs<ExtArgs>
+}
+export type TemplateIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  organization?: boolean | Prisma.OrganizationDefaultArgs<ExtArgs>
+  waba?: boolean | Prisma.WabaDefaultArgs<ExtArgs>
+}
+export type TemplateIncludeUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  organization?: boolean | Prisma.OrganizationDefaultArgs<ExtArgs>
+  waba?: boolean | Prisma.WabaDefaultArgs<ExtArgs>
 }
 
 export type $TemplatePayload<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -1242,6 +1281,30 @@ export interface TemplateDelegate<ExtArgs extends runtime.Types.Extensions.Inter
   createMany<T extends TemplateCreateManyArgs>(args?: Prisma.SelectSubset<T, TemplateCreateManyArgs<ExtArgs>>): Prisma.PrismaPromise<Prisma.BatchPayload>
 
   /**
+   * Create many Templates and returns the data saved in the database.
+   * @param {TemplateCreateManyAndReturnArgs} args - Arguments to create many Templates.
+   * @example
+   * // Create many Templates
+   * const template = await prisma.template.createManyAndReturn({
+   *   data: [
+   *     // ... provide data here
+   *   ]
+   * })
+   * 
+   * // Create many Templates and only return the `id`
+   * const templateWithIdOnly = await prisma.template.createManyAndReturn({
+   *   select: { id: true },
+   *   data: [
+   *     // ... provide data here
+   *   ]
+   * })
+   * Note, that providing `undefined` is treated as the value not being there.
+   * Read more here: https://pris.ly/d/null-undefined
+   * 
+   */
+  createManyAndReturn<T extends TemplateCreateManyAndReturnArgs>(args?: Prisma.SelectSubset<T, TemplateCreateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$TemplatePayload<ExtArgs>, T, "createManyAndReturn", GlobalOmitOptions>>
+
+  /**
    * Delete a Template.
    * @param {TemplateDeleteArgs} args - Arguments to delete one Template.
    * @example
@@ -1304,6 +1367,36 @@ export interface TemplateDelegate<ExtArgs extends runtime.Types.Extensions.Inter
    * 
    */
   updateMany<T extends TemplateUpdateManyArgs>(args: Prisma.SelectSubset<T, TemplateUpdateManyArgs<ExtArgs>>): Prisma.PrismaPromise<Prisma.BatchPayload>
+
+  /**
+   * Update zero or more Templates and returns the data updated in the database.
+   * @param {TemplateUpdateManyAndReturnArgs} args - Arguments to update many Templates.
+   * @example
+   * // Update many Templates
+   * const template = await prisma.template.updateManyAndReturn({
+   *   where: {
+   *     // ... provide filter here
+   *   },
+   *   data: [
+   *     // ... provide data here
+   *   ]
+   * })
+   * 
+   * // Update zero or more Templates and only return the `id`
+   * const templateWithIdOnly = await prisma.template.updateManyAndReturn({
+   *   select: { id: true },
+   *   where: {
+   *     // ... provide filter here
+   *   },
+   *   data: [
+   *     // ... provide data here
+   *   ]
+   * })
+   * Note, that providing `undefined` is treated as the value not being there.
+   * Read more here: https://pris.ly/d/null-undefined
+   * 
+   */
+  updateManyAndReturn<T extends TemplateUpdateManyAndReturnArgs>(args: Prisma.SelectSubset<T, TemplateUpdateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$TemplatePayload<ExtArgs>, T, "updateManyAndReturn", GlobalOmitOptions>>
 
   /**
    * Create or update one Template.
@@ -1749,6 +1842,29 @@ export type TemplateCreateManyArgs<ExtArgs extends runtime.Types.Extensions.Inte
 }
 
 /**
+ * Template createManyAndReturn
+ */
+export type TemplateCreateManyAndReturnArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the Template
+   */
+  select?: Prisma.TemplateSelectCreateManyAndReturn<ExtArgs> | null
+  /**
+   * Omit specific fields from the Template
+   */
+  omit?: Prisma.TemplateOmit<ExtArgs> | null
+  /**
+   * The data used to create many Templates.
+   */
+  data: Prisma.TemplateCreateManyInput | Prisma.TemplateCreateManyInput[]
+  skipDuplicates?: boolean
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.TemplateIncludeCreateManyAndReturn<ExtArgs> | null
+}
+
+/**
  * Template update
  */
 export type TemplateUpdateArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -1790,6 +1906,36 @@ export type TemplateUpdateManyArgs<ExtArgs extends runtime.Types.Extensions.Inte
    * Limit how many Templates to update.
    */
   limit?: number
+}
+
+/**
+ * Template updateManyAndReturn
+ */
+export type TemplateUpdateManyAndReturnArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the Template
+   */
+  select?: Prisma.TemplateSelectUpdateManyAndReturn<ExtArgs> | null
+  /**
+   * Omit specific fields from the Template
+   */
+  omit?: Prisma.TemplateOmit<ExtArgs> | null
+  /**
+   * The data used to update Templates.
+   */
+  data: Prisma.XOR<Prisma.TemplateUpdateManyMutationInput, Prisma.TemplateUncheckedUpdateManyInput>
+  /**
+   * Filter which Templates to update
+   */
+  where?: Prisma.TemplateWhereInput
+  /**
+   * Limit how many Templates to update.
+   */
+  limit?: number
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.TemplateIncludeUpdateManyAndReturn<ExtArgs> | null
 }
 
 /**

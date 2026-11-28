@@ -199,7 +199,6 @@ export type FormSubmissionOrderByWithRelationInput = {
   submittedAt?: Prisma.SortOrder
   form?: Prisma.HostedFormOrderByWithRelationInput
   contact?: Prisma.ContactOrderByWithRelationInput
-  _relevance?: Prisma.FormSubmissionOrderByRelevanceInput
 }
 
 export type FormSubmissionWhereUniqueInput = Prisma.AtLeast<{
@@ -309,12 +308,6 @@ export type FormSubmissionListRelationFilter = {
 
 export type FormSubmissionOrderByRelationAggregateInput = {
   _count?: Prisma.SortOrder
-}
-
-export type FormSubmissionOrderByRelevanceInput = {
-  fields: Prisma.FormSubmissionOrderByRelevanceFieldEnum | Prisma.FormSubmissionOrderByRelevanceFieldEnum[]
-  sort: Prisma.SortOrder
-  search: string
 }
 
 export type FormSubmissionCountOrderByAggregateInput = {
@@ -599,7 +592,27 @@ export type FormSubmissionSelect<ExtArgs extends runtime.Types.Extensions.Intern
   contact?: boolean | Prisma.FormSubmission$contactArgs<ExtArgs>
 }, ExtArgs["result"]["formSubmission"]>
 
+export type FormSubmissionSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
+  id?: boolean
+  formId?: boolean
+  contactId?: boolean
+  values?: boolean
+  whatsappConsent?: boolean
+  submittedAt?: boolean
+  form?: boolean | Prisma.HostedFormDefaultArgs<ExtArgs>
+  contact?: boolean | Prisma.FormSubmission$contactArgs<ExtArgs>
+}, ExtArgs["result"]["formSubmission"]>
 
+export type FormSubmissionSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
+  id?: boolean
+  formId?: boolean
+  contactId?: boolean
+  values?: boolean
+  whatsappConsent?: boolean
+  submittedAt?: boolean
+  form?: boolean | Prisma.HostedFormDefaultArgs<ExtArgs>
+  contact?: boolean | Prisma.FormSubmission$contactArgs<ExtArgs>
+}, ExtArgs["result"]["formSubmission"]>
 
 export type FormSubmissionSelectScalar = {
   id?: boolean
@@ -612,6 +625,14 @@ export type FormSubmissionSelectScalar = {
 
 export type FormSubmissionOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "formId" | "contactId" | "values" | "whatsappConsent" | "submittedAt", ExtArgs["result"]["formSubmission"]>
 export type FormSubmissionInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  form?: boolean | Prisma.HostedFormDefaultArgs<ExtArgs>
+  contact?: boolean | Prisma.FormSubmission$contactArgs<ExtArgs>
+}
+export type FormSubmissionIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  form?: boolean | Prisma.HostedFormDefaultArgs<ExtArgs>
+  contact?: boolean | Prisma.FormSubmission$contactArgs<ExtArgs>
+}
+export type FormSubmissionIncludeUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   form?: boolean | Prisma.HostedFormDefaultArgs<ExtArgs>
   contact?: boolean | Prisma.FormSubmission$contactArgs<ExtArgs>
 }
@@ -747,6 +768,30 @@ export interface FormSubmissionDelegate<ExtArgs extends runtime.Types.Extensions
   createMany<T extends FormSubmissionCreateManyArgs>(args?: Prisma.SelectSubset<T, FormSubmissionCreateManyArgs<ExtArgs>>): Prisma.PrismaPromise<Prisma.BatchPayload>
 
   /**
+   * Create many FormSubmissions and returns the data saved in the database.
+   * @param {FormSubmissionCreateManyAndReturnArgs} args - Arguments to create many FormSubmissions.
+   * @example
+   * // Create many FormSubmissions
+   * const formSubmission = await prisma.formSubmission.createManyAndReturn({
+   *   data: [
+   *     // ... provide data here
+   *   ]
+   * })
+   * 
+   * // Create many FormSubmissions and only return the `id`
+   * const formSubmissionWithIdOnly = await prisma.formSubmission.createManyAndReturn({
+   *   select: { id: true },
+   *   data: [
+   *     // ... provide data here
+   *   ]
+   * })
+   * Note, that providing `undefined` is treated as the value not being there.
+   * Read more here: https://pris.ly/d/null-undefined
+   * 
+   */
+  createManyAndReturn<T extends FormSubmissionCreateManyAndReturnArgs>(args?: Prisma.SelectSubset<T, FormSubmissionCreateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$FormSubmissionPayload<ExtArgs>, T, "createManyAndReturn", GlobalOmitOptions>>
+
+  /**
    * Delete a FormSubmission.
    * @param {FormSubmissionDeleteArgs} args - Arguments to delete one FormSubmission.
    * @example
@@ -809,6 +854,36 @@ export interface FormSubmissionDelegate<ExtArgs extends runtime.Types.Extensions
    * 
    */
   updateMany<T extends FormSubmissionUpdateManyArgs>(args: Prisma.SelectSubset<T, FormSubmissionUpdateManyArgs<ExtArgs>>): Prisma.PrismaPromise<Prisma.BatchPayload>
+
+  /**
+   * Update zero or more FormSubmissions and returns the data updated in the database.
+   * @param {FormSubmissionUpdateManyAndReturnArgs} args - Arguments to update many FormSubmissions.
+   * @example
+   * // Update many FormSubmissions
+   * const formSubmission = await prisma.formSubmission.updateManyAndReturn({
+   *   where: {
+   *     // ... provide filter here
+   *   },
+   *   data: [
+   *     // ... provide data here
+   *   ]
+   * })
+   * 
+   * // Update zero or more FormSubmissions and only return the `id`
+   * const formSubmissionWithIdOnly = await prisma.formSubmission.updateManyAndReturn({
+   *   select: { id: true },
+   *   where: {
+   *     // ... provide filter here
+   *   },
+   *   data: [
+   *     // ... provide data here
+   *   ]
+   * })
+   * Note, that providing `undefined` is treated as the value not being there.
+   * Read more here: https://pris.ly/d/null-undefined
+   * 
+   */
+  updateManyAndReturn<T extends FormSubmissionUpdateManyAndReturnArgs>(args: Prisma.SelectSubset<T, FormSubmissionUpdateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$FormSubmissionPayload<ExtArgs>, T, "updateManyAndReturn", GlobalOmitOptions>>
 
   /**
    * Create or update one FormSubmission.
@@ -1244,6 +1319,29 @@ export type FormSubmissionCreateManyArgs<ExtArgs extends runtime.Types.Extension
 }
 
 /**
+ * FormSubmission createManyAndReturn
+ */
+export type FormSubmissionCreateManyAndReturnArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the FormSubmission
+   */
+  select?: Prisma.FormSubmissionSelectCreateManyAndReturn<ExtArgs> | null
+  /**
+   * Omit specific fields from the FormSubmission
+   */
+  omit?: Prisma.FormSubmissionOmit<ExtArgs> | null
+  /**
+   * The data used to create many FormSubmissions.
+   */
+  data: Prisma.FormSubmissionCreateManyInput | Prisma.FormSubmissionCreateManyInput[]
+  skipDuplicates?: boolean
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.FormSubmissionIncludeCreateManyAndReturn<ExtArgs> | null
+}
+
+/**
  * FormSubmission update
  */
 export type FormSubmissionUpdateArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -1285,6 +1383,36 @@ export type FormSubmissionUpdateManyArgs<ExtArgs extends runtime.Types.Extension
    * Limit how many FormSubmissions to update.
    */
   limit?: number
+}
+
+/**
+ * FormSubmission updateManyAndReturn
+ */
+export type FormSubmissionUpdateManyAndReturnArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the FormSubmission
+   */
+  select?: Prisma.FormSubmissionSelectUpdateManyAndReturn<ExtArgs> | null
+  /**
+   * Omit specific fields from the FormSubmission
+   */
+  omit?: Prisma.FormSubmissionOmit<ExtArgs> | null
+  /**
+   * The data used to update FormSubmissions.
+   */
+  data: Prisma.XOR<Prisma.FormSubmissionUpdateManyMutationInput, Prisma.FormSubmissionUncheckedUpdateManyInput>
+  /**
+   * Filter which FormSubmissions to update
+   */
+  where?: Prisma.FormSubmissionWhereInput
+  /**
+   * Limit how many FormSubmissions to update.
+   */
+  limit?: number
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.FormSubmissionIncludeUpdateManyAndReturn<ExtArgs> | null
 }
 
 /**

@@ -268,7 +268,6 @@ export type PhoneNumberOrderByWithRelationInput = {
   waba?: Prisma.WabaOrderByWithRelationInput
   conversations?: Prisma.ConversationOrderByRelationAggregateInput
   campaigns?: Prisma.CampaignOrderByRelationAggregateInput
-  _relevance?: Prisma.PhoneNumberOrderByRelevanceInput
 }
 
 export type PhoneNumberWhereUniqueInput = Prisma.AtLeast<{
@@ -458,12 +457,6 @@ export type PhoneNumberListRelationFilter = {
 
 export type PhoneNumberOrderByRelationAggregateInput = {
   _count?: Prisma.SortOrder
-}
-
-export type PhoneNumberOrderByRelevanceInput = {
-  fields: Prisma.PhoneNumberOrderByRelevanceFieldEnum | Prisma.PhoneNumberOrderByRelevanceFieldEnum[]
-  sort: Prisma.SortOrder
-  search: string
 }
 
 export type PhoneNumberCountOrderByAggregateInput = {
@@ -967,7 +960,39 @@ export type PhoneNumberSelect<ExtArgs extends runtime.Types.Extensions.InternalA
   _count?: boolean | Prisma.PhoneNumberCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["phoneNumber"]>
 
+export type PhoneNumberSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
+  id?: boolean
+  wabaId?: boolean
+  phoneNumberId?: boolean
+  displayName?: boolean
+  phoneNumber?: boolean
+  countryCode?: boolean
+  callingEnabled?: boolean
+  status?: boolean
+  verificationStatus?: boolean
+  qualityRating?: boolean
+  messagingLimit?: boolean
+  createdAt?: boolean
+  updatedAt?: boolean
+  waba?: boolean | Prisma.WabaDefaultArgs<ExtArgs>
+}, ExtArgs["result"]["phoneNumber"]>
 
+export type PhoneNumberSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
+  id?: boolean
+  wabaId?: boolean
+  phoneNumberId?: boolean
+  displayName?: boolean
+  phoneNumber?: boolean
+  countryCode?: boolean
+  callingEnabled?: boolean
+  status?: boolean
+  verificationStatus?: boolean
+  qualityRating?: boolean
+  messagingLimit?: boolean
+  createdAt?: boolean
+  updatedAt?: boolean
+  waba?: boolean | Prisma.WabaDefaultArgs<ExtArgs>
+}, ExtArgs["result"]["phoneNumber"]>
 
 export type PhoneNumberSelectScalar = {
   id?: boolean
@@ -991,6 +1016,12 @@ export type PhoneNumberInclude<ExtArgs extends runtime.Types.Extensions.Internal
   conversations?: boolean | Prisma.PhoneNumber$conversationsArgs<ExtArgs>
   campaigns?: boolean | Prisma.PhoneNumber$campaignsArgs<ExtArgs>
   _count?: boolean | Prisma.PhoneNumberCountOutputTypeDefaultArgs<ExtArgs>
+}
+export type PhoneNumberIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  waba?: boolean | Prisma.WabaDefaultArgs<ExtArgs>
+}
+export type PhoneNumberIncludeUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  waba?: boolean | Prisma.WabaDefaultArgs<ExtArgs>
 }
 
 export type $PhoneNumberPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -1132,6 +1163,30 @@ export interface PhoneNumberDelegate<ExtArgs extends runtime.Types.Extensions.In
   createMany<T extends PhoneNumberCreateManyArgs>(args?: Prisma.SelectSubset<T, PhoneNumberCreateManyArgs<ExtArgs>>): Prisma.PrismaPromise<Prisma.BatchPayload>
 
   /**
+   * Create many PhoneNumbers and returns the data saved in the database.
+   * @param {PhoneNumberCreateManyAndReturnArgs} args - Arguments to create many PhoneNumbers.
+   * @example
+   * // Create many PhoneNumbers
+   * const phoneNumber = await prisma.phoneNumber.createManyAndReturn({
+   *   data: [
+   *     // ... provide data here
+   *   ]
+   * })
+   * 
+   * // Create many PhoneNumbers and only return the `id`
+   * const phoneNumberWithIdOnly = await prisma.phoneNumber.createManyAndReturn({
+   *   select: { id: true },
+   *   data: [
+   *     // ... provide data here
+   *   ]
+   * })
+   * Note, that providing `undefined` is treated as the value not being there.
+   * Read more here: https://pris.ly/d/null-undefined
+   * 
+   */
+  createManyAndReturn<T extends PhoneNumberCreateManyAndReturnArgs>(args?: Prisma.SelectSubset<T, PhoneNumberCreateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$PhoneNumberPayload<ExtArgs>, T, "createManyAndReturn", GlobalOmitOptions>>
+
+  /**
    * Delete a PhoneNumber.
    * @param {PhoneNumberDeleteArgs} args - Arguments to delete one PhoneNumber.
    * @example
@@ -1194,6 +1249,36 @@ export interface PhoneNumberDelegate<ExtArgs extends runtime.Types.Extensions.In
    * 
    */
   updateMany<T extends PhoneNumberUpdateManyArgs>(args: Prisma.SelectSubset<T, PhoneNumberUpdateManyArgs<ExtArgs>>): Prisma.PrismaPromise<Prisma.BatchPayload>
+
+  /**
+   * Update zero or more PhoneNumbers and returns the data updated in the database.
+   * @param {PhoneNumberUpdateManyAndReturnArgs} args - Arguments to update many PhoneNumbers.
+   * @example
+   * // Update many PhoneNumbers
+   * const phoneNumber = await prisma.phoneNumber.updateManyAndReturn({
+   *   where: {
+   *     // ... provide filter here
+   *   },
+   *   data: [
+   *     // ... provide data here
+   *   ]
+   * })
+   * 
+   * // Update zero or more PhoneNumbers and only return the `id`
+   * const phoneNumberWithIdOnly = await prisma.phoneNumber.updateManyAndReturn({
+   *   select: { id: true },
+   *   where: {
+   *     // ... provide filter here
+   *   },
+   *   data: [
+   *     // ... provide data here
+   *   ]
+   * })
+   * Note, that providing `undefined` is treated as the value not being there.
+   * Read more here: https://pris.ly/d/null-undefined
+   * 
+   */
+  updateManyAndReturn<T extends PhoneNumberUpdateManyAndReturnArgs>(args: Prisma.SelectSubset<T, PhoneNumberUpdateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$PhoneNumberPayload<ExtArgs>, T, "updateManyAndReturn", GlobalOmitOptions>>
 
   /**
    * Create or update one PhoneNumber.
@@ -1637,6 +1722,29 @@ export type PhoneNumberCreateManyArgs<ExtArgs extends runtime.Types.Extensions.I
 }
 
 /**
+ * PhoneNumber createManyAndReturn
+ */
+export type PhoneNumberCreateManyAndReturnArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the PhoneNumber
+   */
+  select?: Prisma.PhoneNumberSelectCreateManyAndReturn<ExtArgs> | null
+  /**
+   * Omit specific fields from the PhoneNumber
+   */
+  omit?: Prisma.PhoneNumberOmit<ExtArgs> | null
+  /**
+   * The data used to create many PhoneNumbers.
+   */
+  data: Prisma.PhoneNumberCreateManyInput | Prisma.PhoneNumberCreateManyInput[]
+  skipDuplicates?: boolean
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.PhoneNumberIncludeCreateManyAndReturn<ExtArgs> | null
+}
+
+/**
  * PhoneNumber update
  */
 export type PhoneNumberUpdateArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -1678,6 +1786,36 @@ export type PhoneNumberUpdateManyArgs<ExtArgs extends runtime.Types.Extensions.I
    * Limit how many PhoneNumbers to update.
    */
   limit?: number
+}
+
+/**
+ * PhoneNumber updateManyAndReturn
+ */
+export type PhoneNumberUpdateManyAndReturnArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the PhoneNumber
+   */
+  select?: Prisma.PhoneNumberSelectUpdateManyAndReturn<ExtArgs> | null
+  /**
+   * Omit specific fields from the PhoneNumber
+   */
+  omit?: Prisma.PhoneNumberOmit<ExtArgs> | null
+  /**
+   * The data used to update PhoneNumbers.
+   */
+  data: Prisma.XOR<Prisma.PhoneNumberUpdateManyMutationInput, Prisma.PhoneNumberUncheckedUpdateManyInput>
+  /**
+   * Filter which PhoneNumbers to update
+   */
+  where?: Prisma.PhoneNumberWhereInput
+  /**
+   * Limit how many PhoneNumbers to update.
+   */
+  limit?: number
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.PhoneNumberIncludeUpdateManyAndReturn<ExtArgs> | null
 }
 
 /**

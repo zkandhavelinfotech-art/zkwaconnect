@@ -215,7 +215,6 @@ export type PaymentAccountOrderByWithRelationInput = {
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
   organization?: Prisma.OrganizationOrderByWithRelationInput
-  _relevance?: Prisma.PaymentAccountOrderByRelevanceInput
 }
 
 export type PaymentAccountWhereUniqueInput = Prisma.AtLeast<{
@@ -346,12 +345,6 @@ export type PaymentAccountListRelationFilter = {
 
 export type PaymentAccountOrderByRelationAggregateInput = {
   _count?: Prisma.SortOrder
-}
-
-export type PaymentAccountOrderByRelevanceInput = {
-  fields: Prisma.PaymentAccountOrderByRelevanceFieldEnum | Prisma.PaymentAccountOrderByRelevanceFieldEnum[]
-  sort: Prisma.SortOrder
-  search: string
 }
 
 export type PaymentAccountOrganizationIdProviderCompoundUniqueInput = {
@@ -546,7 +539,29 @@ export type PaymentAccountSelect<ExtArgs extends runtime.Types.Extensions.Intern
   organization?: boolean | Prisma.OrganizationDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["paymentAccount"]>
 
+export type PaymentAccountSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
+  id?: boolean
+  organizationId?: boolean
+  provider?: boolean
+  config?: boolean
+  secretEncrypted?: boolean
+  status?: boolean
+  createdAt?: boolean
+  updatedAt?: boolean
+  organization?: boolean | Prisma.OrganizationDefaultArgs<ExtArgs>
+}, ExtArgs["result"]["paymentAccount"]>
 
+export type PaymentAccountSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
+  id?: boolean
+  organizationId?: boolean
+  provider?: boolean
+  config?: boolean
+  secretEncrypted?: boolean
+  status?: boolean
+  createdAt?: boolean
+  updatedAt?: boolean
+  organization?: boolean | Prisma.OrganizationDefaultArgs<ExtArgs>
+}, ExtArgs["result"]["paymentAccount"]>
 
 export type PaymentAccountSelectScalar = {
   id?: boolean
@@ -561,6 +576,12 @@ export type PaymentAccountSelectScalar = {
 
 export type PaymentAccountOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "organizationId" | "provider" | "config" | "secretEncrypted" | "status" | "createdAt" | "updatedAt", ExtArgs["result"]["paymentAccount"]>
 export type PaymentAccountInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  organization?: boolean | Prisma.OrganizationDefaultArgs<ExtArgs>
+}
+export type PaymentAccountIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  organization?: boolean | Prisma.OrganizationDefaultArgs<ExtArgs>
+}
+export type PaymentAccountIncludeUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   organization?: boolean | Prisma.OrganizationDefaultArgs<ExtArgs>
 }
 
@@ -696,6 +717,30 @@ export interface PaymentAccountDelegate<ExtArgs extends runtime.Types.Extensions
   createMany<T extends PaymentAccountCreateManyArgs>(args?: Prisma.SelectSubset<T, PaymentAccountCreateManyArgs<ExtArgs>>): Prisma.PrismaPromise<Prisma.BatchPayload>
 
   /**
+   * Create many PaymentAccounts and returns the data saved in the database.
+   * @param {PaymentAccountCreateManyAndReturnArgs} args - Arguments to create many PaymentAccounts.
+   * @example
+   * // Create many PaymentAccounts
+   * const paymentAccount = await prisma.paymentAccount.createManyAndReturn({
+   *   data: [
+   *     // ... provide data here
+   *   ]
+   * })
+   * 
+   * // Create many PaymentAccounts and only return the `id`
+   * const paymentAccountWithIdOnly = await prisma.paymentAccount.createManyAndReturn({
+   *   select: { id: true },
+   *   data: [
+   *     // ... provide data here
+   *   ]
+   * })
+   * Note, that providing `undefined` is treated as the value not being there.
+   * Read more here: https://pris.ly/d/null-undefined
+   * 
+   */
+  createManyAndReturn<T extends PaymentAccountCreateManyAndReturnArgs>(args?: Prisma.SelectSubset<T, PaymentAccountCreateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$PaymentAccountPayload<ExtArgs>, T, "createManyAndReturn", GlobalOmitOptions>>
+
+  /**
    * Delete a PaymentAccount.
    * @param {PaymentAccountDeleteArgs} args - Arguments to delete one PaymentAccount.
    * @example
@@ -758,6 +803,36 @@ export interface PaymentAccountDelegate<ExtArgs extends runtime.Types.Extensions
    * 
    */
   updateMany<T extends PaymentAccountUpdateManyArgs>(args: Prisma.SelectSubset<T, PaymentAccountUpdateManyArgs<ExtArgs>>): Prisma.PrismaPromise<Prisma.BatchPayload>
+
+  /**
+   * Update zero or more PaymentAccounts and returns the data updated in the database.
+   * @param {PaymentAccountUpdateManyAndReturnArgs} args - Arguments to update many PaymentAccounts.
+   * @example
+   * // Update many PaymentAccounts
+   * const paymentAccount = await prisma.paymentAccount.updateManyAndReturn({
+   *   where: {
+   *     // ... provide filter here
+   *   },
+   *   data: [
+   *     // ... provide data here
+   *   ]
+   * })
+   * 
+   * // Update zero or more PaymentAccounts and only return the `id`
+   * const paymentAccountWithIdOnly = await prisma.paymentAccount.updateManyAndReturn({
+   *   select: { id: true },
+   *   where: {
+   *     // ... provide filter here
+   *   },
+   *   data: [
+   *     // ... provide data here
+   *   ]
+   * })
+   * Note, that providing `undefined` is treated as the value not being there.
+   * Read more here: https://pris.ly/d/null-undefined
+   * 
+   */
+  updateManyAndReturn<T extends PaymentAccountUpdateManyAndReturnArgs>(args: Prisma.SelectSubset<T, PaymentAccountUpdateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$PaymentAccountPayload<ExtArgs>, T, "updateManyAndReturn", GlobalOmitOptions>>
 
   /**
    * Create or update one PaymentAccount.
@@ -1194,6 +1269,29 @@ export type PaymentAccountCreateManyArgs<ExtArgs extends runtime.Types.Extension
 }
 
 /**
+ * PaymentAccount createManyAndReturn
+ */
+export type PaymentAccountCreateManyAndReturnArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the PaymentAccount
+   */
+  select?: Prisma.PaymentAccountSelectCreateManyAndReturn<ExtArgs> | null
+  /**
+   * Omit specific fields from the PaymentAccount
+   */
+  omit?: Prisma.PaymentAccountOmit<ExtArgs> | null
+  /**
+   * The data used to create many PaymentAccounts.
+   */
+  data: Prisma.PaymentAccountCreateManyInput | Prisma.PaymentAccountCreateManyInput[]
+  skipDuplicates?: boolean
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.PaymentAccountIncludeCreateManyAndReturn<ExtArgs> | null
+}
+
+/**
  * PaymentAccount update
  */
 export type PaymentAccountUpdateArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -1235,6 +1333,36 @@ export type PaymentAccountUpdateManyArgs<ExtArgs extends runtime.Types.Extension
    * Limit how many PaymentAccounts to update.
    */
   limit?: number
+}
+
+/**
+ * PaymentAccount updateManyAndReturn
+ */
+export type PaymentAccountUpdateManyAndReturnArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the PaymentAccount
+   */
+  select?: Prisma.PaymentAccountSelectUpdateManyAndReturn<ExtArgs> | null
+  /**
+   * Omit specific fields from the PaymentAccount
+   */
+  omit?: Prisma.PaymentAccountOmit<ExtArgs> | null
+  /**
+   * The data used to update PaymentAccounts.
+   */
+  data: Prisma.XOR<Prisma.PaymentAccountUpdateManyMutationInput, Prisma.PaymentAccountUncheckedUpdateManyInput>
+  /**
+   * Filter which PaymentAccounts to update
+   */
+  where?: Prisma.PaymentAccountWhereInput
+  /**
+   * Limit how many PaymentAccounts to update.
+   */
+  limit?: number
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.PaymentAccountIncludeUpdateManyAndReturn<ExtArgs> | null
 }
 
 /**

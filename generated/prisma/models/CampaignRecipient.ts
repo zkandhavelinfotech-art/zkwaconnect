@@ -377,7 +377,6 @@ export type CampaignRecipientOrderByWithRelationInput = {
   updatedAt?: Prisma.SortOrder
   campaign?: Prisma.CampaignOrderByWithRelationInput
   contact?: Prisma.ContactOrderByWithRelationInput
-  _relevance?: Prisma.CampaignRecipientOrderByRelevanceInput
 }
 
 export type CampaignRecipientWhereUniqueInput = Prisma.AtLeast<{
@@ -650,12 +649,6 @@ export type CampaignRecipientListRelationFilter = {
 
 export type CampaignRecipientOrderByRelationAggregateInput = {
   _count?: Prisma.SortOrder
-}
-
-export type CampaignRecipientOrderByRelevanceInput = {
-  fields: Prisma.CampaignRecipientOrderByRelevanceFieldEnum | Prisma.CampaignRecipientOrderByRelevanceFieldEnum[]
-  sort: Prisma.SortOrder
-  search: string
 }
 
 export type CampaignRecipientCampaignIdPhoneCompoundUniqueInput = {
@@ -1225,7 +1218,59 @@ export type CampaignRecipientSelect<ExtArgs extends runtime.Types.Extensions.Int
   contact?: boolean | Prisma.CampaignRecipient$contactArgs<ExtArgs>
 }, ExtArgs["result"]["campaignRecipient"]>
 
+export type CampaignRecipientSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
+  id?: boolean
+  campaignId?: boolean
+  organizationId?: boolean
+  contactId?: boolean
+  phone?: boolean
+  name?: boolean
+  variables?: boolean
+  status?: boolean
+  attempts?: boolean
+  nextAttemptAt?: boolean
+  lockedAt?: boolean
+  externalMessageId?: boolean
+  errorCode?: boolean
+  errorMessage?: boolean
+  sentAt?: boolean
+  deliveredAt?: boolean
+  readAt?: boolean
+  repliedAt?: boolean
+  clickedAt?: boolean
+  failedAt?: boolean
+  createdAt?: boolean
+  updatedAt?: boolean
+  campaign?: boolean | Prisma.CampaignDefaultArgs<ExtArgs>
+  contact?: boolean | Prisma.CampaignRecipient$contactArgs<ExtArgs>
+}, ExtArgs["result"]["campaignRecipient"]>
 
+export type CampaignRecipientSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
+  id?: boolean
+  campaignId?: boolean
+  organizationId?: boolean
+  contactId?: boolean
+  phone?: boolean
+  name?: boolean
+  variables?: boolean
+  status?: boolean
+  attempts?: boolean
+  nextAttemptAt?: boolean
+  lockedAt?: boolean
+  externalMessageId?: boolean
+  errorCode?: boolean
+  errorMessage?: boolean
+  sentAt?: boolean
+  deliveredAt?: boolean
+  readAt?: boolean
+  repliedAt?: boolean
+  clickedAt?: boolean
+  failedAt?: boolean
+  createdAt?: boolean
+  updatedAt?: boolean
+  campaign?: boolean | Prisma.CampaignDefaultArgs<ExtArgs>
+  contact?: boolean | Prisma.CampaignRecipient$contactArgs<ExtArgs>
+}, ExtArgs["result"]["campaignRecipient"]>
 
 export type CampaignRecipientSelectScalar = {
   id?: boolean
@@ -1254,6 +1299,14 @@ export type CampaignRecipientSelectScalar = {
 
 export type CampaignRecipientOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "campaignId" | "organizationId" | "contactId" | "phone" | "name" | "variables" | "status" | "attempts" | "nextAttemptAt" | "lockedAt" | "externalMessageId" | "errorCode" | "errorMessage" | "sentAt" | "deliveredAt" | "readAt" | "repliedAt" | "clickedAt" | "failedAt" | "createdAt" | "updatedAt", ExtArgs["result"]["campaignRecipient"]>
 export type CampaignRecipientInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  campaign?: boolean | Prisma.CampaignDefaultArgs<ExtArgs>
+  contact?: boolean | Prisma.CampaignRecipient$contactArgs<ExtArgs>
+}
+export type CampaignRecipientIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  campaign?: boolean | Prisma.CampaignDefaultArgs<ExtArgs>
+  contact?: boolean | Prisma.CampaignRecipient$contactArgs<ExtArgs>
+}
+export type CampaignRecipientIncludeUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   campaign?: boolean | Prisma.CampaignDefaultArgs<ExtArgs>
   contact?: boolean | Prisma.CampaignRecipient$contactArgs<ExtArgs>
 }
@@ -1405,6 +1458,30 @@ export interface CampaignRecipientDelegate<ExtArgs extends runtime.Types.Extensi
   createMany<T extends CampaignRecipientCreateManyArgs>(args?: Prisma.SelectSubset<T, CampaignRecipientCreateManyArgs<ExtArgs>>): Prisma.PrismaPromise<Prisma.BatchPayload>
 
   /**
+   * Create many CampaignRecipients and returns the data saved in the database.
+   * @param {CampaignRecipientCreateManyAndReturnArgs} args - Arguments to create many CampaignRecipients.
+   * @example
+   * // Create many CampaignRecipients
+   * const campaignRecipient = await prisma.campaignRecipient.createManyAndReturn({
+   *   data: [
+   *     // ... provide data here
+   *   ]
+   * })
+   * 
+   * // Create many CampaignRecipients and only return the `id`
+   * const campaignRecipientWithIdOnly = await prisma.campaignRecipient.createManyAndReturn({
+   *   select: { id: true },
+   *   data: [
+   *     // ... provide data here
+   *   ]
+   * })
+   * Note, that providing `undefined` is treated as the value not being there.
+   * Read more here: https://pris.ly/d/null-undefined
+   * 
+   */
+  createManyAndReturn<T extends CampaignRecipientCreateManyAndReturnArgs>(args?: Prisma.SelectSubset<T, CampaignRecipientCreateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$CampaignRecipientPayload<ExtArgs>, T, "createManyAndReturn", GlobalOmitOptions>>
+
+  /**
    * Delete a CampaignRecipient.
    * @param {CampaignRecipientDeleteArgs} args - Arguments to delete one CampaignRecipient.
    * @example
@@ -1467,6 +1544,36 @@ export interface CampaignRecipientDelegate<ExtArgs extends runtime.Types.Extensi
    * 
    */
   updateMany<T extends CampaignRecipientUpdateManyArgs>(args: Prisma.SelectSubset<T, CampaignRecipientUpdateManyArgs<ExtArgs>>): Prisma.PrismaPromise<Prisma.BatchPayload>
+
+  /**
+   * Update zero or more CampaignRecipients and returns the data updated in the database.
+   * @param {CampaignRecipientUpdateManyAndReturnArgs} args - Arguments to update many CampaignRecipients.
+   * @example
+   * // Update many CampaignRecipients
+   * const campaignRecipient = await prisma.campaignRecipient.updateManyAndReturn({
+   *   where: {
+   *     // ... provide filter here
+   *   },
+   *   data: [
+   *     // ... provide data here
+   *   ]
+   * })
+   * 
+   * // Update zero or more CampaignRecipients and only return the `id`
+   * const campaignRecipientWithIdOnly = await prisma.campaignRecipient.updateManyAndReturn({
+   *   select: { id: true },
+   *   where: {
+   *     // ... provide filter here
+   *   },
+   *   data: [
+   *     // ... provide data here
+   *   ]
+   * })
+   * Note, that providing `undefined` is treated as the value not being there.
+   * Read more here: https://pris.ly/d/null-undefined
+   * 
+   */
+  updateManyAndReturn<T extends CampaignRecipientUpdateManyAndReturnArgs>(args: Prisma.SelectSubset<T, CampaignRecipientUpdateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$CampaignRecipientPayload<ExtArgs>, T, "updateManyAndReturn", GlobalOmitOptions>>
 
   /**
    * Create or update one CampaignRecipient.
@@ -1918,6 +2025,29 @@ export type CampaignRecipientCreateManyArgs<ExtArgs extends runtime.Types.Extens
 }
 
 /**
+ * CampaignRecipient createManyAndReturn
+ */
+export type CampaignRecipientCreateManyAndReturnArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the CampaignRecipient
+   */
+  select?: Prisma.CampaignRecipientSelectCreateManyAndReturn<ExtArgs> | null
+  /**
+   * Omit specific fields from the CampaignRecipient
+   */
+  omit?: Prisma.CampaignRecipientOmit<ExtArgs> | null
+  /**
+   * The data used to create many CampaignRecipients.
+   */
+  data: Prisma.CampaignRecipientCreateManyInput | Prisma.CampaignRecipientCreateManyInput[]
+  skipDuplicates?: boolean
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.CampaignRecipientIncludeCreateManyAndReturn<ExtArgs> | null
+}
+
+/**
  * CampaignRecipient update
  */
 export type CampaignRecipientUpdateArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -1959,6 +2089,36 @@ export type CampaignRecipientUpdateManyArgs<ExtArgs extends runtime.Types.Extens
    * Limit how many CampaignRecipients to update.
    */
   limit?: number
+}
+
+/**
+ * CampaignRecipient updateManyAndReturn
+ */
+export type CampaignRecipientUpdateManyAndReturnArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the CampaignRecipient
+   */
+  select?: Prisma.CampaignRecipientSelectUpdateManyAndReturn<ExtArgs> | null
+  /**
+   * Omit specific fields from the CampaignRecipient
+   */
+  omit?: Prisma.CampaignRecipientOmit<ExtArgs> | null
+  /**
+   * The data used to update CampaignRecipients.
+   */
+  data: Prisma.XOR<Prisma.CampaignRecipientUpdateManyMutationInput, Prisma.CampaignRecipientUncheckedUpdateManyInput>
+  /**
+   * Filter which CampaignRecipients to update
+   */
+  where?: Prisma.CampaignRecipientWhereInput
+  /**
+   * Limit how many CampaignRecipients to update.
+   */
+  limit?: number
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.CampaignRecipientIncludeUpdateManyAndReturn<ExtArgs> | null
 }
 
 /**

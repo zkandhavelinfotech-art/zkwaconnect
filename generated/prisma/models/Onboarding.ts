@@ -246,7 +246,6 @@ export type OnboardingOrderByWithRelationInput = {
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
   organization?: Prisma.OrganizationOrderByWithRelationInput
-  _relevance?: Prisma.OnboardingOrderByRelevanceInput
 }
 
 export type OnboardingWhereUniqueInput = Prisma.AtLeast<{
@@ -401,12 +400,6 @@ export type OnboardingUncheckedUpdateManyInput = {
 export type OnboardingNullableScalarRelationFilter = {
   is?: Prisma.OnboardingWhereInput | null
   isNot?: Prisma.OnboardingWhereInput | null
-}
-
-export type OnboardingOrderByRelevanceInput = {
-  fields: Prisma.OnboardingOrderByRelevanceFieldEnum | Prisma.OnboardingOrderByRelevanceFieldEnum[]
-  sort: Prisma.SortOrder
-  search: string
 }
 
 export type OnboardingCountOrderByAggregateInput = {
@@ -572,7 +565,35 @@ export type OnboardingSelect<ExtArgs extends runtime.Types.Extensions.InternalAr
   organization?: boolean | Prisma.OrganizationDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["onboarding"]>
 
+export type OnboardingSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
+  id?: boolean
+  organizationId?: boolean
+  currentStep?: boolean
+  status?: boolean
+  metaConnected?: boolean
+  wabaCreated?: boolean
+  phoneRegistered?: boolean
+  phoneVerified?: boolean
+  completedAt?: boolean
+  createdAt?: boolean
+  updatedAt?: boolean
+  organization?: boolean | Prisma.OrganizationDefaultArgs<ExtArgs>
+}, ExtArgs["result"]["onboarding"]>
 
+export type OnboardingSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
+  id?: boolean
+  organizationId?: boolean
+  currentStep?: boolean
+  status?: boolean
+  metaConnected?: boolean
+  wabaCreated?: boolean
+  phoneRegistered?: boolean
+  phoneVerified?: boolean
+  completedAt?: boolean
+  createdAt?: boolean
+  updatedAt?: boolean
+  organization?: boolean | Prisma.OrganizationDefaultArgs<ExtArgs>
+}, ExtArgs["result"]["onboarding"]>
 
 export type OnboardingSelectScalar = {
   id?: boolean
@@ -590,6 +611,12 @@ export type OnboardingSelectScalar = {
 
 export type OnboardingOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "organizationId" | "currentStep" | "status" | "metaConnected" | "wabaCreated" | "phoneRegistered" | "phoneVerified" | "completedAt" | "createdAt" | "updatedAt", ExtArgs["result"]["onboarding"]>
 export type OnboardingInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  organization?: boolean | Prisma.OrganizationDefaultArgs<ExtArgs>
+}
+export type OnboardingIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  organization?: boolean | Prisma.OrganizationDefaultArgs<ExtArgs>
+}
+export type OnboardingIncludeUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   organization?: boolean | Prisma.OrganizationDefaultArgs<ExtArgs>
 }
 
@@ -728,6 +755,30 @@ export interface OnboardingDelegate<ExtArgs extends runtime.Types.Extensions.Int
   createMany<T extends OnboardingCreateManyArgs>(args?: Prisma.SelectSubset<T, OnboardingCreateManyArgs<ExtArgs>>): Prisma.PrismaPromise<Prisma.BatchPayload>
 
   /**
+   * Create many Onboardings and returns the data saved in the database.
+   * @param {OnboardingCreateManyAndReturnArgs} args - Arguments to create many Onboardings.
+   * @example
+   * // Create many Onboardings
+   * const onboarding = await prisma.onboarding.createManyAndReturn({
+   *   data: [
+   *     // ... provide data here
+   *   ]
+   * })
+   * 
+   * // Create many Onboardings and only return the `id`
+   * const onboardingWithIdOnly = await prisma.onboarding.createManyAndReturn({
+   *   select: { id: true },
+   *   data: [
+   *     // ... provide data here
+   *   ]
+   * })
+   * Note, that providing `undefined` is treated as the value not being there.
+   * Read more here: https://pris.ly/d/null-undefined
+   * 
+   */
+  createManyAndReturn<T extends OnboardingCreateManyAndReturnArgs>(args?: Prisma.SelectSubset<T, OnboardingCreateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$OnboardingPayload<ExtArgs>, T, "createManyAndReturn", GlobalOmitOptions>>
+
+  /**
    * Delete a Onboarding.
    * @param {OnboardingDeleteArgs} args - Arguments to delete one Onboarding.
    * @example
@@ -790,6 +841,36 @@ export interface OnboardingDelegate<ExtArgs extends runtime.Types.Extensions.Int
    * 
    */
   updateMany<T extends OnboardingUpdateManyArgs>(args: Prisma.SelectSubset<T, OnboardingUpdateManyArgs<ExtArgs>>): Prisma.PrismaPromise<Prisma.BatchPayload>
+
+  /**
+   * Update zero or more Onboardings and returns the data updated in the database.
+   * @param {OnboardingUpdateManyAndReturnArgs} args - Arguments to update many Onboardings.
+   * @example
+   * // Update many Onboardings
+   * const onboarding = await prisma.onboarding.updateManyAndReturn({
+   *   where: {
+   *     // ... provide filter here
+   *   },
+   *   data: [
+   *     // ... provide data here
+   *   ]
+   * })
+   * 
+   * // Update zero or more Onboardings and only return the `id`
+   * const onboardingWithIdOnly = await prisma.onboarding.updateManyAndReturn({
+   *   select: { id: true },
+   *   where: {
+   *     // ... provide filter here
+   *   },
+   *   data: [
+   *     // ... provide data here
+   *   ]
+   * })
+   * Note, that providing `undefined` is treated as the value not being there.
+   * Read more here: https://pris.ly/d/null-undefined
+   * 
+   */
+  updateManyAndReturn<T extends OnboardingUpdateManyAndReturnArgs>(args: Prisma.SelectSubset<T, OnboardingUpdateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$OnboardingPayload<ExtArgs>, T, "updateManyAndReturn", GlobalOmitOptions>>
 
   /**
    * Create or update one Onboarding.
@@ -1229,6 +1310,29 @@ export type OnboardingCreateManyArgs<ExtArgs extends runtime.Types.Extensions.In
 }
 
 /**
+ * Onboarding createManyAndReturn
+ */
+export type OnboardingCreateManyAndReturnArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the Onboarding
+   */
+  select?: Prisma.OnboardingSelectCreateManyAndReturn<ExtArgs> | null
+  /**
+   * Omit specific fields from the Onboarding
+   */
+  omit?: Prisma.OnboardingOmit<ExtArgs> | null
+  /**
+   * The data used to create many Onboardings.
+   */
+  data: Prisma.OnboardingCreateManyInput | Prisma.OnboardingCreateManyInput[]
+  skipDuplicates?: boolean
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.OnboardingIncludeCreateManyAndReturn<ExtArgs> | null
+}
+
+/**
  * Onboarding update
  */
 export type OnboardingUpdateArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -1270,6 +1374,36 @@ export type OnboardingUpdateManyArgs<ExtArgs extends runtime.Types.Extensions.In
    * Limit how many Onboardings to update.
    */
   limit?: number
+}
+
+/**
+ * Onboarding updateManyAndReturn
+ */
+export type OnboardingUpdateManyAndReturnArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the Onboarding
+   */
+  select?: Prisma.OnboardingSelectUpdateManyAndReturn<ExtArgs> | null
+  /**
+   * Omit specific fields from the Onboarding
+   */
+  omit?: Prisma.OnboardingOmit<ExtArgs> | null
+  /**
+   * The data used to update Onboardings.
+   */
+  data: Prisma.XOR<Prisma.OnboardingUpdateManyMutationInput, Prisma.OnboardingUncheckedUpdateManyInput>
+  /**
+   * Filter which Onboardings to update
+   */
+  where?: Prisma.OnboardingWhereInput
+  /**
+   * Limit how many Onboardings to update.
+   */
+  limit?: number
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.OnboardingIncludeUpdateManyAndReturn<ExtArgs> | null
 }
 
 /**

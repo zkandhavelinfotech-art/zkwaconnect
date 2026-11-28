@@ -298,7 +298,6 @@ export type WebhookDeliveryOrderByWithRelationInput = {
   deliveredAt?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   endpoint?: Prisma.WebhookEndpointOrderByWithRelationInput
-  _relevance?: Prisma.WebhookDeliveryOrderByRelevanceInput
 }
 
 export type WebhookDeliveryWhereUniqueInput = Prisma.AtLeast<{
@@ -480,12 +479,6 @@ export type WebhookDeliveryListRelationFilter = {
 
 export type WebhookDeliveryOrderByRelationAggregateInput = {
   _count?: Prisma.SortOrder
-}
-
-export type WebhookDeliveryOrderByRelevanceInput = {
-  fields: Prisma.WebhookDeliveryOrderByRelevanceFieldEnum | Prisma.WebhookDeliveryOrderByRelevanceFieldEnum[]
-  sort: Prisma.SortOrder
-  search: string
 }
 
 export type WebhookDeliveryCountOrderByAggregateInput = {
@@ -740,7 +733,39 @@ export type WebhookDeliverySelect<ExtArgs extends runtime.Types.Extensions.Inter
   endpoint?: boolean | Prisma.WebhookEndpointDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["webhookDelivery"]>
 
+export type WebhookDeliverySelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
+  id?: boolean
+  endpointId?: boolean
+  organizationId?: boolean
+  event?: boolean
+  payload?: boolean
+  status?: boolean
+  attempts?: boolean
+  nextAttemptAt?: boolean
+  lockedAt?: boolean
+  responseStatus?: boolean
+  error?: boolean
+  deliveredAt?: boolean
+  createdAt?: boolean
+  endpoint?: boolean | Prisma.WebhookEndpointDefaultArgs<ExtArgs>
+}, ExtArgs["result"]["webhookDelivery"]>
 
+export type WebhookDeliverySelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
+  id?: boolean
+  endpointId?: boolean
+  organizationId?: boolean
+  event?: boolean
+  payload?: boolean
+  status?: boolean
+  attempts?: boolean
+  nextAttemptAt?: boolean
+  lockedAt?: boolean
+  responseStatus?: boolean
+  error?: boolean
+  deliveredAt?: boolean
+  createdAt?: boolean
+  endpoint?: boolean | Prisma.WebhookEndpointDefaultArgs<ExtArgs>
+}, ExtArgs["result"]["webhookDelivery"]>
 
 export type WebhookDeliverySelectScalar = {
   id?: boolean
@@ -760,6 +785,12 @@ export type WebhookDeliverySelectScalar = {
 
 export type WebhookDeliveryOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "endpointId" | "organizationId" | "event" | "payload" | "status" | "attempts" | "nextAttemptAt" | "lockedAt" | "responseStatus" | "error" | "deliveredAt" | "createdAt", ExtArgs["result"]["webhookDelivery"]>
 export type WebhookDeliveryInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  endpoint?: boolean | Prisma.WebhookEndpointDefaultArgs<ExtArgs>
+}
+export type WebhookDeliveryIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  endpoint?: boolean | Prisma.WebhookEndpointDefaultArgs<ExtArgs>
+}
+export type WebhookDeliveryIncludeUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   endpoint?: boolean | Prisma.WebhookEndpointDefaultArgs<ExtArgs>
 }
 
@@ -900,6 +931,30 @@ export interface WebhookDeliveryDelegate<ExtArgs extends runtime.Types.Extension
   createMany<T extends WebhookDeliveryCreateManyArgs>(args?: Prisma.SelectSubset<T, WebhookDeliveryCreateManyArgs<ExtArgs>>): Prisma.PrismaPromise<Prisma.BatchPayload>
 
   /**
+   * Create many WebhookDeliveries and returns the data saved in the database.
+   * @param {WebhookDeliveryCreateManyAndReturnArgs} args - Arguments to create many WebhookDeliveries.
+   * @example
+   * // Create many WebhookDeliveries
+   * const webhookDelivery = await prisma.webhookDelivery.createManyAndReturn({
+   *   data: [
+   *     // ... provide data here
+   *   ]
+   * })
+   * 
+   * // Create many WebhookDeliveries and only return the `id`
+   * const webhookDeliveryWithIdOnly = await prisma.webhookDelivery.createManyAndReturn({
+   *   select: { id: true },
+   *   data: [
+   *     // ... provide data here
+   *   ]
+   * })
+   * Note, that providing `undefined` is treated as the value not being there.
+   * Read more here: https://pris.ly/d/null-undefined
+   * 
+   */
+  createManyAndReturn<T extends WebhookDeliveryCreateManyAndReturnArgs>(args?: Prisma.SelectSubset<T, WebhookDeliveryCreateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$WebhookDeliveryPayload<ExtArgs>, T, "createManyAndReturn", GlobalOmitOptions>>
+
+  /**
    * Delete a WebhookDelivery.
    * @param {WebhookDeliveryDeleteArgs} args - Arguments to delete one WebhookDelivery.
    * @example
@@ -962,6 +1017,36 @@ export interface WebhookDeliveryDelegate<ExtArgs extends runtime.Types.Extension
    * 
    */
   updateMany<T extends WebhookDeliveryUpdateManyArgs>(args: Prisma.SelectSubset<T, WebhookDeliveryUpdateManyArgs<ExtArgs>>): Prisma.PrismaPromise<Prisma.BatchPayload>
+
+  /**
+   * Update zero or more WebhookDeliveries and returns the data updated in the database.
+   * @param {WebhookDeliveryUpdateManyAndReturnArgs} args - Arguments to update many WebhookDeliveries.
+   * @example
+   * // Update many WebhookDeliveries
+   * const webhookDelivery = await prisma.webhookDelivery.updateManyAndReturn({
+   *   where: {
+   *     // ... provide filter here
+   *   },
+   *   data: [
+   *     // ... provide data here
+   *   ]
+   * })
+   * 
+   * // Update zero or more WebhookDeliveries and only return the `id`
+   * const webhookDeliveryWithIdOnly = await prisma.webhookDelivery.updateManyAndReturn({
+   *   select: { id: true },
+   *   where: {
+   *     // ... provide filter here
+   *   },
+   *   data: [
+   *     // ... provide data here
+   *   ]
+   * })
+   * Note, that providing `undefined` is treated as the value not being there.
+   * Read more here: https://pris.ly/d/null-undefined
+   * 
+   */
+  updateManyAndReturn<T extends WebhookDeliveryUpdateManyAndReturnArgs>(args: Prisma.SelectSubset<T, WebhookDeliveryUpdateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$WebhookDeliveryPayload<ExtArgs>, T, "updateManyAndReturn", GlobalOmitOptions>>
 
   /**
    * Create or update one WebhookDelivery.
@@ -1403,6 +1488,29 @@ export type WebhookDeliveryCreateManyArgs<ExtArgs extends runtime.Types.Extensio
 }
 
 /**
+ * WebhookDelivery createManyAndReturn
+ */
+export type WebhookDeliveryCreateManyAndReturnArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the WebhookDelivery
+   */
+  select?: Prisma.WebhookDeliverySelectCreateManyAndReturn<ExtArgs> | null
+  /**
+   * Omit specific fields from the WebhookDelivery
+   */
+  omit?: Prisma.WebhookDeliveryOmit<ExtArgs> | null
+  /**
+   * The data used to create many WebhookDeliveries.
+   */
+  data: Prisma.WebhookDeliveryCreateManyInput | Prisma.WebhookDeliveryCreateManyInput[]
+  skipDuplicates?: boolean
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.WebhookDeliveryIncludeCreateManyAndReturn<ExtArgs> | null
+}
+
+/**
  * WebhookDelivery update
  */
 export type WebhookDeliveryUpdateArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -1444,6 +1552,36 @@ export type WebhookDeliveryUpdateManyArgs<ExtArgs extends runtime.Types.Extensio
    * Limit how many WebhookDeliveries to update.
    */
   limit?: number
+}
+
+/**
+ * WebhookDelivery updateManyAndReturn
+ */
+export type WebhookDeliveryUpdateManyAndReturnArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the WebhookDelivery
+   */
+  select?: Prisma.WebhookDeliverySelectUpdateManyAndReturn<ExtArgs> | null
+  /**
+   * Omit specific fields from the WebhookDelivery
+   */
+  omit?: Prisma.WebhookDeliveryOmit<ExtArgs> | null
+  /**
+   * The data used to update WebhookDeliveries.
+   */
+  data: Prisma.XOR<Prisma.WebhookDeliveryUpdateManyMutationInput, Prisma.WebhookDeliveryUncheckedUpdateManyInput>
+  /**
+   * Filter which WebhookDeliveries to update
+   */
+  where?: Prisma.WebhookDeliveryWhereInput
+  /**
+   * Limit how many WebhookDeliveries to update.
+   */
+  limit?: number
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.WebhookDeliveryIncludeUpdateManyAndReturn<ExtArgs> | null
 }
 
 /**

@@ -192,7 +192,6 @@ export type OAuthStateOrderByWithRelationInput = {
   expiresAt?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   organization?: Prisma.OrganizationOrderByWithRelationInput
-  _relevance?: Prisma.OAuthStateOrderByRelevanceInput
 }
 
 export type OAuthStateWhereUniqueInput = Prisma.AtLeast<{
@@ -292,12 +291,6 @@ export type OAuthStateListRelationFilter = {
 
 export type OAuthStateOrderByRelationAggregateInput = {
   _count?: Prisma.SortOrder
-}
-
-export type OAuthStateOrderByRelevanceInput = {
-  fields: Prisma.OAuthStateOrderByRelevanceFieldEnum | Prisma.OAuthStateOrderByRelevanceFieldEnum[]
-  sort: Prisma.SortOrder
-  search: string
 }
 
 export type OAuthStateCountOrderByAggregateInput = {
@@ -456,7 +449,23 @@ export type OAuthStateSelect<ExtArgs extends runtime.Types.Extensions.InternalAr
   organization?: boolean | Prisma.OrganizationDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["oAuthState"]>
 
+export type OAuthStateSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
+  id?: boolean
+  organizationId?: boolean
+  stateHash?: boolean
+  expiresAt?: boolean
+  createdAt?: boolean
+  organization?: boolean | Prisma.OrganizationDefaultArgs<ExtArgs>
+}, ExtArgs["result"]["oAuthState"]>
 
+export type OAuthStateSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
+  id?: boolean
+  organizationId?: boolean
+  stateHash?: boolean
+  expiresAt?: boolean
+  createdAt?: boolean
+  organization?: boolean | Prisma.OrganizationDefaultArgs<ExtArgs>
+}, ExtArgs["result"]["oAuthState"]>
 
 export type OAuthStateSelectScalar = {
   id?: boolean
@@ -468,6 +477,12 @@ export type OAuthStateSelectScalar = {
 
 export type OAuthStateOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "organizationId" | "stateHash" | "expiresAt" | "createdAt", ExtArgs["result"]["oAuthState"]>
 export type OAuthStateInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  organization?: boolean | Prisma.OrganizationDefaultArgs<ExtArgs>
+}
+export type OAuthStateIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  organization?: boolean | Prisma.OrganizationDefaultArgs<ExtArgs>
+}
+export type OAuthStateIncludeUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   organization?: boolean | Prisma.OrganizationDefaultArgs<ExtArgs>
 }
 
@@ -600,6 +615,30 @@ export interface OAuthStateDelegate<ExtArgs extends runtime.Types.Extensions.Int
   createMany<T extends OAuthStateCreateManyArgs>(args?: Prisma.SelectSubset<T, OAuthStateCreateManyArgs<ExtArgs>>): Prisma.PrismaPromise<Prisma.BatchPayload>
 
   /**
+   * Create many OAuthStates and returns the data saved in the database.
+   * @param {OAuthStateCreateManyAndReturnArgs} args - Arguments to create many OAuthStates.
+   * @example
+   * // Create many OAuthStates
+   * const oAuthState = await prisma.oAuthState.createManyAndReturn({
+   *   data: [
+   *     // ... provide data here
+   *   ]
+   * })
+   * 
+   * // Create many OAuthStates and only return the `id`
+   * const oAuthStateWithIdOnly = await prisma.oAuthState.createManyAndReturn({
+   *   select: { id: true },
+   *   data: [
+   *     // ... provide data here
+   *   ]
+   * })
+   * Note, that providing `undefined` is treated as the value not being there.
+   * Read more here: https://pris.ly/d/null-undefined
+   * 
+   */
+  createManyAndReturn<T extends OAuthStateCreateManyAndReturnArgs>(args?: Prisma.SelectSubset<T, OAuthStateCreateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$OAuthStatePayload<ExtArgs>, T, "createManyAndReturn", GlobalOmitOptions>>
+
+  /**
    * Delete a OAuthState.
    * @param {OAuthStateDeleteArgs} args - Arguments to delete one OAuthState.
    * @example
@@ -662,6 +701,36 @@ export interface OAuthStateDelegate<ExtArgs extends runtime.Types.Extensions.Int
    * 
    */
   updateMany<T extends OAuthStateUpdateManyArgs>(args: Prisma.SelectSubset<T, OAuthStateUpdateManyArgs<ExtArgs>>): Prisma.PrismaPromise<Prisma.BatchPayload>
+
+  /**
+   * Update zero or more OAuthStates and returns the data updated in the database.
+   * @param {OAuthStateUpdateManyAndReturnArgs} args - Arguments to update many OAuthStates.
+   * @example
+   * // Update many OAuthStates
+   * const oAuthState = await prisma.oAuthState.updateManyAndReturn({
+   *   where: {
+   *     // ... provide filter here
+   *   },
+   *   data: [
+   *     // ... provide data here
+   *   ]
+   * })
+   * 
+   * // Update zero or more OAuthStates and only return the `id`
+   * const oAuthStateWithIdOnly = await prisma.oAuthState.updateManyAndReturn({
+   *   select: { id: true },
+   *   where: {
+   *     // ... provide filter here
+   *   },
+   *   data: [
+   *     // ... provide data here
+   *   ]
+   * })
+   * Note, that providing `undefined` is treated as the value not being there.
+   * Read more here: https://pris.ly/d/null-undefined
+   * 
+   */
+  updateManyAndReturn<T extends OAuthStateUpdateManyAndReturnArgs>(args: Prisma.SelectSubset<T, OAuthStateUpdateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$OAuthStatePayload<ExtArgs>, T, "updateManyAndReturn", GlobalOmitOptions>>
 
   /**
    * Create or update one OAuthState.
@@ -1095,6 +1164,29 @@ export type OAuthStateCreateManyArgs<ExtArgs extends runtime.Types.Extensions.In
 }
 
 /**
+ * OAuthState createManyAndReturn
+ */
+export type OAuthStateCreateManyAndReturnArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the OAuthState
+   */
+  select?: Prisma.OAuthStateSelectCreateManyAndReturn<ExtArgs> | null
+  /**
+   * Omit specific fields from the OAuthState
+   */
+  omit?: Prisma.OAuthStateOmit<ExtArgs> | null
+  /**
+   * The data used to create many OAuthStates.
+   */
+  data: Prisma.OAuthStateCreateManyInput | Prisma.OAuthStateCreateManyInput[]
+  skipDuplicates?: boolean
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.OAuthStateIncludeCreateManyAndReturn<ExtArgs> | null
+}
+
+/**
  * OAuthState update
  */
 export type OAuthStateUpdateArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -1136,6 +1228,36 @@ export type OAuthStateUpdateManyArgs<ExtArgs extends runtime.Types.Extensions.In
    * Limit how many OAuthStates to update.
    */
   limit?: number
+}
+
+/**
+ * OAuthState updateManyAndReturn
+ */
+export type OAuthStateUpdateManyAndReturnArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the OAuthState
+   */
+  select?: Prisma.OAuthStateSelectUpdateManyAndReturn<ExtArgs> | null
+  /**
+   * Omit specific fields from the OAuthState
+   */
+  omit?: Prisma.OAuthStateOmit<ExtArgs> | null
+  /**
+   * The data used to update OAuthStates.
+   */
+  data: Prisma.XOR<Prisma.OAuthStateUpdateManyMutationInput, Prisma.OAuthStateUncheckedUpdateManyInput>
+  /**
+   * Filter which OAuthStates to update
+   */
+  where?: Prisma.OAuthStateWhereInput
+  /**
+   * Limit how many OAuthStates to update.
+   */
+  limit?: number
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.OAuthStateIncludeUpdateManyAndReturn<ExtArgs> | null
 }
 
 /**

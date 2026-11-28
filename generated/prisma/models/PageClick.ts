@@ -230,7 +230,6 @@ export type PageClickOrderByWithRelationInput = {
   createdAt?: Prisma.SortOrder
   organization?: Prisma.OrganizationOrderByWithRelationInput
   page?: Prisma.SitePageOrderByWithRelationInput
-  _relevance?: Prisma.PageClickOrderByRelevanceInput
 }
 
 export type PageClickWhereUniqueInput = Prisma.AtLeast<{
@@ -370,12 +369,6 @@ export type PageClickListRelationFilter = {
 
 export type PageClickOrderByRelationAggregateInput = {
   _count?: Prisma.SortOrder
-}
-
-export type PageClickOrderByRelevanceInput = {
-  fields: Prisma.PageClickOrderByRelevanceFieldEnum | Prisma.PageClickOrderByRelevanceFieldEnum[]
-  sort: Prisma.SortOrder
-  search: string
 }
 
 export type PageClickCountOrderByAggregateInput = {
@@ -713,7 +706,33 @@ export type PageClickSelect<ExtArgs extends runtime.Types.Extensions.InternalArg
   page?: boolean | Prisma.SitePageDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["pageClick"]>
 
+export type PageClickSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
+  id?: boolean
+  organizationId?: boolean
+  pageId?: boolean
+  sectionId?: boolean
+  label?: boolean
+  ref?: boolean
+  contactId?: boolean
+  chattedAt?: boolean
+  createdAt?: boolean
+  organization?: boolean | Prisma.OrganizationDefaultArgs<ExtArgs>
+  page?: boolean | Prisma.SitePageDefaultArgs<ExtArgs>
+}, ExtArgs["result"]["pageClick"]>
 
+export type PageClickSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
+  id?: boolean
+  organizationId?: boolean
+  pageId?: boolean
+  sectionId?: boolean
+  label?: boolean
+  ref?: boolean
+  contactId?: boolean
+  chattedAt?: boolean
+  createdAt?: boolean
+  organization?: boolean | Prisma.OrganizationDefaultArgs<ExtArgs>
+  page?: boolean | Prisma.SitePageDefaultArgs<ExtArgs>
+}, ExtArgs["result"]["pageClick"]>
 
 export type PageClickSelectScalar = {
   id?: boolean
@@ -729,6 +748,14 @@ export type PageClickSelectScalar = {
 
 export type PageClickOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "organizationId" | "pageId" | "sectionId" | "label" | "ref" | "contactId" | "chattedAt" | "createdAt", ExtArgs["result"]["pageClick"]>
 export type PageClickInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  organization?: boolean | Prisma.OrganizationDefaultArgs<ExtArgs>
+  page?: boolean | Prisma.SitePageDefaultArgs<ExtArgs>
+}
+export type PageClickIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  organization?: boolean | Prisma.OrganizationDefaultArgs<ExtArgs>
+  page?: boolean | Prisma.SitePageDefaultArgs<ExtArgs>
+}
+export type PageClickIncludeUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   organization?: boolean | Prisma.OrganizationDefaultArgs<ExtArgs>
   page?: boolean | Prisma.SitePageDefaultArgs<ExtArgs>
 }
@@ -867,6 +894,30 @@ export interface PageClickDelegate<ExtArgs extends runtime.Types.Extensions.Inte
   createMany<T extends PageClickCreateManyArgs>(args?: Prisma.SelectSubset<T, PageClickCreateManyArgs<ExtArgs>>): Prisma.PrismaPromise<Prisma.BatchPayload>
 
   /**
+   * Create many PageClicks and returns the data saved in the database.
+   * @param {PageClickCreateManyAndReturnArgs} args - Arguments to create many PageClicks.
+   * @example
+   * // Create many PageClicks
+   * const pageClick = await prisma.pageClick.createManyAndReturn({
+   *   data: [
+   *     // ... provide data here
+   *   ]
+   * })
+   * 
+   * // Create many PageClicks and only return the `id`
+   * const pageClickWithIdOnly = await prisma.pageClick.createManyAndReturn({
+   *   select: { id: true },
+   *   data: [
+   *     // ... provide data here
+   *   ]
+   * })
+   * Note, that providing `undefined` is treated as the value not being there.
+   * Read more here: https://pris.ly/d/null-undefined
+   * 
+   */
+  createManyAndReturn<T extends PageClickCreateManyAndReturnArgs>(args?: Prisma.SelectSubset<T, PageClickCreateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$PageClickPayload<ExtArgs>, T, "createManyAndReturn", GlobalOmitOptions>>
+
+  /**
    * Delete a PageClick.
    * @param {PageClickDeleteArgs} args - Arguments to delete one PageClick.
    * @example
@@ -929,6 +980,36 @@ export interface PageClickDelegate<ExtArgs extends runtime.Types.Extensions.Inte
    * 
    */
   updateMany<T extends PageClickUpdateManyArgs>(args: Prisma.SelectSubset<T, PageClickUpdateManyArgs<ExtArgs>>): Prisma.PrismaPromise<Prisma.BatchPayload>
+
+  /**
+   * Update zero or more PageClicks and returns the data updated in the database.
+   * @param {PageClickUpdateManyAndReturnArgs} args - Arguments to update many PageClicks.
+   * @example
+   * // Update many PageClicks
+   * const pageClick = await prisma.pageClick.updateManyAndReturn({
+   *   where: {
+   *     // ... provide filter here
+   *   },
+   *   data: [
+   *     // ... provide data here
+   *   ]
+   * })
+   * 
+   * // Update zero or more PageClicks and only return the `id`
+   * const pageClickWithIdOnly = await prisma.pageClick.updateManyAndReturn({
+   *   select: { id: true },
+   *   where: {
+   *     // ... provide filter here
+   *   },
+   *   data: [
+   *     // ... provide data here
+   *   ]
+   * })
+   * Note, that providing `undefined` is treated as the value not being there.
+   * Read more here: https://pris.ly/d/null-undefined
+   * 
+   */
+  updateManyAndReturn<T extends PageClickUpdateManyAndReturnArgs>(args: Prisma.SelectSubset<T, PageClickUpdateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$PageClickPayload<ExtArgs>, T, "updateManyAndReturn", GlobalOmitOptions>>
 
   /**
    * Create or update one PageClick.
@@ -1367,6 +1448,29 @@ export type PageClickCreateManyArgs<ExtArgs extends runtime.Types.Extensions.Int
 }
 
 /**
+ * PageClick createManyAndReturn
+ */
+export type PageClickCreateManyAndReturnArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the PageClick
+   */
+  select?: Prisma.PageClickSelectCreateManyAndReturn<ExtArgs> | null
+  /**
+   * Omit specific fields from the PageClick
+   */
+  omit?: Prisma.PageClickOmit<ExtArgs> | null
+  /**
+   * The data used to create many PageClicks.
+   */
+  data: Prisma.PageClickCreateManyInput | Prisma.PageClickCreateManyInput[]
+  skipDuplicates?: boolean
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.PageClickIncludeCreateManyAndReturn<ExtArgs> | null
+}
+
+/**
  * PageClick update
  */
 export type PageClickUpdateArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -1408,6 +1512,36 @@ export type PageClickUpdateManyArgs<ExtArgs extends runtime.Types.Extensions.Int
    * Limit how many PageClicks to update.
    */
   limit?: number
+}
+
+/**
+ * PageClick updateManyAndReturn
+ */
+export type PageClickUpdateManyAndReturnArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the PageClick
+   */
+  select?: Prisma.PageClickSelectUpdateManyAndReturn<ExtArgs> | null
+  /**
+   * Omit specific fields from the PageClick
+   */
+  omit?: Prisma.PageClickOmit<ExtArgs> | null
+  /**
+   * The data used to update PageClicks.
+   */
+  data: Prisma.XOR<Prisma.PageClickUpdateManyMutationInput, Prisma.PageClickUncheckedUpdateManyInput>
+  /**
+   * Filter which PageClicks to update
+   */
+  where?: Prisma.PageClickWhereInput
+  /**
+   * Limit how many PageClicks to update.
+   */
+  limit?: number
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.PageClickIncludeUpdateManyAndReturn<ExtArgs> | null
 }
 
 /**

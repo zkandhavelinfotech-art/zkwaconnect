@@ -313,7 +313,6 @@ export type ConversationOrderByWithRelationInput = {
   contact?: Prisma.ContactOrderByWithRelationInput
   messages?: Prisma.MessageOrderByRelationAggregateInput
   assignedUser?: Prisma.UserOrderByWithRelationInput
-  _relevance?: Prisma.ConversationOrderByRelevanceInput
 }
 
 export type ConversationWhereUniqueInput = Prisma.AtLeast<{
@@ -510,12 +509,6 @@ export type ConversationListRelationFilter = {
 
 export type ConversationOrderByRelationAggregateInput = {
   _count?: Prisma.SortOrder
-}
-
-export type ConversationOrderByRelevanceInput = {
-  fields: Prisma.ConversationOrderByRelevanceFieldEnum | Prisma.ConversationOrderByRelevanceFieldEnum[]
-  sort: Prisma.SortOrder
-  search: string
 }
 
 export type ConversationCountOrderByAggregateInput = {
@@ -1601,7 +1594,49 @@ export type ConversationSelect<ExtArgs extends runtime.Types.Extensions.Internal
   _count?: boolean | Prisma.ConversationCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["conversation"]>
 
+export type ConversationSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
+  id?: boolean
+  organizationId?: boolean
+  channel?: boolean
+  phoneNumberId?: boolean
+  instagramAccountId?: boolean
+  contactId?: boolean
+  status?: boolean
+  assignedUserId?: boolean
+  lastMessageAt?: boolean
+  unreadCount?: boolean
+  flowState?: boolean
+  awayMessageAt?: boolean
+  createdAt?: boolean
+  updatedAt?: boolean
+  organization?: boolean | Prisma.OrganizationDefaultArgs<ExtArgs>
+  phoneNumber?: boolean | Prisma.Conversation$phoneNumberArgs<ExtArgs>
+  instagramAccount?: boolean | Prisma.Conversation$instagramAccountArgs<ExtArgs>
+  contact?: boolean | Prisma.ContactDefaultArgs<ExtArgs>
+  assignedUser?: boolean | Prisma.Conversation$assignedUserArgs<ExtArgs>
+}, ExtArgs["result"]["conversation"]>
 
+export type ConversationSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
+  id?: boolean
+  organizationId?: boolean
+  channel?: boolean
+  phoneNumberId?: boolean
+  instagramAccountId?: boolean
+  contactId?: boolean
+  status?: boolean
+  assignedUserId?: boolean
+  lastMessageAt?: boolean
+  unreadCount?: boolean
+  flowState?: boolean
+  awayMessageAt?: boolean
+  createdAt?: boolean
+  updatedAt?: boolean
+  organization?: boolean | Prisma.OrganizationDefaultArgs<ExtArgs>
+  phoneNumber?: boolean | Prisma.Conversation$phoneNumberArgs<ExtArgs>
+  instagramAccount?: boolean | Prisma.Conversation$instagramAccountArgs<ExtArgs>
+  contact?: boolean | Prisma.ContactDefaultArgs<ExtArgs>
+  assignedUser?: boolean | Prisma.Conversation$assignedUserArgs<ExtArgs>
+}, ExtArgs["result"]["conversation"]>
 
 export type ConversationSelectScalar = {
   id?: boolean
@@ -1629,6 +1664,20 @@ export type ConversationInclude<ExtArgs extends runtime.Types.Extensions.Interna
   messages?: boolean | Prisma.Conversation$messagesArgs<ExtArgs>
   assignedUser?: boolean | Prisma.Conversation$assignedUserArgs<ExtArgs>
   _count?: boolean | Prisma.ConversationCountOutputTypeDefaultArgs<ExtArgs>
+}
+export type ConversationIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  organization?: boolean | Prisma.OrganizationDefaultArgs<ExtArgs>
+  phoneNumber?: boolean | Prisma.Conversation$phoneNumberArgs<ExtArgs>
+  instagramAccount?: boolean | Prisma.Conversation$instagramAccountArgs<ExtArgs>
+  contact?: boolean | Prisma.ContactDefaultArgs<ExtArgs>
+  assignedUser?: boolean | Prisma.Conversation$assignedUserArgs<ExtArgs>
+}
+export type ConversationIncludeUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  organization?: boolean | Prisma.OrganizationDefaultArgs<ExtArgs>
+  phoneNumber?: boolean | Prisma.Conversation$phoneNumberArgs<ExtArgs>
+  instagramAccount?: boolean | Prisma.Conversation$instagramAccountArgs<ExtArgs>
+  contact?: boolean | Prisma.ContactDefaultArgs<ExtArgs>
+  assignedUser?: boolean | Prisma.Conversation$assignedUserArgs<ExtArgs>
 }
 
 export type $ConversationPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -1774,6 +1823,30 @@ export interface ConversationDelegate<ExtArgs extends runtime.Types.Extensions.I
   createMany<T extends ConversationCreateManyArgs>(args?: Prisma.SelectSubset<T, ConversationCreateManyArgs<ExtArgs>>): Prisma.PrismaPromise<Prisma.BatchPayload>
 
   /**
+   * Create many Conversations and returns the data saved in the database.
+   * @param {ConversationCreateManyAndReturnArgs} args - Arguments to create many Conversations.
+   * @example
+   * // Create many Conversations
+   * const conversation = await prisma.conversation.createManyAndReturn({
+   *   data: [
+   *     // ... provide data here
+   *   ]
+   * })
+   * 
+   * // Create many Conversations and only return the `id`
+   * const conversationWithIdOnly = await prisma.conversation.createManyAndReturn({
+   *   select: { id: true },
+   *   data: [
+   *     // ... provide data here
+   *   ]
+   * })
+   * Note, that providing `undefined` is treated as the value not being there.
+   * Read more here: https://pris.ly/d/null-undefined
+   * 
+   */
+  createManyAndReturn<T extends ConversationCreateManyAndReturnArgs>(args?: Prisma.SelectSubset<T, ConversationCreateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$ConversationPayload<ExtArgs>, T, "createManyAndReturn", GlobalOmitOptions>>
+
+  /**
    * Delete a Conversation.
    * @param {ConversationDeleteArgs} args - Arguments to delete one Conversation.
    * @example
@@ -1836,6 +1909,36 @@ export interface ConversationDelegate<ExtArgs extends runtime.Types.Extensions.I
    * 
    */
   updateMany<T extends ConversationUpdateManyArgs>(args: Prisma.SelectSubset<T, ConversationUpdateManyArgs<ExtArgs>>): Prisma.PrismaPromise<Prisma.BatchPayload>
+
+  /**
+   * Update zero or more Conversations and returns the data updated in the database.
+   * @param {ConversationUpdateManyAndReturnArgs} args - Arguments to update many Conversations.
+   * @example
+   * // Update many Conversations
+   * const conversation = await prisma.conversation.updateManyAndReturn({
+   *   where: {
+   *     // ... provide filter here
+   *   },
+   *   data: [
+   *     // ... provide data here
+   *   ]
+   * })
+   * 
+   * // Update zero or more Conversations and only return the `id`
+   * const conversationWithIdOnly = await prisma.conversation.updateManyAndReturn({
+   *   select: { id: true },
+   *   where: {
+   *     // ... provide filter here
+   *   },
+   *   data: [
+   *     // ... provide data here
+   *   ]
+   * })
+   * Note, that providing `undefined` is treated as the value not being there.
+   * Read more here: https://pris.ly/d/null-undefined
+   * 
+   */
+  updateManyAndReturn<T extends ConversationUpdateManyAndReturnArgs>(args: Prisma.SelectSubset<T, ConversationUpdateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$ConversationPayload<ExtArgs>, T, "updateManyAndReturn", GlobalOmitOptions>>
 
   /**
    * Create or update one Conversation.
@@ -2283,6 +2386,29 @@ export type ConversationCreateManyArgs<ExtArgs extends runtime.Types.Extensions.
 }
 
 /**
+ * Conversation createManyAndReturn
+ */
+export type ConversationCreateManyAndReturnArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the Conversation
+   */
+  select?: Prisma.ConversationSelectCreateManyAndReturn<ExtArgs> | null
+  /**
+   * Omit specific fields from the Conversation
+   */
+  omit?: Prisma.ConversationOmit<ExtArgs> | null
+  /**
+   * The data used to create many Conversations.
+   */
+  data: Prisma.ConversationCreateManyInput | Prisma.ConversationCreateManyInput[]
+  skipDuplicates?: boolean
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.ConversationIncludeCreateManyAndReturn<ExtArgs> | null
+}
+
+/**
  * Conversation update
  */
 export type ConversationUpdateArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -2324,6 +2450,36 @@ export type ConversationUpdateManyArgs<ExtArgs extends runtime.Types.Extensions.
    * Limit how many Conversations to update.
    */
   limit?: number
+}
+
+/**
+ * Conversation updateManyAndReturn
+ */
+export type ConversationUpdateManyAndReturnArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the Conversation
+   */
+  select?: Prisma.ConversationSelectUpdateManyAndReturn<ExtArgs> | null
+  /**
+   * Omit specific fields from the Conversation
+   */
+  omit?: Prisma.ConversationOmit<ExtArgs> | null
+  /**
+   * The data used to update Conversations.
+   */
+  data: Prisma.XOR<Prisma.ConversationUpdateManyMutationInput, Prisma.ConversationUncheckedUpdateManyInput>
+  /**
+   * Filter which Conversations to update
+   */
+  where?: Prisma.ConversationWhereInput
+  /**
+   * Limit how many Conversations to update.
+   */
+  limit?: number
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.ConversationIncludeUpdateManyAndReturn<ExtArgs> | null
 }
 
 /**

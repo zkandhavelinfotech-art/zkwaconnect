@@ -266,7 +266,6 @@ export type AdReferralOrderByWithRelationInput = {
   createdAt?: Prisma.SortOrder
   organization?: Prisma.OrganizationOrderByWithRelationInput
   contact?: Prisma.ContactOrderByWithRelationInput
-  _relevance?: Prisma.AdReferralOrderByRelevanceInput
 }
 
 export type AdReferralWhereUniqueInput = Prisma.AtLeast<{
@@ -446,12 +445,6 @@ export type AdReferralListRelationFilter = {
 
 export type AdReferralOrderByRelationAggregateInput = {
   _count?: Prisma.SortOrder
-}
-
-export type AdReferralOrderByRelevanceInput = {
-  fields: Prisma.AdReferralOrderByRelevanceFieldEnum | Prisma.AdReferralOrderByRelevanceFieldEnum[]
-  sort: Prisma.SortOrder
-  search: string
 }
 
 export type AdReferralCountOrderByAggregateInput = {
@@ -857,7 +850,41 @@ export type AdReferralSelect<ExtArgs extends runtime.Types.Extensions.InternalAr
   contact?: boolean | Prisma.ContactDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["adReferral"]>
 
+export type AdReferralSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
+  id?: boolean
+  organizationId?: boolean
+  contactId?: boolean
+  conversationId?: boolean
+  messageId?: boolean
+  sourceType?: boolean
+  sourceId?: boolean
+  sourceUrl?: boolean
+  headline?: boolean
+  body?: boolean
+  mediaType?: boolean
+  ctwaClid?: boolean
+  createdAt?: boolean
+  organization?: boolean | Prisma.OrganizationDefaultArgs<ExtArgs>
+  contact?: boolean | Prisma.ContactDefaultArgs<ExtArgs>
+}, ExtArgs["result"]["adReferral"]>
 
+export type AdReferralSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
+  id?: boolean
+  organizationId?: boolean
+  contactId?: boolean
+  conversationId?: boolean
+  messageId?: boolean
+  sourceType?: boolean
+  sourceId?: boolean
+  sourceUrl?: boolean
+  headline?: boolean
+  body?: boolean
+  mediaType?: boolean
+  ctwaClid?: boolean
+  createdAt?: boolean
+  organization?: boolean | Prisma.OrganizationDefaultArgs<ExtArgs>
+  contact?: boolean | Prisma.ContactDefaultArgs<ExtArgs>
+}, ExtArgs["result"]["adReferral"]>
 
 export type AdReferralSelectScalar = {
   id?: boolean
@@ -877,6 +904,14 @@ export type AdReferralSelectScalar = {
 
 export type AdReferralOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "organizationId" | "contactId" | "conversationId" | "messageId" | "sourceType" | "sourceId" | "sourceUrl" | "headline" | "body" | "mediaType" | "ctwaClid" | "createdAt", ExtArgs["result"]["adReferral"]>
 export type AdReferralInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  organization?: boolean | Prisma.OrganizationDefaultArgs<ExtArgs>
+  contact?: boolean | Prisma.ContactDefaultArgs<ExtArgs>
+}
+export type AdReferralIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  organization?: boolean | Prisma.OrganizationDefaultArgs<ExtArgs>
+  contact?: boolean | Prisma.ContactDefaultArgs<ExtArgs>
+}
+export type AdReferralIncludeUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   organization?: boolean | Prisma.OrganizationDefaultArgs<ExtArgs>
   contact?: boolean | Prisma.ContactDefaultArgs<ExtArgs>
 }
@@ -1019,6 +1054,30 @@ export interface AdReferralDelegate<ExtArgs extends runtime.Types.Extensions.Int
   createMany<T extends AdReferralCreateManyArgs>(args?: Prisma.SelectSubset<T, AdReferralCreateManyArgs<ExtArgs>>): Prisma.PrismaPromise<Prisma.BatchPayload>
 
   /**
+   * Create many AdReferrals and returns the data saved in the database.
+   * @param {AdReferralCreateManyAndReturnArgs} args - Arguments to create many AdReferrals.
+   * @example
+   * // Create many AdReferrals
+   * const adReferral = await prisma.adReferral.createManyAndReturn({
+   *   data: [
+   *     // ... provide data here
+   *   ]
+   * })
+   * 
+   * // Create many AdReferrals and only return the `id`
+   * const adReferralWithIdOnly = await prisma.adReferral.createManyAndReturn({
+   *   select: { id: true },
+   *   data: [
+   *     // ... provide data here
+   *   ]
+   * })
+   * Note, that providing `undefined` is treated as the value not being there.
+   * Read more here: https://pris.ly/d/null-undefined
+   * 
+   */
+  createManyAndReturn<T extends AdReferralCreateManyAndReturnArgs>(args?: Prisma.SelectSubset<T, AdReferralCreateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$AdReferralPayload<ExtArgs>, T, "createManyAndReturn", GlobalOmitOptions>>
+
+  /**
    * Delete a AdReferral.
    * @param {AdReferralDeleteArgs} args - Arguments to delete one AdReferral.
    * @example
@@ -1081,6 +1140,36 @@ export interface AdReferralDelegate<ExtArgs extends runtime.Types.Extensions.Int
    * 
    */
   updateMany<T extends AdReferralUpdateManyArgs>(args: Prisma.SelectSubset<T, AdReferralUpdateManyArgs<ExtArgs>>): Prisma.PrismaPromise<Prisma.BatchPayload>
+
+  /**
+   * Update zero or more AdReferrals and returns the data updated in the database.
+   * @param {AdReferralUpdateManyAndReturnArgs} args - Arguments to update many AdReferrals.
+   * @example
+   * // Update many AdReferrals
+   * const adReferral = await prisma.adReferral.updateManyAndReturn({
+   *   where: {
+   *     // ... provide filter here
+   *   },
+   *   data: [
+   *     // ... provide data here
+   *   ]
+   * })
+   * 
+   * // Update zero or more AdReferrals and only return the `id`
+   * const adReferralWithIdOnly = await prisma.adReferral.updateManyAndReturn({
+   *   select: { id: true },
+   *   where: {
+   *     // ... provide filter here
+   *   },
+   *   data: [
+   *     // ... provide data here
+   *   ]
+   * })
+   * Note, that providing `undefined` is treated as the value not being there.
+   * Read more here: https://pris.ly/d/null-undefined
+   * 
+   */
+  updateManyAndReturn<T extends AdReferralUpdateManyAndReturnArgs>(args: Prisma.SelectSubset<T, AdReferralUpdateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$AdReferralPayload<ExtArgs>, T, "updateManyAndReturn", GlobalOmitOptions>>
 
   /**
    * Create or update one AdReferral.
@@ -1523,6 +1612,29 @@ export type AdReferralCreateManyArgs<ExtArgs extends runtime.Types.Extensions.In
 }
 
 /**
+ * AdReferral createManyAndReturn
+ */
+export type AdReferralCreateManyAndReturnArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the AdReferral
+   */
+  select?: Prisma.AdReferralSelectCreateManyAndReturn<ExtArgs> | null
+  /**
+   * Omit specific fields from the AdReferral
+   */
+  omit?: Prisma.AdReferralOmit<ExtArgs> | null
+  /**
+   * The data used to create many AdReferrals.
+   */
+  data: Prisma.AdReferralCreateManyInput | Prisma.AdReferralCreateManyInput[]
+  skipDuplicates?: boolean
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.AdReferralIncludeCreateManyAndReturn<ExtArgs> | null
+}
+
+/**
  * AdReferral update
  */
 export type AdReferralUpdateArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -1564,6 +1676,36 @@ export type AdReferralUpdateManyArgs<ExtArgs extends runtime.Types.Extensions.In
    * Limit how many AdReferrals to update.
    */
   limit?: number
+}
+
+/**
+ * AdReferral updateManyAndReturn
+ */
+export type AdReferralUpdateManyAndReturnArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the AdReferral
+   */
+  select?: Prisma.AdReferralSelectUpdateManyAndReturn<ExtArgs> | null
+  /**
+   * Omit specific fields from the AdReferral
+   */
+  omit?: Prisma.AdReferralOmit<ExtArgs> | null
+  /**
+   * The data used to update AdReferrals.
+   */
+  data: Prisma.XOR<Prisma.AdReferralUpdateManyMutationInput, Prisma.AdReferralUncheckedUpdateManyInput>
+  /**
+   * Filter which AdReferrals to update
+   */
+  where?: Prisma.AdReferralWhereInput
+  /**
+   * Limit how many AdReferrals to update.
+   */
+  limit?: number
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.AdReferralIncludeUpdateManyAndReturn<ExtArgs> | null
 }
 
 /**

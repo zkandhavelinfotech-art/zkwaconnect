@@ -270,7 +270,6 @@ export type WabaOrderByWithRelationInput = {
   phoneNumbers?: Prisma.PhoneNumberOrderByRelationAggregateInput
   templates?: Prisma.TemplateOrderByRelationAggregateInput
   forms?: Prisma.HostedFormOrderByRelationAggregateInput
-  _relevance?: Prisma.WabaOrderByRelevanceInput
 }
 
 export type WabaWhereUniqueInput = Prisma.AtLeast<{
@@ -465,12 +464,6 @@ export type WabaListRelationFilter = {
 
 export type WabaOrderByRelationAggregateInput = {
   _count?: Prisma.SortOrder
-}
-
-export type WabaOrderByRelevanceInput = {
-  fields: Prisma.WabaOrderByRelevanceFieldEnum | Prisma.WabaOrderByRelevanceFieldEnum[]
-  sort: Prisma.SortOrder
-  search: string
 }
 
 export type WabaCountOrderByAggregateInput = {
@@ -1098,7 +1091,39 @@ export type WabaSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = r
   _count?: boolean | Prisma.WabaCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["waba"]>
 
+export type WabaSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
+  id?: boolean
+  organizationId?: boolean
+  metaBusinessId?: boolean
+  wabaId?: boolean
+  name?: boolean
+  status?: boolean
+  currency?: boolean
+  timezone?: boolean
+  qualityRating?: boolean
+  messagingTier?: boolean
+  verificationStatus?: boolean
+  createdAt?: boolean
+  updatedAt?: boolean
+  organization?: boolean | Prisma.OrganizationDefaultArgs<ExtArgs>
+}, ExtArgs["result"]["waba"]>
 
+export type WabaSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
+  id?: boolean
+  organizationId?: boolean
+  metaBusinessId?: boolean
+  wabaId?: boolean
+  name?: boolean
+  status?: boolean
+  currency?: boolean
+  timezone?: boolean
+  qualityRating?: boolean
+  messagingTier?: boolean
+  verificationStatus?: boolean
+  createdAt?: boolean
+  updatedAt?: boolean
+  organization?: boolean | Prisma.OrganizationDefaultArgs<ExtArgs>
+}, ExtArgs["result"]["waba"]>
 
 export type WabaSelectScalar = {
   id?: boolean
@@ -1123,6 +1148,12 @@ export type WabaInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = 
   templates?: boolean | Prisma.Waba$templatesArgs<ExtArgs>
   forms?: boolean | Prisma.Waba$formsArgs<ExtArgs>
   _count?: boolean | Prisma.WabaCountOutputTypeDefaultArgs<ExtArgs>
+}
+export type WabaIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  organization?: boolean | Prisma.OrganizationDefaultArgs<ExtArgs>
+}
+export type WabaIncludeUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  organization?: boolean | Prisma.OrganizationDefaultArgs<ExtArgs>
 }
 
 export type $WabaPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -1265,6 +1296,30 @@ export interface WabaDelegate<ExtArgs extends runtime.Types.Extensions.InternalA
   createMany<T extends WabaCreateManyArgs>(args?: Prisma.SelectSubset<T, WabaCreateManyArgs<ExtArgs>>): Prisma.PrismaPromise<Prisma.BatchPayload>
 
   /**
+   * Create many Wabas and returns the data saved in the database.
+   * @param {WabaCreateManyAndReturnArgs} args - Arguments to create many Wabas.
+   * @example
+   * // Create many Wabas
+   * const waba = await prisma.waba.createManyAndReturn({
+   *   data: [
+   *     // ... provide data here
+   *   ]
+   * })
+   * 
+   * // Create many Wabas and only return the `id`
+   * const wabaWithIdOnly = await prisma.waba.createManyAndReturn({
+   *   select: { id: true },
+   *   data: [
+   *     // ... provide data here
+   *   ]
+   * })
+   * Note, that providing `undefined` is treated as the value not being there.
+   * Read more here: https://pris.ly/d/null-undefined
+   * 
+   */
+  createManyAndReturn<T extends WabaCreateManyAndReturnArgs>(args?: Prisma.SelectSubset<T, WabaCreateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$WabaPayload<ExtArgs>, T, "createManyAndReturn", GlobalOmitOptions>>
+
+  /**
    * Delete a Waba.
    * @param {WabaDeleteArgs} args - Arguments to delete one Waba.
    * @example
@@ -1327,6 +1382,36 @@ export interface WabaDelegate<ExtArgs extends runtime.Types.Extensions.InternalA
    * 
    */
   updateMany<T extends WabaUpdateManyArgs>(args: Prisma.SelectSubset<T, WabaUpdateManyArgs<ExtArgs>>): Prisma.PrismaPromise<Prisma.BatchPayload>
+
+  /**
+   * Update zero or more Wabas and returns the data updated in the database.
+   * @param {WabaUpdateManyAndReturnArgs} args - Arguments to update many Wabas.
+   * @example
+   * // Update many Wabas
+   * const waba = await prisma.waba.updateManyAndReturn({
+   *   where: {
+   *     // ... provide filter here
+   *   },
+   *   data: [
+   *     // ... provide data here
+   *   ]
+   * })
+   * 
+   * // Update zero or more Wabas and only return the `id`
+   * const wabaWithIdOnly = await prisma.waba.updateManyAndReturn({
+   *   select: { id: true },
+   *   where: {
+   *     // ... provide filter here
+   *   },
+   *   data: [
+   *     // ... provide data here
+   *   ]
+   * })
+   * Note, that providing `undefined` is treated as the value not being there.
+   * Read more here: https://pris.ly/d/null-undefined
+   * 
+   */
+  updateManyAndReturn<T extends WabaUpdateManyAndReturnArgs>(args: Prisma.SelectSubset<T, WabaUpdateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$WabaPayload<ExtArgs>, T, "updateManyAndReturn", GlobalOmitOptions>>
 
   /**
    * Create or update one Waba.
@@ -1771,6 +1856,29 @@ export type WabaCreateManyArgs<ExtArgs extends runtime.Types.Extensions.Internal
 }
 
 /**
+ * Waba createManyAndReturn
+ */
+export type WabaCreateManyAndReturnArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the Waba
+   */
+  select?: Prisma.WabaSelectCreateManyAndReturn<ExtArgs> | null
+  /**
+   * Omit specific fields from the Waba
+   */
+  omit?: Prisma.WabaOmit<ExtArgs> | null
+  /**
+   * The data used to create many Wabas.
+   */
+  data: Prisma.WabaCreateManyInput | Prisma.WabaCreateManyInput[]
+  skipDuplicates?: boolean
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.WabaIncludeCreateManyAndReturn<ExtArgs> | null
+}
+
+/**
  * Waba update
  */
 export type WabaUpdateArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -1812,6 +1920,36 @@ export type WabaUpdateManyArgs<ExtArgs extends runtime.Types.Extensions.Internal
    * Limit how many Wabas to update.
    */
   limit?: number
+}
+
+/**
+ * Waba updateManyAndReturn
+ */
+export type WabaUpdateManyAndReturnArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the Waba
+   */
+  select?: Prisma.WabaSelectUpdateManyAndReturn<ExtArgs> | null
+  /**
+   * Omit specific fields from the Waba
+   */
+  omit?: Prisma.WabaOmit<ExtArgs> | null
+  /**
+   * The data used to update Wabas.
+   */
+  data: Prisma.XOR<Prisma.WabaUpdateManyMutationInput, Prisma.WabaUncheckedUpdateManyInput>
+  /**
+   * Filter which Wabas to update
+   */
+  where?: Prisma.WabaWhereInput
+  /**
+   * Limit how many Wabas to update.
+   */
+  limit?: number
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.WabaIncludeUpdateManyAndReturn<ExtArgs> | null
 }
 
 /**
