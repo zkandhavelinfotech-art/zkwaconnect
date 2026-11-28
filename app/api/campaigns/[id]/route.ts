@@ -41,7 +41,7 @@ export async function GET(request: Request, { params }: { params: Promise<{ id: 
   const filter = FILTERS[url.searchParams.get("status") || "all"] || FILTERS.all
   const q = (url.searchParams.get("q") || "").trim()
   const where: Prisma.CampaignRecipientWhereInput = { campaignId: id, ...filter,
-    ...(q ? { OR: [{ phone: { contains: q.replace(/\D/g, "") || q } }, { name: { contains: q, mode: "insensitive" } }] } : {}) }
+    ...(q ? { OR: [{ phone: { contains: q.replace(/\D/g, "") || q } }, { name: { contains: q } }] } : {}) }
 
   if (url.searchParams.get("format") === "csv") {
     const header = ["Name", "Phone", "Status", "Replied", "Clicked", "Sent at", "Delivered at", "Read at", "Replied at", "Clicked at", "Error code", "Error", "Attempts"]

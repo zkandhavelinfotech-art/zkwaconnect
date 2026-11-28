@@ -138,7 +138,7 @@ export async function GET(request: Request) {
       ...(mine ? { assignedUserId:member.userId } : {}),
       ...(phoneNumberId && phoneNumberId !== "ALL" ? { phoneNumberId } : {}),
       ...(query ? { contact:{ OR:[
-        { name:{ contains:query, mode:"insensitive" } },
+        { name:{ contains:query } },
         { phone:{ contains:query.replace(/\D/g, "") || query } },
       ] } } : {}),
     }

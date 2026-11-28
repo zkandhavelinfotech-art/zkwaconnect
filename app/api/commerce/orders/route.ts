@@ -21,7 +21,7 @@ export async function GET(request: Request) {
     const source = url.searchParams.get("source"), status = url.searchParams.get("status"), q = (url.searchParams.get("q") || "").trim()
     const where: Prisma.OrderWhereInput = { organizationId, ...(source ? { source } : {}),
       ...(status === "ABANDONED" ? { status: "CHECKOUT" } : status ? { status } : { status: { not: "CHECKOUT" } }),
-      ...(q ? { OR: [{ orderNumber: { contains: q, mode: "insensitive" } }, { customerName: { contains: q, mode: "insensitive" } }, { customerPhone: { contains: q.replace(/\D/g, "") || q } }] } : {}) }
+      ...(q ? { OR: [{ orderNumber: { contains: q } }, { customerName: { contains: q } }, { customerPhone: { contains: q.replace(/\D/g, "") || q } }] } : {}) }
     const [orders, counts, revenue] = await Promise.all([
       prisma.order.findMany({ where, orderBy: { createdAt: "desc" }, take: 100 }),
       prisma.order.groupBy({ by: ["status"], where: { organizationId }, _count: { _all: true } }),

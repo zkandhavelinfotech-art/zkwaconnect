@@ -29,8 +29,8 @@ function buildWhere(organizationId: string, params: URLSearchParams): Prisma.Con
   else if (tag) and.push({ tags:{ array_contains:[tag] } })
   if (days > 0) and.push({ createdAt:{ gte:new Date(Date.now() - days * 86_400_000) } })
   if (query) and.push({ OR:[
-    { name:{ contains:query, mode:"insensitive" } },
-    { email:{ contains:query, mode:"insensitive" } },
+    { name:{ contains:query } },
+    { email:{ contains:query } },
     { phone:{ contains:query.replace(/\D/g, "") || query } },
   ] })
   return { organizationId, AND:and }

@@ -66,11 +66,11 @@ export function contactWhere(organizationId: string, filters: SegmentFilters): P
     createdAt: { gte: new Date(Date.now() - filters.messagedWithinDays * 86_400_000) } } } } } })
   if (filters.attributes && filters.attributes.length) {
     for (const rule of filters.attributes) {
-      const path = ["attributes", rule.key]
-      if (rule.op === "equals") and.push({ metadata: { path, equals: rule.value } })
-      if (rule.op === "contains") and.push({ metadata: { path, string_contains: rule.value } })
-      if (rule.op === "exists") and.push({ NOT: { OR: [{ metadata: { path, equals: Prisma.AnyNull } }, { metadata: { path, equals: "" } }] } })
-      if (rule.op === "missing") and.push({ OR: [{ metadata: { path, equals: Prisma.AnyNull } }, { metadata: { path, equals: "" } }] })
+      const path = `$.attributes.${rule.key}`
+      if (rule.op === "equals") and.push({ metadata: { path, equals: rule.value } as any })
+      if (rule.op === "contains") and.push({ metadata: { path, string_contains: rule.value } as any })
+      if (rule.op === "exists") and.push({ NOT: { OR: [{ metadata: { path, equals: Prisma.AnyNull } as any }, { metadata: { path, equals: "" } as any }] } })
+      if (rule.op === "missing") and.push({ OR: [{ metadata: { path, equals: Prisma.AnyNull } as any }, { metadata: { path, equals: "" } as any }] })
     }
   }
   if (filters.campaign) and.push({ campaignRecipients: { some: { campaignId: filters.campaign.id, ...RECIPIENT[filters.campaign.status] } } })

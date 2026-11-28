@@ -35,7 +35,7 @@ export async function sendPlanReminders(now = new Date(), force = false) {
       status: { in: ["ACTIVE", "PENDING_PAYMENT", "TRIAL"] } } })
     if (replaced) continue
     const type = `${trial ? "TRIAL" : "PLAN"}_${stage.key}`
-    const already = await prisma.notification.count({ where: { organizationId: subscription.organizationId, type, metadata: { path: ["subscriptionId"], equals: subscription.id } } })
+    const already = await prisma.notification.count({ where: { organizationId: subscription.organizationId, type, metadata: { path: "$.subscriptionId", equals: subscription.id } as any } })
     if (already) continue
     const day = subscription.currentPeriodEnd!.toLocaleDateString("en-IN", { day: "numeric", month: "short" })
     const what = trial ? `Your ${TRIAL_DAYS}-day ${subscription.plan.name} trial` : `Your ${subscription.plan.name} plan`

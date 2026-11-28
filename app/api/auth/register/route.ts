@@ -21,7 +21,7 @@ export async function POST(request: Request) {
     const email = input.email.toLowerCase()
     const since = new Date(Date.now() - 24 * 60 * 60 * 1000)
     const recent = await prisma.auditLog.findFirst({
-      where: { action: "SIGNUP_REQUESTED", createdAt: { gte: since }, metadata: { path: ["email"], equals: email } },
+      where: { action: "SIGNUP_REQUESTED", createdAt: { gte: since }, metadata: { path: "$.email", equals: email } as any },
       select: { id: true },
     })
     if (!recent) await prisma.auditLog.create({ data: {
