@@ -19,6 +19,8 @@
     "db:format": "prisma format",
     "db:status": "prisma migrate status",
     "db:switch": "node scripts/db-switch.mjs",
+    "db:postgres": "node scripts/db-switch.mjs postgres",
+    "db:mysql": "node scripts/db-switch.mjs mysql",
     "db:test": "node scripts/test-db.mjs",
     "db:migrate:mysql": "node scripts/migrate-mysql.mjs",
     "release:zip": "node scripts/package-release.mjs --env=live",

@@ -24,12 +24,18 @@ export async function createSession(userId: string) {
   await prisma.session.create({ data: { userId, tokenHash, expiresAt } })
 
   const jar = await cookies()
+  const reqHeaders = await headers()
+  const host = (reqHeaders.get("host") || "").toLowerCase()
+  const isZkwaDomain = host.includes("zkwaconnect.in")
+  const domain = process.env.COOKIE_DOMAIN || (process.env.NODE_ENV === "production" && isZkwaDomain ? ".zkwaconnect.in" : undefined)
+
   jar.set(COOKIE, token, {
     httpOnly:  true,
     secure:    process.env.NODE_ENV === "production",
     sameSite:  "lax",
     maxAge:    MAX_AGE,
     path:      "/",
+    ...(domain ? { domain } : {}),
   })
 }
 
