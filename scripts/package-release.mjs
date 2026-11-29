@@ -35,21 +35,23 @@ if (fs.existsSync(stagingDir)) fs.rmSync(stagingDir, { recursive: true, force: t
 if (fs.existsSync(zipPath)) fs.rmSync(zipPath, { force: true })
 fs.mkdirSync(stagingDir, { recursive: true })
 
-// Step 0: Ensure fresh production build before packaging
+// Step 0: Always compile the cPanel release with the MySQL Prisma client.
 const localNextDir = path.join(rootDir, ".next")
-const localBuildId = path.join(localNextDir, "BUILD_ID")
-if (!fs.existsSync(localBuildId)) {
-  console.log("⚙️  Building optimized production Next.js bundle before packaging...")
-  try {
-    execSync("npx next build", {
-      stdio: "inherit",
-      cwd: rootDir,
-      env: { ...process.env, NODE_ENV: "production", NODE_OPTIONS: "--max-old-space-size=4096" },
-    })
-    console.log("✅ Production Next.js build completed!")
-  } catch (buildErr) {
-    console.warn("⚠️ Production build warning:", buildErr?.message || buildErr)
-  }
+const packageDatabaseUrl = "mysql://build:build@127.0.0.1:3306/build"
+console.log("⚙️  Building optimized MySQL production bundle before packaging...")
+try {
+  execSync("npx prisma generate --schema prisma/schema.mysql.prisma", {
+    stdio: "inherit", cwd: rootDir, env: { ...process.env, DATABASE_URL: packageDatabaseUrl },
+  })
+  execSync("npx next build", {
+    stdio: "inherit",
+    cwd: rootDir,
+    env: { ...process.env, DATABASE_URL: packageDatabaseUrl, PRISMA_BUILD_MOCK: "1", NODE_ENV: "production", NODE_OPTIONS: "--max-old-space-size=4096" },
+  })
+  console.log("✅ MySQL production Next.js build completed!")
+} catch (buildErr) {
+  console.error("❌ MySQL production build failed:", buildErr?.message || buildErr)
+  process.exit(1)
 }
 
 // Copy directories
@@ -73,6 +75,7 @@ const filesToCopy = [
   "server.js",
   "package.json",
   "package-lock.json",
+  "prisma.config.ts",
   "tsconfig.json",
   "next.config.ts",
   "middleware.ts",
@@ -126,17 +129,13 @@ for (const file of filesToCopy) {
   }
 }
 
-// Ensure default schema in release is MySQL for GoDaddy / cPanel deployment
+// Keep both canonical schemas. prisma.config.ts selects MySQL from DATABASE_URL.
 const stagingMysqlSchema = path.join(stagingDir, "prisma", "schema.mysql.prisma")
-const stagingDefaultSchema = path.join(stagingDir, "prisma", "schema.prisma")
-if (fs.existsSync(stagingMysqlSchema)) {
-  fs.copyFileSync(stagingMysqlSchema, stagingDefaultSchema)
-}
 
 // Generate the MySQL Prisma client directly inside staging so it's ready out of the box
 try {
   console.log("Generating MySQL Prisma client in release bundle...")
-  execSync(`npx prisma generate --schema="${stagingDefaultSchema}"`, { stdio: "inherit" })
+  execSync(`npx prisma generate --schema="${stagingMysqlSchema}"`, { stdio: "inherit", env: { ...process.env, DATABASE_URL: packageDatabaseUrl } })
 } catch (e) {
   console.warn("Notice: Prisma client generation in staging skipped:", e?.message || e)
 }
@@ -160,7 +159,7 @@ GOOGLE_OAUTH_REDIRECT_URI="https://watsapp.zkwaconnect.in/api/auth/callback/goog
 
 # Master Security Secrets
 SESSION_SECRET="replace-with-a-unique-random-secret-of-at-least-32-characters"
-ENCRYPTION_KEY="zkwa_live_encryption_master_key_32chars!"
+ENCRYPTION_KEY="replace-with-a-unique-random-key-of-at-least-32-characters"
 `
   : `# ZKWAConnect v6 — Development / Localhost Environment
 NODE_ENV="development"
@@ -220,13 +219,13 @@ This package contains the complete production-ready source code, pre-compiled Ne
 
 ## 🐬 2. MySQL Database Migration & Setup
 
-To create all 50+ tables, foreign keys, indexes, and seed default plans and admin logins:
+To create or safely synchronize all 50+ tables, foreign keys, and indexes:
 
 ### Option 1 (1-Click Command via SSH / Terminal):
 \`\`\`bash
 npm run db:migrate:mysql
 \`\`\`
-This script applies the schema and seeds plans plus the configured product-owner account. Set \`SEED_ADMIN_EMAIL\` and \`SEED_ADMIN_PASSWORD\` first. Customer accounts are provisioned separately from SaaS Admin.
+This command uses \`prisma/schema.mysql.prisma\`, refuses destructive changes, and does not create users or passwords. Run \`npm run db:seed\` separately only for initial platform data after setting \`SEED_ADMIN_EMAIL\` and \`SEED_ADMIN_PASSWORD\`.
 
 ### Option 2 (via phpMyAdmin UI):
 1. Open **phpMyAdmin** in your hosting control panel.

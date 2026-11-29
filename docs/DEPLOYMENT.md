@@ -19,7 +19,7 @@ All secrets/variables go in GitHub → repository **Settings → Secrets and var
 | **GoDaddy / HostGator (cPanel Node.js)** | Production on existing hosting | Needs a plan with **Setup Node.js App** + SSH. Passenger may sleep an idle app — add the cron job below so broadcasts keep sending. |
 | **Vercel** | Front-end / demo | Serverless: background work runs from Vercel Cron once a minute (**Pro plan**; Hobby runs crons only daily). Uploaded media (template headers, inbox files) is **not** kept between requests — use Railway or cPanel for production. |
 
-Use **one production database** (e.g. Railway Postgres or Neon) for all hosts you run in parallel.
+Use **one production database** for all hosts you run in parallel. PostgreSQL and MySQL/MariaDB are both supported, but one production environment must use only one provider. GoDaddy/cPanel normally uses MySQL; Railway/Neon normally uses PostgreSQL.
 
 ## Shared settings
 
@@ -27,7 +27,7 @@ Use **one production database** (e.g. Railway Postgres or Neon) for all hosts yo
 
 | Name | Value |
 |---|---|
-| `DATABASE_URL` | Production Postgres URL — used by the workflow to update the schema |
+| `DATABASE_URL` | Production PostgreSQL or MySQL URL. Prisma automatically selects the matching canonical schema. |
 
 **Variables** (baked into the browser bundle at build time)
 
@@ -82,6 +82,8 @@ GitHub secrets (use the `GODADDY_` or `HOSTGATOR_` prefix):
 
 Variable: `GODADDY_APP_URL` (e.g. `https://watsapp.zkwaconnect.in`). Same names with `HOSTGATOR_` for HostGator. For the complete main-domain and two-subdomain mapping, see [GODADDY_DOMAIN_SETUP.md](GODADDY_DOMAIN_SETUP.md).
 
+For a GoDaddy MySQL database, use a URL such as `mysql://CPANEL_USER:ENCODED_PASSWORD@127.0.0.1:3306/CPANEL_DATABASE`. Before the first deployment, import `prisma/schema-mysql.sql` into an empty database or run `npm run db:migrate:mysql`. For later releases, take a backup and run `npm run db:migrate:mysql`; the command refuses destructive changes and never uses `--accept-data-loss`. See [MYSQL_PRODUCTION_SCHEMA.md](MYSQL_PRODUCTION_SCHEMA.md).
+
 Each deploy uploads the build, runs `npm install --omit=dev` inside the app's Node environment, and restarts the app (`tmp/restart.txt`). `.env`, `storage/` and `node_modules` on the server are kept.
 
 ## After the first deploy
@@ -89,4 +91,4 @@ Each deploy uploads the build, runs `npm install --omit=dev` inside the app's No
 - Admin → **Meta app setup → Register webhook** (uses `APP_URL`), and set the same URL in your Meta app.
 - Open **Admin → 🚀 Go-live checklist** and fix every ❌; see [GO_LIVE.md](GO_LIVE.md) for Meta approval, email, storage and security.
 - In production the seed skips the demo account and creates the super admin from `SEED_ADMIN_EMAIL` / `SEED_ADMIN_PASSWORD` (or prints a random password). Turn on two-factor sign-in for it.
-- `npm run db:push` (local helper) uses `--accept-data-loss`; never point it at production — the workflow uses the safe `prisma db push`.
+- `npm run db:push` and the deployment workflow refuse changes that Prisma considers destructive. `npm run db:push:dev` permits data loss and must never point at production.
