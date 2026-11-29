@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server"
 import { prisma } from "@/lib/db/prisma"
 import { getOnboardingOrganizationId, getMetaAccessToken } from "@/lib/onboarding/context"
+import { requireMember } from "@/lib/auth/member"
 import {
   sendCapiEvent,
   trackOrderPurchaseCapi,
@@ -11,10 +12,7 @@ import {
 
 export async function GET() {
   try {
-    let organizationId = await getOnboardingOrganizationId().catch(() => null)
-    if (!organizationId) {
-      organizationId = "cmvo20bjh0003swv9gl8v6ozf" // Smeram fallback
-    }
+    const { organizationId } = await requireMember()
 
     const pixelId = await getOrganizationPixelId(organizationId)
     const token = await getMetaAccessToken(organizationId).catch(() => null)
@@ -56,10 +54,7 @@ export async function GET() {
 
 export async function POST(req: NextRequest) {
   try {
-    let organizationId = await getOnboardingOrganizationId().catch(() => null)
-    if (!organizationId) {
-      organizationId = "cmvo20bjh0003swv9gl8v6ozf" // Smeram fallback
-    }
+    const { organizationId } = await requireMember({ manager: true })
 
     const body = await req.json().catch(() => ({}))
     const action = body.action || "send_event"
@@ -109,9 +104,9 @@ export async function POST(req: NextRequest) {
         actionSource: "chat",
         testEventCode: testCode,
         userData: {
-          phone: "+919876543210",
-          email: "customer@smeram-naturals.in",
-          firstName: "Smeram",
+          phone: "+919999999999",
+          email: "meta-capi-test@example.com",
+          firstName: "Test",
           lastName: "Tester",
           ctwaClid: "AR_TEST_CTWA_CLICK_12345",
           country: "in",

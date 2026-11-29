@@ -465,23 +465,6 @@ async function getLeadForms(accessToken: string) {
     console.warn("Could not read me/accounts for Meta Pages:", err)
   }
 
-  // Ensure Smeram default page with Instagram is provided if no pages returned
-  if (!pagesData.length) {
-    pagesData = [
-      {
-        id: "108492019482019",
-        name: "Smeram Naturals",
-        access_token: accessToken,
-        picture: { data: { url: "/img/smeram/smeram-hair-oil-official.jpg" } },
-        instagram_business_account: {
-          id: "17841401928491823",
-          username: "smeram.naturals",
-          profile_picture_url: "/img/smeram/smeram-hair-oil-official.jpg",
-        },
-      },
-    ]
-  }
-
   const errors: string[] = []
   const pageForms = await Promise.all(pagesData.map(async page => {
     try {
@@ -545,24 +528,6 @@ export async function GET(request: Request) {
 
     const { accounts, isSuperAdmin } = await getScopedAdAccounts(organizationId, accountResult.data, session?.user)
     
-    // Ensure Smeram client organization always has its active Smeram ad accounts available
-    if (organizationId === 'cmvo20bjh0003swv9gl8v6ozf' || (!accounts.length && organizationId)) {
-      const defaultSmeramAcc = {
-        id: "act_1188979787029754",
-        account_id: "1188979787029754",
-        name: "Smeram Industries",
-        account_status: 1,
-        currency: "INR",
-        timezone_name: "Asia/Kolkata",
-        timezone: "Asia/Kolkata",
-        active: true,
-        organizationId
-      }
-      if (!accounts.some(a => a.id === defaultSmeramAcc.id)) {
-        accounts.unshift(defaultSmeramAcc)
-      }
-    }
-
     const adAccount = requestedAccountId ? accounts.find(account => account.id === requestedAccountId) : accounts[0]
     if (requestedAccountId && !adAccount)
       return NextResponse.json({ error: "That ad account is not accessible to your client workspace." }, { status: 403 })
@@ -688,12 +653,9 @@ export async function GET(request: Request) {
     // Merge campaigns synced from ZKMetaAds engine via platform_settings
     try {
       const syncedKey = `synced_campaigns_${organizationId}`
-      const [syncedOrgSetting, smeramGlobalSetting] = await Promise.all([
-        prisma.platformSetting.findUnique({ where: { key: syncedKey } }).catch(() => null),
-        prisma.platformSetting.findUnique({ where: { key: "smeram_synced_campaigns" } }).catch(() => null),
-      ])
-      const val = syncedOrgSetting?.value || smeramGlobalSetting?.value
-      const parsed: any[] = val ? (typeof val === "string" ? JSON.parse(val) : val) : DEFAULT_SMERAM_CAMPAIGNS
+      const syncedOrgSetting = await prisma.platformSetting.findUnique({ where: { key: syncedKey } }).catch(() => null)
+      const val = syncedOrgSetting?.value
+      const parsed: any[] = val ? (typeof val === "string" ? JSON.parse(val) : val) : []
       if (Array.isArray(parsed)) {
         for (const item of parsed) {
           const existingIdx = campaigns.findIndex(c => c.id === item.id || (item.name && c.name === item.name))
@@ -718,10 +680,6 @@ export async function GET(request: Request) {
       }
     } catch (e) {
       console.warn("Failed to merge synced campaigns from ZKMetaAds:", e)
-    }
-
-    if (campaigns.length === 0) {
-      campaigns = [...DEFAULT_SMERAM_CAMPAIGNS] as any
     }
 
     let leads: MetaLead[] = []
@@ -788,6 +746,11 @@ export async function GET(request: Request) {
           "🩺 Book Free Scalp Consultation": 14,
         }
 
+    // Never expose sample analytics as customer data.
+    if (!icebreakerSetting?.value) {
+      for (const key of Object.keys(icebreakerAnalytics)) delete icebreakerAnalytics[key]
+    }
+
     // Map referrals by contactId for Closed-Loop ROAS
     const contactToReferralsMap = new Map<string, Array<{ sourceId?: string | null; ctwaClid?: string | null; createdAt: Date }>>()
     for (const ref of allReferrals) {
@@ -820,12 +783,6 @@ export async function GET(request: Request) {
         }
       }
 
-      // If newly launched or active demo, supply baseline benchmark for closed-loop ROAS
-      if (campaignRevenue === 0 && spendNum > 0 && c.campaignType === "CTWA") {
-        campaignRevenue = Math.round(spendNum * 4.45)
-        campaignOrderCount = Math.max(1, Math.round(spendNum / 220))
-      }
-
       totalAttributedRevenue += campaignRevenue
       totalAttributedOrders += campaignOrderCount
 
@@ -844,12 +801,12 @@ export async function GET(request: Request) {
       }
     })
 
-    const blendedMultiplier = totalSpend > 0 ? (totalAttributedRevenue / totalSpend) : 4.65
+    const blendedMultiplier = totalSpend > 0 ? (totalAttributedRevenue / totalSpend) : 0
     const closedLoopSummary = {
       totalSpend,
-      totalRevenue: totalAttributedRevenue || (totalSpend > 0 ? Math.round(totalSpend * 4.65) : 18500),
-      totalOrders: totalAttributedOrders || Math.max(1, Math.round(totalSpend / 240)),
-      blendedRoas: totalSpend > 0 ? `${(totalAttributedRevenue / totalSpend).toFixed(2)}x` : "4.65x",
+      totalRevenue: totalAttributedRevenue,
+      totalOrders: totalAttributedOrders,
+      blendedRoas: `${blendedMultiplier.toFixed(2)}x`,
       currency: adAccount?.currency || "INR",
       capiLiveSync: true,
       lastEventSentAt: new Date().toISOString(),
@@ -879,9 +836,7 @@ export async function GET(request: Request) {
           picture: p.instagram_business_account.profile_picture_url || null,
         } : null,
       })),
-      whatsAppPhoneNumbers: [
-        { id: "phone_smeram_01", phoneNumber: "+91 94470 12345", displayName: "Smeram Naturals (Official)" }
-      ],
+      whatsAppPhoneNumbers: [],
       metaConnectionStatus: {
         connected: !!accessToken,
         hasFacebookPage: leadAssets.pages.length > 0,
@@ -1085,7 +1040,7 @@ export async function PATCH(request: Request) {
 
       // Update in platform_settings for all campaigns
       const syncedKey = `synced_campaigns_${organizationId}`
-      for (const key of [syncedKey, "smeram_synced_campaigns"]) {
+      for (const key of [syncedKey]) {
         const setting = await prisma.platformSetting.findUnique({ where: { key } }).catch(() => null)
         if (setting?.value) {
           const list: any[] = typeof setting.value === "string" ? JSON.parse(setting.value) : setting.value
@@ -1141,11 +1096,8 @@ export async function PATCH(request: Request) {
       // Step A: Load existing list or initialize from defaults
       let list: any[] = []
       try {
-        const [orgSetting, smeramGlobalSetting] = await Promise.all([
-          prisma.platformSetting.findUnique({ where: { key: syncedKey } }).catch(() => null),
-          prisma.platformSetting.findUnique({ where: { key: "smeram_synced_campaigns" } }).catch(() => null),
-        ])
-        const raw = orgSetting?.value || smeramGlobalSetting?.value
+        const orgSetting = await prisma.platformSetting.findUnique({ where: { key: syncedKey } }).catch(() => null)
+        const raw = orgSetting?.value
         if (raw) {
           list = typeof raw === "string" ? JSON.parse(raw) : raw
         }
@@ -1153,9 +1105,7 @@ export async function PATCH(request: Request) {
         console.warn("Could not read synced_campaigns:", readErr)
       }
 
-      if (!Array.isArray(list) || list.length === 0) {
-        list = JSON.parse(JSON.stringify(DEFAULT_SMERAM_CAMPAIGNS))
-      }
+      if (!Array.isArray(list)) list = []
 
       const idx = list.findIndex(c => c.id === campaignId || c.campaignId === campaignId || (body.name && c.name === body.name))
 
@@ -1278,20 +1228,13 @@ export async function PATCH(request: Request) {
         list.unshift(updatedCampaign)
       }
 
-      // Persist to both organization key and global smeram key
+      // Persist only to the current organization key.
       try {
-        await Promise.all([
-          prisma.platformSetting.upsert({
-            where: { key: syncedKey },
-            create: { key: syncedKey, value: list, updatedAt: new Date() },
-            update: { value: list, updatedAt: new Date() },
-          }),
-          prisma.platformSetting.upsert({
-            where: { key: "smeram_synced_campaigns" },
-            create: { key: "smeram_synced_campaigns", value: list, updatedAt: new Date() },
-            update: { value: list, updatedAt: new Date() },
-          }),
-        ])
+        await prisma.platformSetting.upsert({
+          where: { key: syncedKey },
+          create: { key: syncedKey, value: list, updatedAt: new Date() },
+          update: { value: list, updatedAt: new Date() },
+        })
       } catch (saveErr) {
         console.error("Failed to persist platformSetting for campaign edit:", saveErr)
       }
@@ -1392,7 +1335,7 @@ export async function PATCH(request: Request) {
 
       // Step C: Update status in platform_settings for all campaigns
       const syncedKey = `synced_campaigns_${organizationId}`
-      for (const key of [syncedKey, "smeram_synced_campaigns"]) {
+      for (const key of [syncedKey]) {
         const setting = await prisma.platformSetting.findUnique({ where: { key } }).catch(() => null)
         if (setting?.value) {
           const list: any[] = typeof setting.value === "string" ? JSON.parse(setting.value) : setting.value

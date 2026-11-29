@@ -31,17 +31,18 @@ export async function unsubscribeWabaApp(wabaId: string, appId: string, accessTo
   }
 }
 
-// Automatically evicts known legacy BSP apps (e.g. AiSensy app ID 799369954601524) from stealing webhooks
+// Removes only app IDs explicitly configured by the operator. Never treat every
+// other subscribed app as a competitor: coexistence and partner subscriptions are valid.
 export async function evictLegacyBspApps(wabaId: string, accessToken: string): Promise<{ evicted: string[]; errors: string[] }> {
   const current = await isWabaSubscribed(wabaId, accessToken).catch(() => ({ subscribed: false, apps: [] }))
   const zkAppId = process.env.META_APP_ID
-  const knownLegacyIds = ["799369954601524"] // AiSensy legacy app
+  const approvedIds = new Set((process.env.META_LEGACY_BSP_APP_IDS || "").split(",").map(value => value.trim()).filter(Boolean))
   const evicted: string[] = []
   const errors: string[] = []
 
   for (const app of current.apps) {
     if (!app.id) continue
-    if (app.id !== zkAppId || knownLegacyIds.includes(app.id)) {
+    if (app.id !== zkAppId && approvedIds.has(app.id)) {
       const ok = await unsubscribeWabaApp(wabaId, app.id, accessToken)
       if (ok) evicted.push(app.id)
       else errors.push(app.id)

@@ -189,21 +189,6 @@ export async function getSyncedAudiences(organizationId: string): Promise<Custom
     if (Array.isArray(list)) return list
   }
 
-  // Smeram default pre-seeded audience
-  if (organizationId === "cmvo20bjh0003swv9gl8v6ozf" || organizationId === "smeram") {
-    return [
-      {
-        id: "120215891482910481_aud",
-        name: "ZKWA - WhatsApp Buyers & Leads (Smeram)",
-        description: "Pre-seeded audience of verified WhatsApp contacts for retargeting",
-        adAccountId: "act_1188979787029754",
-        approximateCount: 84,
-        lastSyncedAt: new Date().toISOString(),
-        type: "ALL_CONTACTS",
-      },
-    ]
-  }
-
   return []
 }
 

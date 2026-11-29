@@ -3,6 +3,8 @@ import { getSession } from "@/lib/auth/session"
 import { prisma } from "@/lib/db/prisma"
 import { decryptMetaToken } from "@/lib/meta/token"
 import { metaGraph } from "@/lib/meta/graph"
+import { requireMember } from "@/lib/auth/member"
+import { z } from "zod"
 
 export const runtime = "nodejs"
 
@@ -22,11 +24,8 @@ export async function GET(request: NextRequest) {
       return NextResponse.json({ error: "Sign in to continue." }, { status: 401 })
     }
 
-    const membership = session.user.memberships[0]
-    const organizationId = membership?.organizationId
-    if (!organizationId) {
-      return NextResponse.json({ error: "No organization found." }, { status: 400 })
-    }
+    const { organizationId } = await requireMember()
+    const membership = session.user.memberships.find(item => item.organizationId === organizationId)
 
     const conn = await getConnection(organizationId)
     const token = conn?.accessTokenEncrypted ? decryptMetaToken(conn.accessTokenEncrypted) : null
@@ -61,7 +60,7 @@ export async function GET(request: NextRequest) {
         const directBiz = await metaGraph<any>(`${activeBizId}?fields=id,name,verification_status`, token)
         if (directBiz?.id) rawBusinesses.unshift(directBiz)
       } catch {
-        rawBusinesses.unshift({ id: activeBizId, name: membership.organization?.name || "Primary Portfolio" })
+        rawBusinesses.unshift({ id: activeBizId, name: membership?.organization?.name || "Primary Portfolio" })
       }
     }
 
@@ -203,16 +202,7 @@ export async function GET(request: NextRequest) {
 // Handles page requests, agency partner assignment, claiming pages, and in-app creation.
 export async function POST(request: NextRequest) {
   try {
-    const session = await getSession()
-    if (!session?.user) {
-      return NextResponse.json({ error: "Sign in to continue." }, { status: 401 })
-    }
-
-    const membership = session.user.memberships[0]
-    const organizationId = membership?.organizationId
-    if (!organizationId) {
-      return NextResponse.json({ error: "No organization found." }, { status: 400 })
-    }
+    const { organizationId } = await requireMember({ manager: true })
 
     const conn = await getConnection(organizationId)
     const token = conn?.accessTokenEncrypted ? decryptMetaToken(conn.accessTokenEncrypted) : null
@@ -221,7 +211,16 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ error: "No active Meta connection found." }, { status: 409 })
     }
 
-    const body = await request.json()
+    const body = z.object({
+      action: z.enum(["request_page_access", "assign_partner", "claim_page", "create_page"]),
+      pageId: z.string().regex(/^\d+$/).optional(),
+      businessId: z.string().regex(/^\d+$/).optional(),
+      partnerBusinessId: z.string().regex(/^\d+$/).optional(),
+      permittedTasks: z.array(z.enum(["MANAGE", "CREATE_CONTENT", "MODERATE", "MESSAGING", "ADVERTISE", "ANALYZE"])).optional(),
+      name: z.string().trim().min(2).max(120).optional(),
+      category: z.string().trim().max(80).optional(),
+      about: z.string().trim().max(255).optional(),
+    }).parse(await request.json())
     const { action } = body
     const targetBizId = body.businessId || conn?.businessManagerId
 
@@ -230,8 +229,9 @@ export async function POST(request: NextRequest) {
       const { pageId } = body
       if (!pageId) return NextResponse.json({ error: "Page ID is required." }, { status: 400 })
 
-      const cleanPageId = String(pageId).replace(/\D/g, "") || pageId
-      const targetBiz = targetBizId || "me"
+      const cleanPageId = pageId
+      if (!targetBizId) return NextResponse.json({ error: "Select a Business Portfolio first." }, { status: 409 })
+      const targetBiz = targetBizId
 
       try {
         const res = await metaGraph<any>(

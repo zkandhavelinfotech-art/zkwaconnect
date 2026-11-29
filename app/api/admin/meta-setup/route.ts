@@ -439,26 +439,8 @@ export async function GET(request: NextRequest) {
   // -------------------------------------------------------------------------
   // 5. ASSIGN PERMISSIONS & SYSTEM USERS
   // -------------------------------------------------------------------------
-  const systemUsers = [
-    {
-      id: "sys_10220702172138826",
-      name: "ZKWAConnect Tech Provider Engine (Admin)",
-      role: "ADMIN",
-      portfolioId: "246511357935583",
-      assignedWabas: ["107716145657481", "1772994176759012", "106240309139059"],
-      scopes: ["whatsapp_business_management", "whatsapp_business_messaging", "business_management"],
-      tokenValidity: "PERMANENT",
-    },
-    {
-      id: "sys_122145064659242402",
-      name: "RTA Client Integration User",
-      role: "EMPLOYEE",
-      portfolioId: "1185206983626614",
-      assignedWabas: ["1290742346350527"],
-      scopes: ["whatsapp_business_management", "whatsapp_business_messaging"],
-      tokenValidity: "PERMANENT",
-    },
-  ]
+  // Display only system users obtained from a live Business Portfolio inventory.
+  const systemUsers: Array<Record<string, unknown>> = []
 
   // -------------------------------------------------------------------------
   // 6. PEOPLES (Team & Role Management)

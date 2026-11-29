@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server"
 import { prisma } from "@/lib/db/prisma"
 import { getOnboardingOrganizationId, getMetaAccessToken } from "@/lib/onboarding/context"
 import { metaGraph } from "@/lib/meta/graph"
+import { requireMember } from "@/lib/auth/member"
 
 export const runtime = "nodejs"
 
@@ -13,10 +14,9 @@ export async function GET(
 ) {
   try {
     const { id: phoneId } = await params
-    const organizationId = await getOnboardingOrganizationId()
-    if (!organizationId) {
-      return NextResponse.json({ error: "Unauthorized" }, { status: 401 })
-    }
+    const { organizationId } = await requireMember()
+    const ownsPhone = await prisma.phoneNumber.count({ where: { phoneNumberId: phoneId, waba: { organizationId } } })
+    if (!ownsPhone) return NextResponse.json({ error: "Phone number not found in this workspace." }, { status: 404 })
 
     const token = await getMetaAccessToken(organizationId)
     if (!token) {
@@ -42,21 +42,7 @@ export async function GET(
       const profile = profileData?.data?.[0] || {}
       return NextResponse.json({ ok: true, profile })
     } catch (metaErr: any) {
-      // Fallback: return default Smeram Naturals profile if Meta API call fails or offline
-      return NextResponse.json({
-        ok: true,
-        profile: {
-          about: "100% Authentic Ayurvedic Wellness & Herbal Care",
-          address: "Smeram Naturals, Tamil Nadu, India",
-          description: "Smeram Naturals manufactures authentic Ayurvedic herbal formulations including Sneha Kalka Drava Hair Oil, Virali Thailam joint pain oil, and Ayurgold Face pack.",
-          email: "support@smeram-naturals.in",
-          profile_picture_url: "/img/smeram/smeram-logo.png",
-          websites: ["https://smeram-naturals.in", "https://smeram-naturals.in/collections/all"],
-          vertical: "BEAUTY",
-        },
-        fallback: true,
-        notice: metaErr.message,
-      })
+      return NextResponse.json({ error: metaErr.message || "Meta profile is unavailable." }, { status: 502 })
     }
   } catch (err: any) {
     return NextResponse.json({ error: err.message || "Failed to fetch profile" }, { status: 500 })
@@ -71,10 +57,9 @@ export async function POST(
 ) {
   try {
     const { id: phoneId } = await params
-    const organizationId = await getOnboardingOrganizationId()
-    if (!organizationId) {
-      return NextResponse.json({ error: "Unauthorized" }, { status: 401 })
-    }
+    const { organizationId } = await requireMember({ manager: true })
+    const ownsPhone = await prisma.phoneNumber.count({ where: { phoneNumberId: phoneId, waba: { organizationId } } })
+    if (!ownsPhone) return NextResponse.json({ error: "Phone number not found in this workspace." }, { status: 404 })
 
     const token = await getMetaAccessToken(organizationId)
     if (!token) {

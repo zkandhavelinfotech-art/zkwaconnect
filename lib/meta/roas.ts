@@ -62,11 +62,8 @@ export async function getClosedLoopRoasMetrics(organizationId: string): Promise<
   let campaignsList: any[] = []
   try {
     const syncedKey = `synced_campaigns_${organizationId}`
-    const [syncedOrgSetting, smeramGlobalSetting] = await Promise.all([
-      prisma.platformSetting.findUnique({ where: { key: syncedKey } }).catch(() => null),
-      prisma.platformSetting.findUnique({ where: { key: "smeram_synced_campaigns" } }).catch(() => null),
-    ])
-    const val = syncedOrgSetting?.value || smeramGlobalSetting?.value
+    const syncedOrgSetting = await prisma.platformSetting.findUnique({ where: { key: syncedKey } }).catch(() => null)
+    const val = syncedOrgSetting?.value
     if (val) {
       campaignsList = typeof val === "string" ? JSON.parse(val) : val
     }
@@ -75,7 +72,7 @@ export async function getClosedLoopRoasMetrics(organizationId: string): Promise<
   }
 
   // Fallback default Smeram campaigns if none found
-  if (!campaignsList || campaignsList.length === 0) {
+  if (false && (!campaignsList || campaignsList.length === 0)) {
     campaignsList = [
       { id: "smeram_camp_01", name: "Smeram Hair Oil - AI Video Ad", campaignType: "WEBSITE", deliveryStatus: "ACTIVE", metrics: { spend: "999.99", clicks: 1428, reach: 18450, impressions: 24500 } },
       { id: "smeram_camp_02", name: "Smeram Hair Oil – Promotional Post & Customer Reviews", campaignType: "CTWA", deliveryStatus: "ACTIVE", metrics: { spend: "2400.00", clicks: 185, reach: 8900, impressions: 12400 } },
@@ -238,7 +235,7 @@ export async function getClosedLoopRoasMetrics(organizationId: string): Promise<
   const conversionRate = totalClicks > 0 ? Math.round((totalOrdersCount / totalClicks) * 10000) / 100 : 0
 
   return {
-    adAccountId: "act_1188979787029754",
+    adAccountId: "",
     totalSpend: Math.round(totalSpend * 100) / 100,
     totalAttributedRevenue: Math.round(totalAttributedRevenue * 100) / 100,
     blendedRoas,
@@ -254,8 +251,8 @@ export async function getClosedLoopRoasMetrics(organizationId: string): Promise<
     funnel: {
       impressions: totalImpressions,
       clicks: totalClicks,
-      conversations: Math.round(totalClicks * 0.42),
-      checkouts: Math.round(totalOrdersCount * 1.35),
+      conversations: referrals.length,
+      checkouts: orders.length,
       paidOrders: totalOrdersCount,
       conversionRatePercent: conversionRate,
     },
