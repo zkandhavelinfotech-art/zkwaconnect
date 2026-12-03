@@ -199,6 +199,7 @@ model Organization {
   quickReplies       QuickReply[]
   inboxSettings      InboxSettings?
   apiKeys            ApiKey[]
+  apiIdempotencyKeys ApiIdempotencyKey[]
   webhookEndpoints   WebhookEndpoint[]
   adReferrals        AdReferral[]
   segments           Segment[]
@@ -208,6 +209,7 @@ model Organization {
   trackedLinks       TrackedLink[]
   invitations        Invitation[]
   instagramAccounts  InstagramAccount[]
+  propertyListings   PropertyListing[]
 
   @@map("organizations")
 }
@@ -321,6 +323,9 @@ model Onboarding {
   hasMetaPortfolio      Boolean?
   migrationStatus       String?
   migrationAuthorizedAt DateTime?
+  coexistenceStatus     String?         @db.VarChar(60)
+  coexistenceCheckedAt  DateTime?
+  coexistenceSyncStatus String?         @db.VarChar(60)
   completedAt           DateTime?
   createdAt             DateTime       @default(now())
   updatedAt             DateTime       @updatedAt
@@ -807,6 +812,24 @@ model ApiKey {
   @@map("api_keys")
 }
 
+// A completed public API write can be replayed safely with the same Idempotency-Key.
+// Request and response payloads are retained only for the short replay window.
+model ApiIdempotencyKey {
+  id              String       @id @default(cuid())
+  organizationId  String
+  key             String       @db.VarChar(255)
+  requestHash     String       @db.VarChar(64)
+  statusCode      Int
+  response        Json
+  expiresAt       DateTime
+  createdAt       DateTime     @default(now())
+  organization    Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+
+  @@unique([organizationId, key])
+  @@index([expiresAt])
+  @@map("api_idempotency_keys")
+}
+
 // Customer endpoints that receive events (signed with HMAC-SHA256).
 model WebhookEndpoint {
   id             String            @id @default(cuid())
@@ -1224,9 +1247,38 @@ model SitePage {
 
   organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
   clicks       PageClick[]
+  propertyListings PropertyListing[]
 
   @@index([organizationId, createdAt])
   @@map("site_pages")
+}
+
+// Tenant-owned real-estate inventory. Listings are deliberately separate from
+// the page JSON so they can be searched, moderated and published independently.
+model PropertyListing {
+  id             String    @id @default(cuid())
+  organizationId String
+  pageId         String?
+  role           String
+  intent         String
+  title          String
+  location       String
+  propertyType   String
+  price          String?
+  bedrooms       Int?
+  details        String    @db.Text
+  images         Json?
+  status         String    @default("DRAFT")
+  publishedAt    DateTime?
+  createdAt      DateTime  @default(now())
+  updatedAt      DateTime  @updatedAt
+
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  page         SitePage?    @relation(fields: [pageId], references: [id], onDelete: SetNull)
+
+  @@index([organizationId, status, createdAt])
+  @@index([pageId, status])
+  @@map("property_listings")
 }
 
 // A tap on a page's WhatsApp button. The short ref travels in the pre-filled message, so the chat it starts is attributed to it.

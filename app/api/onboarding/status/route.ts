@@ -34,7 +34,10 @@ export async function GET() {
   }
   const phone = waba?.phoneNumbers.find(item => item.status === "CONNECTED")
   const metaLogin = metaLoginConfig()
-  const configId = process.env.NEXT_PUBLIC_META_CONFIG_ID || ""
+  const coexistenceRequested = onboarding?.coexistenceStatus === "READY_FOR_EMBEDDED_SIGNUP"
+  const configId = coexistenceRequested
+    ? (process.env.META_COEXISTENCE_CONFIG_ID || "")
+    : (process.env.NEXT_PUBLIC_META_CONFIG_ID || "")
 
   return NextResponse.json({
     account: { name: session.user.name, email: session.user.email, workspace: membership.organization.name, role: membership.role,
@@ -47,6 +50,8 @@ export async function GET() {
       existingWabaId: onboarding?.existingWabaId || null,
       issueType: onboarding?.issueType || null,
       issueDetails: onboarding?.issueDetails || null,
+      coexistenceStatus: onboarding?.coexistenceStatus || null,
+      coexistenceCheckedAt: onboarding?.coexistenceCheckedAt?.toISOString() || null,
       businessName: organization?.legalName || organization?.name || membership.organization.name,
       businessPhone: organization?.phone || null,
       businessCountry: organization?.country || "IN",
@@ -55,6 +60,12 @@ export async function GET() {
     // Served at request time so admin changes to .env apply without rebuilding the browser bundle.
     embeddedSignup: metaLogin.ready && /^\d{5,25}$/.test(configId)
       ? { appId: process.env.META_APP_ID!, configId, graphVersion: graphVersion() } : null,
+    coexistence: coexistenceRequested ? {
+      requested: true,
+      status: onboarding?.coexistenceStatus || null,
+      syncStatus: onboarding?.coexistenceSyncStatus || "META_DECIDES_AFTER_SIGNUP",
+      configReady: /^\d{5,25}$/.test(configId),
+    } : null,
     metaConnected: Boolean(meta),
     meta,
     metaError,

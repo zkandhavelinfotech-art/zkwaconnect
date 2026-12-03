@@ -1,5 +1,6 @@
 "use client"
 import { useEffect, useState } from "react"
+import { AdsOperationsPanel } from "@/components/meta/AdsOperationsPanel"
 
 type AdAccount = {
   id: string
@@ -124,99 +125,6 @@ type Campaign = {
   }
 }
 
-const SMERAM_WIZARD_PRESETS = [
-  {
-    id: "hair_oil_video",
-    title: "Hair Oil AI Video",
-    badge: "Hero SKU • 9:16 Reel",
-    icon: "🎬",
-    headline: "Smeram Hair Oil - Sneha Kalka Drava Formulation",
-    primaryText: "Stop hair fall & stimulate natural hair growth with 100% authentic Ayurvedic Herbal Hair Oil made via Sneha Kalka Drava method. 🌿 No mineral oil or artificial fragrance.",
-    videoUrl: "/img/smeram/AI_Marketing_Video_-_Hair_Oil.mp4",
-    posterUrl: "/img/smeram/smeram-hair-oil-official.jpg",
-    mediaUrl: "/img/smeram/AI_Marketing_Video_-_Hair_Oil.mp4",
-    mediaType: "video",
-    destinationUrl: "https://smeram-naturals.in/product/hair-oil",
-    callToAction: "Shop Now",
-    budget: 999.99,
-  },
-  {
-    id: "hair_oil_post",
-    title: "Hair Oil Post",
-    badge: "1:1 Product Post",
-    icon: "🖼️",
-    headline: "Smeram Hair Oil – Authentic Ayurvedic Care",
-    primaryText: "Nourish your scalp from the roots with Smeram Herbal Hair Oil. Free from chemicals and mineral oils. Formulated according to centuries-old Ayurvedic principles.",
-    videoUrl: "",
-    posterUrl: "/img/smeram/product-hair-oil.jpg",
-    mediaUrl: "/img/smeram/product-hair-oil.jpg",
-    mediaType: "image",
-    destinationUrl: "https://smeram-naturals.in/product/hair-oil",
-    callToAction: "Shop Now",
-    budget: 500.00,
-  },
-  {
-    id: "virali_thailam",
-    title: "Virali Thailam",
-    badge: "Joint Pain Relief",
-    icon: "🌿",
-    headline: "Virali Thailam – Rapid Joint & Knee Pain Relief",
-    primaryText: "Fast-acting herbal thailam for joint aches, knee stiffness, and muscle pains. Formulated with authentic herbs to improve mobility and ease chronic pain naturally.",
-    videoUrl: "",
-    posterUrl: "/img/smeram/product-virali-thailam.jpg",
-    mediaUrl: "/img/smeram/product-virali-thailam.jpg",
-    mediaType: "image",
-    destinationUrl: "https://smeram-naturals.in/product/virali-thailam",
-    callToAction: "Shop Now",
-    budget: 400.00,
-  },
-  {
-    id: "ayurgold_pack",
-    title: "Ayurgold Pack",
-    badge: "Ayurvedic Glow",
-    icon: "✨",
-    headline: "Ayurgold Face Pack – Natural Radiance & Glow",
-    primaryText: "Revitalize your skin naturally. Clears blemishes, fades sun tan, and restores your natural youthful glow with pure turmeric, sandalwood and herbal extracts.",
-    videoUrl: "",
-    posterUrl: "/img/smeram/product-ayurgold-facepack.jpg",
-    mediaUrl: "/img/smeram/product-ayurgold-facepack.jpg",
-    mediaType: "image",
-    destinationUrl: "https://smeram-naturals.in/product/ayurgold-facepack",
-    callToAction: "Shop Now",
-    budget: 350.00,
-  },
-  {
-    id: "health_mix",
-    title: "Health Mix",
-    badge: "Family Nutrition",
-    icon: "🌾",
-    headline: "Smeram Health Mix with Nuts – Traditional Nutrition",
-    primaryText: "Wholesome energy for your whole family. 24 natural grains, pulses, and dry fruits with zero preservatives. Boosts stamina and immunity the traditional way.",
-    videoUrl: "",
-    posterUrl: "/img/smeram/product-health-mix.jpg",
-    mediaUrl: "/img/smeram/product-health-mix.jpg",
-    mediaType: "image",
-    destinationUrl: "https://smeram-naturals.in/product/health-mix",
-    callToAction: "Shop Now",
-    budget: 350.00,
-  },
-  {
-    id: "smeram_catalog_carousel",
-    title: "5-Product Carousel",
-    badge: "E-Commerce Multi-Card",
-    icon: "🎠",
-    headline: "Smeram Naturals Ayurvedic Collection",
-    primaryText: "Explore our authentic Ayurvedic health & wellness essentials made with 100% natural herbs. Free shipping across India!",
-    videoUrl: "",
-    posterUrl: "/img/smeram/smeram-hair-oil-official.jpg",
-    mediaUrl: "/img/smeram/smeram-hair-oil-official.jpg",
-    mediaType: "carousel",
-    destinationUrl: "https://smeram-naturals.in/collections/all",
-    callToAction: "Shop Now",
-    budget: 999.00,
-  },
-]
-
 export type CarouselCard = {
   id: string
   headline: string
@@ -226,48 +134,14 @@ export type CarouselCard = {
   callToAction?: string
 }
 
-const SMERAM_CAROUSEL_CARDS: CarouselCard[] = [
-  {
-    id: "card-1",
-    headline: "Smeram Naturals Hair Oil",
-    description: "Sneha Kalka Drava • ₹349",
-    imageUrl: "/img/smeram/smeram-hair-oil-official.jpg",
-    destinationUrl: "https://smeram-naturals.in/product/hair-oil",
-    callToAction: "Shop Now"
-  },
-  {
-    id: "card-2",
-    headline: "Virali Thailam Joint Pain Oil",
-    description: "Ortho Pain Relief • ₹379",
-    imageUrl: "/img/smeram/product-virali-thailam.jpg",
-    destinationUrl: "https://smeram-naturals.in/product/virali-thailam",
-    callToAction: "Shop Now"
-  },
-  {
-    id: "card-3",
-    headline: "Ayurgold Face pack (100g)",
-    description: "Turmeric & Sandalwood • ₹349",
-    imageUrl: "/img/smeram/product-ayurgold-facepack.jpg",
-    destinationUrl: "https://smeram-naturals.in/product/ayurgold-facepack",
-    callToAction: "Shop Now"
-  },
-  {
-    id: "card-4",
-    headline: "Health Mix with Nuts (500g)",
-    description: "24 Sprouted Grains • ₹378",
-    imageUrl: "/img/smeram/product-health-mix.jpg",
-    destinationUrl: "https://smeram-naturals.in/product/health-mix",
-    callToAction: "Shop Now"
-  },
-  {
-    id: "card-5",
-    headline: "Ayurvedic Care Combo",
-    description: "Complete 4-Product Bundle • ₹1,299",
-    imageUrl: "/img/smeram/product-hair-oil.jpg",
-    destinationUrl: "https://smeram-naturals.in/product/ayurvedic-combo",
-    callToAction: "Shop Now"
-  }
-]
+const newCarouselCard = (id: string): CarouselCard => ({
+  id,
+  headline: "",
+  description: "",
+  imageUrl: "",
+  destinationUrl: "",
+  callToAction: "Shop Now",
+})
 type AdDraft = {
   id: string
   name: string
@@ -419,7 +293,7 @@ export default function MetaAdsPage() {
   const [editVideoUrl, setEditVideoUrl] = useState("")
   const [editPosterUrl, setEditPosterUrl] = useState("")
   const [editMediaType, setEditMediaType] = useState<"video" | "image" | "carousel">("video")
-  const [editCards, setEditCards] = useState<CarouselCard[]>(SMERAM_CAROUSEL_CARDS)
+  const [editCards, setEditCards] = useState<CarouselCard[]>([])
   const [activeCardIndex, setActiveCardIndex] = useState(0)
   const [editAudience, setEditAudience] = useState("")
   const [editLocations, setEditLocations] = useState("India (Pan-India)")
@@ -543,34 +417,32 @@ export default function MetaAdsPage() {
     setEditingCampaign(campaign)
     setEditName(campaign.name)
     setEditStatus(["ACTIVE", "IN_PROCESS"].includes(campaign.deliveryStatus) ? "ACTIVE" : "PAUSED")
-    setEditDailyBudget(Number(campaign.dailyBudget) || (campaign.id === "smeram_camp_01" ? 999.99 : 500))
+    setEditDailyBudget(Number(campaign.dailyBudget) || 0)
     setEditEndTime(campaign.stop_time ? campaign.stop_time.slice(0, 16) : "")
     setModalError("")
     setModalSuccess("")
 
     const cr = campaign.creative || {}
     const ad0 = campaign.ads?.[0] || {}
-    const isHero = campaign.id === "smeram_camp_01" || campaign.name?.toLowerCase().includes("video")
-
-    const vUrl = cr.videoUrl || ad0.videoUrl || (isHero ? "/img/smeram/AI_Marketing_Video_-_Hair_Oil.mp4" : "")
-    const pUrl = cr.posterUrl || ad0.posterUrl || (isHero ? "/img/smeram/smeram-hair-oil-official.jpg" : "/img/smeram/product-hair-oil.jpg")
+    const vUrl = cr.videoUrl || ad0.videoUrl || ""
+    const pUrl = cr.posterUrl || ad0.posterUrl || ""
     const isCarousel = cr.mediaType === "carousel" || (Array.isArray(cr.cards) && cr.cards.length > 0)
     const mType = isCarousel ? "carousel" : (cr.mediaType || (vUrl ? "video" : "image"))
-    const crCards = Array.isArray(cr.cards) && cr.cards.length > 0 ? cr.cards : SMERAM_CAROUSEL_CARDS
+    const crCards = Array.isArray(cr.cards) ? cr.cards : []
 
     setEditVideoUrl(vUrl)
     setEditPosterUrl(pUrl)
     setEditMediaType(mType as "video" | "image" | "carousel")
     setEditCards(crCards)
     setActiveCardIndex(0)
-    setEditHeadline(cr.headline || ad0.headline || (isHero ? "Smeram Hair Oil - Sneha Kalka Drava Formulation" : campaign.name))
-    setEditPrimaryText(cr.primaryText || ad0.primaryText || (isHero ? "Stop hair fall & stimulate natural hair growth with 100% authentic Ayurvedic Herbal Hair Oil made via Sneha Kalka Drava method. 🌿 No mineral oil or artificial fragrance." : "Nourish your scalp from the roots with Smeram Herbal Hair Oil. Free from chemicals and mineral oils."))
-    setEditDestinationUrl(cr.destinationUrl || campaign.websiteUrls?.[0] || "https://smeram-naturals.in/product/hair-oil")
+    setEditHeadline(cr.headline || ad0.headline || campaign.name)
+    setEditPrimaryText(cr.primaryText || ad0.primaryText || "")
+    setEditDestinationUrl(cr.destinationUrl || campaign.websiteUrls?.[0] || "")
     setEditCallToAction(cr.callToAction || ad0.callToAction || "Shop Now")
 
     const tg = campaign.targeting || {}
     setEditLocations(tg.locations || "India (Pan-India)")
-    setEditAudience(tg.interests || "Hair care, Ayurveda, Hair loss prevention, Organic products, Herbalism, Online shopping")
+    setEditAudience(tg.interests || "")
     setEditAudienceStrategy((tg.audienceStrategy as "ADVANTAGE_PLUS" | "CUSTOM_AUDIENCE" | "LOOKALIKE") || "ADVANTAGE_PLUS")
     setEditCustomAudienceId(tg.customAudienceId || "")
     if (Array.isArray(tg.placements) && tg.placements.length > 0) {
@@ -584,7 +456,7 @@ export default function MetaAdsPage() {
     // Load campaign WhatsApp automation, icebreakers and bot workflow
     const auto = campaign.automation || (data?.campaignAutomations && data.campaignAutomations[campaign.id]) || {}
     setAutomationAutoReply(auto.autoReplyEnabled !== false)
-    setAutomationThankYou(auto.thankYouMessage || "Hi there! 👋 Welcome to Smeram Naturals.\n\n🛍️ Explore our 100% authentic Ayurvedic product catalog or visit our site for shopping:\n👉 https://smeram-naturals.in/collections/all\n\nTap below to browse other products, today's deals, or track an existing order:")
+    setAutomationThankYou(auto.thankYouMessage || "")
     setAutomationTemplate(auto.templateName || "")
     const ib = Array.isArray(auto.icebreakers) ? auto.icebreakers : []
     setAutomationIcebreaker1(ib[0] || "Other Products")
@@ -603,21 +475,6 @@ export default function MetaAdsPage() {
         if (b.audiences && Array.isArray(b.audiences)) setSyncedMetaAudiences(b.audiences)
       })
       .catch(() => null)
-  }
-
-  function applyPreset(preset: typeof SMERAM_WIZARD_PRESETS[number]) {
-    setEditVideoUrl(preset.videoUrl)
-    setEditPosterUrl(preset.posterUrl)
-    setEditMediaType(preset.mediaType as "video" | "image" | "carousel")
-    if (preset.mediaType === "carousel") {
-      setEditCards(SMERAM_CAROUSEL_CARDS)
-      setActiveCardIndex(0)
-    }
-    setEditHeadline(preset.headline)
-    setEditPrimaryText(preset.primaryText)
-    setEditDestinationUrl(preset.destinationUrl)
-    setEditCallToAction(preset.callToAction)
-    setEditDailyBudget(preset.budget)
   }
 
   async function saveCampaignEdit() {
@@ -641,6 +498,32 @@ export default function MetaAdsPage() {
         autoReplyEnabled: automationAutoReply,
       }
 
+      const savedCreative = editingCampaign.creative || {}
+      const creativeChanged =
+        editHeadline !== (savedCreative.headline || "") ||
+        editPrimaryText !== (savedCreative.primaryText || "") ||
+        editDestinationUrl !== (savedCreative.destinationUrl || "") ||
+        editCallToAction !== (savedCreative.callToAction || "") ||
+        editVideoUrl !== (savedCreative.videoUrl || "") ||
+        editPosterUrl !== (savedCreative.posterUrl || "") ||
+        editMediaType !== (savedCreative.mediaType || "image") ||
+        JSON.stringify(editCards) !== JSON.stringify(savedCreative.cards || [])
+      if (creativeChanged) {
+        throw new Error("Creative changes create a new Meta ad and cannot be saved from this live-campaign editor. Use Create Campaign to publish the changed creative.")
+      }
+      const savedTargeting = editingCampaign.targeting || {}
+      const targetingChanged =
+        editLocations !== (savedTargeting.locations || "India (Pan-India)") ||
+        editAudience !== (savedTargeting.interests || "") ||
+        editAudienceStrategy !== (savedTargeting.audienceStrategy || "ADVANTAGE_PLUS") ||
+        editCustomAudienceId !== (savedTargeting.customAudienceId || "") ||
+        editAgeMin !== (savedTargeting.ageMin || 18) ||
+        editAgeMax !== (savedTargeting.ageMax || 65) ||
+        JSON.stringify(editPlacements) !== JSON.stringify(savedTargeting.placements || ["instagram_reels", "instagram_stories", "facebook_feed", "facebook_reels"])
+      if (targetingChanged) {
+        throw new Error("Targeting changes require the publish-new-ad workflow. Use Create Campaign to publish the changed targeting instead of changing delivery settings silently.")
+      }
+
       const payload = {
         action: "edit_campaign",
         campaignId: editingCampaign.id,
@@ -649,24 +532,6 @@ export default function MetaAdsPage() {
         dailyBudget: editDailyBudget,
         currency: data?.accountProfile?.currency || "INR",
         endTime: editEndTime,
-        headline: editHeadline,
-        primaryText: editPrimaryText,
-        destinationUrl: editDestinationUrl,
-        callToAction: editCallToAction,
-        videoUrl: editVideoUrl,
-        posterUrl: editPosterUrl,
-        mediaUrl: editMediaType === "video" ? editVideoUrl : editMediaType === "carousel" ? (editCards[0]?.imageUrl || editPosterUrl) : editPosterUrl,
-        mediaType: editMediaType,
-        cards: editMediaType === "carousel" ? editCards : undefined,
-        targeting: {
-          locations: editLocations,
-          interests: editAudience,
-          audienceStrategy: editAudienceStrategy,
-          customAudienceId: editCustomAudienceId,
-          placements: editPlacements,
-          ageMin: editAgeMin,
-          ageMax: editAgeMax,
-        },
         automation: automationPayload,
       }
       const res = await fetch("/api/meta/ads", {
@@ -695,29 +560,6 @@ export default function MetaAdsPage() {
               dailyBudget: String(editDailyBudget),
               stop_time: editEndTime || undefined,
               stopTime: editEndTime || null,
-              websiteUrls: editDestinationUrl ? [editDestinationUrl] : c.websiteUrls,
-              creative: {
-                ...(c.creative || {}),
-                headline: editHeadline,
-                primaryText: editPrimaryText,
-                destinationUrl: editDestinationUrl,
-                callToAction: editCallToAction,
-                videoUrl: editVideoUrl,
-                posterUrl: editPosterUrl,
-                mediaUrl: payload.mediaUrl,
-                mediaType: editMediaType,
-                cards: editMediaType === "carousel" ? editCards : undefined,
-              },
-              targeting: {
-                ...(c.targeting || {}),
-                locations: editLocations,
-                interests: editAudience,
-                audienceStrategy: editAudienceStrategy,
-                customAudienceId: editCustomAudienceId,
-                placements: editPlacements,
-                ageMin: editAgeMin,
-                ageMax: editAgeMax,
-              },
               automation: automationPayload,
             }
           }
@@ -973,6 +815,7 @@ export default function MetaAdsPage() {
       {notice && <div role="status" style={{ padding: 12, background: "#eaf8f1", color: "#176b4b", borderRadius: 6, marginBottom: 14, fontSize: 13 }}>{notice}</div>}
 
       {loading && !data ? <div style={{ padding: 28, color: "#647b77" }}>Loading Meta Ads…</div> : data && <>
+        <AdsOperationsPanel adAccountId={profile?.id || ""} />
         {/* AD ACCOUNT PROFILE & REAL-TIME META CREDIT BALANCE */}
         {profile && (
           <section style={{ ...panelStyle, marginBottom: 18, border: "1.5px solid #cbd5e1", boxShadow: "0 1px 3px rgba(0,0,0,0.05)" }}>
@@ -1415,7 +1258,7 @@ export default function MetaAdsPage() {
                 <div>
                   <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
                     <h3 style={{ margin: 0, fontSize: 17, fontWeight: 700, color: "#f8fafc" }}>Ad Wizard &amp; Creative Studio</h3>
-                    <span style={{ background: "#00a884", color: "#fff", fontSize: 10, fontWeight: 800, padding: "2px 8px", borderRadius: 12 }}>SMERAM ENGINE SYNC</span>
+                    <span style={{ background: "#00a884", color: "#fff", fontSize: 10, fontWeight: 800, padding: "2px 8px", borderRadius: 12 }}>LIVE META SYNC</span>
                   </div>
                   <div style={{ fontSize: 12, color: "#94a3b8", marginTop: 2 }}>
                     Campaign: <strong style={{ color: "#38bdf8" }}>{editingCampaign.name}</strong> • Account: <span style={{ fontFamily: "monospace" }}>{accountId || editingCampaign.id}</span>
@@ -1527,38 +1370,9 @@ export default function MetaAdsPage() {
               {/* LEFT COLUMN: Controls & Presets */}
               <div style={{ display: "flex", flexDirection: "column", gap: 16 }}>
 
-                {/* 1-Click Smeram Creative Presets */}
-                <div style={{ background: "#f0fdf4", border: "1px solid #bbf7d0", borderRadius: 12, padding: 14 }}>
-                  <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: 8 }}>
-                    <div style={{ fontSize: 12, fontWeight: 700, color: "#166534", display: "flex", alignItems: "center", gap: 6 }}>
-                      <span>🪄</span> 1-Click Smeram Ad Wizard Presets:
-                    </div>
-                    <span style={{ fontSize: 10, color: "#15803d", fontWeight: 600 }}>Sync from ZKMetaAds</span>
-                  </div>
-                  <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(130px, 1fr))", gap: 6 }}>
-                    {SMERAM_WIZARD_PRESETS.map(preset => (
-                      <button
-                        key={preset.id}
-                        type="button"
-                        onClick={() => applyPreset(preset)}
-                        style={{
-                          textAlign: "left",
-                          padding: "8px 10px",
-                          borderRadius: 8,
-                          border: editHeadline === preset.headline ? "1.5px solid #00a884" : "1px solid #cbd5e1",
-                          background: editHeadline === preset.headline ? "#dcfce7" : "#fff",
-                          cursor: "pointer",
-                        }}
-                      >
-                        <div style={{ fontSize: 11, fontWeight: 700, color: "#0f172a", display: "flex", alignItems: "center", gap: 4 }}>
-                          <span>{preset.icon}</span> {preset.title}
-                        </div>
-                        <div style={{ fontSize: 9.5, color: "#047857", marginTop: 2, fontWeight: 600 }}>{preset.badge}</div>
-                      </button>
-                    ))}
-                  </div>
+                <div style={{ background: "#f0fdf4", border: "1px solid #bbf7d0", borderRadius: 12, padding: 14, fontSize: 12, color: "#166534" }}>
+                  Creative fields contain only the campaign data returned by Meta. Save changes to publish the selected workspace creative.
                 </div>
-
                 {/* TAB 1: CREATIVE & VIDEO STUDIO */}
                 {editModalTab === "creative" && (
                   <div style={{ display: "flex", flexDirection: "column", gap: 12 }}>
@@ -1602,11 +1416,11 @@ export default function MetaAdsPage() {
                         <input
                           value={editVideoUrl}
                           onChange={e => setEditVideoUrl(e.target.value)}
-                          placeholder="/img/smeram/AI_Marketing_Video_-_Hair_Oil.mp4"
+                          placeholder="https://cdn.yourbusiness.com/ad-video.mp4"
                           style={{ width: "100%", boxSizing: "border-box", padding: "9px 12px", border: "1px solid #cbd5e1", borderRadius: 8, fontSize: 13, fontFamily: "monospace" }}
                         />
                         <div style={{ fontSize: 11, color: "#64748b", marginTop: 4 }}>
-                          ⚡ Smeram AI Video Reel loaded from <code style={{ color: "#00a884" }}>public/img/smeram/AI_Marketing_Video_-_Hair_Oil.mp4</code>
+                          Use an HTTPS video URL owned by this workspace.
                         </div>
                       </div>
                     ) : editMediaType === "carousel" ? (
@@ -1616,13 +1430,7 @@ export default function MetaAdsPage() {
                             <span style={{ fontSize: 12.5, fontWeight: 700, color: "#1e293b" }}>Product Carousel Cards ({editCards.length}/10)</span>
                             <div style={{ fontSize: 10.5, color: "#64748b" }}>Swipeable cards displayed horizontally in Instagram &amp; Facebook feed</div>
                           </div>
-                          <button
-                            type="button"
-                            onClick={() => { setEditCards(SMERAM_CAROUSEL_CARDS); setActiveCardIndex(0); }}
-                            style={{ background: "#f0fdf4", color: "#166534", border: "1px solid #86efac", borderRadius: 6, padding: "5px 9px", fontSize: 11, fontWeight: 700, cursor: "pointer" }}
-                          >
-                            🌿 Pre-load Smeram 5 Products
-                          </button>
+                          <span style={{ fontSize: 11, color: "#475569" }}>Use assets owned by this business.</span>
                         </div>
 
                         {/* Card Tabs Bar */}
@@ -1652,7 +1460,7 @@ export default function MetaAdsPage() {
                               type="button"
                               onClick={() => {
                                 const newId = `card-${Date.now()}`
-                                setEditCards([...editCards, { id: newId, headline: "New Product", description: "Ayurvedic Care • ₹349", imageUrl: "/img/smeram/product-hair-oil.jpg", destinationUrl: "https://smeram-naturals.in" }])
+                                setEditCards([...editCards, newCarouselCard(newId)])
                                 setActiveCardIndex(editCards.length)
                               }}
                               style={{ padding: "6px 10px", borderRadius: 6, border: "1px dashed #00a884", background: "#fff", color: "#00a884", fontSize: 11, fontWeight: 700, cursor: "pointer", whiteSpace: "nowrap" }}
@@ -1739,7 +1547,7 @@ export default function MetaAdsPage() {
                         <input
                           value={editPosterUrl}
                           onChange={e => setEditPosterUrl(e.target.value)}
-                          placeholder="/img/smeram/product-hair-oil.jpg"
+                          placeholder="https://cdn.yourbusiness.com/ad-image.jpg"
                           style={{ width: "100%", boxSizing: "border-box", padding: "9px 12px", border: "1px solid #cbd5e1", borderRadius: 8, fontSize: 13, fontFamily: "monospace" }}
                         />
                       </div>
@@ -1754,7 +1562,7 @@ export default function MetaAdsPage() {
                         maxLength={60}
                         value={editHeadline}
                         onChange={e => setEditHeadline(e.target.value)}
-                        placeholder="Smeram Hair Oil - Sneha Kalka Drava Formulation"
+                        placeholder="Your campaign headline"
                         style={{ width: "100%", boxSizing: "border-box", padding: "9px 12px", border: "1px solid #cbd5e1", borderRadius: 8, fontSize: 13 }}
                       />
                     </div>
@@ -1781,7 +1589,7 @@ export default function MetaAdsPage() {
                       <input
                         value={editDestinationUrl}
                         onChange={e => setEditDestinationUrl(e.target.value.trim())}
-                        placeholder="https://smeram-naturals.in/product/hair-oil"
+                        placeholder="https://yourbusiness.com/offer"
                         style={{ width: "100%", boxSizing: "border-box", padding: "9px 12px", border: "1px solid #cbd5e1", borderRadius: 8, fontSize: 13 }}
                       />
                     </div>
@@ -1894,7 +1702,7 @@ export default function MetaAdsPage() {
                           </select>
                         ) : (
                           <div style={{ fontSize: 12, color: "#64748b", background: "#fff", padding: "8px 10px", borderRadius: 6, border: "1px dashed #cbd5e1" }}>
-                            ℹ️ No custom audience found yet in this session. Defaulting to <strong>ZKWA - WhatsApp Contacts (Smeram)</strong>. You can sync anytime in <a href="/app/contacts" style={{ color: "#00a884", fontWeight: 700 }}>Contacts</a>.
+                            No custom audience is available. Sync an opted-in segment in <a href="/app/contacts" style={{ color: "#00a884", fontWeight: 700 }}>Contacts</a> before using retargeting.
                           </div>
                         )}
                         <div style={{ fontSize: 11, color: "#059669", marginTop: 6, fontWeight: 600 }}>
@@ -2072,23 +1880,6 @@ export default function MetaAdsPage() {
                           <button
                             type="button"
                             onClick={() => {
-                              setAutomationIcebreaker1("Other Products")
-                              setAutomationIcebreaker2("💰 Today's Offers")
-                              setAutomationIcebreaker3("📦 Track My Order")
-                              setShowButton2(true)
-                              setShowButton3(true)
-                              setAutomationThankYou(
-                                "Hi there! 👋 Welcome to Smeram Naturals.\n\n🛍️ Explore our 100% authentic Ayurvedic product catalog or visit our site for shopping:\n👉 https://smeram-naturals.in/collections/all\n\nTap below to browse other products, today's deals, or track an existing order:"
-                              )
-                              setPreviewCatalogOpen(true)
-                            }}
-                            style={{ background: "#ecfdf5", border: "1.5px solid #059669", borderRadius: 5, padding: "3px 8px", fontSize: 11, fontWeight: 700, color: "#065f46", cursor: "pointer" }}
-                          >
-                            🛍️ Smeram Catalog &amp; Site
-                          </button>
-                          <button
-                            type="button"
-                            onClick={() => {
                               setAutomationIcebreaker1("🌿 How to use Oil?")
                               setAutomationIcebreaker2("💰 Today's Offers")
                               setAutomationIcebreaker3("📦 Track My Order")
@@ -2236,157 +2027,8 @@ export default function MetaAdsPage() {
                         )}
                       </div>
 
-                      {/* Smeram Product Catalog Quick-Add Selector */}
-                      <div style={{ marginTop: 10, background: "#fff", border: "1px solid #bbf7d0", borderRadius: 8, padding: "10px 12px" }}>
-                        <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 6, flexWrap: "wrap", gap: 4 }}>
-                          <div style={{ fontSize: 11, fontWeight: 800, color: "#166534", display: "flex", alignItems: "center", gap: 5 }}>
-                            <span>🛍️</span> Quick-Insert from Smeram Catalog (smeram-naturals.in)
-                          </div>
-                          <a
-                            href="https://smeram-naturals.in/collections/all"
-                            target="_blank"
-                            rel="noreferrer"
-                            style={{ fontSize: 11, color: "#00a884", fontWeight: 700, textDecoration: "none" }}
-                          >
-                            Visit Store Site ↗
-                          </a>
-                        </div>
-                        <div style={{ fontSize: 10.5, color: "#475569", marginBottom: 8 }}>
-                          Click any product below to set as Button 1 or append all products &amp; shopping link to your Welcome Message:
-                        </div>
-                        <div style={{ display: "flex", flexWrap: "wrap", gap: 6 }}>
-                          <button
-                            type="button"
-                            onClick={() => {
-                              setAutomationIcebreaker1("Other Products")
-                              setPreviewCatalogOpen(true)
-                            }}
-                            style={{ background: "#ecfdf5", border: "1px solid #a7f3d0", color: "#065f46", borderRadius: 6, padding: "4px 8px", fontSize: 11, fontWeight: 700, cursor: "pointer" }}
-                          >
-                            🛍️ Other Products
-                          </button>
-                          <button
-                            type="button"
-                            onClick={() => {
-                              setAutomationIcebreaker1("🌿 Hair Oil (₹349)")
-                              setPreviewCatalogOpen(true)
-                            }}
-                            style={{ background: "#f8fafc", border: "1px solid #cbd5e1", color: "#1e293b", borderRadius: 6, padding: "4px 8px", fontSize: 11, fontWeight: 600, cursor: "pointer" }}
-                          >
-                            🌿 Hair Oil (₹349)
-                          </button>
-                          <button
-                            type="button"
-                            onClick={() => {
-                              setAutomationIcebreaker1("✨ Virali Thailam (₹379)")
-                              setPreviewCatalogOpen(true)
-                            }}
-                            style={{ background: "#f8fafc", border: "1px solid #cbd5e1", color: "#1e293b", borderRadius: 6, padding: "4px 8px", fontSize: 11, fontWeight: 600, cursor: "pointer" }}
-                          >
-                            ✨ Virali Thailam (₹379)
-                          </button>
-                          <button
-                            type="button"
-                            onClick={() => {
-                              setAutomationIcebreaker1("🌟 Ayurgold (₹349)")
-                              setPreviewCatalogOpen(true)
-                            }}
-                            style={{ background: "#f8fafc", border: "1px solid #cbd5e1", color: "#1e293b", borderRadius: 6, padding: "4px 8px", fontSize: 11, fontWeight: 600, cursor: "pointer" }}
-                          >
-                            🌟 Ayurgold (₹349)
-                          </button>
-                          <button
-                            type="button"
-                            onClick={() => {
-                              setAutomationIcebreaker1("🌾 Health Mix (₹378)")
-                              setPreviewCatalogOpen(true)
-                            }}
-                            style={{ background: "#f8fafc", border: "1px solid #cbd5e1", color: "#1e293b", borderRadius: 6, padding: "4px 8px", fontSize: 11, fontWeight: 600, cursor: "pointer" }}
-                          >
-                            🌾 Health Mix (₹378)
-                          </button>
-                          <button
-                            type="button"
-                            onClick={() => {
-                              setAutomationIcebreaker1("🎁 4-in-1 Combo (₹1,299)")
-                              setPreviewCatalogOpen(true)
-                            }}
-                            style={{ background: "#f8fafc", border: "1px solid #cbd5e1", color: "#1e293b", borderRadius: 6, padding: "4px 8px", fontSize: 11, fontWeight: 600, cursor: "pointer" }}
-                          >
-                            🎁 4-in-1 Combo (₹1,299)
-                          </button>
-                          <button
-                            type="button"
-                            onClick={() => {
-                              setAutomationThankYou(
-                                `Hi there! 👋 Welcome to Smeram Naturals.\n\n🛍️ Explore our Ayurvedic product catalog & visit our site for shopping:\n` +
-                                `• 🌿 Smeram Naturals Hair Oil (₹349) - smeram-naturals.in/product/hair-oil\n` +
-                                `• ✨ Virali Thailam Joint Pain Oil (₹379) - smeram-naturals.in/product/virali-thailam\n` +
-                                `• 🌟 Ayurgold Face pack (₹349) - smeram-naturals.in/product/ayurgold-facepack\n` +
-                                `• 🌾 Health Mix with Nuts (₹378) - smeram-naturals.in/product/health-mix\n` +
-                                `👉 Shop All: https://smeram-naturals.in/collections/all\n\n` +
-                                `Tap below to browse other products, today's deals, or track an existing order:`
-                              )
-                              setPreviewCatalogOpen(true)
-                            }}
-                            style={{ background: "#fef3c7", border: "1px solid #fde68a", color: "#92400e", borderRadius: 6, padding: "4px 8px", fontSize: 11, fontWeight: 700, cursor: "pointer" }}
-                          >
-                            ➕ Add Full Catalog &amp; Site Link to Welcome Text
-                          </button>
-                        </div>
-                      </div>
-
-                      {/* Live Icebreaker Click Analytics */}
-                      {data?.icebreakerAnalytics && Object.keys(data.icebreakerAnalytics).length > 0 && (
-                        <div style={{ marginTop: 10, background: "#fff", border: "1px solid #bbf7d0", borderRadius: 6, padding: "8px 12px" }}>
-                          <div style={{ fontSize: 10.5, fontWeight: 800, color: "#166534", textTransform: "uppercase", marginBottom: 4, display: "flex", alignItems: "center", gap: 4 }}>
-                            <span>📊</span> Customer Tap Breakdown (Icebreaker Analytics)
-                          </div>
-                          <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(130px, 1fr))", gap: 6 }}>
-                            {Object.entries(data.icebreakerAnalytics).slice(0, 4).map(([text, count]) => {
-                              const total = Object.values(data.icebreakerAnalytics!).reduce((a, b) => a + b, 0) || 1
-                              const pct = Math.round((count / total) * 100)
-                              return (
-                                <div key={text} style={{ fontSize: 11, background: "#f8fafc", padding: "4px 8px", borderRadius: 4, border: "1px solid #e2e8f0" }}>
-                                  <div style={{ color: "#1f2937", fontWeight: 600, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{text}</div>
-                                  <div style={{ color: "#047857", fontWeight: 800 }}>{count} taps ({pct}%)</div>
-                                </div>
-                              )
-                            })}
-                          </div>
-                        </div>
-                      )}
-                    </div>
-
-                    {/* Connected Bot Workflow Selector */}
-                    <div>
-                      <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 5 }}>
-                        <label style={{ fontSize: 12, fontWeight: 700, color: "#334155" }}>
-                          3. Connected Bot Workflow &amp; Flow Engine
-                        </label>
-                        <div style={{ display: "flex", gap: 8 }}>
-                          <a href="/app/flows" target="_blank" rel="noreferrer" style={{ fontSize: 11, color: "#00a884", fontWeight: 700, textDecoration: "none" }}>
-                            + Flow Builder ↗
-                          </a>
-                          <a href="/app/automation" target="_blank" rel="noreferrer" style={{ fontSize: 11, color: "#00a884", fontWeight: 700, textDecoration: "none" }}>
-                            Automations ↗
-                          </a>
-                        </div>
-                      </div>
-                      <select
-                        value={automationWorkflowId}
-                        onChange={e => setAutomationWorkflowId(e.target.value)}
-                        style={{ width: "100%", boxSizing: "border-box", padding: "9px 12px", border: "1px solid #cbd5e1", borderRadius: 8, fontSize: 13, background: "#fff" }}
-                      >
-                        <option value="">-- No automated workflow (Thank-You message only) --</option>
-                        {data?.availableWorkflows?.map(wf => (
-                          <option key={wf.id} value={wf.id}>
-                            {wf.name} ({wf.triggerType || "FLOW"})
-                          </option>
-                        ))}
-                      </select>
-                      <div style={{ fontSize: 11, color: "#64748b", marginTop: 4 }}>
-                        When a customer taps any icebreaker or replies, this bot workflow automatically qualifies the lead, recommends products, or accepts orders.
+                      <div style={{ marginTop: 10, background: "#fff", border: "1px solid #bbf7d0", borderRadius: 8, padding: "10px 12px", fontSize: 11, color: "#475569" }}>
+                        Product shortcuts are available only from a future tenant-connected catalog. Configure your icebreakers and welcome message explicitly for this campaign.
                       </div>
                     </div>
                   </div>
@@ -2416,15 +2058,12 @@ export default function MetaAdsPage() {
                       {/* WhatsApp Chat Top App Bar */}
                       <div style={{ background: "#075e54", color: "#fff", padding: "10px 12px", display: "flex", alignItems: "center", gap: 8 }}>
                         <span style={{ fontSize: 14 }}>←</span>
-                        <img
-                          src="/img/smeram/smeram-logo.jpg"
-                          alt="Smeram Logo"
-                          onError={(e) => { (e.currentTarget as any).src = "/img/smeram/smeram-hair-oil-official.jpg" }}
-                          style={{ width: 32, height: 32, borderRadius: "50%", objectFit: "cover", background: "#fff" }}
-                        />
+                        <div style={{ width: 32, height: 32, borderRadius: "50%", background: "#fff", color: "#075e54", display: "grid", placeItems: "center", fontWeight: 800 }}>
+                          {(editingCampaign?.name || "B")[0]?.toUpperCase()}
+                        </div>
                         <div style={{ flex: 1, minWidth: 0 }}>
                           <div style={{ fontSize: 12.5, fontWeight: 700, display: "flex", alignItems: "center", gap: 4 }}>
-                            <span>Smeram Naturals</span>
+                            <span>{editingCampaign?.name || "Your Business"}</span>
                             <span style={{ color: "#25d366", fontSize: 11 }}>✓</span>
                           </div>
                           <div style={{ fontSize: 10, color: "#dcfce7" }}>Official Business Account • online</div>
@@ -2437,10 +2076,10 @@ export default function MetaAdsPage() {
                         {/* Customer Ad Inquiry bubble */}
                         <div style={{ alignSelf: "flex-end", maxWidth: "80%", background: "#d9fdd3", borderRadius: "10px 0 10px 10px", padding: "7px 10px", boxShadow: "0 1px 2px rgba(0,0,0,0.1)", fontSize: 11.5, color: "#111b21" }}>
                           <div style={{ display: "flex", gap: 6, marginBottom: 4, background: "rgba(0,0,0,0.04)", padding: 4, borderRadius: 6 }}>
-                            <img src={editPosterUrl || "/img/smeram/product-hair-oil.jpg"} alt="" style={{ width: 32, height: 32, borderRadius: 4, objectFit: "cover" }} />
+                            {editPosterUrl ? <img src={editPosterUrl} alt="" style={{ width: 32, height: 32, borderRadius: 4, objectFit: "cover" }} /> : <div style={{ width: 32, height: 32, borderRadius: 4, background: "#e2e8f0" }} />}
                             <div style={{ fontSize: 10, color: "#475569" }}>
                               <strong style={{ display: "block", color: "#0f172a" }}>Ad Reference</strong>
-                              {editHeadline?.slice(0, 24) || "Smeram Naturals"}
+                              {editHeadline?.slice(0, 24) || "Campaign ad"}
                             </div>
                           </div>
                           Hi, I would like more information on this!
@@ -2484,56 +2123,12 @@ export default function MetaAdsPage() {
                           ))}
                         </div>
 
-                        {/* Interactive In-Chat Product Catalog Preview */}
-                        {((automationIcebreaker1 || "").toLowerCase().includes("other product") || (automationIcebreaker1 || "").toLowerCase().includes("product") || previewCatalogOpen) && (
-                          <div style={{ alignSelf: "flex-start", width: "95%", background: "#f8fafc", border: "1.5px solid #86efac", borderRadius: 10, padding: 8, boxShadow: "0 2px 5px rgba(0,0,0,0.05)" }}>
-                            <div style={{ fontSize: 11, fontWeight: 700, color: "#065f46", display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: 6 }}>
-                              <span style={{ display: "flex", alignItems: "center", gap: 4 }}>
-                                <span>🌿</span> Smeram Product Catalog
-                              </span>
-                              <a
-                                href="https://smeram-naturals.in/collections/all"
-                                target="_blank"
-                                rel="noreferrer"
-                                style={{ fontSize: 9.5, color: "#00a884", textDecoration: "none", fontWeight: 800 }}
-                              >
-                                smeram-naturals.in ↗
-                              </a>
-                            </div>
-                            <div style={{ display: "flex", gap: 6, overflowX: "auto", paddingBottom: 4 }}>
-                              {SMERAM_CAROUSEL_CARDS.map(p => (
-                                <div key={p.id} style={{ flex: "0 0 105px", background: "#fff", border: "1px solid #e2e8f0", borderRadius: 6, overflow: "hidden", fontSize: 9.5 }}>
-                                  <img src={p.imageUrl} alt={p.headline} style={{ width: "100%", height: 56, objectFit: "cover" }} />
-                                  <div style={{ padding: 4 }}>
-                                    <div style={{ fontWeight: 700, color: "#0f172a", whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>{p.headline}</div>
-                                    <div style={{ color: "#059669", fontWeight: 800 }}>{p.description.split("•")[1] || "₹499"}</div>
-                                    <a
-                                      href={p.destinationUrl}
-                                      target="_blank"
-                                      rel="noreferrer"
-                                      style={{ display: "block", textAlign: "center", background: "#f0fdf4", color: "#166534", borderRadius: 4, padding: "2px 0", marginTop: 3, fontWeight: 700, textDecoration: "none", border: "1px solid #86efac" }}
-                                    >
-                                      Shop ↗
-                                    </a>
-                                  </div>
-                                </div>
-                              ))}
-                            </div>
-                            <a
-                              href="https://smeram-naturals.in/collections/all"
-                              target="_blank"
-                              rel="noreferrer"
-                              style={{
-                                display: "block", textAlign: "center", background: "#00a884", color: "#fff",
-                                borderRadius: 6, padding: "5px 8px", fontSize: 10, fontWeight: 800,
-                                textDecoration: "none", marginTop: 6, boxShadow: "0 1px 2px rgba(0,0,0,0.1)"
-                              }}
-                            >
-                              🛍️ Visit Our Site for Shopping (smeram-naturals.in) ↗
-                            </a>
+                        {/* Catalog previews are shown only when a tenant catalog is connected. */}
+                        {previewCatalogOpen && editCards.length > 0 && (
+                          <div style={{ alignSelf: "flex-start", width: "95%", background: "#f8fafc", border: "1.5px solid #86efac", borderRadius: 10, padding: 8, fontSize: 11, color: "#475569" }}>
+                            Connected campaign cards are previewed in the sponsored-ad panel. A tenant catalog integration is required for a WhatsApp catalog message.
                           </div>
                         )}
-
                         {/* Workflow Triggered Bot Badge */}
                         {automationWorkflowId && (
                           <div style={{ alignSelf: "center", background: "rgba(0,168,132,0.12)", border: "1px dashed #00a884", borderRadius: 12, padding: "3px 10px", fontSize: 10, color: "#065f46", fontWeight: 700, marginTop: 4 }}>
@@ -2557,15 +2152,12 @@ export default function MetaAdsPage() {
 
                     {/* Sponsored Header */}
                     <div style={{ padding: "10px 12px", display: "flex", alignItems: "center", gap: 8, borderBottom: "1px solid #f1f5f9" }}>
-                      <img
-                        src="/img/smeram/smeram-logo.jpg"
-                        alt="Smeram Logo"
-                        onError={(e) => { (e.currentTarget as any).src = "/img/smeram/smeram-hair-oil-official.jpg" }}
-                        style={{ width: 32, height: 32, borderRadius: "50%", objectFit: "cover" }}
-                      />
+                      <div style={{ width: 32, height: 32, borderRadius: "50%", background: "#e2e8f0", color: "#334155", display: "grid", placeItems: "center", fontWeight: 800 }}>
+                        {(editingCampaign?.name || "B")[0]?.toUpperCase()}
+                      </div>
                       <div style={{ flex: 1, minWidth: 0 }}>
                         <div style={{ fontSize: 12.5, fontWeight: 700, color: "#0f172a", display: "flex", alignItems: "center", gap: 4 }}>
-                          <span>Smeram Naturals</span>
+                          <span>{editingCampaign?.name || "Your Business"}</span>
                           <span style={{ color: "#38bdf8", fontSize: 11 }}>✓</span>
                         </div>
                         <div style={{ fontSize: 10.5, color: "#64748b" }}>Sponsored • 🌐</div>
@@ -2597,7 +2189,7 @@ export default function MetaAdsPage() {
                               }}
                             >
                               <img
-                                src={card.imageUrl || "/img/smeram/product-hair-oil.jpg"}
+                                src={card.imageUrl}
                                 alt={card.headline}
                                 style={{ width: "100%", height: 130, objectFit: "cover" }}
                               />
@@ -2611,7 +2203,7 @@ export default function MetaAdsPage() {
                                   </div>
                                 </div>
                                 <a
-                                  href={card.destinationUrl || "https://smeram-naturals.in"}
+                                  href={card.destinationUrl || undefined}
                                   target="_blank"
                                   rel="noreferrer"
                                   style={{
@@ -2655,7 +2247,7 @@ export default function MetaAdsPage() {
                             />
                           ) : (
                             <img
-                              src={editPosterUrl || "/img/smeram/product-hair-oil.jpg"}
+                              src={editPosterUrl}
                               alt="Creative Ad Preview"
                               style={{ width: "100%", maxHeight: 260, objectFit: "cover" }}
                             />
@@ -2671,14 +2263,14 @@ export default function MetaAdsPage() {
                         <div style={{ padding: "10px 12px", background: "#f8fafc", display: "flex", alignItems: "center", justifyContent: "space-between", gap: 8, borderTop: "1px solid #f1f5f9" }}>
                           <div style={{ flex: 1, minWidth: 0 }}>
                             <div style={{ fontSize: 10, color: "#64748b", textTransform: "uppercase", fontWeight: 600 }}>
-                              {editDestinationUrl ? new URL(editDestinationUrl.startsWith("http") ? editDestinationUrl : "https://" + editDestinationUrl).hostname.toUpperCase() : "SMERAM-NATURALS.IN"}
+                              {editDestinationUrl ? new URL(editDestinationUrl.startsWith("http") ? editDestinationUrl : "https://" + editDestinationUrl).hostname.toUpperCase() : "YOURWEBSITE.COM"}
                             </div>
                             <div style={{ fontSize: 12.5, fontWeight: 700, color: "#0f172a", whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>
-                              {editHeadline || "Smeram Hair Oil"}
+                              {editHeadline || "Your campaign headline"}
                             </div>
                           </div>
                           <a
-                            href={editDestinationUrl || "https://smeram-naturals.in/product/hair-oil"}
+                            href={editDestinationUrl || undefined}
                             target="_blank"
                             rel="noreferrer"
                             style={{
@@ -3132,7 +2724,7 @@ export default function MetaAdsPage() {
                                   <div style={{ fontSize: 10, color: "#64748b" }}>{ord.customerPhone || "WhatsApp"}</div>
                                 </td>
                                 <td style={{ padding: "8px 12px", color: "#334155" }}>
-                                  {Array.isArray(ord.items) && ord.items[0]?.title ? ord.items[0].title : "Smeram Natural Product"}
+                                  {Array.isArray(ord.items) && ord.items[0]?.title ? ord.items[0].title : "Product"}
                                 </td>
                                 <td style={{ padding: "8px 12px", fontWeight: 700, color: "#047857" }}>
                                   ₹{Number(ord.total).toLocaleString("en-IN", { minimumFractionDigits: 2 })}
@@ -3228,22 +2820,6 @@ export default function MetaAdsPage() {
                           2. Multi-Lingual Icebreakers (Quick Starter Question Buttons)
                         </label>
                         <div style={{ display: "flex", gap: 5, flexWrap: "wrap" }}>
-                          <button
-                            type="button"
-                            onClick={() => {
-                              setAutomationIcebreaker1("Other Products")
-                              setAutomationIcebreaker2("💰 Today's Offers")
-                              setAutomationIcebreaker3("📦 Track My Order")
-                              setShowButton2(true)
-                              setShowButton3(true)
-                              setAutomationThankYou(
-                                "Hi there! 👋 Welcome to Smeram Naturals.\n\n🛍️ Explore our 100% authentic Ayurvedic product catalog or visit our site for shopping:\n👉 https://smeram-naturals.in/collections/all\n\nTap below to browse other products, today's deals, or track an existing order:"
-                              )
-                            }}
-                            style={{ background: "#ecfdf5", border: "1.5px solid #059669", borderRadius: 4, padding: "2px 7px", fontSize: 10.5, fontWeight: 700, color: "#065f46", cursor: "pointer" }}
-                          >
-                            🛍️ Smeram Catalog &amp; Site
-                          </button>
                           <button
                             type="button"
                             onClick={() => {
@@ -3680,7 +3256,7 @@ export default function MetaAdsPage() {
                       </div>
                       <div style={{ fontSize: 11.5, color: "#64748b", marginTop: 2 }}>
                         {hasWhatsApp
-                          ? `${whatsAppList[0]?.displayName || "Smeram Naturals"} (${whatsAppList[0]?.phoneNumber || "+91 94470 12345"}) • Ready to receive inbound chats`
+                          ? `${whatsAppList[0]?.displayName || "WhatsApp Business"} (${whatsAppList[0]?.phoneNumber || "Connected number"}) • Ready to receive inbound chats`
                           : selectedType === "CTWA"
                             ? "Verified WhatsApp Business phone line required for Click-to-WhatsApp chats."
                             : "Not required for non-WhatsApp ad objectives."}
@@ -3823,13 +3399,13 @@ export default function MetaAdsPage() {
                 <div>
                   <div style={{ fontSize: 11, color: "#64748b" }}>Target Meta Ad Account</div>
                   <div style={{ fontSize: 13, fontWeight: 700, color: "#0f172a", marginTop: 2 }}>
-                    {profile?.name || "Smeram Naturals"} (<code>{profile?.id || "act_1188979787029754"}</code>)
+                    {profile?.name || "Selected ad account"} (<code>{profile?.id || "Not connected"}</code>)
                   </div>
                 </div>
                 <div style={{ textAlign: "right" }}>
                   <div style={{ fontSize: 11, color: "#64748b" }}>Current Balance</div>
                   <div style={{ fontSize: 14, fontWeight: 800, color: "#16a34a" }}>
-                    {formatMetaMoney(profile?.balance || 485000, profile?.currency || "INR")}
+                    {formatMetaMoney(profile?.balance, profile?.currency || "INR")}
                   </div>
                 </div>
               </div>
@@ -3910,7 +3486,7 @@ export default function MetaAdsPage() {
                 Close
               </button>
               <a
-                href={`https://adsmanager.facebook.com/ads/manager/billing_hub/?act=${(profile?.account_id || profile?.id || "1188979787029754").replace(/^act_/, "")}&action=add_funds&amount=${topUpAmount}`}
+                href={profile ? `https://adsmanager.facebook.com/ads/manager/billing_hub/?act=${(profile.account_id || profile.id).replace(/^act_/, "")}&action=add_funds&amount=${topUpAmount}` : "https://business.facebook.com/latest/settings/ad-accounts"}
                 target="_blank"
                 rel="noreferrer"
                 onClick={() => {

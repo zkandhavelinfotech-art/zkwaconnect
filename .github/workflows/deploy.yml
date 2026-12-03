@@ -71,6 +71,8 @@ jobs:
           DATABASE_URL: postgresql://build:build@localhost:5432/build
       - name: Type check
         run: npx tsc --noEmit
+      - name: Release safety regression checks
+        run: npm run test:release-safety
       - name: Production build
         run: npm run build
         env:

@@ -71,18 +71,6 @@ export async function getClosedLoopRoasMetrics(organizationId: string): Promise<
     console.warn("[ROAS] Failed to load campaigns from platform_settings:", err)
   }
 
-  // Fallback default Smeram campaigns if none found
-  if (false && (!campaignsList || campaignsList.length === 0)) {
-    campaignsList = [
-      { id: "smeram_camp_01", name: "Smeram Hair Oil - AI Video Ad", campaignType: "WEBSITE", deliveryStatus: "ACTIVE", metrics: { spend: "999.99", clicks: 1428, reach: 18450, impressions: 24500 } },
-      { id: "smeram_camp_02", name: "Smeram Hair Oil – Promotional Post & Customer Reviews", campaignType: "CTWA", deliveryStatus: "ACTIVE", metrics: { spend: "2400.00", clicks: 185, reach: 8900, impressions: 12400 } },
-      { id: "smeram_camp_03", name: "Smeram Virali Thailam – Ortho & Knee Joint Pain Relief (100ml)", campaignType: "CTWA", deliveryStatus: "ACTIVE", metrics: { spend: "3200.00", clicks: 240, reach: 11200, impressions: 15600 } },
-      { id: "smeram_camp_04", name: "Smeram Ayurgold Face Pack – Red Sanders & Wild Turmeric Glow", campaignType: "CTWA", deliveryStatus: "ACTIVE", metrics: { spend: "1850.00", clicks: 160, reach: 7600, impressions: 9800 } },
-      { id: "smeram_camp_05", name: "Smeram Health Mix with Nuts (450g) – Sprouted Ancient Millets", campaignType: "CTWA", deliveryStatus: "ACTIVE", metrics: { spend: "1200.00", clicks: 95, reach: 5400, impressions: 7200 } },
-      { id: "smeram_camp_06", name: "Smeram Naturals - 5-Product E-Commerce Carousel", campaignType: "WEBSITE", deliveryStatus: "ACTIVE", metrics: { spend: "14250.00", clicks: 1120, reach: 45200, impressions: 68400 } },
-    ]
-  }
-
   // 2. Fetch all orders and ad_referrals for the organization
   const [orders, referrals, contacts] = await Promise.all([
     prisma.order.findMany({
@@ -146,12 +134,6 @@ export async function getClosedLoopRoasMetrics(organizationId: string): Promise<
       if (contactToReferralMap.has(cleanPhone)) {
         matchedCampaignId = contactToReferralMap.get(cleanPhone)?.sourceId
       }
-    }
-
-    // 3. Fallback: Check note or externalId for explicit campaign attribution
-    if (!matchedCampaignId && order.note) {
-      const match = order.note.match(/smeram_camp_\d+/)
-      if (match) matchedCampaignId = match[0]
     }
 
     const orderObj: AttributedOrder = {

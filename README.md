@@ -50,10 +50,11 @@ npm run dev
 ---
 
 ## Login
-| URL | Credentials |
-|-----|-------------|
-| http://localhost:3000/login | demo@zkwaconnect.in / demo1234 |
-| http://localhost:3000/admin/login | admin@zkwaconnect.in / admin2026! |
+
+Create local development accounts with `npm run db:seed` after setting unique
+`SEED_ADMIN_EMAIL` and `SEED_ADMIN_PASSWORD` values in `.env`. Never commit,
+publish, or share credentials. Production administrators must enable two-factor
+authentication.
 
 ---
 

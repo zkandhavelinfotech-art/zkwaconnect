@@ -256,7 +256,7 @@ export default function MetaAccountPage() {
         <div style={{ display: "grid", gap: 20 }}>
           {/* Top Controls: Mode Switcher & Multi-Client Banner */}
           <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: 10 }}>
-            {me?.user.isPlatformAdmin && (
+            {false && me?.user.isPlatformAdmin && (
               <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
                 <button
                   type="button"

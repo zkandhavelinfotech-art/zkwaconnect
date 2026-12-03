@@ -8,8 +8,8 @@ import { recordLifecycleLog } from "@/lib/whatsapp/lifecycle"
 
 export const runtime = "nodejs"
 
-const AGENCY_PARTNER_ID = "246511357935583" // Zkandhavel Infotech Private Limited
-const AGENCY_PARTNER_NAME = "Zkandhavel Infotech Private Limited"
+const AGENCY_PARTNER_ID = process.env.META_AGENCY_BUSINESS_ID || ""
+const AGENCY_PARTNER_NAME = process.env.META_AGENCY_PARTNER_NAME || "Configured Tech Provider"
 
 // GET /api/admin/onboarding/portfolio-access?orgId=...
 // Retrieves People, Partners, Assigned Assets, and Portfolio Access permissions for a tenant.
@@ -51,8 +51,8 @@ export async function GET(request: Request) {
     const metaConn = org.metaConnections[0] || null
     const accessToken = await getMetaAccessToken(org.id)
 
-    const portfolioId = primaryWaba?.metaBusinessId || "1185206983626614"
-    const wabaId = primaryWaba?.wabaId || "1290742346350527"
+    const portfolioId = primaryWaba?.metaBusinessId || null
+    const wabaId = primaryWaba?.wabaId || null
 
     let assignedUsers: any[] = []
     let assignedAgencies: any[] = []
@@ -107,7 +107,7 @@ export async function GET(request: Request) {
     }
 
     // Check database persistence & audit logs for Agency Partner assignment
-    const dbPartnerAssigned = org.partnerId === AGENCY_PARTNER_ID || org.partnerId === "246511357935583"
+    const dbPartnerAssigned = Boolean(AGENCY_PARTNER_ID && org.partnerId === AGENCY_PARTNER_ID)
     const recentAudit = await prisma.auditLog.findFirst({
       where: { organizationId: org.id, action: "AGENCY_PARTNER_ASSIGNED" },
       orderBy: { createdAt: "desc" },
@@ -115,11 +115,11 @@ export async function GET(request: Request) {
 
     // Determine Agency Partner status
     const isAgencyAssigned = dbPartnerAssigned || Boolean(recentAudit) || assignedAgencies.some(
-      (a: any) => String(a.id) === AGENCY_PARTNER_ID || (a.name || "").toLowerCase().includes("zkandhavel")
+      (a: any) => Boolean(AGENCY_PARTNER_ID && String(a.id) === AGENCY_PARTNER_ID)
     )
 
     const agencyRecord = assignedAgencies.find(
-      (a: any) => String(a.id) === AGENCY_PARTNER_ID || (a.name || "").toLowerCase().includes("zkandhavel")
+      (a: any) => Boolean(AGENCY_PARTNER_ID && String(a.id) === AGENCY_PARTNER_ID)
     )
 
     const hasFullControl = dbPartnerAssigned || (recentAudit?.metadata as any)?.accessLevel === "FULL_ACCESS" || agencyRecord?.permitted_tasks?.includes("MANAGE") || false
@@ -233,8 +233,8 @@ export async function POST(request: Request) {
     }
 
     const primaryWaba = org.wabas[0] || null
-    const portfolioId = primaryWaba?.metaBusinessId || "1185206983626614"
-    const wabaId = primaryWaba?.wabaId || "1290742346350527"
+    const portfolioId = primaryWaba?.metaBusinessId || null
+    const wabaId = primaryWaba?.wabaId || null
     const accessToken = await getMetaAccessToken(org.id)
 
     if (!accessToken) {
@@ -242,6 +242,14 @@ export async function POST(request: Request) {
         { error: "No active Meta authorization token found for this tenant workspace." },
         { status: 409 }
       )
+    }
+
+    if (!portfolioId || !wabaId) {
+      return NextResponse.json({ error: "Connect the tenant's WABA and Business Portfolio before managing Meta assignments." }, { status: 409 })
+    }
+
+    if (input.action === "assign_agency_partner" && !AGENCY_PARTNER_ID) {
+      return NextResponse.json({ error: "Set META_AGENCY_BUSINESS_ID before assigning the Tech Provider partner." }, { status: 409 })
     }
 
     // ACTION: ASSIGN AGENCY PARTNER

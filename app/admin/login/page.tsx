@@ -15,7 +15,12 @@ export default function AdminLoginPage() {
   const [remember, setRemember] = useState(true)
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState("")
-  useEffect(() => { try { setForm(current => ({ ...current, email: localStorage.getItem(EMAIL_KEY) || "" })) } catch {} }, [])
+  useEffect(() => {
+    try { setForm(current => ({ ...current, email: localStorage.getItem(EMAIL_KEY) || "" })) } catch {}
+    fetch("/api/dev/admin-login").then(response => response.ok ? response.json() : null).then(data => {
+      if (data?.email) setForm(current => current.email ? current : { ...current, email: data.email })
+    }).catch(() => null)
+  }, [])
 
   async function submit(event: React.FormEvent) {
     event.preventDefault(); setLoading(true); setError("")
@@ -35,7 +40,7 @@ export default function AdminLoginPage() {
     <section style={{ width: "100%", maxWidth: 420, background: "#fff", borderRadius: 18, padding: 32, boxShadow: "0 24px 64px rgba(0,0,0,.3)" }}>
       <div style={{ fontSize: 11, fontWeight: 900, color: "#075e54", letterSpacing: ".08em" }}>ZKWACONNECT OWNER PORTAL</div>
       <h1 style={{ fontFamily: "Sora,sans-serif", fontSize: 23, color: "#0f172a", margin: "8px 0" }}>Administrator sign in</h1>
-      <p style={{ color: "#64748b", fontSize: 12, marginBottom: 20 }}>Use your individual administrator credentials. Two-factor authentication is recommended.</p>
+      <p style={{ color: "#64748b", fontSize: 12, marginBottom: 20 }}>Use your individual administrator credentials. The local development admin email is filled automatically when available; two-factor authentication is recommended.</p>
       <form onSubmit={submit} style={{ display: "grid", gap: 14 }}>
         <label style={{ fontSize: 12, fontWeight: 700, color: "#475569" }}>Admin email<input required type="email" autoComplete="username" value={form.email} onChange={e => setForm(current => ({ ...current, email: e.target.value }))} style={input} /></label>
         <label style={{ fontSize: 12, fontWeight: 700, color: "#475569" }}>Password<div style={{ position: "relative" }}><input required type={show ? "text" : "password"} autoComplete="current-password" value={form.password} onChange={e => setForm(current => ({ ...current, password: e.target.value }))} style={{ ...input, paddingRight: 60 }} /><button type="button" onClick={() => setShow(value => !value)} style={{ position: "absolute", top: 15, right: 8, border: 0, background: "transparent", color: "#075e54", fontWeight: 800 }}>{show ? "Hide" : "Show"}</button></div></label>

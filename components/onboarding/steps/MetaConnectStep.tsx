@@ -38,9 +38,12 @@ export type SetupStatus = {
     businessName: string
     businessPhone: string | null
     businessCountry: string
+    coexistenceStatus?: string | null
+    coexistenceCheckedAt?: string | null
   }
   metaLogin: { ready: boolean; missing: string[] }
   embeddedSignup: EmbeddedSignupConfig | null
+  coexistence?: { requested: boolean; status: string | null; syncStatus: string; configReady: boolean } | null
   metaConnected: boolean
   meta: { name: string | null; metaUserId: string | null; connectedAt: string | null; tokenExpiresAt: string | null } | null
   metaError: string | null
@@ -182,9 +185,10 @@ export function MetaConnectStep({ status, reload, returnTo, onDone, showAccount 
       </div>
     ) : (
       <div style={{ display: "grid", gap: 14, gridTemplateColumns: status.embeddedSignup ? "repeat(auto-fit,minmax(min(100%,260px),1fr))" : "1fr", marginBottom: 20 }}>
+        {status.coexistence?.requested && <Notice tone="success"><strong>Business App Coexistence requested.</strong> Keep the WhatsApp Business App active. Meta will show eligibility and supported sync options in the coexistence signup flow.</Notice>}
         {status.embeddedSignup && <div style={{ border: "2px solid #25D366", borderRadius: 12, padding: 18, background: "#f0fdf4" }}>
-          <div style={{ fontSize: 11, fontWeight: 800, color: "#15803d", textTransform: "uppercase", letterSpacing: ".06em", marginBottom: 6 }}>Recommended for new businesses</div>
-          <div style={{ fontFamily: "Sora,sans-serif", fontSize: 16, fontWeight: 700, marginBottom: 6 }}>Embedded Signup</div>
+          <div style={{ fontSize: 11, fontWeight: 800, color: "#15803d", textTransform: "uppercase", letterSpacing: ".06em", marginBottom: 6 }}>{status.coexistence?.requested ? "Official Business App coexistence" : "Recommended for new businesses"}</div>
+          <div style={{ fontFamily: "Sora,sans-serif", fontSize: 16, fontWeight: 700, marginBottom: 6 }}>{status.coexistence?.requested ? "Continue with Meta Coexistence" : "Embedded Signup"}</div>
           <p style={{ fontSize: 12, color: "#475569", lineHeight: 1.6, margin: "0 0 14px" }}>In Meta&apos;s popup, create or pick your Business Manager, WhatsApp account and phone number,
             and verify the number — all in one go.</p>
           <EmbeddedSignupButton config={status.embeddedSignup}

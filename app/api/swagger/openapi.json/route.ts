@@ -32,9 +32,9 @@ export async function GET(request: Request) {
     openapi: "3.1.0",
     info: {
       title: "ZKWAConnect WhatsApp Business API",
-      version: "1.0.0",
+      version: "1.1.0",
       description:
-        "REST API for contacts, WhatsApp messages, approved templates, usage, and outbound webhooks. Create API keys in the client dashboard under Developers.",
+        "Versioned REST API for contacts, WhatsApp messages, approved templates, usage, and HMAC-signed outbound webhooks. Create API keys in the client dashboard under Developers. For every write, send a unique Idempotency-Key; safely retry the exact request for 24 hours.",
       contact: { name: "ZKWAConnect Support", email: "support@zkwaconnect.in" },
     },
     servers: [
@@ -70,6 +70,9 @@ export async function GET(request: Request) {
           },
         },
       },
+      parameters: {
+        IdempotencyKey: { name: "Idempotency-Key", in: "header", required: false, description: "8–255 character client-generated key. Replaying the identical write returns the original response for 24 hours; reusing it with different input returns 409.", schema: { type: "string", minLength: 8, maxLength: 255 } },
+      },
     },
     security: apiKeySecurity,
     paths: {
@@ -101,6 +104,7 @@ export async function GET(request: Request) {
         post: {
           tags: ["Contacts"],
           summary: "Create or update a contact",
+          parameters: [{ $ref: "#/components/parameters/IdempotencyKey" }],
           requestBody: {
             required: true,
             content: { "application/json": { schema: { $ref: "#/components/schemas/ContactInput" } } },
@@ -112,6 +116,7 @@ export async function GET(request: Request) {
         post: {
           tags: ["Messages"],
           summary: "Send a message inside the 24-hour customer service window",
+          parameters: [{ $ref: "#/components/parameters/IdempotencyKey" }],
           requestBody: {
             required: true,
             content: {
@@ -139,6 +144,7 @@ export async function GET(request: Request) {
         post: {
           tags: ["Messages"],
           summary: "Send an approved WhatsApp template",
+          parameters: [{ $ref: "#/components/parameters/IdempotencyKey" }],
           requestBody: {
             required: true,
             content: {
@@ -177,6 +183,7 @@ export async function GET(request: Request) {
         post: {
           tags: ["Webhooks"],
           summary: "Register an outbound webhook endpoint",
+          parameters: [{ $ref: "#/components/parameters/IdempotencyKey" }],
           requestBody: {
             required: true,
             content: {

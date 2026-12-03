@@ -8,7 +8,7 @@ export const PAGE_TYPES: Record<PageType, { label: string; description: string }
   LANDING: { label: "Campaign landing page", description: "A single offer or ad page with one clear WhatsApp call-to-action and its own tracking." },
 }
 
-export type SectionType = "hero" | "links" | "services" | "products" | "form" | "cta" | "faq" | "testimonials" | "gallery" | "hours" | "location" | "text" | "qr" | "social"
+export type SectionType = "hero" | "links" | "services" | "products" | "properties" | "form" | "cta" | "faq" | "testimonials" | "gallery" | "hours" | "location" | "text" | "qr" | "social"
 export type Section = { id: string; type: SectionType; hidden?: boolean; props: Record<string, unknown> }
 export type Item = Record<string, string>
 
@@ -60,6 +60,9 @@ export const SECTIONS: Record<SectionType, { label: string; icon: string; descri
     { key: "heading", label: "Heading", kind: "text" }, { key: "intro", label: "Intro", kind: "textarea" }, { key: "buttonText", label: "Button text", kind: "text" },
     { key: "items", label: "Products", kind: "products" }],
     defaults: () => ({ heading: "Our products", intro: "Tap Order to chat with us on WhatsApp.", buttonText: "Order on WhatsApp", items: [] }) },
+  properties: { label: "Property listings", icon: "🏠", description: "Database-backed sale and rental listings with WhatsApp enquiries", fields: [
+    { key: "heading", label: "Heading", kind: "text" }, { key: "intro", label: "Intro", kind: "textarea" }, { key: "buttonText", label: "Enquiry button", kind: "text" }],
+    defaults: () => ({ heading: "Available properties", intro: "Tap any listing to ask for a visit or more details on WhatsApp.", buttonText: "Enquire on WhatsApp" }) },
   form: { label: "Lead form", icon: "📝", description: "Name + WhatsApp number with opt-in; saved to Contacts", fields: [
     { key: "heading", label: "Heading", kind: "text" }, { key: "intro", label: "Intro", kind: "textarea" }, { key: "askMessage", label: "Ask what they need", kind: "toggle" },
     { key: "buttonText", label: "Button text", kind: "text" }, { key: "consentText", label: "WhatsApp opt-in text", kind: "text" },

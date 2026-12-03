@@ -27,6 +27,16 @@ export default function RegisterPage() {
   useEffect(() => {
     const params = new URLSearchParams(window.location.search)
     const message = params.get("error"); if (message) setError(message)
+    // A Google login only proves control of the email. A new customer still
+    // must submit business/WABA details before we create their tenant.
+    if (params.get("google") === "verified") {
+      const email = params.get("email") || ""
+      const name = params.get("name") || ""
+      setForm(current => ({ ...current, ...(email ? { email } : {}), ...(name ? { name } : {}) }))
+      setError(params.get("reason") === "missing_workspace"
+        ? "Your Google email exists, but it has no active client workspace. Complete business registration to continue."
+        : "Your Google email is verified. Complete business registration, then choose “Verify owner and continue with Google.”")
+    }
     const intent = params.get("intent")
     if (intent === "migrate" || intent === "twilio") setForm(current => ({ ...current, wabaIntent: "MIGRATE", currentProvider: intent === "twilio" ? "Twilio" : current.currentProvider }))
     if (intent === "support") setForm(current => ({ ...current, wabaIntent: "ISSUE_HELP" }))
@@ -92,7 +102,7 @@ export default function RegisterPage() {
               <label style={label}>Role / designation<input value={form.jobTitle} onChange={e => set("jobTitle", e.target.value)} placeholder="Founder, Director…" style={input} /></label>
             </div>
             <div style={grid}>
-              <label style={label}>Work email<input required type="email" autoComplete="email" value={form.email} onChange={e => set("email", e.target.value)} style={input} /></label>
+              <label style={label}>Work email<input required type="email" autoComplete="email" value={form.email} onChange={e => set("email", e.target.value)} style={input} />{typeof window !== "undefined" && new URLSearchParams(window.location.search).get("google") === "verified" && <span style={{ display: "block", marginTop: 5, color: "#15803d", fontSize: 10 }}>Google verified this email. Use the Google button below after completing the business details.</span>}</label>
               <label style={label}>Owner phone<input required type="tel" autoComplete="tel" value={form.phone} onChange={e => set("phone", e.target.value)} placeholder="+91…" style={input} /></label>
             </div>
 

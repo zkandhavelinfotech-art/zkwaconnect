@@ -19,6 +19,15 @@ const precheckSchema = z.object({
   countryCode: z.string().regex(/^\d{1,4}$/).default("91"),
 })
 
+// Coexistence is enabled only by Meta's official Embedded Signup configuration.
+// It is not a number-transfer or partner-assignment API operation.
+const coexistenceCheckSchema = z.object({
+  action: z.literal("coexistence_check"),
+  phone: z.string().min(8).max(20),
+  ownerAuthorized: z.literal(true),
+  businessAppStillActive: z.literal(true),
+})
+
 const partnerLinkSchema = z.object({
   action: z.literal("partner_link"),
   targetWabaId: z.string().min(5),
@@ -65,6 +74,7 @@ const createPhoneSchema = z.object({
 
 const requestSchema = z.discriminatedUnion("action", [
   precheckSchema,
+  coexistenceCheckSchema,
   partnerLinkSchema,
   requestOtpSchema,
   verifyOtpSchema,
@@ -108,8 +118,48 @@ export async function POST(request: NextRequest) {
     if (!targetOrgId) {
       return NextResponse.json({ error: "No target organization workspace selected." }, { status: 400 })
     }
+    if (input.action === "coexistence_check") {
+      const cleanPhone = input.phone.replace(/[\s\-\(\)\+]/g, "")
+      const configId = process.env.META_COEXISTENCE_CONFIG_ID || ""
+      const embeddedSignupReady = Boolean(process.env.META_APP_ID && configId)
+      await prisma.onboarding.updateMany({
+        where: { organizationId: targetOrgId },
+        data: {
+          migrationPhone: cleanPhone,
+          migrationStatus: "COEXISTENCE_CHECKED",
+          migrationAuthorizedAt: new Date(),
+          coexistenceStatus: embeddedSignupReady ? "READY_FOR_EMBEDDED_SIGNUP" : "CONFIGURATION_REQUIRED",
+          coexistenceCheckedAt: new Date(),
+          coexistenceSyncStatus: "META_DECIDES_AFTER_SIGNUP",
+        },
+      })
+      await prisma.webhookEvent.create({
+        data: {
+          organizationId: targetOrgId,
+          eventType: "BUSINESS_APP_COEXISTENCE_CHECKED",
+          payload: { phone: cleanPhone, ownerAuthorized: true, businessAppStillActive: true, embeddedSignupReady },
+          status: "PROCESSED",
+          processedAt: new Date(),
+        },
+      })
+      return NextResponse.json({
+        ok: true,
+        status: embeddedSignupReady ? "READY_FOR_EMBEDDED_SIGNUP" : "CONFIGURATION_REQUIRED",
+        embeddedSignupReady,
+        message: embeddedSignupReady
+          ? "Your Business App remains active. Continue with the official Meta Embedded Signup coexistence option; ZKWAConnect will not transfer or deregister the number."
+          : "Coexistence is recorded, but this platform's Meta Embedded Signup configuration is not ready. An administrator must configure the approved coexistence configuration ID.",
+        nextStep: embeddedSignupReady ? "/onboarding/meta-connect" : "/admin/meta-setup",
+        limitations: [
+          "Eligibility and available history/contact sync are decided by Meta during Embedded Signup.",
+          "Do not delete or deregister the WhatsApp Business App account.",
+          "If Meta does not offer coexistence, use a separately authorized migration path instead.",
+        ],
+      })
+    }
+
     if (!ZK_TECH_PROVIDER_BM_ID)
-      return NextResponse.json({ error: "Migration is unavailable until META_AGENCY_BUSINESS_ID is configured." }, { status: 503 })
+      return NextResponse.json({ error: "Existing-WABA migration is unavailable until META_AGENCY_BUSINESS_ID is configured." }, { status: 503 })
 
     const onboarding = await prisma.onboarding.findUnique({ where: { organizationId: targetOrgId } })
     if (input.action === "partner_link" && ["PARTNER_LINKED", "COMPLETED"].includes(onboarding?.migrationStatus || ""))
@@ -169,7 +219,7 @@ export async function POST(request: NextRequest) {
         } catch (_) {}
       }
 
-      // 3. Check if Zkandhavel Infotech (246511357935583) has partner access
+      // 3. Check whether the configured Tech Provider has partner access.
       if (input.businessId) {
         try {
           const agencies = await metaGraph<{ data: any[] }>(
@@ -180,8 +230,8 @@ export async function POST(request: NextRequest) {
         } catch (_) {}
       }
 
-      const hasCoexistencePath = Boolean(input.wabaId && metaWabaDetails?.id)
-      const recommendedPath = hasCoexistencePath ? "PARTNER_COEXISTENCE" : "CROSS_WABA_TRANSFER"
+      const hasExistingWaba = Boolean(input.wabaId && metaWabaDetails?.id)
+      const recommendedPath = hasExistingWaba ? "EXISTING_WABA_MIGRATION" : "CROSS_WABA_TRANSFER"
 
       return NextResponse.json({
         ok: true,
@@ -200,9 +250,9 @@ export async function POST(request: NextRequest) {
         techProviderId: ZK_TECH_PROVIDER_BM_ID,
         recommendedPath,
         pathExplanations: {
-          PARTNER_COEXISTENCE: {
-            title: "Path A: Zero-Downtime Partner WABA Coexistence (Recommended)",
-            description: "Links the client WABA to Zkandhavel Infotech without moving the phone. Existing provider access remains unchanged until a separately approved cutover.",
+          EXISTING_WABA_MIGRATION: {
+            title: "Path A: Existing WABA partner access or migration",
+            description: "This is not WhatsApp Business App coexistence. It manages access to an existing Cloud API WABA. Existing provider access remains unchanged until a separately approved cutover.",
             readyToLink: Boolean(metaWabaDetails?.id && metaPhoneDetails?.id),
           },
           CROSS_WABA_TRANSFER: {

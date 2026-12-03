@@ -37,9 +37,7 @@ export const PAGE_TEMPLATES: PageTemplate[] = [
     newSection("hours"), newSection("location")]),
   site("realestate", "Real estate", "🏢", "Projects, site visits and price enquiries", { primary: "#1e3a8a", font: "Playfair Display" }, business => [
     newSection("hero", { eyebrow: "New launch", title: business, subtitle: "Get the brochure, prices and book a site visit on WhatsApp.", layout: "cover", buttonText: "Get brochure", message: "BROCHURE" }),
-    newSection("services", { heading: "Projects", items: [
-      { title: "2 BHK apartments", text: "From 1,050 sq ft", price: "From ₹65 L", image: "", buttonText: "Price list", message: "Hi, price list for 2 BHK?" },
-      { title: "3 BHK apartments", text: "From 1,450 sq ft", price: "From ₹92 L", image: "", buttonText: "Price list", message: "Hi, price list for 3 BHK?" }] }),
+    newSection("properties"),
     newSection("gallery"), newSection("form", { heading: "Book a site visit", tag: "site-visit" }), newSection("location")]),
   site("retail", "Shop / retail", "🛍️", "Catalog products, offers and order on WhatsApp", { primary: "#075E54", font: "Inter" }, business => [
     newSection("hero", { eyebrow: "Shop on WhatsApp", title: business, subtitle: "Browse, ask and order — all on WhatsApp.", layout: "split", buttonText: "Shop on WhatsApp", message: "CATALOG" }),

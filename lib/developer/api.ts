@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server"
+import crypto from "node:crypto"
 import { assertFeature, PlanLimitError } from "@/lib/billing/limits"
 import { FeatureLockedError } from "@/lib/billing/plans"
 import { InsufficientBalanceError } from "@/lib/billing/messaging"
@@ -17,18 +18,48 @@ export function apiHandler<P = Record<string, string>>(
   options?: { scope?: string }
 ) {
   return async (request: Request, route?: { params?: Promise<P> } | any) => {
+    let idempotency: { organizationId: string; key: string; requestHash: string } | null = null
     try {
-      let rawBody: string | undefined = undefined
-      if (request.headers.get("x-zkwa-signature")) {
+      const idempotencyKey = request.headers.get("idempotency-key")?.trim()
+      if (idempotencyKey && (idempotencyKey.length < 8 || idempotencyKey.length > 255))
+        return apiError(400, "invalid_idempotency_key", "Idempotency-Key must be 8–255 characters.")
+      let rawBody: string | undefined
+      if (request.headers.get("x-zkwa-signature") || idempotencyKey) {
         try {
           rawBody = await request.clone().text()
         } catch {}
       }
       const context = await authenticateApiKey(request, options?.scope, rawBody)
       await assertFeature(context.organizationId, "api")
+      if (idempotencyKey && !["GET", "HEAD", "OPTIONS"].includes(request.method.toUpperCase())) {
+        const url = new URL(request.url)
+        const requestHash = crypto.createHash("sha256").update(`${request.method.toUpperCase()}\n${url.pathname}\n${rawBody || ""}`).digest("hex")
+        await prisma.apiIdempotencyKey.deleteMany({ where: { organizationId: context.organizationId, key: idempotencyKey, expiresAt: { lt: new Date() } } })
+        try {
+          await prisma.apiIdempotencyKey.create({ data: { organizationId: context.organizationId, key: idempotencyKey, requestHash, statusCode: 0, response: {}, expiresAt: new Date(Date.now() + 24 * 60 * 60 * 1000) } })
+          idempotency = { organizationId: context.organizationId, key: idempotencyKey, requestHash }
+        } catch {
+          const existing = await prisma.apiIdempotencyKey.findUnique({ where: { organizationId_key: { organizationId: context.organizationId, key: idempotencyKey } } })
+          if (!existing || existing.requestHash !== requestHash)
+            return apiError(409, "idempotency_key_reused", "This Idempotency-Key was already used for a different request.")
+          if (!existing.statusCode) return apiError(409, "idempotency_in_progress", "A request with this Idempotency-Key is still running. Retry shortly.")
+          return NextResponse.json(existing.response, { status: existing.statusCode, headers: { "Idempotency-Replayed": "true" } })
+        }
+      }
       const resolvedParams = route && route.params ? await route.params : ({} as P)
-      return await handler(request, context, resolvedParams)
+      const response = await handler(request, context, resolvedParams)
+      if (idempotency) {
+        if (response.status >= 500) {
+          await prisma.apiIdempotencyKey.deleteMany({ where: { organizationId: idempotency.organizationId, key: idempotency.key, requestHash: idempotency.requestHash } })
+        } else {
+          let body: unknown = { ok: response.ok }
+          try { body = JSON.parse(await response.clone().text()) } catch {}
+          await prisma.apiIdempotencyKey.update({ where: { organizationId_key: { organizationId: idempotency.organizationId, key: idempotency.key } }, data: { statusCode: response.status, response: body as Prisma.InputJsonValue } })
+        }
+      }
+      return response
     } catch (error) {
+      if (idempotency) await prisma.apiIdempotencyKey.deleteMany({ where: { organizationId: idempotency.organizationId, key: idempotency.key, requestHash: idempotency.requestHash } }).catch(() => null)
       if (error instanceof ApiError) return apiError(error.status, error.code, error.message)
       if (error instanceof PlanLimitError) return apiError(402, `plan_${error.reason}`, error.message)
       if (error instanceof FeatureLockedError) return apiError(402, "plan_feature", error.message, { feature: error.feature })

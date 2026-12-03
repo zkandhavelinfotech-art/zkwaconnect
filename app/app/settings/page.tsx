@@ -265,6 +265,9 @@ export default function SettingsPage() {
             >
               API Keys &amp; Webhook Endpoints →
             </a>
+            <a href="/app/settings/enterprise" style={{ display: "inline-block", border: "1px solid #2563eb", color: "#1d4ed8", textDecoration: "none", borderRadius: 8, padding: "8px 16px", fontSize: 12, fontWeight: 700 }}>
+              Enterprise controls →
+            </a>
           </div>
         </section>
       </div>

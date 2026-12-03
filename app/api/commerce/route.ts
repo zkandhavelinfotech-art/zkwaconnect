@@ -30,7 +30,7 @@ export async function GET() {
 }
 
 const schema = z.discriminatedUnion("action", [
-  z.object({ action: z.literal("connect"), wabaId: z.string().min(1), catalogId: z.string().regex(/^\d+$/, "Catalog ID must be a numeric ID (e.g. 1290742346350527).") }),
+  z.object({ action: z.literal("connect"), wabaId: z.string().min(1), catalogId: z.string().regex(/^\d+$/, "Catalog ID must be numeric.") }),
   z.object({ action: z.literal("disconnect"), wabaId: z.string().min(1), catalogId: z.string().min(1) }),
   z.object({ action: z.literal("settings"), phoneId: z.string().min(1), cartEnabled: z.boolean(), catalogVisible: z.boolean() }),
 ])

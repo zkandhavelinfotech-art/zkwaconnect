@@ -2746,25 +2746,25 @@ export function WhatsAppOnboardingManagementModule() {
                   </strong>
                 </div>
                 <p style={{ margin: "0 0 10px", fontSize: 12, color: "#334155", lineHeight: 1.5 }}>
-                  Meta requires a number to be unlinked from the mobile app before connecting to the Cloud API to prevent OTP verification error <code>#133005</code>.
+                  Do not delete the mobile account automatically. First check whether Meta supports Business App Coexistence for this customer. If the number belongs to another WABA or BSP, use the migration path; only use Meta-directed deregistration as a last resort with the owner&apos;s approval.
                 </p>
                 <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(220px, 1fr))", gap: 10 }}>
                   <div style={{ background: "#ffffff", padding: "10px 12px", borderRadius: 8, border: "1px solid #bae6fd" }}>
-                    <div style={{ fontSize: 10.5, fontWeight: 800, color: "#0284c7", marginBottom: 3 }}>STEP 1: DELETE MOBILE ACCOUNT</div>
+                    <div style={{ fontSize: 10.5, fontWeight: 800, color: "#0284c7", marginBottom: 3 }}>STEP 1: IDENTIFY NUMBER OWNERSHIP</div>
                     <div style={{ fontSize: 11.5, color: "#334155", lineHeight: 1.4 }}>
-                      Open WhatsApp on phone &rarr; <strong>Settings &rarr; Account &rarr; Delete My Account</strong>.
+                      Choose <strong>Coexistence</strong> for Business App, <strong>Migration</strong> for another WABA/BSP, or <strong>New number</strong>. Do not delete the app account as a default action.
                     </div>
                   </div>
                   <div style={{ background: "#ffffff", padding: "10px 12px", borderRadius: 8, border: "1px solid #bae6fd" }}>
-                    <div style={{ fontSize: 10.5, fontWeight: 800, color: "#0284c7", marginBottom: 3 }}>STEP 2: WAIT 3-5 MINUTES</div>
+                    <div style={{ fontSize: 10.5, fontWeight: 800, color: "#0284c7", marginBottom: 3 }}>STEP 2: GET OWNER AUTHORIZATION</div>
                     <div style={{ fontSize: 11.5, color: "#334155", lineHeight: 1.4 }}>
-                      Wait <strong>3 to 5 minutes</strong> for Meta to release the phone number from mobile routing.
+                      Confirm the customer owns the Business Portfolio/WABA and approves any provider cutover. Previous-provider access is not removed automatically.
                     </div>
                   </div>
                   <div style={{ background: "#ffffff", padding: "10px 12px", borderRadius: 8, border: "1px solid #bae6fd" }}>
-                    <div style={{ fontSize: 10.5, fontWeight: 800, color: "#0284c7", marginBottom: 3 }}>STEP 3: PREPARE FOR OTP</div>
+                    <div style={{ fontSize: 10.5, fontWeight: 800, color: "#0284c7", marginBottom: 3 }}>STEP 3: COMPLETE META VERIFICATION</div>
                     <div style={{ fontSize: 11.5, color: "#334155", lineHeight: 1.4 }}>
-                      Ensure your SIM can receive SMS or Voice calls for the 6-digit Meta verification code.
+                      For a new or migrated Cloud API number, Meta may require SMS or voice verification and the two-step PIN. This is separate from a WhatsApp login OTP.
                     </div>
                   </div>
                 </div>

@@ -52,11 +52,11 @@ function cookieOptions(request: NextRequest) {
   return { httpOnly: true, secure: process.env.NODE_ENV === "production", sameSite: "lax" as const, maxAge: 600, path: "/", ...(domain ? { domain } : {}) }
 }
 
-function authorization(request: NextRequest, returnTo: string) {
+function authorization(request: NextRequest, returnTo: string, mode: "login" | "signup") {
   const clientId = process.env.GOOGLE_CLIENT_ID || process.env.NEXT_PUBLIC_GOOGLE_CLIENT_ID
   if (!clientId) return null
   const redirectUri = googleRedirectUri(request.nextUrl.origin)
-  const state = Buffer.from(JSON.stringify({ nonce: crypto.randomBytes(16).toString("hex"), returnTo })).toString("base64url")
+  const state = Buffer.from(JSON.stringify({ nonce: crypto.randomBytes(16).toString("hex"), returnTo, mode })).toString("base64url")
   const url = new URL("https://accounts.google.com/o/oauth2/v2/auth")
   url.searchParams.set("client_id", clientId)
   url.searchParams.set("redirect_uri", redirectUri)
@@ -72,7 +72,7 @@ function authorization(request: NextRequest, returnTo: string) {
 export async function GET(request: NextRequest) {
   const requested = request.nextUrl.searchParams.get("returnTo") || "/app/dashboard"
   const returnTo = requested.startsWith("/") && !requested.startsWith("//") ? requested : "/app/dashboard"
-  const auth = authorization(request, returnTo)
+  const auth = authorization(request, returnTo, "login")
   if (!auth) return NextResponse.redirect(new URL("/login?error=Google+Sign-In+is+not+configured", request.url))
   const response = NextResponse.redirect(auth.url)
   response.cookies.set("zk_google_oauth_state", auth.state, cookieOptions(request))
@@ -87,7 +87,10 @@ export async function POST(request: NextRequest) {
     const ip = await clientIp(), limit = LIMITS.signupIp(ip)
     await assertNotLocked(limit); await recordFailure(limit)
     await verifyTurnstile(draft.turnstileToken, ip)
-    const auth = authorization(request, "/onboarding")
+    // Once Google has verified the owner and the callback creates the isolated
+    // workspace, take the customer to the client WABA dashboard. The dashboard
+    // exposes the WABA/onboarding status and next action without a second hop.
+    const auth = authorization(request, "/app/dashboard", "signup")
     if (!auth) return NextResponse.json({ error: "Google Sign-In is not configured." }, { status: 409 })
     const response = NextResponse.json({ url: auth.url.toString() })
     const options = cookieOptions(request)

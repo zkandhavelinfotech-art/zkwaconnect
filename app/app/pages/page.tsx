@@ -47,6 +47,10 @@ export default function PagesListPage() {
         {!allowance.canCreate && <> · <a href="/app/billing" style={{ color: "#075e54", fontWeight: 700 }}>Upgrade for more</a></>}</div>}
     </div>
     {error && <div role="alert" style={{ padding: 11, background: "#fff1f0", color: "#9f2d22", borderRadius: 6, marginBottom: 14, fontSize: 13 }}>{error}</div>}
+    <section style={{ ...card, marginBottom: 18, display: "flex", alignItems: "center", justifyContent: "space-between", gap: 14, flexWrap: "wrap", borderColor: "#bfdbfe", background: "linear-gradient(115deg,#eff6ff,#f0fdfa)" }}>
+      <div><div style={{ fontSize: 12, color: "#075e54", fontWeight: 900, letterSpacing: ".07em" }}>WHATSAPP PAGES · REAL ESTATE</div><h2 style={{ margin: "4px 0", fontSize: 18 }}>Create a database-backed property mini website</h2><p style={{ margin: 0, fontSize: 13, color: "#475569" }}>Create the Real estate page, connect the customer&apos;s WABA number, publish it, then add sale and rental listings.</p></div>
+      <a href="/app/pages/real-estate" style={btn()}>Open Real Estate →</a>
+    </section>
 
     <section style={{ display: "grid", gap: 12, gridTemplateColumns: "repeat(auto-fit,minmax(min(100%,240px),1fr))", marginBottom: 18 }}>
       {(Object.keys(PAGE_TYPES) as PageType[]).map(type => <button key={type} type="button" disabled={!allowance?.canCreate} onClick={() => { setCreating(type); setTitle("") }}

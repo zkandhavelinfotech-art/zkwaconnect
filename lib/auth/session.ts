@@ -3,6 +3,7 @@ import { featureForApi } from "@/lib/billing/features"
 import { effectivePlan, lockedError } from "@/lib/billing/plans"
 import { cookies, headers } from "next/headers"
 import { apiPermission, PermissionError } from "@/lib/auth/permissions"
+import { allowsIp, clientIp } from "@/lib/auth/ip-allowlist"
 import { prisma }         from "@/lib/db/prisma"
 
 const COOKIE  = "zkwaconnect_session"
@@ -28,6 +29,13 @@ function hashToken(token: string) {
   return crypto.createHash("sha256")
     .update(token + (process.env.SESSION_SECRET ?? "dev-secret"))
     .digest("hex")
+}
+
+// Used only to identify the current session when a user manages their own devices.
+// The raw cookie value never leaves this module.
+export async function currentSessionTokenHash() {
+  const token = (await cookies()).get(COOKIE)?.value
+  return token ? hashToken(token) : null
 }
 
 export async function createSession(userId: string) {
@@ -83,6 +91,16 @@ export async function getSession() {
   const index = active ? list.findIndex(membership => membership.organizationId === active) : -1
   if (index > 0) list.unshift(...list.splice(index, 1))
   const request = await headers()
+  // Enforce a workspace's allowlist only when the deployment explicitly trusts
+  // its reverse-proxy address headers. This prevents clients from spoofing an IP.
+  if (list[0] && process.env.TRUST_PROXY_HEADERS === "true") {
+    const governance = await prisma.platformSetting.findUnique({ where: { key: `enterprise_governance_${list[0].organizationId}` }, select: { value: true } })
+    const config = governance?.value as { ipAllowlist?: { enabled?: boolean; entries?: unknown } } | undefined
+    if (config?.ipAllowlist?.enabled) {
+      const entries = Array.isArray(config.ipAllowlist.entries) ? config.ipAllowlist.entries.filter((value): value is string => typeof value === "string") : []
+      if (!allowsIp(entries, clientIp(request))) throw new PermissionError("This workspace only allows sign-in from approved IP addresses.")
+    }
+  }
   const path = request.get("x-zk-path"), method = request.get("x-zk-method")
   if (path && method && list[0]) {
     const denied = apiPermission(list[0].role, method, path)

@@ -231,11 +231,11 @@ export function FacebookPageAccessManager() {
     setNotice("")
     setCreatePageResult(null)
     try {
-      const res = await fetch("/api/meta/rta-connector", {
+      const res = await fetch("/api/meta/facebook-pages", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
-          action: "create_facebook_page",
+          action: "create_page",
           name: newPageName.trim(),
           category: newPageCategory,
           about: newPageAbout.trim(),
@@ -267,11 +267,11 @@ export function FacebookPageAccessManager() {
     setNotice("")
     setClaimPageResult(null)
     try {
-      const res = await fetch("/api/meta/rta-connector", {
+      const res = await fetch("/api/meta/facebook-pages", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
-          action: "claim_facebook_page",
+          action: "claim_page",
           pageId: pageToClaim,
           businessId: selectedBusinessId || data?.businessId || "",
         }),
@@ -295,17 +295,19 @@ export function FacebookPageAccessManager() {
     setError("")
     setNotice("")
     try {
-      const res = await fetch("/api/meta/rta-connector", {
+      const res = await fetch("/api/meta/facebook-pages", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
-          action: "auto_assign_agency_partner",
-          accessLevel: agencyAccessLevel,
+          action: "assign_partner",
+          pageId: partnerPageInput.trim() || targetPageInput.trim() || data?.managedPages?.[0]?.id || "",
           businessId: selectedBusinessId || data?.businessId || "",
-          partnerBusinessId: "246511357935583",
+          partnerBusinessId: partnerBizId.trim(),
+          permittedTasks: agencyAccessLevel === "full" ? ["MANAGE", "CREATE_CONTENT", "MODERATE", "MESSAGING", "ADVERTISE", "ANALYZE"] : ["ADVERTISE", "ANALYZE"],
         }),
       })
       const body = await res.json()
+      if (!res.ok || !body.ok) throw new Error(body.error || "Failed to assign the selected partner.")
       setAutoAssignResult(body)
       setNotice(body.message || `✓ Agency Partner (246511357935583) successfully updated with ${agencyAccessLevel === "full" ? "Full Control" : "Partial Access"}!`)
       await loadPages()

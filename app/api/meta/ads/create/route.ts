@@ -62,6 +62,13 @@ export async function GET() {
 }
 
 const locationSchema = z.object({ key: z.string().min(1).max(40), name: z.string().max(200), type: z.enum(["country", "region", "city"]), countryCode: z.string().optional() })
+const carouselCardSchema = z.object({
+  headline: z.string().trim().min(1).max(255),
+  description: z.string().trim().max(255).default(""),
+  imageUrl: z.string().trim().url().refine(value => /^https:\/\//i.test(value), "Carousel images must use HTTPS"),
+  destinationUrl: z.string().trim().url().optional().or(z.literal("")),
+  callToAction: z.string().min(2).max(40).optional(),
+})
 const createSchema = z.object({
   adType: z.enum(["WHATSAPP", "INSTAGRAM_DIRECT", "WEBSITE", "LEAD_FORM"]),
   name: z.string().trim().min(2).max(120),
@@ -90,8 +97,8 @@ const createSchema = z.object({
     leadFormId: z.string().regex(/^\d+$/).optional().or(z.literal("")),
     imageBase64: z.string().max(7_500_000).optional().default(""),
     imageName: z.string().max(200).default("ad-image.jpg"),
-    format: z.string().optional().default("single"),
-    cards: z.array(z.any()).optional(),
+    format: z.enum(["single", "carousel"]).optional().default("single"),
+    cards: z.array(carouselCardSchema).min(2).max(10).optional(),
   }),
 })
 
@@ -112,12 +119,36 @@ export async function POST(request: Request) {
       return NextResponse.json({ error: "Unauthorized ad account: You can only create campaigns in your workspace's assigned ad account." }, { status: 403 })
     }
 
+    // Do not trust a page or Instagram ID supplied by the browser. It must be
+    // accessible through the Meta connection belonging to this workspace.
+    const pages = await metaGraph<Edge<Page>>(
+      "me/accounts?fields=id,name,access_token,instagram_business_account{id}&limit=100",
+      accessToken,
+    ).catch(() => ({ data: [] as Page[] }))
+    const selectedPage = pages.data.find(page => page.id === input.pageId)
+    if (!selectedPage) {
+      return NextResponse.json({ error: "Unauthorized Facebook Page: reconnect Meta or select a Page assigned to this workspace." }, { status: 403 })
+    }
+    if (input.instagramUserId && selectedPage.instagram_business_account?.id !== input.instagramUserId) {
+      return NextResponse.json({ error: "The selected Instagram account is not linked to the selected Facebook Page." }, { status: 400 })
+    }
+    if (input.adType === "LEAD_FORM") {
+      const forms = await metaGraph<Edge<{ id: string }>>(
+        `${selectedPage.id}/leadgen_forms?fields=id&limit=100`, selectedPage.access_token || accessToken,
+      ).catch(() => ({ data: [] }))
+      if (!forms.data.some(form => form.id === input.creative.leadFormId)) {
+        return NextResponse.json({ error: "The selected Lead Form does not belong to the selected Facebook Page." }, { status: 403 })
+      }
+    }
+
     const type = AD_TYPES[input.adType as AdType]
     if (input.targeting.ageMin > input.targeting.ageMax) return NextResponse.json({ error: "Minimum age must be below maximum age." }, { status: 400 })
     if (input.adType === "WEBSITE" && !input.creative.websiteUrl) return NextResponse.json({ error: "Add the website URL people should visit." }, { status: 400 })
     if (input.adType === "LEAD_FORM" && !input.creative.leadFormId) return NextResponse.json({ error: "Choose a Lead Form." }, { status: 400 })
     if (input.adType === "INSTAGRAM_DIRECT" && !input.instagramUserId) return NextResponse.json({ error: "This Page has no linked Instagram account." }, { status: 400 })
     if (!type.ctas.some(cta => cta.value === input.creative.callToAction)) return NextResponse.json({ error: "Choose a valid button." }, { status: 400 })
+    if (input.creative.format === "carousel" && (!input.creative.cards || input.creative.cards.length < 2)) return NextResponse.json({ error: "Add at least two complete carousel cards." }, { status: 400 })
+    if (input.creative.format === "single" && !input.creative.imageBase64) return NextResponse.json({ error: "Upload an image before creating a single-image ad." }, { status: 400 })
 
     const account = await metaGraph<{ currency?: string }>(`${input.adAccountId}?fields=currency`, accessToken)
     const post = <T>(path: string, body: Record<string, unknown>) => metaGraph<T>(path, accessToken, {
@@ -152,7 +183,7 @@ export async function POST(request: Request) {
         ? "https://api.whatsapp.com/send"
         : isInstagram
         ? "https://www.instagram.com/"
-        : (input.creative.websiteUrl || "https://smeram-naturals.in")
+        : input.creative.websiteUrl
 
       linkData = {
         message: input.creative.primaryText,
@@ -162,7 +193,7 @@ export async function POST(request: Request) {
             ? "https://api.whatsapp.com/send"
             : isInstagram
             ? "https://www.instagram.com/"
-            : (card.destinationUrl || input.creative.websiteUrl || "https://smeram-naturals.in")
+            : (card.destinationUrl || input.creative.websiteUrl)
 
           const cardCta = isWhatsApp
             ? { type: cta, value: { app_destination: "WHATSAPP" } }
@@ -174,7 +205,7 @@ export async function POST(request: Request) {
             name: card.headline || "Product",
             description: card.description || "",
             link: cardLink,
-            picture: card.imageUrl?.startsWith("http") ? card.imageUrl : `https://smeram-naturals.in${card.imageUrl || "/img/smeram/product-hair-oil.jpg"}`,
+            picture: card.imageUrl,
             call_to_action: cardCta,
           }
         }),

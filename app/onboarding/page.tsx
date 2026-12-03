@@ -46,6 +46,7 @@ export default function SetupWizardPage() {
             {" · "}<a href="/api/auth/logout?next=/login" style={{ color: "#075E54", fontWeight: 700 }}>Not you?</a></>} />
 
         {intent === "MIGRATE" && <Notice tone="warning"><strong>Migration request:</strong> Move {status.onboardingRequest.migrationPhone || "your WhatsApp number"} from {status.onboardingRequest.currentProvider || "the current provider"} to ZKWAConnect. Connect the Meta owner account first, then run the migration checks below.</Notice>}
+        {!done.phone && <Notice tone="warning"><strong>Number ownership check:</strong> Never delete the WhatsApp account just because a number is already registered. Existing WABA/provider numbers use migration or partner access; WhatsApp Business App numbers may use Coexistence; only a new/released number proceeds to Cloud API registration.</Notice>}
         {intent === "ISSUE_HELP" && <Notice tone="warning"><strong>Support request received:</strong> {status.onboardingRequest.issueType || "WABA issue"}. A high-priority ticket was created for the ZKWAConnect team. Initial review target: one business day. You may still connect Meta below so support can diagnose the account faster.</Notice>}
 
         {done.meta && (

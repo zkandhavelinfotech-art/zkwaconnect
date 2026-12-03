@@ -227,29 +227,18 @@ export async function GET(request: NextRequest) {
   })
   const storedDevApps = devAppsSetting?.value ? (typeof devAppsSetting.value === "string" ? JSON.parse(devAppsSetting.value) : devAppsSetting.value) : []
 
-  // Ensure Primary App from env is included
   const developerApps = [
-    {
-      appId: env.META_APP_ID || "1710743377107186",
-      name: "rtawaba-zkwaconnect (Tech Provider Primary)",
-      category: "Education / Tech Provider",
+    ...(env.META_APP_ID ? [{
+      appId: env.META_APP_ID,
+      name: "Configured Tech Provider App",
+      category: "Business",
       isPrimary: true,
       graphVersion: version(),
       appSecretConfigured: Boolean(env.META_APP_SECRET),
       verifyTokenConfigured: Boolean(env.META_VERIFY_TOKEN),
-      mode: "LIVE",
-    },
-    {
-      appId: "279300517862174",
-      name: "Sai Mangala HomeCare Service / ZK Master",
-      category: "Business",
-      isPrimary: false,
-      graphVersion: "v21.0",
-      appSecretConfigured: true,
-      verifyTokenConfigured: true,
-      mode: "LIVE",
-    },
-    ...(Array.isArray(storedDevApps) ? storedDevApps.filter((a: any) => a.appId !== env.META_APP_ID && a.appId !== "279300517862174") : []),
+      mode: "CONFIGURED",
+    }] : []),
+    ...(Array.isArray(storedDevApps) ? storedDevApps.filter((a: any) => a.appId !== env.META_APP_ID) : []),
   ]
 
   // -------------------------------------------------------------------------
@@ -267,36 +256,9 @@ export async function GET(request: NextRequest) {
   })
   const activeToken = activeConn?.accessTokenEncrypted ? decryptMetaToken(activeConn.accessTokenEncrypted) : null
 
-  const businessPortfolios = [
-    {
-      id: "246511357935583",
-      name: "ZKandhavel Infotech Pvt. Ltd. (Agency Tech Provider)",
-      role: "TECH_PROVIDER",
-      verificationStatus: "VERIFIED",
-      twoFactorRequired: true,
-      primaryPage: "ZKandhavel Infotech",
-      deepLinks: {
-        settings: "https://business.facebook.com/latest/settings?business_id=246511357935583",
-        whatsapp: "https://business.facebook.com/latest/whatsapp_manager/phone_numbers?business_id=246511357935583",
-        partners: "https://business.facebook.com/latest/settings/partners?business_id=246511357935583",
-      },
-    },
-    {
-      id: "1185206983626614",
-      name: "Recruitment Training Academy -RTA (Client Portfolio)",
-      role: "CLIENT",
-      verificationStatus: "NOT_VERIFIED",
-      twoFactorRequired: false,
-      primaryPage: "Recruitment Training Academy",
-      deepLinks: {
-        settings: "https://business.facebook.com/latest/settings?business_id=1185206983626614",
-        whatsapp: "https://business.facebook.com/latest/whatsapp_manager/phone_numbers?business_id=1185206983626614",
-        paymentSettings: "https://business.facebook.com/latest/whatsapp_manager/payment_settings?business_id=1185206983626614",
-        partners: "https://business.facebook.com/latest/settings/partners?business_id=1185206983626614",
-      },
-    },
-    ...(Array.isArray(storedPortfolios) ? storedPortfolios.filter((p: any) => p.id !== "246511357935583" && p.id !== "1185206983626614") : []),
-  ]
+  // Inventory is sourced only from the authenticated Meta connection or an
+  // explicitly stored platform record. Never seed another customer's assets.
+  const businessPortfolios = Array.isArray(storedPortfolios) ? [...storedPortfolios] : []
 
   // Dynamically discover portfolios from Meta Graph API
   if (activeToken) {
@@ -333,27 +295,7 @@ export async function GET(request: NextRequest) {
   })
   const storedAdAccounts = adAccountsSetting?.value ? (typeof adAccountsSetting.value === "string" ? JSON.parse(adAccountsSetting.value) : adAccountsSetting.value) : []
 
-  const adAccounts = [
-    {
-      id: "act_390218491028340",
-      name: "ZKandhavel Infotech Master Ads",
-      portfolioId: "246511357935583",
-      currency: "INR",
-      timezone: "Asia/Kolkata",
-      status: "ACTIVE",
-      linkedWabaId: "107716145657481",
-    },
-    {
-      id: "act_1185206983626614",
-      name: "RTA CTWA Lead Campaign Ads",
-      portfolioId: "1185206983626614",
-      currency: "INR",
-      timezone: "Asia/Kolkata",
-      status: "ACTIVE",
-      linkedWabaId: "1290742346350527",
-    },
-    ...(Array.isArray(storedAdAccounts) ? storedAdAccounts : []),
-  ]
+  const adAccounts = Array.isArray(storedAdAccounts) ? [...storedAdAccounts] : []
 
   // Dynamically discover ad accounts from Meta Graph API
   if (activeToken) {
@@ -390,8 +332,8 @@ export async function GET(request: NextRequest) {
   })
 
   const wabaAccounts = dbWabas.map((w) => {
-    const isRta = w.wabaId === "1290742346350527"
-    const isZkMaster = w.wabaId === "107716145657481"
+    const isRta = false
+    const isZkMaster = false
     const approvedTemplates = w.templates.filter((t) => t.status === "APPROVED" || t.status === "approved").length
     const totalTemplates = w.templates.length
 
@@ -401,13 +343,13 @@ export async function GET(request: NextRequest) {
       name: w.name,
       organizationName: w.organization.name,
       organizationId: w.organizationId,
-      metaBusinessId: w.metaBusinessId || (isRta ? "1185206983626614" : isZkMaster ? "246511357935583" : null),
+      metaBusinessId: w.metaBusinessId || null,
       status: w.status,
       currency: w.currency || "INR",
       timezone: w.timezone || "Asia/Kolkata",
       // WhatsApp Account Layer
       whatsappAccount: {
-        verificationStatus: w.verificationStatus || (isZkMaster ? "VERIFIED" : "APPROVED"),
+        verificationStatus: w.verificationStatus || "UNKNOWN",
         phoneNumbers: w.phoneNumbers.map((p) => ({
           id: p.id,
           phoneNumberId: p.phoneNumberId,
@@ -416,7 +358,7 @@ export async function GET(request: NextRequest) {
           qualityRating: p.qualityRating || "GREEN",
           messagingLimit: p.messagingLimit || "TIER_250",
           status: p.status,
-          isPinEnabled: p.phoneNumberId === "1065285676669805" ? true : true, // Registered via script
+          isPinEnabled: null,
         })),
       },
       // Messaging Account Layer (Cloud API Engine)
@@ -455,30 +397,14 @@ export async function GET(request: NextRequest) {
     name: u.name,
     email: u.email,
     role: u.adminRole,
-    assignedPortfolios: ["246511357935583", "1185206983626614"],
+    assignedPortfolios: [],
     messagingAccess: true,
   }))
 
   // -------------------------------------------------------------------------
   // 7. PARTNERS & BSP COEXISTENCE
   // -------------------------------------------------------------------------
-  const partners = [
-    {
-      id: "partner_zkandhavel",
-      partnerName: "ZKandhavel Infotech Pvt. Ltd.",
-      partnerId: "246511357935583",
-      relationship: "TECH_PROVIDER",
-      clientPortfolios: ["1185206983626614", "1772994176759012"],
-      creditLineSharingEnabled: true,
-      coexistenceStatus: {
-        wabaId: "1290742346350527",
-        phone: "+91 77957 83535",
-        previousBsp: "AiSensy (App 799369954601524)",
-        status: "LOCKED_PREVIOUS_BSP",
-        releaseActionAvailable: true,
-      },
-    },
-  ]
+  const partners: Array<Record<string, unknown>> = []
 
   return NextResponse.json({
     checks,

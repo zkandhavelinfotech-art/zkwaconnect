@@ -34,6 +34,17 @@ type SignupDraft = {
   acceptTerms: true
 }
 
+function businessRegistrationUrl(appOrigin: string, email: string, name: string, reason: "new_google_account" | "missing_workspace") {
+  const url = new URL("/register", appOrigin)
+  // These values are display-only convenience values. Registration still has
+  // to complete business data, accept the terms and run its server-side checks.
+  url.searchParams.set("email", email)
+  url.searchParams.set("name", name)
+  url.searchParams.set("google", "verified")
+  url.searchParams.set("reason", reason)
+  return url
+}
+
 // GET /api/auth/callback/google
 // Handles Google OAuth 2.0 authorization code exchange and auto-provisions session and workspace.
 export async function GET(request: NextRequest) {
@@ -45,10 +56,6 @@ export async function GET(request: NextRequest) {
   const expectedState = request.cookies.get("zk_google_oauth_state")?.value
   const draftCookie = request.cookies.get("zk_google_signup_draft")?.value
   let signupDraft: SignupDraft | null = null
-  if (draftCookie) {
-    try { signupDraft = JSON.parse(Buffer.from(draftCookie, "base64url").toString("utf-8")) as SignupDraft }
-    catch { signupDraft = null }
-  }
 
   if (error) {
     return NextResponse.redirect(
@@ -68,15 +75,24 @@ export async function GET(request: NextRequest) {
 
   // Parse state to recover returnTo destination
   let returnTo = "/app/dashboard"
+  let signupFlow = false
   if (state) {
     try {
       const decoded = JSON.parse(Buffer.from(state, "base64url").toString("utf-8"))
       if (decoded?.returnTo && typeof decoded.returnTo === "string" && decoded.returnTo.startsWith("/")) {
         returnTo = decoded.returnTo
       }
+      signupFlow = decoded?.mode === "signup"
     } catch {
       // If state is not JSON base64url, keep default returnTo
     }
+  }
+  // A registration draft is only valid for a state created by the business
+  // registration form. This prevents a stale browser cookie from changing a
+  // normal Google login into a client-workspace signup.
+  if (signupFlow && draftCookie) {
+    try { signupDraft = JSON.parse(Buffer.from(draftCookie, "base64url").toString("utf-8")) as SignupDraft }
+    catch { signupDraft = null }
   }
 
   const clientId = process.env.GOOGLE_CLIENT_ID || process.env.NEXT_PUBLIC_GOOGLE_CLIENT_ID || ""
@@ -130,7 +146,9 @@ export async function GET(request: NextRequest) {
     const email = profile.email.toLowerCase().trim()
     const name = profile.name || email.split("@")[0]
 
-    // 3. Locate or create User
+    // 3. Look up the Google email in the client-account tables. A normal
+    // Google sign-in must never silently create a user or a tenant: customers
+    // first register their business and WABA requirement.
     let user = await prisma.user.findUnique({
       where: { email },
       include: {
@@ -142,7 +160,7 @@ export async function GET(request: NextRequest) {
     })
 
     if (!user && !signupDraft) {
-      return NextResponse.redirect(new URL(`/register?error=${encodeURIComponent("Complete the business registration before using Google for the first time.")}`, appOrigin))
+      return NextResponse.redirect(businessRegistrationUrl(appOrigin, email, name, "new_google_account"))
     }
 
     if (!user) {
@@ -179,11 +197,21 @@ export async function GET(request: NextRequest) {
       )
     }
 
+    // Platform owners do not enter a tenant's WABA workspace after Google
+    // sign-in. Their destination is the SaaS owner portal, regardless of
+    // whether they also belong to internal/client workspaces. Ignore a signup
+    // draft for an existing admin, so a stale/accidental registration flow
+    // cannot alter one of their workspaces.
+    if (user.adminRole !== "NONE") {
+      signupDraft = null
+      returnTo = "/admin/dashboard"
+    }
+
     // 4. Ensure user has at least one active Workspace Organization
     let targetOrgId = user.memberships[0]?.organizationId
 
     if (!targetOrgId && !signupDraft) {
-      return NextResponse.redirect(new URL(`/register?error=${encodeURIComponent("Complete your business details to create a workspace.")}`, appOrigin))
+      return NextResponse.redirect(businessRegistrationUrl(appOrigin, email, name, "missing_workspace"))
     }
 
     if (!targetOrgId) {

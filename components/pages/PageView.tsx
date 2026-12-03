@@ -73,6 +73,7 @@ export function PageView({ sections, theme, mode, whatsappNumber, poweredBy, pag
                 {item.image && /* eslint-disable-next-line @next/next/no-img-element */ <img src={item.image} alt="" />}
                 <div className="zkp-card-body"><h3>{item.name}</h3>{item.price && <div className="zkp-price">{item.price}</div>}{button(str(p.buttonText) || "Order on WhatsApp", section.id, i)}</div></article>)}</div>
                 : editor ? <div className="zkp-empty">Choose products from your WhatsApp catalog in the panel on the right →</div> : null}</>)
+          case "properties": return wrap(<PropertyListings section={section} mode={mode} whatsappNumber={whatsappNumber} />)
           case "form": return wrap(<LeadForm section={section} mode={mode} />)
           case "cta":
             return wrap(<div className="zkp-cta-box"><h2>{str(p.title)}</h2>{str(p.text) && <p>{str(p.text)}</p>}{button(str(p.buttonText), section.id, -1, "light")}</div>)
@@ -112,6 +113,26 @@ export function PageView({ sections, theme, mode, whatsappNumber, poweredBy, pag
 
 function Heading({ title, intro }: { title: string; intro?: string }) {
   return title || intro ? <div className="zkp-head">{title && <h2>{title}</h2>}{intro && <p className="zkp-muted">{intro}</p>}</div> : null
+}
+
+type PublicListing = { id: string; intent: string; title: string; location: string; propertyType: string; price: string | null; bedrooms: number | null; details: string; images: unknown }
+function PropertyListings({ section, mode, whatsappNumber }: { section: Section; mode: ViewMode; whatsappNumber: string | null }) {
+  const [listings, setListings] = useState<PublicListing[]>([])
+  const [error, setError] = useState("")
+  useEffect(() => {
+    if (mode.kind !== "public") return
+    fetch(`/api/public/pages/${mode.slug}/properties`).then(response => response.ok ? response.json() : Promise.reject()).then(body => setListings(body.listings || [])).catch(() => setError("Listings are temporarily unavailable."))
+  }, [mode])
+  const p = section.props
+  if (mode.kind === "editor") return <><Heading title={str(p.heading)} intro={str(p.intro)} /><div className="zkp-empty">Create and publish listings from Real Estate in the workspace menu. Published listings will appear here.</div></>
+  return <><Heading title={str(p.heading)} intro={str(p.intro)} />
+    {error ? <div className="zkp-error">{error}</div> : listings.length ? <div className="zkp-grid">{listings.map(listing => {
+      const image = Array.isArray(listing.images) && typeof listing.images[0] === "string" ? listing.images[0] : ""
+      const message = `Hi! I am interested in ${listing.title} (${listing.location}). Please share more details.`
+      return <article key={listing.id} className="zkp-card">{image && /* eslint-disable-next-line @next/next/no-img-element */ <img src={image} alt={listing.title} />}
+        <div className="zkp-card-body"><div className="zkp-property-kind">{listing.intent === "RENT" ? "For rent" : listing.intent === "BUY" ? "Buyer requirement" : listing.intent === "RENT_NEED" ? "Tenant requirement" : "For sale"}</div><h3>{listing.title}</h3><p>{listing.propertyType} · {listing.location}{listing.bedrooms ? ` · ${listing.bedrooms} BHK` : ""}</p>{listing.price && <div className="zkp-price">{listing.price}</div>}<p className="zkp-property-details">{listing.details}</p><a className="zkp-btn zkp-btn-solid" href={waLink(whatsappNumber, message)}><WaIcon /> {str(p.buttonText) || "Enquire on WhatsApp"}</a></div>
+      </article>
+    })}</div> : <div className="zkp-empty">No properties are available right now. Send us a WhatsApp message to share what you need.</div>}</>
 }
 
 function Qr({ value }: { value: string }) {
@@ -180,7 +201,7 @@ const CSS = `
 .zkp-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:16px}
 .zkp-card{border:1px solid #0000001a;border-radius:16px;overflow:hidden;background:#fff;color:#111b21;display:flex;flex-direction:column}
 .zkp-card img{width:100%;height:180px;object-fit:cover}.zkp-card-body{padding:16px;display:flex;flex-direction:column;gap:4px;flex:1}.zkp-card-body .zkp-btn{margin-top:auto;align-self:flex-start}
-.zkp-price{font-weight:800;color:var(--p);font-size:17px;margin-bottom:6px}
+.zkp-price{font-weight:800;color:var(--p);font-size:17px;margin-bottom:6px}.zkp-property-kind{font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:.08em;color:var(--p)}.zkp-property-details{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
 .zkp-cta .zkp-cta-box{background:var(--p);color:#fff;border-radius:20px;padding:34px 22px;text-align:center}
 .zkp-faq{border-bottom:1px solid #0000001a;padding:12px 0}.zkp-faq summary{font-weight:700;cursor:pointer}.zkp-faq p{margin:8px 0 0;opacity:.85}
 .zkp-quote{margin:0;border:1px solid #0000001a;border-radius:16px;padding:18px;background:#fff;color:#111b21}.zkp-stars{color:#f59e0b;letter-spacing:2px}.zkp-quote cite{font-style:normal;font-weight:700;font-size:14px}

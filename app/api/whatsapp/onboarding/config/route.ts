@@ -11,7 +11,7 @@ export async function GET() {
   const appId = process.env.NEXT_PUBLIC_META_APP_ID || process.env.META_APP_ID || ""
   const configId = process.env.NEXT_PUBLIC_META_CONFIG_ID || process.env.META_CONFIG_ID || ""
   const graphVersion = process.env.META_GRAPH_API_VERSION || "v25.0"
-  const agencyId = process.env.META_AGENCY_BUSINESS_ID || "246511357935583" // Zkandhavel Infotech Private Limited
+  const agencyId = process.env.META_AGENCY_BUSINESS_ID || ""
   const redirectUri = process.env.META_OAUTH_REDIRECT_URI || "https://watsapp.zkwaconnect.in/api/meta/oauth/callback"
 
   return NextResponse.json({

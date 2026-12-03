@@ -19,8 +19,7 @@ export default function MetaConnectPage() {
             "I've decided my business display name",
           ]}/>
           <div style={{marginTop:14}}>
-            <Notice tone="warning">If your number is active on the WhatsApp or WhatsApp Business <strong>app</strong>, delete that account first
-              (WhatsApp → Settings → Account → Delete account). A number can't be on the app and the API at the same time.</Notice>
+            <Notice tone="warning"><strong>Do not delete a WhatsApp account by default.</strong> If the number is already on a WABA or another provider, use the migration path after Meta login. If it is in WhatsApp Business App, check the supported Coexistence path first. Delete or deregister only when Meta explicitly requires it and the business owner has approved the impact.</Notice>
           </div>
         </Card>
         <Card title="What happens next">

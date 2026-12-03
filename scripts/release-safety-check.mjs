@@ -1,0 +1,43 @@
+import assert from "node:assert/strict"
+import fs from "node:fs"
+import path from "node:path"
+
+const root = process.cwd()
+const read = relative => fs.readFileSync(path.join(root, relative), "utf8")
+const failures = []
+const check = (condition, message) => { if (!condition) failures.push(message) }
+const files = directory => fs.readdirSync(directory, { withFileTypes: true }).flatMap(entry => {
+  const target = path.join(directory, entry.name)
+  return entry.isDirectory() ? files(target) : [target]
+})
+
+const retiredConnector = read("app/api/meta/rta-connector/route.ts")
+check(!/RTA_(WABA|APP|BUSINESS|PRIMARY|DEFAULT)/.test(retiredConnector), "Customer-specific RTA Meta asset constants must not exist.")
+check(!/\b(?:1185206983626614|1290742346350527|1065285676669805|246511357935583)\b/.test(retiredConnector), "A fixed customer Meta asset ID was found in the retired connector.")
+
+const apiSource = files(path.join(root, "app", "api"))
+  .filter(file => file.endsWith(".ts"))
+  .map(file => fs.readFileSync(file, "utf8"))
+  .join("\n")
+check(!/\b(?:1185206983626614|1290742346350527|1065285676669805|246511357935583|1710743377107186)\b/.test(apiSource), "A fixed customer or Meta app asset ID was found in an API route.")
+
+const readme = read("README.md")
+check(!/demo1234|admin2026!/i.test(readme), "README must not publish default credentials.")
+
+const legacyWebhook = read("app/api/whatsapp/webhooks/meta/route.ts")
+check(/status:\s*410/.test(legacyWebhook), "Legacy webhook URL must be retired rather than accept unsigned requests.")
+
+const canonicalWebhook = read("app/api/webhooks/whatsapp/route.ts")
+check(/signatureIsValid/.test(canonicalWebhook), "Canonical WhatsApp webhook must validate Meta signatures.")
+check(!/META_VERIFY_TOKEN\s*\|\|/.test(canonicalWebhook), "Canonical webhook must not use a default verification token.")
+
+const audienceSource = read("lib/meta/audiences.ts")
+check(!/syntheticId|simulate success|approximateCount:\s*450000/.test(audienceSource), "Audience operations must not fabricate Meta audience IDs or counts.")
+
+try {
+  assert.equal(failures.length, 0, failures.join("\n"))
+  console.log("Release safety checks passed.")
+} catch (error) {
+  console.error(error.message)
+  process.exit(1)
+}

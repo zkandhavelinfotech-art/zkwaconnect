@@ -2,6 +2,9 @@ import { NextRequest, NextResponse } from "next/server"
 import { prisma } from "@/lib/db/prisma"
 import { getOnboardingOrganizationId } from "@/lib/onboarding/context"
 import { requireMember } from "@/lib/auth/member"
+import { getMetaAccessToken } from "@/lib/onboarding/context"
+import { getScopedAdAccounts } from "@/lib/meta/ad-account-scope"
+import { metaGraph } from "@/lib/meta/graph"
 import {
   getOrCreateCustomAudience,
   uploadUsersToCustomAudience,
@@ -48,10 +51,16 @@ export async function POST(req: NextRequest) {
     const action = String(body.action || "sync_custom_audience").trim()
     const adAccountId = String(body.adAccountId || "").trim()
     if (!/^act_\d+$/.test(adAccountId)) return NextResponse.json({ error: "Select an accessible Meta ad account." }, { status: 400 })
+    const token = await getMetaAccessToken(organizationId)
+    if (!token) return NextResponse.json({ error: "Connect Meta before managing audiences." }, { status: 409 })
+    const liveAccounts = await metaGraph<{ data: Array<{ id: string; name?: string; business?: { id?: string } }>}>("me/adaccounts?fields=id,name,business&limit=100", token)
+    const { accounts } = await getScopedAdAccounts(organizationId, liveAccounts.data)
+    if (!accounts.some(account => account.id === adAccountId)) return NextResponse.json({ error: "This ad account is not assigned to the active workspace." }, { status: 403 })
 
     // 1-CLICK LOOKALIKE AUDIENCE GENERATION
     if (action === "create_lookalike") {
-      const seedAudienceId = String(body.seedAudienceId || "120215891482910481_aud").trim()
+      const seedAudienceId = String(body.seedAudienceId || "").trim()
+      if (!/^\d+$/.test(seedAudienceId)) return NextResponse.json({ error: "Select a real Meta Custom Audience as the Lookalike source." }, { status: 400 })
       const ratio = Number(body.ratio) || 0.01 // 1% Lookalike default
       const country = String(body.country || "IN").trim().toUpperCase()
       const percentage = Math.round(ratio * 100)

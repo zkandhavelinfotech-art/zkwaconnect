@@ -12,8 +12,7 @@ export default function PhoneRegistrationPage() {
       description={wabaName ? `Choose a number from ${wabaName}. Verify it with a 6-digit code from Meta (skipped if Meta already verified it), then set a PIN.` : "Choose a number, verify it with Meta, then set a PIN."}
       badges={["SMS or voice code", "India +91 ready", "Messaging limits grow automatically"]}
       aside={<>
-        <Notice tone="warning"><strong>Before you begin:</strong> the number must not be registered on the WhatsApp or WhatsApp Business app.
-          If it is, delete that account first (WhatsApp → Settings → Account → Delete account).</Notice>
+        <Notice tone="warning"><strong>Before you begin:</strong> do not delete an existing WhatsApp account merely because the number is registered. Select or migrate the existing WABA/provider number first; use Business App Coexistence when it is available. This step is for a new number or a number Meta has already prepared for Cloud API registration.</Notice>
         <Card title="How it works">
           <StepList items={[
             {title:"Pick the number", body:"Numbers are added to your WABA in Meta's WhatsApp Manager. They appear here automatically."},

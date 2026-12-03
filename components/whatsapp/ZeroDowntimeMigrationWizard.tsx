@@ -32,18 +32,18 @@ export default function ZeroDowntimeMigrationWizard({
 }) {
   const [presets, setPresets] = useState<PresetClient[]>([])
   const hasRegistrationDraft = Boolean(initialClientName || initialPhone || initialProvider || initialWabaId)
-  const [selectedPresetId, setSelectedPresetId] = useState<string>(hasRegistrationDraft ? "custom" : "saimangala")
+  const [selectedPresetId, setSelectedPresetId] = useState<string>("custom")
   const [step, setStep] = useState<1 | 2 | 3 | 4>(1)
   const [loading, setLoading] = useState(false)
   const [notice, setNotice] = useState<string | null>(null)
   const [error, setError] = useState<string | null>(null)
 
   // Form State
-  const [clientName, setClientName] = useState(initialClientName || "Sai Mangala Homecare Service")
-  const [phoneNumber, setPhoneNumber] = useState(initialPhone || "+91 73580 12119")
+  const [clientName, setClientName] = useState(initialClientName)
+  const [phoneNumber, setPhoneNumber] = useState(initialPhone)
   const [wabaId, setWabaId] = useState(initialWabaId)
-  const [businessId, setBusinessId] = useState(hasRegistrationDraft ? "" : "106443145765734")
-  const [currentBsp, setCurrentBsp] = useState(initialProvider || "Interakt / Meta Direct")
+  const [businessId, setBusinessId] = useState("")
+  const [currentBsp, setCurrentBsp] = useState(initialProvider || "OTHER")
   const [codeMethod, setCodeMethod] = useState<"SMS" | "VOICE">("SMS")
 
   // Diagnostics & Execution State
@@ -56,6 +56,7 @@ export default function ZeroDowntimeMigrationWizard({
   const [transferPhoneId, setTransferPhoneId] = useState("")
   const [migrationResult, setMigrationResult] = useState<any>(null)
   const [creatingWaba, setCreatingWaba] = useState(false)
+  const [coexistenceResult, setCoexistenceResult] = useState<any>(null)
 
   const handleCreateNewWaba = async () => {
     setCreatingWaba(true)
@@ -172,6 +173,23 @@ export default function ZeroDowntimeMigrationWizard({
     } finally {
       setLoading(false)
     }
+  }
+
+  const handleCoexistenceCheck = async () => {
+    if (!phoneNumber.trim()) return setError("Enter the WhatsApp Business App number first.")
+    setLoading(true); setError(null); setNotice(null)
+    try {
+      const res = await fetch("/api/whatsapp/migration", {
+        method: "POST", headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ action: "coexistence_check", phone: phoneNumber, ownerAuthorized: true, businessAppStillActive: true }),
+      })
+      const body = await res.json()
+      if (!res.ok) throw new Error(body.error || "Could not check coexistence readiness.")
+      setCoexistenceResult(body)
+      setNotice(body.message)
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Could not check coexistence readiness.")
+    } finally { setLoading(false) }
   }
 
   // 2. Execute Zero-Downtime Partner Coexistence Link
@@ -471,6 +489,13 @@ export default function ZeroDowntimeMigrationWizard({
       {/* STEP 2: PRE-CHECK DIAGNOSTICS & PATH SELECTION */}
       {step === 2 && diagnostics && (
         <div style={{ display: "grid", gap: 16 }}>
+          <div style={{ background: "#ecfdf5", border: "1px solid #86efac", borderRadius: 8, padding: 14, color: "#14532d", display: "grid", gap: 8 }}>
+            <strong style={{ fontSize: 13 }}>Using WhatsApp Business App on this same number?</strong>
+            <span style={{ fontSize: 12, lineHeight: 1.5 }}>Use official Meta Business App Coexistence first. It keeps the app active and does not transfer or deregister the number. Meta decides eligibility and sync behavior during Embedded Signup.</span>
+            <label style={{ display: "flex", gap: 8, alignItems: "flex-start", fontSize: 11 }}><input type="checkbox" checked={migrationAuthorized} onChange={e => setMigrationAuthorized(e.target.checked)} />I am the owner or authorized administrator, and the WhatsApp Business App will remain active.</label>
+            <button type="button" onClick={handleCoexistenceCheck} disabled={loading || !migrationAuthorized} style={{ width: "fit-content", background: "#047857", color: "#fff", border: 0, borderRadius: 6, padding: "8px 12px", fontWeight: 800, cursor: loading ? "not-allowed" : "pointer" }}>Check coexistence and continue to Meta</button>
+            {coexistenceResult && <div style={{ fontSize: 11, background: "#fff", borderRadius: 6, padding: 8 }}>{coexistenceResult.message}{coexistenceResult.embeddedSignupReady && <> <a href={coexistenceResult.nextStep} style={{ fontWeight: 800, color: "#047857" }}>Open Meta connection →</a></>}</div>}
+          </div>
           <div style={{ background: "#1e293b", border: "1px solid #334155", borderRadius: 8, padding: 14 }}>
             <h4 style={{ margin: "0 0 10px", fontSize: 14, fontWeight: 800, color: "#fff" }}>
               Diagnostic Results for {diagnostics.formattedPhone}
@@ -526,11 +551,11 @@ export default function ZeroDowntimeMigrationWizard({
                   </span>
                 </div>
                 <h4 style={{ margin: "0 0 6px", fontSize: 14, fontWeight: 800, color: "#fff" }}>
-                  Path A: Partner WABA Coexistence
+                  Path A: Existing WABA Partner Access
                 </h4>
                 <p style={{ fontSize: 12, color: "#cbd5e1", lineHeight: 1.5, margin: 0 }}>
-                  Client WABA is shared with Zkandhavel Infotech Tech Provider without moving the phone number. 
-                  The number stays on its current WABA while partner access is added. No previous-provider access is removed automatically.
+                  Share an existing Cloud API WABA with the configured Tech Provider without moving the phone number.
+                  This is different from WhatsApp Business App Coexistence above. No previous-provider access is removed automatically.
                 </p>
                 {wabaId ? (
                   <div style={{ marginTop: 12, fontSize: 11, color: "#94a3b8", background: "rgba(16,185,129,0.1)", border: "1px solid rgba(16,185,129,0.3)", borderRadius: 6, padding: "8px 10px" }}>
@@ -591,7 +616,7 @@ export default function ZeroDowntimeMigrationWizard({
                   disabled={loading || !wabaId || pinInput.length !== 6 || !migrationAuthorized}
                   style={{ width: "100%", background: "#10b981", color: "#064e3b", border: 0, borderRadius: 8, padding: "10px 16px", fontWeight: 800, fontSize: 12, cursor: loading ? "not-allowed" : "pointer" }}
                 >
-                  {loading ? "Activating Partner Link…" : "🚀 Activate Zero-Downtime Coexistence"}
+                  {loading ? "Activating Partner Link…" : "Activate Existing WABA Partner Access"}
                 </button>
               </div>
             </div>

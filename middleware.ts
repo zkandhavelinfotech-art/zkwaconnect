@@ -17,6 +17,15 @@ export function middleware(req: NextRequest) {
   const isProduction = process.env.NODE_ENV === "production"
   const hasSession = Boolean(req.cookies.get("zkwaconnect_session")?.value)
 
+  // The early standalone property demo is now a tenant-owned WhatsApp Pages
+  // feature. Preserve old links while keeping one product workflow.
+  if (pathname.startsWith("/property") || pathname.startsWith("/buy-sell") || pathname.startsWith("/rent")) {
+    return NextResponse.redirect(requestedUrl("/app/pages/real-estate"))
+  }
+  if (pathname === "/app/properties") {
+    return NextResponse.redirect(requestedUrl("/app/pages/real-estate"))
+  }
+
   // ---------------------------------------------------------------------------
   // 1. API Subdomain Routing: watsapi.zkwaconnect.in (and legacy api.zkwaconnect.in)
   // ---------------------------------------------------------------------------
@@ -159,6 +168,12 @@ export const config = {
     "/admin/:path*",
     "/login",
     "/register",
+    "/property",
+    "/property/:path*",
+    "/buy-sell",
+    "/buy-sell/:path*",
+    "/rent",
+    "/rent/:path*",
     "/api/:path*",
     "/v1/:path*",
     "/settings/:path*",
