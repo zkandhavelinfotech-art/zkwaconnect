@@ -8,7 +8,7 @@ import { AwsClient } from "aws4fetch"
 //  • Otherwise the server's disk: STORAGE_DIR (e.g. a Railway volume mounted at /data), default ./storage.
 // Reads fall back to the disk, so files saved before switching to a bucket keep working.
 
-export type Folder = "inbox-media" | "template-media" | "brand-assets" | "page-assets"
+export type Folder = "inbox-media" | "template-media" | "brand-assets" | "page-assets" | "candidate-documents"
 
 const localRoot = () => path.resolve(process.env.STORAGE_DIR || path.join(process.cwd(), "storage"))
 
@@ -51,6 +51,18 @@ export async function getFile(folder: Folder, name: string) {
     if (response.status !== 404) throw new Error(`File storage download failed (${response.status}).`)
   }
   return fs.readFile(path.join(localRoot(), folder, file))
+}
+
+export async function deleteFile(folder: Folder, name: string) {
+  const file = safeName(name)
+  if (storageDriver() === "s3") {
+    const response = await s3().fetch(objectUrl(folder, file), { method: "DELETE", signal: AbortSignal.timeout(60_000) })
+    if (!response.ok && response.status !== 404) throw new Error(`File storage delete failed (${response.status}).`)
+    return
+  }
+  await fs.unlink(path.join(localRoot(), folder, file)).catch((error: NodeJS.ErrnoException) => {
+    if (error.code !== "ENOENT") throw error
+  })
 }
 
 // Go-live check: write, read back and delete a small file.

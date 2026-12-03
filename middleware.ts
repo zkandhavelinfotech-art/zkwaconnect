@@ -91,9 +91,10 @@ export function middleware(req: NextRequest) {
     // The initial production deployment is deliberately single-domain:
     // / is marketing, /app is the client portal, and /admin is the SaaS
     // super-admin portal.  Do not make these routes depend on DNS for a
-    // future dashboard subdomain.
+    // future dashboard subdomain. Rewrite to the published marketing asset
+    // directly so a stale page bundle cannot send apex visitors to /app.
     if (pathname === "/") {
-      return NextResponse.next()
+      return NextResponse.rewrite(new URL("/marketing/index.html", req.url))
     }
   }
 

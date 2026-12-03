@@ -3,7 +3,10 @@ import { useCallback, useEffect, useMemo, useState } from "react"
 
 type Lead = {
   id: string; name: string | null; phone: string; email: string | null; source: string | null; kind: "CUSTOMER" | "CANDIDATE"
-  tags: string[]; attributes: Record<string, unknown>; createdAt: string; updatedAt: string
+  tags: string[]; attributes: Record<string, unknown>; createdAt: string; updatedAt: string; optedIn: boolean
+  marketingConsent: { status?: string; source?: string; capturedAt?: string };
+  quotation: { amount?: number; details?: string; validUntil?: string | null; status?: string; sentAt?: string };
+  candidateDocuments: Array<{ id: string; name: string; uploadedAt: string; size: number }>
   conversation: { id: string; status: string; assignedUserId: string | null; lastMessageAt: string | null; assignedUser: { id: string; name: string | null } | null } | null
 }
 type Staff = { id: string; name: string | null; email: string }
@@ -11,7 +14,8 @@ const CUSTOMER_STATUSES = ["New", "Contacted", "Requirement Confirmed", "Quotati
 const CANDIDATE_STATUSES = ["Registered", "Verification Pending", "Verified", "Interview", "Available", "Matched", "Placed"]
 const displayNames: Record<string, string> = {
   service_category: "Category", service_subcategory: "Service", service_shift: "Schedule", service_area: "Area", service_start_date: "Requested start",
-  service_requirements: "Requirements", job_role: "Applying for", job_experience: "Experience", job_area: "Current and preferred work areas", job_age: "Age",
+  service_requirements: "Requirements", meal_preference: "Meals", family_size: "Family size", preferred_timing: "Preferred timing", dietary_needs: "Dietary needs", days_per_week: "Days per week",
+  job_role: "Applying for", job_experience: "Experience", job_area: "Current and preferred work areas", job_age: "Age",
   job_availability: "Availability", job_languages: "Languages", job_expected_salary: "Expected pay", job_joining_date: "Joining date", verification_status: "Document verification",
 }
 const inputStyle: React.CSSProperties = { width: "100%", boxSizing: "border-box", minHeight: 38, padding: "8px 10px", border: "1px solid #d7e2df", borderRadius: 7, color: "#183633", fontSize: 12, background: "#fff" }
@@ -38,14 +42,17 @@ export default function LeadsPage() {
   const visible = useMemo(() => leads.filter(lead => lead.kind === kind &&
     `${lead.name || ""} ${lead.phone} ${lead.email || ""} ${String(lead.attributes.service_subcategory || lead.attributes.job_role || "")}`.toLowerCase().includes(query.toLowerCase())), [leads, kind, query])
 
-  async function save(lead: Lead, values: { status: string; verificationStatus: string; followUpAt: string; notes: string; assignedUserId: string }) {
+  async function save(lead: Lead, values: { status: string; verificationStatus: string; followUpAt: string; notes: string; assignedUserId: string; marketingConsent: boolean; quotation: { amount: number; details: string; validUntil: string; status: string } }, sendQuotation = false) {
     setNotice(""); setError("")
     try {
       const response = await fetch("/api/leads", { method: "PATCH", headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ id: lead.id, status: values.status, verificationStatus: values.verificationStatus, followUpAt: values.followUpAt || null, notes: values.notes, assignedUserId: values.assignedUserId || null }) })
+        body: JSON.stringify({ id: lead.id, status: values.status, verificationStatus: values.verificationStatus, followUpAt: values.followUpAt || null, notes: values.notes, assignedUserId: values.assignedUserId || null, ...(sendQuotation ? { sendQuotation: true } : {}),
+          ...(values.marketingConsent !== lead.optedIn ? { marketingConsent: values.marketingConsent } : {}),
+          ...(lead.kind === "CUSTOMER" && (String(values.quotation.amount) !== "0" || values.quotation.details.trim() || values.quotation.status !== "DRAFT")
+            ? { quotation: { ...values.quotation, validUntil: values.quotation.validUntil || null } } : {}) }) })
       const body = await response.json()
       if (!response.ok) throw new Error(body.error || "Could not save lead.")
-      setNotice(`Saved ${lead.name || lead.phone}.`)
+      setNotice(sendQuotation ? `Quotation sent to ${lead.name || lead.phone}.` : `Saved ${lead.name || lead.phone}.`)
       await load()
     } catch (reason) { setError(reason instanceof Error ? reason.message : "Could not save lead.") }
   }
@@ -72,7 +79,7 @@ export default function LeadsPage() {
         <input aria-label="Search leads" value={query} onChange={event => setQuery(event.target.value)} placeholder="Search name, phone, service…" style={{ ...inputStyle, maxWidth: 300 }} />
       </div>
       {loading ? <p style={{ padding: 24, color: "#647b77", fontSize: 13 }}>Loading leads…</p> : visible.length ? <div style={{ display: "grid", gap: 12, padding: 14 }}>
-        {visible.map(lead => <LeadCard key={lead.id} lead={lead} team={team} onSave={save} />)}
+        {visible.map(lead => <LeadCard key={lead.id} lead={lead} team={team} onSave={save} onRefresh={load} />)}
       </div> : <div style={{ padding: "44px 20px", textAlign: "center" }}>
         <div style={{ fontSize: 28, marginBottom: 8 }}>{kind === "CUSTOMER" ? "🏠" : "🧑‍⚕️"}</div>
         <strong style={{ color: "#183633", fontSize: 14 }}>{query ? "No matching leads" : `No ${kind === "CUSTOMER" ? "customer enquiries" : "job seeker registrations"} yet`}</strong>
@@ -83,7 +90,7 @@ export default function LeadsPage() {
   </div>
 }
 
-function LeadCard({ lead, team, onSave }: { lead: Lead; team: Staff[]; onSave: (lead: Lead, values: { status: string; verificationStatus: string; followUpAt: string; notes: string; assignedUserId: string }) => Promise<void> }) {
+function LeadCard({ lead, team, onSave, onRefresh }: { lead: Lead; team: Staff[]; onSave: (lead: Lead, values: { status: string; verificationStatus: string; followUpAt: string; notes: string; assignedUserId: string; marketingConsent: boolean; quotation: { amount: number; details: string; validUntil: string; status: string } }, sendQuotation?: boolean) => Promise<void>; onRefresh: () => Promise<void> }) {
   const attributes = lead.attributes || {}
   const isCandidate = lead.kind === "CANDIDATE"
   const [status, setStatus] = useState(String(attributes.lead_status || (isCandidate ? "Registered" : "New")))
@@ -91,7 +98,33 @@ function LeadCard({ lead, team, onSave }: { lead: Lead; team: Staff[]; onSave: (
   const [followUpAt, setFollowUpAt] = useState(String(attributes.follow_up_at || ""))
   const [notes, setNotes] = useState(String(attributes.lead_notes || ""))
   const [assignedUserId, setAssignedUserId] = useState(String(lead.conversation?.assignedUserId || attributes.assigned_staff_user_id || ""))
+  const [marketingConsent, setMarketingConsent] = useState(lead.optedIn)
+  const [quoteAmount, setQuoteAmount] = useState(String(lead.quotation?.amount ?? ""))
+  const [quoteDetails, setQuoteDetails] = useState(String(lead.quotation?.details || ""))
+  const [quoteValidUntil, setQuoteValidUntil] = useState(String(lead.quotation?.validUntil || "").slice(0, 10))
+  const [quoteStatus, setQuoteStatus] = useState(String(lead.quotation?.status || "DRAFT"))
+  const [uploadLink, setUploadLink] = useState("")
+  const [documentError, setDocumentError] = useState("")
+  const [documentBusy, setDocumentBusy] = useState(false)
   const details = Object.entries(attributes).filter(([key, value]) => displayNames[key] && value !== "" && value != null)
+  async function createUploadLink() {
+    setDocumentBusy(true); setDocumentError("")
+    try {
+      const response = await fetch(`/api/leads/${encodeURIComponent(lead.id)}/documents-link`, { method: "POST" })
+      const body = await response.json()
+      if (!response.ok) throw new Error(body.error || "Could not create upload link.")
+      setUploadLink(body.url)
+    } catch (reason) { setDocumentError(reason instanceof Error ? reason.message : "Could not create upload link.") }
+    finally { setDocumentBusy(false) }
+  }
+  async function deleteDocument(documentId: string) {
+    if (!window.confirm("Delete this candidate document permanently?")) return
+    setDocumentError("")
+    const response = await fetch(`/api/leads/${encodeURIComponent(lead.id)}/documents/${encodeURIComponent(documentId)}`, { method: "DELETE" })
+    const body = await response.json()
+    if (!response.ok) { setDocumentError(body.error || "Could not delete document."); return }
+    await onRefresh()
+  }
   return <article style={{ border: "1px solid #e5ecea", borderRadius: 9, padding: 14, display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(min(100%,230px),1fr))", gap: 16, alignItems: "start" }}>
     <div>
       <div style={{ fontFamily: "Sora,sans-serif", fontSize: 14, fontWeight: 700, color: "#183633" }}>{lead.name || "Name not provided"}</div>
@@ -120,6 +153,10 @@ function LeadCard({ lead, team, onSave }: { lead: Lead; team: Staff[]; onSave: (
           {["Pending", "Documents Requested", "Documents Received", "Verified", "Rejected", "Not Required"].map(item => <option key={item}>{item}</option>)}
         </select>
       </label>}
+      <label style={{ display: "flex", alignItems: "flex-start", gap: 8, fontSize: 11, color: "#526763", lineHeight: 1.4 }}>
+        <input type="checkbox" checked={marketingConsent} onChange={event => setMarketingConsent(event.target.checked)} style={{ marginTop: 2 }} />
+        I have recorded the person&apos;s explicit consent for marketing updates/offers
+      </label>
     </div>
     <div style={{ display: "grid", gap: 8 }}>
       <label style={{ fontSize: 10, color: "#647b77", fontWeight: 700 }}>FOLLOW UP
@@ -128,7 +165,34 @@ function LeadCard({ lead, team, onSave }: { lead: Lead; team: Staff[]; onSave: (
       <label style={{ fontSize: 10, color: "#647b77", fontWeight: 700 }}>STAFF NOTES / QUOTATION
         <textarea value={notes} onChange={event => setNotes(event.target.value)} placeholder="Quotation, placement or follow-up notes" rows={2} style={{ ...inputStyle, resize: "vertical" }} />
       </label>
-      <button onClick={() => void onSave(lead, { status, verificationStatus, followUpAt, notes, assignedUserId })} style={{ justifySelf: "end", border: 0, borderRadius: 7, padding: "8px 13px", background: "#075e54", color: "#fff", fontSize: 11, fontWeight: 700, cursor: "pointer" }}>Save lead</button>
+      {lead.kind === "CUSTOMER" && <div style={{ borderTop: "1px solid #e5ecea", paddingTop: 8, display: "grid", gap: 7 }}>
+        <strong style={{ fontSize: 10, color: "#183633" }}>SERVICE QUOTATION · INR</strong>
+        <input aria-label="Quotation amount in INR" type="number" min="0" step="0.01" value={quoteAmount} onChange={event => setQuoteAmount(event.target.value)} placeholder="Total amount" style={inputStyle} />
+        <textarea aria-label="Quotation details" value={quoteDetails} onChange={event => setQuoteDetails(event.target.value)} placeholder="Service, hours, schedule and quotation notes" rows={2} style={{ ...inputStyle, resize: "vertical" }} />
+        <input aria-label="Quotation valid until" type="date" value={quoteValidUntil} onChange={event => setQuoteValidUntil(event.target.value)} style={inputStyle} />
+        <select aria-label="Quotation status" value={quoteStatus} onChange={event => setQuoteStatus(event.target.value)} style={inputStyle}>
+          {(quoteStatus === "SENT" ? ["DRAFT", "SENT", "ACCEPTED", "DECLINED", "EXPIRED"] : ["DRAFT", "ACCEPTED", "DECLINED", "EXPIRED"]).map(value => <option key={value} value={value} disabled={value === "SENT"}>{value === "SENT" ? "Sent" : value}</option>)}
+        </select>
+        {lead.quotation?.sentAt && <span style={{ color: "#647b77", fontSize: 10 }}>Last marked sent {new Date(lead.quotation.sentAt).toLocaleDateString()}</span>}
+      </div>}
+      {isCandidate && <div style={{ borderTop: "1px solid #e5ecea", paddingTop: 8, display: "grid", gap: 7 }}>
+        <strong style={{ fontSize: 10, color: "#183633" }}>PRIVATE CANDIDATE DOCUMENTS</strong>
+        <button type="button" disabled={documentBusy} onClick={() => void createUploadLink()} style={{ justifySelf: "start", border: "1px solid #b8ceca", borderRadius: 6, background: "#fff", padding: "7px 9px", color: "#075e54", fontSize: 11, fontWeight: 700 }}>
+          {documentBusy ? "Creating link…" : "Create 48-hour upload link"}
+        </button>
+        {uploadLink && <input aria-label="Secure candidate upload link" readOnly value={uploadLink} onFocus={event => event.currentTarget.select()} style={inputStyle} />}
+        {lead.candidateDocuments.map(doc => <div key={doc.id} style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 8, fontSize: 10 }}>
+          <a href={`/api/leads/${encodeURIComponent(lead.id)}/documents/${encodeURIComponent(doc.id)}`} style={{ color: "#08786b" }}>{doc.name}</a>
+          <button type="button" onClick={() => void deleteDocument(doc.id)} style={{ border: 0, background: "transparent", color: "#b91c1c", cursor: "pointer", fontSize: 10 }}>Delete</button>
+        </div>)}
+        {documentError && <span role="alert" style={{ color: "#b91c1c", fontSize: 10 }}>{documentError}</span>}
+      </div>}
+      <div style={{ display: "flex", justifyContent: "flex-end", gap: 7 }}>
+        <button onClick={() => void onSave(lead, { status, verificationStatus, followUpAt, notes, assignedUserId, marketingConsent,
+          quotation: { amount: Number(quoteAmount || 0), details: quoteDetails, validUntil: quoteValidUntil, status: quoteStatus } })} style={{ border: "1px solid #b8ceca", borderRadius: 7, padding: "8px 13px", background: "#fff", color: "#075e54", fontSize: 11, fontWeight: 700, cursor: "pointer" }}>Save lead</button>
+        {!isCandidate && <button onClick={() => void onSave(lead, { status, verificationStatus, followUpAt, notes, assignedUserId, marketingConsent,
+          quotation: { amount: Number(quoteAmount || 0), details: quoteDetails, validUntil: quoteValidUntil, status: quoteStatus } }, true)} style={{ border: 0, borderRadius: 7, padding: "8px 13px", background: "#075e54", color: "#fff", fontSize: 11, fontWeight: 700, cursor: "pointer" }}>Send quotation</button>}
+      </div>
     </div>
   </article>
 }

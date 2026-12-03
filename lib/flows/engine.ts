@@ -256,7 +256,25 @@ class FlowRun {
 
   async setAttribute(attribute: string, value: string) {
     this.attributes[attribute] = value.slice(0, 500)
-    await this.saveContact(attribute === "name" && value ? { name: value.slice(0, 120) } : attribute === "email" && value ? { email: value.slice(0, 200) } : {})
+    const extra: Prisma.ContactUpdateInput = attribute === "name" && value ? { name: value.slice(0, 120) }
+      : attribute === "email" && value ? { email: value.slice(0, 200) } : {}
+    if (attribute === "marketing_consent") {
+      const granted = /^(yes|true|granted|accept_marketing)$/i.test(value.trim())
+      const metadata = record(this.ctx.contact.metadata)
+      extra.optedIn = granted
+      extra.metadata = { ...metadata, attributes: this.attributes, marketingConsent: {
+        status: granted ? "GRANTED" : "DECLINED", source: "WHATSAPP_WORKFLOW", purpose: "MARKETING",
+        capturedAt: new Date().toISOString(),
+      } } as Prisma.InputJsonValue
+    }
+    if (attribute === "service_contact_consent") {
+      const granted = /^(yes|true|granted|agree_contact)$/i.test(value.trim())
+      const metadata = record(this.ctx.contact.metadata)
+      extra.metadata = { ...metadata, attributes: this.attributes, serviceContactConsent: {
+        status: granted ? "GRANTED" : "DECLINED", source: "WHATSAPP_WORKFLOW", capturedAt: new Date().toISOString(),
+      } } as Prisma.InputJsonValue
+    }
+    await this.saveContact(extra)
   }
 
   async callApi(node: FlowNode) {

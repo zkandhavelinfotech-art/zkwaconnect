@@ -136,17 +136,23 @@ export async function POST(request: Request) {
     }
     const prepared = [...byPhone.values()]
     const existing = await prisma.contact.findMany({ where:{ organizationId, phone:{ in:prepared.map(row => row.phone) } },
-      select:{ id:true, phone:true, tags:true } })
+      select:{ id:true, phone:true, tags:true, metadata:true } })
     const existingByPhone = new Map(existing.map(contact => [contact.phone, contact]))
     const fresh = prepared.filter(row => !existingByPhone.has(row.phone))
     const created = fresh.length ? (await prisma.contact.createMany({ skipDuplicates:true, data:fresh.map(row => ({
       organizationId, phone:row.phone, name:row.name || null, email:row.email, tags:row.tags,
-      source: input.action === "import" ? "CSV_IMPORT" : "MANUAL", optedIn:input.optedIn })) })).count : 0
+      source: input.action === "import" ? "CSV_IMPORT" : "MANUAL", optedIn:input.optedIn,
+      metadata:(input.optedIn ? { marketingConsent:{ status:"GRANTED", source:input.action === "import" ? "CSV_IMPORT" : "MANUAL_CONTACT_ENTRY",
+        purpose:"MARKETING", capturedAt:new Date().toISOString() } } : {}) as Prisma.InputJsonValue })) })).count : 0
     const updates = prepared.filter(row => existingByPhone.has(row.phone)).map(row => {
       const contact = existingByPhone.get(row.phone)!
       const current = Array.isArray(contact.tags) ? contact.tags.filter((tag): tag is string => typeof tag === "string") : []
+      const metadata=contact.metadata && typeof contact.metadata === "object" && !Array.isArray(contact.metadata)
+        ? contact.metadata as Record<string,unknown> : {}
       return prisma.contact.update({ where:{ id:contact.id }, data:{ tags:[...new Set([...current, ...row.tags])],
-        ...(row.name ? { name:row.name } : {}), ...(row.email ? { email:row.email } : {}), ...(input.optedIn ? { optedIn:true } : {}) } })
+        ...(row.name ? { name:row.name } : {}), ...(row.email ? { email:row.email } : {}), ...(input.optedIn ? { optedIn:true,
+          metadata:{ ...metadata, marketingConsent:{ status:"GRANTED", source:input.action === "import" ? "CSV_IMPORT" : "MANUAL_CONTACT_ENTRY",
+            purpose:"MARKETING", capturedAt:new Date().toISOString() } } as Prisma.InputJsonValue } : {}) } })
     })
     for (let offset = 0; offset < updates.length; offset += 200) await prisma.$transaction(updates.slice(offset, offset + 200))
     const updated = updates.length

@@ -19,9 +19,14 @@ const setupInput = z.object({
   password: z.string().min(12).max(200),
 })
 
+function installationToken() {
+  const token = (process.env.INITIAL_SETUP_TOKEN || "").trim()
+  return token.length >= 32 && !/(replace|example|changeme|your)/i.test(token) ? token : ""
+}
+
 function hasValidInstallationKey(value: string) {
-  const configured = (process.env.INITIAL_SETUP_TOKEN || "").trim()
-  if (configured.length < 32 || value.length !== configured.length) return false
+  const configured = installationToken()
+  if (!configured || value.length !== configured.length) return false
   return crypto.timingSafeEqual(Buffer.from(value), Buffer.from(configured))
 }
 
@@ -79,9 +84,9 @@ async function createInitialPlatform(input: z.infer<typeof setupInput>) {
 export async function GET() {
   try {
     const count = await superAdminCount()
-    return NextResponse.json({ setupRequired: count === 0, databaseReady: true, setupKeyConfigured: Boolean(process.env.INITIAL_SETUP_TOKEN?.trim()) })
+    return NextResponse.json({ setupRequired: count === 0, databaseReady: true, setupKeyConfigured: Boolean(installationToken()) })
   } catch {
-    return NextResponse.json({ setupRequired: true, databaseReady: false, setupKeyConfigured: Boolean(process.env.INITIAL_SETUP_TOKEN?.trim()) })
+    return NextResponse.json({ setupRequired: true, databaseReady: false, setupKeyConfigured: Boolean(installationToken()) })
   }
 }
 

@@ -192,7 +192,8 @@ async function processMessage(
     message.button?.payload
 
   const normalizedText = (body || "").trim().toUpperCase()
-  let optedInValue = true
+  // A user starting a service enquiry is not automatically opting in to marketing.
+  let optedInValue = false
   let isOptOutChange = false
 
   if (["STOP", "UNSUBSCRIBE", "STOPPROMO", "CANCEL", "QUIT", "OPTOUT"].includes(normalizedText)) {
@@ -214,9 +215,20 @@ async function processMessage(
     },
     update: {
       ...(profileName ? { name: profileName } : {}),
-      ...(isOptOutChange ? { optedIn: optedInValue } : {}),
     },
   })
+
+  if (isOptOutChange) {
+    const priorMetadata = contact.metadata && typeof contact.metadata === "object" && !Array.isArray(contact.metadata)
+      ? contact.metadata as Record<string, unknown> : {}
+    await prisma.contact.update({ where: { id: contact.id }, data: {
+      optedIn: optedInValue,
+      metadata: { ...priorMetadata, marketingConsent: {
+        status: optedInValue ? "GRANTED" : "REVOKED", source: "WHATSAPP_KEYWORD",
+        purpose: "MARKETING", capturedAt: new Date().toISOString(), keyword: normalizedText,
+      } } as Prisma.InputJsonValue,
+    } })
+  }
 
   let isNewConversation = false
   let conversation = await prisma.conversation.findFirst({
@@ -331,14 +343,60 @@ async function processMessage(
     try {
       trackContactLeadCapi(organizationId, contact.id, 250).catch(err => console.warn("[Webhook] CAPI Flow Lead error:", err))
 
-      const currentMeta = (contact.metadata && typeof contact.metadata === "object") ? (contact.metadata as Record<string, any>) : {}
+      const currentMeta = (contact.metadata && typeof contact.metadata === "object" && !Array.isArray(contact.metadata)) ? (contact.metadata as Record<string, any>) : {}
+      const isCandidate = Boolean(flowData.job_role || flowData.experience || flowData.candidate_name)
+      const serviceLabels: Record<string, string> = { cook: "Cook", baby_care: "Baby Care", maid: "Maid", elderly_care: "Elderly Care", home_nursing: "Home Nursing", physiotherapy: "Physiotherapy" }
+      const scheduleLabels: Record<string, string> = { part_time_2: "Part-time (2 hours)", part_time_4: "Part-time (4 hours)", part_time_6: "Part-time (6 hours)",
+        full_time_8: "Full-time (8 hours)", full_time_10: "Full-time (10 hours)", full_time_12: "Full-time (12 hours)", live_in_24: "Home stay / live-in (24 hours)" }
+      const startLabels: Record<string, string> = { immediate: "Immediate", two_three_days: "In 2-3 days", one_week: "In 1 week", ten_days: "In 10 days", one_month: "In 1 month", just_enquiry: "Just enquiry" }
+      const rawServiceType = String(flowData.service_type || flowData.service_subcategory || "")
+      const serviceType = serviceLabels[rawServiceType] || rawServiceType
+      const serviceCategory = /^(cook|baby_care|maid)$/i.test(rawServiceType) ? "Home Care"
+        : /^(elderly care|home nursing|physiotherapy)$/i.test(serviceType) ? "Home Nursing" : String(flowData.service_category || "")
+      const rawJobRole = String(flowData.job_role || "")
+      const jobLabels: Record<string, string> = serviceLabels
+      const jobRole = jobLabels[rawJobRole] || rawJobRole
+      const nativeAttributes: Record<string, unknown> = isCandidate ? {
+        job_role: jobRole, job_experience: flowData.experience || flowData.job_experience || "",
+        job_area: flowData.work_area || flowData.job_area || "", job_age: flowData.candidate_age || flowData.job_age || "",
+        job_availability: ({ part_time: "Part-time", full_time: "Full-time", live_in: "Live-in" } as Record<string, string>)[String(flowData.work_type || "")] || flowData.work_type || flowData.job_availability || "", job_languages: flowData.languages || flowData.job_languages || "",
+        job_expected_salary: flowData.expected_pay || flowData.job_expected_salary || "", job_joining_date: flowData.joining_date || flowData.job_joining_date || "",
+        lead_status: "Registered", verification_status: "Pending",
+      } : {
+        service_category: serviceCategory, service_subcategory: serviceType,
+        service_shift: serviceType.toLowerCase() === "physiotherapy" ? `Part-time${flowData.physiotherapy_hours ? ` (${flowData.physiotherapy_hours} hours)` : " (hours to confirm)"}` : scheduleLabels[String(flowData.schedule || "")] || flowData.schedule || flowData.service_shift || "",
+        service_area: flowData.service_area || "", service_start_date: startLabels[String(flowData.start_date || "")] || flowData.start_date || flowData.service_start_date || "",
+        service_requirements: flowData.requirements || flowData.service_requirements || "",
+        meal_preference: flowData.meal_preference || "", family_size: flowData.family_size || "",
+        preferred_timing: flowData.preferred_timing || "", dietary_needs: flowData.dietary_needs || "",
+        days_per_week: flowData.days_per_week || "", lead_status: "New",
+      }
+      const submittedName = String(flowData.candidate_name || flowData.customer_name || flowData.full_name || flowData.contact_name || "").trim()
+      const oldTags = Array.isArray(contact.tags) ? contact.tags.filter((tag): tag is string => typeof tag === "string") : []
+      const leadTag = isCandidate ? "job-seeker" : serviceType ? "customer-enquiry" : ""
+      const tags = [...new Set([...oldTags, ...(leadTag ? [leadTag] : []), "whatsapp-native-flow"]) ]
+      const hasMarketingChoice = Object.prototype.hasOwnProperty.call(flowData, "marketing_consent")
+      const marketingAccepted = hasMarketingChoice && (Array.isArray(flowData.marketing_consent)
+        ? flowData.marketing_consent.includes("accept_marketing")
+        : ["accept_marketing", "yes", "true", "on"].includes(String(flowData.marketing_consent).toLowerCase()))
       await prisma.contact.update({
         where: { id: contact.id },
         data: {
+          ...(submittedName ? { name: submittedName.slice(0, 120) } : {}),
+          tags,
+          ...(hasMarketingChoice ? { optedIn: marketingAccepted } : {}),
           metadata: {
             ...currentMeta,
-            attributes: { ...(currentMeta.attributes || {}), ...flowData },
+            attributes: { ...(currentMeta.attributes || {}), ...flowData, ...nativeAttributes },
             lastFlowSubmission: { date: new Date().toISOString(), fields: flowData },
+            ...(hasMarketingChoice ? { marketingConsent: {
+              status: marketingAccepted ? "GRANTED" : "NOT_GRANTED", source: "WHATSAPP_NATIVE_FLOW",
+              purpose: "MARKETING", capturedAt: new Date().toISOString(),
+            } } : {}),
+            ...(flowData.service_contact_consent ? { serviceContactConsent: {
+              status: Array.isArray(flowData.service_contact_consent) && flowData.service_contact_consent.includes("agree_contact") ? "GRANTED" : "DECLINED",
+              source: "WHATSAPP_NATIVE_FLOW", capturedAt: new Date().toISOString(),
+            } } : {}),
           },
         },
       }).catch(() => null)

@@ -284,6 +284,20 @@ const MURUGA_HOMECARE_FLOW: FlowGraph = {
       footer: "Care at home, with divine blessings",
       options: [{ id: "service", title: "Need a service" }, { id: "job", title: "Looking for a job" }],
     } },
+    { id: "service_request_consent", type: "buttons", x: 590, y: 100, data: {
+      text: "Before we collect your service requirements, do you agree that Muruga Homecare may use them to respond to this enquiry?",
+      options: [{ id: "agree", title: "Yes, continue" }, { id: "decline", title: "No, thanks" }],
+    } },
+    { id: "service_request_consent_yes", type: "setAttribute", x: 850, y: 40, data: { attribute: "service_contact_consent", value: "YES" } },
+    { id: "service_request_consent_no", type: "message", x: 850, y: 160, data: { text: "Understood. We will not collect service details in this chat. You can contact Muruga Homecare directly at +91 8925677119." } },
+    { id: "service_request_consent_end", type: "end", x: 1100, y: 160, data: {} },
+    { id: "job_request_consent", type: "buttons", x: 590, y: 700, data: {
+      text: "Before we collect your application details, do you agree that Muruga Homecare may use them to respond to this job enquiry?",
+      options: [{ id: "agree", title: "Yes, continue" }, { id: "decline", title: "No, thanks" }],
+    } },
+    { id: "job_request_consent_yes", type: "setAttribute", x: 850, y: 640, data: { attribute: "service_contact_consent", value: "YES" } },
+    { id: "job_request_consent_no", type: "message", x: 850, y: 760, data: { text: "Understood. We will not collect application details in this chat. You can contact Muruga Homecare directly at +91 8925677119." } },
+    { id: "job_request_consent_end", type: "end", x: 1100, y: 760, data: {} },
     { id: "service_name", type: "question", x: 680, y: -120, data: {
       text: "May I know your name so our care team can address you?", attribute: "name", validation: "TEXT",
       errorText: "Please share your name.",
@@ -349,16 +363,16 @@ const MURUGA_HOMECARE_FLOW: FlowGraph = {
       errorText: "Please describe the duties and preferred schedule.",
     } },
     { id: "elderly_requirements", type: "question", x: 1320, y: 750, data: {
-      text: "Please share the person's age, daily care needed, mobility (independent, assisted, wheelchair or bedridden), schedule and any recent falls or important safety needs. Our staff will review clinical concerns.", attribute: "service_requirements", validation: "TEXT",
-      errorText: "Please share the person's age and the support required.",
+      text: "Please describe the daily living support and schedule needed. Do not send diagnoses, medical records or sensitive health details here. A qualified agency staff member will coordinate any necessary care details privately.", attribute: "service_requirements", validation: "TEXT",
+      errorText: "Please describe the daily living support and preferred schedule.",
     } },
     { id: "nurse_requirements", type: "question", x: 1320, y: 890, data: {
-      text: "What nursing support is requested (for example wound dressing, post-hospital care or monitoring)? Share patient age, doctor's instructions and preferred schedule. A qualified team member must confirm clinical requirements and nurse availability.", attribute: "service_requirements", validation: "TEXT",
-      errorText: "Please describe the requested nursing support. The agency will review it with qualified staff.",
+      text: "Please share the type of home nursing support and preferred schedule in general terms. Do not send diagnoses, medical records or detailed health information here. A qualified team member will coordinate sensitive details privately.", attribute: "service_requirements", validation: "TEXT",
+      errorText: "Please describe the general support and preferred schedule.",
     } },
     { id: "physio_requirements", type: "question", x: 1320, y: 1030, data: {
-      text: "What physiotherapy support was prescribed, and how many part-time visits or hours are needed? Please share the preferred schedule. A qualified physiotherapist must review the request.", attribute: "service_requirements", validation: "TEXT",
-      errorText: "Please share the prescribed support and preferred part-time schedule.",
+      text: "Physiotherapy is part-time only. Please share your preferred visit schedule in general terms. Do not send diagnoses or medical records here; a qualified physiotherapist will coordinate necessary details privately.", attribute: "service_requirements", validation: "TEXT",
+      errorText: "Please share your preferred part-time visit schedule.",
     } },
     { id: "service_duration", type: "list", x: 2650, y: 120, data: {
       text: "What care arrangement and hours do you need?", buttonLabel: "Choose hours",
@@ -402,6 +416,12 @@ const MURUGA_HOMECARE_FLOW: FlowGraph = {
     { id: "service_ack", type: "message", x: 2980, y: 120, data: {
       text: "Thank you {{name}}. We have recorded your {{service_category}} enquiry for {{service_subcategory}} ({{service_shift}}) in {{service_area}}. A Muruga Homecare team member will follow up on WhatsApp to discuss availability and pricing. Call +91 8925677119.",
     } },
+    { id: "service_marketing_consent", type: "buttons", x: 3070, y: 120, data: {
+      text: "Optional: May we send you occasional homecare service updates and offers on WhatsApp? This choice does not affect your enquiry.",
+      options: [{ id: "yes", title: "Yes, I agree" }, { id: "no", title: "No, thanks" }],
+    } },
+    { id: "service_consent_yes", type: "setAttribute", x: 3210, y: 60, data: { attribute: "marketing_consent", value: "YES" } },
+    { id: "service_consent_no", type: "setAttribute", x: 3210, y: 180, data: { attribute: "marketing_consent", value: "NO" } },
     { id: "service_handoff", type: "handoff", x: 3120, y: 120, data: { note: "New Muruga Homecare customer enquiry. Review service category, subcategory, shift, area, start date and care requirements; follow up with availability and quotation." } },
     { id: "job_kind", type: "list", x: 680, y: 650, data: {
       text: "Which role are you applying for?", buttonLabel: "Choose a role",
@@ -448,6 +468,12 @@ const MURUGA_HOMECARE_FLOW: FlowGraph = {
     { id: "job_ack", type: "message", x: 3000, y: 650, data: {
       text: "Thank you {{name}}. Your application for {{job_role}} has been recorded. Our team will contact you on this WhatsApp number if a suitable placement is available.",
     } },
+    { id: "job_marketing_consent", type: "buttons", x: 3130, y: 650, data: {
+      text: "Optional: May we send you occasional homecare job and service updates on WhatsApp? This choice does not affect your application.",
+      options: [{ id: "yes", title: "Yes, I agree" }, { id: "no", title: "No, thanks" }],
+    } },
+    { id: "job_consent_yes", type: "setAttribute", x: 3270, y: 590, data: { attribute: "marketing_consent", value: "YES" } },
+    { id: "job_consent_no", type: "setAttribute", x: 3270, y: 710, data: { attribute: "marketing_consent", value: "NO" } },
     { id: "job_handoff", type: "handoff", x: 3300, y: 650, data: { note: "New Muruga Homecare job seeker. Review requested role, experience, work area, availability and languages; contact applicant about suitable placements." } },
     ...[
       ["save_cook", "service_category", "Home Care", 0], ["save_baby", "service_category", "Home Care", 1], ["save_maid", "service_category", "Home Care", 2],
@@ -461,9 +487,17 @@ const MURUGA_HOMECARE_FLOW: FlowGraph = {
   ],
   edges: [
     { id: "e_start", from: "start", handle: "next", to: "welcome" },
-    { id: "e_customer", from: "welcome", handle: "opt:service", to: "service_name" },
+    { id: "e_customer", from: "welcome", handle: "opt:service", to: "service_request_consent" },
+    { id: "e_customer_consent_yes", from: "service_request_consent", handle: "opt:agree", to: "service_request_consent_yes" },
+    { id: "e_customer_consent_no", from: "service_request_consent", handle: "opt:decline", to: "service_request_consent_no" },
+    { id: "e_customer_consent_continue", from: "service_request_consent_yes", handle: "next", to: "service_name" },
+    { id: "e_customer_consent_stop", from: "service_request_consent_no", handle: "next", to: "service_request_consent_end" },
     { id: "e_customer_name", from: "service_name", handle: "next", to: "service_kind" },
-    { id: "e_applicant", from: "welcome", handle: "opt:job", to: "job_name" },
+    { id: "e_applicant", from: "welcome", handle: "opt:job", to: "job_request_consent" },
+    { id: "e_applicant_consent_yes", from: "job_request_consent", handle: "opt:agree", to: "job_request_consent_yes" },
+    { id: "e_applicant_consent_no", from: "job_request_consent", handle: "opt:decline", to: "job_request_consent_no" },
+    { id: "e_applicant_consent_continue", from: "job_request_consent_yes", handle: "next", to: "job_name" },
+    { id: "e_applicant_consent_stop", from: "job_request_consent_no", handle: "next", to: "job_request_consent_end" },
     { id: "e_applicant_name", from: "job_name", handle: "next", to: "job_kind" },
     { id: "e_homecare", from: "service_kind", handle: "opt:home_care", to: "home_care_type" },
     { id: "e_nursing", from: "service_kind", handle: "opt:home_nursing", to: "nursing_type" },
@@ -502,7 +536,11 @@ const MURUGA_HOMECARE_FLOW: FlowGraph = {
       id: `e_start_${option}_tag`, from: `save_start_${option}`, handle: "next", to: "service_tag" })),
     { id: "e_service_tag", from: "service_tag", handle: "next", to: "service_status" },
     { id: "e_service_status", from: "service_status", handle: "next", to: "service_ack" },
-    { id: "e_service_handoff", from: "service_ack", handle: "next", to: "service_handoff" },
+    { id: "e_service_consent", from: "service_ack", handle: "next", to: "service_marketing_consent" },
+    { id: "e_service_consent_yes", from: "service_marketing_consent", handle: "opt:yes", to: "service_consent_yes" },
+    { id: "e_service_consent_no", from: "service_marketing_consent", handle: "opt:no", to: "service_consent_no" },
+    { id: "e_service_consent_yes_handoff", from: "service_consent_yes", handle: "next", to: "service_handoff" },
+    { id: "e_service_consent_no_handoff", from: "service_consent_no", handle: "next", to: "service_handoff" },
     ...[
       ["cook", "job_cook", "save_job_cook"], ["baby", "job_baby_care", "save_job_baby"], ["maid", "job_maid", "save_job_maid"],
       ["elderly", "job_elderly_care", "save_job_elderly"], ["nurse", "job_nurse", "save_job_nurse"], ["physio", "job_physio", "save_job_physio"],
@@ -523,7 +561,11 @@ const MURUGA_HOMECARE_FLOW: FlowGraph = {
     { id: "e_job_tag_status", from: "job_tag", handle: "next", to: "job_status" },
     { id: "e_job_verification", from: "job_status", handle: "next", to: "job_verification" },
     { id: "e_job_ack", from: "job_verification", handle: "next", to: "job_ack" },
-    { id: "e_job_handoff", from: "job_ack", handle: "next", to: "job_handoff" },
+    { id: "e_job_consent", from: "job_ack", handle: "next", to: "job_marketing_consent" },
+    { id: "e_job_consent_yes", from: "job_marketing_consent", handle: "opt:yes", to: "job_consent_yes" },
+    { id: "e_job_consent_no", from: "job_marketing_consent", handle: "opt:no", to: "job_consent_no" },
+    { id: "e_job_consent_yes_handoff", from: "job_consent_yes", handle: "next", to: "job_handoff" },
+    { id: "e_job_consent_no_handoff", from: "job_consent_no", handle: "next", to: "job_handoff" },
   ],
 }
 

@@ -160,6 +160,12 @@ GOOGLE_OAUTH_REDIRECT_URI="https://watsapp.zkwaconnect.in/api/auth/callback/goog
 # Master Security Secrets
 SESSION_SECRET="replace-with-a-unique-random-secret-of-at-least-32-characters"
 ENCRYPTION_KEY="replace-with-a-unique-random-key-of-at-least-32-characters"
+# Set this in GoDaddy's protected environment before first-run installation.
+INITIAL_SETUP_TOKEN=""
+# Set a separate random value in GoDaddy; this protects scheduled follow-up reminders.
+CRON_SECRET=""
+# Private uploads; keep this directory persistent and outside public/.
+STORAGE_DIR="./storage"
 `
   : `# ZKWAConnect v6 — Development / Localhost Environment
 NODE_ENV="development"
@@ -178,6 +184,9 @@ GOOGLE_OAUTH_REDIRECT_URI="http://localhost:3002/api/auth/callback/google"
 # Local Secrets
 SESSION_SECRET="replace-with-a-local-random-secret-of-at-least-32-characters"
 ENCRYPTION_KEY="zkwa_dev_encryption_key_32chars_long!"
+INITIAL_SETUP_TOKEN=""
+CRON_SECRET=""
+STORAGE_DIR="./storage"
 `
 
 fs.writeFileSync(path.join(stagingDir, ".env"), envContent, "utf8")
@@ -203,7 +212,11 @@ This package contains the complete production-ready source code, pre-compiled Ne
    DATABASE_URL="mysql://your_db_user:your_password@localhost:3306/your_db_name"
    NEXT_PUBLIC_APP_URL="https://yourdomain.com"
    NEXTAUTH_SECRET="your_secure_32_character_secret_key"
+   INITIAL_SETUP_TOKEN="set-a-unique-random-48-byte-token-in-GoDaddy-settings"
+   CRON_SECRET="set-a-separate-random-48-byte-secret-in-GoDaddy-settings"
+   STORAGE_DIR="/home/CPANEL_USER/zkwaconnect-storage"
    \`\`\`
+   The local \`.env.production\` file is intentionally excluded from release archives. Copy its \`INITIAL_SETUP_TOKEN\` and \`CRON_SECRET\` into GoDaddy's protected environment settings. Remove the setup token after the owner account is created. Set \`STORAGE_DIR\` to a persistent path outside \`public/\`; replace \`CPANEL_USER\` with the actual hosting account name.
 
 ### Method B: cPanel "Setup Node.js App"
 1. In cPanel ➔ **Setup Node.js App**:

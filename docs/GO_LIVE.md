@@ -8,11 +8,12 @@ The background worker (broadcasts, chatbot delays, cart and plan reminders) runs
 
 | Variable | Notes |
 |---|---|
-| `APP_URL`, `NEXT_PUBLIC_APP_URL` | `https://watsapp.zkwaconnect.in` |
+| `APP_URL`, `NEXT_PUBLIC_APP_URL` | `https://zkwaconnect.in` (client portal: `/app`; login: `/login`; marketing: `/`) |
 | `SESSION_SECRET`, `ENCRYPTION_KEY` | 32+ random characters each (`openssl rand -base64 48`). **Never change `ENCRYPTION_KEY` after customers connect**: stored Meta tokens and 2FA secrets use it. |
+| `CRON_SECRET` | Separate random 48-byte value; configure the scheduled follow-up request with `Authorization: Bearer <CRON_SECRET>`. |
 | `COMPANY_NAME`, `COMPANY_ADDRESS`, `GSTIN`, `SUPPORT_EMAIL`, `GRIEVANCE_OFFICER`, `LEGAL_JURISDICTION` | Shown on the invoices and legal pages |
 | `SMTP_*` | Password-reset emails |
-| `S3_*` *or* `STORAGE_DIR` | Media storage (see 3) |
+| `S3_*` *or* `STORAGE_DIR` | Persistent private media storage (see 3); never put private uploads under `public/`. |
 | `SEED_ADMIN_EMAIL`, `SEED_ADMIN_PASSWORD` | Used once by `npm run db:seed`; leave `SEED_DEMO=off` |
 
 ## 2. Meta approval (start first: 1–3 weeks)
@@ -32,7 +33,10 @@ Uploaded and received files (inbox media, template headers, carousel cards) must
 
 - **Cloudflare R2** (recommended; free tier, no egress fees): create a bucket and an API token with Object Read & Write, then set `S3_ENDPOINT=https://<account-id>.r2.cloudflarestorage.com`, `S3_BUCKET`, `S3_REGION=auto`, `S3_ACCESS_KEY_ID` and `S3_SECRET_ACCESS_KEY`. Amazon S3, DigitalOcean Spaces and Backblaze B2 work the same way.
 - **Railway volume**: add a volume mounted at `/data` and set `STORAGE_DIR=/data`.
+- **GoDaddy cPanel**: set `STORAGE_DIR` to a persistent path outside `public/`, for example `/home/<cpanel-user>/zkwaconnect-storage`. The deployment's local default `./storage` is private, but use a dedicated account path if deployments replace the application directory.
 - If you switch an existing server to a bucket, files saved before the switch are still read from the disk. Copy `storage/` into the bucket to keep them after the next redeploy.
+
+Public brand images belong under `public/workspaces/<workspace-slug>/images/` and are served from `https://zkwaconnect.in/workspaces/<workspace-slug>/images/<filename>`. These static image directories are included in the release archive; candidate documents and inbox uploads belong in private storage.
 
 ## 4. Sign-in security (built in from v4.0.7)
 
