@@ -9,12 +9,30 @@ export type MySqlConnectionInput = {
 }
 
 export function parseMysqlConnectionString(raw: string): MySqlConnectionInput {
-  const url = new URL(raw.trim())
-  if (!["mysql:", "mariadb:"].includes(url.protocol)) throw new Error("Use a mysql:// or mariadb:// connection string.")
-  const database = decode(url.pathname.replace(/^\//, ""))
-  const user = decode(url.username)
-  if (!url.hostname || !database || !user) throw new Error("The connection string must include username, host, and database.")
-  return { host: url.hostname.replace(/^\[|\]$/g, ""), port: Number(url.port || 3306), database, user, password: decode(url.password) }
+  let value = raw.trim().replace(/^DATABASE_URL\s*=\s*/i, "").replace(/^["']|["']$/g, "").replace(/[,\\]+$/, "").trim()
+  if (!/^(mysql|mariadb):\/\//i.test(value)) throw new Error("Paste a mysql:// or mariadb:// connection string (the DATABASE_URL= prefix is optional).")
+  try {
+    const url = new URL(value)
+    const database = decode(url.pathname.replace(/^\//, ""))
+    const user = decode(url.username)
+    if (!url.hostname || !database || !user) throw new Error("The connection string must include username, host, and database.")
+    return { host: url.hostname.replace(/^\[|\]$/g, ""), port: Number(url.port || 3306), database, user, password: decode(url.password) }
+  } catch (urlError) {
+    // Accept raw reserved characters in passwords when copied from a .env line.
+    // Split at the final @ so an @ inside the password remains part of the password.
+    const valueWithoutScheme = value.replace(/^(mysql|mariadb):\/\//i, "")
+    const slash = valueWithoutScheme.indexOf("/")
+    const at = valueWithoutScheme.lastIndexOf("@", slash < 0 ? undefined : slash)
+    if (slash < 0 || at < 0) throw urlError
+    const auth = valueWithoutScheme.slice(0, at)
+    const hostPort = valueWithoutScheme.slice(at + 1, slash)
+    const path = valueWithoutScheme.slice(slash + 1).split(/[?#]/, 1)[0]
+    const separator = auth.indexOf(":")
+    const hostMatch = hostPort.match(/^(\[[^\]]+\]|[^:]+)(?::(\d+))?$/)
+    if (separator < 1 || !hostMatch || !path) throw urlError
+    const tryDecode = (part: string) => { try { return decodeURIComponent(part) } catch { return part } }
+    return { user: tryDecode(auth.slice(0, separator)), password: tryDecode(auth.slice(separator + 1)), host: hostMatch[1].replace(/^\[|\]$/g, ""), port: Number(hostMatch[2] || 3306), database: tryDecode(path) }
+  }
 }
 
 function decode(value: string) {

@@ -6,7 +6,7 @@ import { NextRequest, NextResponse } from "next/server"
 import { z } from "zod"
 import { prisma } from "@/lib/db/prisma"
 import { DEFAULT_PLAN_FEATURES, toFeatureJson } from "@/lib/billing/features"
-import { mysqlConnectionFailure } from "@/lib/db/mysql-connection"
+import { mysqlConnectionFailure, parseMysqlConnectionString } from "@/lib/db/mysql-connection"
 import { configuredSetupToken, hasValidSetupToken } from "@/lib/setup/installer-auth"
 
 export const runtime = "nodejs"
@@ -38,8 +38,8 @@ function hasValidMySqlDatabaseUrl() {
   const raw = (process.env.DATABASE_URL || "").trim()
   if (process.env.PRISMA_BUILD_MOCK === "1") return false
   try {
-    const url = new URL(raw)
-    return ["mysql:", "mariadb:"].includes(url.protocol) && Boolean(url.hostname) && url.pathname.length > 1
+    const input = parseMysqlConnectionString(raw)
+    return Boolean(input.host && input.database && input.user)
   } catch {
     return false
   }
