@@ -10,7 +10,8 @@ export default function InitialSetupPage() {
   const router = useRouter()
   const [status, setStatus] = useState<SetupStatus | null>(null)
   const [form, setForm] = useState({ installationKey: "", name: "", email: "", password: "" })
-  const [databaseUrl, setDatabaseUrl] = useState("")
+  const [dbForm, setDbForm] = useState({ host: "", port: "3306", database: "", user: "", password: "" })
+  const [serverPasswordConfigured, setServerPasswordConfigured] = useState(false)
   const [dbTest, setDbTest] = useState({ busy: false, message: "", ok: false })
   const [error, setError] = useState("")
   const [saving, setSaving] = useState(false)
@@ -26,14 +27,25 @@ export default function InitialSetupPage() {
     } catch { setError("Could not check installation or database status.") }
   }, [])
   useEffect(() => { void checkStatus() }, [checkStatus])
+  useEffect(() => {
+    if (!status?.setupRequired) return
+    let active = true
+    void fetch("/api/setup/connection-settings", { cache: "no-store" }).then(response => response.json()).then(body => {
+      if (!active || !body.settings) return
+      setDbForm(current => ({ ...current, host: body.settings.host || "", port: String(body.settings.port || 3306), database: body.settings.database || "", user: body.settings.user || "" }))
+      setServerPasswordConfigured(Boolean(body.settings.passwordConfigured))
+    }).catch(() => undefined)
+    return () => { active = false }
+  }, [status?.setupRequired])
 
   async function testDatabase(event: React.FormEvent) {
     event.preventDefault()
     setDbTest({ busy: true, message: "Testing MySQL connection…", ok: false })
     try {
-      const response = await fetch("/api/setup/test-connection", { method: "POST", headers: { "Content-Type": "application/json" }, cache: "no-store", body: JSON.stringify({ databaseUrl }) })
+      const response = await fetch("/api/setup/test-connection", { method: "POST", headers: { "Content-Type": "application/json" }, cache: "no-store", body: JSON.stringify({ host: dbForm.host, port: Number(dbForm.port), database: dbForm.database, user: dbForm.user, password: dbForm.password }) })
       const body = await response.json()
       setDbTest({ busy: false, message: body.message || body.error || "MySQL connection test failed.", ok: response.ok && Boolean(body.ok) })
+      setDbForm(current => ({ ...current, password: "" }))
     } catch { setDbTest({ busy: false, message: "Could not run the connection test.", ok: false }) }
   }
 
@@ -60,15 +72,21 @@ export default function InitialSetupPage() {
 
     {status?.setupRequired && <section style={{ display: "grid", gap: 10, padding: 14, marginBottom: 16, border: "1px solid #dbe4ef", borderRadius: 10, background: "#f8fafc" }}>
       <strong style={{ color: "#0f172a", fontSize: 14 }}>MySQL connection inputs</strong>
-      <p style={{ margin: 0, color: "#475569", fontSize: 12, lineHeight: 1.5 }}>Paste a candidate MySQL connection string to test it before changing GoDaddy’s environment. Leave it blank to test the connection string already configured on this server. The test does not save or display the server’s configured credentials.</p>
+      <p style={{ margin: 0, color: "#475569", fontSize: 12, lineHeight: 1.5 }}>These fields are prefilled from the running server&apos;s DB_* settings. The password stays protected on the server: leave it blank to test the configured password, or enter a different password for this test. A successful test does not save the settings; update GoDaddy&apos;s <code>DATABASE_URL</code> and restart Node.js afterward.</p>
       <form onSubmit={testDatabase} style={{ display: "grid", gap: 10 }}>
-        <label style={{ fontSize: 12 }}>MySQL connection string<input type="password" autoComplete="off" value={databaseUrl} onChange={event => setDatabaseUrl(event.target.value)} placeholder="mysql://username:password@host:3306/database" style={field} /></label>
+        <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(150px,1fr))", gap: 9 }}>
+          <label style={{ fontSize: 11 }}>DB host<input required value={dbForm.host} onChange={event => setDbForm({ ...dbForm, host: event.target.value })} style={field} /></label>
+          <label style={{ fontSize: 11 }}>Port<input required type="number" min="1" max="65535" value={dbForm.port} onChange={event => setDbForm({ ...dbForm, port: event.target.value })} style={field} /></label>
+          <label style={{ fontSize: 11 }}>Database<input required value={dbForm.database} onChange={event => setDbForm({ ...dbForm, database: event.target.value })} style={field} /></label>
+          <label style={{ fontSize: 11 }}>DB username<input required value={dbForm.user} onChange={event => setDbForm({ ...dbForm, user: event.target.value })} style={field} /></label>
+        </div>
+        <label style={{ fontSize: 11 }}>DB password<input type="password" autoComplete="off" value={dbForm.password} onChange={event => setDbForm({ ...dbForm, password: event.target.value })} placeholder={serverPasswordConfigured ? "Configured on server — leave blank to test it" : "Enter MySQL password"} style={field} /></label>
         <button type="submit" disabled={dbTest.busy} style={{ justifySelf: "start", border: 0, borderRadius: 7, background: "#075e54", color: "white", padding: "9px 13px", fontWeight: 700, cursor: dbTest.busy ? "wait" : "pointer" }}>{dbTest.busy ? "Testing…" : "Test MySQL connection"}</button>
       </form>
       {dbTest.message && <p role="status" style={{ margin: 0, color: dbTest.ok ? "#166534" : "#991b1b", fontSize: 12 }}>{dbTest.message}</p>}
     </section>}
 
-    {!status ? <p>Checking installation status…</p> : !status.setupKeyConfigured ? <p style={{ color: "#b45309", background: "#fffbeb", padding: 12, borderRadius: 8 }}>The database test above does not need an installation key. To create the owner after MySQL connects, set <code>INITIAL_SETUP_TOKEN</code> in GoDaddy&apos;s protected environment and restart Node.js.</p> : !status.databaseReady ? <p style={{ color: "#991b1b", background: "#fef2f2", padding: 12, borderRadius: 8 }}>After the connection test succeeds, update GoDaddy&apos;s protected <code>DATABASE_URL</code> with the corrected values and restart Node.js. Then select <strong>Check again</strong>. The setup form unlocks when the running app connects successfully.</p> : <form onSubmit={submit} style={{ display: "grid", gap: 13 }}>
+    {!status ? <p>Checking installation status…</p> : !status.setupKeyConfigured ? <p style={{ color: "#b45309", background: "#fffbeb", padding: 12, borderRadius: 8 }}>The database test does not need an installation key. To create the owner after MySQL connects, set <code>INITIAL_SETUP_TOKEN</code> in GoDaddy&apos;s protected environment and restart Node.js.</p> : !status.databaseReady ? <p style={{ color: "#991b1b", background: "#fef2f2", padding: 12, borderRadius: 8 }}>After the connection test succeeds, update GoDaddy&apos;s protected <code>DATABASE_URL</code> with the corrected values and restart Node.js. Then select <strong>Check again</strong>.</p> : <form onSubmit={submit} style={{ display: "grid", gap: 13 }}>
       <label>Installation key<input required type="password" value={form.installationKey} onChange={event => setForm({ ...form, installationKey: event.target.value })} style={field} /></label>
       <label>Super Admin name<input required value={form.name} onChange={event => setForm({ ...form, name: event.target.value })} style={field} /></label>
       <label>Super Admin email<input required type="email" value={form.email} onChange={event => setForm({ ...form, email: event.target.value })} style={field} /></label>

@@ -62,10 +62,10 @@ export function serverDatabaseSettings() {
     port: Number(process.env.DB_PORT || url?.port || 3306),
     database: (process.env.DB_NAME || url?.database || "").trim(),
     user: (process.env.DB_USER || url?.user || "").trim(),
-    // Never return a password in setup status responses. The runtime URL's
-    // decoded value takes precedence so tests match the app's Prisma config.
-    password: url?.password || decode(envPassword),
-    passwordConfigured: Boolean(url?.password || envPassword),
+    // Never return a password in setup responses. Prefer the separately
+    // configured DB_PASSWORD for candidate tests, then fall back to DATABASE_URL.
+    password: envPassword || url?.password || "",
+    passwordConfigured: Boolean(envPassword || url?.password),
   }
 }
 
