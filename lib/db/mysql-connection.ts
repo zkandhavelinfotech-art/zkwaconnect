@@ -8,6 +8,15 @@ export type MySqlConnectionInput = {
   password?: string
 }
 
+export function parseMysqlConnectionString(raw: string): MySqlConnectionInput {
+  const url = new URL(raw.trim())
+  if (!["mysql:", "mariadb:"].includes(url.protocol)) throw new Error("Use a mysql:// or mariadb:// connection string.")
+  const database = decode(url.pathname.replace(/^\//, ""))
+  const user = decode(url.username)
+  if (!url.hostname || !database || !user) throw new Error("The connection string must include username, host, and database.")
+  return { host: url.hostname.replace(/^\[|\]$/g, ""), port: Number(url.port || 3306), database, user, password: decode(url.password) }
+}
+
 function decode(value: string) {
   try { return decodeURIComponent(value) } catch { return value }
 }
