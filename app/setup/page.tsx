@@ -7,7 +7,7 @@ const field: React.CSSProperties = { width: "100%", boxSizing: "border-box", bor
 
 export default function InitialSetupPage() {
   const router = useRouter()
-  const [status, setStatus] = useState<{ setupRequired: boolean; databaseReady: boolean; schemaReady: boolean; setupKeyConfigured: boolean; databaseStatus: string; databaseMessage: string } | null>(null)
+  const [status, setStatus] = useState<{ setupRequired: boolean; databaseReady: boolean; schemaReady: boolean; setupKeyConfigured: boolean; databaseStatus: string; databaseMessage: string; ownerDefaults?: { name?: string; email?: string }; superAdminPasswordConfigured?: boolean } | null>(null)
   const [form, setForm] = useState({ installationKey: "", name: "", email: "", password: "" })
   const [error, setError] = useState("")
   const [saving, setSaving] = useState(false)
@@ -19,6 +19,7 @@ export default function InitialSetupPage() {
       const response = await fetch("/api/setup", { cache: "no-store" })
       const body = await response.json()
       setStatus(body)
+      setForm(current => ({ ...current, name: current.name || body.ownerDefaults?.name || "", email: current.email || body.ownerDefaults?.email || "" }))
     } catch { setError("Could not check installation or database status.") }
   }, [])
   useEffect(() => { void checkStatus() }, [checkStatus])
@@ -46,7 +47,7 @@ export default function InitialSetupPage() {
       <label>Installation key<input required type="password" value={form.installationKey} onChange={e => setForm({ ...form, installationKey: e.target.value })} style={field} /></label>
       <label>Super Admin name<input required value={form.name} onChange={e => setForm({ ...form, name: e.target.value })} style={field} /></label>
       <label>Super Admin email<input required type="email" value={form.email} onChange={e => setForm({ ...form, email: e.target.value })} style={field} /></label>
-      <label>Super Admin password <small>(minimum 12 characters)</small><input required minLength={12} type="password" autoComplete="new-password" value={form.password} onChange={e => setForm({ ...form, password: e.target.value })} style={field} /></label>
+      <label>Super Admin password <small>(minimum 12 characters)</small><input required={!status.superAdminPasswordConfigured} minLength={status.superAdminPasswordConfigured ? undefined : 12} disabled={Boolean(status.superAdminPasswordConfigured)} placeholder={status.superAdminPasswordConfigured ? "Configured securely on the server" : "Enter a password"} type="password" autoComplete="new-password" value={form.password} onChange={e => setForm({ ...form, password: e.target.value })} style={{ ...field, background: status.superAdminPasswordConfigured ? "#f8fafc" : "white" }} />{status.superAdminPasswordConfigured && <small style={{ display: "block", marginTop: 5, color: "#64748b" }}>The server will hash its protected environment password. It is not sent to this page.</small>}</label>
       {error && <p role="alert" style={{ color: "#b91c1c", margin: 0 }}>{error}</p>}
       <button disabled={saving} style={{ border: 0, borderRadius: 8, background: "#075e54", color: "white", padding: 12, fontWeight: 800 }}>{saving ? "Installing…" : "Install and create Super Admin"}</button>
     </form>}

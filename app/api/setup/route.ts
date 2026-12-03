@@ -14,6 +14,11 @@ export const dynamic = "force-dynamic"
 const runFile = promisify(execFile)
 const setupInput = z.object({
   installationKey: z.string().min(1).max(512),
+  name: z.string().trim().max(120).optional(),
+  email: z.string().trim().max(191).optional(),
+  password: z.string().max(200).optional(),
+})
+const ownerInput = z.object({
   name: z.string().trim().min(2).max(120),
   email: z.string().trim().email().max(191),
   password: z.string().min(12).max(200),
@@ -22,6 +27,11 @@ const setupInput = z.object({
 function installationToken() {
   const token = (process.env.INITIAL_SETUP_TOKEN || "").trim()
   return token.length >= 32 && !/(replace|example|changeme|your)/i.test(token) ? token : ""
+}
+
+function configuredOwnerPassword() {
+  const password = process.env.SUPER_ADMIN_PASSWORD || ""
+  return password.length >= 12 && password.length <= 200 && !/(replace|example|changeme|your)/i.test(password) ? password : ""
 }
 
 function hasValidInstallationKey(value: string) {
@@ -67,7 +77,7 @@ const plans = [
   { name: "Enterprise", slug: "enterprise", monthlyPrice: 9999, annualPrice: 99990, maxUsers: 100, maxPhoneNumbers: 25, maxMessages: 100000 },
 ]
 
-async function createInitialPlatform(input: z.infer<typeof setupInput>) {
+async function createInitialPlatform(input: z.infer<typeof ownerInput>) {
   for (const plan of plans) {
     await prisma.plan.upsert({
       where: { slug: plan.slug }, update: {},
@@ -94,22 +104,27 @@ async function createInitialPlatform(input: z.infer<typeof setupInput>) {
 
 export async function GET() {
   const setupKeyConfigured = Boolean(installationToken())
+  const ownerDefaults = {
+    name: (process.env.OWNER_NAME || "").trim(),
+    email: (process.env.SUPER_ADMIN_EMAIL || "").trim(),
+  }
+  const superAdminPasswordConfigured = Boolean(configuredOwnerPassword())
   if (!hasValidMySqlDatabaseUrl()) {
-    return NextResponse.json({ setupRequired: true, databaseReady: false, schemaReady: false, setupKeyConfigured,
+    return NextResponse.json({ setupRequired: true, databaseReady: false, schemaReady: false, setupKeyConfigured, ownerDefaults, superAdminPasswordConfigured,
       databaseStatus: "INVALID_URL", databaseMessage: "DATABASE_URL must be a valid MySQL/MariaDB connection URL with a database name." }, { headers: { "Cache-Control": "no-store" } })
   }
   try {
     await prisma.$queryRaw`SELECT 1 AS connection_test`
   } catch {
-    return NextResponse.json({ setupRequired: true, databaseReady: false, schemaReady: false, setupKeyConfigured,
+    return NextResponse.json({ setupRequired: true, databaseReady: false, schemaReady: false, setupKeyConfigured, ownerDefaults, superAdminPasswordConfigured,
       databaseStatus: "CONNECTION_FAILED", databaseMessage: "Could not connect to MySQL. Check the server's DATABASE_URL, credentials, database name and network access." }, { headers: { "Cache-Control": "no-store" } })
   }
   try {
     const count = await superAdminCount()
-    return NextResponse.json({ setupRequired: count === 0, databaseReady: true, schemaReady: true, setupKeyConfigured,
+    return NextResponse.json({ setupRequired: count === 0, databaseReady: true, schemaReady: true, setupKeyConfigured, ownerDefaults, superAdminPasswordConfigured,
       databaseStatus: "CONNECTED", databaseMessage: "MySQL is connected and the application schema is available." }, { headers: { "Cache-Control": "no-store" } })
   } catch {
-    return NextResponse.json({ setupRequired: true, databaseReady: true, schemaReady: false, setupKeyConfigured,
+    return NextResponse.json({ setupRequired: true, databaseReady: true, schemaReady: false, setupKeyConfigured, ownerDefaults, superAdminPasswordConfigured,
       databaseStatus: "CONNECTED_SCHEMA_MISSING", databaseMessage: "MySQL is connected. The application schema is not initialized yet; installation can create it." }, { headers: { "Cache-Control": "no-store" } })
   }
 }
@@ -117,13 +132,22 @@ export async function GET() {
 export async function POST(request: NextRequest) {
   try {
     const input = setupInput.parse(await request.json())
-    if (!hasValidInstallationKey(input.installationKey)) return NextResponse.json({ error: "Installation is not authorized." }, { status: 403 })
+    if (!hasValidInstallationKey(input.installationKey)) return NextResponse.json({ error: "The installation key does not match the token loaded by this server. Re-enter the current GoDaddy INITIAL_SETUP_TOKEN; if you recently changed it, restart Node.js and reload this page." }, { status: 403 })
     if (!hasValidMySqlDatabaseUrl()) return NextResponse.json({ error: "Set a valid MySQL/MariaDB DATABASE_URL with a database name before installation." }, { status: 400 })
     try {
       await prisma.$queryRaw`SELECT 1 AS connection_test`
     } catch {
       return NextResponse.json({ error: "Could not connect to MySQL. Check DATABASE_URL, credentials, database name and network access." }, { status: 503 })
     }
+
+    const owner = ownerInput.safeParse({
+      name: input.name || process.env.OWNER_NAME || "",
+      email: input.email || process.env.SUPER_ADMIN_EMAIL || "",
+      // Prefer a password typed in the form; otherwise consume the protected
+      // server environment value without returning it to the browser.
+      password: input.password || configuredOwnerPassword(),
+    })
+    if (!owner.success) return NextResponse.json({ error: owner.error.issues[0]?.message || "Enter valid owner details and a password of at least 12 characters." }, { status: 400 })
 
     try {
       if (await superAdminCount()) return NextResponse.json({ error: "Initial setup is already complete. Use the administrator login." }, { status: 409 })
@@ -132,7 +156,7 @@ export async function POST(request: NextRequest) {
     }
     if (await superAdminCount()) return NextResponse.json({ error: "Initial setup is already complete. Use the administrator login." }, { status: 409 })
 
-    await createInitialPlatform(input)
+    await createInitialPlatform(owner.data)
     return NextResponse.json({ ok: true, next: "/admin/login" })
   } catch (error) {
     const message = error instanceof z.ZodError ? error.issues[0]?.message : error instanceof Error ? error.message : "Installation failed."

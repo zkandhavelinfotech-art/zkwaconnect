@@ -35,9 +35,10 @@ The first install intentionally does **not** require an existing administrator s
 
 1. Set `DATABASE_URL` to the live MySQL/MariaDB connection in GoDaddy's protected environment.
 2. Generate a random value of at least 32 characters and set it as `INITIAL_SETUP_TOKEN` in the same protected environment. Do not put this value in Git, client JavaScript, or an email.
-3. Deploy and restart the Node.js application. Open `https://zkwaconnect.in/setup`.
-4. Enter the installation key, the first Super Admin name, email, and a password of at least 12 characters. The installer applies the non-destructive MySQL schema, seeds the platform plans, and creates the Super Admin and company workspace.
-5. Sign in at `/admin/login`. The setup page automatically locks after the first Super Admin exists; database status thereafter is available only at `/admin/database` to authenticated administrators.
+3. Optionally set `OWNER_NAME` and `SUPER_ADMIN_EMAIL` to prefill the form. `SUPER_ADMIN_PASSWORD` can be used as a protected server-side value; it is never returned to the browser and is bcrypt-hashed before storage. Remove `INITIAL_SETUP_TOKEN` and `SUPER_ADMIN_PASSWORD` from the production environment after setup completes.
+4. Ensure each environment variable appears only once in the production environment, then deploy and restart the Node.js application. Open `https://zkwaconnect.in/setup`.
+5. Enter the installation key and confirm the first Super Admin name, email, and password. The installer applies the non-destructive MySQL schema, seeds the platform plans, and creates the Super Admin and company workspace.
+6. Sign in at `/admin/login`. The setup page automatically locks after the first Super Admin exists; database status thereafter is available only at `/admin/database` to authenticated administrators.
 
 If the hosting account prevents a web process from running the Prisma CLI, use the command-line procedure above instead: run `npm run db:migrate:mysql`, set `SEED_ADMIN_EMAIL` and `SEED_ADMIN_PASSWORD` as protected environment variables, then run `npm run db:seed`.
 

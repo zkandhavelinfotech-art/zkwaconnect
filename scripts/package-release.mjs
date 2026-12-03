@@ -166,6 +166,9 @@ INITIAL_SETUP_TOKEN=""
 CRON_SECRET=""
 # Private uploads; keep this directory persistent and outside public/.
 STORAGE_DIR="./storage"
+OWNER_NAME=""
+SUPER_ADMIN_EMAIL=""
+SUPER_ADMIN_PASSWORD=""
 `
   : `# ZKWAConnect v6 — Development / Localhost Environment
 NODE_ENV="development"
@@ -187,6 +190,9 @@ ENCRYPTION_KEY="zkwa_dev_encryption_key_32chars_long!"
 INITIAL_SETUP_TOKEN=""
 CRON_SECRET=""
 STORAGE_DIR="./storage"
+OWNER_NAME=""
+SUPER_ADMIN_EMAIL=""
+SUPER_ADMIN_PASSWORD=""
 `
 
 fs.writeFileSync(path.join(stagingDir, ".env"), envContent, "utf8")
