@@ -320,6 +320,10 @@ export default function AdminDashboard() {
             color:"#fde68a",borderRadius:6,padding:"7px 12px",fontSize:12,fontWeight:700,textDecoration:"none"}}>
             🚀 Go-live checklist
           </a>
+          <a href="/admin/database" style={{background:"rgba(59,130,246,.13)",border:"1px solid rgba(96,165,250,.35)",
+            color:"#bfdbfe",borderRadius:6,padding:"7px 12px",fontSize:12,fontWeight:700,textDecoration:"none"}}>
+            Database readiness
+          </a>
           <button onClick={() => setRefresh(value => value + 1)} disabled={loading}
             style={{background:"transparent",border:"1px solid rgba(255,255,255,.15)",
               color:"#fff",borderRadius:6,padding:"7px 12px",fontSize:12,cursor:"pointer"}}>

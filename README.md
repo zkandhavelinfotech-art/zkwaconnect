@@ -89,10 +89,15 @@ authentication.
 For the production main domain plus `watsapp` and `watsapi` subdomains, and for
 matching local `.local` hostnames, follow [docs/GODADDY_DOMAIN_SETUP.md](docs/GODADDY_DOMAIN_SETUP.md).
 
-Use `db push` instead of `migrate dev`:
+For a GoDaddy/phpMyAdmin MySQL or MariaDB production database, set its protected `DATABASE_URL`, take a verified backup, then run:
 ```bash
-npx prisma db push --accept-data-loss
+npm run db:check:mysql
+npm run db:migrate:mysql
 ```
+
+The updater validates both schemas, applies tracked additive MySQL patches, then synchronizes the canonical MySQL schema without `--accept-data-loss`. Restart Node.js and verify `/admin/database` afterwards. Do not use the PostgreSQL schema or `migrate dev` against the live MySQL database.
+
+Schema synchronization preserves MySQL data but does not copy development PostgreSQL records into production. See [MySQL production database release](docs/MYSQL_PRODUCTION_DATABASE.md) for the required backup, validation, data-migration boundary and rollback procedure.
 
 Next.js config uses standard output (no `standalone`) for compatibility
 with GoDaddy Node.js hosting.

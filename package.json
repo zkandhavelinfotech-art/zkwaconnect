@@ -28,6 +28,7 @@
     "db:mysql": "node scripts/db-switch.mjs mysql",
     "db:test": "node scripts/test-db.mjs",
     "db:migrate:mysql": "node scripts/migrate-mysql.mjs",
+    "db:check:mysql": "node scripts/check-mysql-production.mjs",
     "release:zip": "node scripts/package-release.mjs --env=live",
     "release:zip:dev": "node scripts/package-release.mjs --env=dev",
     "deploy:godaddy": "node scripts/package-release.mjs --env=live"

@@ -27,7 +27,7 @@ try {
     stdio: "inherit",
     env: { ...process.env, DATABASE_URL: databaseUrl },
   })
-  console.log("\nMySQL schema is synchronized. No seed users or passwords were created.")
+  console.log("\nMySQL schema and additive feature patches are synchronized. No seed users or passwords were created.")
   console.log("Run `npm run db:seed` separately only when initial platform data is required.")
 } catch (error) {
   console.error("\nSchema update stopped. The database was not forced through a destructive change.")
