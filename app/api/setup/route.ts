@@ -55,6 +55,31 @@ function hasValidMySqlDatabaseUrl() {
   }
 }
 
+function mysqlConnectionFailure(error: unknown) {
+  const codes: string[] = []
+  const messages: string[] = []
+  let current: unknown = error
+  for (let depth = 0; current && depth < 4; depth++) {
+    if (typeof current !== "object") break
+    const item = current as { code?: unknown; errno?: unknown; message?: unknown; cause?: unknown; meta?: { code?: unknown } }
+    for (const code of [item.code, item.errno, item.meta?.code]) if (code != null) codes.push(String(code).toUpperCase())
+    if (typeof item.message === "string") messages.push(item.message.toLowerCase())
+    current = item.cause
+  }
+  const code = codes.join(" ")
+  const message = messages.join(" ")
+  if (/P1000|ER_ACCESS_DENIED_ERROR|ER_DBACCESS_DENIED_ERROR|1044|1045/.test(code) || /access denied|authentication failed/.test(message)) {
+    return { status: "AUTH_REJECTED", message: "MySQL responded but rejected the database user or its permissions. Verify the username/password and grant that user access to this database." }
+  }
+  if (/P1003|ER_BAD_DB_ERROR|1049/.test(code) || /unknown database|database .* does not exist/.test(message)) {
+    return { status: "DATABASE_NOT_FOUND", message: "MySQL is reachable, but the configured database name was not found. Check the database name shown in GoDaddy cPanel." }
+  }
+  if (/P1001|ECONNREFUSED|ETIMEDOUT|ENOTFOUND|EHOSTUNREACH|ECONNRESET/.test(code) || /can't reach database server|connect.*refused|timed out|getaddrinfo/.test(message)) {
+    return { status: "HOST_UNREACHABLE", message: "The app could not reach MySQL at the configured host and port. For GoDaddy cPanel, confirm the database hostname and port in cPanel and restart Node.js after changing them." }
+  }
+  return { status: "CONNECTION_FAILED", message: "MySQL connection failed. Check DATABASE_URL in GoDaddy's protected environment, then verify the database/user exist and the user is assigned to the database." }
+}
+
 async function ensureMySqlSchema() {
   const databaseUrl = (process.env.DATABASE_URL || "").trim()
   if (!databaseUrl.toLowerCase().startsWith("mysql://")) {
@@ -115,9 +140,10 @@ export async function GET() {
   }
   try {
     await prisma.$queryRaw`SELECT 1 AS connection_test`
-  } catch {
+  } catch (error) {
+    const failure = mysqlConnectionFailure(error)
     return NextResponse.json({ setupRequired: true, databaseReady: false, schemaReady: false, setupKeyConfigured, ownerDefaults, superAdminPasswordConfigured,
-      databaseStatus: "CONNECTION_FAILED", databaseMessage: "Could not connect to MySQL. Check the server's DATABASE_URL, credentials, database name and network access." }, { headers: { "Cache-Control": "no-store" } })
+      databaseStatus: failure.status, databaseMessage: failure.message }, { headers: { "Cache-Control": "no-store" } })
   }
   try {
     const count = await superAdminCount()
@@ -136,8 +162,9 @@ export async function POST(request: NextRequest) {
     if (!hasValidMySqlDatabaseUrl()) return NextResponse.json({ error: "Set a valid MySQL/MariaDB DATABASE_URL with a database name before installation." }, { status: 400 })
     try {
       await prisma.$queryRaw`SELECT 1 AS connection_test`
-    } catch {
-      return NextResponse.json({ error: "Could not connect to MySQL. Check DATABASE_URL, credentials, database name and network access." }, { status: 503 })
+    } catch (error) {
+      const failure = mysqlConnectionFailure(error)
+      return NextResponse.json({ error: failure.message, databaseStatus: failure.status }, { status: 503 })
     }
 
     const owner = ownerInput.safeParse({
