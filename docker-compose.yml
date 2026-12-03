@@ -19,7 +19,7 @@ services:
     container_name: zkwaconnect-app
     restart: always
     ports:
-      - "3005:3002"
+      - "3002:3002"
     environment:
       DATABASE_URL: "mysql://root:password@mysql:3306/zkwaconnect"
       NODE_ENV: "production"

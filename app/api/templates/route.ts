@@ -8,6 +8,7 @@ import { getMetaAccessToken } from "@/lib/onboarding/context"
 import { metaGraph } from "@/lib/meta/graph"
 import { Prisma } from "@/generated/prisma/client"
 import { saveTemplateMedia, uploadSampleHandle, type MediaAssets, type MediaKind } from "@/lib/whatsapp/template-media"
+import { TEMPLATE_LIBRARY, type LibraryTemplate } from "@/lib/templates/library"
 
 export const runtime = "nodejs"
 
@@ -34,8 +35,28 @@ export async function GET() {
   try {
     const organizationId = await getOrganizationId()
     if (!organizationId) return NextResponse.json({ error:"Unauthorized" }, { status:401 })
-    const wabas = await prisma.waba.findMany({ where:{organizationId,status:"CONNECTED"}, select:{id:true,wabaId:true,name:true} })
+    const [wabas, organization] = await Promise.all([
+      prisma.waba.findMany({ where:{organizationId,status:"CONNECTED"}, select:{id:true,wabaId:true,name:true} }),
+      prisma.organization.findUnique({ where:{id:organizationId}, select:{slug:true,name:true} }),
+    ])
     let templates = await prisma.template.findMany({ where:{organizationId}, orderBy:{updatedAt:"desc"} })
+    let homecareDrafts: LibraryTemplate[] = []
+    if (["muruga-homecare", "muruga-homecare-service", "sai-mangala-homecare", "sai-mangala-homecare-service"].includes(organization?.slug || "")) {
+      const key = `homecare_template_drafts_${organizationId}`
+      const saved = await prisma.platformSetting.findUnique({ where:{key}, select:{value:true} })
+      if (saved?.value) homecareDrafts = (typeof saved.value === "string" ? JSON.parse(saved.value) : saved.value) as LibraryTemplate[]
+      else {
+        const businessName = organization?.name || "Homecare Service"
+        homecareDrafts = TEMPLATE_LIBRARY.filter(template => template.industry === "Homecare").map(template => ({
+          ...template, examples: template.examples.map(example => example.replaceAll("Muruga Homecare Service", businessName)),
+        }))
+        await prisma.platformSetting.upsert({
+          where:{key},
+          create:{key,value:homecareDrafts as unknown as Prisma.InputJsonValue},
+          update:{},
+        })
+      }
+    }
 
     // Auto-sync pending templates quietly from Meta so users always see live approved state
     const hasPending = templates.some(t => ["PENDING", "pending", "IN_APPEAL"].includes(t.status))
@@ -73,7 +94,7 @@ export async function GET() {
       }
     }
 
-    return NextResponse.json({ templates, wabas })
+    return NextResponse.json({ templates, wabas, workspaceSlug: organization?.slug || "", workspaceName: organization?.name || "", homecareDrafts })
   } catch (error) {
     return NextResponse.json({ error:error instanceof Error ? error.message : "Could not load templates." }, { status:500 })
   }

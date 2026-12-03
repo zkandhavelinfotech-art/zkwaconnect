@@ -264,7 +264,7 @@ export default function DevelopersPage() {
   const [notice, setNotice] = useState("")
   const [copiedBaseUrl, setCopiedBaseUrl] = useState(false)
   const [selectedEnv, setSelectedEnv] = useState<"localhost" | "production">("localhost")
-  const [currentOrigin, setCurrentOrigin] = useState("http://localhost:3005")
+  const [currentOrigin, setCurrentOrigin] = useState("http://localhost:3002")
 
   useEffect(() => {
     if (typeof window !== "undefined") {

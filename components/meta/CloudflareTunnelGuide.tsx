@@ -25,7 +25,7 @@ export function CloudflareTunnelGuide({ isModal = false, onClose }: { isModal?: 
             The method FB.login can no longer be called from http pages.
           </code>
           <br />
-          To use the 1-click Meta Popup SDK on local development, you must expose your local port 3005 over an encrypted HTTPS tunnel (e.g. Cloudflare Tunnel or ngrok) and register that domain in your Meta App.
+          To use the 1-click Meta Popup SDK on local development, you must expose your local port 3002 over an encrypted HTTPS tunnel (e.g. Cloudflare Tunnel or ngrok) and register that domain in your Meta App.
         </p>
       </div>
 
@@ -65,7 +65,7 @@ export function CloudflareTunnelGuide({ isModal = false, onClose }: { isModal?: 
             ⚡ Step 1: Start Instant Free Cloudflare Tunnel (Zero Install)
           </div>
           <p style={{ margin: "0 0 10px", color: "#475569", fontSize: 12 }}>
-            Run the preconfigured command below in your terminal. It spins up a free Cloudflare tunnel that forwards traffic from an official <code>https://xxx.trycloudflare.com</code> URL to your local <code>http://localhost:3005</code>.
+            Run the preconfigured command below in your terminal. It spins up a free Cloudflare tunnel that forwards traffic from an official <code>https://xxx.trycloudflare.com</code> URL to your local <code>http://localhost:3002</code>.
           </p>
 
           <div style={{ background: "#090e17", borderRadius: 8, padding: "12px 14px", display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 10 }}>
@@ -84,7 +84,7 @@ export function CloudflareTunnelGuide({ isModal = false, onClose }: { isModal?: 
           <div style={{ fontSize: 11, color: "#64748b" }}>
             Or run directly with npx:
             <code style={{ background: "#f1f5f9", padding: "2px 6px", borderRadius: 4, marginLeft: 6 }}>
-              npx cloudflared tunnel --url http://localhost:3005
+              npx cloudflared tunnel --url http://localhost:3002
             </code>
           </div>
         </div>
@@ -173,7 +173,7 @@ export function CloudflareTunnelGuide({ isModal = false, onClose }: { isModal?: 
             <strong>Don&apos;t want to set up Cloudflare tunnels or SSL right now?</strong> You don&apos;t have to!
           </p>
           <p style={{ margin: "0 0 10px", color: "#334155", fontSize: 12, lineHeight: 1.5 }}>
-            <strong>Method A (Direct Meta Graph API)</strong> executes entirely server-to-server. It communicates from your Node.js backend directly with Meta&apos;s Cloud API. It registers your real WhatsApp phone number, triggers SMS OTP verification, and assigns the PIN while you remain on <code>http://localhost:3005</code> without requiring client-side HTTPS.
+            <strong>Method A (Direct Meta Graph API)</strong> executes entirely server-to-server. It communicates from your Node.js backend directly with Meta&apos;s Cloud API. It registers your real WhatsApp phone number, triggers SMS OTP verification, and assigns the PIN while you remain on <code>http://localhost:3002</code> without requiring client-side HTTPS.
           </p>
           <div style={{ display: "flex", gap: 8 }}>
             <a

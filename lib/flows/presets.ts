@@ -275,7 +275,281 @@ export const ZK_MASTER_FLOW: FlowGraph = {
   ],
 }
 
+const MURUGA_HOMECARE_FLOW: FlowGraph = {
+  nodes: [
+    { id: "start", type: "start", x: 40, y: 360, data: { triggerType: "WELCOME" } },
+    { id: "welcome", type: "buttons", x: 340, y: 330, data: {
+      header: "Muruga Homecare Service",
+      text: "Vanakkam {{name}}! Welcome to Muruga Homecare Service. Are you looking for care at home, or are you looking for a job?\n\nCall / WhatsApp: +91 8925677119\nmurugahomecareservice@gmail.com · murugahomecare.com",
+      footer: "Care at home, with divine blessings",
+      options: [{ id: "service", title: "Need a service" }, { id: "job", title: "Looking for a job" }],
+    } },
+    { id: "service_name", type: "question", x: 680, y: -120, data: {
+      text: "May I know your name so our care team can address you?", attribute: "name", validation: "TEXT",
+      errorText: "Please share your name.",
+    } },
+    { id: "job_name", type: "question", x: 680, y: 820, data: {
+      text: "May I know your full name for the job application?", attribute: "name", validation: "TEXT",
+      errorText: "Please share your name.",
+    } },
+    { id: "service_kind", type: "list", x: 680, y: 100, data: {
+      text: "Which service category do you need?",
+      buttonLabel: "Choose service",
+      options: [
+        { id: "home_care", title: "Home Care", description: "Cook, baby care or maid" },
+        { id: "home_nursing", title: "Home Nursing", description: "Elderly care or home nursing" },
+      ],
+    } },
+    { id: "home_care_type", type: "list", x: 1000, y: 20, data: {
+      text: "Please choose the Home Care service you need.", buttonLabel: "Home Care options",
+      options: [{ id: "cook", title: "Cook" }, { id: "baby_care", title: "Baby Care" }, { id: "maid", title: "Maid" }],
+    } },
+    { id: "nursing_type", type: "list", x: 1000, y: 230, data: {
+      text: "Please choose the Home Nursing service you need.", buttonLabel: "Nursing options",
+      options: [{ id: "elderly_care", title: "Elderly Care" }, { id: "home_nursing", title: "Home Nursing" }, { id: "physiotherapy", title: "Physiotherapy" }],
+    } },
+    { id: "cook_meal", type: "list", x: 1320, y: 330, data: {
+      text: "What type of meals do you need cooked?", buttonLabel: "Choose meals",
+      options: [{ id: "vegetarian", title: "Vegetarian" }, { id: "non_vegetarian", title: "Non-vegetarian" }, { id: "both", title: "Both" }],
+    } },
+    { id: "cook_meal_vegetarian", type: "setAttribute", x: 1530, y: 250, data: { attribute: "meal_preference", value: "Vegetarian" } },
+    { id: "cook_meal_nonveg", type: "setAttribute", x: 1530, y: 350, data: { attribute: "meal_preference", value: "Non-vegetarian" } },
+    { id: "cook_meal_both", type: "setAttribute", x: 1530, y: 450, data: { attribute: "meal_preference", value: "Both" } },
+    { id: "cook_family_size", type: "question", x: 1760, y: 330, data: {
+      text: "How many people are in your family?", attribute: "family_size", validation: "NUMBER",
+      errorText: "Please enter the number of people in your family.",
+    } },
+    { id: "cook_timing", type: "list", x: 1980, y: 330, data: {
+      text: "Which cooking timing do you prefer?", buttonLabel: "Choose timing",
+      options: [{ id: "morning", title: "Morning" }, { id: "afternoon", title: "Afternoon" }, { id: "evening", title: "Evening" }],
+    } },
+    { id: "cook_timing_morning", type: "setAttribute", x: 2190, y: 230, data: { attribute: "preferred_timing", value: "Morning" } },
+    { id: "cook_timing_afternoon", type: "setAttribute", x: 2190, y: 330, data: { attribute: "preferred_timing", value: "Afternoon" } },
+    { id: "cook_timing_evening", type: "setAttribute", x: 2190, y: 430, data: { attribute: "preferred_timing", value: "Evening" } },
+    { id: "cook_dietary_needs", type: "question", x: 2410, y: 330, data: {
+      text: "Do you have any dietary needs or restrictions? Type None if there are none.", attribute: "dietary_needs", validation: "TEXT",
+      errorText: "Please share any dietary needs, or type None.",
+    } },
+    { id: "baby_requirements", type: "question", x: 1320, y: 470, data: {
+      text: "How old is the baby, and what care is needed? Mention any special care needs for our team to review.", attribute: "service_requirements", validation: "TEXT",
+      errorText: "Please share the baby's age and the care needed.",
+    } },
+    { id: "baby_days", type: "list", x: 1550, y: 520, data: {
+      text: "How many days per week do you need Baby Care? This is optional; choose Decide later if unsure.", buttonLabel: "Days per week",
+      options: [
+        { id: "day_1", title: "1 day" }, { id: "day_2", title: "2 days" }, { id: "day_3", title: "3 days" }, { id: "day_4", title: "4 days" },
+        { id: "day_5", title: "5 days" }, { id: "day_6", title: "6 days" }, { id: "day_7", title: "7 days" }, { id: "later", title: "Decide later" },
+      ],
+    } },
+    ...[1, 2, 3, 4, 5, 6, 7].map(day => ({ id: `baby_days_${day}`, type: "setAttribute" as const, x: 1740, y: 410 + day * 55,
+      data: { attribute: "days_per_week", value: String(day) } })),
+    { id: "baby_days_later", type: "setAttribute", x: 1740, y: 900, data: { attribute: "days_per_week", value: "Decide later" } },
+    { id: "maid_requirements", type: "question", x: 1320, y: 610, data: {
+      text: "What household duties are needed (cleaning, laundry, utensils or other)? Please include hours, preferred timings, days per week and household size.", attribute: "service_requirements", validation: "TEXT",
+      errorText: "Please describe the duties and preferred schedule.",
+    } },
+    { id: "elderly_requirements", type: "question", x: 1320, y: 750, data: {
+      text: "Please share the person's age, daily care needed, mobility (independent, assisted, wheelchair or bedridden), schedule and any recent falls or important safety needs. Our staff will review clinical concerns.", attribute: "service_requirements", validation: "TEXT",
+      errorText: "Please share the person's age and the support required.",
+    } },
+    { id: "nurse_requirements", type: "question", x: 1320, y: 890, data: {
+      text: "What nursing support is requested (for example wound dressing, post-hospital care or monitoring)? Share patient age, doctor's instructions and preferred schedule. A qualified team member must confirm clinical requirements and nurse availability.", attribute: "service_requirements", validation: "TEXT",
+      errorText: "Please describe the requested nursing support. The agency will review it with qualified staff.",
+    } },
+    { id: "physio_requirements", type: "question", x: 1320, y: 1030, data: {
+      text: "What physiotherapy support was prescribed, and how many part-time visits or hours are needed? Please share the preferred schedule. A qualified physiotherapist must review the request.", attribute: "service_requirements", validation: "TEXT",
+      errorText: "Please share the prescribed support and preferred part-time schedule.",
+    } },
+    { id: "service_duration", type: "list", x: 2650, y: 120, data: {
+      text: "What care arrangement and hours do you need?", buttonLabel: "Choose hours",
+      options: [
+        { id: "part_2", title: "Part-time · 2 hrs" }, { id: "part_4", title: "Part-time · 4 hrs" }, { id: "part_6", title: "Part-time · 6 hrs" },
+        { id: "full_8", title: "Full-time · 8 hrs" }, { id: "full_10", title: "Full-time · 10 hrs" }, { id: "full_12", title: "Full-time · 12 hrs" },
+        { id: "home_stay", title: "Home stay · 24 hrs" },
+      ],
+    } },
+    ...[
+      ["part_2", "Part-time (2 hours)"], ["part_4", "Part-time (4 hours)"], ["part_6", "Part-time (6 hours)"],
+      ["full_8", "Full-time (8 hours)"], ["full_10", "Full-time (10 hours)"], ["full_12", "Full-time (12 hours)"], ["home_stay", "Home stay (live-in, 24 hours)"],
+    ].map(([id, value], index) => ({ id: `duration_${id}`, type: "setAttribute" as const, x: 2850, y: index * 95,
+      data: { attribute: "service_shift", value } })),
+    { id: "physio_duration", type: "list", x: 1800, y: 1030, data: {
+      text: "Physiotherapy is part-time only. How many hours per visit do you need?", buttonLabel: "Part-time hours",
+      options: [{ id: "physio_2", title: "2 hours" }, { id: "physio_4", title: "4 hours" }, { id: "physio_6", title: "6 hours" }],
+    } },
+    ...[["physio_2", "Part-time (2 hours)"], ["physio_4", "Part-time (4 hours)"], ["physio_6", "Part-time (6 hours)"]]
+      .map(([id, value], index) => ({ id: `save_${id}`, type: "setAttribute" as const, x: 2020, y: 950 + index * 90,
+        data: { attribute: "service_shift", value } })),
+    { id: "service_area", type: "question", x: 1800, y: 120, data: {
+      text: "Which area or locality in Chennai needs the service?", attribute: "service_area", validation: "TEXT",
+      errorText: "Please share the area or locality.",
+    } },
+    { id: "service_start", type: "list", x: 2100, y: 120, data: {
+      text: "When would you like the service to start?", buttonLabel: "Choose start time",
+      options: [
+        { id: "immediate", title: "Immediate" }, { id: "two_three_days", title: "In 2–3 days" },
+        { id: "one_week", title: "In 1 week" }, { id: "ten_days", title: "In 10 days" },
+        { id: "one_month", title: "In 1 month" }, { id: "just_enquiry", title: "Just enquiry" },
+      ],
+    } },
+    ...[
+      ["immediate", "Immediate"], ["two_three_days", "In 2–3 days"], ["one_week", "In 1 week"],
+      ["ten_days", "In 10 days"], ["one_month", "In 1 month"], ["just_enquiry", "Just enquiry"],
+    ].map(([id, value], index) => ({ id: `save_start_${id}`, type: "setAttribute" as const, x: 2300, y: index * 85,
+      data: { attribute: "service_start_date", value } })),
+    { id: "service_tag", type: "tag", x: 2700, y: 120, data: { addTags: ["muruga-homecare", "customer-enquiry"], removeTags: [] } },
+    { id: "service_status", type: "setAttribute", x: 2840, y: 280, data: { attribute: "lead_status", value: "New" } },
+    { id: "service_ack", type: "message", x: 2980, y: 120, data: {
+      text: "Thank you {{name}}. We have recorded your {{service_category}} enquiry for {{service_subcategory}} ({{service_shift}}) in {{service_area}}. A Muruga Homecare team member will follow up on WhatsApp to discuss availability and pricing. Call +91 8925677119.",
+    } },
+    { id: "service_handoff", type: "handoff", x: 3120, y: 120, data: { note: "New Muruga Homecare customer enquiry. Review service category, subcategory, shift, area, start date and care requirements; follow up with availability and quotation." } },
+    { id: "job_kind", type: "list", x: 680, y: 650, data: {
+      text: "Which role are you applying for?", buttonLabel: "Choose a role",
+      options: [
+        { id: "job_cook", title: "Cook" }, { id: "job_baby_care", title: "Baby Care" },
+        { id: "job_maid", title: "Maid" }, { id: "job_elderly_care", title: "Elderly Care" },
+        { id: "job_nurse", title: "Home Nursing" }, { id: "job_physio", title: "Physiotherapy" },
+      ],
+    } },
+    { id: "job_experience", type: "question", x: 1320, y: 650, data: {
+      text: "Are you a fresher or experienced? Share your years of experience, previous work details and a reference if available.", attribute: "job_experience", validation: "TEXT",
+      errorText: "Please share your experience, or type 0 if you are new to this work.",
+    } },
+    { id: "job_area", type: "question", x: 1620, y: 650, data: {
+      text: "Which area do you currently live in, and which locations can you work in?", attribute: "job_area", validation: "TEXT",
+      errorText: "Please share your area or locality.",
+    } },
+    { id: "job_age", type: "question", x: 1450, y: 810, data: {
+      text: "What is your age? Please enter your age in years. The agency will verify that applicants meet the legal working age.", attribute: "job_age", validation: "NUMBER",
+      errorText: "Please enter your age in years.",
+    } },
+    { id: "job_availability", type: "buttons", x: 1920, y: 650, data: {
+      text: "What type of work are you available for?",
+      options: [{ id: "job_parttime", title: "Part-time" }, { id: "job_fulltime", title: "Full-time" }, { id: "job_livein", title: "Live-in" }],
+    } },
+    { id: "job_shift_parttime", type: "setAttribute", x: 2120, y: 490, data: { attribute: "job_availability", value: "Part-time" } },
+    { id: "job_shift_fulltime", type: "setAttribute", x: 2120, y: 610, data: { attribute: "job_availability", value: "Full-time" } },
+    { id: "job_shift_livein", type: "setAttribute", x: 2120, y: 730, data: { attribute: "job_availability", value: "Live-in" } },
+    { id: "job_languages", type: "question", x: 2420, y: 650, data: {
+      text: "Which languages do you speak?", attribute: "job_languages", validation: "TEXT",
+      errorText: "Please list the languages you speak.",
+    } },
+    { id: "job_expected_salary", type: "question", x: 2580, y: 820, data: {
+      text: "What monthly salary or pay range do you expect?", attribute: "job_expected_salary", validation: "TEXT",
+      errorText: "Please share your expected salary or pay range.",
+    } },
+    { id: "job_joining_date", type: "question", x: 2840, y: 950, data: {
+      text: "When could you start a suitable job?", attribute: "job_joining_date", validation: "TEXT",
+      errorText: "Please share your earliest joining date.",
+    } },
+    { id: "job_tag", type: "tag", x: 2720, y: 650, data: { addTags: ["muruga-homecare", "job-seeker"], removeTags: [] } },
+    { id: "job_status", type: "setAttribute", x: 2860, y: 820, data: { attribute: "lead_status", value: "Registered" } },
+    { id: "job_verification", type: "setAttribute", x: 3000, y: 820, data: { attribute: "verification_status", value: "Pending" } },
+    { id: "job_ack", type: "message", x: 3000, y: 650, data: {
+      text: "Thank you {{name}}. Your application for {{job_role}} has been recorded. Our team will contact you on this WhatsApp number if a suitable placement is available.",
+    } },
+    { id: "job_handoff", type: "handoff", x: 3300, y: 650, data: { note: "New Muruga Homecare job seeker. Review requested role, experience, work area, availability and languages; contact applicant about suitable placements." } },
+    ...[
+      ["save_cook", "service_category", "Home Care", 0], ["save_baby", "service_category", "Home Care", 1], ["save_maid", "service_category", "Home Care", 2],
+      ["save_elderly", "service_category", "Home Nursing", 3], ["save_nurse", "service_category", "Home Nursing", 4], ["save_physio", "service_category", "Home Nursing", 5],
+      ["save_sub_cook", "service_subcategory", "Cook", 0], ["save_sub_baby", "service_subcategory", "Baby Care", 1], ["save_sub_maid", "service_subcategory", "Maid", 2],
+      ["save_sub_elderly", "service_subcategory", "Elderly Care", 3], ["save_sub_nurse", "service_subcategory", "Home Nursing", 4], ["save_sub_physio", "service_subcategory", "Physiotherapy (part-time only)", 5],
+      ["save_job_cook", "job_role", "Cook", 6], ["save_job_baby", "job_role", "Baby Care", 7], ["save_job_maid", "job_role", "Maid", 8],
+      ["save_job_elderly", "job_role", "Elderly Care", 9], ["save_job_nurse", "job_role", "Home Nursing", 10], ["save_job_physio", "job_role", "Physiotherapy", 11],
+    ].map(([id, attribute, value, index]) => ({ id: String(id), type: "setAttribute" as const, x: 1000, y: 900 + Number(index) * 110,
+      data: { attribute: String(attribute), value: String(value) } })),
+  ],
+  edges: [
+    { id: "e_start", from: "start", handle: "next", to: "welcome" },
+    { id: "e_customer", from: "welcome", handle: "opt:service", to: "service_name" },
+    { id: "e_customer_name", from: "service_name", handle: "next", to: "service_kind" },
+    { id: "e_applicant", from: "welcome", handle: "opt:job", to: "job_name" },
+    { id: "e_applicant_name", from: "job_name", handle: "next", to: "job_kind" },
+    { id: "e_homecare", from: "service_kind", handle: "opt:home_care", to: "home_care_type" },
+    { id: "e_nursing", from: "service_kind", handle: "opt:home_nursing", to: "nursing_type" },
+    ...[
+      ["cook", "home_care_type", "cook", "save_cook", "save_sub_cook"], ["baby", "home_care_type", "baby_care", "save_baby", "save_sub_baby"],
+      ["maid", "home_care_type", "maid", "save_maid", "save_sub_maid"], ["elderly", "nursing_type", "elderly_care", "save_elderly", "save_sub_elderly"],
+      ["nurse", "nursing_type", "home_nursing", "save_nurse", "save_sub_nurse"], ["physio", "nursing_type", "physiotherapy", "save_physio", "save_sub_physio"],
+    ].flatMap(([key, from, option, categoryNode, subNode]) => [
+      { id: `e_${key}_pick`, from, handle: `opt:${option}`, to: categoryNode },
+      { id: `e_${key}_sub`, from: categoryNode, handle: "next", to: subNode },
+      { id: `e_${key}_details`, from: subNode, handle: "next", to: key === "cook" ? "cook_meal" : `${key}_requirements` },
+      ...(key === "cook" ? [] : key === "physio"
+        ? [{ id: "e_physio_to_duration", from: "physio_requirements", handle: "next", to: "physio_duration" }]
+        : key === "baby"
+          ? [{ id: "e_baby_to_days", from: "baby_requirements", handle: "next", to: "baby_days" }]
+          : [{ id: `e_${key}_duration`, from: `${key}_requirements`, handle: "next", to: "service_duration" }]),
+    ]),
+    ...["vegetarian", "non_vegetarian", "both"].map(choice => ({ id: `e_cook_meal_${choice}`, from: "cook_meal", handle: `opt:${choice}`, to: `cook_meal_${choice === "non_vegetarian" ? "nonveg" : choice}` })),
+    ...["vegetarian", "nonveg", "both"].map(choice => ({ id: `e_cook_meal_${choice}_family`, from: `cook_meal_${choice}`, handle: "next", to: "cook_family_size" })),
+    { id: "e_cook_family_timing", from: "cook_family_size", handle: "next", to: "cook_timing" },
+    ...["morning", "afternoon", "evening"].map(choice => ({ id: `e_cook_timing_${choice}`, from: "cook_timing", handle: `opt:${choice}`, to: `cook_timing_${choice}` })),
+    ...["morning", "afternoon", "evening"].map(choice => ({ id: `e_cook_timing_${choice}_diet`, from: `cook_timing_${choice}`, handle: "next", to: "cook_dietary_needs" })),
+    { id: "e_cook_diet_to_duration", from: "cook_dietary_needs", handle: "next", to: "service_duration" },
+    ...[1, 2, 3, 4, 5, 6, 7].map(day => ({ id: `e_baby_days_${day}`, from: "baby_days", handle: `opt:day_${day}`, to: `baby_days_${day}` })),
+    { id: "e_baby_days_later", from: "baby_days", handle: "opt:later", to: "baby_days_later" },
+    ...[1, 2, 3, 4, 5, 6, 7].map(day => ({ id: `e_baby_days_${day}_duration`, from: `baby_days_${day}`, handle: "next", to: "service_duration" })),
+    { id: "e_baby_later_duration", from: "baby_days_later", handle: "next", to: "service_duration" },
+    ...["part_2", "part_4", "part_6", "full_8", "full_10", "full_12", "home_stay"].map(option => ({ id: `e_duration_${option}`, from: "service_duration", handle: `opt:${option}`, to: `duration_${option}` })),
+    ...["part_2", "part_4", "part_6", "full_8", "full_10", "full_12", "home_stay"].map(option => ({ id: `e_duration_${option}_area`, from: `duration_${option}`, handle: "next", to: "service_area" })),
+    ...["physio_2", "physio_4", "physio_6"].map(option => ({ id: `e_physio_${option}`, from: "physio_duration", handle: `opt:${option}`, to: `save_${option}` })),
+    ...["physio_2", "physio_4", "physio_6"].map(option => ({ id: `e_physio_${option}_area`, from: `save_${option}`, handle: "next", to: "service_area" })),
+    { id: "e_area", from: "service_area", handle: "next", to: "service_start" },
+    ...["immediate", "two_three_days", "one_week", "ten_days", "one_month", "just_enquiry"].map(option => ({
+      id: `e_start_${option}`, from: "service_start", handle: `opt:${option}`, to: `save_start_${option}` })),
+    ...["immediate", "two_three_days", "one_week", "ten_days", "one_month", "just_enquiry"].map(option => ({
+      id: `e_start_${option}_tag`, from: `save_start_${option}`, handle: "next", to: "service_tag" })),
+    { id: "e_service_tag", from: "service_tag", handle: "next", to: "service_status" },
+    { id: "e_service_status", from: "service_status", handle: "next", to: "service_ack" },
+    { id: "e_service_handoff", from: "service_ack", handle: "next", to: "service_handoff" },
+    ...[
+      ["cook", "job_cook", "save_job_cook"], ["baby", "job_baby_care", "save_job_baby"], ["maid", "job_maid", "save_job_maid"],
+      ["elderly", "job_elderly_care", "save_job_elderly"], ["nurse", "job_nurse", "save_job_nurse"], ["physio", "job_physio", "save_job_physio"],
+    ].map(([key, option, node]) => ({ id: `e_job_${key}_pick`, from: "job_kind", handle: `opt:${option}`, to: node })),
+    ...["cook", "baby", "maid", "elderly", "nurse", "physio"].map(key => ({ id: `e_job_${key}_exp`, from: `save_job_${key}`, handle: "next", to: "job_experience" })),
+    { id: "e_job_area", from: "job_experience", handle: "next", to: "job_area" },
+    { id: "e_job_age", from: "job_area", handle: "next", to: "job_age" },
+    { id: "e_job_availability", from: "job_age", handle: "next", to: "job_availability" },
+    { id: "e_job_shift_parttime", from: "job_availability", handle: "opt:job_parttime", to: "job_shift_parttime" },
+    { id: "e_job_shift_fulltime", from: "job_availability", handle: "opt:job_fulltime", to: "job_shift_fulltime" },
+    { id: "e_job_shift_livein", from: "job_availability", handle: "opt:job_livein", to: "job_shift_livein" },
+    { id: "e_job_shift_parttime_lang", from: "job_shift_parttime", handle: "next", to: "job_languages" },
+    { id: "e_job_shift_fulltime_lang", from: "job_shift_fulltime", handle: "next", to: "job_languages" },
+    { id: "e_job_shift_livein_lang", from: "job_shift_livein", handle: "next", to: "job_languages" },
+    { id: "e_job_lang_salary", from: "job_languages", handle: "next", to: "job_expected_salary" },
+    { id: "e_job_salary_joining", from: "job_expected_salary", handle: "next", to: "job_joining_date" },
+    { id: "e_job_tag", from: "job_joining_date", handle: "next", to: "job_tag" },
+    { id: "e_job_tag_status", from: "job_tag", handle: "next", to: "job_status" },
+    { id: "e_job_verification", from: "job_status", handle: "next", to: "job_verification" },
+    { id: "e_job_ack", from: "job_verification", handle: "next", to: "job_ack" },
+    { id: "e_job_handoff", from: "job_ack", handle: "next", to: "job_handoff" },
+  ],
+}
+
+const SAI_MANGALA_HOMECARE_FLOW: FlowGraph = JSON.parse(JSON.stringify(MURUGA_HOMECARE_FLOW)
+  .replaceAll("Muruga Homecare Service", "Sai Mangala Homecare Service")
+  .replaceAll("Muruga Homecare", "Sai Mangala Homecare")
+  .replaceAll("muruga-homecare", "saimangala-homecare")
+  .replaceAll("+91 8925677119", "+91 7358120119")
+  .replaceAll("murugahomecareservice@gmail.com", "saimangalahomecare@gmail.com")
+  .replaceAll("murugahomecare.com", "saimangalahomecare.com")) as FlowGraph
+
 export const FLOW_PRESETS:FlowPreset[] = [
+  {
+    id: "sai-mangala-homecare",
+    name: "Sai Mangala Homecare Service & Job Enquiry",
+    icon: "🏠",
+    description: "Separate customer care enquiries from job applications for Sai Mangala, with its own contact details and workspace tags.",
+    flow: SAI_MANGALA_HOMECARE_FLOW,
+  },
+  {
+    id: "muruga-homecare",
+    name: "Muruga Homecare Service & Job Enquiry",
+    icon: "🏠",
+    description: "Separate customer care enquiries from job applications, capture service or applicant details, and hand each lead to staff.",
+    flow: MURUGA_HOMECARE_FLOW,
+  },
   {
     id: "zk-master-ecosystem",
     name: "Zkandhavel Infotech — Master Multi-Product Ecosystem",

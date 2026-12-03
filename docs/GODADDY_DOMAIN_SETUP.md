@@ -52,7 +52,7 @@ experience for that hostname.
 
    The Prisma provider and `DATABASE_URL` must use the same database engine.
 
-Plain `http://localhost:3005` remains usable, but the `.local` hostnames test the
+Plain `http://localhost:3002` remains usable, but the `.local` hostnames test the
 same domain routing used in production. Meta OAuth and WhatsApp webhooks require
 a public HTTPS URL; use a tunnel only for those integrations.
 
@@ -99,19 +99,19 @@ In Google Cloud Console, open **APIs & Services → Credentials**, select the OA
 **Authorized JavaScript origins**
 
 ```text
-http://localhost:3005
+http://localhost:3002
 https://watsapp.zkwaconnect.in
 ```
 
 **Authorized redirect URIs**
 
 ```text
-http://localhost:3005/api/auth/callback/google
+http://localhost:3002/api/auth/callback/google
 https://watsapp.zkwaconnect.in/api/auth/callback/google
 ```
 
-The values are exact and case-sensitive: do not use HTTPS for localhost, do not
-use port 3000 or 3002 when the app runs on 3005, and do not add a trailing slash. Local
+The values are exact and case-sensitive: use port 3002 for local development,
+do not use HTTPS for localhost, and do not add a trailing slash. Local
 settings are available in `.env.development.example`; live GoDaddy settings are
 in `.env.production.example`.
 

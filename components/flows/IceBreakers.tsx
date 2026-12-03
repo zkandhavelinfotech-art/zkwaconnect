@@ -9,6 +9,7 @@ const small: React.CSSProperties = { border: "1px solid #d7e2df", borderRadius: 
 
 // Ice breakers (tappable starter questions), /commands and the welcome-message switch for each WhatsApp number.
 export function IceBreakers() {
+  const [workspaceSlug, setWorkspaceSlug] = useState("")
   const [numbers, setNumbers] = useState<NumberSettings[] | null>(null)
   const [selected, setSelected] = useState("")
   const [draft, setDraft] = useState<NumberSettings | null>(null)
@@ -21,6 +22,7 @@ export function IceBreakers() {
     fetch("/api/flows/conversational").then(async response => {
       const body = await response.json()
       if (!response.ok) throw new Error(body.error || "Could not load ice breakers.")
+      setWorkspaceSlug(body.workspaceSlug || "")
       setNumbers(body.numbers); setSelected(body.numbers[0]?.id || ""); setDraft(body.numbers[0] || null)
     }).catch(reason => setError(reason instanceof Error ? reason.message : "Could not load ice breakers."))
   }, [])
@@ -45,6 +47,7 @@ export function IceBreakers() {
 
   const update = (patch: Partial<NumberSettings>) => setDraft(current => current && { ...current, ...patch })
   const summary = numbers?.[0] ? `${numbers[0].prompts.length} ice breaker${numbers[0].prompts.length === 1 ? "" : "s"} · ${numbers[0].commands.length} command${numbers[0].commands.length === 1 ? "" : "s"} · welcome ${numbers[0].enableWelcome ? "on" : "off"}` : ""
+  const isHomecareWorkspace = ["muruga-homecare", "muruga-homecare-service", "sai-mangala-homecare", "sai-mangala-homecare-service"].includes(workspaceSlug)
 
   return <section style={{ background: "#fff", border: "1px solid #e2e8f0", borderRadius: 8, marginBottom: 18, overflow: "hidden" }}>
     <button type="button" onClick={() => setOpen(value => !value)} aria-expanded={open} style={{ display: "flex", alignItems: "center", gap: 12, width: "100%", textAlign: "left",
@@ -64,6 +67,16 @@ export function IceBreakers() {
           {numbers.length > 1 && <select value={selected} onChange={event => pick(event.target.value)} style={{ ...field, marginBottom: 12 }}>
             {numbers.map(item => <option key={item.id} value={item.id}>{item.displayName || "WhatsApp"} · {item.phoneNumber}</option>)}</select>}
           {draft.error && <div style={{ fontSize: 12, color: "#b45309", marginBottom: 10 }}>Couldn&apos;t read current settings from WhatsApp: {draft.error}</div>}
+
+          {isHomecareWorkspace && <div style={{ background: "#f8fafc", border: "1.5px solid #cbd5e1", borderRadius: 8, padding: 12, marginBottom: 14 }}>
+            <div style={{ fontSize: 12, fontWeight: 700, color: "#0f172a", marginBottom: 8 }}>Homecare enquiry starters</div>
+            <div style={{ display: "flex", gap: 6, flexWrap: "wrap" }}>
+              <button type="button" onClick={() => update({ prompts: ["Need Home Care", "Need Home Nursing", "Looking for a job", "Talk to the team"] })} style={{ ...small, fontWeight: 700, background: "#ecfdf5", color: "#047857", border: "1px solid #10b981" }}>English</button>
+              <button type="button" onClick={() => update({ prompts: ["घर पर देखभाल चाहिए", "घर पर नर्सिंग चाहिए", "काम की तलाश है", "टीम से बात करें"] })} style={small}>Hindi</button>
+              <button type="button" onClick={() => update({ prompts: ["வீட்டு பராமரிப்பு தேவை", "வீட்டு நர்சிங் தேவை", "வேலை தேடுகிறேன்", "குழுவிடம் பேசுங்கள்"] })} style={small}>Tamil</button>
+            </div>
+            <div style={{ fontSize: 10.5, color: "#64748b", marginTop: 8 }}>Choose a set, then select “Save to WhatsApp”. The active welcome workflow handles the service or job seeker intake.</div>
+          </div>}
 
           {/* Multi-Lingual Language Selector & 1-Click Smeram Starters */}
           <div style={{ background: "#f8fafc", border: "1.5px solid #cbd5e1", borderRadius: 8, padding: 12, marginBottom: 14 }}>

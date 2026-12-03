@@ -76,7 +76,7 @@ export async function POST(request: Request) {
     })
 
     // Public tracking redirect link
-    const origin = process.env.NEXTAUTH_URL || "http://localhost:3005"
+    const origin = process.env.NEXTAUTH_URL || "http://localhost:3002"
     const shortUrl = `${origin}/api/qr/scan/${id}`
 
     // We encode the tracking URL into the QR code so every physical packaging scan is tracked

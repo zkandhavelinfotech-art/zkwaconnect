@@ -6,6 +6,7 @@ import { ProfileMenu } from "@/components/ProfileMenu"
 
 type Workspace = {
   id: string; name: string; role: string; status: string; createdAt: string
+  billingExempt: boolean
   plan: { name: string; status: string; renewsOn: string | null } | null
   whatsapp: string | null; setupComplete: boolean; contacts: number
 }
@@ -21,6 +22,7 @@ export default function ProjectsPage() {
   const [name, setName] = useState("")
   const [gstin, setGstin] = useState("")
   const [busy, setBusy] = useState("")
+  const [notice, setNotice] = useState("")
 
   useEffect(() => {
     fetch("/api/workspaces").then(async response => {
@@ -52,6 +54,21 @@ export default function ProjectsPage() {
     } catch (reason) { setError(reason instanceof Error ? reason.message : "Could not create the project."); setBusy("") }
   }
 
+  async function provisionHomecareClients() {
+    setBusy("homecare"); setError(""); setNotice("")
+    try {
+      const response = await fetch("/api/workspaces/homecare-agency", { method: "POST" })
+      const body = await response.json()
+      if (!response.ok) throw new Error(body.error || "Could not create homecare client workspaces.")
+      const refresh = await fetch("/api/workspaces")
+      const current = await refresh.json()
+      if (!refresh.ok) throw new Error(current.error || "Workspaces were created but could not be refreshed.")
+      setData(current)
+      setNotice(body.message || "Homecare client workspaces are ready.")
+    } catch (reason) { setError(reason instanceof Error ? reason.message : "Could not create homecare client workspaces.") }
+    finally { setBusy("") }
+  }
+
   return (
     <main style={{ minHeight: "100vh", background: "#efeae2", fontFamily: "DM Sans,sans-serif", color: "#0f172a" }}>
       <header style={{ height: 60, background: "#008069", display: "flex", alignItems: "center", justifyContent: "space-between", padding: "0 clamp(16px,4vw,40px)",
@@ -67,11 +84,18 @@ export default function ProjectsPage() {
             <p style={{ fontSize: 14, color: "#475569", margin: "6px 0 0" }}>
               {data ? `Welcome${data.user.name ? `, ${data.user.name.split(" ")[0]}` : ""}! ` : ""}Each project is a separate business with its own WhatsApp number, contacts, campaigns and plan.</p>
           </div>
-          {data?.user.isPlatformAdmin && data.workspaces.length > 0 && !creating && <button type="button" onClick={() => setCreating(true)} style={{ border: 0, borderRadius: 8,
-            padding: "11px 18px", background: "#25D366", color: "#053d36", fontSize: 14, fontWeight: 700, cursor: "pointer" }}>+ Create new project</button>}
+          {data?.user.isPlatformAdmin && !creating && <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
+            <button type="button" onClick={provisionHomecareClients} disabled={Boolean(busy)} style={{ border: "1px solid #b8d9d0", borderRadius: 8,
+              padding: "11px 16px", background: "#fff", color: "#075e54", fontSize: 13, fontWeight: 700, cursor: "pointer" }}>
+              {busy === "homecare" ? "Preparing workspaces…" : "Set up Muruga + Sai Mangala"}
+            </button>
+            {data.workspaces.length > 0 && <button type="button" onClick={() => setCreating(true)} style={{ border: 0, borderRadius: 8,
+              padding: "11px 18px", background: "#25D366", color: "#053d36", fontSize: 14, fontWeight: 700, cursor: "pointer" }}>+ Create new project</button>}
+          </div>}
         </div>
 
         {error && <div role="alert" style={{ padding: 12, background: "#fef2f2", border: "1px solid #fecaca", color: "#991b1b", borderRadius: 10, marginBottom: 16, fontSize: 13 }}>{error}</div>}
+        {notice && <div role="status" style={{ padding: 12, background: "#f0fdf4", border: "1px solid #bbf7d0", color: "#166534", borderRadius: 10, marginBottom: 16, fontSize: 13 }}>{notice}</div>}
 
         {creating && data?.user.isPlatformAdmin && <form onSubmit={create} style={{ background: "#fff", borderRadius: 14, border: "1px solid #e2e8f0", padding: 22, marginBottom: 20, boxShadow: "0 1px 3px rgba(11,20,26,.08)" }}>
           <h2 style={{ fontFamily: "Sora,sans-serif", fontSize: 17, margin: "0 0 4px" }}>{data?.workspaces.length ? "Create a new project" : "Create your first project"}</h2>
@@ -107,7 +131,7 @@ export default function ProjectsPage() {
                 </div>
                 <div style={{ display: "grid", gap: 8, fontSize: 13, color: "#334155", flex: 1 }}>
                   <div>📱 {workspace.whatsapp ? <strong>{workspace.whatsapp}</strong> : <span style={{ color: "#b45309" }}>WhatsApp not connected</span>}</div>
-                  <div>💎 {workspace.plan ? <>{workspace.plan.name} <span style={{ color: "#64748b" }}>({workspace.plan.status === "TRIAL" ? "trial" : "monthly"})</span></> : "No plan"}
+                  <div>💎 {workspace.plan ? <>{workspace.plan.name} <span style={{ color: "#64748b" }}>({workspace.billingExempt ? "no charge" : workspace.plan.status === "TRIAL" ? "trial" : "monthly"})</span></> : workspace.billingExempt ? "Internal · no charge" : "No plan"}
                     {workspace.plan?.renewsOn && <span style={{ color: "#64748b" }}> · {workspace.plan.status === "TRIAL" ? "ends" : "renews"} {new Date(workspace.plan.renewsOn).toLocaleDateString()}</span>}</div>
                   <div>👥 {workspace.contacts.toLocaleString()} contact{workspace.contacts === 1 ? "" : "s"}</div>
                 </div>

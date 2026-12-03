@@ -242,7 +242,7 @@ export default function SettingsPage() {
           <div style={{ background: "#f8fafc", border: "1px solid #e2e8f0", padding: "10px 14px", borderRadius: 8, fontSize: 12, marginBottom: 14, display: "grid", gap: 6 }}>
             <div>
               <span style={{ fontSize: 10.5, fontWeight: 800, color: "#166534", background: "#dcfce7", padding: "1px 6px", borderRadius: 4, marginRight: 6 }}>LOCAL DEV:</span>
-              <code style={{ fontFamily: "monospace", color: "#0f172a", fontWeight: 700 }}>http://localhost:3005/api/v1</code>
+              <code style={{ fontFamily: "monospace", color: "#0f172a", fontWeight: 700 }}>http://localhost:3002/api/v1</code>
             </div>
             <div>
               <span style={{ fontSize: 10.5, fontWeight: 800, color: "#1e40af", background: "#dbeafe", padding: "1px 6px", borderRadius: 4, marginRight: 6 }}>PRODUCTION:</span>

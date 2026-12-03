@@ -4,7 +4,7 @@ import { TEMPLATE_INDUSTRIES, TEMPLATE_LIBRARY, type LibraryButton, type Library
 
 type Waba = { id: string; wabaId: string; name: string }
 type Template = { id: string; name: string; language: string; category: string; status: string; qualityScore?: string; content: string | null; rejectionReason: string | null; updatedAt: string; wabaId: string }
-type Tab = "library" | "create" | "mine"
+type Tab = "library" | "homecare" | "create" | "mine"
 const fieldStyle: React.CSSProperties = {
   width: "100%", boxSizing: "border-box", minHeight: 40, padding: "8px 10px",
   border: "1px solid #cbd5d3", borderRadius: 6, fontSize: 13, color: "#183633", background: "#fff"
@@ -106,6 +106,9 @@ export default function TemplatesPage() {
   const [tab, setTab] = useState<Tab>("library")
   const [templates, setTemplates] = useState<Template[]>([])
   const [wabas, setWabas] = useState<Waba[]>([])
+  const [homecareDrafts, setHomecareDrafts] = useState<LibraryTemplate[]>([])
+  const [workspaceSlug, setWorkspaceSlug] = useState("")
+  const [workspaceName, setWorkspaceName] = useState("")
   const [wabaId, setWabaId] = useState("")
   const [loading, setLoading] = useState(true)
   const [busy, setBusy] = useState(false)
@@ -135,15 +138,11 @@ export default function TemplatesPage() {
   // OTP Authentication state
   const [otpType, setOtpType] = useState<"COPY_CODE" | "ONE_TAP">("ONE_TAP")
   const [codeExpiryMinutes, setCodeExpiryMinutes] = useState(10)
-  const [packageName, setPackageName] = useState("com.smeram.naturals")
-  const [signatureHash, setSignatureHash] = useState("4Za3kK+59jA")
+  const [packageName, setPackageName] = useState("")
+  const [signatureHash, setSignatureHash] = useState("")
   // Catalog MPM state
-  const [catalogId, setCatalogId] = useState("smeram_ayurveda_catalog_v1")
-  const [catalogSections, setCatalogSections] = useState<Array<{ title: string; productRetailerIds: string[] }>>([
-    { title: "Hair Care & Growth", productRetailerIds: ["SMERAM_HAIR_OIL_100ML"] },
-    { title: "Joint & Pain Relief", productRetailerIds: ["SMERAM_VIRALI_THAILAM"] },
-    { title: "Skin Glow & Radiance", productRetailerIds: ["SMERAM_AYURGOLD_PACK"] },
-  ])
+  const [catalogId, setCatalogId] = useState("")
+  const [catalogSections, setCatalogSections] = useState<Array<{ title: string; productRetailerIds: string[] }>>([])
 
   useEffect(() => {
     let active = true
@@ -151,18 +150,32 @@ export default function TemplatesPage() {
     fetch("/api/templates").then(async response => {
       const data = await response.json()
       if (!response.ok) throw new Error(data.error || "Could not load templates.")
-      if (active) { setTemplates(data.templates || []); setWabas(data.wabas || []); setWabaId(current => current || data.wabas?.[0]?.id || "") }
+      if (active) {
+        setTemplates(data.templates || []); setWabas(data.wabas || []); setWabaId(current => current || data.wabas?.[0]?.id || "")
+        setWorkspaceSlug(data.workspaceSlug || ""); setWorkspaceName(data.workspaceName || ""); setHomecareDrafts(data.homecareDrafts || [])
+        if (["muruga-homecare", "muruga-homecare-service", "sai-mangala-homecare", "sai-mangala-homecare-service"].includes(data.workspaceSlug || "")) setTab("homecare")
+        if (data.workspaceSlug === "smeram-industries") {
+          setPackageName("com.smeram.naturals"); setSignatureHash("4Za3kK+59jA"); setCatalogId("smeram_ayurveda_catalog_v1")
+          setCatalogSections([
+            { title: "Hair Care & Growth", productRetailerIds: ["SMERAM_HAIR_OIL_100ML"] },
+            { title: "Joint & Pain Relief", productRetailerIds: ["SMERAM_VIRALI_THAILAM"] },
+            { title: "Skin Glow & Radiance", productRetailerIds: ["SMERAM_AYURGOLD_PACK"] },
+          ])
+        }
+      }
     }).catch(reason => { if (active) setError(reason instanceof Error ? reason.message : "Could not load templates.") })
       .finally(() => { if (active) setLoading(false) })
     return () => { active = false }
   }, [refresh])
 
+  const isHomecareWorkspace = ["muruga-homecare", "muruga-homecare-service", "sai-mangala-homecare", "sai-mangala-homecare-service"].includes(workspaceSlug)
   const library = useMemo(() => {
     const query = search.trim().toLowerCase()
-    return TEMPLATE_LIBRARY.filter(template => (industry === "All" || template.industry === industry) &&
+    return TEMPLATE_LIBRARY.filter(template => (isHomecareWorkspace ? template.industry === "Homecare" : template.industry !== "Homecare") &&
+      (industry === "All" || template.industry === industry) &&
       (libraryCategory === "All" || template.category === libraryCategory) &&
       (!query || `${template.title} ${template.body} ${template.industry}`.toLowerCase().includes(query)))
-  }, [search, industry, libraryCategory])
+  }, [search, industry, libraryCategory, isHomecareWorkspace])
 
   const numbers = variableNumbers(body)
 
@@ -270,7 +283,9 @@ export default function TemplatesPage() {
       {!loading && wabas.length === 0 && <div style={{ fontSize: 12, color: "#8a5b00", marginTop: 6 }}>Connect Meta and select a WABA to submit templates. You can still browse the library.</div>}
 
       <div style={{ borderBottom: "1px solid #e2e8f0", margin: "10px 0 16px" }}>
-        {tabButton("library", `Template library (${TEMPLATE_LIBRARY.length})`)}{tabButton("create", "Create template")}{tabButton("mine", `My templates (${templates.length})`)}
+        {tabButton("library", `Template library (${TEMPLATE_LIBRARY.length})`)}
+        {isHomecareWorkspace && tabButton("homecare", `Homecare drafts (${homecareDrafts.length})`)}
+        {tabButton("create", "Create template")}{tabButton("mine", `My templates (${templates.length})`)}
       </div>
 
       {error && <div role="alert" style={{ padding: 11, background: "#fff1f0", color: "#9f2d22", borderRadius: 6, marginBottom: 14, fontSize: 13 }}>{error}</div>}
@@ -305,6 +320,23 @@ export default function TemplatesPage() {
           </div>)}
         </div>
         {!library.length && <div style={{ padding: 22, fontSize: 12, color: "#71817e" }}>No templates match your filters.</div>}
+      </>}
+
+      {tab === "homecare" && isHomecareWorkspace && <>
+        <div style={{ padding: 12, marginBottom: 14, border: "1px solid #bfdbfe", borderRadius: 8, background: "#eff6ff", color: "#1e3a8a", fontSize: 12 }}>
+          These {homecareDrafts.length} homecare templates are saved as drafts for {workspaceName || "this workspace"}. Choose one to customize, then submit it to this workspace&apos;s connected WhatsApp Business Account for Meta review. A draft is not sent to customers until Meta approves it.
+        </div>
+        <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill,minmax(min(100%,300px),1fr))", gap: 14 }}>
+          {homecareDrafts.map(template => <div key={template.id} style={{ background: "#fff", border: "1px solid #e2e8f0", borderRadius: 8, padding: 14, display: "flex", flexDirection: "column" }}>
+            <div style={{ display: "flex", justifyContent: "space-between", gap: 8, marginBottom: 8 }}>
+              <div style={{ fontFamily: "Sora,sans-serif", fontSize: 14, fontWeight: 700, color: "#183633" }}>{template.title}</div>
+              <span style={{ fontSize: 10, fontWeight: 700, borderRadius: 10, padding: "3px 8px", height: "fit-content", background: "#fef3c7", color: "#92400e" }}>WORKSPACE DRAFT</span>
+            </div>
+            <div style={{ fontSize: 11, color: "#71817e", marginBottom: 8 }}>{template.category}</div>
+            <div style={{ flex: 1 }}><WhatsAppPreview {...template} /></div>
+            <button onClick={() => applyLibraryTemplate(template)} style={{ marginTop: 10, border: 0, borderRadius: 6, padding: "9px 12px", background: "#075e54", color: "#fff", fontSize: 12, fontWeight: 700, cursor: "pointer" }}>Customize and submit</button>
+          </div>)}
+        </div>
       </>}
 
       {tab === "create" && <section style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(min(100%,380px),1fr))", gap: 16, alignItems: "start" }}>

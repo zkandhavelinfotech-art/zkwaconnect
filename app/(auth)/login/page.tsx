@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation"
 import { BrandMark, brandBackground, useBrand } from "@/components/brand/BrandMark"
 
 const EMAIL_KEY = "zk-login-email"
+const SHOW_DEMO_LOGIN = process.env.NEXT_PUBLIC_DEMO_LOGIN === "on"
 const field: React.CSSProperties = { display: "block", width: "100%", boxSizing: "border-box", marginTop: 6, border: "1.5px solid #e2e8f0", borderRadius: 9, padding: "11px 12px", fontSize: 14 }
 
 export default function LoginPage() {
@@ -43,6 +44,10 @@ export default function LoginPage() {
         <p style={{ fontSize: 13, color: "#64748b", margin: "0 0 16px" }}>Sign in with your verified owner account.</p>
         <a href="/api/auth/google/start?returnTo=/app/dashboard" style={{ display: "flex", alignItems: "center", justifyContent: "center", gap: 10, border: "1.5px solid #cbd5e1", borderRadius: 10, padding: 11, color: "#1e293b", fontSize: 13, fontWeight: 800, textDecoration: "none" }}><GoogleIcon /> Sign in with Google</a>
         <div style={{ display: "flex", alignItems: "center", gap: 10, margin: "16px 0", fontSize: 10, fontWeight: 800, color: "#94a3b8" }}><span style={{ height: 1, background: "#e2e8f0", flex: 1 }} />OR EMAIL<span style={{ height: 1, background: "#e2e8f0", flex: 1 }} /></div>
+        {SHOW_DEMO_LOGIN && <button type="button" onClick={() => { setForm({ email: "demo@zkwaconnect.in", password: "demo1234" }); setError("") }}
+          style={{ width: "100%", marginBottom: 14, border: "1px solid #bbf7d0", borderRadius: 9, padding: 10, background: "#f0fdf4", color: "#166534", fontSize: 12, fontWeight: 800, cursor: "pointer" }}>
+          Fill demo credentials
+        </button>}
         <form onSubmit={submit} style={{ display: "grid", gap: 14 }}>
           <label style={{ fontSize: 12, fontWeight: 700, color: "#475569" }}>Email<input autoFocus autoComplete="email" type="email" required value={form.email} onChange={e => setForm(current => ({ ...current, email: e.target.value }))} style={field} /></label>
           <label style={{ fontSize: 12, fontWeight: 700, color: "#475569" }}>Password<div style={{ position: "relative" }}><input autoComplete="current-password" type={show ? "text" : "password"} required value={form.password} onChange={e => setForm(current => ({ ...current, password: e.target.value }))} style={{ ...field, paddingRight: 58 }} /><button type="button" onClick={() => setShow(value => !value)} style={{ position: "absolute", right: 8, top: 15, border: 0, background: "transparent", color: "#075e54", fontSize: 11, fontWeight: 800 }}>{show ? "Hide" : "Show"}</button></div></label>

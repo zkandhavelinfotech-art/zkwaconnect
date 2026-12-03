@@ -19,7 +19,7 @@ export type LibraryTemplate = {
   examples:string[]
 }
 
-export const TEMPLATE_INDUSTRIES = ["IT & Software","E-commerce","Education","Healthcare","Real estate","Restaurants","Travel","Finance","Events","Services","General"] as const
+export const TEMPLATE_INDUSTRIES = ["IT & Software","E-commerce","Education","Healthcare","Homecare","Real estate","Restaurants","Travel","Finance","Events","Services","General"] as const
 
 export const TEMPLATE_LIBRARY:LibraryTemplate[] = [
   // IT & Software — welcome and onboarding for software companies, SaaS products and IT services
@@ -120,6 +120,29 @@ export const TEMPLATE_LIBRARY:LibraryTemplate[] = [
     body:"Hi {{1}}, book a full body health check-up this month at just ₹{{2}} (worth ₹{{3}}). Home sample collection available.",
     buttons:[{type:"QUICK_REPLY",text:"Book now"},{type:"PHONE_NUMBER",text:"Call us",phone_number:"+919876543210"}],
     examples:["Meena","999","2,499"]},
+
+  // Homecare service agencies
+  {id:"homecare_welcome",name:"homecare_welcome",title:"Homecare first-time welcome",category:"MARKETING",industry:"Homecare",
+    body:"Vanakkam {{1}}! Welcome to {{2}}. We provide home care and home nursing support, and help homecare workers find suitable jobs. How can we help you today?",
+    buttons:[{type:"QUICK_REPLY",text:"Need a service"},{type:"QUICK_REPLY",text:"Looking for work"}],examples:["Meena","Muruga Homecare Service"]},
+  {id:"homecare_existing_customer",name:"homecare_existing_customer",title:"Homecare existing customer menu",category:"UTILITY",industry:"Homecare",
+    body:"Vanakkam {{1}}, welcome back to {{2}}. Reply with the support you need: service support, caregiver replacement, renewal, payment enquiry, new requirement, or our team.",
+    examples:["Meena","Muruga Homecare Service"]},
+  {id:"homecare_lead_confirmation",name:"homecare_lead_confirmation",title:"Homecare enquiry received",category:"UTILITY",industry:"Homecare",
+    body:"Thank you {{1}}. Your enquiry {{2}} for {{3}} in {{4}} is registered. Our team will check caregiver availability and contact you about the quotation.",
+    examples:["Meena","MH-1042","Elderly Care","Adyar"]},
+  {id:"homecare_quotation",name:"homecare_quotation_ready",title:"Homecare quotation ready",category:"UTILITY",industry:"Homecare",
+    body:"Vanakkam {{1}}, the quotation for {{2}} is ready: {{3}}. This is subject to caregiver availability and confirmation of the service agreement and start date. Reply here if you would like our team to explain it.",
+    examples:["Meena","Elderly Care","₹24,000 per month"]},
+  {id:"homecare_follow_up",name:"homecare_enquiry_follow_up",title:"Homecare enquiry follow-up",category:"UTILITY",industry:"Homecare",
+    body:"Vanakkam {{1}}, we are following up on your {{2}} enquiry with {{3}}. Would you like to continue discussing availability and your requirements?",
+    buttons:[{type:"QUICK_REPLY",text:"Yes, continue"},{type:"QUICK_REPLY",text:"Contact me later"}],examples:["Meena","Maid","Muruga Homecare Service"]},
+  {id:"homecare_candidate_registered",name:"homecare_candidate_registered",title:"Job seeker registration received",category:"UTILITY",industry:"Homecare",
+    body:"Thank you {{1}}. Your registration for {{2}} with {{3}} is received. Our team will review your details and contact you about verification and suitable opportunities.",
+    examples:["Lakshmi","Baby Care","Muruga Homecare Service"]},
+  {id:"homecare_verification_next_step",name:"homecare_candidate_verification_next_step",title:"Candidate verification next step",category:"UTILITY",industry:"Homecare",
+    body:"Vanakkam {{1}}, the {{2}} team is ready to continue verification for your {{3}} application. We will explain which documents are needed and provide a secure submission method. Reply if you have questions.",
+    examples:["Lakshmi","Muruga Homecare Service","Home Nursing"]},
 
   // Real estate
   {id:"site_visit",name:"site_visit_confirmation",title:"Site visit confirmation",category:"UTILITY",industry:"Real estate",

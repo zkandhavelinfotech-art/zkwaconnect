@@ -1,6 +1,8 @@
 import { randomBytes } from "node:crypto"
 import "dotenv/config"
 import { DEFAULT_PLAN_FEATURES, toFeatureJson } from "../lib/billing/features"
+import { createWorkspace } from "../lib/workspaces"
+import { FLOW_PRESETS } from "../lib/flows/presets"
 import bcrypt           from "bcryptjs"
 import { prisma }       from "../lib/db/prisma"
 
@@ -28,7 +30,7 @@ async function main() {
   if (process.env.SEED_DEMO === "on" || (!production && process.env.SEED_DEMO !== "off")) {
     const demoUser = await prisma.user.upsert({
       where:  { email:"demo@zkwaconnect.in" },
-      update: {},
+      update: { name:"Demo User", passwordHash: await bcrypt.hash("demo1234",12), status:"ACTIVE", adminRole:"NONE", twoFactorEnabledAt:null },
       create: { email:"demo@zkwaconnect.in", name:"Demo User",
         passwordHash: await bcrypt.hash("demo1234",12), status:"ACTIVE" },
     })
@@ -47,6 +49,36 @@ async function main() {
       update: {},
       create: { organizationId:demoOrg.id, userId:demoUser.id, role:"OWNER", status:"ACTIVE" },
     })
+
+    // Isolated demo tenants let the client portal demonstrate two separate homecare agencies.
+    // They use demo-specific slugs so they can never attach the demo user to a live client workspace.
+    const demoHomecareClients = [
+      { name:"Muruga Homecare Service Demo", slug:"muruga-homecare-service-demo", legalName:"Muruga Homecare Service",
+        website:"https://murugahomecare.com", email:"murugahomecareservice@gmail.com", phone:"+91 8925677119", flowId:"muruga-homecare" },
+      { name:"Sai Mangala Homecare Service Demo", slug:"sai-mangala-homecare-service-demo", legalName:"Sai Mangala Homecare Service",
+        website:"https://saimangalahomecare.com", email:"saimangalahomecare@gmail.com", phone:"+91 7358120119", flowId:"sai-mangala-homecare" },
+    ]
+    for (const client of demoHomecareClients) {
+      const existing = await prisma.organization.findUnique({ where:{ slug:client.slug } })
+      const organization = existing || await createWorkspace(demoUser.id, {
+        name:client.name, legalName:client.legalName, businessType:"Homecare Service Agency", industry:"Home Care and Home Nursing",
+        website:client.website, email:client.email, phone:client.phone, country:"IN", state:"Tamil Nadu", timezone:"Asia/Kolkata",
+      })
+      await prisma.membership.upsert({ where:{ organizationId_userId:{ organizationId:organization.id, userId:demoUser.id } },
+        update:{ status:"ACTIVE", role:"OWNER" }, create:{ organizationId:organization.id, userId:demoUser.id, role:"OWNER", status:"ACTIVE" } })
+      await prisma.onboarding.upsert({ where:{ organizationId:organization.id }, update:{},
+        create:{ organizationId:organization.id, currentStep:"NOT_STARTED", status:"NOT_STARTED" } })
+      const preset = FLOW_PRESETS.find(item => item.id === client.flowId)
+      if (!preset) throw new Error(`Missing demo intake flow: ${client.flowId}`)
+      const workflow = await prisma.workflow.findFirst({ where:{ organizationId:organization.id, name:preset.name }, select:{ id:true } })
+      if (!workflow) {
+        const start = preset.flow.nodes.find(node => node.type === "start")
+        await prisma.workflow.create({ data:{ organizationId:organization.id, name:preset.name,
+          triggerType:start?.data.triggerType || "WELCOME", triggerValue:(start?.data.keywords || []).join(", "),
+          replyText:"", handoffToHuman:true, status:"PAUSED", priority:20, flow:preset.flow as any } })
+      }
+    }
+
     await prisma.onboarding.upsert({
       where:  { organizationId:demoOrg.id },
       update: {},

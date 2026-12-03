@@ -22,6 +22,7 @@ async function context() {
 export async function GET() {
   try {
     const { organizationId, accessToken } = await context()
+    const organization = await prisma.organization.findUnique({ where: { id: organizationId }, select: { slug: true } })
     const phones = await prisma.phoneNumber.findMany({ where: { status: "CONNECTED", waba: { organizationId, status: "CONNECTED" } },
       select: { id: true, phoneNumberId: true, phoneNumber: true, displayName: true } })
     const numbers = await Promise.all(phones.map(async phone => {
@@ -32,7 +33,7 @@ export async function GET() {
         enableWelcome: Boolean(live.automation.enable_welcome_message), prompts: live.automation.prompts || [],
         commands: (live.automation.commands || []).map(command => ({ name: command.command_name, description: command.command_description })) }
     }))
-    return NextResponse.json({ numbers })
+    return NextResponse.json({ workspaceSlug: organization?.slug || "", numbers })
   } catch (error) {
     return NextResponse.json({ error: error instanceof Error ? error.message : "Could not load ice breakers." }, { status: (error as { status?: number }).status || 400 })
   }

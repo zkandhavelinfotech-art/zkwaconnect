@@ -21,7 +21,7 @@ export async function GET() {
       const org = membership.organization
       const subscription = org.subscriptions[0]
       return {
-        id: org.id, name: org.name, role: membership.role, status: org.status, createdAt: org.createdAt,
+        id: org.id, name: org.name, role: membership.role, status: org.status, billingExempt: org.billingExempt, createdAt: org.createdAt,
         plan: subscription ? { name: subscription.plan.name, status: subscription.status, renewsOn: subscription.currentPeriodEnd } : null,
         whatsapp: phones.find(phone => phone.waba.organizationId === org.id)?.phoneNumber || null,
         setupComplete: Boolean(org.onboarding?.completedAt),

@@ -14,7 +14,7 @@ const client = parsed.web
 if (!client?.client_id || !client?.client_secret) throw new Error("The file must contain a Google OAuth Web application client.")
 const redirect = mode === "production"
   ? "https://watsapp.zkwaconnect.in/api/auth/callback/google"
-  : "http://localhost:3005/api/auth/callback/google"
+  : "http://localhost:3002/api/auth/callback/google"
 const destination = path.resolve(mode === "production" ? ".env.production.local" : ".env")
 const current = fs.existsSync(destination) ? fs.readFileSync(destination, "utf8") : ""
 const updates = {

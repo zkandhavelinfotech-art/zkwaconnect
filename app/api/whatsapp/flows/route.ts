@@ -17,7 +17,7 @@ export async function GET() {
   try {
     const { organizationId } = await requireMember()
 
-    const [flows, wabas, phoneNumbers] = await Promise.all([
+    const [flows, wabas, phoneNumbers, organization] = await Promise.all([
       getOrganizationFlows(organizationId),
       prisma.waba.findMany({
         where: { organizationId, status: "CONNECTED" },
@@ -27,6 +27,7 @@ export async function GET() {
         where: { status: "CONNECTED", waba: { organizationId } },
         select: { id: true, phoneNumber: true, displayName: true, phoneNumberId: true },
       }).catch(() => []),
+      prisma.organization.findUnique({ where: { id: organizationId }, select: { slug: true, name: true } }),
     ])
 
     return NextResponse.json({
@@ -34,6 +35,8 @@ export async function GET() {
       flows,
       wabas,
       phoneNumbers,
+      workspaceSlug: organization?.slug || "",
+      workspaceName: organization?.name || "WhatsApp Business",
     })
   } catch (err) {
     const msg = err instanceof Error ? err.message : "Failed to load WhatsApp Flows"
@@ -66,6 +69,12 @@ export async function POST(req: NextRequest) {
       }
       const ownsWaba = await prisma.waba.count({ where: { organizationId, wabaId } })
       if (!ownsWaba) return NextResponse.json({ error: "Select a WABA owned by this workspace." }, { status: 403 })
+      if (flowDef.metaFlowId) {
+        const ownedFlows = await getOrganizationFlows(organizationId)
+        const ownedFlow = ownedFlows.find(flow => flow.metaFlowId === flowDef.metaFlowId)
+        if (!ownedFlow || (ownedFlow.wabaId && ownedFlow.wabaId !== wabaId))
+          return NextResponse.json({ error: "This Meta Flow does not belong to the current workspace and WhatsApp account." }, { status: 403 })
+      }
 
       const result = await createAndPublishMetaFlow(organizationId, wabaId, flowDef)
       return NextResponse.json({

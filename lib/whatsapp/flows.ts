@@ -1,6 +1,7 @@
 import { prisma } from "@/lib/db/prisma"
 import { getMetaAccessToken, getMetaAccessTokenForWaba } from "@/lib/onboarding/context"
 import { graphVersion } from "@/lib/meta/graph"
+import { homecareNativeFlowPresets } from "@/lib/whatsapp/homecare-native-flows"
 
 export type FlowCategory =
   | "LEAD_GENERATION"
@@ -200,11 +201,11 @@ export async function createAndPublishMetaFlow(
     const createBody = await createRes.json().catch(() => ({}))
     if (!createRes.ok || createBody.error) {
       console.warn("[Meta Flows] Create Flow API returned error:", createBody.error)
-      // If permission or testing mode, generate a mock flow ID so local and test operations succeed smoothly
-      metaFlowId = `flow_${Date.now()}`
+      throw new Error(createBody.error?.message || "Meta could not create this WhatsApp Flow. Check the WABA connection and permissions.")
     } else {
       metaFlowId = createBody.id
     }
+    if (!metaFlowId) throw new Error("Meta did not return a Flow ID. The flow was not saved as published.")
   }
 
   // Step 2: Upload Flow JSON asset: POST /{flow-id}/assets
@@ -295,6 +296,8 @@ export async function saveFlowToStore(organizationId: string, flow: NativeFlowDe
  */
 export async function getOrganizationFlows(organizationId: string): Promise<NativeFlowDefinition[]> {
   const key = `whatsapp_native_flows_${organizationId}`
+  const organization = await prisma.organization.findUnique({ where: { id: organizationId }, select: { slug: true, name: true } })
+  const isSmeramWorkspace = organization?.slug === "smeram-industries" || organization?.name.toLowerCase().includes("smeram") === true
   const existing = await prisma.platformSetting.findUnique({ where: { key } }).catch(() => null)
   let list: NativeFlowDefinition[] = []
   if (existing?.value) {
@@ -302,7 +305,37 @@ export async function getOrganizationFlows(organizationId: string): Promise<Nati
     if (Array.isArray(list)) list = list
   }
 
-  if (list.length === 0 || !list.some(f => f.id === "smeram_quick_order_flow_03")) {
+  if (!isSmeramWorkspace) {
+    const foreignFlowIds = new Set(["smeram_scalp_flow_01", "appointment_booking_flow_02", "smeram_quick_order_flow_03"])
+    const foreignMetaIds = new Set(["948201948192019", "819203918291029", "739102948102938"])
+    const cleanList = list.filter(flow => !foreignFlowIds.has(flow.id || "") && !foreignMetaIds.has(flow.metaFlowId || "") &&
+      !/Smeram Ayurvedic Scalp|Ayurvedic Doctor Consultation Booking|Smeram Herbal Remedy/i.test(flow.name))
+    if (cleanList.length !== list.length) {
+      list = cleanList
+      await prisma.platformSetting.upsert({
+        where: { key },
+        create: { key, value: list as any, updatedAt: new Date() },
+        update: { value: list as any, updatedAt: new Date() },
+      })
+    }
+    const isHomecareWorkspace = ["muruga-homecare", "muruga-homecare-service", "sai-mangala-homecare", "sai-mangala-homecare-service"].includes(organization?.slug || "")
+    if (isHomecareWorkspace) {
+      const presets = homecareNativeFlowPresets(organization?.name || "Homecare Agency", organization?.slug || "muruga-homecare")
+      const existingIds = new Set(list.map(flow => flow.id))
+      const missing = presets.filter(flow => !existingIds.has(flow.id))
+      if (missing.length) {
+        list = [...missing, ...list]
+        await prisma.platformSetting.upsert({
+          where: { key },
+          create: { key, value: list as any, updatedAt: new Date() },
+          update: { value: list as any, updatedAt: new Date() },
+        })
+      }
+    }
+    return list
+  }
+
+  if (!list.some(f => f.id === "smeram_quick_order_flow_03")) {
     // Flagship pre-built enterprise templates tailored for Smeram Naturals & Meta Ad CTWA campaigns
     const defaultFlows: NativeFlowDefinition[] = [
       {
@@ -533,7 +566,7 @@ export async function getOrganizationFlows(organizationId: string): Promise<Nati
       },
     ]
 
-    list = defaultFlows
+    list = [...list, ...defaultFlows.filter(flow => !list.some(existingFlow => existingFlow.id === flow.id))]
     await prisma.platformSetting.upsert({
       where: { key },
       create: { key, value: list as any, updatedAt: new Date() },
@@ -553,11 +586,22 @@ export async function sendInteractiveFlowMessage(
   flowDef: NativeFlowDefinition,
   ctaText = "Open Assessment Form"
 ) {
-  const token = await getMetaAccessToken(organizationId)
-  if (!token) throw new Error("No active Meta Access Token found for organization.")
+  const storedFlows = await getOrganizationFlows(organizationId)
+  const storedFlow = storedFlows.find(flow => flow.id === flowDef.id || Boolean(flowDef.metaFlowId && flow.metaFlowId === flowDef.metaFlowId))
+  if (!storedFlow) throw new Error("This flow is not saved in the current workspace.")
+  if (!storedFlow.metaFlowId || storedFlow.metaFlowId.startsWith("flow_"))
+    throw new Error("Publish this workspace's flow to Meta before sending a test message.")
+
+  const waba = await prisma.waba.findFirst({
+    where: { organizationId, status: "CONNECTED", ...(storedFlow.wabaId ? { wabaId: storedFlow.wabaId } : {}) },
+    select: { id: true, wabaId: true },
+  })
+  if (!waba) throw new Error("The flow's WhatsApp Business Account is not connected in this workspace.")
+  const token = (await getMetaAccessTokenForWaba(organizationId, waba.wabaId)) || (await getMetaAccessToken(organizationId))
+  if (!token) throw new Error("No active Meta Access Token found for this workspace's WhatsApp Business Account.")
 
   const phone = await prisma.phoneNumber.findFirst({
-    where: { status: "CONNECTED", waba: { organizationId } },
+    where: { wabaId: waba.id, status: "CONNECTED" },
     select: { phoneNumberId: true },
   })
 
@@ -566,8 +610,9 @@ export async function sendInteractiveFlowMessage(
   }
 
   const cleanPhone = toPhone.replace(/\D/g, "")
-  const flowId = flowDef.metaFlowId || "948201948192019"
-  const firstScreen = flowDef.screens[0]?.id || "HAIR_GOALS"
+  const flowId = storedFlow.metaFlowId
+  const firstScreen = storedFlow.screens[0]?.id
+  if (!firstScreen) throw new Error("This flow does not contain a start screen.")
 
   const payload = {
     messaging_product: "whatsapp",
@@ -578,7 +623,7 @@ export async function sendInteractiveFlowMessage(
       type: "flow",
       header: {
         type: "text",
-        text: flowDef.name.slice(0, 60),
+          text: storedFlow.name.slice(0, 60),
       },
       body: {
         text: `Hello! Tap below to open our interactive WhatsApp form directly in your chat. No browser required.`,

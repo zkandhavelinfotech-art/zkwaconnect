@@ -862,7 +862,7 @@ export function ProductionUpgradeManager() {
                 </button>
               </div>
               <p style={{ margin: "0 0 6px", lineHeight: 1.5 }}>
-                Meta enforces HTTPS for <code>FB.login</code>. Running on plain <code>http://localhost:3005</code> causes Meta to block the popup. Run <code>npm run tunnel</code> to get a free secure <code>https://xxx.trycloudflare.com</code> URL in 5 seconds.
+                Meta enforces HTTPS for <code>FB.login</code>. Running on plain <code>http://localhost:3002</code> causes Meta to block the popup. Run <code>npm run tunnel</code> to get a free secure <code>https://xxx.trycloudflare.com</code> URL in 5 seconds.
               </p>
               <p style={{ margin: 0, lineHeight: 1.5, color: "#166534" }}>
                 👉 <strong>Alternatively:</strong> Use <strong>Method A (Direct Meta API)</strong> above — it works directly server-to-server over Graph API on localhost without requiring client-side HTTPS!

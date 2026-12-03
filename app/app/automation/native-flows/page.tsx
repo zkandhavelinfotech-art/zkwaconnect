@@ -2,9 +2,10 @@
 import { useState, useEffect } from "react"
 import Link from "next/link"
 import type { NativeFlowDefinition, FlowScreen, FlowField, FlowCategory } from "@/lib/whatsapp/flows"
+import { homecareNativeFlowPresets } from "@/lib/whatsapp/homecare-native-flows"
 
-const DEFAULT_FLOW: NativeFlowDefinition = {
-  name: "🌿 Smeram Ayurvedic Scalp Assessment",
+const SMERAM_SCALP_FLOW: NativeFlowDefinition = {
+  name: "ðŸŒ¿ Smeram Ayurvedic Scalp Assessment",
   categories: ["LEAD_GENERATION", "CUSTOMER_SUPPORT"],
   status: "DRAFT",
   updatedAt: new Date().toISOString(),
@@ -55,7 +56,7 @@ const DEFAULT_FLOW: NativeFlowDefinition = {
 }
 
 const APPOINTMENT_FLOW: NativeFlowDefinition = {
-  name: "📅 Ayurvedic Doctor Consultation Booking",
+  name: "ðŸ“… Ayurvedic Doctor Consultation Booking",
   categories: ["APPOINTMENT_BOOKING"],
   status: "DRAFT",
   updatedAt: new Date().toISOString(),
@@ -100,17 +101,29 @@ const APPOINTMENT_FLOW: NativeFlowDefinition = {
   ],
 }
 
+const GENERIC_LEAD_FLOW: NativeFlowDefinition = {
+  name: "New enquiry form", categories: ["LEAD_GENERATION"], status: "DRAFT", updatedAt: new Date().toISOString(),
+  screens: [{ id: "NEW_ENQUIRY", title: "New enquiry", heading: "How can we help?", buttonLabel: "Send enquiry", fields: [
+    { id: "contact_name", type: "TextInput", name: "contact_name", label: "Your name", required: true },
+    { id: "requirement", type: "TextArea", name: "requirement", label: "What do you need help with?", required: true },
+    { id: "preferred_contact_time", type: "TextInput", name: "preferred_contact_time", label: "Preferred contact time", required: false },
+  ] }],
+}
+
 export default function NativeFlowsPage() {
   const [flows, setFlows] = useState<NativeFlowDefinition[]>([])
   const [wabas, setWabas] = useState<Array<{ id: string; wabaId: string; name: string }>>([])
-  const [selectedWabaId, setSelectedWabaId] = useState("106240309139059")
-  const [currentFlow, setCurrentFlow] = useState<NativeFlowDefinition>(DEFAULT_FLOW)
+  const [selectedWabaId, setSelectedWabaId] = useState("")
+  const [currentFlow, setCurrentFlow] = useState<NativeFlowDefinition>(GENERIC_LEAD_FLOW)
+  const [homecareFlows, setHomecareFlows] = useState<NativeFlowDefinition[]>([])
+  const [workspaceSlug, setWorkspaceSlug] = useState("")
+  const [workspaceName, setWorkspaceName] = useState("WhatsApp Business")
   const [activeScreenIndex, setActiveScreenIndex] = useState(0)
 
   const [loading, setLoading] = useState(false)
   const [publishing, setPublishing] = useState(false)
   const [testSending, setTestSending] = useState(false)
-  const [testPhone, setTestPhone] = useState("+91 99943 00392")
+  const [testPhone, setTestPhone] = useState("")
   const [testModalOpen, setTestModalOpen] = useState(false)
   const [jsonModalOpen, setJsonModalOpen] = useState(false)
   const [flowJsonPreview, setFlowJsonPreview] = useState("")
@@ -125,6 +138,21 @@ export default function NativeFlowsPage() {
       .then(res => res.json())
       .then(data => {
         if (data.flows) setFlows(data.flows)
+        const slug = data.workspaceSlug || ""
+        const name = data.workspaceName || "WhatsApp Business"
+        setWorkspaceSlug(slug)
+        setWorkspaceName(name)
+        if (["muruga-homecare", "muruga-homecare-service", "sai-mangala-homecare", "sai-mangala-homecare-service"].includes(slug)) {
+          const presets = homecareNativeFlowPresets(String(name), slug)
+          setHomecareFlows(presets)
+          setCurrentFlow(presets[0])
+        } else if (slug === "smeram-industries" || String(name).toLowerCase().includes("smeram")) {
+          setHomecareFlows([])
+          setCurrentFlow(SMERAM_SCALP_FLOW)
+        } else {
+          setHomecareFlows([])
+          setCurrentFlow(GENERIC_LEAD_FLOW)
+        }
         if (data.wabas && data.wabas.length > 0) {
           setWabas(data.wabas)
           setSelectedWabaId(data.wabas[0].wabaId)
@@ -219,7 +247,7 @@ export default function NativeFlowsPage() {
       })
       const data = await res.json()
       if (!res.ok) throw new Error(data.error || "Failed to send test flow.")
-      setNotice(`🚀 Test flow message sent to ${testPhone}! Check your WhatsApp chat.`)
+      setNotice(`ðŸš€ Test flow message sent to ${testPhone}! Check your WhatsApp chat.`)
       setTestModalOpen(false)
     } catch (e) {
       setError(e instanceof Error ? e.message : "Failed to send test.")
@@ -249,31 +277,23 @@ export default function NativeFlowsPage() {
       {/* Top Breadcrumb & Navigation */}
       <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 16 }}>
         <Link href="/app/automation" style={{ fontSize: 12, fontWeight: 700, color: "#075e54", textDecoration: "none" }}>
-          ← Back to Chatbot Flows
+          â† Back to Chatbot Flows
         </Link>
         <div style={{ display: "flex", gap: 8, alignItems: "center" }}>
-          <button
-            type="button"
-            onClick={() => setCurrentFlow(DEFAULT_FLOW)}
-            style={{ fontSize: 11.5, background: "#f0fdf4", color: "#166534", border: "1px solid #86efac", borderRadius: 6, padding: "6px 10px", fontWeight: 700, cursor: "pointer" }}
-          >
-            🌿 Smeram Scalp Preset
-          </button>
-          <button
-            type="button"
-            onClick={() => setCurrentFlow(APPOINTMENT_FLOW)}
-            style={{ fontSize: 11.5, background: "#eff6ff", color: "#1e40af", border: "1px solid #bfdbfe", borderRadius: 6, padding: "6px 10px", fontWeight: 700, cursor: "pointer" }}
-          >
-            📅 Doctor Booking Preset
-          </button>
-        </div>
+          {(workspaceSlug === "muruga-homecare" || workspaceSlug === "muruga-homecare-service" || workspaceSlug === "sai-mangala-homecare" || workspaceSlug === "sai-mangala-homecare-service") ? <>
+            <button type="button" onClick={() => homecareFlows[0] && setCurrentFlow(homecareFlows[0])} style={{ fontSize: 11.5, background: "#f0fdf4", color: "#166534", border: "1px solid #86efac", borderRadius: 6, padding: "6px 10px", fontWeight: 700, cursor: "pointer" }}>Homecare service form</button>
+            <button type="button" onClick={() => homecareFlows[1] && setCurrentFlow(homecareFlows[1])} style={{ fontSize: 11.5, background: "#eff6ff", color: "#1e40af", border: "1px solid #bfdbfe", borderRadius: 6, padding: "6px 10px", fontWeight: 700, cursor: "pointer" }}>Job seeker form</button>
+          </> : (workspaceSlug === "smeram-industries" || workspaceName.toLowerCase().includes("smeram")) ? <>
+            <button type="button" onClick={() => setCurrentFlow(SMERAM_SCALP_FLOW)} style={{ fontSize: 11.5, background: "#f0fdf4", color: "#166534", border: "1px solid #86efac", borderRadius: 6, padding: "6px 10px", fontWeight: 700, cursor: "pointer" }}>Smeram Scalp Preset</button>
+            <button type="button" onClick={() => setCurrentFlow(APPOINTMENT_FLOW)} style={{ fontSize: 11.5, background: "#eff6ff", color: "#1e40af", border: "1px solid #bfdbfe", borderRadius: 6, padding: "6px 10px", fontWeight: 700, cursor: "pointer" }}>Doctor Booking Preset</button>
+          </> : <button type="button" onClick={() => setCurrentFlow(GENERIC_LEAD_FLOW)} style={{ fontSize: 11.5, background: "#f8fafc", color: "#334155", border: "1px solid #cbd5e1", borderRadius: 6, padding: "6px 10px", fontWeight: 700, cursor: "pointer" }}>Lead form preset</button>}        </div>
       </div>
 
       {/* Main Header */}
       <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-end", flexWrap: "wrap", gap: 14, marginBottom: 20 }}>
         <div>
           <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
-            <span style={{ fontSize: 22 }}>📋</span>
+            <span style={{ fontSize: 22 }}>ðŸ“‹</span>
             <h1 style={{ fontFamily: "Sora,sans-serif", fontSize: 22, fontWeight: 800, color: "#0f172a", margin: 0 }}>
               WhatsApp Native Flows Builder
             </h1>
@@ -292,14 +312,14 @@ export default function NativeFlowsPage() {
             onClick={openJsonPreview}
             style={{ border: "1px solid #cbd5e1", background: "#fff", color: "#334155", borderRadius: 6, padding: "8px 12px", fontSize: 12, fontWeight: 700, cursor: "pointer" }}
           >
-            👁️ Meta JSON
+            ðŸ‘ï¸ Meta JSON
           </button>
           <button
             type="button"
             onClick={() => setTestModalOpen(true)}
             style={{ border: "1.5px solid #00a884", background: "#f0fdf4", color: "#065f46", borderRadius: 6, padding: "8px 14px", fontSize: 12, fontWeight: 700, cursor: "pointer" }}
           >
-            📱 Send Test to Phone
+            ðŸ“± Send Test to Phone
           </button>
           <button
             type="button"
@@ -307,7 +327,7 @@ export default function NativeFlowsPage() {
             disabled={publishing}
             style={{ border: 0, background: "#054640", color: "#fff", borderRadius: 6, padding: "9px 18px", fontSize: 12.5, fontWeight: 800, cursor: "pointer" }}
           >
-            {publishing ? "Publishing to Meta…" : "🚀 Publish to Meta Cloud API"}
+            {publishing ? "Publishing to Metaâ€¦" : "ðŸš€ Publish to Meta Cloud API"}
           </button>
         </div>
       </div>
@@ -477,7 +497,7 @@ export default function NativeFlowsPage() {
                     onClick={() => removeField(field.id)}
                     style={{ fontSize: 11, color: "#dc2626", background: "none", border: 0, cursor: "pointer", fontWeight: 700 }}
                   >
-                    ✕ Delete
+                    âœ• Delete
                   </button>
                 </div>
 
@@ -525,7 +545,7 @@ export default function NativeFlowsPage() {
                           }}
                           style={{ border: 0, background: "none", color: "#94a3b8", cursor: "pointer", fontSize: 11 }}
                         >
-                          ✕
+                          âœ•
                         </button>
                       </div>
                     ))}
@@ -552,11 +572,11 @@ export default function NativeFlowsPage() {
             </div>
             <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(130px, 1fr))", gap: 8 }}>
               {[
-                { type: "TextInput" as const, icon: "📝", label: "Text Input" },
-                { type: "Dropdown" as const, icon: "🔽", label: "Dropdown" },
-                { type: "DatePicker" as const, icon: "📅", label: "Date Picker" },
-                { type: "RadioButtonsGroup" as const, icon: "🔘", label: "Radio Group" },
-                { type: "TextArea" as const, icon: "📄", label: "Text Area" },
+                { type: "TextInput" as const, icon: "ðŸ“", label: "Text Input" },
+                { type: "Dropdown" as const, icon: "ðŸ”½", label: "Dropdown" },
+                { type: "DatePicker" as const, icon: "ðŸ“…", label: "Date Picker" },
+                { type: "RadioButtonsGroup" as const, icon: "ðŸ”˜", label: "Radio Group" },
+                { type: "TextArea" as const, icon: "ðŸ“„", label: "Text Area" },
               ].map(ctrl => (
                 <button
                   key={ctrl.type}
@@ -586,7 +606,7 @@ export default function NativeFlowsPage() {
         {/* RIGHT COLUMN: Authentic WhatsApp In-Chat Simulator */}
         <div>
           <div style={{ fontSize: 12, fontWeight: 800, textTransform: "uppercase", color: "#64748b", marginBottom: 8, display: "flex", alignItems: "center", gap: 6 }}>
-            <span>📱</span> Live WhatsApp Native Flow Simulator
+            <span>ðŸ“±</span> Live WhatsApp Native Flow Simulator
           </div>
 
           {/* Smartphone Frame */}
@@ -611,10 +631,10 @@ export default function NativeFlowsPage() {
             {/* WhatsApp App Bar */}
             <div style={{ background: "#054640", padding: "10px 14px", display: "flex", alignItems: "center", gap: 10, color: "#fff" }}>
               <div style={{ width: 34, height: 34, borderRadius: "50%", background: "#25D366", display: "flex", alignItems: "center", justifyContent: "center", fontWeight: 800, fontSize: 14 }}>
-                🌿
+                ðŸŒ¿
               </div>
               <div style={{ flex: 1 }}>
-                <div style={{ fontSize: 13, fontWeight: 700, lineHeight: 1.2 }}>Smeram Naturals</div>
+                <div style={{ fontSize: 13, fontWeight: 700, lineHeight: 1.2 }}>{workspaceName}</div>
                 <div style={{ fontSize: 10, color: "rgba(255,255,255,0.7)" }}>Official WhatsApp Business</div>
               </div>
             </div>
@@ -651,7 +671,7 @@ export default function NativeFlowsPage() {
                     justifyContent: "center",
                     gap: 6,
                   }}>
-                    <span>📋</span> {currentScreen.buttonLabel || "Start Form"}
+                    <span>ðŸ“‹</span> {currentScreen.buttonLabel || "Start Form"}
                   </div>
                 </div>
               </div>
@@ -746,10 +766,10 @@ export default function NativeFlowsPage() {
         <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 14 }}>
           <div>
             <h2 style={{ fontFamily: "Sora,sans-serif", fontSize: 16, fontWeight: 700, color: "#0f172a", margin: 0 }}>
-              Registered Meta WhatsApp Flows ({flows.length})
+              Native Flows in this workspace ({flows.length})
             </h2>
             <p style={{ fontSize: 12, color: "#64748b", margin: "2px 0 0" }}>
-              Active in-chat forms registered under your WhatsApp Business Account.
+              Workspace drafts and flows registered under this workspace&apos;s WhatsApp Business Account. Drafts must be published to Meta before they can be sent.
             </p>
           </div>
         </div>
@@ -808,9 +828,10 @@ export default function NativeFlowsPage() {
                           setCurrentFlow(f)
                           setTestModalOpen(true)
                         }}
+                        disabled={!f.metaFlowId || f.metaFlowId.startsWith("flow_")}
                         style={{ border: "1px solid #86efac", background: "#f0fdf4", color: "#166534", borderRadius: 4, padding: "4px 8px", fontSize: 11, fontWeight: 700, cursor: "pointer" }}
                       >
-                        📱 Test
+                        {f.metaFlowId && !f.metaFlowId.startsWith("flow_") ? "ðŸ“± Test" : "Draft"}
                       </button>
                     </div>
                   </td>
@@ -826,7 +847,7 @@ export default function NativeFlowsPage() {
         <div style={{ position: "fixed", inset: 0, background: "rgba(0,0,0,0.5)", display: "flex", justifyContent: "center", alignItems: "center", zIndex: 999 }}>
           <div style={{ background: "#fff", borderRadius: 12, width: 440, padding: 22, boxShadow: "0 20px 40px rgba(0,0,0,0.2)" }}>
             <h3 style={{ margin: "0 0 6px", fontSize: 16, fontWeight: 800, color: "#0f172a" }}>
-              📱 Send Test WhatsApp Flow Message
+              ðŸ“± Send Test WhatsApp Flow Message
             </h3>
             <p style={{ fontSize: 12, color: "#64748b", margin: "0 0 16px" }}>
               Dispatches an authentic interactive WhatsApp Flow message directly to your mobile phone.
@@ -839,7 +860,7 @@ export default function NativeFlowsPage() {
               type="text"
               value={testPhone}
               onChange={e => setTestPhone(e.target.value)}
-              placeholder="+91 99943 00392"
+              placeholder="Enter a test phone number"
               style={{ width: "100%", boxSizing: "border-box", padding: "9px 12px", borderRadius: 6, border: "1px solid #cbd5e1", fontSize: 13, marginBottom: 16 }}
             />
 
@@ -857,7 +878,7 @@ export default function NativeFlowsPage() {
                 disabled={testSending}
                 style={{ padding: "8px 18px", borderRadius: 6, border: 0, background: "#054640", color: "#fff", fontSize: 12, fontWeight: 700, cursor: "pointer" }}
               >
-                {testSending ? "Dispatching…" : "🚀 Send Test Flow"}
+                {testSending ? "Dispatchingâ€¦" : "ðŸš€ Send Test Flow"}
               </button>
             </div>
           </div>

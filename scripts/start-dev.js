@@ -8,7 +8,7 @@
 
 const isProduction =
   process.env.NODE_ENV === "production" ||
-  Boolean(process.env.PORT && process.env.PORT !== "3005") ||
+  Boolean(process.env.PORT && process.env.PORT !== "3002") ||
   Boolean(process.env.DYNO || process.env.KUBERNETES_SERVICE_HOST || process.env.WEBSITE_SITE_NAME)
 
 if (isProduction) {
@@ -21,7 +21,7 @@ if (isProduction) {
   const { spawn, execSync } = require("node:child_process")
   const path = require("node:path")
   const fs = require("node:fs")
-  const port = process.env.PORT || 3005
+  const port = process.env.PORT || 3002
 
   // Auto-clean stale production and dev chunks to prevent collisions in next dev
   const rootPath = path.resolve(__dirname, "..")

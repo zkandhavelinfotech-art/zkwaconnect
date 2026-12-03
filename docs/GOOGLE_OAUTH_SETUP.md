@@ -6,7 +6,7 @@ The supplied client file is a Google **Web application** client, which is correc
 
 Open **Google Cloud Console → APIs & Services → Credentials → the supplied OAuth 2.0 Client ID → Authorized redirect URIs**, then add exactly:
 
-- `http://localhost:3005/api/auth/callback/google` for local development
+- `http://localhost:3002/api/auth/callback/google` for local development
 - `https://watsapp.zkwaconnect.in/api/auth/callback/google` for live client-app sign-in
 
 The app deliberately uses the client-app callback for sign-in started from `zkwaconnect.in`; the authenticated session cookie is shared only between approved `*.zkwaconnect.in` production hosts. Do not add `https://localhost:3000/...`: it is neither the configured local port nor a valid production callback.

@@ -163,17 +163,17 @@ ENCRYPTION_KEY="replace-with-a-unique-random-key-of-at-least-32-characters"
 `
   : `# ZKWAConnect v6 — Development / Localhost Environment
 NODE_ENV="development"
-PORT=3005
+PORT=3002
 
 # MySQL Localhost Database Connection (XAMPP / Local MySQL)
 DATABASE_URL="mysql://root:Admin%40123@localhost:3306/zkwaconnect_dev"
 
 # Development URLs
-NEXT_PUBLIC_APP_URL="http://watsapp.zkwaconnect.local:3005"
-NEXT_PUBLIC_API_URL="http://watsapi.zkwaconnect.local:3005/api/v1"
-NEXT_PUBLIC_MARKETING_URL="http://zkwaconnect.local:3005"
-APP_URL="http://watsapp.zkwaconnect.local:3005"
-GOOGLE_OAUTH_REDIRECT_URI="http://localhost:3005/api/auth/callback/google"
+NEXT_PUBLIC_APP_URL="http://watsapp.zkwaconnect.local:3002"
+NEXT_PUBLIC_API_URL="http://watsapi.zkwaconnect.local:3002/api/v1"
+NEXT_PUBLIC_MARKETING_URL="http://zkwaconnect.local:3002"
+APP_URL="http://watsapp.zkwaconnect.local:3002"
+GOOGLE_OAUTH_REDIRECT_URI="http://localhost:3002/api/auth/callback/google"
 
 # Local Secrets
 SESSION_SECRET="replace-with-a-local-random-secret-of-at-least-32-characters"
