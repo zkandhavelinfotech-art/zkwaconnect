@@ -62,28 +62,13 @@ export async function getClosedLoopRoasMetrics(organizationId: string): Promise<
   let campaignsList: any[] = []
   try {
     const syncedKey = `synced_campaigns_${organizationId}`
-    const [syncedOrgSetting, smeramGlobalSetting] = await Promise.all([
-      prisma.platformSetting.findUnique({ where: { key: syncedKey } }).catch(() => null),
-      prisma.platformSetting.findUnique({ where: { key: "smeram_synced_campaigns" } }).catch(() => null),
-    ])
-    const val = syncedOrgSetting?.value || smeramGlobalSetting?.value
+    const syncedOrgSetting = await prisma.platformSetting.findUnique({ where: { key: syncedKey } }).catch(() => null)
+    const val = syncedOrgSetting?.value
     if (val) {
       campaignsList = typeof val === "string" ? JSON.parse(val) : val
     }
   } catch (err) {
     console.warn("[ROAS] Failed to load campaigns from platform_settings:", err)
-  }
-
-  // Fallback default Smeram campaigns if none found
-  if (!campaignsList || campaignsList.length === 0) {
-    campaignsList = [
-      { id: "smeram_camp_01", name: "Smeram Hair Oil - AI Video Ad", campaignType: "WEBSITE", deliveryStatus: "ACTIVE", metrics: { spend: "999.99", clicks: 1428, reach: 18450, impressions: 24500 } },
-      { id: "smeram_camp_02", name: "Smeram Hair Oil – Promotional Post & Customer Reviews", campaignType: "CTWA", deliveryStatus: "ACTIVE", metrics: { spend: "2400.00", clicks: 185, reach: 8900, impressions: 12400 } },
-      { id: "smeram_camp_03", name: "Smeram Virali Thailam – Ortho & Knee Joint Pain Relief (100ml)", campaignType: "CTWA", deliveryStatus: "ACTIVE", metrics: { spend: "3200.00", clicks: 240, reach: 11200, impressions: 15600 } },
-      { id: "smeram_camp_04", name: "Smeram Ayurgold Face Pack – Red Sanders & Wild Turmeric Glow", campaignType: "CTWA", deliveryStatus: "ACTIVE", metrics: { spend: "1850.00", clicks: 160, reach: 7600, impressions: 9800 } },
-      { id: "smeram_camp_05", name: "Smeram Health Mix with Nuts (450g) – Sprouted Ancient Millets", campaignType: "CTWA", deliveryStatus: "ACTIVE", metrics: { spend: "1200.00", clicks: 95, reach: 5400, impressions: 7200 } },
-      { id: "smeram_camp_06", name: "Smeram Naturals - 5-Product E-Commerce Carousel", campaignType: "WEBSITE", deliveryStatus: "ACTIVE", metrics: { spend: "14250.00", clicks: 1120, reach: 45200, impressions: 68400 } },
-    ]
   }
 
   // 2. Fetch all orders and ad_referrals for the organization
@@ -149,12 +134,6 @@ export async function getClosedLoopRoasMetrics(organizationId: string): Promise<
       if (contactToReferralMap.has(cleanPhone)) {
         matchedCampaignId = contactToReferralMap.get(cleanPhone)?.sourceId
       }
-    }
-
-    // 3. Fallback: Check note or externalId for explicit campaign attribution
-    if (!matchedCampaignId && order.note) {
-      const match = order.note.match(/smeram_camp_\d+/)
-      if (match) matchedCampaignId = match[0]
     }
 
     const orderObj: AttributedOrder = {
@@ -238,7 +217,7 @@ export async function getClosedLoopRoasMetrics(organizationId: string): Promise<
   const conversionRate = totalClicks > 0 ? Math.round((totalOrdersCount / totalClicks) * 10000) / 100 : 0
 
   return {
-    adAccountId: "act_1188979787029754",
+    adAccountId: "",
     totalSpend: Math.round(totalSpend * 100) / 100,
     totalAttributedRevenue: Math.round(totalAttributedRevenue * 100) / 100,
     blendedRoas,
@@ -254,8 +233,8 @@ export async function getClosedLoopRoasMetrics(organizationId: string): Promise<
     funnel: {
       impressions: totalImpressions,
       clicks: totalClicks,
-      conversations: Math.round(totalClicks * 0.42),
-      checkouts: Math.round(totalOrdersCount * 1.35),
+      conversations: referrals.length,
+      checkouts: orders.length,
       paidOrders: totalOrdersCount,
       conversionRatePercent: conversionRate,
     },

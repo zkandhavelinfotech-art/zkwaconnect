@@ -11,6 +11,7 @@ import { InstagramConnect } from "@/components/meta/InstagramConnect"
 import { ProductionUpgradeManager } from "@/components/meta/ProductionUpgradeManager"
 import { WhatsAppOnboardingManagementModule } from "@/components/whatsapp/WhatsAppOnboardingManagementModule"
 import { MultiWabaRoutingManager } from "@/components/meta/MultiWabaRoutingManager"
+import { MetaAssetInventory } from "@/components/meta/MetaAssetInventory"
 
 type MeData = {
   workspace: { id: string; name: string; role: string }
@@ -255,7 +256,7 @@ export default function MetaAccountPage() {
         <div style={{ display: "grid", gap: 20 }}>
           {/* Top Controls: Mode Switcher & Multi-Client Banner */}
           <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: 10 }}>
-            {me?.user.isPlatformAdmin && (
+            {false && me?.user.isPlatformAdmin && (
               <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
                 <button
                   type="button"
@@ -339,6 +340,7 @@ export default function MetaAccountPage() {
       {/* TAB 3: Facebook Pages, Instagram & Agency Partner */}
       {activeTab === "pages" && (
         <div style={{ display: "grid", gap: 24 }}>
+          <MetaAssetInventory />
           <BusinessProfilesManager />
           <InstagramConnect />
           <FacebookPageAccessManager />

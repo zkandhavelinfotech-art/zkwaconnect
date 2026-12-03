@@ -33,6 +33,18 @@ export type OnboardingMinAggregateOutputType = {
   wabaCreated: boolean | null
   phoneRegistered: boolean | null
   phoneVerified: boolean | null
+  wabaIntent: string | null
+  currentProvider: string | null
+  migrationPhone: string | null
+  existingWabaId: string | null
+  issueType: string | null
+  issueDetails: string | null
+  hasMetaPortfolio: boolean | null
+  migrationStatus: string | null
+  migrationAuthorizedAt: Date | null
+  coexistenceStatus: string | null
+  coexistenceCheckedAt: Date | null
+  coexistenceSyncStatus: string | null
   completedAt: Date | null
   createdAt: Date | null
   updatedAt: Date | null
@@ -47,6 +59,18 @@ export type OnboardingMaxAggregateOutputType = {
   wabaCreated: boolean | null
   phoneRegistered: boolean | null
   phoneVerified: boolean | null
+  wabaIntent: string | null
+  currentProvider: string | null
+  migrationPhone: string | null
+  existingWabaId: string | null
+  issueType: string | null
+  issueDetails: string | null
+  hasMetaPortfolio: boolean | null
+  migrationStatus: string | null
+  migrationAuthorizedAt: Date | null
+  coexistenceStatus: string | null
+  coexistenceCheckedAt: Date | null
+  coexistenceSyncStatus: string | null
   completedAt: Date | null
   createdAt: Date | null
   updatedAt: Date | null
@@ -61,6 +85,18 @@ export type OnboardingCountAggregateOutputType = {
   wabaCreated: number
   phoneRegistered: number
   phoneVerified: number
+  wabaIntent: number
+  currentProvider: number
+  migrationPhone: number
+  existingWabaId: number
+  issueType: number
+  issueDetails: number
+  hasMetaPortfolio: number
+  migrationStatus: number
+  migrationAuthorizedAt: number
+  coexistenceStatus: number
+  coexistenceCheckedAt: number
+  coexistenceSyncStatus: number
   completedAt: number
   createdAt: number
   updatedAt: number
@@ -77,6 +113,18 @@ export type OnboardingMinAggregateInputType = {
   wabaCreated?: true
   phoneRegistered?: true
   phoneVerified?: true
+  wabaIntent?: true
+  currentProvider?: true
+  migrationPhone?: true
+  existingWabaId?: true
+  issueType?: true
+  issueDetails?: true
+  hasMetaPortfolio?: true
+  migrationStatus?: true
+  migrationAuthorizedAt?: true
+  coexistenceStatus?: true
+  coexistenceCheckedAt?: true
+  coexistenceSyncStatus?: true
   completedAt?: true
   createdAt?: true
   updatedAt?: true
@@ -91,6 +139,18 @@ export type OnboardingMaxAggregateInputType = {
   wabaCreated?: true
   phoneRegistered?: true
   phoneVerified?: true
+  wabaIntent?: true
+  currentProvider?: true
+  migrationPhone?: true
+  existingWabaId?: true
+  issueType?: true
+  issueDetails?: true
+  hasMetaPortfolio?: true
+  migrationStatus?: true
+  migrationAuthorizedAt?: true
+  coexistenceStatus?: true
+  coexistenceCheckedAt?: true
+  coexistenceSyncStatus?: true
   completedAt?: true
   createdAt?: true
   updatedAt?: true
@@ -105,6 +165,18 @@ export type OnboardingCountAggregateInputType = {
   wabaCreated?: true
   phoneRegistered?: true
   phoneVerified?: true
+  wabaIntent?: true
+  currentProvider?: true
+  migrationPhone?: true
+  existingWabaId?: true
+  issueType?: true
+  issueDetails?: true
+  hasMetaPortfolio?: true
+  migrationStatus?: true
+  migrationAuthorizedAt?: true
+  coexistenceStatus?: true
+  coexistenceCheckedAt?: true
+  coexistenceSyncStatus?: true
   completedAt?: true
   createdAt?: true
   updatedAt?: true
@@ -192,6 +264,18 @@ export type OnboardingGroupByOutputType = {
   wabaCreated: boolean
   phoneRegistered: boolean
   phoneVerified: boolean
+  wabaIntent: string | null
+  currentProvider: string | null
+  migrationPhone: string | null
+  existingWabaId: string | null
+  issueType: string | null
+  issueDetails: string | null
+  hasMetaPortfolio: boolean | null
+  migrationStatus: string | null
+  migrationAuthorizedAt: Date | null
+  coexistenceStatus: string | null
+  coexistenceCheckedAt: Date | null
+  coexistenceSyncStatus: string | null
   completedAt: Date | null
   createdAt: Date
   updatedAt: Date
@@ -227,6 +311,18 @@ export type OnboardingWhereInput = {
   wabaCreated?: Prisma.BoolFilter<"Onboarding"> | boolean
   phoneRegistered?: Prisma.BoolFilter<"Onboarding"> | boolean
   phoneVerified?: Prisma.BoolFilter<"Onboarding"> | boolean
+  wabaIntent?: Prisma.StringNullableFilter<"Onboarding"> | string | null
+  currentProvider?: Prisma.StringNullableFilter<"Onboarding"> | string | null
+  migrationPhone?: Prisma.StringNullableFilter<"Onboarding"> | string | null
+  existingWabaId?: Prisma.StringNullableFilter<"Onboarding"> | string | null
+  issueType?: Prisma.StringNullableFilter<"Onboarding"> | string | null
+  issueDetails?: Prisma.StringNullableFilter<"Onboarding"> | string | null
+  hasMetaPortfolio?: Prisma.BoolNullableFilter<"Onboarding"> | boolean | null
+  migrationStatus?: Prisma.StringNullableFilter<"Onboarding"> | string | null
+  migrationAuthorizedAt?: Prisma.DateTimeNullableFilter<"Onboarding"> | Date | string | null
+  coexistenceStatus?: Prisma.StringNullableFilter<"Onboarding"> | string | null
+  coexistenceCheckedAt?: Prisma.DateTimeNullableFilter<"Onboarding"> | Date | string | null
+  coexistenceSyncStatus?: Prisma.StringNullableFilter<"Onboarding"> | string | null
   completedAt?: Prisma.DateTimeNullableFilter<"Onboarding"> | Date | string | null
   createdAt?: Prisma.DateTimeFilter<"Onboarding"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"Onboarding"> | Date | string
@@ -242,6 +338,18 @@ export type OnboardingOrderByWithRelationInput = {
   wabaCreated?: Prisma.SortOrder
   phoneRegistered?: Prisma.SortOrder
   phoneVerified?: Prisma.SortOrder
+  wabaIntent?: Prisma.SortOrderInput | Prisma.SortOrder
+  currentProvider?: Prisma.SortOrderInput | Prisma.SortOrder
+  migrationPhone?: Prisma.SortOrderInput | Prisma.SortOrder
+  existingWabaId?: Prisma.SortOrderInput | Prisma.SortOrder
+  issueType?: Prisma.SortOrderInput | Prisma.SortOrder
+  issueDetails?: Prisma.SortOrderInput | Prisma.SortOrder
+  hasMetaPortfolio?: Prisma.SortOrderInput | Prisma.SortOrder
+  migrationStatus?: Prisma.SortOrderInput | Prisma.SortOrder
+  migrationAuthorizedAt?: Prisma.SortOrderInput | Prisma.SortOrder
+  coexistenceStatus?: Prisma.SortOrderInput | Prisma.SortOrder
+  coexistenceCheckedAt?: Prisma.SortOrderInput | Prisma.SortOrder
+  coexistenceSyncStatus?: Prisma.SortOrderInput | Prisma.SortOrder
   completedAt?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
@@ -260,6 +368,18 @@ export type OnboardingWhereUniqueInput = Prisma.AtLeast<{
   wabaCreated?: Prisma.BoolFilter<"Onboarding"> | boolean
   phoneRegistered?: Prisma.BoolFilter<"Onboarding"> | boolean
   phoneVerified?: Prisma.BoolFilter<"Onboarding"> | boolean
+  wabaIntent?: Prisma.StringNullableFilter<"Onboarding"> | string | null
+  currentProvider?: Prisma.StringNullableFilter<"Onboarding"> | string | null
+  migrationPhone?: Prisma.StringNullableFilter<"Onboarding"> | string | null
+  existingWabaId?: Prisma.StringNullableFilter<"Onboarding"> | string | null
+  issueType?: Prisma.StringNullableFilter<"Onboarding"> | string | null
+  issueDetails?: Prisma.StringNullableFilter<"Onboarding"> | string | null
+  hasMetaPortfolio?: Prisma.BoolNullableFilter<"Onboarding"> | boolean | null
+  migrationStatus?: Prisma.StringNullableFilter<"Onboarding"> | string | null
+  migrationAuthorizedAt?: Prisma.DateTimeNullableFilter<"Onboarding"> | Date | string | null
+  coexistenceStatus?: Prisma.StringNullableFilter<"Onboarding"> | string | null
+  coexistenceCheckedAt?: Prisma.DateTimeNullableFilter<"Onboarding"> | Date | string | null
+  coexistenceSyncStatus?: Prisma.StringNullableFilter<"Onboarding"> | string | null
   completedAt?: Prisma.DateTimeNullableFilter<"Onboarding"> | Date | string | null
   createdAt?: Prisma.DateTimeFilter<"Onboarding"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"Onboarding"> | Date | string
@@ -275,6 +395,18 @@ export type OnboardingOrderByWithAggregationInput = {
   wabaCreated?: Prisma.SortOrder
   phoneRegistered?: Prisma.SortOrder
   phoneVerified?: Prisma.SortOrder
+  wabaIntent?: Prisma.SortOrderInput | Prisma.SortOrder
+  currentProvider?: Prisma.SortOrderInput | Prisma.SortOrder
+  migrationPhone?: Prisma.SortOrderInput | Prisma.SortOrder
+  existingWabaId?: Prisma.SortOrderInput | Prisma.SortOrder
+  issueType?: Prisma.SortOrderInput | Prisma.SortOrder
+  issueDetails?: Prisma.SortOrderInput | Prisma.SortOrder
+  hasMetaPortfolio?: Prisma.SortOrderInput | Prisma.SortOrder
+  migrationStatus?: Prisma.SortOrderInput | Prisma.SortOrder
+  migrationAuthorizedAt?: Prisma.SortOrderInput | Prisma.SortOrder
+  coexistenceStatus?: Prisma.SortOrderInput | Prisma.SortOrder
+  coexistenceCheckedAt?: Prisma.SortOrderInput | Prisma.SortOrder
+  coexistenceSyncStatus?: Prisma.SortOrderInput | Prisma.SortOrder
   completedAt?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
@@ -295,6 +427,18 @@ export type OnboardingScalarWhereWithAggregatesInput = {
   wabaCreated?: Prisma.BoolWithAggregatesFilter<"Onboarding"> | boolean
   phoneRegistered?: Prisma.BoolWithAggregatesFilter<"Onboarding"> | boolean
   phoneVerified?: Prisma.BoolWithAggregatesFilter<"Onboarding"> | boolean
+  wabaIntent?: Prisma.StringNullableWithAggregatesFilter<"Onboarding"> | string | null
+  currentProvider?: Prisma.StringNullableWithAggregatesFilter<"Onboarding"> | string | null
+  migrationPhone?: Prisma.StringNullableWithAggregatesFilter<"Onboarding"> | string | null
+  existingWabaId?: Prisma.StringNullableWithAggregatesFilter<"Onboarding"> | string | null
+  issueType?: Prisma.StringNullableWithAggregatesFilter<"Onboarding"> | string | null
+  issueDetails?: Prisma.StringNullableWithAggregatesFilter<"Onboarding"> | string | null
+  hasMetaPortfolio?: Prisma.BoolNullableWithAggregatesFilter<"Onboarding"> | boolean | null
+  migrationStatus?: Prisma.StringNullableWithAggregatesFilter<"Onboarding"> | string | null
+  migrationAuthorizedAt?: Prisma.DateTimeNullableWithAggregatesFilter<"Onboarding"> | Date | string | null
+  coexistenceStatus?: Prisma.StringNullableWithAggregatesFilter<"Onboarding"> | string | null
+  coexistenceCheckedAt?: Prisma.DateTimeNullableWithAggregatesFilter<"Onboarding"> | Date | string | null
+  coexistenceSyncStatus?: Prisma.StringNullableWithAggregatesFilter<"Onboarding"> | string | null
   completedAt?: Prisma.DateTimeNullableWithAggregatesFilter<"Onboarding"> | Date | string | null
   createdAt?: Prisma.DateTimeWithAggregatesFilter<"Onboarding"> | Date | string
   updatedAt?: Prisma.DateTimeWithAggregatesFilter<"Onboarding"> | Date | string
@@ -308,6 +452,18 @@ export type OnboardingCreateInput = {
   wabaCreated?: boolean
   phoneRegistered?: boolean
   phoneVerified?: boolean
+  wabaIntent?: string | null
+  currentProvider?: string | null
+  migrationPhone?: string | null
+  existingWabaId?: string | null
+  issueType?: string | null
+  issueDetails?: string | null
+  hasMetaPortfolio?: boolean | null
+  migrationStatus?: string | null
+  migrationAuthorizedAt?: Date | string | null
+  coexistenceStatus?: string | null
+  coexistenceCheckedAt?: Date | string | null
+  coexistenceSyncStatus?: string | null
   completedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -323,6 +479,18 @@ export type OnboardingUncheckedCreateInput = {
   wabaCreated?: boolean
   phoneRegistered?: boolean
   phoneVerified?: boolean
+  wabaIntent?: string | null
+  currentProvider?: string | null
+  migrationPhone?: string | null
+  existingWabaId?: string | null
+  issueType?: string | null
+  issueDetails?: string | null
+  hasMetaPortfolio?: boolean | null
+  migrationStatus?: string | null
+  migrationAuthorizedAt?: Date | string | null
+  coexistenceStatus?: string | null
+  coexistenceCheckedAt?: Date | string | null
+  coexistenceSyncStatus?: string | null
   completedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -336,6 +504,18 @@ export type OnboardingUpdateInput = {
   wabaCreated?: Prisma.BoolFieldUpdateOperationsInput | boolean
   phoneRegistered?: Prisma.BoolFieldUpdateOperationsInput | boolean
   phoneVerified?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  wabaIntent?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  currentProvider?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  migrationPhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  existingWabaId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  issueType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  issueDetails?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  hasMetaPortfolio?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
+  migrationStatus?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  migrationAuthorizedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  coexistenceStatus?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  coexistenceCheckedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  coexistenceSyncStatus?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   completedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -351,6 +531,18 @@ export type OnboardingUncheckedUpdateInput = {
   wabaCreated?: Prisma.BoolFieldUpdateOperationsInput | boolean
   phoneRegistered?: Prisma.BoolFieldUpdateOperationsInput | boolean
   phoneVerified?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  wabaIntent?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  currentProvider?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  migrationPhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  existingWabaId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  issueType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  issueDetails?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  hasMetaPortfolio?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
+  migrationStatus?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  migrationAuthorizedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  coexistenceStatus?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  coexistenceCheckedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  coexistenceSyncStatus?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   completedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -365,6 +557,18 @@ export type OnboardingCreateManyInput = {
   wabaCreated?: boolean
   phoneRegistered?: boolean
   phoneVerified?: boolean
+  wabaIntent?: string | null
+  currentProvider?: string | null
+  migrationPhone?: string | null
+  existingWabaId?: string | null
+  issueType?: string | null
+  issueDetails?: string | null
+  hasMetaPortfolio?: boolean | null
+  migrationStatus?: string | null
+  migrationAuthorizedAt?: Date | string | null
+  coexistenceStatus?: string | null
+  coexistenceCheckedAt?: Date | string | null
+  coexistenceSyncStatus?: string | null
   completedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -378,6 +582,18 @@ export type OnboardingUpdateManyMutationInput = {
   wabaCreated?: Prisma.BoolFieldUpdateOperationsInput | boolean
   phoneRegistered?: Prisma.BoolFieldUpdateOperationsInput | boolean
   phoneVerified?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  wabaIntent?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  currentProvider?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  migrationPhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  existingWabaId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  issueType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  issueDetails?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  hasMetaPortfolio?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
+  migrationStatus?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  migrationAuthorizedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  coexistenceStatus?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  coexistenceCheckedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  coexistenceSyncStatus?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   completedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -392,6 +608,18 @@ export type OnboardingUncheckedUpdateManyInput = {
   wabaCreated?: Prisma.BoolFieldUpdateOperationsInput | boolean
   phoneRegistered?: Prisma.BoolFieldUpdateOperationsInput | boolean
   phoneVerified?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  wabaIntent?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  currentProvider?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  migrationPhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  existingWabaId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  issueType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  issueDetails?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  hasMetaPortfolio?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
+  migrationStatus?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  migrationAuthorizedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  coexistenceStatus?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  coexistenceCheckedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  coexistenceSyncStatus?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   completedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -411,6 +639,18 @@ export type OnboardingCountOrderByAggregateInput = {
   wabaCreated?: Prisma.SortOrder
   phoneRegistered?: Prisma.SortOrder
   phoneVerified?: Prisma.SortOrder
+  wabaIntent?: Prisma.SortOrder
+  currentProvider?: Prisma.SortOrder
+  migrationPhone?: Prisma.SortOrder
+  existingWabaId?: Prisma.SortOrder
+  issueType?: Prisma.SortOrder
+  issueDetails?: Prisma.SortOrder
+  hasMetaPortfolio?: Prisma.SortOrder
+  migrationStatus?: Prisma.SortOrder
+  migrationAuthorizedAt?: Prisma.SortOrder
+  coexistenceStatus?: Prisma.SortOrder
+  coexistenceCheckedAt?: Prisma.SortOrder
+  coexistenceSyncStatus?: Prisma.SortOrder
   completedAt?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
@@ -425,6 +665,18 @@ export type OnboardingMaxOrderByAggregateInput = {
   wabaCreated?: Prisma.SortOrder
   phoneRegistered?: Prisma.SortOrder
   phoneVerified?: Prisma.SortOrder
+  wabaIntent?: Prisma.SortOrder
+  currentProvider?: Prisma.SortOrder
+  migrationPhone?: Prisma.SortOrder
+  existingWabaId?: Prisma.SortOrder
+  issueType?: Prisma.SortOrder
+  issueDetails?: Prisma.SortOrder
+  hasMetaPortfolio?: Prisma.SortOrder
+  migrationStatus?: Prisma.SortOrder
+  migrationAuthorizedAt?: Prisma.SortOrder
+  coexistenceStatus?: Prisma.SortOrder
+  coexistenceCheckedAt?: Prisma.SortOrder
+  coexistenceSyncStatus?: Prisma.SortOrder
   completedAt?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
@@ -439,6 +691,18 @@ export type OnboardingMinOrderByAggregateInput = {
   wabaCreated?: Prisma.SortOrder
   phoneRegistered?: Prisma.SortOrder
   phoneVerified?: Prisma.SortOrder
+  wabaIntent?: Prisma.SortOrder
+  currentProvider?: Prisma.SortOrder
+  migrationPhone?: Prisma.SortOrder
+  existingWabaId?: Prisma.SortOrder
+  issueType?: Prisma.SortOrder
+  issueDetails?: Prisma.SortOrder
+  hasMetaPortfolio?: Prisma.SortOrder
+  migrationStatus?: Prisma.SortOrder
+  migrationAuthorizedAt?: Prisma.SortOrder
+  coexistenceStatus?: Prisma.SortOrder
+  coexistenceCheckedAt?: Prisma.SortOrder
+  coexistenceSyncStatus?: Prisma.SortOrder
   completedAt?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
@@ -480,6 +744,10 @@ export type EnumOnboardingStepFieldUpdateOperationsInput = {
   set?: $Enums.OnboardingStep
 }
 
+export type NullableBoolFieldUpdateOperationsInput = {
+  set?: boolean | null
+}
+
 export type OnboardingCreateWithoutOrganizationInput = {
   id?: string
   currentStep?: $Enums.OnboardingStep
@@ -488,6 +756,18 @@ export type OnboardingCreateWithoutOrganizationInput = {
   wabaCreated?: boolean
   phoneRegistered?: boolean
   phoneVerified?: boolean
+  wabaIntent?: string | null
+  currentProvider?: string | null
+  migrationPhone?: string | null
+  existingWabaId?: string | null
+  issueType?: string | null
+  issueDetails?: string | null
+  hasMetaPortfolio?: boolean | null
+  migrationStatus?: string | null
+  migrationAuthorizedAt?: Date | string | null
+  coexistenceStatus?: string | null
+  coexistenceCheckedAt?: Date | string | null
+  coexistenceSyncStatus?: string | null
   completedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -501,6 +781,18 @@ export type OnboardingUncheckedCreateWithoutOrganizationInput = {
   wabaCreated?: boolean
   phoneRegistered?: boolean
   phoneVerified?: boolean
+  wabaIntent?: string | null
+  currentProvider?: string | null
+  migrationPhone?: string | null
+  existingWabaId?: string | null
+  issueType?: string | null
+  issueDetails?: string | null
+  hasMetaPortfolio?: boolean | null
+  migrationStatus?: string | null
+  migrationAuthorizedAt?: Date | string | null
+  coexistenceStatus?: string | null
+  coexistenceCheckedAt?: Date | string | null
+  coexistenceSyncStatus?: string | null
   completedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -530,6 +822,18 @@ export type OnboardingUpdateWithoutOrganizationInput = {
   wabaCreated?: Prisma.BoolFieldUpdateOperationsInput | boolean
   phoneRegistered?: Prisma.BoolFieldUpdateOperationsInput | boolean
   phoneVerified?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  wabaIntent?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  currentProvider?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  migrationPhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  existingWabaId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  issueType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  issueDetails?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  hasMetaPortfolio?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
+  migrationStatus?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  migrationAuthorizedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  coexistenceStatus?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  coexistenceCheckedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  coexistenceSyncStatus?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   completedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -543,6 +847,18 @@ export type OnboardingUncheckedUpdateWithoutOrganizationInput = {
   wabaCreated?: Prisma.BoolFieldUpdateOperationsInput | boolean
   phoneRegistered?: Prisma.BoolFieldUpdateOperationsInput | boolean
   phoneVerified?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  wabaIntent?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  currentProvider?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  migrationPhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  existingWabaId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  issueType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  issueDetails?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  hasMetaPortfolio?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
+  migrationStatus?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  migrationAuthorizedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  coexistenceStatus?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  coexistenceCheckedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  coexistenceSyncStatus?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   completedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -559,6 +875,18 @@ export type OnboardingSelect<ExtArgs extends runtime.Types.Extensions.InternalAr
   wabaCreated?: boolean
   phoneRegistered?: boolean
   phoneVerified?: boolean
+  wabaIntent?: boolean
+  currentProvider?: boolean
+  migrationPhone?: boolean
+  existingWabaId?: boolean
+  issueType?: boolean
+  issueDetails?: boolean
+  hasMetaPortfolio?: boolean
+  migrationStatus?: boolean
+  migrationAuthorizedAt?: boolean
+  coexistenceStatus?: boolean
+  coexistenceCheckedAt?: boolean
+  coexistenceSyncStatus?: boolean
   completedAt?: boolean
   createdAt?: boolean
   updatedAt?: boolean
@@ -574,6 +902,18 @@ export type OnboardingSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Ex
   wabaCreated?: boolean
   phoneRegistered?: boolean
   phoneVerified?: boolean
+  wabaIntent?: boolean
+  currentProvider?: boolean
+  migrationPhone?: boolean
+  existingWabaId?: boolean
+  issueType?: boolean
+  issueDetails?: boolean
+  hasMetaPortfolio?: boolean
+  migrationStatus?: boolean
+  migrationAuthorizedAt?: boolean
+  coexistenceStatus?: boolean
+  coexistenceCheckedAt?: boolean
+  coexistenceSyncStatus?: boolean
   completedAt?: boolean
   createdAt?: boolean
   updatedAt?: boolean
@@ -589,6 +929,18 @@ export type OnboardingSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Ex
   wabaCreated?: boolean
   phoneRegistered?: boolean
   phoneVerified?: boolean
+  wabaIntent?: boolean
+  currentProvider?: boolean
+  migrationPhone?: boolean
+  existingWabaId?: boolean
+  issueType?: boolean
+  issueDetails?: boolean
+  hasMetaPortfolio?: boolean
+  migrationStatus?: boolean
+  migrationAuthorizedAt?: boolean
+  coexistenceStatus?: boolean
+  coexistenceCheckedAt?: boolean
+  coexistenceSyncStatus?: boolean
   completedAt?: boolean
   createdAt?: boolean
   updatedAt?: boolean
@@ -604,12 +956,24 @@ export type OnboardingSelectScalar = {
   wabaCreated?: boolean
   phoneRegistered?: boolean
   phoneVerified?: boolean
+  wabaIntent?: boolean
+  currentProvider?: boolean
+  migrationPhone?: boolean
+  existingWabaId?: boolean
+  issueType?: boolean
+  issueDetails?: boolean
+  hasMetaPortfolio?: boolean
+  migrationStatus?: boolean
+  migrationAuthorizedAt?: boolean
+  coexistenceStatus?: boolean
+  coexistenceCheckedAt?: boolean
+  coexistenceSyncStatus?: boolean
   completedAt?: boolean
   createdAt?: boolean
   updatedAt?: boolean
 }
 
-export type OnboardingOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "organizationId" | "currentStep" | "status" | "metaConnected" | "wabaCreated" | "phoneRegistered" | "phoneVerified" | "completedAt" | "createdAt" | "updatedAt", ExtArgs["result"]["onboarding"]>
+export type OnboardingOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "organizationId" | "currentStep" | "status" | "metaConnected" | "wabaCreated" | "phoneRegistered" | "phoneVerified" | "wabaIntent" | "currentProvider" | "migrationPhone" | "existingWabaId" | "issueType" | "issueDetails" | "hasMetaPortfolio" | "migrationStatus" | "migrationAuthorizedAt" | "coexistenceStatus" | "coexistenceCheckedAt" | "coexistenceSyncStatus" | "completedAt" | "createdAt" | "updatedAt", ExtArgs["result"]["onboarding"]>
 export type OnboardingInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   organization?: boolean | Prisma.OrganizationDefaultArgs<ExtArgs>
 }
@@ -634,6 +998,18 @@ export type $OnboardingPayload<ExtArgs extends runtime.Types.Extensions.Internal
     wabaCreated: boolean
     phoneRegistered: boolean
     phoneVerified: boolean
+    wabaIntent: string | null
+    currentProvider: string | null
+    migrationPhone: string | null
+    existingWabaId: string | null
+    issueType: string | null
+    issueDetails: string | null
+    hasMetaPortfolio: boolean | null
+    migrationStatus: string | null
+    migrationAuthorizedAt: Date | null
+    coexistenceStatus: string | null
+    coexistenceCheckedAt: Date | null
+    coexistenceSyncStatus: string | null
     completedAt: Date | null
     createdAt: Date
     updatedAt: Date
@@ -1069,6 +1445,18 @@ export interface OnboardingFieldRefs {
   readonly wabaCreated: Prisma.FieldRef<"Onboarding", 'Boolean'>
   readonly phoneRegistered: Prisma.FieldRef<"Onboarding", 'Boolean'>
   readonly phoneVerified: Prisma.FieldRef<"Onboarding", 'Boolean'>
+  readonly wabaIntent: Prisma.FieldRef<"Onboarding", 'String'>
+  readonly currentProvider: Prisma.FieldRef<"Onboarding", 'String'>
+  readonly migrationPhone: Prisma.FieldRef<"Onboarding", 'String'>
+  readonly existingWabaId: Prisma.FieldRef<"Onboarding", 'String'>
+  readonly issueType: Prisma.FieldRef<"Onboarding", 'String'>
+  readonly issueDetails: Prisma.FieldRef<"Onboarding", 'String'>
+  readonly hasMetaPortfolio: Prisma.FieldRef<"Onboarding", 'Boolean'>
+  readonly migrationStatus: Prisma.FieldRef<"Onboarding", 'String'>
+  readonly migrationAuthorizedAt: Prisma.FieldRef<"Onboarding", 'DateTime'>
+  readonly coexistenceStatus: Prisma.FieldRef<"Onboarding", 'String'>
+  readonly coexistenceCheckedAt: Prisma.FieldRef<"Onboarding", 'DateTime'>
+  readonly coexistenceSyncStatus: Prisma.FieldRef<"Onboarding", 'String'>
   readonly completedAt: Prisma.FieldRef<"Onboarding", 'DateTime'>
   readonly createdAt: Prisma.FieldRef<"Onboarding", 'DateTime'>
   readonly updatedAt: Prisma.FieldRef<"Onboarding", 'DateTime'>

@@ -35,33 +35,23 @@ if (fs.existsSync(stagingDir)) fs.rmSync(stagingDir, { recursive: true, force: t
 if (fs.existsSync(zipPath)) fs.rmSync(zipPath, { force: true })
 fs.mkdirSync(stagingDir, { recursive: true })
 
-// Step 0: Ensure fresh Prisma Client generation and production build before packaging
-console.log("⚙️  Generating Prisma Client...")
+// Step 0: Always compile the cPanel release with the MySQL Prisma client.
+const localNextDir = path.join(rootDir, ".next")
+const packageDatabaseUrl = "mysql://build:build@127.0.0.1:3306/build"
+console.log("⚙️  Building optimized MySQL production bundle before packaging...")
 try {
-  execSync("npx prisma generate", {
+  execSync("npx prisma generate --schema prisma/schema.mysql.prisma", {
+    stdio: "inherit", cwd: rootDir, env: { ...process.env, DATABASE_URL: packageDatabaseUrl },
+  })
+  execSync("npx next build", {
     stdio: "inherit",
     cwd: rootDir,
-    env: { ...process.env, NODE_OPTIONS: "--max-old-space-size=4096" },
+    env: { ...process.env, DATABASE_URL: packageDatabaseUrl, PRISMA_BUILD_MOCK: "1", NODE_ENV: "production", NODE_OPTIONS: "--max-old-space-size=4096" },
   })
-  console.log("✅ Prisma Client generation completed!")
-} catch (prismaErr) {
-  console.warn("⚠️ Prisma generate warning:", prismaErr?.message || prismaErr)
-}
-
-const localNextDir = path.join(rootDir, ".next")
-const localBuildId = path.join(localNextDir, "BUILD_ID")
-if (!fs.existsSync(localBuildId)) {
-  console.log("⚙️  Building optimized production Next.js bundle before packaging...")
-  try {
-    execSync("npx next build", {
-      stdio: "inherit",
-      cwd: rootDir,
-      env: { ...process.env, NODE_ENV: "production", NODE_OPTIONS: "--max-old-space-size=4096" },
-    })
-    console.log("✅ Production Next.js build completed!")
-  } catch (buildErr) {
-    console.warn("⚠️ Production build warning:", buildErr?.message || buildErr)
-  }
+  console.log("✅ MySQL production Next.js build completed!")
+} catch (buildErr) {
+  console.error("❌ MySQL production build failed:", buildErr?.message || buildErr)
+  process.exit(1)
 }
 
 // Copy directories
@@ -70,6 +60,7 @@ const dirsToCopy = [
   "app",
   "apps",
   "components",
+  "docs",
   "generated",
   "lib",
   "public",
@@ -84,6 +75,7 @@ const filesToCopy = [
   "server.js",
   "package.json",
   "package-lock.json",
+  "prisma.config.ts",
   "tsconfig.json",
   "next.config.ts",
   "middleware.ts",
@@ -137,17 +129,13 @@ for (const file of filesToCopy) {
   }
 }
 
-// Ensure default schema in release is MySQL for GoDaddy / cPanel deployment
+// Keep both canonical schemas. prisma.config.ts selects MySQL from DATABASE_URL.
 const stagingMysqlSchema = path.join(stagingDir, "prisma", "schema.mysql.prisma")
-const stagingDefaultSchema = path.join(stagingDir, "prisma", "schema.prisma")
-if (fs.existsSync(stagingMysqlSchema)) {
-  fs.copyFileSync(stagingMysqlSchema, stagingDefaultSchema)
-}
 
 // Generate the MySQL Prisma client directly inside staging so it's ready out of the box
 try {
   console.log("Generating MySQL Prisma client in release bundle...")
-  execSync(`npx prisma generate --schema="${stagingDefaultSchema}"`, { stdio: "inherit" })
+  execSync(`npx prisma generate --schema="${stagingMysqlSchema}"`, { stdio: "inherit", env: { ...process.env, DATABASE_URL: packageDatabaseUrl } })
 } catch (e) {
   console.warn("Notice: Prisma client generation in staging skipped:", e?.message || e)
 }
@@ -165,25 +153,30 @@ DATABASE_URL="mysql://zkwaconnect_user:YourStrongPassword@localhost:3306/zkwacon
 NEXT_PUBLIC_APP_URL="https://watsapp.zkwaconnect.in"
 NEXT_PUBLIC_API_URL="https://watsapi.zkwaconnect.in/api/v1"
 NEXT_PUBLIC_MARKETING_URL="https://zkwaconnect.in"
+APP_URL="https://watsapp.zkwaconnect.in"
+META_OAUTH_REDIRECT_URI="https://watsapp.zkwaconnect.in/api/meta/oauth/callback"
+GOOGLE_OAUTH_REDIRECT_URI="https://watsapp.zkwaconnect.in/api/auth/callback/google"
 
 # Master Security Secrets
-NEXTAUTH_SECRET="zkwa_live_master_jwt_secret_32chars_long!"
-ENCRYPTION_KEY="zkwa_live_encryption_master_key_32chars!"
+SESSION_SECRET="replace-with-a-unique-random-secret-of-at-least-32-characters"
+ENCRYPTION_KEY="replace-with-a-unique-random-key-of-at-least-32-characters"
 `
   : `# ZKWAConnect v6 — Development / Localhost Environment
 NODE_ENV="development"
-PORT=3002
+PORT=3005
 
 # MySQL Localhost Database Connection (XAMPP / Local MySQL)
 DATABASE_URL="mysql://root:Admin%40123@localhost:3306/zkwaconnect_dev"
 
 # Development URLs
-NEXT_PUBLIC_APP_URL="http://localhost:3002"
-NEXT_PUBLIC_API_URL="http://localhost:3002/api/v1"
-NEXT_PUBLIC_MARKETING_URL="http://localhost:3002"
+NEXT_PUBLIC_APP_URL="http://watsapp.zkwaconnect.local:3005"
+NEXT_PUBLIC_API_URL="http://watsapi.zkwaconnect.local:3005/api/v1"
+NEXT_PUBLIC_MARKETING_URL="http://zkwaconnect.local:3005"
+APP_URL="http://watsapp.zkwaconnect.local:3005"
+GOOGLE_OAUTH_REDIRECT_URI="http://localhost:3005/api/auth/callback/google"
 
 # Local Secrets
-NEXTAUTH_SECRET="zkwa_dev_master_secret_key_32chars!"
+SESSION_SECRET="replace-with-a-local-random-secret-of-at-least-32-characters"
 ENCRYPTION_KEY="zkwa_dev_encryption_key_32chars_long!"
 `
 
@@ -226,13 +219,13 @@ This package contains the complete production-ready source code, pre-compiled Ne
 
 ## 🐬 2. MySQL Database Migration & Setup
 
-To create all 50+ tables, foreign keys, indexes, and seed default plans and admin logins:
+To create or safely synchronize all 50+ tables, foreign keys, and indexes:
 
 ### Option 1 (1-Click Command via SSH / Terminal):
 \`\`\`bash
 npm run db:migrate:mysql
 \`\`\`
-This script applies the schema and seeds plans plus the configured product-owner account. Set \`SEED_ADMIN_EMAIL\` and \`SEED_ADMIN_PASSWORD\` first. Customer accounts are provisioned separately from SaaS Admin.
+This command uses \`prisma/schema.mysql.prisma\`, refuses destructive changes, and does not create users or passwords. Run \`npm run db:seed\` separately only for initial platform data after setting \`SEED_ADMIN_EMAIL\` and \`SEED_ADMIN_PASSWORD\`.
 
 ### Option 2 (via phpMyAdmin UI):
 1. Open **phpMyAdmin** in your hosting control panel.

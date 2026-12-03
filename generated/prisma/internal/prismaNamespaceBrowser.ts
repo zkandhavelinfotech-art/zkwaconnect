@@ -80,6 +80,7 @@ export const ModelName = {
   QuickReply: 'QuickReply',
   InboxSettings: 'InboxSettings',
   ApiKey: 'ApiKey',
+  ApiIdempotencyKey: 'ApiIdempotencyKey',
   WebhookEndpoint: 'WebhookEndpoint',
   WebhookDelivery: 'WebhookDelivery',
   AdReferral: 'AdReferral',
@@ -101,6 +102,7 @@ export const ModelName = {
   PartnerMember: 'PartnerMember',
   PartnerLedger: 'PartnerLedger',
   SitePage: 'SitePage',
+  PropertyListing: 'PropertyListing',
   PageClick: 'PageClick'
 } as const
 
@@ -126,9 +128,15 @@ export const UserScalarFieldEnum = {
   phone: 'phone',
   passwordHash: 'passwordHash',
   name: 'name',
+  jobTitle: 'jobTitle',
   status: 'status',
   adminRole: 'adminRole',
   emailVerifiedAt: 'emailVerifiedAt',
+  emailVerificationTokenHash: 'emailVerificationTokenHash',
+  emailVerificationExpiresAt: 'emailVerificationExpiresAt',
+  termsAcceptedAt: 'termsAcceptedAt',
+  termsVersion: 'termsVersion',
+  privacyVersion: 'privacyVersion',
   lastLoginAt: 'lastLoginAt',
   twoFactorSecret: 'twoFactorSecret',
   twoFactorEnabledAt: 'twoFactorEnabledAt',
@@ -158,6 +166,9 @@ export const OrganizationScalarFieldEnum = {
   name: 'name',
   slug: 'slug',
   legalName: 'legalName',
+  businessType: 'businessType',
+  industry: 'industry',
+  website: 'website',
   email: 'email',
   phone: 'phone',
   country: 'country',
@@ -270,6 +281,18 @@ export const OnboardingScalarFieldEnum = {
   wabaCreated: 'wabaCreated',
   phoneRegistered: 'phoneRegistered',
   phoneVerified: 'phoneVerified',
+  wabaIntent: 'wabaIntent',
+  currentProvider: 'currentProvider',
+  migrationPhone: 'migrationPhone',
+  existingWabaId: 'existingWabaId',
+  issueType: 'issueType',
+  issueDetails: 'issueDetails',
+  hasMetaPortfolio: 'hasMetaPortfolio',
+  migrationStatus: 'migrationStatus',
+  migrationAuthorizedAt: 'migrationAuthorizedAt',
+  coexistenceStatus: 'coexistenceStatus',
+  coexistenceCheckedAt: 'coexistenceCheckedAt',
+  coexistenceSyncStatus: 'coexistenceSyncStatus',
   completedAt: 'completedAt',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt'
@@ -685,6 +708,20 @@ export const ApiKeyScalarFieldEnum = {
 export type ApiKeyScalarFieldEnum = (typeof ApiKeyScalarFieldEnum)[keyof typeof ApiKeyScalarFieldEnum]
 
 
+export const ApiIdempotencyKeyScalarFieldEnum = {
+  id: 'id',
+  organizationId: 'organizationId',
+  key: 'key',
+  requestHash: 'requestHash',
+  statusCode: 'statusCode',
+  response: 'response',
+  expiresAt: 'expiresAt',
+  createdAt: 'createdAt'
+} as const
+
+export type ApiIdempotencyKeyScalarFieldEnum = (typeof ApiIdempotencyKeyScalarFieldEnum)[keyof typeof ApiIdempotencyKeyScalarFieldEnum]
+
+
 export const WebhookEndpointScalarFieldEnum = {
   id: 'id',
   organizationId: 'organizationId',
@@ -1049,6 +1086,28 @@ export const SitePageScalarFieldEnum = {
 } as const
 
 export type SitePageScalarFieldEnum = (typeof SitePageScalarFieldEnum)[keyof typeof SitePageScalarFieldEnum]
+
+
+export const PropertyListingScalarFieldEnum = {
+  id: 'id',
+  organizationId: 'organizationId',
+  pageId: 'pageId',
+  role: 'role',
+  intent: 'intent',
+  title: 'title',
+  location: 'location',
+  propertyType: 'propertyType',
+  price: 'price',
+  bedrooms: 'bedrooms',
+  details: 'details',
+  images: 'images',
+  status: 'status',
+  publishedAt: 'publishedAt',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type PropertyListingScalarFieldEnum = (typeof PropertyListingScalarFieldEnum)[keyof typeof PropertyListingScalarFieldEnum]
 
 
 export const PageClickScalarFieldEnum = {

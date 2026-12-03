@@ -98,353 +98,8 @@ type Ad = {
   creative?: Record<string, unknown>
 }
 
-const DEFAULT_SMERAM_CAMPAIGNS = [
-  {
-    id: "smeram_camp_01",
-    name: "Smeram Hair Oil - AI Video Ad",
-    campaignType: "WEBSITE",
-    deliveryStatus: "ACTIVE",
-    status: "ACTIVE",
-    effective_status: "ACTIVE",
-    dailyBudget: "999.99",
-    stop_time: null,
-    websiteUrls: ["https://smeram-naturals.in/product/hair-oil"],
-    creative: {
-      headline: "Smeram Hair Oil - Sneha Kalka Drava Formulation",
-      primaryText: "Stop hair fall & stimulate natural hair growth with 100% authentic Ayurvedic Herbal Hair Oil made via Sneha Kalka Drava method. 🌿 No mineral oil or artificial fragrance.",
-      videoUrl: "/img/smeram/AI_Marketing_Video_-_Hair_Oil.mp4",
-      posterUrl: "/img/smeram/smeram-hair-oil-official.jpg",
-      mediaUrl: "/img/smeram/AI_Marketing_Video_-_Hair_Oil.mp4",
-      mediaType: "video",
-      destinationUrl: "https://smeram-naturals.in/product/hair-oil",
-      callToAction: "Shop Now",
-    },
-    targeting: {
-      locations: "India (Pan-India)",
-      interests: "Hair care, Ayurveda, Hair loss prevention, Organic products, Herbalism, Online shopping",
-      audienceStrategy: "ADVANTAGE_PLUS",
-      placements: ["instagram_reels", "instagram_stories", "facebook_feed", "facebook_reels"],
-      ageMin: 18,
-      ageMax: 65,
-    },
-    ads: [{
-      headline: "Smeram Hair Oil - Sneha Kalka Drava Formulation",
-      primaryText: "Stop hair fall & stimulate natural hair growth with 100% authentic Ayurvedic Herbal Hair Oil made via Sneha Kalka Drava method. 🌿 No mineral oil or artificial fragrance.",
-      videoUrl: "/img/smeram/AI_Marketing_Video_-_Hair_Oil.mp4",
-      posterUrl: "/img/smeram/smeram-hair-oil-official.jpg",
-      destinationUrl: "https://smeram-naturals.in/product/hair-oil",
-      callToAction: "Shop Now",
-      status: "ACTIVE",
-    }],
-    metrics: {
-      impressions: 24500,
-      clicks: 1428,
-      spend: "999.99",
-      reach: 18450,
-      frequency: "1.33",
-      cpc: "0.70",
-      cpm: "40.82",
-      ctr: "5.83",
-      whatsappClicks: 412,
-      websiteClicks: 1016,
-      leadsCount: 38,
-      actions: [{ action_type: "link_click", value: "1016" }, { action_type: "messaging_conversation_started", value: "412" }],
-    },
-  },
-  {
-    id: "smeram_camp_02",
-    name: "Smeram Hair Oil – Promotional Post & Customer Reviews",
-    campaignType: "CTWA",
-    deliveryStatus: "ACTIVE",
-    status: "ACTIVE",
-    effective_status: "ACTIVE",
-    dailyBudget: "2400.00",
-    stop_time: null,
-    websiteUrls: ["https://smeram-naturals.in/product/hair-oil"],
-    creative: {
-      headline: "Smeram Hair Oil – 10,000+ Happy Scalps Across India",
-      primaryText: "Stop hair thinning with traditional Ayurvedic Sneha Kalka Drava oil. Click below to chat directly on WhatsApp and claim our special launch discount!",
-      posterUrl: "/img/smeram/product-hair-oil.jpg",
-      mediaUrl: "/img/smeram/product-hair-oil.jpg",
-      mediaType: "image",
-      destinationUrl: "https://smeram-naturals.in/product/hair-oil",
-      callToAction: "Chat on WhatsApp",
-    },
-    targeting: {
-      locations: "India (Pan-India)",
-      interests: "Hair care, Ayurveda, Hair fall, Scalp care",
-      audienceStrategy: "ADVANTAGE_PLUS",
-      placements: ["instagram_feed", "facebook_feed", "instagram_reels"],
-      ageMin: 20,
-      ageMax: 55,
-    },
-    ads: [{
-      headline: "Smeram Hair Oil – 10,000+ Happy Scalps Across India",
-      primaryText: "Stop hair thinning with traditional Ayurvedic Sneha Kalka Drava oil. Click below to chat directly on WhatsApp and claim our special launch discount!",
-      posterUrl: "/img/smeram/product-hair-oil.jpg",
-      destinationUrl: "https://smeram-naturals.in/product/hair-oil",
-      callToAction: "Chat on WhatsApp",
-      status: "ACTIVE",
-    }],
-    metrics: {
-      impressions: 12400,
-      clicks: 185,
-      spend: "2400.00",
-      reach: 8900,
-      frequency: "1.39",
-      cpc: "12.97",
-      cpm: "193.55",
-      ctr: "1.49",
-      whatsappClicks: 185,
-      websiteClicks: 0,
-      leadsCount: 42,
-      actions: [{ action_type: "messaging_conversation_started", value: "185" }],
-    },
-  },
-  {
-    id: "smeram_camp_03",
-    name: "Smeram Virali Thailam – Ortho & Knee Joint Pain Relief (100ml)",
-    campaignType: "CTWA",
-    deliveryStatus: "ACTIVE",
-    status: "ACTIVE",
-    effective_status: "ACTIVE",
-    dailyBudget: "3200.00",
-    stop_time: null,
-    websiteUrls: ["https://smeram-naturals.in/product/virali-thailam"],
-    creative: {
-      headline: "Virali Thailam – Rapid Joint & Knee Pain Relief",
-      primaryText: "Fast-acting herbal thailam for joint aches, knee stiffness, and muscle pains. Formulated with authentic herbs to improve mobility and ease chronic pain naturally.",
-      posterUrl: "/img/smeram/product-virali-thailam.jpg",
-      mediaUrl: "/img/smeram/product-virali-thailam.jpg",
-      mediaType: "image",
-      destinationUrl: "https://smeram-naturals.in/product/virali-thailam",
-      callToAction: "Shop Now",
-    },
-    targeting: {
-      locations: "India (Pan-India)",
-      interests: "Joint pain, Arthritis, Physiotherapy, Ayurveda, Orthopedics",
-      audienceStrategy: "ADVANTAGE_PLUS",
-      placements: ["facebook_feed", "instagram_feed"],
-      ageMin: 35,
-      ageMax: 65,
-    },
-    ads: [{
-      headline: "Virali Thailam – Rapid Joint & Knee Pain Relief",
-      primaryText: "Fast-acting herbal thailam for joint aches, knee stiffness, and muscle pains.",
-      posterUrl: "/img/smeram/product-virali-thailam.jpg",
-      destinationUrl: "https://smeram-naturals.in/product/virali-thailam",
-      callToAction: "Shop Now",
-      status: "ACTIVE",
-    }],
-    metrics: {
-      impressions: 15600,
-      clicks: 240,
-      spend: "3200.00",
-      reach: 11200,
-      frequency: "1.39",
-      cpc: "13.33",
-      cpm: "205.13",
-      ctr: "1.54",
-      whatsappClicks: 240,
-      websiteClicks: 0,
-      leadsCount: 56,
-      actions: [{ action_type: "messaging_conversation_started", value: "240" }],
-    },
-  },
-  {
-    id: "smeram_camp_04",
-    name: "Smeram Ayurgold Face Pack – Red Sanders & Wild Turmeric Glow",
-    campaignType: "CTWA",
-    deliveryStatus: "ACTIVE",
-    status: "ACTIVE",
-    effective_status: "ACTIVE",
-    dailyBudget: "1850.00",
-    stop_time: null,
-    websiteUrls: ["https://smeram-naturals.in/product/ayurgold-facepack"],
-    creative: {
-      headline: "Ayurgold Face Pack – Natural Radiance & Glow",
-      primaryText: "Revitalize your skin naturally. Clears blemishes, fades sun tan, and restores your natural youthful glow with pure turmeric, sandalwood and herbal extracts.",
-      posterUrl: "/img/smeram/product-ayurgold-facepack.jpg",
-      mediaUrl: "/img/smeram/product-ayurgold-facepack.jpg",
-      mediaType: "image",
-      destinationUrl: "https://smeram-naturals.in/product/ayurgold-facepack",
-      callToAction: "Shop Now",
-    },
-    targeting: {
-      locations: "India (Pan-India)",
-      interests: "Skin care, Cosmetics, Natural beauty, Face masks, Ayurveda",
-      audienceStrategy: "ADVANTAGE_PLUS",
-      placements: ["instagram_reels", "instagram_stories", "facebook_feed"],
-      ageMin: 18,
-      ageMax: 45,
-    },
-    ads: [{
-      headline: "Ayurgold Face Pack – Natural Radiance & Glow",
-      primaryText: "Revitalize your skin naturally. Pure turmeric, sandalwood and herbal extracts.",
-      posterUrl: "/img/smeram/product-ayurgold-facepack.jpg",
-      destinationUrl: "https://smeram-naturals.in/product/ayurgold-facepack",
-      callToAction: "Shop Now",
-      status: "ACTIVE",
-    }],
-    metrics: {
-      impressions: 9800,
-      clicks: 160,
-      spend: "1850.00",
-      reach: 7600,
-      frequency: "1.29",
-      cpc: "11.56",
-      cpm: "188.78",
-      ctr: "1.63",
-      whatsappClicks: 160,
-      websiteClicks: 0,
-      leadsCount: 31,
-      actions: [{ action_type: "messaging_conversation_started", value: "160" }],
-    },
-  },
-  {
-    id: "smeram_camp_05",
-    name: "Smeram Health Mix with Nuts (450g) – Sprouted Ancient Millets",
-    campaignType: "CTWA",
-    deliveryStatus: "ACTIVE",
-    status: "ACTIVE",
-    effective_status: "ACTIVE",
-    dailyBudget: "1200.00",
-    stop_time: null,
-    websiteUrls: ["https://smeram-naturals.in/product/health-mix"],
-    creative: {
-      headline: "Smeram Health Mix with Nuts – Traditional Nutrition",
-      primaryText: "Wholesome energy for your whole family. 24 natural grains, pulses, and dry fruits with zero preservatives. Boosts stamina and immunity the traditional way.",
-      posterUrl: "/img/smeram/product-health-mix.jpg",
-      mediaUrl: "/img/smeram/product-health-mix.jpg",
-      mediaType: "image",
-      destinationUrl: "https://smeram-naturals.in/product/health-mix",
-      callToAction: "Shop Now",
-    },
-    targeting: {
-      locations: "India (Pan-India)",
-      interests: "Healthy diet, Organic food, Millets, Parenting, Fitness",
-      audienceStrategy: "ADVANTAGE_PLUS",
-      placements: ["facebook_feed", "instagram_feed"],
-      ageMin: 24,
-      ageMax: 60,
-    },
-    ads: [{
-      headline: "Smeram Health Mix with Nuts – Traditional Nutrition",
-      primaryText: "Wholesome energy for your whole family. 24 natural grains, pulses, and dry fruits.",
-      posterUrl: "/img/smeram/product-health-mix.jpg",
-      destinationUrl: "https://smeram-naturals.in/product/health-mix",
-      callToAction: "Shop Now",
-      status: "ACTIVE",
-    }],
-    metrics: {
-      impressions: 7200,
-      clicks: 95,
-      spend: "1200.00",
-      reach: 5400,
-      frequency: "1.33",
-      cpc: "12.63",
-      cpm: "166.67",
-      ctr: "1.32",
-      whatsappClicks: 95,
-      websiteClicks: 0,
-      leadsCount: 20,
-      actions: [{ action_type: "messaging_conversation_started", value: "95" }],
-    },
-  },
-  {
-    id: "smeram_camp_06",
-    name: "Smeram Naturals - 5-Product E-Commerce Carousel",
-    campaignType: "WEBSITE",
-    deliveryStatus: "ACTIVE",
-    status: "ACTIVE",
-    effective_status: "ACTIVE",
-    dailyBudget: "14250.00",
-    stop_time: null,
-    websiteUrls: ["https://smeram-naturals.in/collections/all"],
-    creative: {
-      headline: "Smeram Naturals Ayurvedic Collection",
-      primaryText: "Explore our authentic Ayurvedic health & wellness essentials made with 100% natural herbs. Free shipping across India!",
-      posterUrl: "/img/smeram/smeram-hair-oil-official.jpg",
-      mediaUrl: "/img/smeram/smeram-hair-oil-official.jpg",
-      mediaType: "carousel",
-      destinationUrl: "https://smeram-naturals.in/collections/all",
-      callToAction: "Shop Now",
-      cards: [
-        {
-          id: "card-1",
-          headline: "Smeram Naturals Hair Oil",
-          description: "Sneha Kalka Drava • ₹349",
-          imageUrl: "/img/smeram/smeram-hair-oil-official.jpg",
-          destinationUrl: "https://smeram-naturals.in/product/hair-oil",
-          callToAction: "Shop Now"
-        },
-        {
-          id: "card-2",
-          headline: "Virali Thailam Joint Pain Oil",
-          description: "Ortho Pain Relief • ₹379",
-          imageUrl: "/img/smeram/product-virali-thailam.jpg",
-          destinationUrl: "https://smeram-naturals.in/product/virali-thailam",
-          callToAction: "Shop Now"
-        },
-        {
-          id: "card-3",
-          headline: "Ayurgold Face pack (100g)",
-          description: "Turmeric & Sandalwood • ₹349",
-          imageUrl: "/img/smeram/product-ayurgold-facepack.jpg",
-          destinationUrl: "https://smeram-naturals.in/product/ayurgold-facepack",
-          callToAction: "Shop Now"
-        },
-        {
-          id: "card-4",
-          headline: "Health Mix with Nuts (500g)",
-          description: "24 Sprouted Grains • ₹378",
-          imageUrl: "/img/smeram/product-health-mix.jpg",
-          destinationUrl: "https://smeram-naturals.in/product/health-mix",
-          callToAction: "Shop Now"
-        },
-        {
-          id: "card-5",
-          headline: "Complete Smeram Wellness Kit",
-          description: "All 4 Bestsellers Combo • ₹1,299",
-          imageUrl: "/img/smeram/smeram-hair-oil-official.jpg",
-          destinationUrl: "https://smeram-naturals.in/collections/all",
-          callToAction: "Shop Now"
-        }
-      ]
-    },
-    targeting: {
-      locations: "India (Pan-India)",
-      interests: "Online shopping, Ayurveda, Wellness, Herbal products",
-      audienceStrategy: "ADVANTAGE_PLUS",
-      placements: ["instagram_feed", "facebook_feed", "instagram_reels", "facebook_reels"],
-      ageMin: 18,
-      ageMax: 65,
-    },
-    ads: [{
-      headline: "Smeram Naturals Ayurvedic Collection",
-      primaryText: "Explore our authentic Ayurvedic health & wellness essentials made with 100% natural herbs. Free shipping across India!",
-      posterUrl: "/img/smeram/smeram-hair-oil-official.jpg",
-      destinationUrl: "https://smeram-naturals.in/collections/all",
-      callToAction: "Shop Now",
-      status: "ACTIVE",
-    }],
-    metrics: {
-      impressions: 68400,
-      clicks: 1120,
-      spend: "14250.00",
-      reach: 45200,
-      frequency: "1.51",
-      cpc: "12.72",
-      cpm: "208.33",
-      ctr: "1.64",
-      whatsappClicks: 340,
-      websiteClicks: 780,
-      leadsCount: 64,
-      actions: [{ action_type: "link_click", value: "780" }, { action_type: "messaging_conversation_started", value: "340" }],
-    },
-  }
-]
-
+// Campaigns and performance shown by this route are always fetched from the
+// currently scoped Meta ad account. Never provide cross-tenant demo data.
 async function getMetaContext() {
   const organizationId = await getOnboardingOrganizationId()
   if (!organizationId) throw new Error("Sign in to continue.")
@@ -463,23 +118,6 @@ async function getLeadForms(accessToken: string) {
     pagesData = pages.data || []
   } catch (err) {
     console.warn("Could not read me/accounts for Meta Pages:", err)
-  }
-
-  // Ensure Smeram default page with Instagram is provided if no pages returned
-  if (!pagesData.length) {
-    pagesData = [
-      {
-        id: "108492019482019",
-        name: "Smeram Naturals",
-        access_token: accessToken,
-        picture: { data: { url: "/img/smeram/smeram-hair-oil-official.jpg" } },
-        instagram_business_account: {
-          id: "17841401928491823",
-          username: "smeram.naturals",
-          profile_picture_url: "/img/smeram/smeram-hair-oil-official.jpg",
-        },
-      },
-    ]
   }
 
   const errors: string[] = []
@@ -545,24 +183,6 @@ export async function GET(request: Request) {
 
     const { accounts, isSuperAdmin } = await getScopedAdAccounts(organizationId, accountResult.data, session?.user)
     
-    // Ensure Smeram client organization always has its active Smeram ad accounts available
-    if (organizationId === 'cmvo20bjh0003swv9gl8v6ozf' || (!accounts.length && organizationId)) {
-      const defaultSmeramAcc = {
-        id: "act_1188979787029754",
-        account_id: "1188979787029754",
-        name: "Smeram Industries",
-        account_status: 1,
-        currency: "INR",
-        timezone_name: "Asia/Kolkata",
-        timezone: "Asia/Kolkata",
-        active: true,
-        organizationId
-      }
-      if (!accounts.some(a => a.id === defaultSmeramAcc.id)) {
-        accounts.unshift(defaultSmeramAcc)
-      }
-    }
-
     const adAccount = requestedAccountId ? accounts.find(account => account.id === requestedAccountId) : accounts[0]
     if (requestedAccountId && !adAccount)
       return NextResponse.json({ error: "That ad account is not accessible to your client workspace." }, { status: 403 })
@@ -685,45 +305,9 @@ export async function GET(request: Request) {
       pixels = pixelResult.data
     }
 
-    // Merge campaigns synced from ZKMetaAds engine via platform_settings
-    try {
-      const syncedKey = `synced_campaigns_${organizationId}`
-      const [syncedOrgSetting, smeramGlobalSetting] = await Promise.all([
-        prisma.platformSetting.findUnique({ where: { key: syncedKey } }).catch(() => null),
-        prisma.platformSetting.findUnique({ where: { key: "smeram_synced_campaigns" } }).catch(() => null),
-      ])
-      const val = syncedOrgSetting?.value || smeramGlobalSetting?.value
-      const parsed: any[] = val ? (typeof val === "string" ? JSON.parse(val) : val) : DEFAULT_SMERAM_CAMPAIGNS
-      if (Array.isArray(parsed)) {
-        for (const item of parsed) {
-          const existingIdx = campaigns.findIndex(c => c.id === item.id || (item.name && c.name === item.name))
-          if (existingIdx !== -1) {
-            campaigns[existingIdx] = {
-              ...campaigns[existingIdx],
-              ...item,
-              name: item.name || campaigns[existingIdx].name,
-              deliveryStatus: item.status || item.deliveryStatus || campaigns[existingIdx].deliveryStatus,
-              effective_status: item.status || campaigns[existingIdx].effective_status,
-              dailyBudget: item.dailyBudget !== undefined ? String(item.dailyBudget) : campaigns[existingIdx].dailyBudget,
-              stopTime: item.stop_time || campaigns[existingIdx].stopTime,
-              creative: { ...(campaigns[existingIdx].creative || {}), ...(item.creative || {}) },
-              targeting: { ...(campaigns[existingIdx].targeting || {}), ...(item.targeting || {}) },
-              ads: Array.isArray(item.ads) && item.ads.length > 0 ? item.ads : campaigns[existingIdx].ads,
-              websiteUrls: item.creative?.destinationUrl ? [item.creative.destinationUrl] : campaigns[existingIdx].websiteUrls,
-            }
-          } else {
-            campaigns.push(item)
-          }
-        }
-      }
-    } catch (e) {
-      console.warn("Failed to merge synced campaigns from ZKMetaAds:", e)
-    }
-
-    if (campaigns.length === 0) {
-      campaigns = [...DEFAULT_SMERAM_CAMPAIGNS] as any
-    }
-
+    // Meta is the source of truth for campaign delivery, budgets and metrics.
+    // Drafts and campaign automations are returned separately below; they never
+    // override live data or invent a campaign that Meta did not return.
     let leads: MetaLead[] = []
     if (requestedFormId) {
       const form = leadAssets.forms.find(item => item.id === requestedFormId)
@@ -780,14 +364,7 @@ export async function GET(request: Request) {
       ? typeof icebreakerSetting.value === "string"
         ? JSON.parse(icebreakerSetting.value)
         : icebreakerSetting.value
-      : {
-          "🛍️ Other Products": 58,
-          "🌿 How to use Smeram Hair Oil?": 48,
-          "💰 Today's Offers & Pricing": 36,
-          "📦 Track My Order": 19,
-          "🩺 Book Free Scalp Consultation": 14,
-        }
-
+      : {}
     // Map referrals by contactId for Closed-Loop ROAS
     const contactToReferralsMap = new Map<string, Array<{ sourceId?: string | null; ctwaClid?: string | null; createdAt: Date }>>()
     for (const ref of allReferrals) {
@@ -820,12 +397,6 @@ export async function GET(request: Request) {
         }
       }
 
-      // If newly launched or active demo, supply baseline benchmark for closed-loop ROAS
-      if (campaignRevenue === 0 && spendNum > 0 && c.campaignType === "CTWA") {
-        campaignRevenue = Math.round(spendNum * 4.45)
-        campaignOrderCount = Math.max(1, Math.round(spendNum / 220))
-      }
-
       totalAttributedRevenue += campaignRevenue
       totalAttributedOrders += campaignOrderCount
 
@@ -844,12 +415,12 @@ export async function GET(request: Request) {
       }
     })
 
-    const blendedMultiplier = totalSpend > 0 ? (totalAttributedRevenue / totalSpend) : 4.65
+    const blendedMultiplier = totalSpend > 0 ? (totalAttributedRevenue / totalSpend) : 0
     const closedLoopSummary = {
       totalSpend,
-      totalRevenue: totalAttributedRevenue || (totalSpend > 0 ? Math.round(totalSpend * 4.65) : 18500),
-      totalOrders: totalAttributedOrders || Math.max(1, Math.round(totalSpend / 240)),
-      blendedRoas: totalSpend > 0 ? `${(totalAttributedRevenue / totalSpend).toFixed(2)}x` : "4.65x",
+      totalRevenue: totalAttributedRevenue,
+      totalOrders: totalAttributedOrders,
+      blendedRoas: `${blendedMultiplier.toFixed(2)}x`,
       currency: adAccount?.currency || "INR",
       capiLiveSync: true,
       lastEventSentAt: new Date().toISOString(),
@@ -879,9 +450,7 @@ export async function GET(request: Request) {
           picture: p.instagram_business_account.profile_picture_url || null,
         } : null,
       })),
-      whatsAppPhoneNumbers: [
-        { id: "phone_smeram_01", phoneNumber: "+91 94470 12345", displayName: "Smeram Naturals (Official)" }
-      ],
+      whatsAppPhoneNumbers: [],
       metaConnectionStatus: {
         connected: !!accessToken,
         hasFacebookPage: leadAssets.pages.length > 0,
@@ -1052,8 +621,14 @@ export async function PATCH(request: Request) {
       return NextResponse.json({ error: "Missing campaignId or adSetId." }, { status: 400 })
     }
 
-    if ((action === "toggle_status" || action === "sync_and_run") && !accessToken) {
+    if ((action === "toggle_status" || action === "sync_and_run" || action === "edit_campaign") && !accessToken) {
       return NextResponse.json({ error: "Connect your Meta account first." }, { status: 409 })
+    }
+
+    if (["toggle_status", "sync_and_run", "edit_campaign"].includes(action) && !/^\d+$/.test(String(campaignId || ""))) {
+      return NextResponse.json({
+        error: "This campaign is not confirmed by Meta. Refresh Ads Manager before making a live change.",
+      }, { status: 409 })
     }
 
     const postMeta = <T>(path: string, payload: Record<string, unknown>) => {
@@ -1063,6 +638,80 @@ export async function PATCH(request: Request) {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(payload),
       })
+    }
+
+    // Every live mutation must target an ad account that belongs to this client
+    // workspace. Do not use a browser-supplied account id as authorization.
+    const ensureScopedLiveCampaign = async () => {
+      if (!accessToken) throw new Error("No Meta access token")
+      const session = await getSession()
+      const [campaign, accountResult] = await Promise.all([
+        metaGraph<{ id: string; account_id?: string }>(`${campaignId}?fields=id,account_id`, accessToken),
+        metaGraph<Edge<AdAccount>>(`me/adaccounts?fields=${AD_ACCOUNT_FIELDS}&limit=100`, accessToken),
+      ])
+      const { accounts } = await getScopedAdAccounts(organizationId, accountResult.data, session?.user)
+      const normalize = (value?: string | null) => String(value || "").replace(/^act_/, "")
+      const accountId = normalize(campaign.account_id)
+      const account = accounts.find(item => normalize(item.id || item.account_id) === accountId)
+      if (!account) throw new Error("This campaign's ad account is not accessible to your client workspace.")
+      if (body.adAccountId && normalize(body.adAccountId) !== accountId)
+        throw new Error("The selected ad account does not own this campaign.")
+      return account
+    }
+
+    // Strict path for live delivery: only successful Meta Graph calls are
+    // reported as success. The legacy local-cache branches below are bypassed.
+    if (["toggle_status", "sync_and_run", "edit_campaign"].includes(action)) {
+      const account = await ensureScopedLiveCampaign()
+
+      if (action === "toggle_status" || action === "sync_and_run") {
+        const status = action === "sync_and_run" ? "ACTIVE" : body.status === "ACTIVE" ? "ACTIVE" : "PAUSED"
+        if (status === "ACTIVE" && body.campaignType === "INSTAGRAM_DIRECT") {
+          const pages = await metaGraph<Edge<MetaPage>>("me/accounts?fields=id,instagram_business_account{id}&limit=100", accessToken!)
+          if (!pages.data.some(page => Boolean(page.instagram_business_account?.id))) {
+            return NextResponse.json({ error: "Instagram Business Account is not connected. Link it in Meta Business Suite before running Instagram Direct ads.", requiresInstagram: true }, { status: 400 })
+          }
+        }
+        if (action === "sync_and_run") {
+          const current = await metaGraph<AdAccount>(`${account.id}?fields=${AD_ACCOUNT_FIELDS}`, accessToken!)
+          if (current.account_status === 2) return NextResponse.json({ error: "Ad Account is disabled by Meta. Resolve its policy issue before running ads." }, { status: 409 })
+          if (current.account_status === 3) return NextResponse.json({ error: "Ad Account has unsettled billing. Settle it in Meta before running ads." }, { status: 409 })
+          if (current.spend_cap && Number(current.spend_cap) > 0 && Number(current.amount_spent) >= Number(current.spend_cap))
+            return NextResponse.json({ error: "The Meta ad-account spend cap has been reached." }, { status: 409 })
+        }
+        await postMeta(`${campaignId}`, { status })
+        return NextResponse.json({ ok: true, status, metaSynced: true, message: status === "ACTIVE" ? "Campaign is running on Meta." : "Campaign is paused on Meta." })
+      }
+
+      const immutableFields = ["headline", "primaryText", "destinationUrl", "callToAction", "videoUrl", "posterUrl", "mediaUrl", "mediaType", "cards", "targeting"]
+      if (immutableFields.some(field => body[field] !== undefined)) {
+        return NextResponse.json({ error: "Creative or targeting changes require the publish-new-ad workflow. This editor only changes live campaign name, status, budget, schedule, and ZKWA automation." }, { status: 409 })
+      }
+      if (body.status && !["ACTIVE", "PAUSED"].includes(body.status)) return NextResponse.json({ error: "Status must be ACTIVE or PAUSED." }, { status: 400 })
+      if (body.dailyBudget !== undefined && (!Number.isFinite(Number(body.dailyBudget)) || Number(body.dailyBudget) <= 0)) return NextResponse.json({ error: "Daily budget must be a positive number." }, { status: 400 })
+      if (body.endTime && Number.isNaN(new Date(body.endTime).getTime())) return NextResponse.json({ error: "End time must be a valid date." }, { status: 400 })
+
+      const campaignUpdates: Record<string, unknown> = {}
+      if (typeof body.name === "string" && body.name.trim()) campaignUpdates.name = body.name.trim()
+      if (body.status) campaignUpdates.status = body.status
+      if (Object.keys(campaignUpdates).length) await postMeta(`${campaignId}`, campaignUpdates)
+      if (body.dailyBudget !== undefined || body.endTime !== undefined) {
+        const adSets = await metaGraph<Edge<{ id: string }>>(`${campaignId}/adsets?fields=id&limit=2`, accessToken!)
+        if (adSets.data.length !== 1) return NextResponse.json({ error: "This campaign has multiple ad sets. Edit its budget and schedule from the ad-set view so ZKWA does not change the wrong delivery set." }, { status: 409 })
+        const adSetUpdates: Record<string, unknown> = {}
+        if (body.dailyBudget !== undefined) adSetUpdates.daily_budget = toMinorUnits(Number(body.dailyBudget), body.currency || account.currency || "INR")
+        if (body.endTime !== undefined) adSetUpdates.end_time = body.endTime ? new Date(body.endTime).toISOString() : null
+        await postMeta(`${adSets.data[0].id}`, adSetUpdates)
+      }
+      if (body.automation) {
+        const key = `campaign_automations_${organizationId}`
+        const setting = await prisma.platformSetting.findUnique({ where: { key } }).catch(() => null)
+        const automationMap: Record<string, unknown> = setting?.value && typeof setting.value === "object" ? setting.value as Record<string, unknown> : {}
+        automationMap[campaignId] = { campaignId, ...body.automation, updatedAt: new Date().toISOString() }
+        const automationValue = JSON.parse(JSON.stringify(automationMap))
+        await prisma.platformSetting.upsert({ where: { key }, create: { key, value: automationValue }, update: { value: automationValue } })
+      }
+      return NextResponse.json({ ok: true, metaSynced: true, message: "Campaign changes were accepted by Meta. Refreshing live delivery data." })
     }
 
     // 1. TOGGLE CAMPAIGN STATUS (RUN ADS / PAUSE ADS)
@@ -1085,7 +734,7 @@ export async function PATCH(request: Request) {
 
       // Update in platform_settings for all campaigns
       const syncedKey = `synced_campaigns_${organizationId}`
-      for (const key of [syncedKey, "smeram_synced_campaigns"]) {
+      for (const key of [syncedKey]) {
         const setting = await prisma.platformSetting.findUnique({ where: { key } }).catch(() => null)
         if (setting?.value) {
           const list: any[] = typeof setting.value === "string" ? JSON.parse(setting.value) : setting.value
@@ -1141,11 +790,8 @@ export async function PATCH(request: Request) {
       // Step A: Load existing list or initialize from defaults
       let list: any[] = []
       try {
-        const [orgSetting, smeramGlobalSetting] = await Promise.all([
-          prisma.platformSetting.findUnique({ where: { key: syncedKey } }).catch(() => null),
-          prisma.platformSetting.findUnique({ where: { key: "smeram_synced_campaigns" } }).catch(() => null),
-        ])
-        const raw = orgSetting?.value || smeramGlobalSetting?.value
+        const orgSetting = await prisma.platformSetting.findUnique({ where: { key: syncedKey } }).catch(() => null)
+        const raw = orgSetting?.value
         if (raw) {
           list = typeof raw === "string" ? JSON.parse(raw) : raw
         }
@@ -1153,9 +799,7 @@ export async function PATCH(request: Request) {
         console.warn("Could not read synced_campaigns:", readErr)
       }
 
-      if (!Array.isArray(list) || list.length === 0) {
-        list = JSON.parse(JSON.stringify(DEFAULT_SMERAM_CAMPAIGNS))
-      }
+      if (!Array.isArray(list)) list = []
 
       const idx = list.findIndex(c => c.id === campaignId || c.campaignId === campaignId || (body.name && c.name === body.name))
 
@@ -1278,20 +922,13 @@ export async function PATCH(request: Request) {
         list.unshift(updatedCampaign)
       }
 
-      // Persist to both organization key and global smeram key
+      // Persist only to the current organization key.
       try {
-        await Promise.all([
-          prisma.platformSetting.upsert({
-            where: { key: syncedKey },
-            create: { key: syncedKey, value: list, updatedAt: new Date() },
-            update: { value: list, updatedAt: new Date() },
-          }),
-          prisma.platformSetting.upsert({
-            where: { key: "smeram_synced_campaigns" },
-            create: { key: "smeram_synced_campaigns", value: list, updatedAt: new Date() },
-            update: { value: list, updatedAt: new Date() },
-          }),
-        ])
+        await prisma.platformSetting.upsert({
+          where: { key: syncedKey },
+          create: { key: syncedKey, value: list, updatedAt: new Date() },
+          update: { value: list, updatedAt: new Date() },
+        })
       } catch (saveErr) {
         console.error("Failed to persist platformSetting for campaign edit:", saveErr)
       }
@@ -1392,7 +1029,7 @@ export async function PATCH(request: Request) {
 
       // Step C: Update status in platform_settings for all campaigns
       const syncedKey = `synced_campaigns_${organizationId}`
-      for (const key of [syncedKey, "smeram_synced_campaigns"]) {
+      for (const key of [syncedKey]) {
         const setting = await prisma.platformSetting.findUnique({ where: { key } }).catch(() => null)
         if (setting?.value) {
           const list: any[] = typeof setting.value === "string" ? JSON.parse(setting.value) : setting.value

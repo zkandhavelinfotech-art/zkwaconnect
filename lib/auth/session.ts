@@ -3,6 +3,7 @@ import { featureForApi } from "@/lib/billing/features"
 import { effectivePlan, lockedError } from "@/lib/billing/plans"
 import { cookies, headers } from "next/headers"
 import { apiPermission, PermissionError } from "@/lib/auth/permissions"
+import { allowsIp, clientIp } from "@/lib/auth/ip-allowlist"
 import { prisma }         from "@/lib/db/prisma"
 
 const COOKIE  = "zkwaconnect_session"
@@ -10,10 +11,31 @@ const COOKIE  = "zkwaconnect_session"
 export const WORKSPACE_COOKIE = "zkwaconnect_workspace"
 const MAX_AGE = 60 * 60 * 24 * 30   // 30 days
 
+async function cookieDomain() {
+  const reqHeaders = await headers()
+  const host = (reqHeaders.get("x-forwarded-host") || reqHeaders.get("host") || "")
+    .split(",")[0]
+    .trim()
+    .toLowerCase()
+    .split(":")[0]
+  const configured = process.env.COOKIE_DOMAIN?.trim()
+  if (configured) return configured
+  return process.env.NODE_ENV === "production" && (host === "zkwaconnect.in" || host.endsWith(".zkwaconnect.in"))
+    ? ".zkwaconnect.in"
+    : undefined
+}
+
 function hashToken(token: string) {
   return crypto.createHash("sha256")
     .update(token + (process.env.SESSION_SECRET ?? "dev-secret"))
     .digest("hex")
+}
+
+// Used only to identify the current session when a user manages their own devices.
+// The raw cookie value never leaves this module.
+export async function currentSessionTokenHash() {
+  const token = (await cookies()).get(COOKIE)?.value
+  return token ? hashToken(token) : null
 }
 
 export async function createSession(userId: string) {
@@ -24,10 +46,7 @@ export async function createSession(userId: string) {
   await prisma.session.create({ data: { userId, tokenHash, expiresAt } })
 
   const jar = await cookies()
-  const reqHeaders = await headers()
-  const host = (reqHeaders.get("host") || "").toLowerCase()
-  const isZkwaDomain = host.includes("zkwaconnect.in")
-  const domain = process.env.COOKIE_DOMAIN || (process.env.NODE_ENV === "production" && isZkwaDomain ? ".zkwaconnect.in" : undefined)
+  const domain = await cookieDomain()
 
   jar.set(COOKIE, token, {
     httpOnly:  true,
@@ -72,6 +91,16 @@ export async function getSession() {
   const index = active ? list.findIndex(membership => membership.organizationId === active) : -1
   if (index > 0) list.unshift(...list.splice(index, 1))
   const request = await headers()
+  // Enforce a workspace's allowlist only when the deployment explicitly trusts
+  // its reverse-proxy address headers. This prevents clients from spoofing an IP.
+  if (list[0] && process.env.TRUST_PROXY_HEADERS === "true") {
+    const governance = await prisma.platformSetting.findUnique({ where: { key: `enterprise_governance_${list[0].organizationId}` }, select: { value: true } })
+    const config = governance?.value as { ipAllowlist?: { enabled?: boolean; entries?: unknown } } | undefined
+    if (config?.ipAllowlist?.enabled) {
+      const entries = Array.isArray(config.ipAllowlist.entries) ? config.ipAllowlist.entries.filter((value): value is string => typeof value === "string") : []
+      if (!allowsIp(entries, clientIp(request))) throw new PermissionError("This workspace only allows sign-in from approved IP addresses.")
+    }
+  }
   const path = request.get("x-zk-path"), method = request.get("x-zk-method")
   if (path && method && list[0]) {
     const denied = apiPermission(list[0].role, method, path)
@@ -87,8 +116,10 @@ export async function getSession() {
 
 export async function setActiveWorkspace(organizationId: string) {
   const jar = await cookies()
+  const domain = await cookieDomain()
   jar.set(WORKSPACE_COOKIE, organizationId, {
     httpOnly: true, secure: process.env.NODE_ENV === "production", sameSite: "lax", maxAge: 60 * 60 * 24 * 365, path: "/",
+    ...(domain ? { domain } : {}),
   })
 }
 
@@ -99,5 +130,8 @@ export async function deleteSession() {
     const tokenHash = hashToken(token)
     await prisma.session.deleteMany({ where: { tokenHash } }).catch(() => null)
   }
-  jar.delete(COOKIE)
+  const domain = await cookieDomain()
+  const expired = { httpOnly: true, secure: process.env.NODE_ENV === "production", sameSite: "lax" as const, maxAge: 0, path: "/", ...(domain ? { domain } : {}) }
+  jar.set(COOKIE, "", expired)
+  jar.set(WORKSPACE_COOKIE, "", expired)
 }

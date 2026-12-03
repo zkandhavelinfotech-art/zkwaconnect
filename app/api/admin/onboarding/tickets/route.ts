@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server"
 import { prisma } from "@/lib/db/prisma"
 import { getAdminSession } from "@/lib/auth/admin"
+import { z } from "zod"
 
 export const runtime = "nodejs"
 
@@ -14,11 +15,11 @@ export async function GET(request: Request) {
     }
 
     const { searchParams } = new URL(request.url)
-    const status = searchParams.get("status") || undefined
+    const status = z.enum(["OPEN", "IN_PROGRESS", "RESOLVED", "CLOSED"]).optional().parse(searchParams.get("status") || undefined)
 
     const tickets = await prisma.supportTicket.findMany({
       where: {
-        subject: { contains: "Onboarding" },
+        OR: [{ subject: { contains: "Onboarding" } }, { subject: { contains: "WABA Registration" } }],
         ...(status ? { status } : {}),
       },
       include: {

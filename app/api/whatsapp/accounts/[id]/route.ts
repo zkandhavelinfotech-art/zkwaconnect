@@ -41,16 +41,13 @@ export async function DELETE(
       return NextResponse.json({ error: "WhatsApp account not found in workspace." }, { status: 404 })
     }
 
-    // Safety guard: Prevent accidental deletion of an active connected number
+    // Active WABAs must be migrated, disconnected, or diagnosed. This local
+    // cleanup endpoint must never be used as a way to deregister a Meta asset.
     if (waba.status === "CONNECTED" && waba.phoneNumbers.some(p => p.status === "CONNECTED")) {
-      const url = new URL(request.url)
-      const force = url.searchParams.get("force") === "true"
-      if (!force) {
-        return NextResponse.json(
-          { error: "This WhatsApp account is currently active. Please disconnect it before deleting, or pass force=true." },
-          { status: 400 }
-        )
-      }
+      return NextResponse.json(
+        { error: "This WhatsApp account has an active phone number. Use Migration, Disconnect, or Number Diagnostics instead; active WABAs cannot be removed from this workspace." },
+        { status: 409 }
+      )
     }
 
     // Remove phone numbers and WABA from the workspace

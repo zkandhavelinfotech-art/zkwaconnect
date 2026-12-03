@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server"
 import { prisma } from "@/lib/db/prisma"
 import { getOnboardingOrganizationId } from "@/lib/onboarding/context"
+import { requireMember } from "@/lib/auth/member"
 import {
   getOrganizationFlows,
   createAndPublishMetaFlow,
@@ -14,10 +15,7 @@ export const runtime = "nodejs"
 
 export async function GET() {
   try {
-    let organizationId = await getOnboardingOrganizationId().catch(() => null)
-    if (!organizationId) {
-      organizationId = "cmvo20bjh0003swv9gl8v6ozf" // Smeram fallback
-    }
+    const { organizationId } = await requireMember()
 
     const [flows, wabas, phoneNumbers] = await Promise.all([
       getOrganizationFlows(organizationId),
@@ -34,9 +32,7 @@ export async function GET() {
     return NextResponse.json({
       ok: true,
       flows,
-      wabas: wabas.length > 0 ? wabas : [
-        { id: "smeram_waba_01", wabaId: "106240309139059", name: "Smeram Naturals", currency: "INR" }
-      ],
+      wabas,
       phoneNumbers,
     })
   } catch (err) {
@@ -47,10 +43,7 @@ export async function GET() {
 
 export async function POST(req: NextRequest) {
   try {
-    let organizationId = await getOnboardingOrganizationId().catch(() => null)
-    if (!organizationId) {
-      organizationId = "cmvo20bjh0003swv9gl8v6ozf" // Smeram fallback
-    }
+    const { organizationId } = await requireMember({ manager: true })
 
     const body = await req.json().catch(() => ({}))
     const action = String(body.action || "create").trim()
@@ -66,11 +59,13 @@ export async function POST(req: NextRequest) {
     // 2. CREATE AND PUBLISH TO META CLOUD API (POST /{waba-id}/flows)
     if (action === "create" || action === "publish") {
       const flowDef = body.flow as NativeFlowDefinition
-      const wabaId = String(body.wabaId || "106240309139059").trim()
+      const wabaId = String(body.wabaId || "").trim()
 
       if (!flowDef || !flowDef.name || !flowDef.screens?.length) {
         return NextResponse.json({ error: "Flow must have a name and at least 1 screen." }, { status: 400 })
       }
+      const ownsWaba = await prisma.waba.count({ where: { organizationId, wabaId } })
+      if (!ownsWaba) return NextResponse.json({ error: "Select a WABA owned by this workspace." }, { status: 403 })
 
       const result = await createAndPublishMetaFlow(organizationId, wabaId, flowDef)
       return NextResponse.json({

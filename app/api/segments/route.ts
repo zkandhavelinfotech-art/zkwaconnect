@@ -136,13 +136,7 @@ const DEFAULT_SMART_SEGMENTS = [
 // Saved segments with live counts.
 export async function GET() {
   try {
-    let orgId = "cmvo20bjh0003swv9gl8v6ozf"
-    try {
-      const member = await requireMember()
-      if (member?.organizationId) orgId = member.organizationId
-    } catch {
-      // Fallback to Smeram default
-    }
+    const { organizationId: orgId } = await requireMember()
 
     // Auto-seed default smart segments if organization has none
     const existingCount = await prisma.segment.count({ where: { organizationId: orgId } })
@@ -158,7 +152,7 @@ export async function GET() {
       }
     }
 
-    const [segments, campaigns, attributeKeys, sources, syncedCampOrg, syncedCampGlobal] = await Promise.all([
+    const [segments, campaigns, attributeKeys, sources, syncedCampOrg] = await Promise.all([
       prisma.segment.findMany({ where: { organizationId: orgId }, orderBy: { name: "asc" } }),
       prisma.campaign.findMany({ where: { organizationId: orgId, startedAt: { not: null } }, orderBy: { startedAt: "desc" }, take: 50, select: { id: true, name: true, startedAt: true } }),
       prisma.$queryRaw<{ key: string }[]>`
@@ -166,12 +160,11 @@ export async function GET() {
         WHERE "organizationId" = ${orgId} ORDER BY key LIMIT 100`.catch(() => []),
       prisma.contact.groupBy({ by: ["source"], where: { organizationId: orgId }, _count: { _all: true } }),
       prisma.platformSetting.findUnique({ where: { key: `synced_campaigns_${orgId}` } }).catch(() => null),
-      prisma.platformSetting.findUnique({ where: { key: "smeram_synced_campaigns" } }).catch(() => null),
     ])
 
     // Parse Meta Ad Campaigns
     let metaAdCampaigns: Array<{ id: string; name: string; type: string }> = []
-    const rawCamp = syncedCampOrg?.value || syncedCampGlobal?.value
+    const rawCamp = syncedCampOrg?.value
     if (rawCamp) {
       const parsed = typeof rawCamp === "string" ? JSON.parse(rawCamp) : rawCamp
       if (Array.isArray(parsed)) {
@@ -220,13 +213,7 @@ const saveSchema = z.object({ name: z.string().trim().min(2, "Name the segment."
 
 export async function POST(request: Request) {
   try {
-    let orgId = "cmvo20bjh0003swv9gl8v6ozf"
-    try {
-      const member = await requireMember()
-      if (member?.organizationId) orgId = member.organizationId
-    } catch {
-      // Fallback to Smeram default
-    }
+    const { organizationId: orgId } = await requireMember({ manager: true })
 
     const body = await request.json()
     if (body.preview) {
@@ -248,13 +235,7 @@ export async function POST(request: Request) {
 
 export async function PATCH(request: Request) {
   try {
-    let orgId = "cmvo20bjh0003swv9gl8v6ozf"
-    try {
-      const member = await requireMember()
-      if (member?.organizationId) orgId = member.organizationId
-    } catch {
-      // Fallback
-    }
+    const { organizationId: orgId } = await requireMember({ manager: true })
 
     const body = await request.json()
     const input = saveSchema.parse(body)
@@ -266,13 +247,7 @@ export async function PATCH(request: Request) {
 
 export async function DELETE(request: Request) {
   try {
-    let orgId = "cmvo20bjh0003swv9gl8v6ozf"
-    try {
-      const member = await requireMember()
-      if (member?.organizationId) orgId = member.organizationId
-    } catch {
-      // Fallback
-    }
+    const { organizationId: orgId } = await requireMember({ manager: true })
 
     const id = new URL(request.url).searchParams.get("id") || ""
     const inUse = await prisma.campaign.count({ where: { organizationId: orgId, segmentId: id, status: { in: ["DRAFT", "SCHEDULED", "STARTING"] } } })

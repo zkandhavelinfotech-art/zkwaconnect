@@ -131,7 +131,7 @@ export const ZK_MASTER_FLOW: FlowGraph = {
       x: 1080,
       y: 560,
       data: {
-        text: "*💬 ZKWAConnect Pricing Tiers:*\n\n• *Free Forever*: 1,000 service convos, 1 user, basic inbox.\n• *Starter*: ₹999/mo (10k msgs, broadcasting, API keys).\n• *Business*: ₹2,499/mo (UNLIMITED Chatbot Flows, Multi-Agent, Webhooks).\n• *Enterprise*: ₹4,999/mo (Custom multi-WABA & white-label).\n\nPortal: https://app.zkwaconnect.in",
+        text: "*💬 ZKWAConnect Pricing Tiers:*\n\n• *Free Forever*: 1,000 service convos, 1 user, basic inbox.\n• *Starter*: ₹999/mo (10k msgs, broadcasting, API keys).\n• *Business*: ₹2,499/mo (UNLIMITED Chatbot Flows, Multi-Agent, Webhooks).\n• *Enterprise*: ₹4,999/mo (Custom multi-WABA & white-label).\n\nPortal: https://watsapp.zkwaconnect.in",
       },
     },
 

@@ -1,17 +1,9 @@
 import "dotenv/config"
 import fs from "node:fs"
 import { PrismaPg } from "@prisma/adapter-pg"
+import { PrismaMariaDb } from "@prisma/adapter-mariadb"
 import { mockAdapterFactory } from "@prisma/driver-adapter-utils"
 import { PrismaClient } from "@/generated/prisma/client"
-
-let PrismaMariaDb: any = null
-try {
-  const pkg = "@prisma/adapter-mariadb"
-  // eslint-disable-next-line no-eval
-  PrismaMariaDb = eval("require")(pkg).PrismaMariaDb
-} catch {
-  // Optional adapter for MySQL deployments
-}
 
 const connectionString = (process.env.DATABASE_URL || "").trim()
 
@@ -108,6 +100,12 @@ function makeClient(): PrismaClient {
   const url = connectionString
   const isPostgres = url.startsWith("postgres://") || url.startsWith("postgresql://")
   const isMysql = url.startsWith("mysql://") || url.startsWith("mariadb://")
+
+  // CI builds compile provider-specific artifacts without opening a database socket.
+  if (process.env.PRISMA_BUILD_MOCK === "1") {
+    const mock = mockAdapterFactory(isMysql ? "mysql" : "postgres")
+    return new PrismaClient({ adapter: mock as any, log: ["error"] })
+  }
 
   if (isPostgres) {
     try {

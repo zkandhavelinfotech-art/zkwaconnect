@@ -17,6 +17,28 @@ function Message({ value }: { value: { ok: boolean; text: string } | null }) {
     background: value.ok ? "#f0fdf4" : "#fef2f2", color: value.ok ? "#15803d" : "#991b1b" }}>{value.text}</div>
 }
 
+type DeviceSession = { id: string; current: boolean; createdAt: string; lastSeenAt: string; expiresAt: string }
+function SessionSettings() {
+  const [sessions, setSessions] = useState<DeviceSession[]>([])
+  const [message, setMessage] = useState("")
+  const load = () => fetch("/api/profile/sessions").then(response => response.json()).then(body => setSessions(body.sessions || [])).catch(() => setMessage("Could not load your sessions."))
+  useEffect(() => { void load() }, [])
+  async function revoke(payload: unknown) {
+    const response = await fetch("/api/profile/sessions", { method: "DELETE", headers: { "Content-Type": "application/json" }, body: JSON.stringify(payload) })
+    const body = await response.json(); setMessage(body.message || body.error || "Done."); if (response.ok) load()
+  }
+  return <section style={card}>
+    <h2 style={{ fontFamily: "Sora,sans-serif", fontSize: 16, margin: 0 }}>Devices &amp; sessions</h2>
+    <p style={{ fontSize: 12, color: "#64748b", margin: "5px 0 12px" }}>Review browser sessions. Device labels require a forthcoming client-device update; dates are always available.</p>
+    {sessions.map(item => <div key={item.id} style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 10, padding: "9px 0", borderTop: "1px solid #f1f5f9", fontSize: 12 }}>
+      <span><strong>{item.current ? "This browser" : "Signed-in browser"}</strong><br /><span style={{ color: "#64748b" }}>Started {new Date(item.createdAt).toLocaleString()} · expires {new Date(item.expiresAt).toLocaleDateString()}</span></span>
+      {!item.current && <button type="button" onClick={() => revoke({ id: item.id })} style={{ border: "1px solid #fecaca", color: "#b91c1c", background: "#fff", borderRadius: 6, padding: "5px 8px", fontWeight: 700, cursor: "pointer" }}>Sign out</button>}
+    </div>)}
+    {sessions.some(item => !item.current) && <button type="button" onClick={() => revoke({ allOther: true })} style={{ ...button, marginTop: 10, background: "#7f1d1d" }}>Sign out other devices</button>}
+    {message && <p role="status" style={{ fontSize: 12, color: "#475569", margin: "10px 0 0" }}>{message}</p>}
+  </section>
+}
+
 export default function ProfilePage() {
   const [profile, setProfile] = useState<Profile | null>(null)
   const [name, setName] = useState("")
@@ -102,6 +124,7 @@ export default function ProfilePage() {
         </div>
       </div>
     </div>}
+    <SessionSettings />
     <TwoFactorSettings />
     <NotificationSettings />
   </div>

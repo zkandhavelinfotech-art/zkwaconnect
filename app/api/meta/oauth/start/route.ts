@@ -4,7 +4,7 @@ import { getSession } from "@/lib/auth/session"
 import { prisma } from "@/lib/db/prisma"
 import { graphVersion, metaRedirectUri } from "@/lib/meta/graph"
 import { popupResult } from "@/lib/meta/popup"
-import { META_SCOPES } from "@/lib/meta/scopes"
+import { MetaCapability, scopesForCapabilities } from "@/lib/meta/scopes"
 import { metaLoginConfig } from "@/lib/meta/config"
 
 export const runtime = "nodejs"
@@ -23,6 +23,9 @@ export async function GET(request: NextRequest) {
     return popup ? popupResult(request.nextUrl.origin, { ok: false, error: "meta_config_missing" }, returnTo || "/onboarding/meta-connect")
       : NextResponse.redirect(new URL(`${returnTo || "/onboarding/meta-connect"}?error=meta_config_missing`, request.url))
   const appId = process.env.META_APP_ID!
+  const supported = new Set<MetaCapability>(["whatsapp", "instagram", "pages", "ads", "commerce"])
+  const capabilities = (request.nextUrl.searchParams.get("capability") || "whatsapp")
+    .split(",").filter((item): item is MetaCapability => supported.has(item as MetaCapability))
 
   const state = crypto.randomBytes(32).toString("hex")
   const stateHash = crypto.createHash("sha256").update(state).digest("hex")
@@ -40,7 +43,8 @@ export async function GET(request: NextRequest) {
   if (configId && !/your-|replace-|example|changeme/i.test(configId)) {
     oauthUrl.searchParams.set("config_id", configId)
   } else {
-    oauthUrl.searchParams.set("scope", META_SCOPES.map(item => item.scope).join(","))
+    oauthUrl.searchParams.set("scope", scopesForCapabilities(capabilities).map(item => item.scope).join(","))
+    oauthUrl.searchParams.set("auth_type", "rerequest")
   }
   // Facebook's compact dialog for login in a popup window.
   if (popup) oauthUrl.searchParams.set("display", "popup")

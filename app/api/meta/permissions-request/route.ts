@@ -6,9 +6,9 @@ export const runtime = "nodejs"
 // GET /api/meta/permissions-request
 // Queries live Meta Developer App details, assigned roles, permissions status, and submission links.
 export async function GET() {
-  const appId = process.env.META_APP_ID || process.env.NEXT_PUBLIC_META_APP_ID || "1710743377107186"
+  const appId = process.env.META_APP_ID || process.env.NEXT_PUBLIC_META_APP_ID || ""
   const appSecret = process.env.META_APP_SECRET || ""
-  const businessId = process.env.META_AGENCY_BUSINESS_ID || "246511357935583"
+  const businessId = process.env.META_AGENCY_BUSINESS_ID || ""
 
   let appPermissions: any[] = []
   let appDetails: any = null
@@ -112,7 +112,7 @@ export async function POST(req: Request) {
   try {
     const body = await req.json()
     const { action, userId, role } = body
-    const appId = process.env.META_APP_ID || process.env.NEXT_PUBLIC_META_APP_ID || "1710743377107186"
+    const appId = process.env.META_APP_ID || process.env.NEXT_PUBLIC_META_APP_ID || ""
     const appSecret = process.env.META_APP_SECRET || ""
     const appToken = `${appId}|${appSecret}`
 

@@ -31,86 +31,14 @@ function compact(n: number) {
   return n >= 1e7 ? `${(n / 1e7).toFixed(1)} Cr` : n >= 1e5 ? `${(n / 1e5).toFixed(1)} L` : n >= 1e3 ? `${(n / 1e3).toFixed(1)}K` : String(n)
 }
 
-const SMERAM_TEMPLATES = [
-  {
-    id: "hair_oil_video",
-    name: "Smeram Hair Oil - AI Video Ad",
-    title: "Hair Oil AI Video",
-    badge: "Hero SKU • 9:16 Reel",
-    icon: "🎬",
-    adType: "WEBSITE" as AdType,
-    headline: "Smeram Hair Oil - Sneha Kalka Drava Formulation",
-    primaryText: "Stop hair fall & stimulate natural hair growth with 100% authentic Ayurvedic Herbal Hair Oil made via Sneha Kalka Drava method. 🌿 No mineral oil or artificial fragrance.",
-    websiteUrl: "https://smeram-naturals.in/product/hair-oil",
-    callToAction: "SHOP_NOW",
-    dailyBudget: 999.99,
-  },
-  {
-    id: "hair_oil_post",
-    name: "Smeram Hair Oil – Traditional Herbal Care",
-    title: "Hair Oil Post",
-    badge: "1:1 Feed Post",
-    icon: "🖼️",
-    adType: "WEBSITE" as AdType,
-    headline: "Smeram Hair Oil – Authentic Ayurvedic Care",
-    primaryText: "Nourish your scalp from the roots with Smeram Herbal Hair Oil. Free from chemicals and mineral oils. Formulated according to centuries-old Ayurvedic principles.",
-    websiteUrl: "https://smeram-naturals.in/product/hair-oil",
-    callToAction: "SHOP_NOW",
-    dailyBudget: 500,
-  },
-  {
-    id: "virali_thailam",
-    name: "Smeram Virali Thailam – Joint Pain Relief",
-    title: "Virali Thailam",
-    badge: "Joint Pain Relief",
-    icon: "🌿",
-    adType: "WEBSITE" as AdType,
-    headline: "Virali Thailam – Rapid Joint & Knee Pain Relief",
-    primaryText: "Fast-acting herbal thailam for joint aches, knee stiffness, and muscle pains. Formulated with authentic herbs to improve mobility and ease chronic pain naturally.",
-    websiteUrl: "https://smeram-naturals.in/product/virali-thailam",
-    callToAction: "SHOP_NOW",
-    dailyBudget: 400,
-  },
-  {
-    id: "ayurgold_pack",
-    name: "Smeram Ayurgold Face Pack – Natural Glow",
-    title: "Ayurgold Pack",
-    badge: "Ayurvedic Glow",
-    icon: "✨",
-    adType: "WEBSITE" as AdType,
-    headline: "Ayurgold Face Pack – Natural Radiance & Glow",
-    primaryText: "Revitalize your skin naturally. Clears blemishes, fades sun tan, and restores your natural youthful glow with pure turmeric, sandalwood and herbal extracts.",
-    websiteUrl: "https://smeram-naturals.in/product/ayurgold-facepack",
-    callToAction: "SHOP_NOW",
-    dailyBudget: 350,
-  },
-  {
-    id: "health_mix",
-    name: "Smeram Health Mix with Nuts – Traditional Nutrition",
-    title: "Health Mix",
-    badge: "Nutrition",
-    icon: "🌾",
-    adType: "WEBSITE" as AdType,
-    headline: "Smeram Health Mix with Nuts – Traditional Nutrition",
-    primaryText: "Wholesome energy for your whole family. 24 natural grains, pulses, and dry fruits with zero preservatives. Boosts stamina and immunity the traditional way.",
-    websiteUrl: "https://smeram-naturals.in/product/health-mix",
-    callToAction: "SHOP_NOW",
-    dailyBudget: 350,
-  },
-  {
-    id: "smeram_5product_carousel",
-    name: "Smeram Naturals 5-Product E-Commerce Carousel",
-    title: "5-Product Carousel",
-    badge: "Multi-Card Carousel",
-    icon: "🎠",
-    adType: "WEBSITE" as AdType,
-    headline: "Smeram Naturals Ayurvedic Wellness",
-    primaryText: "Explore our authentic Ayurvedic health & wellness essentials made with 100% natural herbs. Free shipping across India!",
-    websiteUrl: "https://smeram-naturals.in/collections/all",
-    callToAction: "SHOP_NOW",
-    dailyBudget: 999,
-  },
-]
+const newCarouselCard = (index: number) => ({
+  id: `card-${index}`,
+  headline: "",
+  description: "",
+  imageUrl: "",
+  destinationUrl: "",
+  callToAction: "SHOP_NOW",
+})
 
 export default function CreateAdPage() {
   const [options, setOptions] = useState<Options | null>(null)
@@ -153,48 +81,7 @@ export default function CreateAdPage() {
     imageUrl: string
     destinationUrl: string
     callToAction?: string
-  }>>([
-    {
-      id: "card-1",
-      headline: "Smeram Naturals Hair Oil",
-      description: "Sneha Kalka Drava • ₹349",
-      imageUrl: "/img/smeram/smeram-hair-oil-official.jpg",
-      destinationUrl: "https://smeram-naturals.in/product/hair-oil",
-      callToAction: "SHOP_NOW"
-    },
-    {
-      id: "card-2",
-      headline: "Virali Thailam Joint Pain Oil",
-      description: "Ortho Pain Relief • ₹379",
-      imageUrl: "/img/smeram/product-virali-thailam.jpg",
-      destinationUrl: "https://smeram-naturals.in/product/virali-thailam",
-      callToAction: "SHOP_NOW"
-    },
-    {
-      id: "card-3",
-      headline: "Ayurgold Face pack (100g)",
-      description: "Turmeric & Sandalwood • ₹349",
-      imageUrl: "/img/smeram/product-ayurgold-facepack.jpg",
-      destinationUrl: "https://smeram-naturals.in/product/ayurgold-facepack",
-      callToAction: "SHOP_NOW"
-    },
-    {
-      id: "card-4",
-      headline: "Health Mix with Nuts (500g)",
-      description: "24 Sprouted Grains • ₹378",
-      imageUrl: "/img/smeram/product-health-mix.jpg",
-      destinationUrl: "https://smeram-naturals.in/product/health-mix",
-      callToAction: "SHOP_NOW"
-    },
-    {
-      id: "card-5",
-      headline: "Ayurvedic Care Combo",
-      description: "Complete 4-Product Bundle • ₹1,299",
-      imageUrl: "/img/smeram/product-hair-oil.jpg",
-      destinationUrl: "https://smeram-naturals.in/product/ayurvedic-combo",
-      callToAction: "SHOP_NOW"
-    }
-  ])
+  }>>([newCarouselCard(1)])
   const [activeCardTab, setActiveCardTab] = useState(0)
   const [pageId, setPageId] = useState("")
   const [primaryText, setPrimaryText] = useState("")
@@ -304,7 +191,9 @@ export default function CreateAdPage() {
     2: !locations.length ? "Add at least one location." : ageMin > ageMax ? "Minimum age must be below maximum age." : !targeting.platforms.length ? "Pick at least one platform." : "",
     3: !adAccountId ? "Choose an ad account." : !(dailyBudget > 0) ? "Enter a daily budget." : name.trim().length < 2 ? "Name your campaign." :
       endTime && new Date(endTime) <= new Date(startTime) ? "End date must be after the start date." : "",
-    4: !pageId ? "Choose a Facebook Page." : (!image && creativeFormat === "SINGLE") ? "Upload an ad image." : (creativeFormat === "CAROUSEL" && carouselCards.length < 3) ? "Add at least 3 cards for the carousel." : !primaryText.trim() ? "Write the ad text." :
+    4: !pageId ? "Choose a Facebook Page." : (!image && creativeFormat === "SINGLE") ? "Upload an ad image." :
+      (creativeFormat === "CAROUSEL" && (carouselCards.length < 2 || carouselCards.some(card => !card.headline.trim() || !/^https:\/\/\S+/i.test(card.imageUrl) || (adType === "WEBSITE" && !/^https:\/\/\S+/i.test(card.destinationUrl)))))
+        ? "Add at least two complete carousel cards with HTTPS images and website URLs where required." : !primaryText.trim() ? "Write the ad text." :
       adType === "WEBSITE" && !/^https?:\/\/\S+\.\S+/.test(websiteUrl) ? "Add a valid website URL." : adType === "LEAD_FORM" && !leadFormId ? "Choose a Lead Form." :
       adType === "INSTAGRAM_DIRECT" && !page?.instagram ? "This Page has no linked Instagram account. Please link your Instagram account in Meta Business Suite or choose another Ad Type." : "",
   }
@@ -469,50 +358,17 @@ export default function CreateAdPage() {
     <div style={{ display: "grid", gridTemplateColumns: "minmax(0,1fr) 380px", gap: 20, alignItems: "start" }} className="zk-ad-grid">
       <style>{`@media(max-width:1100px){.zk-ad-grid{grid-template-columns:minmax(0,1fr)!important}}`}</style>
       <div>
-        {/* 1-Click Smeram Naturals Ad Wizard Templates */}
+        {/* Tenant-owned templates will be added from the creative library. */}
         <div style={{ ...card, padding: "14px 18px", background: "#f0fdf4", border: "1.5px solid #86efac", marginBottom: 16 }}>
           <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: 10 }}>
             <div style={{ fontSize: 13, fontWeight: 700, color: "#166534", display: "flex", alignItems: "center", gap: 6 }}>
-              <span>🌿</span> 1-Click Smeram Naturals Ready Ad Templates:
+              <span>🛡️</span> Tenant-safe ad creation
             </div>
-            <span style={{ fontSize: 11, color: "#15803d", fontWeight: 700, background: "#dcfce7", padding: "2px 8px", borderRadius: 10 }}>ZKMetaAds Sync</span>
+            <span style={{ fontSize: 11, color: "#15803d", fontWeight: 700, background: "#dcfce7", padding: "2px 8px", borderRadius: 10 }}>Your workspace only</span>
           </div>
-          <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(130px, 1fr))", gap: 8 }}>
-            {SMERAM_TEMPLATES.map(tmpl => (
-              <button
-                key={tmpl.id}
-                type="button"
-                onClick={() => {
-                  setName(tmpl.name)
-                  setAdType(tmpl.adType)
-                  setHeadline(tmpl.headline)
-                  setPrimaryText(tmpl.primaryText)
-                  setWebsiteUrl(tmpl.websiteUrl)
-                  setCallToAction(tmpl.callToAction)
-                  setDailyBudget(tmpl.dailyBudget)
-                  if (tmpl.id === "smeram_5product_carousel") {
-                    setCreativeFormat("CAROUSEL")
-                  } else {
-                    setCreativeFormat("SINGLE")
-                  }
-                  setStep(3)
-                }}
-                style={{
-                  textAlign: "left",
-                  padding: "8px 10px",
-                  borderRadius: 8,
-                  border: headline === tmpl.headline ? "1.5px solid #00a884" : "1px solid #cbd5e1",
-                  background: headline === tmpl.headline ? "#dcfce7" : "#fff",
-                  cursor: "pointer",
-                }}
-              >
-                <div style={{ fontSize: 11.5, fontWeight: 700, color: "#0f172a", display: "flex", alignItems: "center", gap: 4 }}>
-                  <span>{tmpl.icon}</span> {tmpl.title}
-                </div>
-                <div style={{ fontSize: 9.5, color: "#047857", marginTop: 2, fontWeight: 600 }}>{tmpl.badge}</div>
-              </button>
-            ))}
-          </div>
+          <p style={{ fontSize: 12, color: "#166534", margin: 0, lineHeight: 1.5 }}>
+            This campaign starts blank. Only the selected Meta assets and creative supplied by this workspace can be published.
+          </p>
         </div>
 
         {renderStep({ n: 1, title: "Where should people go after clicking your ad?", subtitle: "This choice determines the campaign setup and the results you can optimise for.", children: <>
@@ -642,7 +498,7 @@ export default function CreateAdPage() {
                 </select>
               ) : (
                 <div style={{ fontSize: 12, color: "#64748b", background: "#fff", padding: "8px 10px", borderRadius: 6, border: "1px dashed #cbd5e1" }}>
-                  ℹ️ Defaulting to <strong>ZKWA - WhatsApp Contacts (Smeram)</strong>. You can sync any segment in <a href="/app/contacts" style={{ color: "#00a884", fontWeight: 700 }}>Contacts</a>.
+                  No custom audience is available yet. Sync an opted-in segment in <a href="/app/contacts" style={{ color: "#00a884", fontWeight: 700 }}>Contacts</a> before using retargeting.
                 </div>
               )}
               <div style={{ fontSize: 11, color: "#059669", marginTop: 6, fontWeight: 600 }}>
@@ -982,7 +838,7 @@ export default function CreateAdPage() {
               }}
             >
               <div style={{ fontSize: 13, fontWeight: 700, color: creativeFormat === "CAROUSEL" ? "#065f46" : "#1e293b" }}>🎠 Multi-Card Carousel</div>
-              <div style={{ fontSize: 11, color: "#64748b", marginTop: 2 }}>3–10 swipeable e-commerce product cards</div>
+              <div style={{ fontSize: 11, color: "#64748b", marginTop: 2 }}>2–10 swipeable product cards</div>
             </button>
           </div>
 
@@ -1002,22 +858,7 @@ export default function CreateAdPage() {
                   <span style={{ fontSize: 12.5, fontWeight: 700, color: "#1e293b" }}>Carousel Cards ({carouselCards.length}/10)</span>
                   <div style={{ fontSize: 10.5, color: "#64748b" }}>Swipeable product catalog cards shown in Facebook &amp; Instagram feed</div>
                 </div>
-                <button
-                  type="button"
-                  onClick={() => {
-                    setCarouselCards([
-                      { id: "card-1", headline: "Smeram Naturals Hair Oil", description: "Sneha Kalka Drava • ₹349", imageUrl: "/img/smeram/smeram-hair-oil-official.jpg", destinationUrl: "https://smeram-naturals.in/product/hair-oil", callToAction: "SHOP_NOW" },
-                      { id: "card-2", headline: "Virali Thailam Joint Pain Oil", description: "Ortho Pain Relief • ₹379", imageUrl: "/img/smeram/product-virali-thailam.jpg", destinationUrl: "https://smeram-naturals.in/product/virali-thailam", callToAction: "SHOP_NOW" },
-                      { id: "card-3", headline: "Ayurgold Face pack (100g)", description: "Turmeric & Sandalwood • ₹349", imageUrl: "/img/smeram/product-ayurgold-facepack.jpg", destinationUrl: "https://smeram-naturals.in/product/ayurgold-facepack", callToAction: "SHOP_NOW" },
-                      { id: "card-4", headline: "Health Mix with Nuts (500g)", description: "24 Sprouted Grains • ₹378", imageUrl: "/img/smeram/product-health-mix.jpg", destinationUrl: "https://smeram-naturals.in/product/health-mix", callToAction: "SHOP_NOW" },
-                      { id: "card-5", headline: "Ayurvedic Care Combo", description: "Complete 4-Product Bundle • ₹1,299", imageUrl: "/img/smeram/product-hair-oil.jpg", destinationUrl: "https://smeram-naturals.in/product/ayurvedic-combo", callToAction: "SHOP_NOW" }
-                    ])
-                    setActiveCardTab(0)
-                  }}
-                  style={{ background: "#f0fdf4", color: "#166534", border: "1px solid #86efac", borderRadius: 6, padding: "5px 9px", fontSize: 11, fontWeight: 700, cursor: "pointer" }}
-                >
-                  🌿 Load Smeram 5 Products
-                </button>
+                <span style={{ fontSize: 11, color: "#475569" }}>Use secure HTTPS image URLs owned by this business.</span>
               </div>
 
               {/* Card Tabs Bar */}
@@ -1047,7 +888,7 @@ export default function CreateAdPage() {
                     type="button"
                     onClick={() => {
                       const newId = `card-${Date.now()}`
-                      setCarouselCards([...carouselCards, { id: newId, headline: "New Product", description: "Ayurvedic Care • ₹499", imageUrl: "/img/smeram/product-hair-oil.jpg", destinationUrl: "https://smeram-naturals.in" }])
+                      setCarouselCards([...carouselCards, newCarouselCard(Date.now())])
                       setActiveCardTab(carouselCards.length)
                     }}
                     style={{ padding: "6px 10px", borderRadius: 6, border: "1px dashed #00a884", background: "#fff", color: "#00a884", fontSize: 11, fontWeight: 700, cursor: "pointer", whiteSpace: "nowrap" }}
@@ -1221,11 +1062,9 @@ export default function CreateAdPage() {
                       flexDirection: "column"
                     }}
                   >
-                    <img
-                      src={card.imageUrl || "/img/smeram/product-hair-oil.jpg"}
-                      alt={card.headline}
-                      style={{ width: "100%", height: 120, objectFit: "cover" }}
-                    />
+                    {card.imageUrl
+                      ? <img src={card.imageUrl} alt={card.headline} style={{ width: "100%", height: 120, objectFit: "cover" }} />
+                      : <div style={{ width: "100%", height: 120, display: "grid", placeItems: "center", background: "#e2e8f0", color: "#64748b", fontSize: 11 }}>Add an HTTPS image</div>}
                     <div style={{ padding: "8px 10px", flex: 1, display: "flex", flexDirection: "column", justifyContent: "space-between" }}>
                       <div>
                         <div style={{ fontSize: 11, fontWeight: 700, color: "#0f172a", lineHeight: 1.3, maxHeight: 28, overflow: "hidden" }}>

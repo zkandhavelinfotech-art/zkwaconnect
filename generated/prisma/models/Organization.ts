@@ -39,6 +39,9 @@ export type OrganizationMinAggregateOutputType = {
   name: string | null
   slug: string | null
   legalName: string | null
+  businessType: string | null
+  industry: string | null
+  website: string | null
   email: string | null
   phone: string | null
   country: string | null
@@ -65,6 +68,9 @@ export type OrganizationMaxAggregateOutputType = {
   name: string | null
   slug: string | null
   legalName: string | null
+  businessType: string | null
+  industry: string | null
+  website: string | null
   email: string | null
   phone: string | null
   country: string | null
@@ -91,6 +97,9 @@ export type OrganizationCountAggregateOutputType = {
   name: number
   slug: number
   legalName: number
+  businessType: number
+  industry: number
+  website: number
   email: number
   phone: number
   country: number
@@ -127,6 +136,9 @@ export type OrganizationMinAggregateInputType = {
   name?: true
   slug?: true
   legalName?: true
+  businessType?: true
+  industry?: true
+  website?: true
   email?: true
   phone?: true
   country?: true
@@ -153,6 +165,9 @@ export type OrganizationMaxAggregateInputType = {
   name?: true
   slug?: true
   legalName?: true
+  businessType?: true
+  industry?: true
+  website?: true
   email?: true
   phone?: true
   country?: true
@@ -179,6 +194,9 @@ export type OrganizationCountAggregateInputType = {
   name?: true
   slug?: true
   legalName?: true
+  businessType?: true
+  industry?: true
+  website?: true
   email?: true
   phone?: true
   country?: true
@@ -292,6 +310,9 @@ export type OrganizationGroupByOutputType = {
   name: string
   slug: string
   legalName: string | null
+  businessType: string | null
+  industry: string | null
+  website: string | null
   email: string | null
   phone: string | null
   country: string
@@ -341,6 +362,9 @@ export type OrganizationWhereInput = {
   name?: Prisma.StringFilter<"Organization"> | string
   slug?: Prisma.StringFilter<"Organization"> | string
   legalName?: Prisma.StringNullableFilter<"Organization"> | string | null
+  businessType?: Prisma.StringNullableFilter<"Organization"> | string | null
+  industry?: Prisma.StringNullableFilter<"Organization"> | string | null
+  website?: Prisma.StringNullableFilter<"Organization"> | string | null
   email?: Prisma.StringNullableFilter<"Organization"> | string | null
   phone?: Prisma.StringNullableFilter<"Organization"> | string | null
   country?: Prisma.StringFilter<"Organization"> | string
@@ -386,6 +410,7 @@ export type OrganizationWhereInput = {
   quickReplies?: Prisma.QuickReplyListRelationFilter
   inboxSettings?: Prisma.XOR<Prisma.InboxSettingsNullableScalarRelationFilter, Prisma.InboxSettingsWhereInput> | null
   apiKeys?: Prisma.ApiKeyListRelationFilter
+  apiIdempotencyKeys?: Prisma.ApiIdempotencyKeyListRelationFilter
   webhookEndpoints?: Prisma.WebhookEndpointListRelationFilter
   adReferrals?: Prisma.AdReferralListRelationFilter
   segments?: Prisma.SegmentListRelationFilter
@@ -395,6 +420,7 @@ export type OrganizationWhereInput = {
   trackedLinks?: Prisma.TrackedLinkListRelationFilter
   invitations?: Prisma.InvitationListRelationFilter
   instagramAccounts?: Prisma.InstagramAccountListRelationFilter
+  propertyListings?: Prisma.PropertyListingListRelationFilter
 }
 
 export type OrganizationOrderByWithRelationInput = {
@@ -402,6 +428,9 @@ export type OrganizationOrderByWithRelationInput = {
   name?: Prisma.SortOrder
   slug?: Prisma.SortOrder
   legalName?: Prisma.SortOrderInput | Prisma.SortOrder
+  businessType?: Prisma.SortOrderInput | Prisma.SortOrder
+  industry?: Prisma.SortOrderInput | Prisma.SortOrder
+  website?: Prisma.SortOrderInput | Prisma.SortOrder
   email?: Prisma.SortOrderInput | Prisma.SortOrder
   phone?: Prisma.SortOrderInput | Prisma.SortOrder
   country?: Prisma.SortOrder
@@ -447,6 +476,7 @@ export type OrganizationOrderByWithRelationInput = {
   quickReplies?: Prisma.QuickReplyOrderByRelationAggregateInput
   inboxSettings?: Prisma.InboxSettingsOrderByWithRelationInput
   apiKeys?: Prisma.ApiKeyOrderByRelationAggregateInput
+  apiIdempotencyKeys?: Prisma.ApiIdempotencyKeyOrderByRelationAggregateInput
   webhookEndpoints?: Prisma.WebhookEndpointOrderByRelationAggregateInput
   adReferrals?: Prisma.AdReferralOrderByRelationAggregateInput
   segments?: Prisma.SegmentOrderByRelationAggregateInput
@@ -456,6 +486,7 @@ export type OrganizationOrderByWithRelationInput = {
   trackedLinks?: Prisma.TrackedLinkOrderByRelationAggregateInput
   invitations?: Prisma.InvitationOrderByRelationAggregateInput
   instagramAccounts?: Prisma.InstagramAccountOrderByRelationAggregateInput
+  propertyListings?: Prisma.PropertyListingOrderByRelationAggregateInput
 }
 
 export type OrganizationWhereUniqueInput = Prisma.AtLeast<{
@@ -466,6 +497,9 @@ export type OrganizationWhereUniqueInput = Prisma.AtLeast<{
   NOT?: Prisma.OrganizationWhereInput | Prisma.OrganizationWhereInput[]
   name?: Prisma.StringFilter<"Organization"> | string
   legalName?: Prisma.StringNullableFilter<"Organization"> | string | null
+  businessType?: Prisma.StringNullableFilter<"Organization"> | string | null
+  industry?: Prisma.StringNullableFilter<"Organization"> | string | null
+  website?: Prisma.StringNullableFilter<"Organization"> | string | null
   email?: Prisma.StringNullableFilter<"Organization"> | string | null
   phone?: Prisma.StringNullableFilter<"Organization"> | string | null
   country?: Prisma.StringFilter<"Organization"> | string
@@ -511,6 +545,7 @@ export type OrganizationWhereUniqueInput = Prisma.AtLeast<{
   quickReplies?: Prisma.QuickReplyListRelationFilter
   inboxSettings?: Prisma.XOR<Prisma.InboxSettingsNullableScalarRelationFilter, Prisma.InboxSettingsWhereInput> | null
   apiKeys?: Prisma.ApiKeyListRelationFilter
+  apiIdempotencyKeys?: Prisma.ApiIdempotencyKeyListRelationFilter
   webhookEndpoints?: Prisma.WebhookEndpointListRelationFilter
   adReferrals?: Prisma.AdReferralListRelationFilter
   segments?: Prisma.SegmentListRelationFilter
@@ -520,6 +555,7 @@ export type OrganizationWhereUniqueInput = Prisma.AtLeast<{
   trackedLinks?: Prisma.TrackedLinkListRelationFilter
   invitations?: Prisma.InvitationListRelationFilter
   instagramAccounts?: Prisma.InstagramAccountListRelationFilter
+  propertyListings?: Prisma.PropertyListingListRelationFilter
 }, "id" | "slug">
 
 export type OrganizationOrderByWithAggregationInput = {
@@ -527,6 +563,9 @@ export type OrganizationOrderByWithAggregationInput = {
   name?: Prisma.SortOrder
   slug?: Prisma.SortOrder
   legalName?: Prisma.SortOrderInput | Prisma.SortOrder
+  businessType?: Prisma.SortOrderInput | Prisma.SortOrder
+  industry?: Prisma.SortOrderInput | Prisma.SortOrder
+  website?: Prisma.SortOrderInput | Prisma.SortOrder
   email?: Prisma.SortOrderInput | Prisma.SortOrder
   phone?: Prisma.SortOrderInput | Prisma.SortOrder
   country?: Prisma.SortOrder
@@ -561,6 +600,9 @@ export type OrganizationScalarWhereWithAggregatesInput = {
   name?: Prisma.StringWithAggregatesFilter<"Organization"> | string
   slug?: Prisma.StringWithAggregatesFilter<"Organization"> | string
   legalName?: Prisma.StringNullableWithAggregatesFilter<"Organization"> | string | null
+  businessType?: Prisma.StringNullableWithAggregatesFilter<"Organization"> | string | null
+  industry?: Prisma.StringNullableWithAggregatesFilter<"Organization"> | string | null
+  website?: Prisma.StringNullableWithAggregatesFilter<"Organization"> | string | null
   email?: Prisma.StringNullableWithAggregatesFilter<"Organization"> | string | null
   phone?: Prisma.StringNullableWithAggregatesFilter<"Organization"> | string | null
   country?: Prisma.StringWithAggregatesFilter<"Organization"> | string
@@ -587,6 +629,9 @@ export type OrganizationCreateInput = {
   name: string
   slug: string
   legalName?: string | null
+  businessType?: string | null
+  industry?: string | null
+  website?: string | null
   email?: string | null
   phone?: string | null
   country?: string
@@ -632,6 +677,7 @@ export type OrganizationCreateInput = {
   quickReplies?: Prisma.QuickReplyCreateNestedManyWithoutOrganizationInput
   inboxSettings?: Prisma.InboxSettingsCreateNestedOneWithoutOrganizationInput
   apiKeys?: Prisma.ApiKeyCreateNestedManyWithoutOrganizationInput
+  apiIdempotencyKeys?: Prisma.ApiIdempotencyKeyCreateNestedManyWithoutOrganizationInput
   webhookEndpoints?: Prisma.WebhookEndpointCreateNestedManyWithoutOrganizationInput
   adReferrals?: Prisma.AdReferralCreateNestedManyWithoutOrganizationInput
   segments?: Prisma.SegmentCreateNestedManyWithoutOrganizationInput
@@ -641,6 +687,7 @@ export type OrganizationCreateInput = {
   trackedLinks?: Prisma.TrackedLinkCreateNestedManyWithoutOrganizationInput
   invitations?: Prisma.InvitationCreateNestedManyWithoutOrganizationInput
   instagramAccounts?: Prisma.InstagramAccountCreateNestedManyWithoutOrganizationInput
+  propertyListings?: Prisma.PropertyListingCreateNestedManyWithoutOrganizationInput
 }
 
 export type OrganizationUncheckedCreateInput = {
@@ -648,6 +695,9 @@ export type OrganizationUncheckedCreateInput = {
   name: string
   slug: string
   legalName?: string | null
+  businessType?: string | null
+  industry?: string | null
+  website?: string | null
   email?: string | null
   phone?: string | null
   country?: string
@@ -693,6 +743,7 @@ export type OrganizationUncheckedCreateInput = {
   quickReplies?: Prisma.QuickReplyUncheckedCreateNestedManyWithoutOrganizationInput
   inboxSettings?: Prisma.InboxSettingsUncheckedCreateNestedOneWithoutOrganizationInput
   apiKeys?: Prisma.ApiKeyUncheckedCreateNestedManyWithoutOrganizationInput
+  apiIdempotencyKeys?: Prisma.ApiIdempotencyKeyUncheckedCreateNestedManyWithoutOrganizationInput
   webhookEndpoints?: Prisma.WebhookEndpointUncheckedCreateNestedManyWithoutOrganizationInput
   adReferrals?: Prisma.AdReferralUncheckedCreateNestedManyWithoutOrganizationInput
   segments?: Prisma.SegmentUncheckedCreateNestedManyWithoutOrganizationInput
@@ -702,6 +753,7 @@ export type OrganizationUncheckedCreateInput = {
   trackedLinks?: Prisma.TrackedLinkUncheckedCreateNestedManyWithoutOrganizationInput
   invitations?: Prisma.InvitationUncheckedCreateNestedManyWithoutOrganizationInput
   instagramAccounts?: Prisma.InstagramAccountUncheckedCreateNestedManyWithoutOrganizationInput
+  propertyListings?: Prisma.PropertyListingUncheckedCreateNestedManyWithoutOrganizationInput
 }
 
 export type OrganizationUpdateInput = {
@@ -709,6 +761,9 @@ export type OrganizationUpdateInput = {
   name?: Prisma.StringFieldUpdateOperationsInput | string
   slug?: Prisma.StringFieldUpdateOperationsInput | string
   legalName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  businessType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  industry?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  website?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   country?: Prisma.StringFieldUpdateOperationsInput | string
@@ -754,6 +809,7 @@ export type OrganizationUpdateInput = {
   quickReplies?: Prisma.QuickReplyUpdateManyWithoutOrganizationNestedInput
   inboxSettings?: Prisma.InboxSettingsUpdateOneWithoutOrganizationNestedInput
   apiKeys?: Prisma.ApiKeyUpdateManyWithoutOrganizationNestedInput
+  apiIdempotencyKeys?: Prisma.ApiIdempotencyKeyUpdateManyWithoutOrganizationNestedInput
   webhookEndpoints?: Prisma.WebhookEndpointUpdateManyWithoutOrganizationNestedInput
   adReferrals?: Prisma.AdReferralUpdateManyWithoutOrganizationNestedInput
   segments?: Prisma.SegmentUpdateManyWithoutOrganizationNestedInput
@@ -763,6 +819,7 @@ export type OrganizationUpdateInput = {
   trackedLinks?: Prisma.TrackedLinkUpdateManyWithoutOrganizationNestedInput
   invitations?: Prisma.InvitationUpdateManyWithoutOrganizationNestedInput
   instagramAccounts?: Prisma.InstagramAccountUpdateManyWithoutOrganizationNestedInput
+  propertyListings?: Prisma.PropertyListingUpdateManyWithoutOrganizationNestedInput
 }
 
 export type OrganizationUncheckedUpdateInput = {
@@ -770,6 +827,9 @@ export type OrganizationUncheckedUpdateInput = {
   name?: Prisma.StringFieldUpdateOperationsInput | string
   slug?: Prisma.StringFieldUpdateOperationsInput | string
   legalName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  businessType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  industry?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  website?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   country?: Prisma.StringFieldUpdateOperationsInput | string
@@ -815,6 +875,7 @@ export type OrganizationUncheckedUpdateInput = {
   quickReplies?: Prisma.QuickReplyUncheckedUpdateManyWithoutOrganizationNestedInput
   inboxSettings?: Prisma.InboxSettingsUncheckedUpdateOneWithoutOrganizationNestedInput
   apiKeys?: Prisma.ApiKeyUncheckedUpdateManyWithoutOrganizationNestedInput
+  apiIdempotencyKeys?: Prisma.ApiIdempotencyKeyUncheckedUpdateManyWithoutOrganizationNestedInput
   webhookEndpoints?: Prisma.WebhookEndpointUncheckedUpdateManyWithoutOrganizationNestedInput
   adReferrals?: Prisma.AdReferralUncheckedUpdateManyWithoutOrganizationNestedInput
   segments?: Prisma.SegmentUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -824,6 +885,7 @@ export type OrganizationUncheckedUpdateInput = {
   trackedLinks?: Prisma.TrackedLinkUncheckedUpdateManyWithoutOrganizationNestedInput
   invitations?: Prisma.InvitationUncheckedUpdateManyWithoutOrganizationNestedInput
   instagramAccounts?: Prisma.InstagramAccountUncheckedUpdateManyWithoutOrganizationNestedInput
+  propertyListings?: Prisma.PropertyListingUncheckedUpdateManyWithoutOrganizationNestedInput
 }
 
 export type OrganizationCreateManyInput = {
@@ -831,6 +893,9 @@ export type OrganizationCreateManyInput = {
   name: string
   slug: string
   legalName?: string | null
+  businessType?: string | null
+  industry?: string | null
+  website?: string | null
   email?: string | null
   phone?: string | null
   country?: string
@@ -857,6 +922,9 @@ export type OrganizationUpdateManyMutationInput = {
   name?: Prisma.StringFieldUpdateOperationsInput | string
   slug?: Prisma.StringFieldUpdateOperationsInput | string
   legalName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  businessType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  industry?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  website?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   country?: Prisma.StringFieldUpdateOperationsInput | string
@@ -883,6 +951,9 @@ export type OrganizationUncheckedUpdateManyInput = {
   name?: Prisma.StringFieldUpdateOperationsInput | string
   slug?: Prisma.StringFieldUpdateOperationsInput | string
   legalName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  businessType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  industry?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  website?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   country?: Prisma.StringFieldUpdateOperationsInput | string
@@ -909,6 +980,9 @@ export type OrganizationCountOrderByAggregateInput = {
   name?: Prisma.SortOrder
   slug?: Prisma.SortOrder
   legalName?: Prisma.SortOrder
+  businessType?: Prisma.SortOrder
+  industry?: Prisma.SortOrder
+  website?: Prisma.SortOrder
   email?: Prisma.SortOrder
   phone?: Prisma.SortOrder
   country?: Prisma.SortOrder
@@ -939,6 +1013,9 @@ export type OrganizationMaxOrderByAggregateInput = {
   name?: Prisma.SortOrder
   slug?: Prisma.SortOrder
   legalName?: Prisma.SortOrder
+  businessType?: Prisma.SortOrder
+  industry?: Prisma.SortOrder
+  website?: Prisma.SortOrder
   email?: Prisma.SortOrder
   phone?: Prisma.SortOrder
   country?: Prisma.SortOrder
@@ -965,6 +1042,9 @@ export type OrganizationMinOrderByAggregateInput = {
   name?: Prisma.SortOrder
   slug?: Prisma.SortOrder
   legalName?: Prisma.SortOrder
+  businessType?: Prisma.SortOrder
+  industry?: Prisma.SortOrder
+  website?: Prisma.SortOrder
   email?: Prisma.SortOrder
   phone?: Prisma.SortOrder
   country?: Prisma.SortOrder
@@ -1314,6 +1394,20 @@ export type OrganizationUpdateOneRequiredWithoutApiKeysNestedInput = {
   update?: Prisma.XOR<Prisma.XOR<Prisma.OrganizationUpdateToOneWithWhereWithoutApiKeysInput, Prisma.OrganizationUpdateWithoutApiKeysInput>, Prisma.OrganizationUncheckedUpdateWithoutApiKeysInput>
 }
 
+export type OrganizationCreateNestedOneWithoutApiIdempotencyKeysInput = {
+  create?: Prisma.XOR<Prisma.OrganizationCreateWithoutApiIdempotencyKeysInput, Prisma.OrganizationUncheckedCreateWithoutApiIdempotencyKeysInput>
+  connectOrCreate?: Prisma.OrganizationCreateOrConnectWithoutApiIdempotencyKeysInput
+  connect?: Prisma.OrganizationWhereUniqueInput
+}
+
+export type OrganizationUpdateOneRequiredWithoutApiIdempotencyKeysNestedInput = {
+  create?: Prisma.XOR<Prisma.OrganizationCreateWithoutApiIdempotencyKeysInput, Prisma.OrganizationUncheckedCreateWithoutApiIdempotencyKeysInput>
+  connectOrCreate?: Prisma.OrganizationCreateOrConnectWithoutApiIdempotencyKeysInput
+  upsert?: Prisma.OrganizationUpsertWithoutApiIdempotencyKeysInput
+  connect?: Prisma.OrganizationWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.OrganizationUpdateToOneWithWhereWithoutApiIdempotencyKeysInput, Prisma.OrganizationUpdateWithoutApiIdempotencyKeysInput>, Prisma.OrganizationUncheckedUpdateWithoutApiIdempotencyKeysInput>
+}
+
 export type OrganizationCreateNestedOneWithoutWebhookEndpointsInput = {
   create?: Prisma.XOR<Prisma.OrganizationCreateWithoutWebhookEndpointsInput, Prisma.OrganizationUncheckedCreateWithoutWebhookEndpointsInput>
   connectOrCreate?: Prisma.OrganizationCreateOrConnectWithoutWebhookEndpointsInput
@@ -1496,6 +1590,20 @@ export type OrganizationUpdateOneRequiredWithoutSitePagesNestedInput = {
   update?: Prisma.XOR<Prisma.XOR<Prisma.OrganizationUpdateToOneWithWhereWithoutSitePagesInput, Prisma.OrganizationUpdateWithoutSitePagesInput>, Prisma.OrganizationUncheckedUpdateWithoutSitePagesInput>
 }
 
+export type OrganizationCreateNestedOneWithoutPropertyListingsInput = {
+  create?: Prisma.XOR<Prisma.OrganizationCreateWithoutPropertyListingsInput, Prisma.OrganizationUncheckedCreateWithoutPropertyListingsInput>
+  connectOrCreate?: Prisma.OrganizationCreateOrConnectWithoutPropertyListingsInput
+  connect?: Prisma.OrganizationWhereUniqueInput
+}
+
+export type OrganizationUpdateOneRequiredWithoutPropertyListingsNestedInput = {
+  create?: Prisma.XOR<Prisma.OrganizationCreateWithoutPropertyListingsInput, Prisma.OrganizationUncheckedCreateWithoutPropertyListingsInput>
+  connectOrCreate?: Prisma.OrganizationCreateOrConnectWithoutPropertyListingsInput
+  upsert?: Prisma.OrganizationUpsertWithoutPropertyListingsInput
+  connect?: Prisma.OrganizationWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.OrganizationUpdateToOneWithWhereWithoutPropertyListingsInput, Prisma.OrganizationUpdateWithoutPropertyListingsInput>, Prisma.OrganizationUncheckedUpdateWithoutPropertyListingsInput>
+}
+
 export type OrganizationCreateNestedOneWithoutPageClicksInput = {
   create?: Prisma.XOR<Prisma.OrganizationCreateWithoutPageClicksInput, Prisma.OrganizationUncheckedCreateWithoutPageClicksInput>
   connectOrCreate?: Prisma.OrganizationCreateOrConnectWithoutPageClicksInput
@@ -1515,6 +1623,9 @@ export type OrganizationCreateWithoutMembershipsInput = {
   name: string
   slug: string
   legalName?: string | null
+  businessType?: string | null
+  industry?: string | null
+  website?: string | null
   email?: string | null
   phone?: string | null
   country?: string
@@ -1559,6 +1670,7 @@ export type OrganizationCreateWithoutMembershipsInput = {
   quickReplies?: Prisma.QuickReplyCreateNestedManyWithoutOrganizationInput
   inboxSettings?: Prisma.InboxSettingsCreateNestedOneWithoutOrganizationInput
   apiKeys?: Prisma.ApiKeyCreateNestedManyWithoutOrganizationInput
+  apiIdempotencyKeys?: Prisma.ApiIdempotencyKeyCreateNestedManyWithoutOrganizationInput
   webhookEndpoints?: Prisma.WebhookEndpointCreateNestedManyWithoutOrganizationInput
   adReferrals?: Prisma.AdReferralCreateNestedManyWithoutOrganizationInput
   segments?: Prisma.SegmentCreateNestedManyWithoutOrganizationInput
@@ -1568,6 +1680,7 @@ export type OrganizationCreateWithoutMembershipsInput = {
   trackedLinks?: Prisma.TrackedLinkCreateNestedManyWithoutOrganizationInput
   invitations?: Prisma.InvitationCreateNestedManyWithoutOrganizationInput
   instagramAccounts?: Prisma.InstagramAccountCreateNestedManyWithoutOrganizationInput
+  propertyListings?: Prisma.PropertyListingCreateNestedManyWithoutOrganizationInput
 }
 
 export type OrganizationUncheckedCreateWithoutMembershipsInput = {
@@ -1575,6 +1688,9 @@ export type OrganizationUncheckedCreateWithoutMembershipsInput = {
   name: string
   slug: string
   legalName?: string | null
+  businessType?: string | null
+  industry?: string | null
+  website?: string | null
   email?: string | null
   phone?: string | null
   country?: string
@@ -1619,6 +1735,7 @@ export type OrganizationUncheckedCreateWithoutMembershipsInput = {
   quickReplies?: Prisma.QuickReplyUncheckedCreateNestedManyWithoutOrganizationInput
   inboxSettings?: Prisma.InboxSettingsUncheckedCreateNestedOneWithoutOrganizationInput
   apiKeys?: Prisma.ApiKeyUncheckedCreateNestedManyWithoutOrganizationInput
+  apiIdempotencyKeys?: Prisma.ApiIdempotencyKeyUncheckedCreateNestedManyWithoutOrganizationInput
   webhookEndpoints?: Prisma.WebhookEndpointUncheckedCreateNestedManyWithoutOrganizationInput
   adReferrals?: Prisma.AdReferralUncheckedCreateNestedManyWithoutOrganizationInput
   segments?: Prisma.SegmentUncheckedCreateNestedManyWithoutOrganizationInput
@@ -1628,6 +1745,7 @@ export type OrganizationUncheckedCreateWithoutMembershipsInput = {
   trackedLinks?: Prisma.TrackedLinkUncheckedCreateNestedManyWithoutOrganizationInput
   invitations?: Prisma.InvitationUncheckedCreateNestedManyWithoutOrganizationInput
   instagramAccounts?: Prisma.InstagramAccountUncheckedCreateNestedManyWithoutOrganizationInput
+  propertyListings?: Prisma.PropertyListingUncheckedCreateNestedManyWithoutOrganizationInput
 }
 
 export type OrganizationCreateOrConnectWithoutMembershipsInput = {
@@ -1651,6 +1769,9 @@ export type OrganizationUpdateWithoutMembershipsInput = {
   name?: Prisma.StringFieldUpdateOperationsInput | string
   slug?: Prisma.StringFieldUpdateOperationsInput | string
   legalName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  businessType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  industry?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  website?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   country?: Prisma.StringFieldUpdateOperationsInput | string
@@ -1695,6 +1816,7 @@ export type OrganizationUpdateWithoutMembershipsInput = {
   quickReplies?: Prisma.QuickReplyUpdateManyWithoutOrganizationNestedInput
   inboxSettings?: Prisma.InboxSettingsUpdateOneWithoutOrganizationNestedInput
   apiKeys?: Prisma.ApiKeyUpdateManyWithoutOrganizationNestedInput
+  apiIdempotencyKeys?: Prisma.ApiIdempotencyKeyUpdateManyWithoutOrganizationNestedInput
   webhookEndpoints?: Prisma.WebhookEndpointUpdateManyWithoutOrganizationNestedInput
   adReferrals?: Prisma.AdReferralUpdateManyWithoutOrganizationNestedInput
   segments?: Prisma.SegmentUpdateManyWithoutOrganizationNestedInput
@@ -1704,6 +1826,7 @@ export type OrganizationUpdateWithoutMembershipsInput = {
   trackedLinks?: Prisma.TrackedLinkUpdateManyWithoutOrganizationNestedInput
   invitations?: Prisma.InvitationUpdateManyWithoutOrganizationNestedInput
   instagramAccounts?: Prisma.InstagramAccountUpdateManyWithoutOrganizationNestedInput
+  propertyListings?: Prisma.PropertyListingUpdateManyWithoutOrganizationNestedInput
 }
 
 export type OrganizationUncheckedUpdateWithoutMembershipsInput = {
@@ -1711,6 +1834,9 @@ export type OrganizationUncheckedUpdateWithoutMembershipsInput = {
   name?: Prisma.StringFieldUpdateOperationsInput | string
   slug?: Prisma.StringFieldUpdateOperationsInput | string
   legalName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  businessType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  industry?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  website?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   country?: Prisma.StringFieldUpdateOperationsInput | string
@@ -1755,6 +1881,7 @@ export type OrganizationUncheckedUpdateWithoutMembershipsInput = {
   quickReplies?: Prisma.QuickReplyUncheckedUpdateManyWithoutOrganizationNestedInput
   inboxSettings?: Prisma.InboxSettingsUncheckedUpdateOneWithoutOrganizationNestedInput
   apiKeys?: Prisma.ApiKeyUncheckedUpdateManyWithoutOrganizationNestedInput
+  apiIdempotencyKeys?: Prisma.ApiIdempotencyKeyUncheckedUpdateManyWithoutOrganizationNestedInput
   webhookEndpoints?: Prisma.WebhookEndpointUncheckedUpdateManyWithoutOrganizationNestedInput
   adReferrals?: Prisma.AdReferralUncheckedUpdateManyWithoutOrganizationNestedInput
   segments?: Prisma.SegmentUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -1764,6 +1891,7 @@ export type OrganizationUncheckedUpdateWithoutMembershipsInput = {
   trackedLinks?: Prisma.TrackedLinkUncheckedUpdateManyWithoutOrganizationNestedInput
   invitations?: Prisma.InvitationUncheckedUpdateManyWithoutOrganizationNestedInput
   instagramAccounts?: Prisma.InstagramAccountUncheckedUpdateManyWithoutOrganizationNestedInput
+  propertyListings?: Prisma.PropertyListingUncheckedUpdateManyWithoutOrganizationNestedInput
 }
 
 export type OrganizationCreateWithoutOauthStatesInput = {
@@ -1771,6 +1899,9 @@ export type OrganizationCreateWithoutOauthStatesInput = {
   name: string
   slug: string
   legalName?: string | null
+  businessType?: string | null
+  industry?: string | null
+  website?: string | null
   email?: string | null
   phone?: string | null
   country?: string
@@ -1815,6 +1946,7 @@ export type OrganizationCreateWithoutOauthStatesInput = {
   quickReplies?: Prisma.QuickReplyCreateNestedManyWithoutOrganizationInput
   inboxSettings?: Prisma.InboxSettingsCreateNestedOneWithoutOrganizationInput
   apiKeys?: Prisma.ApiKeyCreateNestedManyWithoutOrganizationInput
+  apiIdempotencyKeys?: Prisma.ApiIdempotencyKeyCreateNestedManyWithoutOrganizationInput
   webhookEndpoints?: Prisma.WebhookEndpointCreateNestedManyWithoutOrganizationInput
   adReferrals?: Prisma.AdReferralCreateNestedManyWithoutOrganizationInput
   segments?: Prisma.SegmentCreateNestedManyWithoutOrganizationInput
@@ -1824,6 +1956,7 @@ export type OrganizationCreateWithoutOauthStatesInput = {
   trackedLinks?: Prisma.TrackedLinkCreateNestedManyWithoutOrganizationInput
   invitations?: Prisma.InvitationCreateNestedManyWithoutOrganizationInput
   instagramAccounts?: Prisma.InstagramAccountCreateNestedManyWithoutOrganizationInput
+  propertyListings?: Prisma.PropertyListingCreateNestedManyWithoutOrganizationInput
 }
 
 export type OrganizationUncheckedCreateWithoutOauthStatesInput = {
@@ -1831,6 +1964,9 @@ export type OrganizationUncheckedCreateWithoutOauthStatesInput = {
   name: string
   slug: string
   legalName?: string | null
+  businessType?: string | null
+  industry?: string | null
+  website?: string | null
   email?: string | null
   phone?: string | null
   country?: string
@@ -1875,6 +2011,7 @@ export type OrganizationUncheckedCreateWithoutOauthStatesInput = {
   quickReplies?: Prisma.QuickReplyUncheckedCreateNestedManyWithoutOrganizationInput
   inboxSettings?: Prisma.InboxSettingsUncheckedCreateNestedOneWithoutOrganizationInput
   apiKeys?: Prisma.ApiKeyUncheckedCreateNestedManyWithoutOrganizationInput
+  apiIdempotencyKeys?: Prisma.ApiIdempotencyKeyUncheckedCreateNestedManyWithoutOrganizationInput
   webhookEndpoints?: Prisma.WebhookEndpointUncheckedCreateNestedManyWithoutOrganizationInput
   adReferrals?: Prisma.AdReferralUncheckedCreateNestedManyWithoutOrganizationInput
   segments?: Prisma.SegmentUncheckedCreateNestedManyWithoutOrganizationInput
@@ -1884,6 +2021,7 @@ export type OrganizationUncheckedCreateWithoutOauthStatesInput = {
   trackedLinks?: Prisma.TrackedLinkUncheckedCreateNestedManyWithoutOrganizationInput
   invitations?: Prisma.InvitationUncheckedCreateNestedManyWithoutOrganizationInput
   instagramAccounts?: Prisma.InstagramAccountUncheckedCreateNestedManyWithoutOrganizationInput
+  propertyListings?: Prisma.PropertyListingUncheckedCreateNestedManyWithoutOrganizationInput
 }
 
 export type OrganizationCreateOrConnectWithoutOauthStatesInput = {
@@ -1907,6 +2045,9 @@ export type OrganizationUpdateWithoutOauthStatesInput = {
   name?: Prisma.StringFieldUpdateOperationsInput | string
   slug?: Prisma.StringFieldUpdateOperationsInput | string
   legalName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  businessType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  industry?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  website?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   country?: Prisma.StringFieldUpdateOperationsInput | string
@@ -1951,6 +2092,7 @@ export type OrganizationUpdateWithoutOauthStatesInput = {
   quickReplies?: Prisma.QuickReplyUpdateManyWithoutOrganizationNestedInput
   inboxSettings?: Prisma.InboxSettingsUpdateOneWithoutOrganizationNestedInput
   apiKeys?: Prisma.ApiKeyUpdateManyWithoutOrganizationNestedInput
+  apiIdempotencyKeys?: Prisma.ApiIdempotencyKeyUpdateManyWithoutOrganizationNestedInput
   webhookEndpoints?: Prisma.WebhookEndpointUpdateManyWithoutOrganizationNestedInput
   adReferrals?: Prisma.AdReferralUpdateManyWithoutOrganizationNestedInput
   segments?: Prisma.SegmentUpdateManyWithoutOrganizationNestedInput
@@ -1960,6 +2102,7 @@ export type OrganizationUpdateWithoutOauthStatesInput = {
   trackedLinks?: Prisma.TrackedLinkUpdateManyWithoutOrganizationNestedInput
   invitations?: Prisma.InvitationUpdateManyWithoutOrganizationNestedInput
   instagramAccounts?: Prisma.InstagramAccountUpdateManyWithoutOrganizationNestedInput
+  propertyListings?: Prisma.PropertyListingUpdateManyWithoutOrganizationNestedInput
 }
 
 export type OrganizationUncheckedUpdateWithoutOauthStatesInput = {
@@ -1967,6 +2110,9 @@ export type OrganizationUncheckedUpdateWithoutOauthStatesInput = {
   name?: Prisma.StringFieldUpdateOperationsInput | string
   slug?: Prisma.StringFieldUpdateOperationsInput | string
   legalName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  businessType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  industry?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  website?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   country?: Prisma.StringFieldUpdateOperationsInput | string
@@ -2011,6 +2157,7 @@ export type OrganizationUncheckedUpdateWithoutOauthStatesInput = {
   quickReplies?: Prisma.QuickReplyUncheckedUpdateManyWithoutOrganizationNestedInput
   inboxSettings?: Prisma.InboxSettingsUncheckedUpdateOneWithoutOrganizationNestedInput
   apiKeys?: Prisma.ApiKeyUncheckedUpdateManyWithoutOrganizationNestedInput
+  apiIdempotencyKeys?: Prisma.ApiIdempotencyKeyUncheckedUpdateManyWithoutOrganizationNestedInput
   webhookEndpoints?: Prisma.WebhookEndpointUncheckedUpdateManyWithoutOrganizationNestedInput
   adReferrals?: Prisma.AdReferralUncheckedUpdateManyWithoutOrganizationNestedInput
   segments?: Prisma.SegmentUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -2020,6 +2167,7 @@ export type OrganizationUncheckedUpdateWithoutOauthStatesInput = {
   trackedLinks?: Prisma.TrackedLinkUncheckedUpdateManyWithoutOrganizationNestedInput
   invitations?: Prisma.InvitationUncheckedUpdateManyWithoutOrganizationNestedInput
   instagramAccounts?: Prisma.InstagramAccountUncheckedUpdateManyWithoutOrganizationNestedInput
+  propertyListings?: Prisma.PropertyListingUncheckedUpdateManyWithoutOrganizationNestedInput
 }
 
 export type OrganizationCreateWithoutMetaConnectionsInput = {
@@ -2027,6 +2175,9 @@ export type OrganizationCreateWithoutMetaConnectionsInput = {
   name: string
   slug: string
   legalName?: string | null
+  businessType?: string | null
+  industry?: string | null
+  website?: string | null
   email?: string | null
   phone?: string | null
   country?: string
@@ -2071,6 +2222,7 @@ export type OrganizationCreateWithoutMetaConnectionsInput = {
   quickReplies?: Prisma.QuickReplyCreateNestedManyWithoutOrganizationInput
   inboxSettings?: Prisma.InboxSettingsCreateNestedOneWithoutOrganizationInput
   apiKeys?: Prisma.ApiKeyCreateNestedManyWithoutOrganizationInput
+  apiIdempotencyKeys?: Prisma.ApiIdempotencyKeyCreateNestedManyWithoutOrganizationInput
   webhookEndpoints?: Prisma.WebhookEndpointCreateNestedManyWithoutOrganizationInput
   adReferrals?: Prisma.AdReferralCreateNestedManyWithoutOrganizationInput
   segments?: Prisma.SegmentCreateNestedManyWithoutOrganizationInput
@@ -2080,6 +2232,7 @@ export type OrganizationCreateWithoutMetaConnectionsInput = {
   trackedLinks?: Prisma.TrackedLinkCreateNestedManyWithoutOrganizationInput
   invitations?: Prisma.InvitationCreateNestedManyWithoutOrganizationInput
   instagramAccounts?: Prisma.InstagramAccountCreateNestedManyWithoutOrganizationInput
+  propertyListings?: Prisma.PropertyListingCreateNestedManyWithoutOrganizationInput
 }
 
 export type OrganizationUncheckedCreateWithoutMetaConnectionsInput = {
@@ -2087,6 +2240,9 @@ export type OrganizationUncheckedCreateWithoutMetaConnectionsInput = {
   name: string
   slug: string
   legalName?: string | null
+  businessType?: string | null
+  industry?: string | null
+  website?: string | null
   email?: string | null
   phone?: string | null
   country?: string
@@ -2131,6 +2287,7 @@ export type OrganizationUncheckedCreateWithoutMetaConnectionsInput = {
   quickReplies?: Prisma.QuickReplyUncheckedCreateNestedManyWithoutOrganizationInput
   inboxSettings?: Prisma.InboxSettingsUncheckedCreateNestedOneWithoutOrganizationInput
   apiKeys?: Prisma.ApiKeyUncheckedCreateNestedManyWithoutOrganizationInput
+  apiIdempotencyKeys?: Prisma.ApiIdempotencyKeyUncheckedCreateNestedManyWithoutOrganizationInput
   webhookEndpoints?: Prisma.WebhookEndpointUncheckedCreateNestedManyWithoutOrganizationInput
   adReferrals?: Prisma.AdReferralUncheckedCreateNestedManyWithoutOrganizationInput
   segments?: Prisma.SegmentUncheckedCreateNestedManyWithoutOrganizationInput
@@ -2140,6 +2297,7 @@ export type OrganizationUncheckedCreateWithoutMetaConnectionsInput = {
   trackedLinks?: Prisma.TrackedLinkUncheckedCreateNestedManyWithoutOrganizationInput
   invitations?: Prisma.InvitationUncheckedCreateNestedManyWithoutOrganizationInput
   instagramAccounts?: Prisma.InstagramAccountUncheckedCreateNestedManyWithoutOrganizationInput
+  propertyListings?: Prisma.PropertyListingUncheckedCreateNestedManyWithoutOrganizationInput
 }
 
 export type OrganizationCreateOrConnectWithoutMetaConnectionsInput = {
@@ -2163,6 +2321,9 @@ export type OrganizationUpdateWithoutMetaConnectionsInput = {
   name?: Prisma.StringFieldUpdateOperationsInput | string
   slug?: Prisma.StringFieldUpdateOperationsInput | string
   legalName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  businessType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  industry?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  website?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   country?: Prisma.StringFieldUpdateOperationsInput | string
@@ -2207,6 +2368,7 @@ export type OrganizationUpdateWithoutMetaConnectionsInput = {
   quickReplies?: Prisma.QuickReplyUpdateManyWithoutOrganizationNestedInput
   inboxSettings?: Prisma.InboxSettingsUpdateOneWithoutOrganizationNestedInput
   apiKeys?: Prisma.ApiKeyUpdateManyWithoutOrganizationNestedInput
+  apiIdempotencyKeys?: Prisma.ApiIdempotencyKeyUpdateManyWithoutOrganizationNestedInput
   webhookEndpoints?: Prisma.WebhookEndpointUpdateManyWithoutOrganizationNestedInput
   adReferrals?: Prisma.AdReferralUpdateManyWithoutOrganizationNestedInput
   segments?: Prisma.SegmentUpdateManyWithoutOrganizationNestedInput
@@ -2216,6 +2378,7 @@ export type OrganizationUpdateWithoutMetaConnectionsInput = {
   trackedLinks?: Prisma.TrackedLinkUpdateManyWithoutOrganizationNestedInput
   invitations?: Prisma.InvitationUpdateManyWithoutOrganizationNestedInput
   instagramAccounts?: Prisma.InstagramAccountUpdateManyWithoutOrganizationNestedInput
+  propertyListings?: Prisma.PropertyListingUpdateManyWithoutOrganizationNestedInput
 }
 
 export type OrganizationUncheckedUpdateWithoutMetaConnectionsInput = {
@@ -2223,6 +2386,9 @@ export type OrganizationUncheckedUpdateWithoutMetaConnectionsInput = {
   name?: Prisma.StringFieldUpdateOperationsInput | string
   slug?: Prisma.StringFieldUpdateOperationsInput | string
   legalName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  businessType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  industry?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  website?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   country?: Prisma.StringFieldUpdateOperationsInput | string
@@ -2267,6 +2433,7 @@ export type OrganizationUncheckedUpdateWithoutMetaConnectionsInput = {
   quickReplies?: Prisma.QuickReplyUncheckedUpdateManyWithoutOrganizationNestedInput
   inboxSettings?: Prisma.InboxSettingsUncheckedUpdateOneWithoutOrganizationNestedInput
   apiKeys?: Prisma.ApiKeyUncheckedUpdateManyWithoutOrganizationNestedInput
+  apiIdempotencyKeys?: Prisma.ApiIdempotencyKeyUncheckedUpdateManyWithoutOrganizationNestedInput
   webhookEndpoints?: Prisma.WebhookEndpointUncheckedUpdateManyWithoutOrganizationNestedInput
   adReferrals?: Prisma.AdReferralUncheckedUpdateManyWithoutOrganizationNestedInput
   segments?: Prisma.SegmentUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -2276,6 +2443,7 @@ export type OrganizationUncheckedUpdateWithoutMetaConnectionsInput = {
   trackedLinks?: Prisma.TrackedLinkUncheckedUpdateManyWithoutOrganizationNestedInput
   invitations?: Prisma.InvitationUncheckedUpdateManyWithoutOrganizationNestedInput
   instagramAccounts?: Prisma.InstagramAccountUncheckedUpdateManyWithoutOrganizationNestedInput
+  propertyListings?: Prisma.PropertyListingUncheckedUpdateManyWithoutOrganizationNestedInput
 }
 
 export type OrganizationCreateWithoutWabasInput = {
@@ -2283,6 +2451,9 @@ export type OrganizationCreateWithoutWabasInput = {
   name: string
   slug: string
   legalName?: string | null
+  businessType?: string | null
+  industry?: string | null
+  website?: string | null
   email?: string | null
   phone?: string | null
   country?: string
@@ -2327,6 +2498,7 @@ export type OrganizationCreateWithoutWabasInput = {
   quickReplies?: Prisma.QuickReplyCreateNestedManyWithoutOrganizationInput
   inboxSettings?: Prisma.InboxSettingsCreateNestedOneWithoutOrganizationInput
   apiKeys?: Prisma.ApiKeyCreateNestedManyWithoutOrganizationInput
+  apiIdempotencyKeys?: Prisma.ApiIdempotencyKeyCreateNestedManyWithoutOrganizationInput
   webhookEndpoints?: Prisma.WebhookEndpointCreateNestedManyWithoutOrganizationInput
   adReferrals?: Prisma.AdReferralCreateNestedManyWithoutOrganizationInput
   segments?: Prisma.SegmentCreateNestedManyWithoutOrganizationInput
@@ -2336,6 +2508,7 @@ export type OrganizationCreateWithoutWabasInput = {
   trackedLinks?: Prisma.TrackedLinkCreateNestedManyWithoutOrganizationInput
   invitations?: Prisma.InvitationCreateNestedManyWithoutOrganizationInput
   instagramAccounts?: Prisma.InstagramAccountCreateNestedManyWithoutOrganizationInput
+  propertyListings?: Prisma.PropertyListingCreateNestedManyWithoutOrganizationInput
 }
 
 export type OrganizationUncheckedCreateWithoutWabasInput = {
@@ -2343,6 +2516,9 @@ export type OrganizationUncheckedCreateWithoutWabasInput = {
   name: string
   slug: string
   legalName?: string | null
+  businessType?: string | null
+  industry?: string | null
+  website?: string | null
   email?: string | null
   phone?: string | null
   country?: string
@@ -2387,6 +2563,7 @@ export type OrganizationUncheckedCreateWithoutWabasInput = {
   quickReplies?: Prisma.QuickReplyUncheckedCreateNestedManyWithoutOrganizationInput
   inboxSettings?: Prisma.InboxSettingsUncheckedCreateNestedOneWithoutOrganizationInput
   apiKeys?: Prisma.ApiKeyUncheckedCreateNestedManyWithoutOrganizationInput
+  apiIdempotencyKeys?: Prisma.ApiIdempotencyKeyUncheckedCreateNestedManyWithoutOrganizationInput
   webhookEndpoints?: Prisma.WebhookEndpointUncheckedCreateNestedManyWithoutOrganizationInput
   adReferrals?: Prisma.AdReferralUncheckedCreateNestedManyWithoutOrganizationInput
   segments?: Prisma.SegmentUncheckedCreateNestedManyWithoutOrganizationInput
@@ -2396,6 +2573,7 @@ export type OrganizationUncheckedCreateWithoutWabasInput = {
   trackedLinks?: Prisma.TrackedLinkUncheckedCreateNestedManyWithoutOrganizationInput
   invitations?: Prisma.InvitationUncheckedCreateNestedManyWithoutOrganizationInput
   instagramAccounts?: Prisma.InstagramAccountUncheckedCreateNestedManyWithoutOrganizationInput
+  propertyListings?: Prisma.PropertyListingUncheckedCreateNestedManyWithoutOrganizationInput
 }
 
 export type OrganizationCreateOrConnectWithoutWabasInput = {
@@ -2419,6 +2597,9 @@ export type OrganizationUpdateWithoutWabasInput = {
   name?: Prisma.StringFieldUpdateOperationsInput | string
   slug?: Prisma.StringFieldUpdateOperationsInput | string
   legalName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  businessType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  industry?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  website?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   country?: Prisma.StringFieldUpdateOperationsInput | string
@@ -2463,6 +2644,7 @@ export type OrganizationUpdateWithoutWabasInput = {
   quickReplies?: Prisma.QuickReplyUpdateManyWithoutOrganizationNestedInput
   inboxSettings?: Prisma.InboxSettingsUpdateOneWithoutOrganizationNestedInput
   apiKeys?: Prisma.ApiKeyUpdateManyWithoutOrganizationNestedInput
+  apiIdempotencyKeys?: Prisma.ApiIdempotencyKeyUpdateManyWithoutOrganizationNestedInput
   webhookEndpoints?: Prisma.WebhookEndpointUpdateManyWithoutOrganizationNestedInput
   adReferrals?: Prisma.AdReferralUpdateManyWithoutOrganizationNestedInput
   segments?: Prisma.SegmentUpdateManyWithoutOrganizationNestedInput
@@ -2472,6 +2654,7 @@ export type OrganizationUpdateWithoutWabasInput = {
   trackedLinks?: Prisma.TrackedLinkUpdateManyWithoutOrganizationNestedInput
   invitations?: Prisma.InvitationUpdateManyWithoutOrganizationNestedInput
   instagramAccounts?: Prisma.InstagramAccountUpdateManyWithoutOrganizationNestedInput
+  propertyListings?: Prisma.PropertyListingUpdateManyWithoutOrganizationNestedInput
 }
 
 export type OrganizationUncheckedUpdateWithoutWabasInput = {
@@ -2479,6 +2662,9 @@ export type OrganizationUncheckedUpdateWithoutWabasInput = {
   name?: Prisma.StringFieldUpdateOperationsInput | string
   slug?: Prisma.StringFieldUpdateOperationsInput | string
   legalName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  businessType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  industry?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  website?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   country?: Prisma.StringFieldUpdateOperationsInput | string
@@ -2523,6 +2709,7 @@ export type OrganizationUncheckedUpdateWithoutWabasInput = {
   quickReplies?: Prisma.QuickReplyUncheckedUpdateManyWithoutOrganizationNestedInput
   inboxSettings?: Prisma.InboxSettingsUncheckedUpdateOneWithoutOrganizationNestedInput
   apiKeys?: Prisma.ApiKeyUncheckedUpdateManyWithoutOrganizationNestedInput
+  apiIdempotencyKeys?: Prisma.ApiIdempotencyKeyUncheckedUpdateManyWithoutOrganizationNestedInput
   webhookEndpoints?: Prisma.WebhookEndpointUncheckedUpdateManyWithoutOrganizationNestedInput
   adReferrals?: Prisma.AdReferralUncheckedUpdateManyWithoutOrganizationNestedInput
   segments?: Prisma.SegmentUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -2532,6 +2719,7 @@ export type OrganizationUncheckedUpdateWithoutWabasInput = {
   trackedLinks?: Prisma.TrackedLinkUncheckedUpdateManyWithoutOrganizationNestedInput
   invitations?: Prisma.InvitationUncheckedUpdateManyWithoutOrganizationNestedInput
   instagramAccounts?: Prisma.InstagramAccountUncheckedUpdateManyWithoutOrganizationNestedInput
+  propertyListings?: Prisma.PropertyListingUncheckedUpdateManyWithoutOrganizationNestedInput
 }
 
 export type OrganizationCreateWithoutOnboardingInput = {
@@ -2539,6 +2727,9 @@ export type OrganizationCreateWithoutOnboardingInput = {
   name: string
   slug: string
   legalName?: string | null
+  businessType?: string | null
+  industry?: string | null
+  website?: string | null
   email?: string | null
   phone?: string | null
   country?: string
@@ -2583,6 +2774,7 @@ export type OrganizationCreateWithoutOnboardingInput = {
   quickReplies?: Prisma.QuickReplyCreateNestedManyWithoutOrganizationInput
   inboxSettings?: Prisma.InboxSettingsCreateNestedOneWithoutOrganizationInput
   apiKeys?: Prisma.ApiKeyCreateNestedManyWithoutOrganizationInput
+  apiIdempotencyKeys?: Prisma.ApiIdempotencyKeyCreateNestedManyWithoutOrganizationInput
   webhookEndpoints?: Prisma.WebhookEndpointCreateNestedManyWithoutOrganizationInput
   adReferrals?: Prisma.AdReferralCreateNestedManyWithoutOrganizationInput
   segments?: Prisma.SegmentCreateNestedManyWithoutOrganizationInput
@@ -2592,6 +2784,7 @@ export type OrganizationCreateWithoutOnboardingInput = {
   trackedLinks?: Prisma.TrackedLinkCreateNestedManyWithoutOrganizationInput
   invitations?: Prisma.InvitationCreateNestedManyWithoutOrganizationInput
   instagramAccounts?: Prisma.InstagramAccountCreateNestedManyWithoutOrganizationInput
+  propertyListings?: Prisma.PropertyListingCreateNestedManyWithoutOrganizationInput
 }
 
 export type OrganizationUncheckedCreateWithoutOnboardingInput = {
@@ -2599,6 +2792,9 @@ export type OrganizationUncheckedCreateWithoutOnboardingInput = {
   name: string
   slug: string
   legalName?: string | null
+  businessType?: string | null
+  industry?: string | null
+  website?: string | null
   email?: string | null
   phone?: string | null
   country?: string
@@ -2643,6 +2839,7 @@ export type OrganizationUncheckedCreateWithoutOnboardingInput = {
   quickReplies?: Prisma.QuickReplyUncheckedCreateNestedManyWithoutOrganizationInput
   inboxSettings?: Prisma.InboxSettingsUncheckedCreateNestedOneWithoutOrganizationInput
   apiKeys?: Prisma.ApiKeyUncheckedCreateNestedManyWithoutOrganizationInput
+  apiIdempotencyKeys?: Prisma.ApiIdempotencyKeyUncheckedCreateNestedManyWithoutOrganizationInput
   webhookEndpoints?: Prisma.WebhookEndpointUncheckedCreateNestedManyWithoutOrganizationInput
   adReferrals?: Prisma.AdReferralUncheckedCreateNestedManyWithoutOrganizationInput
   segments?: Prisma.SegmentUncheckedCreateNestedManyWithoutOrganizationInput
@@ -2652,6 +2849,7 @@ export type OrganizationUncheckedCreateWithoutOnboardingInput = {
   trackedLinks?: Prisma.TrackedLinkUncheckedCreateNestedManyWithoutOrganizationInput
   invitations?: Prisma.InvitationUncheckedCreateNestedManyWithoutOrganizationInput
   instagramAccounts?: Prisma.InstagramAccountUncheckedCreateNestedManyWithoutOrganizationInput
+  propertyListings?: Prisma.PropertyListingUncheckedCreateNestedManyWithoutOrganizationInput
 }
 
 export type OrganizationCreateOrConnectWithoutOnboardingInput = {
@@ -2675,6 +2873,9 @@ export type OrganizationUpdateWithoutOnboardingInput = {
   name?: Prisma.StringFieldUpdateOperationsInput | string
   slug?: Prisma.StringFieldUpdateOperationsInput | string
   legalName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  businessType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  industry?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  website?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   country?: Prisma.StringFieldUpdateOperationsInput | string
@@ -2719,6 +2920,7 @@ export type OrganizationUpdateWithoutOnboardingInput = {
   quickReplies?: Prisma.QuickReplyUpdateManyWithoutOrganizationNestedInput
   inboxSettings?: Prisma.InboxSettingsUpdateOneWithoutOrganizationNestedInput
   apiKeys?: Prisma.ApiKeyUpdateManyWithoutOrganizationNestedInput
+  apiIdempotencyKeys?: Prisma.ApiIdempotencyKeyUpdateManyWithoutOrganizationNestedInput
   webhookEndpoints?: Prisma.WebhookEndpointUpdateManyWithoutOrganizationNestedInput
   adReferrals?: Prisma.AdReferralUpdateManyWithoutOrganizationNestedInput
   segments?: Prisma.SegmentUpdateManyWithoutOrganizationNestedInput
@@ -2728,6 +2930,7 @@ export type OrganizationUpdateWithoutOnboardingInput = {
   trackedLinks?: Prisma.TrackedLinkUpdateManyWithoutOrganizationNestedInput
   invitations?: Prisma.InvitationUpdateManyWithoutOrganizationNestedInput
   instagramAccounts?: Prisma.InstagramAccountUpdateManyWithoutOrganizationNestedInput
+  propertyListings?: Prisma.PropertyListingUpdateManyWithoutOrganizationNestedInput
 }
 
 export type OrganizationUncheckedUpdateWithoutOnboardingInput = {
@@ -2735,6 +2938,9 @@ export type OrganizationUncheckedUpdateWithoutOnboardingInput = {
   name?: Prisma.StringFieldUpdateOperationsInput | string
   slug?: Prisma.StringFieldUpdateOperationsInput | string
   legalName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  businessType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  industry?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  website?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   country?: Prisma.StringFieldUpdateOperationsInput | string
@@ -2779,6 +2985,7 @@ export type OrganizationUncheckedUpdateWithoutOnboardingInput = {
   quickReplies?: Prisma.QuickReplyUncheckedUpdateManyWithoutOrganizationNestedInput
   inboxSettings?: Prisma.InboxSettingsUncheckedUpdateOneWithoutOrganizationNestedInput
   apiKeys?: Prisma.ApiKeyUncheckedUpdateManyWithoutOrganizationNestedInput
+  apiIdempotencyKeys?: Prisma.ApiIdempotencyKeyUncheckedUpdateManyWithoutOrganizationNestedInput
   webhookEndpoints?: Prisma.WebhookEndpointUncheckedUpdateManyWithoutOrganizationNestedInput
   adReferrals?: Prisma.AdReferralUncheckedUpdateManyWithoutOrganizationNestedInput
   segments?: Prisma.SegmentUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -2788,6 +2995,7 @@ export type OrganizationUncheckedUpdateWithoutOnboardingInput = {
   trackedLinks?: Prisma.TrackedLinkUncheckedUpdateManyWithoutOrganizationNestedInput
   invitations?: Prisma.InvitationUncheckedUpdateManyWithoutOrganizationNestedInput
   instagramAccounts?: Prisma.InstagramAccountUncheckedUpdateManyWithoutOrganizationNestedInput
+  propertyListings?: Prisma.PropertyListingUncheckedUpdateManyWithoutOrganizationNestedInput
 }
 
 export type OrganizationCreateWithoutSubscriptionsInput = {
@@ -2795,6 +3003,9 @@ export type OrganizationCreateWithoutSubscriptionsInput = {
   name: string
   slug: string
   legalName?: string | null
+  businessType?: string | null
+  industry?: string | null
+  website?: string | null
   email?: string | null
   phone?: string | null
   country?: string
@@ -2839,6 +3050,7 @@ export type OrganizationCreateWithoutSubscriptionsInput = {
   quickReplies?: Prisma.QuickReplyCreateNestedManyWithoutOrganizationInput
   inboxSettings?: Prisma.InboxSettingsCreateNestedOneWithoutOrganizationInput
   apiKeys?: Prisma.ApiKeyCreateNestedManyWithoutOrganizationInput
+  apiIdempotencyKeys?: Prisma.ApiIdempotencyKeyCreateNestedManyWithoutOrganizationInput
   webhookEndpoints?: Prisma.WebhookEndpointCreateNestedManyWithoutOrganizationInput
   adReferrals?: Prisma.AdReferralCreateNestedManyWithoutOrganizationInput
   segments?: Prisma.SegmentCreateNestedManyWithoutOrganizationInput
@@ -2848,6 +3060,7 @@ export type OrganizationCreateWithoutSubscriptionsInput = {
   trackedLinks?: Prisma.TrackedLinkCreateNestedManyWithoutOrganizationInput
   invitations?: Prisma.InvitationCreateNestedManyWithoutOrganizationInput
   instagramAccounts?: Prisma.InstagramAccountCreateNestedManyWithoutOrganizationInput
+  propertyListings?: Prisma.PropertyListingCreateNestedManyWithoutOrganizationInput
 }
 
 export type OrganizationUncheckedCreateWithoutSubscriptionsInput = {
@@ -2855,6 +3068,9 @@ export type OrganizationUncheckedCreateWithoutSubscriptionsInput = {
   name: string
   slug: string
   legalName?: string | null
+  businessType?: string | null
+  industry?: string | null
+  website?: string | null
   email?: string | null
   phone?: string | null
   country?: string
@@ -2899,6 +3115,7 @@ export type OrganizationUncheckedCreateWithoutSubscriptionsInput = {
   quickReplies?: Prisma.QuickReplyUncheckedCreateNestedManyWithoutOrganizationInput
   inboxSettings?: Prisma.InboxSettingsUncheckedCreateNestedOneWithoutOrganizationInput
   apiKeys?: Prisma.ApiKeyUncheckedCreateNestedManyWithoutOrganizationInput
+  apiIdempotencyKeys?: Prisma.ApiIdempotencyKeyUncheckedCreateNestedManyWithoutOrganizationInput
   webhookEndpoints?: Prisma.WebhookEndpointUncheckedCreateNestedManyWithoutOrganizationInput
   adReferrals?: Prisma.AdReferralUncheckedCreateNestedManyWithoutOrganizationInput
   segments?: Prisma.SegmentUncheckedCreateNestedManyWithoutOrganizationInput
@@ -2908,6 +3125,7 @@ export type OrganizationUncheckedCreateWithoutSubscriptionsInput = {
   trackedLinks?: Prisma.TrackedLinkUncheckedCreateNestedManyWithoutOrganizationInput
   invitations?: Prisma.InvitationUncheckedCreateNestedManyWithoutOrganizationInput
   instagramAccounts?: Prisma.InstagramAccountUncheckedCreateNestedManyWithoutOrganizationInput
+  propertyListings?: Prisma.PropertyListingUncheckedCreateNestedManyWithoutOrganizationInput
 }
 
 export type OrganizationCreateOrConnectWithoutSubscriptionsInput = {
@@ -2931,6 +3149,9 @@ export type OrganizationUpdateWithoutSubscriptionsInput = {
   name?: Prisma.StringFieldUpdateOperationsInput | string
   slug?: Prisma.StringFieldUpdateOperationsInput | string
   legalName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  businessType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  industry?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  website?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   country?: Prisma.StringFieldUpdateOperationsInput | string
@@ -2975,6 +3196,7 @@ export type OrganizationUpdateWithoutSubscriptionsInput = {
   quickReplies?: Prisma.QuickReplyUpdateManyWithoutOrganizationNestedInput
   inboxSettings?: Prisma.InboxSettingsUpdateOneWithoutOrganizationNestedInput
   apiKeys?: Prisma.ApiKeyUpdateManyWithoutOrganizationNestedInput
+  apiIdempotencyKeys?: Prisma.ApiIdempotencyKeyUpdateManyWithoutOrganizationNestedInput
   webhookEndpoints?: Prisma.WebhookEndpointUpdateManyWithoutOrganizationNestedInput
   adReferrals?: Prisma.AdReferralUpdateManyWithoutOrganizationNestedInput
   segments?: Prisma.SegmentUpdateManyWithoutOrganizationNestedInput
@@ -2984,6 +3206,7 @@ export type OrganizationUpdateWithoutSubscriptionsInput = {
   trackedLinks?: Prisma.TrackedLinkUpdateManyWithoutOrganizationNestedInput
   invitations?: Prisma.InvitationUpdateManyWithoutOrganizationNestedInput
   instagramAccounts?: Prisma.InstagramAccountUpdateManyWithoutOrganizationNestedInput
+  propertyListings?: Prisma.PropertyListingUpdateManyWithoutOrganizationNestedInput
 }
 
 export type OrganizationUncheckedUpdateWithoutSubscriptionsInput = {
@@ -2991,6 +3214,9 @@ export type OrganizationUncheckedUpdateWithoutSubscriptionsInput = {
   name?: Prisma.StringFieldUpdateOperationsInput | string
   slug?: Prisma.StringFieldUpdateOperationsInput | string
   legalName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  businessType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  industry?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  website?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   country?: Prisma.StringFieldUpdateOperationsInput | string
@@ -3035,6 +3261,7 @@ export type OrganizationUncheckedUpdateWithoutSubscriptionsInput = {
   quickReplies?: Prisma.QuickReplyUncheckedUpdateManyWithoutOrganizationNestedInput
   inboxSettings?: Prisma.InboxSettingsUncheckedUpdateOneWithoutOrganizationNestedInput
   apiKeys?: Prisma.ApiKeyUncheckedUpdateManyWithoutOrganizationNestedInput
+  apiIdempotencyKeys?: Prisma.ApiIdempotencyKeyUncheckedUpdateManyWithoutOrganizationNestedInput
   webhookEndpoints?: Prisma.WebhookEndpointUncheckedUpdateManyWithoutOrganizationNestedInput
   adReferrals?: Prisma.AdReferralUncheckedUpdateManyWithoutOrganizationNestedInput
   segments?: Prisma.SegmentUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -3044,6 +3271,7 @@ export type OrganizationUncheckedUpdateWithoutSubscriptionsInput = {
   trackedLinks?: Prisma.TrackedLinkUncheckedUpdateManyWithoutOrganizationNestedInput
   invitations?: Prisma.InvitationUncheckedUpdateManyWithoutOrganizationNestedInput
   instagramAccounts?: Prisma.InstagramAccountUncheckedUpdateManyWithoutOrganizationNestedInput
+  propertyListings?: Prisma.PropertyListingUncheckedUpdateManyWithoutOrganizationNestedInput
 }
 
 export type OrganizationCreateWithoutInvoicesInput = {
@@ -3051,6 +3279,9 @@ export type OrganizationCreateWithoutInvoicesInput = {
   name: string
   slug: string
   legalName?: string | null
+  businessType?: string | null
+  industry?: string | null
+  website?: string | null
   email?: string | null
   phone?: string | null
   country?: string
@@ -3095,6 +3326,7 @@ export type OrganizationCreateWithoutInvoicesInput = {
   quickReplies?: Prisma.QuickReplyCreateNestedManyWithoutOrganizationInput
   inboxSettings?: Prisma.InboxSettingsCreateNestedOneWithoutOrganizationInput
   apiKeys?: Prisma.ApiKeyCreateNestedManyWithoutOrganizationInput
+  apiIdempotencyKeys?: Prisma.ApiIdempotencyKeyCreateNestedManyWithoutOrganizationInput
   webhookEndpoints?: Prisma.WebhookEndpointCreateNestedManyWithoutOrganizationInput
   adReferrals?: Prisma.AdReferralCreateNestedManyWithoutOrganizationInput
   segments?: Prisma.SegmentCreateNestedManyWithoutOrganizationInput
@@ -3104,6 +3336,7 @@ export type OrganizationCreateWithoutInvoicesInput = {
   trackedLinks?: Prisma.TrackedLinkCreateNestedManyWithoutOrganizationInput
   invitations?: Prisma.InvitationCreateNestedManyWithoutOrganizationInput
   instagramAccounts?: Prisma.InstagramAccountCreateNestedManyWithoutOrganizationInput
+  propertyListings?: Prisma.PropertyListingCreateNestedManyWithoutOrganizationInput
 }
 
 export type OrganizationUncheckedCreateWithoutInvoicesInput = {
@@ -3111,6 +3344,9 @@ export type OrganizationUncheckedCreateWithoutInvoicesInput = {
   name: string
   slug: string
   legalName?: string | null
+  businessType?: string | null
+  industry?: string | null
+  website?: string | null
   email?: string | null
   phone?: string | null
   country?: string
@@ -3155,6 +3391,7 @@ export type OrganizationUncheckedCreateWithoutInvoicesInput = {
   quickReplies?: Prisma.QuickReplyUncheckedCreateNestedManyWithoutOrganizationInput
   inboxSettings?: Prisma.InboxSettingsUncheckedCreateNestedOneWithoutOrganizationInput
   apiKeys?: Prisma.ApiKeyUncheckedCreateNestedManyWithoutOrganizationInput
+  apiIdempotencyKeys?: Prisma.ApiIdempotencyKeyUncheckedCreateNestedManyWithoutOrganizationInput
   webhookEndpoints?: Prisma.WebhookEndpointUncheckedCreateNestedManyWithoutOrganizationInput
   adReferrals?: Prisma.AdReferralUncheckedCreateNestedManyWithoutOrganizationInput
   segments?: Prisma.SegmentUncheckedCreateNestedManyWithoutOrganizationInput
@@ -3164,6 +3401,7 @@ export type OrganizationUncheckedCreateWithoutInvoicesInput = {
   trackedLinks?: Prisma.TrackedLinkUncheckedCreateNestedManyWithoutOrganizationInput
   invitations?: Prisma.InvitationUncheckedCreateNestedManyWithoutOrganizationInput
   instagramAccounts?: Prisma.InstagramAccountUncheckedCreateNestedManyWithoutOrganizationInput
+  propertyListings?: Prisma.PropertyListingUncheckedCreateNestedManyWithoutOrganizationInput
 }
 
 export type OrganizationCreateOrConnectWithoutInvoicesInput = {
@@ -3187,6 +3425,9 @@ export type OrganizationUpdateWithoutInvoicesInput = {
   name?: Prisma.StringFieldUpdateOperationsInput | string
   slug?: Prisma.StringFieldUpdateOperationsInput | string
   legalName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  businessType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  industry?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  website?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   country?: Prisma.StringFieldUpdateOperationsInput | string
@@ -3231,6 +3472,7 @@ export type OrganizationUpdateWithoutInvoicesInput = {
   quickReplies?: Prisma.QuickReplyUpdateManyWithoutOrganizationNestedInput
   inboxSettings?: Prisma.InboxSettingsUpdateOneWithoutOrganizationNestedInput
   apiKeys?: Prisma.ApiKeyUpdateManyWithoutOrganizationNestedInput
+  apiIdempotencyKeys?: Prisma.ApiIdempotencyKeyUpdateManyWithoutOrganizationNestedInput
   webhookEndpoints?: Prisma.WebhookEndpointUpdateManyWithoutOrganizationNestedInput
   adReferrals?: Prisma.AdReferralUpdateManyWithoutOrganizationNestedInput
   segments?: Prisma.SegmentUpdateManyWithoutOrganizationNestedInput
@@ -3240,6 +3482,7 @@ export type OrganizationUpdateWithoutInvoicesInput = {
   trackedLinks?: Prisma.TrackedLinkUpdateManyWithoutOrganizationNestedInput
   invitations?: Prisma.InvitationUpdateManyWithoutOrganizationNestedInput
   instagramAccounts?: Prisma.InstagramAccountUpdateManyWithoutOrganizationNestedInput
+  propertyListings?: Prisma.PropertyListingUpdateManyWithoutOrganizationNestedInput
 }
 
 export type OrganizationUncheckedUpdateWithoutInvoicesInput = {
@@ -3247,6 +3490,9 @@ export type OrganizationUncheckedUpdateWithoutInvoicesInput = {
   name?: Prisma.StringFieldUpdateOperationsInput | string
   slug?: Prisma.StringFieldUpdateOperationsInput | string
   legalName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  businessType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  industry?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  website?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   country?: Prisma.StringFieldUpdateOperationsInput | string
@@ -3291,6 +3537,7 @@ export type OrganizationUncheckedUpdateWithoutInvoicesInput = {
   quickReplies?: Prisma.QuickReplyUncheckedUpdateManyWithoutOrganizationNestedInput
   inboxSettings?: Prisma.InboxSettingsUncheckedUpdateOneWithoutOrganizationNestedInput
   apiKeys?: Prisma.ApiKeyUncheckedUpdateManyWithoutOrganizationNestedInput
+  apiIdempotencyKeys?: Prisma.ApiIdempotencyKeyUncheckedUpdateManyWithoutOrganizationNestedInput
   webhookEndpoints?: Prisma.WebhookEndpointUncheckedUpdateManyWithoutOrganizationNestedInput
   adReferrals?: Prisma.AdReferralUncheckedUpdateManyWithoutOrganizationNestedInput
   segments?: Prisma.SegmentUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -3300,6 +3547,7 @@ export type OrganizationUncheckedUpdateWithoutInvoicesInput = {
   trackedLinks?: Prisma.TrackedLinkUncheckedUpdateManyWithoutOrganizationNestedInput
   invitations?: Prisma.InvitationUncheckedUpdateManyWithoutOrganizationNestedInput
   instagramAccounts?: Prisma.InstagramAccountUncheckedUpdateManyWithoutOrganizationNestedInput
+  propertyListings?: Prisma.PropertyListingUncheckedUpdateManyWithoutOrganizationNestedInput
 }
 
 export type OrganizationCreateWithoutPaymentsInput = {
@@ -3307,6 +3555,9 @@ export type OrganizationCreateWithoutPaymentsInput = {
   name: string
   slug: string
   legalName?: string | null
+  businessType?: string | null
+  industry?: string | null
+  website?: string | null
   email?: string | null
   phone?: string | null
   country?: string
@@ -3351,6 +3602,7 @@ export type OrganizationCreateWithoutPaymentsInput = {
   quickReplies?: Prisma.QuickReplyCreateNestedManyWithoutOrganizationInput
   inboxSettings?: Prisma.InboxSettingsCreateNestedOneWithoutOrganizationInput
   apiKeys?: Prisma.ApiKeyCreateNestedManyWithoutOrganizationInput
+  apiIdempotencyKeys?: Prisma.ApiIdempotencyKeyCreateNestedManyWithoutOrganizationInput
   webhookEndpoints?: Prisma.WebhookEndpointCreateNestedManyWithoutOrganizationInput
   adReferrals?: Prisma.AdReferralCreateNestedManyWithoutOrganizationInput
   segments?: Prisma.SegmentCreateNestedManyWithoutOrganizationInput
@@ -3360,6 +3612,7 @@ export type OrganizationCreateWithoutPaymentsInput = {
   trackedLinks?: Prisma.TrackedLinkCreateNestedManyWithoutOrganizationInput
   invitations?: Prisma.InvitationCreateNestedManyWithoutOrganizationInput
   instagramAccounts?: Prisma.InstagramAccountCreateNestedManyWithoutOrganizationInput
+  propertyListings?: Prisma.PropertyListingCreateNestedManyWithoutOrganizationInput
 }
 
 export type OrganizationUncheckedCreateWithoutPaymentsInput = {
@@ -3367,6 +3620,9 @@ export type OrganizationUncheckedCreateWithoutPaymentsInput = {
   name: string
   slug: string
   legalName?: string | null
+  businessType?: string | null
+  industry?: string | null
+  website?: string | null
   email?: string | null
   phone?: string | null
   country?: string
@@ -3411,6 +3667,7 @@ export type OrganizationUncheckedCreateWithoutPaymentsInput = {
   quickReplies?: Prisma.QuickReplyUncheckedCreateNestedManyWithoutOrganizationInput
   inboxSettings?: Prisma.InboxSettingsUncheckedCreateNestedOneWithoutOrganizationInput
   apiKeys?: Prisma.ApiKeyUncheckedCreateNestedManyWithoutOrganizationInput
+  apiIdempotencyKeys?: Prisma.ApiIdempotencyKeyUncheckedCreateNestedManyWithoutOrganizationInput
   webhookEndpoints?: Prisma.WebhookEndpointUncheckedCreateNestedManyWithoutOrganizationInput
   adReferrals?: Prisma.AdReferralUncheckedCreateNestedManyWithoutOrganizationInput
   segments?: Prisma.SegmentUncheckedCreateNestedManyWithoutOrganizationInput
@@ -3420,6 +3677,7 @@ export type OrganizationUncheckedCreateWithoutPaymentsInput = {
   trackedLinks?: Prisma.TrackedLinkUncheckedCreateNestedManyWithoutOrganizationInput
   invitations?: Prisma.InvitationUncheckedCreateNestedManyWithoutOrganizationInput
   instagramAccounts?: Prisma.InstagramAccountUncheckedCreateNestedManyWithoutOrganizationInput
+  propertyListings?: Prisma.PropertyListingUncheckedCreateNestedManyWithoutOrganizationInput
 }
 
 export type OrganizationCreateOrConnectWithoutPaymentsInput = {
@@ -3443,6 +3701,9 @@ export type OrganizationUpdateWithoutPaymentsInput = {
   name?: Prisma.StringFieldUpdateOperationsInput | string
   slug?: Prisma.StringFieldUpdateOperationsInput | string
   legalName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  businessType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  industry?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  website?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   country?: Prisma.StringFieldUpdateOperationsInput | string
@@ -3487,6 +3748,7 @@ export type OrganizationUpdateWithoutPaymentsInput = {
   quickReplies?: Prisma.QuickReplyUpdateManyWithoutOrganizationNestedInput
   inboxSettings?: Prisma.InboxSettingsUpdateOneWithoutOrganizationNestedInput
   apiKeys?: Prisma.ApiKeyUpdateManyWithoutOrganizationNestedInput
+  apiIdempotencyKeys?: Prisma.ApiIdempotencyKeyUpdateManyWithoutOrganizationNestedInput
   webhookEndpoints?: Prisma.WebhookEndpointUpdateManyWithoutOrganizationNestedInput
   adReferrals?: Prisma.AdReferralUpdateManyWithoutOrganizationNestedInput
   segments?: Prisma.SegmentUpdateManyWithoutOrganizationNestedInput
@@ -3496,6 +3758,7 @@ export type OrganizationUpdateWithoutPaymentsInput = {
   trackedLinks?: Prisma.TrackedLinkUpdateManyWithoutOrganizationNestedInput
   invitations?: Prisma.InvitationUpdateManyWithoutOrganizationNestedInput
   instagramAccounts?: Prisma.InstagramAccountUpdateManyWithoutOrganizationNestedInput
+  propertyListings?: Prisma.PropertyListingUpdateManyWithoutOrganizationNestedInput
 }
 
 export type OrganizationUncheckedUpdateWithoutPaymentsInput = {
@@ -3503,6 +3766,9 @@ export type OrganizationUncheckedUpdateWithoutPaymentsInput = {
   name?: Prisma.StringFieldUpdateOperationsInput | string
   slug?: Prisma.StringFieldUpdateOperationsInput | string
   legalName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  businessType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  industry?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  website?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   country?: Prisma.StringFieldUpdateOperationsInput | string
@@ -3547,6 +3813,7 @@ export type OrganizationUncheckedUpdateWithoutPaymentsInput = {
   quickReplies?: Prisma.QuickReplyUncheckedUpdateManyWithoutOrganizationNestedInput
   inboxSettings?: Prisma.InboxSettingsUncheckedUpdateOneWithoutOrganizationNestedInput
   apiKeys?: Prisma.ApiKeyUncheckedUpdateManyWithoutOrganizationNestedInput
+  apiIdempotencyKeys?: Prisma.ApiIdempotencyKeyUncheckedUpdateManyWithoutOrganizationNestedInput
   webhookEndpoints?: Prisma.WebhookEndpointUncheckedUpdateManyWithoutOrganizationNestedInput
   adReferrals?: Prisma.AdReferralUncheckedUpdateManyWithoutOrganizationNestedInput
   segments?: Prisma.SegmentUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -3556,6 +3823,7 @@ export type OrganizationUncheckedUpdateWithoutPaymentsInput = {
   trackedLinks?: Prisma.TrackedLinkUncheckedUpdateManyWithoutOrganizationNestedInput
   invitations?: Prisma.InvitationUncheckedUpdateManyWithoutOrganizationNestedInput
   instagramAccounts?: Prisma.InstagramAccountUncheckedUpdateManyWithoutOrganizationNestedInput
+  propertyListings?: Prisma.PropertyListingUncheckedUpdateManyWithoutOrganizationNestedInput
 }
 
 export type OrganizationCreateWithoutWebhookEventsInput = {
@@ -3563,6 +3831,9 @@ export type OrganizationCreateWithoutWebhookEventsInput = {
   name: string
   slug: string
   legalName?: string | null
+  businessType?: string | null
+  industry?: string | null
+  website?: string | null
   email?: string | null
   phone?: string | null
   country?: string
@@ -3607,6 +3878,7 @@ export type OrganizationCreateWithoutWebhookEventsInput = {
   quickReplies?: Prisma.QuickReplyCreateNestedManyWithoutOrganizationInput
   inboxSettings?: Prisma.InboxSettingsCreateNestedOneWithoutOrganizationInput
   apiKeys?: Prisma.ApiKeyCreateNestedManyWithoutOrganizationInput
+  apiIdempotencyKeys?: Prisma.ApiIdempotencyKeyCreateNestedManyWithoutOrganizationInput
   webhookEndpoints?: Prisma.WebhookEndpointCreateNestedManyWithoutOrganizationInput
   adReferrals?: Prisma.AdReferralCreateNestedManyWithoutOrganizationInput
   segments?: Prisma.SegmentCreateNestedManyWithoutOrganizationInput
@@ -3616,6 +3888,7 @@ export type OrganizationCreateWithoutWebhookEventsInput = {
   trackedLinks?: Prisma.TrackedLinkCreateNestedManyWithoutOrganizationInput
   invitations?: Prisma.InvitationCreateNestedManyWithoutOrganizationInput
   instagramAccounts?: Prisma.InstagramAccountCreateNestedManyWithoutOrganizationInput
+  propertyListings?: Prisma.PropertyListingCreateNestedManyWithoutOrganizationInput
 }
 
 export type OrganizationUncheckedCreateWithoutWebhookEventsInput = {
@@ -3623,6 +3896,9 @@ export type OrganizationUncheckedCreateWithoutWebhookEventsInput = {
   name: string
   slug: string
   legalName?: string | null
+  businessType?: string | null
+  industry?: string | null
+  website?: string | null
   email?: string | null
   phone?: string | null
   country?: string
@@ -3667,6 +3943,7 @@ export type OrganizationUncheckedCreateWithoutWebhookEventsInput = {
   quickReplies?: Prisma.QuickReplyUncheckedCreateNestedManyWithoutOrganizationInput
   inboxSettings?: Prisma.InboxSettingsUncheckedCreateNestedOneWithoutOrganizationInput
   apiKeys?: Prisma.ApiKeyUncheckedCreateNestedManyWithoutOrganizationInput
+  apiIdempotencyKeys?: Prisma.ApiIdempotencyKeyUncheckedCreateNestedManyWithoutOrganizationInput
   webhookEndpoints?: Prisma.WebhookEndpointUncheckedCreateNestedManyWithoutOrganizationInput
   adReferrals?: Prisma.AdReferralUncheckedCreateNestedManyWithoutOrganizationInput
   segments?: Prisma.SegmentUncheckedCreateNestedManyWithoutOrganizationInput
@@ -3676,6 +3953,7 @@ export type OrganizationUncheckedCreateWithoutWebhookEventsInput = {
   trackedLinks?: Prisma.TrackedLinkUncheckedCreateNestedManyWithoutOrganizationInput
   invitations?: Prisma.InvitationUncheckedCreateNestedManyWithoutOrganizationInput
   instagramAccounts?: Prisma.InstagramAccountUncheckedCreateNestedManyWithoutOrganizationInput
+  propertyListings?: Prisma.PropertyListingUncheckedCreateNestedManyWithoutOrganizationInput
 }
 
 export type OrganizationCreateOrConnectWithoutWebhookEventsInput = {
@@ -3699,6 +3977,9 @@ export type OrganizationUpdateWithoutWebhookEventsInput = {
   name?: Prisma.StringFieldUpdateOperationsInput | string
   slug?: Prisma.StringFieldUpdateOperationsInput | string
   legalName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  businessType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  industry?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  website?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   country?: Prisma.StringFieldUpdateOperationsInput | string
@@ -3743,6 +4024,7 @@ export type OrganizationUpdateWithoutWebhookEventsInput = {
   quickReplies?: Prisma.QuickReplyUpdateManyWithoutOrganizationNestedInput
   inboxSettings?: Prisma.InboxSettingsUpdateOneWithoutOrganizationNestedInput
   apiKeys?: Prisma.ApiKeyUpdateManyWithoutOrganizationNestedInput
+  apiIdempotencyKeys?: Prisma.ApiIdempotencyKeyUpdateManyWithoutOrganizationNestedInput
   webhookEndpoints?: Prisma.WebhookEndpointUpdateManyWithoutOrganizationNestedInput
   adReferrals?: Prisma.AdReferralUpdateManyWithoutOrganizationNestedInput
   segments?: Prisma.SegmentUpdateManyWithoutOrganizationNestedInput
@@ -3752,6 +4034,7 @@ export type OrganizationUpdateWithoutWebhookEventsInput = {
   trackedLinks?: Prisma.TrackedLinkUpdateManyWithoutOrganizationNestedInput
   invitations?: Prisma.InvitationUpdateManyWithoutOrganizationNestedInput
   instagramAccounts?: Prisma.InstagramAccountUpdateManyWithoutOrganizationNestedInput
+  propertyListings?: Prisma.PropertyListingUpdateManyWithoutOrganizationNestedInput
 }
 
 export type OrganizationUncheckedUpdateWithoutWebhookEventsInput = {
@@ -3759,6 +4042,9 @@ export type OrganizationUncheckedUpdateWithoutWebhookEventsInput = {
   name?: Prisma.StringFieldUpdateOperationsInput | string
   slug?: Prisma.StringFieldUpdateOperationsInput | string
   legalName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  businessType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  industry?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  website?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   country?: Prisma.StringFieldUpdateOperationsInput | string
@@ -3803,6 +4089,7 @@ export type OrganizationUncheckedUpdateWithoutWebhookEventsInput = {
   quickReplies?: Prisma.QuickReplyUncheckedUpdateManyWithoutOrganizationNestedInput
   inboxSettings?: Prisma.InboxSettingsUncheckedUpdateOneWithoutOrganizationNestedInput
   apiKeys?: Prisma.ApiKeyUncheckedUpdateManyWithoutOrganizationNestedInput
+  apiIdempotencyKeys?: Prisma.ApiIdempotencyKeyUncheckedUpdateManyWithoutOrganizationNestedInput
   webhookEndpoints?: Prisma.WebhookEndpointUncheckedUpdateManyWithoutOrganizationNestedInput
   adReferrals?: Prisma.AdReferralUncheckedUpdateManyWithoutOrganizationNestedInput
   segments?: Prisma.SegmentUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -3812,6 +4099,7 @@ export type OrganizationUncheckedUpdateWithoutWebhookEventsInput = {
   trackedLinks?: Prisma.TrackedLinkUncheckedUpdateManyWithoutOrganizationNestedInput
   invitations?: Prisma.InvitationUncheckedUpdateManyWithoutOrganizationNestedInput
   instagramAccounts?: Prisma.InstagramAccountUncheckedUpdateManyWithoutOrganizationNestedInput
+  propertyListings?: Prisma.PropertyListingUncheckedUpdateManyWithoutOrganizationNestedInput
 }
 
 export type OrganizationCreateWithoutContactsInput = {
@@ -3819,6 +4107,9 @@ export type OrganizationCreateWithoutContactsInput = {
   name: string
   slug: string
   legalName?: string | null
+  businessType?: string | null
+  industry?: string | null
+  website?: string | null
   email?: string | null
   phone?: string | null
   country?: string
@@ -3863,6 +4154,7 @@ export type OrganizationCreateWithoutContactsInput = {
   quickReplies?: Prisma.QuickReplyCreateNestedManyWithoutOrganizationInput
   inboxSettings?: Prisma.InboxSettingsCreateNestedOneWithoutOrganizationInput
   apiKeys?: Prisma.ApiKeyCreateNestedManyWithoutOrganizationInput
+  apiIdempotencyKeys?: Prisma.ApiIdempotencyKeyCreateNestedManyWithoutOrganizationInput
   webhookEndpoints?: Prisma.WebhookEndpointCreateNestedManyWithoutOrganizationInput
   adReferrals?: Prisma.AdReferralCreateNestedManyWithoutOrganizationInput
   segments?: Prisma.SegmentCreateNestedManyWithoutOrganizationInput
@@ -3872,6 +4164,7 @@ export type OrganizationCreateWithoutContactsInput = {
   trackedLinks?: Prisma.TrackedLinkCreateNestedManyWithoutOrganizationInput
   invitations?: Prisma.InvitationCreateNestedManyWithoutOrganizationInput
   instagramAccounts?: Prisma.InstagramAccountCreateNestedManyWithoutOrganizationInput
+  propertyListings?: Prisma.PropertyListingCreateNestedManyWithoutOrganizationInput
 }
 
 export type OrganizationUncheckedCreateWithoutContactsInput = {
@@ -3879,6 +4172,9 @@ export type OrganizationUncheckedCreateWithoutContactsInput = {
   name: string
   slug: string
   legalName?: string | null
+  businessType?: string | null
+  industry?: string | null
+  website?: string | null
   email?: string | null
   phone?: string | null
   country?: string
@@ -3923,6 +4219,7 @@ export type OrganizationUncheckedCreateWithoutContactsInput = {
   quickReplies?: Prisma.QuickReplyUncheckedCreateNestedManyWithoutOrganizationInput
   inboxSettings?: Prisma.InboxSettingsUncheckedCreateNestedOneWithoutOrganizationInput
   apiKeys?: Prisma.ApiKeyUncheckedCreateNestedManyWithoutOrganizationInput
+  apiIdempotencyKeys?: Prisma.ApiIdempotencyKeyUncheckedCreateNestedManyWithoutOrganizationInput
   webhookEndpoints?: Prisma.WebhookEndpointUncheckedCreateNestedManyWithoutOrganizationInput
   adReferrals?: Prisma.AdReferralUncheckedCreateNestedManyWithoutOrganizationInput
   segments?: Prisma.SegmentUncheckedCreateNestedManyWithoutOrganizationInput
@@ -3932,6 +4229,7 @@ export type OrganizationUncheckedCreateWithoutContactsInput = {
   trackedLinks?: Prisma.TrackedLinkUncheckedCreateNestedManyWithoutOrganizationInput
   invitations?: Prisma.InvitationUncheckedCreateNestedManyWithoutOrganizationInput
   instagramAccounts?: Prisma.InstagramAccountUncheckedCreateNestedManyWithoutOrganizationInput
+  propertyListings?: Prisma.PropertyListingUncheckedCreateNestedManyWithoutOrganizationInput
 }
 
 export type OrganizationCreateOrConnectWithoutContactsInput = {
@@ -3955,6 +4253,9 @@ export type OrganizationUpdateWithoutContactsInput = {
   name?: Prisma.StringFieldUpdateOperationsInput | string
   slug?: Prisma.StringFieldUpdateOperationsInput | string
   legalName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  businessType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  industry?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  website?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   country?: Prisma.StringFieldUpdateOperationsInput | string
@@ -3999,6 +4300,7 @@ export type OrganizationUpdateWithoutContactsInput = {
   quickReplies?: Prisma.QuickReplyUpdateManyWithoutOrganizationNestedInput
   inboxSettings?: Prisma.InboxSettingsUpdateOneWithoutOrganizationNestedInput
   apiKeys?: Prisma.ApiKeyUpdateManyWithoutOrganizationNestedInput
+  apiIdempotencyKeys?: Prisma.ApiIdempotencyKeyUpdateManyWithoutOrganizationNestedInput
   webhookEndpoints?: Prisma.WebhookEndpointUpdateManyWithoutOrganizationNestedInput
   adReferrals?: Prisma.AdReferralUpdateManyWithoutOrganizationNestedInput
   segments?: Prisma.SegmentUpdateManyWithoutOrganizationNestedInput
@@ -4008,6 +4310,7 @@ export type OrganizationUpdateWithoutContactsInput = {
   trackedLinks?: Prisma.TrackedLinkUpdateManyWithoutOrganizationNestedInput
   invitations?: Prisma.InvitationUpdateManyWithoutOrganizationNestedInput
   instagramAccounts?: Prisma.InstagramAccountUpdateManyWithoutOrganizationNestedInput
+  propertyListings?: Prisma.PropertyListingUpdateManyWithoutOrganizationNestedInput
 }
 
 export type OrganizationUncheckedUpdateWithoutContactsInput = {
@@ -4015,6 +4318,9 @@ export type OrganizationUncheckedUpdateWithoutContactsInput = {
   name?: Prisma.StringFieldUpdateOperationsInput | string
   slug?: Prisma.StringFieldUpdateOperationsInput | string
   legalName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  businessType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  industry?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  website?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   country?: Prisma.StringFieldUpdateOperationsInput | string
@@ -4059,6 +4365,7 @@ export type OrganizationUncheckedUpdateWithoutContactsInput = {
   quickReplies?: Prisma.QuickReplyUncheckedUpdateManyWithoutOrganizationNestedInput
   inboxSettings?: Prisma.InboxSettingsUncheckedUpdateOneWithoutOrganizationNestedInput
   apiKeys?: Prisma.ApiKeyUncheckedUpdateManyWithoutOrganizationNestedInput
+  apiIdempotencyKeys?: Prisma.ApiIdempotencyKeyUncheckedUpdateManyWithoutOrganizationNestedInput
   webhookEndpoints?: Prisma.WebhookEndpointUncheckedUpdateManyWithoutOrganizationNestedInput
   adReferrals?: Prisma.AdReferralUncheckedUpdateManyWithoutOrganizationNestedInput
   segments?: Prisma.SegmentUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -4068,6 +4375,7 @@ export type OrganizationUncheckedUpdateWithoutContactsInput = {
   trackedLinks?: Prisma.TrackedLinkUncheckedUpdateManyWithoutOrganizationNestedInput
   invitations?: Prisma.InvitationUncheckedUpdateManyWithoutOrganizationNestedInput
   instagramAccounts?: Prisma.InstagramAccountUncheckedUpdateManyWithoutOrganizationNestedInput
+  propertyListings?: Prisma.PropertyListingUncheckedUpdateManyWithoutOrganizationNestedInput
 }
 
 export type OrganizationCreateWithoutConversationsInput = {
@@ -4075,6 +4383,9 @@ export type OrganizationCreateWithoutConversationsInput = {
   name: string
   slug: string
   legalName?: string | null
+  businessType?: string | null
+  industry?: string | null
+  website?: string | null
   email?: string | null
   phone?: string | null
   country?: string
@@ -4119,6 +4430,7 @@ export type OrganizationCreateWithoutConversationsInput = {
   quickReplies?: Prisma.QuickReplyCreateNestedManyWithoutOrganizationInput
   inboxSettings?: Prisma.InboxSettingsCreateNestedOneWithoutOrganizationInput
   apiKeys?: Prisma.ApiKeyCreateNestedManyWithoutOrganizationInput
+  apiIdempotencyKeys?: Prisma.ApiIdempotencyKeyCreateNestedManyWithoutOrganizationInput
   webhookEndpoints?: Prisma.WebhookEndpointCreateNestedManyWithoutOrganizationInput
   adReferrals?: Prisma.AdReferralCreateNestedManyWithoutOrganizationInput
   segments?: Prisma.SegmentCreateNestedManyWithoutOrganizationInput
@@ -4128,6 +4440,7 @@ export type OrganizationCreateWithoutConversationsInput = {
   trackedLinks?: Prisma.TrackedLinkCreateNestedManyWithoutOrganizationInput
   invitations?: Prisma.InvitationCreateNestedManyWithoutOrganizationInput
   instagramAccounts?: Prisma.InstagramAccountCreateNestedManyWithoutOrganizationInput
+  propertyListings?: Prisma.PropertyListingCreateNestedManyWithoutOrganizationInput
 }
 
 export type OrganizationUncheckedCreateWithoutConversationsInput = {
@@ -4135,6 +4448,9 @@ export type OrganizationUncheckedCreateWithoutConversationsInput = {
   name: string
   slug: string
   legalName?: string | null
+  businessType?: string | null
+  industry?: string | null
+  website?: string | null
   email?: string | null
   phone?: string | null
   country?: string
@@ -4179,6 +4495,7 @@ export type OrganizationUncheckedCreateWithoutConversationsInput = {
   quickReplies?: Prisma.QuickReplyUncheckedCreateNestedManyWithoutOrganizationInput
   inboxSettings?: Prisma.InboxSettingsUncheckedCreateNestedOneWithoutOrganizationInput
   apiKeys?: Prisma.ApiKeyUncheckedCreateNestedManyWithoutOrganizationInput
+  apiIdempotencyKeys?: Prisma.ApiIdempotencyKeyUncheckedCreateNestedManyWithoutOrganizationInput
   webhookEndpoints?: Prisma.WebhookEndpointUncheckedCreateNestedManyWithoutOrganizationInput
   adReferrals?: Prisma.AdReferralUncheckedCreateNestedManyWithoutOrganizationInput
   segments?: Prisma.SegmentUncheckedCreateNestedManyWithoutOrganizationInput
@@ -4188,6 +4505,7 @@ export type OrganizationUncheckedCreateWithoutConversationsInput = {
   trackedLinks?: Prisma.TrackedLinkUncheckedCreateNestedManyWithoutOrganizationInput
   invitations?: Prisma.InvitationUncheckedCreateNestedManyWithoutOrganizationInput
   instagramAccounts?: Prisma.InstagramAccountUncheckedCreateNestedManyWithoutOrganizationInput
+  propertyListings?: Prisma.PropertyListingUncheckedCreateNestedManyWithoutOrganizationInput
 }
 
 export type OrganizationCreateOrConnectWithoutConversationsInput = {
@@ -4211,6 +4529,9 @@ export type OrganizationUpdateWithoutConversationsInput = {
   name?: Prisma.StringFieldUpdateOperationsInput | string
   slug?: Prisma.StringFieldUpdateOperationsInput | string
   legalName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  businessType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  industry?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  website?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   country?: Prisma.StringFieldUpdateOperationsInput | string
@@ -4255,6 +4576,7 @@ export type OrganizationUpdateWithoutConversationsInput = {
   quickReplies?: Prisma.QuickReplyUpdateManyWithoutOrganizationNestedInput
   inboxSettings?: Prisma.InboxSettingsUpdateOneWithoutOrganizationNestedInput
   apiKeys?: Prisma.ApiKeyUpdateManyWithoutOrganizationNestedInput
+  apiIdempotencyKeys?: Prisma.ApiIdempotencyKeyUpdateManyWithoutOrganizationNestedInput
   webhookEndpoints?: Prisma.WebhookEndpointUpdateManyWithoutOrganizationNestedInput
   adReferrals?: Prisma.AdReferralUpdateManyWithoutOrganizationNestedInput
   segments?: Prisma.SegmentUpdateManyWithoutOrganizationNestedInput
@@ -4264,6 +4586,7 @@ export type OrganizationUpdateWithoutConversationsInput = {
   trackedLinks?: Prisma.TrackedLinkUpdateManyWithoutOrganizationNestedInput
   invitations?: Prisma.InvitationUpdateManyWithoutOrganizationNestedInput
   instagramAccounts?: Prisma.InstagramAccountUpdateManyWithoutOrganizationNestedInput
+  propertyListings?: Prisma.PropertyListingUpdateManyWithoutOrganizationNestedInput
 }
 
 export type OrganizationUncheckedUpdateWithoutConversationsInput = {
@@ -4271,6 +4594,9 @@ export type OrganizationUncheckedUpdateWithoutConversationsInput = {
   name?: Prisma.StringFieldUpdateOperationsInput | string
   slug?: Prisma.StringFieldUpdateOperationsInput | string
   legalName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  businessType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  industry?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  website?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   country?: Prisma.StringFieldUpdateOperationsInput | string
@@ -4315,6 +4641,7 @@ export type OrganizationUncheckedUpdateWithoutConversationsInput = {
   quickReplies?: Prisma.QuickReplyUncheckedUpdateManyWithoutOrganizationNestedInput
   inboxSettings?: Prisma.InboxSettingsUncheckedUpdateOneWithoutOrganizationNestedInput
   apiKeys?: Prisma.ApiKeyUncheckedUpdateManyWithoutOrganizationNestedInput
+  apiIdempotencyKeys?: Prisma.ApiIdempotencyKeyUncheckedUpdateManyWithoutOrganizationNestedInput
   webhookEndpoints?: Prisma.WebhookEndpointUncheckedUpdateManyWithoutOrganizationNestedInput
   adReferrals?: Prisma.AdReferralUncheckedUpdateManyWithoutOrganizationNestedInput
   segments?: Prisma.SegmentUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -4324,6 +4651,7 @@ export type OrganizationUncheckedUpdateWithoutConversationsInput = {
   trackedLinks?: Prisma.TrackedLinkUncheckedUpdateManyWithoutOrganizationNestedInput
   invitations?: Prisma.InvitationUncheckedUpdateManyWithoutOrganizationNestedInput
   instagramAccounts?: Prisma.InstagramAccountUncheckedUpdateManyWithoutOrganizationNestedInput
+  propertyListings?: Prisma.PropertyListingUncheckedUpdateManyWithoutOrganizationNestedInput
 }
 
 export type OrganizationCreateWithoutCampaignsInput = {
@@ -4331,6 +4659,9 @@ export type OrganizationCreateWithoutCampaignsInput = {
   name: string
   slug: string
   legalName?: string | null
+  businessType?: string | null
+  industry?: string | null
+  website?: string | null
   email?: string | null
   phone?: string | null
   country?: string
@@ -4375,6 +4706,7 @@ export type OrganizationCreateWithoutCampaignsInput = {
   quickReplies?: Prisma.QuickReplyCreateNestedManyWithoutOrganizationInput
   inboxSettings?: Prisma.InboxSettingsCreateNestedOneWithoutOrganizationInput
   apiKeys?: Prisma.ApiKeyCreateNestedManyWithoutOrganizationInput
+  apiIdempotencyKeys?: Prisma.ApiIdempotencyKeyCreateNestedManyWithoutOrganizationInput
   webhookEndpoints?: Prisma.WebhookEndpointCreateNestedManyWithoutOrganizationInput
   adReferrals?: Prisma.AdReferralCreateNestedManyWithoutOrganizationInput
   segments?: Prisma.SegmentCreateNestedManyWithoutOrganizationInput
@@ -4384,6 +4716,7 @@ export type OrganizationCreateWithoutCampaignsInput = {
   trackedLinks?: Prisma.TrackedLinkCreateNestedManyWithoutOrganizationInput
   invitations?: Prisma.InvitationCreateNestedManyWithoutOrganizationInput
   instagramAccounts?: Prisma.InstagramAccountCreateNestedManyWithoutOrganizationInput
+  propertyListings?: Prisma.PropertyListingCreateNestedManyWithoutOrganizationInput
 }
 
 export type OrganizationUncheckedCreateWithoutCampaignsInput = {
@@ -4391,6 +4724,9 @@ export type OrganizationUncheckedCreateWithoutCampaignsInput = {
   name: string
   slug: string
   legalName?: string | null
+  businessType?: string | null
+  industry?: string | null
+  website?: string | null
   email?: string | null
   phone?: string | null
   country?: string
@@ -4435,6 +4771,7 @@ export type OrganizationUncheckedCreateWithoutCampaignsInput = {
   quickReplies?: Prisma.QuickReplyUncheckedCreateNestedManyWithoutOrganizationInput
   inboxSettings?: Prisma.InboxSettingsUncheckedCreateNestedOneWithoutOrganizationInput
   apiKeys?: Prisma.ApiKeyUncheckedCreateNestedManyWithoutOrganizationInput
+  apiIdempotencyKeys?: Prisma.ApiIdempotencyKeyUncheckedCreateNestedManyWithoutOrganizationInput
   webhookEndpoints?: Prisma.WebhookEndpointUncheckedCreateNestedManyWithoutOrganizationInput
   adReferrals?: Prisma.AdReferralUncheckedCreateNestedManyWithoutOrganizationInput
   segments?: Prisma.SegmentUncheckedCreateNestedManyWithoutOrganizationInput
@@ -4444,6 +4781,7 @@ export type OrganizationUncheckedCreateWithoutCampaignsInput = {
   trackedLinks?: Prisma.TrackedLinkUncheckedCreateNestedManyWithoutOrganizationInput
   invitations?: Prisma.InvitationUncheckedCreateNestedManyWithoutOrganizationInput
   instagramAccounts?: Prisma.InstagramAccountUncheckedCreateNestedManyWithoutOrganizationInput
+  propertyListings?: Prisma.PropertyListingUncheckedCreateNestedManyWithoutOrganizationInput
 }
 
 export type OrganizationCreateOrConnectWithoutCampaignsInput = {
@@ -4467,6 +4805,9 @@ export type OrganizationUpdateWithoutCampaignsInput = {
   name?: Prisma.StringFieldUpdateOperationsInput | string
   slug?: Prisma.StringFieldUpdateOperationsInput | string
   legalName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  businessType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  industry?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  website?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   country?: Prisma.StringFieldUpdateOperationsInput | string
@@ -4511,6 +4852,7 @@ export type OrganizationUpdateWithoutCampaignsInput = {
   quickReplies?: Prisma.QuickReplyUpdateManyWithoutOrganizationNestedInput
   inboxSettings?: Prisma.InboxSettingsUpdateOneWithoutOrganizationNestedInput
   apiKeys?: Prisma.ApiKeyUpdateManyWithoutOrganizationNestedInput
+  apiIdempotencyKeys?: Prisma.ApiIdempotencyKeyUpdateManyWithoutOrganizationNestedInput
   webhookEndpoints?: Prisma.WebhookEndpointUpdateManyWithoutOrganizationNestedInput
   adReferrals?: Prisma.AdReferralUpdateManyWithoutOrganizationNestedInput
   segments?: Prisma.SegmentUpdateManyWithoutOrganizationNestedInput
@@ -4520,6 +4862,7 @@ export type OrganizationUpdateWithoutCampaignsInput = {
   trackedLinks?: Prisma.TrackedLinkUpdateManyWithoutOrganizationNestedInput
   invitations?: Prisma.InvitationUpdateManyWithoutOrganizationNestedInput
   instagramAccounts?: Prisma.InstagramAccountUpdateManyWithoutOrganizationNestedInput
+  propertyListings?: Prisma.PropertyListingUpdateManyWithoutOrganizationNestedInput
 }
 
 export type OrganizationUncheckedUpdateWithoutCampaignsInput = {
@@ -4527,6 +4870,9 @@ export type OrganizationUncheckedUpdateWithoutCampaignsInput = {
   name?: Prisma.StringFieldUpdateOperationsInput | string
   slug?: Prisma.StringFieldUpdateOperationsInput | string
   legalName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  businessType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  industry?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  website?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   country?: Prisma.StringFieldUpdateOperationsInput | string
@@ -4571,6 +4917,7 @@ export type OrganizationUncheckedUpdateWithoutCampaignsInput = {
   quickReplies?: Prisma.QuickReplyUncheckedUpdateManyWithoutOrganizationNestedInput
   inboxSettings?: Prisma.InboxSettingsUncheckedUpdateOneWithoutOrganizationNestedInput
   apiKeys?: Prisma.ApiKeyUncheckedUpdateManyWithoutOrganizationNestedInput
+  apiIdempotencyKeys?: Prisma.ApiIdempotencyKeyUncheckedUpdateManyWithoutOrganizationNestedInput
   webhookEndpoints?: Prisma.WebhookEndpointUncheckedUpdateManyWithoutOrganizationNestedInput
   adReferrals?: Prisma.AdReferralUncheckedUpdateManyWithoutOrganizationNestedInput
   segments?: Prisma.SegmentUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -4580,6 +4927,7 @@ export type OrganizationUncheckedUpdateWithoutCampaignsInput = {
   trackedLinks?: Prisma.TrackedLinkUncheckedUpdateManyWithoutOrganizationNestedInput
   invitations?: Prisma.InvitationUncheckedUpdateManyWithoutOrganizationNestedInput
   instagramAccounts?: Prisma.InstagramAccountUncheckedUpdateManyWithoutOrganizationNestedInput
+  propertyListings?: Prisma.PropertyListingUncheckedUpdateManyWithoutOrganizationNestedInput
 }
 
 export type OrganizationCreateWithoutTemplatesInput = {
@@ -4587,6 +4935,9 @@ export type OrganizationCreateWithoutTemplatesInput = {
   name: string
   slug: string
   legalName?: string | null
+  businessType?: string | null
+  industry?: string | null
+  website?: string | null
   email?: string | null
   phone?: string | null
   country?: string
@@ -4631,6 +4982,7 @@ export type OrganizationCreateWithoutTemplatesInput = {
   quickReplies?: Prisma.QuickReplyCreateNestedManyWithoutOrganizationInput
   inboxSettings?: Prisma.InboxSettingsCreateNestedOneWithoutOrganizationInput
   apiKeys?: Prisma.ApiKeyCreateNestedManyWithoutOrganizationInput
+  apiIdempotencyKeys?: Prisma.ApiIdempotencyKeyCreateNestedManyWithoutOrganizationInput
   webhookEndpoints?: Prisma.WebhookEndpointCreateNestedManyWithoutOrganizationInput
   adReferrals?: Prisma.AdReferralCreateNestedManyWithoutOrganizationInput
   segments?: Prisma.SegmentCreateNestedManyWithoutOrganizationInput
@@ -4640,6 +4992,7 @@ export type OrganizationCreateWithoutTemplatesInput = {
   trackedLinks?: Prisma.TrackedLinkCreateNestedManyWithoutOrganizationInput
   invitations?: Prisma.InvitationCreateNestedManyWithoutOrganizationInput
   instagramAccounts?: Prisma.InstagramAccountCreateNestedManyWithoutOrganizationInput
+  propertyListings?: Prisma.PropertyListingCreateNestedManyWithoutOrganizationInput
 }
 
 export type OrganizationUncheckedCreateWithoutTemplatesInput = {
@@ -4647,6 +5000,9 @@ export type OrganizationUncheckedCreateWithoutTemplatesInput = {
   name: string
   slug: string
   legalName?: string | null
+  businessType?: string | null
+  industry?: string | null
+  website?: string | null
   email?: string | null
   phone?: string | null
   country?: string
@@ -4691,6 +5047,7 @@ export type OrganizationUncheckedCreateWithoutTemplatesInput = {
   quickReplies?: Prisma.QuickReplyUncheckedCreateNestedManyWithoutOrganizationInput
   inboxSettings?: Prisma.InboxSettingsUncheckedCreateNestedOneWithoutOrganizationInput
   apiKeys?: Prisma.ApiKeyUncheckedCreateNestedManyWithoutOrganizationInput
+  apiIdempotencyKeys?: Prisma.ApiIdempotencyKeyUncheckedCreateNestedManyWithoutOrganizationInput
   webhookEndpoints?: Prisma.WebhookEndpointUncheckedCreateNestedManyWithoutOrganizationInput
   adReferrals?: Prisma.AdReferralUncheckedCreateNestedManyWithoutOrganizationInput
   segments?: Prisma.SegmentUncheckedCreateNestedManyWithoutOrganizationInput
@@ -4700,6 +5057,7 @@ export type OrganizationUncheckedCreateWithoutTemplatesInput = {
   trackedLinks?: Prisma.TrackedLinkUncheckedCreateNestedManyWithoutOrganizationInput
   invitations?: Prisma.InvitationUncheckedCreateNestedManyWithoutOrganizationInput
   instagramAccounts?: Prisma.InstagramAccountUncheckedCreateNestedManyWithoutOrganizationInput
+  propertyListings?: Prisma.PropertyListingUncheckedCreateNestedManyWithoutOrganizationInput
 }
 
 export type OrganizationCreateOrConnectWithoutTemplatesInput = {
@@ -4723,6 +5081,9 @@ export type OrganizationUpdateWithoutTemplatesInput = {
   name?: Prisma.StringFieldUpdateOperationsInput | string
   slug?: Prisma.StringFieldUpdateOperationsInput | string
   legalName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  businessType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  industry?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  website?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   country?: Prisma.StringFieldUpdateOperationsInput | string
@@ -4767,6 +5128,7 @@ export type OrganizationUpdateWithoutTemplatesInput = {
   quickReplies?: Prisma.QuickReplyUpdateManyWithoutOrganizationNestedInput
   inboxSettings?: Prisma.InboxSettingsUpdateOneWithoutOrganizationNestedInput
   apiKeys?: Prisma.ApiKeyUpdateManyWithoutOrganizationNestedInput
+  apiIdempotencyKeys?: Prisma.ApiIdempotencyKeyUpdateManyWithoutOrganizationNestedInput
   webhookEndpoints?: Prisma.WebhookEndpointUpdateManyWithoutOrganizationNestedInput
   adReferrals?: Prisma.AdReferralUpdateManyWithoutOrganizationNestedInput
   segments?: Prisma.SegmentUpdateManyWithoutOrganizationNestedInput
@@ -4776,6 +5138,7 @@ export type OrganizationUpdateWithoutTemplatesInput = {
   trackedLinks?: Prisma.TrackedLinkUpdateManyWithoutOrganizationNestedInput
   invitations?: Prisma.InvitationUpdateManyWithoutOrganizationNestedInput
   instagramAccounts?: Prisma.InstagramAccountUpdateManyWithoutOrganizationNestedInput
+  propertyListings?: Prisma.PropertyListingUpdateManyWithoutOrganizationNestedInput
 }
 
 export type OrganizationUncheckedUpdateWithoutTemplatesInput = {
@@ -4783,6 +5146,9 @@ export type OrganizationUncheckedUpdateWithoutTemplatesInput = {
   name?: Prisma.StringFieldUpdateOperationsInput | string
   slug?: Prisma.StringFieldUpdateOperationsInput | string
   legalName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  businessType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  industry?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  website?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   country?: Prisma.StringFieldUpdateOperationsInput | string
@@ -4827,6 +5193,7 @@ export type OrganizationUncheckedUpdateWithoutTemplatesInput = {
   quickReplies?: Prisma.QuickReplyUncheckedUpdateManyWithoutOrganizationNestedInput
   inboxSettings?: Prisma.InboxSettingsUncheckedUpdateOneWithoutOrganizationNestedInput
   apiKeys?: Prisma.ApiKeyUncheckedUpdateManyWithoutOrganizationNestedInput
+  apiIdempotencyKeys?: Prisma.ApiIdempotencyKeyUncheckedUpdateManyWithoutOrganizationNestedInput
   webhookEndpoints?: Prisma.WebhookEndpointUncheckedUpdateManyWithoutOrganizationNestedInput
   adReferrals?: Prisma.AdReferralUncheckedUpdateManyWithoutOrganizationNestedInput
   segments?: Prisma.SegmentUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -4836,6 +5203,7 @@ export type OrganizationUncheckedUpdateWithoutTemplatesInput = {
   trackedLinks?: Prisma.TrackedLinkUncheckedUpdateManyWithoutOrganizationNestedInput
   invitations?: Prisma.InvitationUncheckedUpdateManyWithoutOrganizationNestedInput
   instagramAccounts?: Prisma.InstagramAccountUncheckedUpdateManyWithoutOrganizationNestedInput
+  propertyListings?: Prisma.PropertyListingUncheckedUpdateManyWithoutOrganizationNestedInput
 }
 
 export type OrganizationCreateWithoutWorkflowsInput = {
@@ -4843,6 +5211,9 @@ export type OrganizationCreateWithoutWorkflowsInput = {
   name: string
   slug: string
   legalName?: string | null
+  businessType?: string | null
+  industry?: string | null
+  website?: string | null
   email?: string | null
   phone?: string | null
   country?: string
@@ -4887,6 +5258,7 @@ export type OrganizationCreateWithoutWorkflowsInput = {
   quickReplies?: Prisma.QuickReplyCreateNestedManyWithoutOrganizationInput
   inboxSettings?: Prisma.InboxSettingsCreateNestedOneWithoutOrganizationInput
   apiKeys?: Prisma.ApiKeyCreateNestedManyWithoutOrganizationInput
+  apiIdempotencyKeys?: Prisma.ApiIdempotencyKeyCreateNestedManyWithoutOrganizationInput
   webhookEndpoints?: Prisma.WebhookEndpointCreateNestedManyWithoutOrganizationInput
   adReferrals?: Prisma.AdReferralCreateNestedManyWithoutOrganizationInput
   segments?: Prisma.SegmentCreateNestedManyWithoutOrganizationInput
@@ -4896,6 +5268,7 @@ export type OrganizationCreateWithoutWorkflowsInput = {
   trackedLinks?: Prisma.TrackedLinkCreateNestedManyWithoutOrganizationInput
   invitations?: Prisma.InvitationCreateNestedManyWithoutOrganizationInput
   instagramAccounts?: Prisma.InstagramAccountCreateNestedManyWithoutOrganizationInput
+  propertyListings?: Prisma.PropertyListingCreateNestedManyWithoutOrganizationInput
 }
 
 export type OrganizationUncheckedCreateWithoutWorkflowsInput = {
@@ -4903,6 +5276,9 @@ export type OrganizationUncheckedCreateWithoutWorkflowsInput = {
   name: string
   slug: string
   legalName?: string | null
+  businessType?: string | null
+  industry?: string | null
+  website?: string | null
   email?: string | null
   phone?: string | null
   country?: string
@@ -4947,6 +5323,7 @@ export type OrganizationUncheckedCreateWithoutWorkflowsInput = {
   quickReplies?: Prisma.QuickReplyUncheckedCreateNestedManyWithoutOrganizationInput
   inboxSettings?: Prisma.InboxSettingsUncheckedCreateNestedOneWithoutOrganizationInput
   apiKeys?: Prisma.ApiKeyUncheckedCreateNestedManyWithoutOrganizationInput
+  apiIdempotencyKeys?: Prisma.ApiIdempotencyKeyUncheckedCreateNestedManyWithoutOrganizationInput
   webhookEndpoints?: Prisma.WebhookEndpointUncheckedCreateNestedManyWithoutOrganizationInput
   adReferrals?: Prisma.AdReferralUncheckedCreateNestedManyWithoutOrganizationInput
   segments?: Prisma.SegmentUncheckedCreateNestedManyWithoutOrganizationInput
@@ -4956,6 +5333,7 @@ export type OrganizationUncheckedCreateWithoutWorkflowsInput = {
   trackedLinks?: Prisma.TrackedLinkUncheckedCreateNestedManyWithoutOrganizationInput
   invitations?: Prisma.InvitationUncheckedCreateNestedManyWithoutOrganizationInput
   instagramAccounts?: Prisma.InstagramAccountUncheckedCreateNestedManyWithoutOrganizationInput
+  propertyListings?: Prisma.PropertyListingUncheckedCreateNestedManyWithoutOrganizationInput
 }
 
 export type OrganizationCreateOrConnectWithoutWorkflowsInput = {
@@ -4979,6 +5357,9 @@ export type OrganizationUpdateWithoutWorkflowsInput = {
   name?: Prisma.StringFieldUpdateOperationsInput | string
   slug?: Prisma.StringFieldUpdateOperationsInput | string
   legalName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  businessType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  industry?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  website?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   country?: Prisma.StringFieldUpdateOperationsInput | string
@@ -5023,6 +5404,7 @@ export type OrganizationUpdateWithoutWorkflowsInput = {
   quickReplies?: Prisma.QuickReplyUpdateManyWithoutOrganizationNestedInput
   inboxSettings?: Prisma.InboxSettingsUpdateOneWithoutOrganizationNestedInput
   apiKeys?: Prisma.ApiKeyUpdateManyWithoutOrganizationNestedInput
+  apiIdempotencyKeys?: Prisma.ApiIdempotencyKeyUpdateManyWithoutOrganizationNestedInput
   webhookEndpoints?: Prisma.WebhookEndpointUpdateManyWithoutOrganizationNestedInput
   adReferrals?: Prisma.AdReferralUpdateManyWithoutOrganizationNestedInput
   segments?: Prisma.SegmentUpdateManyWithoutOrganizationNestedInput
@@ -5032,6 +5414,7 @@ export type OrganizationUpdateWithoutWorkflowsInput = {
   trackedLinks?: Prisma.TrackedLinkUpdateManyWithoutOrganizationNestedInput
   invitations?: Prisma.InvitationUpdateManyWithoutOrganizationNestedInput
   instagramAccounts?: Prisma.InstagramAccountUpdateManyWithoutOrganizationNestedInput
+  propertyListings?: Prisma.PropertyListingUpdateManyWithoutOrganizationNestedInput
 }
 
 export type OrganizationUncheckedUpdateWithoutWorkflowsInput = {
@@ -5039,6 +5422,9 @@ export type OrganizationUncheckedUpdateWithoutWorkflowsInput = {
   name?: Prisma.StringFieldUpdateOperationsInput | string
   slug?: Prisma.StringFieldUpdateOperationsInput | string
   legalName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  businessType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  industry?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  website?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   country?: Prisma.StringFieldUpdateOperationsInput | string
@@ -5083,6 +5469,7 @@ export type OrganizationUncheckedUpdateWithoutWorkflowsInput = {
   quickReplies?: Prisma.QuickReplyUncheckedUpdateManyWithoutOrganizationNestedInput
   inboxSettings?: Prisma.InboxSettingsUncheckedUpdateOneWithoutOrganizationNestedInput
   apiKeys?: Prisma.ApiKeyUncheckedUpdateManyWithoutOrganizationNestedInput
+  apiIdempotencyKeys?: Prisma.ApiIdempotencyKeyUncheckedUpdateManyWithoutOrganizationNestedInput
   webhookEndpoints?: Prisma.WebhookEndpointUncheckedUpdateManyWithoutOrganizationNestedInput
   adReferrals?: Prisma.AdReferralUncheckedUpdateManyWithoutOrganizationNestedInput
   segments?: Prisma.SegmentUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -5092,6 +5479,7 @@ export type OrganizationUncheckedUpdateWithoutWorkflowsInput = {
   trackedLinks?: Prisma.TrackedLinkUncheckedUpdateManyWithoutOrganizationNestedInput
   invitations?: Prisma.InvitationUncheckedUpdateManyWithoutOrganizationNestedInput
   instagramAccounts?: Prisma.InstagramAccountUncheckedUpdateManyWithoutOrganizationNestedInput
+  propertyListings?: Prisma.PropertyListingUncheckedUpdateManyWithoutOrganizationNestedInput
 }
 
 export type OrganizationCreateWithoutFormsInput = {
@@ -5099,6 +5487,9 @@ export type OrganizationCreateWithoutFormsInput = {
   name: string
   slug: string
   legalName?: string | null
+  businessType?: string | null
+  industry?: string | null
+  website?: string | null
   email?: string | null
   phone?: string | null
   country?: string
@@ -5143,6 +5534,7 @@ export type OrganizationCreateWithoutFormsInput = {
   quickReplies?: Prisma.QuickReplyCreateNestedManyWithoutOrganizationInput
   inboxSettings?: Prisma.InboxSettingsCreateNestedOneWithoutOrganizationInput
   apiKeys?: Prisma.ApiKeyCreateNestedManyWithoutOrganizationInput
+  apiIdempotencyKeys?: Prisma.ApiIdempotencyKeyCreateNestedManyWithoutOrganizationInput
   webhookEndpoints?: Prisma.WebhookEndpointCreateNestedManyWithoutOrganizationInput
   adReferrals?: Prisma.AdReferralCreateNestedManyWithoutOrganizationInput
   segments?: Prisma.SegmentCreateNestedManyWithoutOrganizationInput
@@ -5152,6 +5544,7 @@ export type OrganizationCreateWithoutFormsInput = {
   trackedLinks?: Prisma.TrackedLinkCreateNestedManyWithoutOrganizationInput
   invitations?: Prisma.InvitationCreateNestedManyWithoutOrganizationInput
   instagramAccounts?: Prisma.InstagramAccountCreateNestedManyWithoutOrganizationInput
+  propertyListings?: Prisma.PropertyListingCreateNestedManyWithoutOrganizationInput
 }
 
 export type OrganizationUncheckedCreateWithoutFormsInput = {
@@ -5159,6 +5552,9 @@ export type OrganizationUncheckedCreateWithoutFormsInput = {
   name: string
   slug: string
   legalName?: string | null
+  businessType?: string | null
+  industry?: string | null
+  website?: string | null
   email?: string | null
   phone?: string | null
   country?: string
@@ -5203,6 +5599,7 @@ export type OrganizationUncheckedCreateWithoutFormsInput = {
   quickReplies?: Prisma.QuickReplyUncheckedCreateNestedManyWithoutOrganizationInput
   inboxSettings?: Prisma.InboxSettingsUncheckedCreateNestedOneWithoutOrganizationInput
   apiKeys?: Prisma.ApiKeyUncheckedCreateNestedManyWithoutOrganizationInput
+  apiIdempotencyKeys?: Prisma.ApiIdempotencyKeyUncheckedCreateNestedManyWithoutOrganizationInput
   webhookEndpoints?: Prisma.WebhookEndpointUncheckedCreateNestedManyWithoutOrganizationInput
   adReferrals?: Prisma.AdReferralUncheckedCreateNestedManyWithoutOrganizationInput
   segments?: Prisma.SegmentUncheckedCreateNestedManyWithoutOrganizationInput
@@ -5212,6 +5609,7 @@ export type OrganizationUncheckedCreateWithoutFormsInput = {
   trackedLinks?: Prisma.TrackedLinkUncheckedCreateNestedManyWithoutOrganizationInput
   invitations?: Prisma.InvitationUncheckedCreateNestedManyWithoutOrganizationInput
   instagramAccounts?: Prisma.InstagramAccountUncheckedCreateNestedManyWithoutOrganizationInput
+  propertyListings?: Prisma.PropertyListingUncheckedCreateNestedManyWithoutOrganizationInput
 }
 
 export type OrganizationCreateOrConnectWithoutFormsInput = {
@@ -5235,6 +5633,9 @@ export type OrganizationUpdateWithoutFormsInput = {
   name?: Prisma.StringFieldUpdateOperationsInput | string
   slug?: Prisma.StringFieldUpdateOperationsInput | string
   legalName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  businessType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  industry?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  website?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   country?: Prisma.StringFieldUpdateOperationsInput | string
@@ -5279,6 +5680,7 @@ export type OrganizationUpdateWithoutFormsInput = {
   quickReplies?: Prisma.QuickReplyUpdateManyWithoutOrganizationNestedInput
   inboxSettings?: Prisma.InboxSettingsUpdateOneWithoutOrganizationNestedInput
   apiKeys?: Prisma.ApiKeyUpdateManyWithoutOrganizationNestedInput
+  apiIdempotencyKeys?: Prisma.ApiIdempotencyKeyUpdateManyWithoutOrganizationNestedInput
   webhookEndpoints?: Prisma.WebhookEndpointUpdateManyWithoutOrganizationNestedInput
   adReferrals?: Prisma.AdReferralUpdateManyWithoutOrganizationNestedInput
   segments?: Prisma.SegmentUpdateManyWithoutOrganizationNestedInput
@@ -5288,6 +5690,7 @@ export type OrganizationUpdateWithoutFormsInput = {
   trackedLinks?: Prisma.TrackedLinkUpdateManyWithoutOrganizationNestedInput
   invitations?: Prisma.InvitationUpdateManyWithoutOrganizationNestedInput
   instagramAccounts?: Prisma.InstagramAccountUpdateManyWithoutOrganizationNestedInput
+  propertyListings?: Prisma.PropertyListingUpdateManyWithoutOrganizationNestedInput
 }
 
 export type OrganizationUncheckedUpdateWithoutFormsInput = {
@@ -5295,6 +5698,9 @@ export type OrganizationUncheckedUpdateWithoutFormsInput = {
   name?: Prisma.StringFieldUpdateOperationsInput | string
   slug?: Prisma.StringFieldUpdateOperationsInput | string
   legalName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  businessType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  industry?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  website?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   country?: Prisma.StringFieldUpdateOperationsInput | string
@@ -5339,6 +5745,7 @@ export type OrganizationUncheckedUpdateWithoutFormsInput = {
   quickReplies?: Prisma.QuickReplyUncheckedUpdateManyWithoutOrganizationNestedInput
   inboxSettings?: Prisma.InboxSettingsUncheckedUpdateOneWithoutOrganizationNestedInput
   apiKeys?: Prisma.ApiKeyUncheckedUpdateManyWithoutOrganizationNestedInput
+  apiIdempotencyKeys?: Prisma.ApiIdempotencyKeyUncheckedUpdateManyWithoutOrganizationNestedInput
   webhookEndpoints?: Prisma.WebhookEndpointUncheckedUpdateManyWithoutOrganizationNestedInput
   adReferrals?: Prisma.AdReferralUncheckedUpdateManyWithoutOrganizationNestedInput
   segments?: Prisma.SegmentUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -5348,6 +5755,7 @@ export type OrganizationUncheckedUpdateWithoutFormsInput = {
   trackedLinks?: Prisma.TrackedLinkUncheckedUpdateManyWithoutOrganizationNestedInput
   invitations?: Prisma.InvitationUncheckedUpdateManyWithoutOrganizationNestedInput
   instagramAccounts?: Prisma.InstagramAccountUncheckedUpdateManyWithoutOrganizationNestedInput
+  propertyListings?: Prisma.PropertyListingUncheckedUpdateManyWithoutOrganizationNestedInput
 }
 
 export type OrganizationCreateWithoutNotificationsInput = {
@@ -5355,6 +5763,9 @@ export type OrganizationCreateWithoutNotificationsInput = {
   name: string
   slug: string
   legalName?: string | null
+  businessType?: string | null
+  industry?: string | null
+  website?: string | null
   email?: string | null
   phone?: string | null
   country?: string
@@ -5399,6 +5810,7 @@ export type OrganizationCreateWithoutNotificationsInput = {
   quickReplies?: Prisma.QuickReplyCreateNestedManyWithoutOrganizationInput
   inboxSettings?: Prisma.InboxSettingsCreateNestedOneWithoutOrganizationInput
   apiKeys?: Prisma.ApiKeyCreateNestedManyWithoutOrganizationInput
+  apiIdempotencyKeys?: Prisma.ApiIdempotencyKeyCreateNestedManyWithoutOrganizationInput
   webhookEndpoints?: Prisma.WebhookEndpointCreateNestedManyWithoutOrganizationInput
   adReferrals?: Prisma.AdReferralCreateNestedManyWithoutOrganizationInput
   segments?: Prisma.SegmentCreateNestedManyWithoutOrganizationInput
@@ -5408,6 +5820,7 @@ export type OrganizationCreateWithoutNotificationsInput = {
   trackedLinks?: Prisma.TrackedLinkCreateNestedManyWithoutOrganizationInput
   invitations?: Prisma.InvitationCreateNestedManyWithoutOrganizationInput
   instagramAccounts?: Prisma.InstagramAccountCreateNestedManyWithoutOrganizationInput
+  propertyListings?: Prisma.PropertyListingCreateNestedManyWithoutOrganizationInput
 }
 
 export type OrganizationUncheckedCreateWithoutNotificationsInput = {
@@ -5415,6 +5828,9 @@ export type OrganizationUncheckedCreateWithoutNotificationsInput = {
   name: string
   slug: string
   legalName?: string | null
+  businessType?: string | null
+  industry?: string | null
+  website?: string | null
   email?: string | null
   phone?: string | null
   country?: string
@@ -5459,6 +5875,7 @@ export type OrganizationUncheckedCreateWithoutNotificationsInput = {
   quickReplies?: Prisma.QuickReplyUncheckedCreateNestedManyWithoutOrganizationInput
   inboxSettings?: Prisma.InboxSettingsUncheckedCreateNestedOneWithoutOrganizationInput
   apiKeys?: Prisma.ApiKeyUncheckedCreateNestedManyWithoutOrganizationInput
+  apiIdempotencyKeys?: Prisma.ApiIdempotencyKeyUncheckedCreateNestedManyWithoutOrganizationInput
   webhookEndpoints?: Prisma.WebhookEndpointUncheckedCreateNestedManyWithoutOrganizationInput
   adReferrals?: Prisma.AdReferralUncheckedCreateNestedManyWithoutOrganizationInput
   segments?: Prisma.SegmentUncheckedCreateNestedManyWithoutOrganizationInput
@@ -5468,6 +5885,7 @@ export type OrganizationUncheckedCreateWithoutNotificationsInput = {
   trackedLinks?: Prisma.TrackedLinkUncheckedCreateNestedManyWithoutOrganizationInput
   invitations?: Prisma.InvitationUncheckedCreateNestedManyWithoutOrganizationInput
   instagramAccounts?: Prisma.InstagramAccountUncheckedCreateNestedManyWithoutOrganizationInput
+  propertyListings?: Prisma.PropertyListingUncheckedCreateNestedManyWithoutOrganizationInput
 }
 
 export type OrganizationCreateOrConnectWithoutNotificationsInput = {
@@ -5491,6 +5909,9 @@ export type OrganizationUpdateWithoutNotificationsInput = {
   name?: Prisma.StringFieldUpdateOperationsInput | string
   slug?: Prisma.StringFieldUpdateOperationsInput | string
   legalName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  businessType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  industry?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  website?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   country?: Prisma.StringFieldUpdateOperationsInput | string
@@ -5535,6 +5956,7 @@ export type OrganizationUpdateWithoutNotificationsInput = {
   quickReplies?: Prisma.QuickReplyUpdateManyWithoutOrganizationNestedInput
   inboxSettings?: Prisma.InboxSettingsUpdateOneWithoutOrganizationNestedInput
   apiKeys?: Prisma.ApiKeyUpdateManyWithoutOrganizationNestedInput
+  apiIdempotencyKeys?: Prisma.ApiIdempotencyKeyUpdateManyWithoutOrganizationNestedInput
   webhookEndpoints?: Prisma.WebhookEndpointUpdateManyWithoutOrganizationNestedInput
   adReferrals?: Prisma.AdReferralUpdateManyWithoutOrganizationNestedInput
   segments?: Prisma.SegmentUpdateManyWithoutOrganizationNestedInput
@@ -5544,6 +5966,7 @@ export type OrganizationUpdateWithoutNotificationsInput = {
   trackedLinks?: Prisma.TrackedLinkUpdateManyWithoutOrganizationNestedInput
   invitations?: Prisma.InvitationUpdateManyWithoutOrganizationNestedInput
   instagramAccounts?: Prisma.InstagramAccountUpdateManyWithoutOrganizationNestedInput
+  propertyListings?: Prisma.PropertyListingUpdateManyWithoutOrganizationNestedInput
 }
 
 export type OrganizationUncheckedUpdateWithoutNotificationsInput = {
@@ -5551,6 +5974,9 @@ export type OrganizationUncheckedUpdateWithoutNotificationsInput = {
   name?: Prisma.StringFieldUpdateOperationsInput | string
   slug?: Prisma.StringFieldUpdateOperationsInput | string
   legalName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  businessType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  industry?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  website?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   country?: Prisma.StringFieldUpdateOperationsInput | string
@@ -5595,6 +6021,7 @@ export type OrganizationUncheckedUpdateWithoutNotificationsInput = {
   quickReplies?: Prisma.QuickReplyUncheckedUpdateManyWithoutOrganizationNestedInput
   inboxSettings?: Prisma.InboxSettingsUncheckedUpdateOneWithoutOrganizationNestedInput
   apiKeys?: Prisma.ApiKeyUncheckedUpdateManyWithoutOrganizationNestedInput
+  apiIdempotencyKeys?: Prisma.ApiIdempotencyKeyUncheckedUpdateManyWithoutOrganizationNestedInput
   webhookEndpoints?: Prisma.WebhookEndpointUncheckedUpdateManyWithoutOrganizationNestedInput
   adReferrals?: Prisma.AdReferralUncheckedUpdateManyWithoutOrganizationNestedInput
   segments?: Prisma.SegmentUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -5604,6 +6031,7 @@ export type OrganizationUncheckedUpdateWithoutNotificationsInput = {
   trackedLinks?: Prisma.TrackedLinkUncheckedUpdateManyWithoutOrganizationNestedInput
   invitations?: Prisma.InvitationUncheckedUpdateManyWithoutOrganizationNestedInput
   instagramAccounts?: Prisma.InstagramAccountUncheckedUpdateManyWithoutOrganizationNestedInput
+  propertyListings?: Prisma.PropertyListingUncheckedUpdateManyWithoutOrganizationNestedInput
 }
 
 export type OrganizationCreateWithoutAuditLogsInput = {
@@ -5611,6 +6039,9 @@ export type OrganizationCreateWithoutAuditLogsInput = {
   name: string
   slug: string
   legalName?: string | null
+  businessType?: string | null
+  industry?: string | null
+  website?: string | null
   email?: string | null
   phone?: string | null
   country?: string
@@ -5655,6 +6086,7 @@ export type OrganizationCreateWithoutAuditLogsInput = {
   quickReplies?: Prisma.QuickReplyCreateNestedManyWithoutOrganizationInput
   inboxSettings?: Prisma.InboxSettingsCreateNestedOneWithoutOrganizationInput
   apiKeys?: Prisma.ApiKeyCreateNestedManyWithoutOrganizationInput
+  apiIdempotencyKeys?: Prisma.ApiIdempotencyKeyCreateNestedManyWithoutOrganizationInput
   webhookEndpoints?: Prisma.WebhookEndpointCreateNestedManyWithoutOrganizationInput
   adReferrals?: Prisma.AdReferralCreateNestedManyWithoutOrganizationInput
   segments?: Prisma.SegmentCreateNestedManyWithoutOrganizationInput
@@ -5664,6 +6096,7 @@ export type OrganizationCreateWithoutAuditLogsInput = {
   trackedLinks?: Prisma.TrackedLinkCreateNestedManyWithoutOrganizationInput
   invitations?: Prisma.InvitationCreateNestedManyWithoutOrganizationInput
   instagramAccounts?: Prisma.InstagramAccountCreateNestedManyWithoutOrganizationInput
+  propertyListings?: Prisma.PropertyListingCreateNestedManyWithoutOrganizationInput
 }
 
 export type OrganizationUncheckedCreateWithoutAuditLogsInput = {
@@ -5671,6 +6104,9 @@ export type OrganizationUncheckedCreateWithoutAuditLogsInput = {
   name: string
   slug: string
   legalName?: string | null
+  businessType?: string | null
+  industry?: string | null
+  website?: string | null
   email?: string | null
   phone?: string | null
   country?: string
@@ -5715,6 +6151,7 @@ export type OrganizationUncheckedCreateWithoutAuditLogsInput = {
   quickReplies?: Prisma.QuickReplyUncheckedCreateNestedManyWithoutOrganizationInput
   inboxSettings?: Prisma.InboxSettingsUncheckedCreateNestedOneWithoutOrganizationInput
   apiKeys?: Prisma.ApiKeyUncheckedCreateNestedManyWithoutOrganizationInput
+  apiIdempotencyKeys?: Prisma.ApiIdempotencyKeyUncheckedCreateNestedManyWithoutOrganizationInput
   webhookEndpoints?: Prisma.WebhookEndpointUncheckedCreateNestedManyWithoutOrganizationInput
   adReferrals?: Prisma.AdReferralUncheckedCreateNestedManyWithoutOrganizationInput
   segments?: Prisma.SegmentUncheckedCreateNestedManyWithoutOrganizationInput
@@ -5724,6 +6161,7 @@ export type OrganizationUncheckedCreateWithoutAuditLogsInput = {
   trackedLinks?: Prisma.TrackedLinkUncheckedCreateNestedManyWithoutOrganizationInput
   invitations?: Prisma.InvitationUncheckedCreateNestedManyWithoutOrganizationInput
   instagramAccounts?: Prisma.InstagramAccountUncheckedCreateNestedManyWithoutOrganizationInput
+  propertyListings?: Prisma.PropertyListingUncheckedCreateNestedManyWithoutOrganizationInput
 }
 
 export type OrganizationCreateOrConnectWithoutAuditLogsInput = {
@@ -5747,6 +6185,9 @@ export type OrganizationUpdateWithoutAuditLogsInput = {
   name?: Prisma.StringFieldUpdateOperationsInput | string
   slug?: Prisma.StringFieldUpdateOperationsInput | string
   legalName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  businessType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  industry?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  website?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   country?: Prisma.StringFieldUpdateOperationsInput | string
@@ -5791,6 +6232,7 @@ export type OrganizationUpdateWithoutAuditLogsInput = {
   quickReplies?: Prisma.QuickReplyUpdateManyWithoutOrganizationNestedInput
   inboxSettings?: Prisma.InboxSettingsUpdateOneWithoutOrganizationNestedInput
   apiKeys?: Prisma.ApiKeyUpdateManyWithoutOrganizationNestedInput
+  apiIdempotencyKeys?: Prisma.ApiIdempotencyKeyUpdateManyWithoutOrganizationNestedInput
   webhookEndpoints?: Prisma.WebhookEndpointUpdateManyWithoutOrganizationNestedInput
   adReferrals?: Prisma.AdReferralUpdateManyWithoutOrganizationNestedInput
   segments?: Prisma.SegmentUpdateManyWithoutOrganizationNestedInput
@@ -5800,6 +6242,7 @@ export type OrganizationUpdateWithoutAuditLogsInput = {
   trackedLinks?: Prisma.TrackedLinkUpdateManyWithoutOrganizationNestedInput
   invitations?: Prisma.InvitationUpdateManyWithoutOrganizationNestedInput
   instagramAccounts?: Prisma.InstagramAccountUpdateManyWithoutOrganizationNestedInput
+  propertyListings?: Prisma.PropertyListingUpdateManyWithoutOrganizationNestedInput
 }
 
 export type OrganizationUncheckedUpdateWithoutAuditLogsInput = {
@@ -5807,6 +6250,9 @@ export type OrganizationUncheckedUpdateWithoutAuditLogsInput = {
   name?: Prisma.StringFieldUpdateOperationsInput | string
   slug?: Prisma.StringFieldUpdateOperationsInput | string
   legalName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  businessType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  industry?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  website?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   country?: Prisma.StringFieldUpdateOperationsInput | string
@@ -5851,6 +6297,7 @@ export type OrganizationUncheckedUpdateWithoutAuditLogsInput = {
   quickReplies?: Prisma.QuickReplyUncheckedUpdateManyWithoutOrganizationNestedInput
   inboxSettings?: Prisma.InboxSettingsUncheckedUpdateOneWithoutOrganizationNestedInput
   apiKeys?: Prisma.ApiKeyUncheckedUpdateManyWithoutOrganizationNestedInput
+  apiIdempotencyKeys?: Prisma.ApiIdempotencyKeyUncheckedUpdateManyWithoutOrganizationNestedInput
   webhookEndpoints?: Prisma.WebhookEndpointUncheckedUpdateManyWithoutOrganizationNestedInput
   adReferrals?: Prisma.AdReferralUncheckedUpdateManyWithoutOrganizationNestedInput
   segments?: Prisma.SegmentUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -5860,6 +6307,7 @@ export type OrganizationUncheckedUpdateWithoutAuditLogsInput = {
   trackedLinks?: Prisma.TrackedLinkUncheckedUpdateManyWithoutOrganizationNestedInput
   invitations?: Prisma.InvitationUncheckedUpdateManyWithoutOrganizationNestedInput
   instagramAccounts?: Prisma.InstagramAccountUncheckedUpdateManyWithoutOrganizationNestedInput
+  propertyListings?: Prisma.PropertyListingUncheckedUpdateManyWithoutOrganizationNestedInput
 }
 
 export type OrganizationCreateWithoutSupportTicketsInput = {
@@ -5867,6 +6315,9 @@ export type OrganizationCreateWithoutSupportTicketsInput = {
   name: string
   slug: string
   legalName?: string | null
+  businessType?: string | null
+  industry?: string | null
+  website?: string | null
   email?: string | null
   phone?: string | null
   country?: string
@@ -5911,6 +6362,7 @@ export type OrganizationCreateWithoutSupportTicketsInput = {
   quickReplies?: Prisma.QuickReplyCreateNestedManyWithoutOrganizationInput
   inboxSettings?: Prisma.InboxSettingsCreateNestedOneWithoutOrganizationInput
   apiKeys?: Prisma.ApiKeyCreateNestedManyWithoutOrganizationInput
+  apiIdempotencyKeys?: Prisma.ApiIdempotencyKeyCreateNestedManyWithoutOrganizationInput
   webhookEndpoints?: Prisma.WebhookEndpointCreateNestedManyWithoutOrganizationInput
   adReferrals?: Prisma.AdReferralCreateNestedManyWithoutOrganizationInput
   segments?: Prisma.SegmentCreateNestedManyWithoutOrganizationInput
@@ -5920,6 +6372,7 @@ export type OrganizationCreateWithoutSupportTicketsInput = {
   trackedLinks?: Prisma.TrackedLinkCreateNestedManyWithoutOrganizationInput
   invitations?: Prisma.InvitationCreateNestedManyWithoutOrganizationInput
   instagramAccounts?: Prisma.InstagramAccountCreateNestedManyWithoutOrganizationInput
+  propertyListings?: Prisma.PropertyListingCreateNestedManyWithoutOrganizationInput
 }
 
 export type OrganizationUncheckedCreateWithoutSupportTicketsInput = {
@@ -5927,6 +6380,9 @@ export type OrganizationUncheckedCreateWithoutSupportTicketsInput = {
   name: string
   slug: string
   legalName?: string | null
+  businessType?: string | null
+  industry?: string | null
+  website?: string | null
   email?: string | null
   phone?: string | null
   country?: string
@@ -5971,6 +6427,7 @@ export type OrganizationUncheckedCreateWithoutSupportTicketsInput = {
   quickReplies?: Prisma.QuickReplyUncheckedCreateNestedManyWithoutOrganizationInput
   inboxSettings?: Prisma.InboxSettingsUncheckedCreateNestedOneWithoutOrganizationInput
   apiKeys?: Prisma.ApiKeyUncheckedCreateNestedManyWithoutOrganizationInput
+  apiIdempotencyKeys?: Prisma.ApiIdempotencyKeyUncheckedCreateNestedManyWithoutOrganizationInput
   webhookEndpoints?: Prisma.WebhookEndpointUncheckedCreateNestedManyWithoutOrganizationInput
   adReferrals?: Prisma.AdReferralUncheckedCreateNestedManyWithoutOrganizationInput
   segments?: Prisma.SegmentUncheckedCreateNestedManyWithoutOrganizationInput
@@ -5980,6 +6437,7 @@ export type OrganizationUncheckedCreateWithoutSupportTicketsInput = {
   trackedLinks?: Prisma.TrackedLinkUncheckedCreateNestedManyWithoutOrganizationInput
   invitations?: Prisma.InvitationUncheckedCreateNestedManyWithoutOrganizationInput
   instagramAccounts?: Prisma.InstagramAccountUncheckedCreateNestedManyWithoutOrganizationInput
+  propertyListings?: Prisma.PropertyListingUncheckedCreateNestedManyWithoutOrganizationInput
 }
 
 export type OrganizationCreateOrConnectWithoutSupportTicketsInput = {
@@ -6003,6 +6461,9 @@ export type OrganizationUpdateWithoutSupportTicketsInput = {
   name?: Prisma.StringFieldUpdateOperationsInput | string
   slug?: Prisma.StringFieldUpdateOperationsInput | string
   legalName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  businessType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  industry?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  website?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   country?: Prisma.StringFieldUpdateOperationsInput | string
@@ -6047,6 +6508,7 @@ export type OrganizationUpdateWithoutSupportTicketsInput = {
   quickReplies?: Prisma.QuickReplyUpdateManyWithoutOrganizationNestedInput
   inboxSettings?: Prisma.InboxSettingsUpdateOneWithoutOrganizationNestedInput
   apiKeys?: Prisma.ApiKeyUpdateManyWithoutOrganizationNestedInput
+  apiIdempotencyKeys?: Prisma.ApiIdempotencyKeyUpdateManyWithoutOrganizationNestedInput
   webhookEndpoints?: Prisma.WebhookEndpointUpdateManyWithoutOrganizationNestedInput
   adReferrals?: Prisma.AdReferralUpdateManyWithoutOrganizationNestedInput
   segments?: Prisma.SegmentUpdateManyWithoutOrganizationNestedInput
@@ -6056,6 +6518,7 @@ export type OrganizationUpdateWithoutSupportTicketsInput = {
   trackedLinks?: Prisma.TrackedLinkUpdateManyWithoutOrganizationNestedInput
   invitations?: Prisma.InvitationUpdateManyWithoutOrganizationNestedInput
   instagramAccounts?: Prisma.InstagramAccountUpdateManyWithoutOrganizationNestedInput
+  propertyListings?: Prisma.PropertyListingUpdateManyWithoutOrganizationNestedInput
 }
 
 export type OrganizationUncheckedUpdateWithoutSupportTicketsInput = {
@@ -6063,6 +6526,9 @@ export type OrganizationUncheckedUpdateWithoutSupportTicketsInput = {
   name?: Prisma.StringFieldUpdateOperationsInput | string
   slug?: Prisma.StringFieldUpdateOperationsInput | string
   legalName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  businessType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  industry?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  website?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   country?: Prisma.StringFieldUpdateOperationsInput | string
@@ -6107,6 +6573,7 @@ export type OrganizationUncheckedUpdateWithoutSupportTicketsInput = {
   quickReplies?: Prisma.QuickReplyUncheckedUpdateManyWithoutOrganizationNestedInput
   inboxSettings?: Prisma.InboxSettingsUncheckedUpdateOneWithoutOrganizationNestedInput
   apiKeys?: Prisma.ApiKeyUncheckedUpdateManyWithoutOrganizationNestedInput
+  apiIdempotencyKeys?: Prisma.ApiIdempotencyKeyUncheckedUpdateManyWithoutOrganizationNestedInput
   webhookEndpoints?: Prisma.WebhookEndpointUncheckedUpdateManyWithoutOrganizationNestedInput
   adReferrals?: Prisma.AdReferralUncheckedUpdateManyWithoutOrganizationNestedInput
   segments?: Prisma.SegmentUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -6116,6 +6583,7 @@ export type OrganizationUncheckedUpdateWithoutSupportTicketsInput = {
   trackedLinks?: Prisma.TrackedLinkUncheckedUpdateManyWithoutOrganizationNestedInput
   invitations?: Prisma.InvitationUncheckedUpdateManyWithoutOrganizationNestedInput
   instagramAccounts?: Prisma.InstagramAccountUncheckedUpdateManyWithoutOrganizationNestedInput
+  propertyListings?: Prisma.PropertyListingUncheckedUpdateManyWithoutOrganizationNestedInput
 }
 
 export type OrganizationCreateWithoutQuickRepliesInput = {
@@ -6123,6 +6591,9 @@ export type OrganizationCreateWithoutQuickRepliesInput = {
   name: string
   slug: string
   legalName?: string | null
+  businessType?: string | null
+  industry?: string | null
+  website?: string | null
   email?: string | null
   phone?: string | null
   country?: string
@@ -6167,6 +6638,7 @@ export type OrganizationCreateWithoutQuickRepliesInput = {
   webhookEvents?: Prisma.WebhookEventCreateNestedManyWithoutOrganizationInput
   inboxSettings?: Prisma.InboxSettingsCreateNestedOneWithoutOrganizationInput
   apiKeys?: Prisma.ApiKeyCreateNestedManyWithoutOrganizationInput
+  apiIdempotencyKeys?: Prisma.ApiIdempotencyKeyCreateNestedManyWithoutOrganizationInput
   webhookEndpoints?: Prisma.WebhookEndpointCreateNestedManyWithoutOrganizationInput
   adReferrals?: Prisma.AdReferralCreateNestedManyWithoutOrganizationInput
   segments?: Prisma.SegmentCreateNestedManyWithoutOrganizationInput
@@ -6176,6 +6648,7 @@ export type OrganizationCreateWithoutQuickRepliesInput = {
   trackedLinks?: Prisma.TrackedLinkCreateNestedManyWithoutOrganizationInput
   invitations?: Prisma.InvitationCreateNestedManyWithoutOrganizationInput
   instagramAccounts?: Prisma.InstagramAccountCreateNestedManyWithoutOrganizationInput
+  propertyListings?: Prisma.PropertyListingCreateNestedManyWithoutOrganizationInput
 }
 
 export type OrganizationUncheckedCreateWithoutQuickRepliesInput = {
@@ -6183,6 +6656,9 @@ export type OrganizationUncheckedCreateWithoutQuickRepliesInput = {
   name: string
   slug: string
   legalName?: string | null
+  businessType?: string | null
+  industry?: string | null
+  website?: string | null
   email?: string | null
   phone?: string | null
   country?: string
@@ -6227,6 +6703,7 @@ export type OrganizationUncheckedCreateWithoutQuickRepliesInput = {
   webhookEvents?: Prisma.WebhookEventUncheckedCreateNestedManyWithoutOrganizationInput
   inboxSettings?: Prisma.InboxSettingsUncheckedCreateNestedOneWithoutOrganizationInput
   apiKeys?: Prisma.ApiKeyUncheckedCreateNestedManyWithoutOrganizationInput
+  apiIdempotencyKeys?: Prisma.ApiIdempotencyKeyUncheckedCreateNestedManyWithoutOrganizationInput
   webhookEndpoints?: Prisma.WebhookEndpointUncheckedCreateNestedManyWithoutOrganizationInput
   adReferrals?: Prisma.AdReferralUncheckedCreateNestedManyWithoutOrganizationInput
   segments?: Prisma.SegmentUncheckedCreateNestedManyWithoutOrganizationInput
@@ -6236,6 +6713,7 @@ export type OrganizationUncheckedCreateWithoutQuickRepliesInput = {
   trackedLinks?: Prisma.TrackedLinkUncheckedCreateNestedManyWithoutOrganizationInput
   invitations?: Prisma.InvitationUncheckedCreateNestedManyWithoutOrganizationInput
   instagramAccounts?: Prisma.InstagramAccountUncheckedCreateNestedManyWithoutOrganizationInput
+  propertyListings?: Prisma.PropertyListingUncheckedCreateNestedManyWithoutOrganizationInput
 }
 
 export type OrganizationCreateOrConnectWithoutQuickRepliesInput = {
@@ -6259,6 +6737,9 @@ export type OrganizationUpdateWithoutQuickRepliesInput = {
   name?: Prisma.StringFieldUpdateOperationsInput | string
   slug?: Prisma.StringFieldUpdateOperationsInput | string
   legalName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  businessType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  industry?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  website?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   country?: Prisma.StringFieldUpdateOperationsInput | string
@@ -6303,6 +6784,7 @@ export type OrganizationUpdateWithoutQuickRepliesInput = {
   webhookEvents?: Prisma.WebhookEventUpdateManyWithoutOrganizationNestedInput
   inboxSettings?: Prisma.InboxSettingsUpdateOneWithoutOrganizationNestedInput
   apiKeys?: Prisma.ApiKeyUpdateManyWithoutOrganizationNestedInput
+  apiIdempotencyKeys?: Prisma.ApiIdempotencyKeyUpdateManyWithoutOrganizationNestedInput
   webhookEndpoints?: Prisma.WebhookEndpointUpdateManyWithoutOrganizationNestedInput
   adReferrals?: Prisma.AdReferralUpdateManyWithoutOrganizationNestedInput
   segments?: Prisma.SegmentUpdateManyWithoutOrganizationNestedInput
@@ -6312,6 +6794,7 @@ export type OrganizationUpdateWithoutQuickRepliesInput = {
   trackedLinks?: Prisma.TrackedLinkUpdateManyWithoutOrganizationNestedInput
   invitations?: Prisma.InvitationUpdateManyWithoutOrganizationNestedInput
   instagramAccounts?: Prisma.InstagramAccountUpdateManyWithoutOrganizationNestedInput
+  propertyListings?: Prisma.PropertyListingUpdateManyWithoutOrganizationNestedInput
 }
 
 export type OrganizationUncheckedUpdateWithoutQuickRepliesInput = {
@@ -6319,6 +6802,9 @@ export type OrganizationUncheckedUpdateWithoutQuickRepliesInput = {
   name?: Prisma.StringFieldUpdateOperationsInput | string
   slug?: Prisma.StringFieldUpdateOperationsInput | string
   legalName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  businessType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  industry?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  website?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   country?: Prisma.StringFieldUpdateOperationsInput | string
@@ -6363,6 +6849,7 @@ export type OrganizationUncheckedUpdateWithoutQuickRepliesInput = {
   webhookEvents?: Prisma.WebhookEventUncheckedUpdateManyWithoutOrganizationNestedInput
   inboxSettings?: Prisma.InboxSettingsUncheckedUpdateOneWithoutOrganizationNestedInput
   apiKeys?: Prisma.ApiKeyUncheckedUpdateManyWithoutOrganizationNestedInput
+  apiIdempotencyKeys?: Prisma.ApiIdempotencyKeyUncheckedUpdateManyWithoutOrganizationNestedInput
   webhookEndpoints?: Prisma.WebhookEndpointUncheckedUpdateManyWithoutOrganizationNestedInput
   adReferrals?: Prisma.AdReferralUncheckedUpdateManyWithoutOrganizationNestedInput
   segments?: Prisma.SegmentUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -6372,6 +6859,7 @@ export type OrganizationUncheckedUpdateWithoutQuickRepliesInput = {
   trackedLinks?: Prisma.TrackedLinkUncheckedUpdateManyWithoutOrganizationNestedInput
   invitations?: Prisma.InvitationUncheckedUpdateManyWithoutOrganizationNestedInput
   instagramAccounts?: Prisma.InstagramAccountUncheckedUpdateManyWithoutOrganizationNestedInput
+  propertyListings?: Prisma.PropertyListingUncheckedUpdateManyWithoutOrganizationNestedInput
 }
 
 export type OrganizationCreateWithoutInboxSettingsInput = {
@@ -6379,6 +6867,9 @@ export type OrganizationCreateWithoutInboxSettingsInput = {
   name: string
   slug: string
   legalName?: string | null
+  businessType?: string | null
+  industry?: string | null
+  website?: string | null
   email?: string | null
   phone?: string | null
   country?: string
@@ -6423,6 +6914,7 @@ export type OrganizationCreateWithoutInboxSettingsInput = {
   webhookEvents?: Prisma.WebhookEventCreateNestedManyWithoutOrganizationInput
   quickReplies?: Prisma.QuickReplyCreateNestedManyWithoutOrganizationInput
   apiKeys?: Prisma.ApiKeyCreateNestedManyWithoutOrganizationInput
+  apiIdempotencyKeys?: Prisma.ApiIdempotencyKeyCreateNestedManyWithoutOrganizationInput
   webhookEndpoints?: Prisma.WebhookEndpointCreateNestedManyWithoutOrganizationInput
   adReferrals?: Prisma.AdReferralCreateNestedManyWithoutOrganizationInput
   segments?: Prisma.SegmentCreateNestedManyWithoutOrganizationInput
@@ -6432,6 +6924,7 @@ export type OrganizationCreateWithoutInboxSettingsInput = {
   trackedLinks?: Prisma.TrackedLinkCreateNestedManyWithoutOrganizationInput
   invitations?: Prisma.InvitationCreateNestedManyWithoutOrganizationInput
   instagramAccounts?: Prisma.InstagramAccountCreateNestedManyWithoutOrganizationInput
+  propertyListings?: Prisma.PropertyListingCreateNestedManyWithoutOrganizationInput
 }
 
 export type OrganizationUncheckedCreateWithoutInboxSettingsInput = {
@@ -6439,6 +6932,9 @@ export type OrganizationUncheckedCreateWithoutInboxSettingsInput = {
   name: string
   slug: string
   legalName?: string | null
+  businessType?: string | null
+  industry?: string | null
+  website?: string | null
   email?: string | null
   phone?: string | null
   country?: string
@@ -6483,6 +6979,7 @@ export type OrganizationUncheckedCreateWithoutInboxSettingsInput = {
   webhookEvents?: Prisma.WebhookEventUncheckedCreateNestedManyWithoutOrganizationInput
   quickReplies?: Prisma.QuickReplyUncheckedCreateNestedManyWithoutOrganizationInput
   apiKeys?: Prisma.ApiKeyUncheckedCreateNestedManyWithoutOrganizationInput
+  apiIdempotencyKeys?: Prisma.ApiIdempotencyKeyUncheckedCreateNestedManyWithoutOrganizationInput
   webhookEndpoints?: Prisma.WebhookEndpointUncheckedCreateNestedManyWithoutOrganizationInput
   adReferrals?: Prisma.AdReferralUncheckedCreateNestedManyWithoutOrganizationInput
   segments?: Prisma.SegmentUncheckedCreateNestedManyWithoutOrganizationInput
@@ -6492,6 +6989,7 @@ export type OrganizationUncheckedCreateWithoutInboxSettingsInput = {
   trackedLinks?: Prisma.TrackedLinkUncheckedCreateNestedManyWithoutOrganizationInput
   invitations?: Prisma.InvitationUncheckedCreateNestedManyWithoutOrganizationInput
   instagramAccounts?: Prisma.InstagramAccountUncheckedCreateNestedManyWithoutOrganizationInput
+  propertyListings?: Prisma.PropertyListingUncheckedCreateNestedManyWithoutOrganizationInput
 }
 
 export type OrganizationCreateOrConnectWithoutInboxSettingsInput = {
@@ -6515,6 +7013,9 @@ export type OrganizationUpdateWithoutInboxSettingsInput = {
   name?: Prisma.StringFieldUpdateOperationsInput | string
   slug?: Prisma.StringFieldUpdateOperationsInput | string
   legalName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  businessType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  industry?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  website?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   country?: Prisma.StringFieldUpdateOperationsInput | string
@@ -6559,6 +7060,7 @@ export type OrganizationUpdateWithoutInboxSettingsInput = {
   webhookEvents?: Prisma.WebhookEventUpdateManyWithoutOrganizationNestedInput
   quickReplies?: Prisma.QuickReplyUpdateManyWithoutOrganizationNestedInput
   apiKeys?: Prisma.ApiKeyUpdateManyWithoutOrganizationNestedInput
+  apiIdempotencyKeys?: Prisma.ApiIdempotencyKeyUpdateManyWithoutOrganizationNestedInput
   webhookEndpoints?: Prisma.WebhookEndpointUpdateManyWithoutOrganizationNestedInput
   adReferrals?: Prisma.AdReferralUpdateManyWithoutOrganizationNestedInput
   segments?: Prisma.SegmentUpdateManyWithoutOrganizationNestedInput
@@ -6568,6 +7070,7 @@ export type OrganizationUpdateWithoutInboxSettingsInput = {
   trackedLinks?: Prisma.TrackedLinkUpdateManyWithoutOrganizationNestedInput
   invitations?: Prisma.InvitationUpdateManyWithoutOrganizationNestedInput
   instagramAccounts?: Prisma.InstagramAccountUpdateManyWithoutOrganizationNestedInput
+  propertyListings?: Prisma.PropertyListingUpdateManyWithoutOrganizationNestedInput
 }
 
 export type OrganizationUncheckedUpdateWithoutInboxSettingsInput = {
@@ -6575,6 +7078,9 @@ export type OrganizationUncheckedUpdateWithoutInboxSettingsInput = {
   name?: Prisma.StringFieldUpdateOperationsInput | string
   slug?: Prisma.StringFieldUpdateOperationsInput | string
   legalName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  businessType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  industry?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  website?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   country?: Prisma.StringFieldUpdateOperationsInput | string
@@ -6619,6 +7125,7 @@ export type OrganizationUncheckedUpdateWithoutInboxSettingsInput = {
   webhookEvents?: Prisma.WebhookEventUncheckedUpdateManyWithoutOrganizationNestedInput
   quickReplies?: Prisma.QuickReplyUncheckedUpdateManyWithoutOrganizationNestedInput
   apiKeys?: Prisma.ApiKeyUncheckedUpdateManyWithoutOrganizationNestedInput
+  apiIdempotencyKeys?: Prisma.ApiIdempotencyKeyUncheckedUpdateManyWithoutOrganizationNestedInput
   webhookEndpoints?: Prisma.WebhookEndpointUncheckedUpdateManyWithoutOrganizationNestedInput
   adReferrals?: Prisma.AdReferralUncheckedUpdateManyWithoutOrganizationNestedInput
   segments?: Prisma.SegmentUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -6628,6 +7135,7 @@ export type OrganizationUncheckedUpdateWithoutInboxSettingsInput = {
   trackedLinks?: Prisma.TrackedLinkUncheckedUpdateManyWithoutOrganizationNestedInput
   invitations?: Prisma.InvitationUncheckedUpdateManyWithoutOrganizationNestedInput
   instagramAccounts?: Prisma.InstagramAccountUncheckedUpdateManyWithoutOrganizationNestedInput
+  propertyListings?: Prisma.PropertyListingUncheckedUpdateManyWithoutOrganizationNestedInput
 }
 
 export type OrganizationCreateWithoutApiKeysInput = {
@@ -6635,6 +7143,9 @@ export type OrganizationCreateWithoutApiKeysInput = {
   name: string
   slug: string
   legalName?: string | null
+  businessType?: string | null
+  industry?: string | null
+  website?: string | null
   email?: string | null
   phone?: string | null
   country?: string
@@ -6679,6 +7190,7 @@ export type OrganizationCreateWithoutApiKeysInput = {
   webhookEvents?: Prisma.WebhookEventCreateNestedManyWithoutOrganizationInput
   quickReplies?: Prisma.QuickReplyCreateNestedManyWithoutOrganizationInput
   inboxSettings?: Prisma.InboxSettingsCreateNestedOneWithoutOrganizationInput
+  apiIdempotencyKeys?: Prisma.ApiIdempotencyKeyCreateNestedManyWithoutOrganizationInput
   webhookEndpoints?: Prisma.WebhookEndpointCreateNestedManyWithoutOrganizationInput
   adReferrals?: Prisma.AdReferralCreateNestedManyWithoutOrganizationInput
   segments?: Prisma.SegmentCreateNestedManyWithoutOrganizationInput
@@ -6688,6 +7200,7 @@ export type OrganizationCreateWithoutApiKeysInput = {
   trackedLinks?: Prisma.TrackedLinkCreateNestedManyWithoutOrganizationInput
   invitations?: Prisma.InvitationCreateNestedManyWithoutOrganizationInput
   instagramAccounts?: Prisma.InstagramAccountCreateNestedManyWithoutOrganizationInput
+  propertyListings?: Prisma.PropertyListingCreateNestedManyWithoutOrganizationInput
 }
 
 export type OrganizationUncheckedCreateWithoutApiKeysInput = {
@@ -6695,6 +7208,9 @@ export type OrganizationUncheckedCreateWithoutApiKeysInput = {
   name: string
   slug: string
   legalName?: string | null
+  businessType?: string | null
+  industry?: string | null
+  website?: string | null
   email?: string | null
   phone?: string | null
   country?: string
@@ -6739,6 +7255,7 @@ export type OrganizationUncheckedCreateWithoutApiKeysInput = {
   webhookEvents?: Prisma.WebhookEventUncheckedCreateNestedManyWithoutOrganizationInput
   quickReplies?: Prisma.QuickReplyUncheckedCreateNestedManyWithoutOrganizationInput
   inboxSettings?: Prisma.InboxSettingsUncheckedCreateNestedOneWithoutOrganizationInput
+  apiIdempotencyKeys?: Prisma.ApiIdempotencyKeyUncheckedCreateNestedManyWithoutOrganizationInput
   webhookEndpoints?: Prisma.WebhookEndpointUncheckedCreateNestedManyWithoutOrganizationInput
   adReferrals?: Prisma.AdReferralUncheckedCreateNestedManyWithoutOrganizationInput
   segments?: Prisma.SegmentUncheckedCreateNestedManyWithoutOrganizationInput
@@ -6748,6 +7265,7 @@ export type OrganizationUncheckedCreateWithoutApiKeysInput = {
   trackedLinks?: Prisma.TrackedLinkUncheckedCreateNestedManyWithoutOrganizationInput
   invitations?: Prisma.InvitationUncheckedCreateNestedManyWithoutOrganizationInput
   instagramAccounts?: Prisma.InstagramAccountUncheckedCreateNestedManyWithoutOrganizationInput
+  propertyListings?: Prisma.PropertyListingUncheckedCreateNestedManyWithoutOrganizationInput
 }
 
 export type OrganizationCreateOrConnectWithoutApiKeysInput = {
@@ -6771,6 +7289,9 @@ export type OrganizationUpdateWithoutApiKeysInput = {
   name?: Prisma.StringFieldUpdateOperationsInput | string
   slug?: Prisma.StringFieldUpdateOperationsInput | string
   legalName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  businessType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  industry?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  website?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   country?: Prisma.StringFieldUpdateOperationsInput | string
@@ -6815,6 +7336,7 @@ export type OrganizationUpdateWithoutApiKeysInput = {
   webhookEvents?: Prisma.WebhookEventUpdateManyWithoutOrganizationNestedInput
   quickReplies?: Prisma.QuickReplyUpdateManyWithoutOrganizationNestedInput
   inboxSettings?: Prisma.InboxSettingsUpdateOneWithoutOrganizationNestedInput
+  apiIdempotencyKeys?: Prisma.ApiIdempotencyKeyUpdateManyWithoutOrganizationNestedInput
   webhookEndpoints?: Prisma.WebhookEndpointUpdateManyWithoutOrganizationNestedInput
   adReferrals?: Prisma.AdReferralUpdateManyWithoutOrganizationNestedInput
   segments?: Prisma.SegmentUpdateManyWithoutOrganizationNestedInput
@@ -6824,6 +7346,7 @@ export type OrganizationUpdateWithoutApiKeysInput = {
   trackedLinks?: Prisma.TrackedLinkUpdateManyWithoutOrganizationNestedInput
   invitations?: Prisma.InvitationUpdateManyWithoutOrganizationNestedInput
   instagramAccounts?: Prisma.InstagramAccountUpdateManyWithoutOrganizationNestedInput
+  propertyListings?: Prisma.PropertyListingUpdateManyWithoutOrganizationNestedInput
 }
 
 export type OrganizationUncheckedUpdateWithoutApiKeysInput = {
@@ -6831,6 +7354,9 @@ export type OrganizationUncheckedUpdateWithoutApiKeysInput = {
   name?: Prisma.StringFieldUpdateOperationsInput | string
   slug?: Prisma.StringFieldUpdateOperationsInput | string
   legalName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  businessType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  industry?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  website?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   country?: Prisma.StringFieldUpdateOperationsInput | string
@@ -6875,6 +7401,7 @@ export type OrganizationUncheckedUpdateWithoutApiKeysInput = {
   webhookEvents?: Prisma.WebhookEventUncheckedUpdateManyWithoutOrganizationNestedInput
   quickReplies?: Prisma.QuickReplyUncheckedUpdateManyWithoutOrganizationNestedInput
   inboxSettings?: Prisma.InboxSettingsUncheckedUpdateOneWithoutOrganizationNestedInput
+  apiIdempotencyKeys?: Prisma.ApiIdempotencyKeyUncheckedUpdateManyWithoutOrganizationNestedInput
   webhookEndpoints?: Prisma.WebhookEndpointUncheckedUpdateManyWithoutOrganizationNestedInput
   adReferrals?: Prisma.AdReferralUncheckedUpdateManyWithoutOrganizationNestedInput
   segments?: Prisma.SegmentUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -6884,13 +7411,17 @@ export type OrganizationUncheckedUpdateWithoutApiKeysInput = {
   trackedLinks?: Prisma.TrackedLinkUncheckedUpdateManyWithoutOrganizationNestedInput
   invitations?: Prisma.InvitationUncheckedUpdateManyWithoutOrganizationNestedInput
   instagramAccounts?: Prisma.InstagramAccountUncheckedUpdateManyWithoutOrganizationNestedInput
+  propertyListings?: Prisma.PropertyListingUncheckedUpdateManyWithoutOrganizationNestedInput
 }
 
-export type OrganizationCreateWithoutWebhookEndpointsInput = {
+export type OrganizationCreateWithoutApiIdempotencyKeysInput = {
   id?: string
   name: string
   slug: string
   legalName?: string | null
+  businessType?: string | null
+  industry?: string | null
+  website?: string | null
   email?: string | null
   phone?: string | null
   country?: string
@@ -6936,6 +7467,7 @@ export type OrganizationCreateWithoutWebhookEndpointsInput = {
   quickReplies?: Prisma.QuickReplyCreateNestedManyWithoutOrganizationInput
   inboxSettings?: Prisma.InboxSettingsCreateNestedOneWithoutOrganizationInput
   apiKeys?: Prisma.ApiKeyCreateNestedManyWithoutOrganizationInput
+  webhookEndpoints?: Prisma.WebhookEndpointCreateNestedManyWithoutOrganizationInput
   adReferrals?: Prisma.AdReferralCreateNestedManyWithoutOrganizationInput
   segments?: Prisma.SegmentCreateNestedManyWithoutOrganizationInput
   walletTransactions?: Prisma.WalletTransactionCreateNestedManyWithoutOrganizationInput
@@ -6944,13 +7476,17 @@ export type OrganizationCreateWithoutWebhookEndpointsInput = {
   trackedLinks?: Prisma.TrackedLinkCreateNestedManyWithoutOrganizationInput
   invitations?: Prisma.InvitationCreateNestedManyWithoutOrganizationInput
   instagramAccounts?: Prisma.InstagramAccountCreateNestedManyWithoutOrganizationInput
+  propertyListings?: Prisma.PropertyListingCreateNestedManyWithoutOrganizationInput
 }
 
-export type OrganizationUncheckedCreateWithoutWebhookEndpointsInput = {
+export type OrganizationUncheckedCreateWithoutApiIdempotencyKeysInput = {
   id?: string
   name: string
   slug: string
   legalName?: string | null
+  businessType?: string | null
+  industry?: string | null
+  website?: string | null
   email?: string | null
   phone?: string | null
   country?: string
@@ -6996,6 +7532,7 @@ export type OrganizationUncheckedCreateWithoutWebhookEndpointsInput = {
   quickReplies?: Prisma.QuickReplyUncheckedCreateNestedManyWithoutOrganizationInput
   inboxSettings?: Prisma.InboxSettingsUncheckedCreateNestedOneWithoutOrganizationInput
   apiKeys?: Prisma.ApiKeyUncheckedCreateNestedManyWithoutOrganizationInput
+  webhookEndpoints?: Prisma.WebhookEndpointUncheckedCreateNestedManyWithoutOrganizationInput
   adReferrals?: Prisma.AdReferralUncheckedCreateNestedManyWithoutOrganizationInput
   segments?: Prisma.SegmentUncheckedCreateNestedManyWithoutOrganizationInput
   walletTransactions?: Prisma.WalletTransactionUncheckedCreateNestedManyWithoutOrganizationInput
@@ -7004,6 +7541,283 @@ export type OrganizationUncheckedCreateWithoutWebhookEndpointsInput = {
   trackedLinks?: Prisma.TrackedLinkUncheckedCreateNestedManyWithoutOrganizationInput
   invitations?: Prisma.InvitationUncheckedCreateNestedManyWithoutOrganizationInput
   instagramAccounts?: Prisma.InstagramAccountUncheckedCreateNestedManyWithoutOrganizationInput
+  propertyListings?: Prisma.PropertyListingUncheckedCreateNestedManyWithoutOrganizationInput
+}
+
+export type OrganizationCreateOrConnectWithoutApiIdempotencyKeysInput = {
+  where: Prisma.OrganizationWhereUniqueInput
+  create: Prisma.XOR<Prisma.OrganizationCreateWithoutApiIdempotencyKeysInput, Prisma.OrganizationUncheckedCreateWithoutApiIdempotencyKeysInput>
+}
+
+export type OrganizationUpsertWithoutApiIdempotencyKeysInput = {
+  update: Prisma.XOR<Prisma.OrganizationUpdateWithoutApiIdempotencyKeysInput, Prisma.OrganizationUncheckedUpdateWithoutApiIdempotencyKeysInput>
+  create: Prisma.XOR<Prisma.OrganizationCreateWithoutApiIdempotencyKeysInput, Prisma.OrganizationUncheckedCreateWithoutApiIdempotencyKeysInput>
+  where?: Prisma.OrganizationWhereInput
+}
+
+export type OrganizationUpdateToOneWithWhereWithoutApiIdempotencyKeysInput = {
+  where?: Prisma.OrganizationWhereInput
+  data: Prisma.XOR<Prisma.OrganizationUpdateWithoutApiIdempotencyKeysInput, Prisma.OrganizationUncheckedUpdateWithoutApiIdempotencyKeysInput>
+}
+
+export type OrganizationUpdateWithoutApiIdempotencyKeysInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  slug?: Prisma.StringFieldUpdateOperationsInput | string
+  legalName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  businessType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  industry?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  website?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  country?: Prisma.StringFieldUpdateOperationsInput | string
+  timezone?: Prisma.StringFieldUpdateOperationsInput | string
+  currency?: Prisma.StringFieldUpdateOperationsInput | string
+  gstin?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  state?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  billingAddress?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  billingCity?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  billingPostalCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  billingStateCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  walletBalance?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  billingExempt?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  partnerId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  messagingBillingMode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  lowBalanceAlertAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  status?: Prisma.EnumOrganizationStatusFieldUpdateOperationsInput | $Enums.OrganizationStatus
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  paymentAccounts?: Prisma.PaymentAccountUpdateManyWithoutOrganizationNestedInput
+  calls?: Prisma.CallUpdateManyWithoutOrganizationNestedInput
+  sitePages?: Prisma.SitePageUpdateManyWithoutOrganizationNestedInput
+  pageClicks?: Prisma.PageClickUpdateManyWithoutOrganizationNestedInput
+  partnerAccount?: Prisma.PartnerUpdateOneWithoutOrganizationNestedInput
+  memberships?: Prisma.MembershipUpdateManyWithoutOrganizationNestedInput
+  oauthStates?: Prisma.OAuthStateUpdateManyWithoutOrganizationNestedInput
+  metaConnections?: Prisma.MetaConnectionUpdateManyWithoutOrganizationNestedInput
+  wabas?: Prisma.WabaUpdateManyWithoutOrganizationNestedInput
+  onboarding?: Prisma.OnboardingUpdateOneWithoutOrganizationNestedInput
+  subscriptions?: Prisma.SubscriptionUpdateManyWithoutOrganizationNestedInput
+  payments?: Prisma.PaymentUpdateManyWithoutOrganizationNestedInput
+  invoices?: Prisma.InvoiceUpdateManyWithoutOrganizationNestedInput
+  contacts?: Prisma.ContactUpdateManyWithoutOrganizationNestedInput
+  conversations?: Prisma.ConversationUpdateManyWithoutOrganizationNestedInput
+  campaigns?: Prisma.CampaignUpdateManyWithoutOrganizationNestedInput
+  templates?: Prisma.TemplateUpdateManyWithoutOrganizationNestedInput
+  workflows?: Prisma.WorkflowUpdateManyWithoutOrganizationNestedInput
+  forms?: Prisma.HostedFormUpdateManyWithoutOrganizationNestedInput
+  notifications?: Prisma.NotificationUpdateManyWithoutOrganizationNestedInput
+  auditLogs?: Prisma.AuditLogUpdateManyWithoutOrganizationNestedInput
+  supportTickets?: Prisma.SupportTicketUpdateManyWithoutOrganizationNestedInput
+  webhookEvents?: Prisma.WebhookEventUpdateManyWithoutOrganizationNestedInput
+  quickReplies?: Prisma.QuickReplyUpdateManyWithoutOrganizationNestedInput
+  inboxSettings?: Prisma.InboxSettingsUpdateOneWithoutOrganizationNestedInput
+  apiKeys?: Prisma.ApiKeyUpdateManyWithoutOrganizationNestedInput
+  webhookEndpoints?: Prisma.WebhookEndpointUpdateManyWithoutOrganizationNestedInput
+  adReferrals?: Prisma.AdReferralUpdateManyWithoutOrganizationNestedInput
+  segments?: Prisma.SegmentUpdateManyWithoutOrganizationNestedInput
+  walletTransactions?: Prisma.WalletTransactionUpdateManyWithoutOrganizationNestedInput
+  orders?: Prisma.OrderUpdateManyWithoutOrganizationNestedInput
+  integrations?: Prisma.IntegrationUpdateManyWithoutOrganizationNestedInput
+  trackedLinks?: Prisma.TrackedLinkUpdateManyWithoutOrganizationNestedInput
+  invitations?: Prisma.InvitationUpdateManyWithoutOrganizationNestedInput
+  instagramAccounts?: Prisma.InstagramAccountUpdateManyWithoutOrganizationNestedInput
+  propertyListings?: Prisma.PropertyListingUpdateManyWithoutOrganizationNestedInput
+}
+
+export type OrganizationUncheckedUpdateWithoutApiIdempotencyKeysInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  slug?: Prisma.StringFieldUpdateOperationsInput | string
+  legalName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  businessType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  industry?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  website?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  country?: Prisma.StringFieldUpdateOperationsInput | string
+  timezone?: Prisma.StringFieldUpdateOperationsInput | string
+  currency?: Prisma.StringFieldUpdateOperationsInput | string
+  gstin?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  state?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  billingAddress?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  billingCity?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  billingPostalCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  billingStateCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  walletBalance?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  billingExempt?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  partnerId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  messagingBillingMode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  lowBalanceAlertAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  status?: Prisma.EnumOrganizationStatusFieldUpdateOperationsInput | $Enums.OrganizationStatus
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  paymentAccounts?: Prisma.PaymentAccountUncheckedUpdateManyWithoutOrganizationNestedInput
+  calls?: Prisma.CallUncheckedUpdateManyWithoutOrganizationNestedInput
+  sitePages?: Prisma.SitePageUncheckedUpdateManyWithoutOrganizationNestedInput
+  pageClicks?: Prisma.PageClickUncheckedUpdateManyWithoutOrganizationNestedInput
+  partnerAccount?: Prisma.PartnerUncheckedUpdateOneWithoutOrganizationNestedInput
+  memberships?: Prisma.MembershipUncheckedUpdateManyWithoutOrganizationNestedInput
+  oauthStates?: Prisma.OAuthStateUncheckedUpdateManyWithoutOrganizationNestedInput
+  metaConnections?: Prisma.MetaConnectionUncheckedUpdateManyWithoutOrganizationNestedInput
+  wabas?: Prisma.WabaUncheckedUpdateManyWithoutOrganizationNestedInput
+  onboarding?: Prisma.OnboardingUncheckedUpdateOneWithoutOrganizationNestedInput
+  subscriptions?: Prisma.SubscriptionUncheckedUpdateManyWithoutOrganizationNestedInput
+  payments?: Prisma.PaymentUncheckedUpdateManyWithoutOrganizationNestedInput
+  invoices?: Prisma.InvoiceUncheckedUpdateManyWithoutOrganizationNestedInput
+  contacts?: Prisma.ContactUncheckedUpdateManyWithoutOrganizationNestedInput
+  conversations?: Prisma.ConversationUncheckedUpdateManyWithoutOrganizationNestedInput
+  campaigns?: Prisma.CampaignUncheckedUpdateManyWithoutOrganizationNestedInput
+  templates?: Prisma.TemplateUncheckedUpdateManyWithoutOrganizationNestedInput
+  workflows?: Prisma.WorkflowUncheckedUpdateManyWithoutOrganizationNestedInput
+  forms?: Prisma.HostedFormUncheckedUpdateManyWithoutOrganizationNestedInput
+  notifications?: Prisma.NotificationUncheckedUpdateManyWithoutOrganizationNestedInput
+  auditLogs?: Prisma.AuditLogUncheckedUpdateManyWithoutOrganizationNestedInput
+  supportTickets?: Prisma.SupportTicketUncheckedUpdateManyWithoutOrganizationNestedInput
+  webhookEvents?: Prisma.WebhookEventUncheckedUpdateManyWithoutOrganizationNestedInput
+  quickReplies?: Prisma.QuickReplyUncheckedUpdateManyWithoutOrganizationNestedInput
+  inboxSettings?: Prisma.InboxSettingsUncheckedUpdateOneWithoutOrganizationNestedInput
+  apiKeys?: Prisma.ApiKeyUncheckedUpdateManyWithoutOrganizationNestedInput
+  webhookEndpoints?: Prisma.WebhookEndpointUncheckedUpdateManyWithoutOrganizationNestedInput
+  adReferrals?: Prisma.AdReferralUncheckedUpdateManyWithoutOrganizationNestedInput
+  segments?: Prisma.SegmentUncheckedUpdateManyWithoutOrganizationNestedInput
+  walletTransactions?: Prisma.WalletTransactionUncheckedUpdateManyWithoutOrganizationNestedInput
+  orders?: Prisma.OrderUncheckedUpdateManyWithoutOrganizationNestedInput
+  integrations?: Prisma.IntegrationUncheckedUpdateManyWithoutOrganizationNestedInput
+  trackedLinks?: Prisma.TrackedLinkUncheckedUpdateManyWithoutOrganizationNestedInput
+  invitations?: Prisma.InvitationUncheckedUpdateManyWithoutOrganizationNestedInput
+  instagramAccounts?: Prisma.InstagramAccountUncheckedUpdateManyWithoutOrganizationNestedInput
+  propertyListings?: Prisma.PropertyListingUncheckedUpdateManyWithoutOrganizationNestedInput
+}
+
+export type OrganizationCreateWithoutWebhookEndpointsInput = {
+  id?: string
+  name: string
+  slug: string
+  legalName?: string | null
+  businessType?: string | null
+  industry?: string | null
+  website?: string | null
+  email?: string | null
+  phone?: string | null
+  country?: string
+  timezone?: string
+  currency?: string
+  gstin?: string | null
+  state?: string | null
+  billingAddress?: string | null
+  billingCity?: string | null
+  billingPostalCode?: string | null
+  billingStateCode?: string | null
+  walletBalance?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  billingExempt?: boolean
+  partnerId?: string | null
+  messagingBillingMode?: string | null
+  lowBalanceAlertAt?: Date | string | null
+  status?: $Enums.OrganizationStatus
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  paymentAccounts?: Prisma.PaymentAccountCreateNestedManyWithoutOrganizationInput
+  calls?: Prisma.CallCreateNestedManyWithoutOrganizationInput
+  sitePages?: Prisma.SitePageCreateNestedManyWithoutOrganizationInput
+  pageClicks?: Prisma.PageClickCreateNestedManyWithoutOrganizationInput
+  partnerAccount?: Prisma.PartnerCreateNestedOneWithoutOrganizationInput
+  memberships?: Prisma.MembershipCreateNestedManyWithoutOrganizationInput
+  oauthStates?: Prisma.OAuthStateCreateNestedManyWithoutOrganizationInput
+  metaConnections?: Prisma.MetaConnectionCreateNestedManyWithoutOrganizationInput
+  wabas?: Prisma.WabaCreateNestedManyWithoutOrganizationInput
+  onboarding?: Prisma.OnboardingCreateNestedOneWithoutOrganizationInput
+  subscriptions?: Prisma.SubscriptionCreateNestedManyWithoutOrganizationInput
+  payments?: Prisma.PaymentCreateNestedManyWithoutOrganizationInput
+  invoices?: Prisma.InvoiceCreateNestedManyWithoutOrganizationInput
+  contacts?: Prisma.ContactCreateNestedManyWithoutOrganizationInput
+  conversations?: Prisma.ConversationCreateNestedManyWithoutOrganizationInput
+  campaigns?: Prisma.CampaignCreateNestedManyWithoutOrganizationInput
+  templates?: Prisma.TemplateCreateNestedManyWithoutOrganizationInput
+  workflows?: Prisma.WorkflowCreateNestedManyWithoutOrganizationInput
+  forms?: Prisma.HostedFormCreateNestedManyWithoutOrganizationInput
+  notifications?: Prisma.NotificationCreateNestedManyWithoutOrganizationInput
+  auditLogs?: Prisma.AuditLogCreateNestedManyWithoutOrganizationInput
+  supportTickets?: Prisma.SupportTicketCreateNestedManyWithoutOrganizationInput
+  webhookEvents?: Prisma.WebhookEventCreateNestedManyWithoutOrganizationInput
+  quickReplies?: Prisma.QuickReplyCreateNestedManyWithoutOrganizationInput
+  inboxSettings?: Prisma.InboxSettingsCreateNestedOneWithoutOrganizationInput
+  apiKeys?: Prisma.ApiKeyCreateNestedManyWithoutOrganizationInput
+  apiIdempotencyKeys?: Prisma.ApiIdempotencyKeyCreateNestedManyWithoutOrganizationInput
+  adReferrals?: Prisma.AdReferralCreateNestedManyWithoutOrganizationInput
+  segments?: Prisma.SegmentCreateNestedManyWithoutOrganizationInput
+  walletTransactions?: Prisma.WalletTransactionCreateNestedManyWithoutOrganizationInput
+  orders?: Prisma.OrderCreateNestedManyWithoutOrganizationInput
+  integrations?: Prisma.IntegrationCreateNestedManyWithoutOrganizationInput
+  trackedLinks?: Prisma.TrackedLinkCreateNestedManyWithoutOrganizationInput
+  invitations?: Prisma.InvitationCreateNestedManyWithoutOrganizationInput
+  instagramAccounts?: Prisma.InstagramAccountCreateNestedManyWithoutOrganizationInput
+  propertyListings?: Prisma.PropertyListingCreateNestedManyWithoutOrganizationInput
+}
+
+export type OrganizationUncheckedCreateWithoutWebhookEndpointsInput = {
+  id?: string
+  name: string
+  slug: string
+  legalName?: string | null
+  businessType?: string | null
+  industry?: string | null
+  website?: string | null
+  email?: string | null
+  phone?: string | null
+  country?: string
+  timezone?: string
+  currency?: string
+  gstin?: string | null
+  state?: string | null
+  billingAddress?: string | null
+  billingCity?: string | null
+  billingPostalCode?: string | null
+  billingStateCode?: string | null
+  walletBalance?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  billingExempt?: boolean
+  partnerId?: string | null
+  messagingBillingMode?: string | null
+  lowBalanceAlertAt?: Date | string | null
+  status?: $Enums.OrganizationStatus
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  paymentAccounts?: Prisma.PaymentAccountUncheckedCreateNestedManyWithoutOrganizationInput
+  calls?: Prisma.CallUncheckedCreateNestedManyWithoutOrganizationInput
+  sitePages?: Prisma.SitePageUncheckedCreateNestedManyWithoutOrganizationInput
+  pageClicks?: Prisma.PageClickUncheckedCreateNestedManyWithoutOrganizationInput
+  partnerAccount?: Prisma.PartnerUncheckedCreateNestedOneWithoutOrganizationInput
+  memberships?: Prisma.MembershipUncheckedCreateNestedManyWithoutOrganizationInput
+  oauthStates?: Prisma.OAuthStateUncheckedCreateNestedManyWithoutOrganizationInput
+  metaConnections?: Prisma.MetaConnectionUncheckedCreateNestedManyWithoutOrganizationInput
+  wabas?: Prisma.WabaUncheckedCreateNestedManyWithoutOrganizationInput
+  onboarding?: Prisma.OnboardingUncheckedCreateNestedOneWithoutOrganizationInput
+  subscriptions?: Prisma.SubscriptionUncheckedCreateNestedManyWithoutOrganizationInput
+  payments?: Prisma.PaymentUncheckedCreateNestedManyWithoutOrganizationInput
+  invoices?: Prisma.InvoiceUncheckedCreateNestedManyWithoutOrganizationInput
+  contacts?: Prisma.ContactUncheckedCreateNestedManyWithoutOrganizationInput
+  conversations?: Prisma.ConversationUncheckedCreateNestedManyWithoutOrganizationInput
+  campaigns?: Prisma.CampaignUncheckedCreateNestedManyWithoutOrganizationInput
+  templates?: Prisma.TemplateUncheckedCreateNestedManyWithoutOrganizationInput
+  workflows?: Prisma.WorkflowUncheckedCreateNestedManyWithoutOrganizationInput
+  forms?: Prisma.HostedFormUncheckedCreateNestedManyWithoutOrganizationInput
+  notifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutOrganizationInput
+  auditLogs?: Prisma.AuditLogUncheckedCreateNestedManyWithoutOrganizationInput
+  supportTickets?: Prisma.SupportTicketUncheckedCreateNestedManyWithoutOrganizationInput
+  webhookEvents?: Prisma.WebhookEventUncheckedCreateNestedManyWithoutOrganizationInput
+  quickReplies?: Prisma.QuickReplyUncheckedCreateNestedManyWithoutOrganizationInput
+  inboxSettings?: Prisma.InboxSettingsUncheckedCreateNestedOneWithoutOrganizationInput
+  apiKeys?: Prisma.ApiKeyUncheckedCreateNestedManyWithoutOrganizationInput
+  apiIdempotencyKeys?: Prisma.ApiIdempotencyKeyUncheckedCreateNestedManyWithoutOrganizationInput
+  adReferrals?: Prisma.AdReferralUncheckedCreateNestedManyWithoutOrganizationInput
+  segments?: Prisma.SegmentUncheckedCreateNestedManyWithoutOrganizationInput
+  walletTransactions?: Prisma.WalletTransactionUncheckedCreateNestedManyWithoutOrganizationInput
+  orders?: Prisma.OrderUncheckedCreateNestedManyWithoutOrganizationInput
+  integrations?: Prisma.IntegrationUncheckedCreateNestedManyWithoutOrganizationInput
+  trackedLinks?: Prisma.TrackedLinkUncheckedCreateNestedManyWithoutOrganizationInput
+  invitations?: Prisma.InvitationUncheckedCreateNestedManyWithoutOrganizationInput
+  instagramAccounts?: Prisma.InstagramAccountUncheckedCreateNestedManyWithoutOrganizationInput
+  propertyListings?: Prisma.PropertyListingUncheckedCreateNestedManyWithoutOrganizationInput
 }
 
 export type OrganizationCreateOrConnectWithoutWebhookEndpointsInput = {
@@ -7027,6 +7841,9 @@ export type OrganizationUpdateWithoutWebhookEndpointsInput = {
   name?: Prisma.StringFieldUpdateOperationsInput | string
   slug?: Prisma.StringFieldUpdateOperationsInput | string
   legalName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  businessType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  industry?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  website?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   country?: Prisma.StringFieldUpdateOperationsInput | string
@@ -7072,6 +7889,7 @@ export type OrganizationUpdateWithoutWebhookEndpointsInput = {
   quickReplies?: Prisma.QuickReplyUpdateManyWithoutOrganizationNestedInput
   inboxSettings?: Prisma.InboxSettingsUpdateOneWithoutOrganizationNestedInput
   apiKeys?: Prisma.ApiKeyUpdateManyWithoutOrganizationNestedInput
+  apiIdempotencyKeys?: Prisma.ApiIdempotencyKeyUpdateManyWithoutOrganizationNestedInput
   adReferrals?: Prisma.AdReferralUpdateManyWithoutOrganizationNestedInput
   segments?: Prisma.SegmentUpdateManyWithoutOrganizationNestedInput
   walletTransactions?: Prisma.WalletTransactionUpdateManyWithoutOrganizationNestedInput
@@ -7080,6 +7898,7 @@ export type OrganizationUpdateWithoutWebhookEndpointsInput = {
   trackedLinks?: Prisma.TrackedLinkUpdateManyWithoutOrganizationNestedInput
   invitations?: Prisma.InvitationUpdateManyWithoutOrganizationNestedInput
   instagramAccounts?: Prisma.InstagramAccountUpdateManyWithoutOrganizationNestedInput
+  propertyListings?: Prisma.PropertyListingUpdateManyWithoutOrganizationNestedInput
 }
 
 export type OrganizationUncheckedUpdateWithoutWebhookEndpointsInput = {
@@ -7087,6 +7906,9 @@ export type OrganizationUncheckedUpdateWithoutWebhookEndpointsInput = {
   name?: Prisma.StringFieldUpdateOperationsInput | string
   slug?: Prisma.StringFieldUpdateOperationsInput | string
   legalName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  businessType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  industry?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  website?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   country?: Prisma.StringFieldUpdateOperationsInput | string
@@ -7132,6 +7954,7 @@ export type OrganizationUncheckedUpdateWithoutWebhookEndpointsInput = {
   quickReplies?: Prisma.QuickReplyUncheckedUpdateManyWithoutOrganizationNestedInput
   inboxSettings?: Prisma.InboxSettingsUncheckedUpdateOneWithoutOrganizationNestedInput
   apiKeys?: Prisma.ApiKeyUncheckedUpdateManyWithoutOrganizationNestedInput
+  apiIdempotencyKeys?: Prisma.ApiIdempotencyKeyUncheckedUpdateManyWithoutOrganizationNestedInput
   adReferrals?: Prisma.AdReferralUncheckedUpdateManyWithoutOrganizationNestedInput
   segments?: Prisma.SegmentUncheckedUpdateManyWithoutOrganizationNestedInput
   walletTransactions?: Prisma.WalletTransactionUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -7140,6 +7963,7 @@ export type OrganizationUncheckedUpdateWithoutWebhookEndpointsInput = {
   trackedLinks?: Prisma.TrackedLinkUncheckedUpdateManyWithoutOrganizationNestedInput
   invitations?: Prisma.InvitationUncheckedUpdateManyWithoutOrganizationNestedInput
   instagramAccounts?: Prisma.InstagramAccountUncheckedUpdateManyWithoutOrganizationNestedInput
+  propertyListings?: Prisma.PropertyListingUncheckedUpdateManyWithoutOrganizationNestedInput
 }
 
 export type OrganizationCreateWithoutAdReferralsInput = {
@@ -7147,6 +7971,9 @@ export type OrganizationCreateWithoutAdReferralsInput = {
   name: string
   slug: string
   legalName?: string | null
+  businessType?: string | null
+  industry?: string | null
+  website?: string | null
   email?: string | null
   phone?: string | null
   country?: string
@@ -7192,6 +8019,7 @@ export type OrganizationCreateWithoutAdReferralsInput = {
   quickReplies?: Prisma.QuickReplyCreateNestedManyWithoutOrganizationInput
   inboxSettings?: Prisma.InboxSettingsCreateNestedOneWithoutOrganizationInput
   apiKeys?: Prisma.ApiKeyCreateNestedManyWithoutOrganizationInput
+  apiIdempotencyKeys?: Prisma.ApiIdempotencyKeyCreateNestedManyWithoutOrganizationInput
   webhookEndpoints?: Prisma.WebhookEndpointCreateNestedManyWithoutOrganizationInput
   segments?: Prisma.SegmentCreateNestedManyWithoutOrganizationInput
   walletTransactions?: Prisma.WalletTransactionCreateNestedManyWithoutOrganizationInput
@@ -7200,6 +8028,7 @@ export type OrganizationCreateWithoutAdReferralsInput = {
   trackedLinks?: Prisma.TrackedLinkCreateNestedManyWithoutOrganizationInput
   invitations?: Prisma.InvitationCreateNestedManyWithoutOrganizationInput
   instagramAccounts?: Prisma.InstagramAccountCreateNestedManyWithoutOrganizationInput
+  propertyListings?: Prisma.PropertyListingCreateNestedManyWithoutOrganizationInput
 }
 
 export type OrganizationUncheckedCreateWithoutAdReferralsInput = {
@@ -7207,6 +8036,9 @@ export type OrganizationUncheckedCreateWithoutAdReferralsInput = {
   name: string
   slug: string
   legalName?: string | null
+  businessType?: string | null
+  industry?: string | null
+  website?: string | null
   email?: string | null
   phone?: string | null
   country?: string
@@ -7252,6 +8084,7 @@ export type OrganizationUncheckedCreateWithoutAdReferralsInput = {
   quickReplies?: Prisma.QuickReplyUncheckedCreateNestedManyWithoutOrganizationInput
   inboxSettings?: Prisma.InboxSettingsUncheckedCreateNestedOneWithoutOrganizationInput
   apiKeys?: Prisma.ApiKeyUncheckedCreateNestedManyWithoutOrganizationInput
+  apiIdempotencyKeys?: Prisma.ApiIdempotencyKeyUncheckedCreateNestedManyWithoutOrganizationInput
   webhookEndpoints?: Prisma.WebhookEndpointUncheckedCreateNestedManyWithoutOrganizationInput
   segments?: Prisma.SegmentUncheckedCreateNestedManyWithoutOrganizationInput
   walletTransactions?: Prisma.WalletTransactionUncheckedCreateNestedManyWithoutOrganizationInput
@@ -7260,6 +8093,7 @@ export type OrganizationUncheckedCreateWithoutAdReferralsInput = {
   trackedLinks?: Prisma.TrackedLinkUncheckedCreateNestedManyWithoutOrganizationInput
   invitations?: Prisma.InvitationUncheckedCreateNestedManyWithoutOrganizationInput
   instagramAccounts?: Prisma.InstagramAccountUncheckedCreateNestedManyWithoutOrganizationInput
+  propertyListings?: Prisma.PropertyListingUncheckedCreateNestedManyWithoutOrganizationInput
 }
 
 export type OrganizationCreateOrConnectWithoutAdReferralsInput = {
@@ -7283,6 +8117,9 @@ export type OrganizationUpdateWithoutAdReferralsInput = {
   name?: Prisma.StringFieldUpdateOperationsInput | string
   slug?: Prisma.StringFieldUpdateOperationsInput | string
   legalName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  businessType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  industry?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  website?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   country?: Prisma.StringFieldUpdateOperationsInput | string
@@ -7328,6 +8165,7 @@ export type OrganizationUpdateWithoutAdReferralsInput = {
   quickReplies?: Prisma.QuickReplyUpdateManyWithoutOrganizationNestedInput
   inboxSettings?: Prisma.InboxSettingsUpdateOneWithoutOrganizationNestedInput
   apiKeys?: Prisma.ApiKeyUpdateManyWithoutOrganizationNestedInput
+  apiIdempotencyKeys?: Prisma.ApiIdempotencyKeyUpdateManyWithoutOrganizationNestedInput
   webhookEndpoints?: Prisma.WebhookEndpointUpdateManyWithoutOrganizationNestedInput
   segments?: Prisma.SegmentUpdateManyWithoutOrganizationNestedInput
   walletTransactions?: Prisma.WalletTransactionUpdateManyWithoutOrganizationNestedInput
@@ -7336,6 +8174,7 @@ export type OrganizationUpdateWithoutAdReferralsInput = {
   trackedLinks?: Prisma.TrackedLinkUpdateManyWithoutOrganizationNestedInput
   invitations?: Prisma.InvitationUpdateManyWithoutOrganizationNestedInput
   instagramAccounts?: Prisma.InstagramAccountUpdateManyWithoutOrganizationNestedInput
+  propertyListings?: Prisma.PropertyListingUpdateManyWithoutOrganizationNestedInput
 }
 
 export type OrganizationUncheckedUpdateWithoutAdReferralsInput = {
@@ -7343,6 +8182,9 @@ export type OrganizationUncheckedUpdateWithoutAdReferralsInput = {
   name?: Prisma.StringFieldUpdateOperationsInput | string
   slug?: Prisma.StringFieldUpdateOperationsInput | string
   legalName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  businessType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  industry?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  website?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   country?: Prisma.StringFieldUpdateOperationsInput | string
@@ -7388,6 +8230,7 @@ export type OrganizationUncheckedUpdateWithoutAdReferralsInput = {
   quickReplies?: Prisma.QuickReplyUncheckedUpdateManyWithoutOrganizationNestedInput
   inboxSettings?: Prisma.InboxSettingsUncheckedUpdateOneWithoutOrganizationNestedInput
   apiKeys?: Prisma.ApiKeyUncheckedUpdateManyWithoutOrganizationNestedInput
+  apiIdempotencyKeys?: Prisma.ApiIdempotencyKeyUncheckedUpdateManyWithoutOrganizationNestedInput
   webhookEndpoints?: Prisma.WebhookEndpointUncheckedUpdateManyWithoutOrganizationNestedInput
   segments?: Prisma.SegmentUncheckedUpdateManyWithoutOrganizationNestedInput
   walletTransactions?: Prisma.WalletTransactionUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -7396,6 +8239,7 @@ export type OrganizationUncheckedUpdateWithoutAdReferralsInput = {
   trackedLinks?: Prisma.TrackedLinkUncheckedUpdateManyWithoutOrganizationNestedInput
   invitations?: Prisma.InvitationUncheckedUpdateManyWithoutOrganizationNestedInput
   instagramAccounts?: Prisma.InstagramAccountUncheckedUpdateManyWithoutOrganizationNestedInput
+  propertyListings?: Prisma.PropertyListingUncheckedUpdateManyWithoutOrganizationNestedInput
 }
 
 export type OrganizationCreateWithoutSegmentsInput = {
@@ -7403,6 +8247,9 @@ export type OrganizationCreateWithoutSegmentsInput = {
   name: string
   slug: string
   legalName?: string | null
+  businessType?: string | null
+  industry?: string | null
+  website?: string | null
   email?: string | null
   phone?: string | null
   country?: string
@@ -7448,6 +8295,7 @@ export type OrganizationCreateWithoutSegmentsInput = {
   quickReplies?: Prisma.QuickReplyCreateNestedManyWithoutOrganizationInput
   inboxSettings?: Prisma.InboxSettingsCreateNestedOneWithoutOrganizationInput
   apiKeys?: Prisma.ApiKeyCreateNestedManyWithoutOrganizationInput
+  apiIdempotencyKeys?: Prisma.ApiIdempotencyKeyCreateNestedManyWithoutOrganizationInput
   webhookEndpoints?: Prisma.WebhookEndpointCreateNestedManyWithoutOrganizationInput
   adReferrals?: Prisma.AdReferralCreateNestedManyWithoutOrganizationInput
   walletTransactions?: Prisma.WalletTransactionCreateNestedManyWithoutOrganizationInput
@@ -7456,6 +8304,7 @@ export type OrganizationCreateWithoutSegmentsInput = {
   trackedLinks?: Prisma.TrackedLinkCreateNestedManyWithoutOrganizationInput
   invitations?: Prisma.InvitationCreateNestedManyWithoutOrganizationInput
   instagramAccounts?: Prisma.InstagramAccountCreateNestedManyWithoutOrganizationInput
+  propertyListings?: Prisma.PropertyListingCreateNestedManyWithoutOrganizationInput
 }
 
 export type OrganizationUncheckedCreateWithoutSegmentsInput = {
@@ -7463,6 +8312,9 @@ export type OrganizationUncheckedCreateWithoutSegmentsInput = {
   name: string
   slug: string
   legalName?: string | null
+  businessType?: string | null
+  industry?: string | null
+  website?: string | null
   email?: string | null
   phone?: string | null
   country?: string
@@ -7508,6 +8360,7 @@ export type OrganizationUncheckedCreateWithoutSegmentsInput = {
   quickReplies?: Prisma.QuickReplyUncheckedCreateNestedManyWithoutOrganizationInput
   inboxSettings?: Prisma.InboxSettingsUncheckedCreateNestedOneWithoutOrganizationInput
   apiKeys?: Prisma.ApiKeyUncheckedCreateNestedManyWithoutOrganizationInput
+  apiIdempotencyKeys?: Prisma.ApiIdempotencyKeyUncheckedCreateNestedManyWithoutOrganizationInput
   webhookEndpoints?: Prisma.WebhookEndpointUncheckedCreateNestedManyWithoutOrganizationInput
   adReferrals?: Prisma.AdReferralUncheckedCreateNestedManyWithoutOrganizationInput
   walletTransactions?: Prisma.WalletTransactionUncheckedCreateNestedManyWithoutOrganizationInput
@@ -7516,6 +8369,7 @@ export type OrganizationUncheckedCreateWithoutSegmentsInput = {
   trackedLinks?: Prisma.TrackedLinkUncheckedCreateNestedManyWithoutOrganizationInput
   invitations?: Prisma.InvitationUncheckedCreateNestedManyWithoutOrganizationInput
   instagramAccounts?: Prisma.InstagramAccountUncheckedCreateNestedManyWithoutOrganizationInput
+  propertyListings?: Prisma.PropertyListingUncheckedCreateNestedManyWithoutOrganizationInput
 }
 
 export type OrganizationCreateOrConnectWithoutSegmentsInput = {
@@ -7539,6 +8393,9 @@ export type OrganizationUpdateWithoutSegmentsInput = {
   name?: Prisma.StringFieldUpdateOperationsInput | string
   slug?: Prisma.StringFieldUpdateOperationsInput | string
   legalName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  businessType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  industry?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  website?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   country?: Prisma.StringFieldUpdateOperationsInput | string
@@ -7584,6 +8441,7 @@ export type OrganizationUpdateWithoutSegmentsInput = {
   quickReplies?: Prisma.QuickReplyUpdateManyWithoutOrganizationNestedInput
   inboxSettings?: Prisma.InboxSettingsUpdateOneWithoutOrganizationNestedInput
   apiKeys?: Prisma.ApiKeyUpdateManyWithoutOrganizationNestedInput
+  apiIdempotencyKeys?: Prisma.ApiIdempotencyKeyUpdateManyWithoutOrganizationNestedInput
   webhookEndpoints?: Prisma.WebhookEndpointUpdateManyWithoutOrganizationNestedInput
   adReferrals?: Prisma.AdReferralUpdateManyWithoutOrganizationNestedInput
   walletTransactions?: Prisma.WalletTransactionUpdateManyWithoutOrganizationNestedInput
@@ -7592,6 +8450,7 @@ export type OrganizationUpdateWithoutSegmentsInput = {
   trackedLinks?: Prisma.TrackedLinkUpdateManyWithoutOrganizationNestedInput
   invitations?: Prisma.InvitationUpdateManyWithoutOrganizationNestedInput
   instagramAccounts?: Prisma.InstagramAccountUpdateManyWithoutOrganizationNestedInput
+  propertyListings?: Prisma.PropertyListingUpdateManyWithoutOrganizationNestedInput
 }
 
 export type OrganizationUncheckedUpdateWithoutSegmentsInput = {
@@ -7599,6 +8458,9 @@ export type OrganizationUncheckedUpdateWithoutSegmentsInput = {
   name?: Prisma.StringFieldUpdateOperationsInput | string
   slug?: Prisma.StringFieldUpdateOperationsInput | string
   legalName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  businessType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  industry?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  website?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   country?: Prisma.StringFieldUpdateOperationsInput | string
@@ -7644,6 +8506,7 @@ export type OrganizationUncheckedUpdateWithoutSegmentsInput = {
   quickReplies?: Prisma.QuickReplyUncheckedUpdateManyWithoutOrganizationNestedInput
   inboxSettings?: Prisma.InboxSettingsUncheckedUpdateOneWithoutOrganizationNestedInput
   apiKeys?: Prisma.ApiKeyUncheckedUpdateManyWithoutOrganizationNestedInput
+  apiIdempotencyKeys?: Prisma.ApiIdempotencyKeyUncheckedUpdateManyWithoutOrganizationNestedInput
   webhookEndpoints?: Prisma.WebhookEndpointUncheckedUpdateManyWithoutOrganizationNestedInput
   adReferrals?: Prisma.AdReferralUncheckedUpdateManyWithoutOrganizationNestedInput
   walletTransactions?: Prisma.WalletTransactionUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -7652,6 +8515,7 @@ export type OrganizationUncheckedUpdateWithoutSegmentsInput = {
   trackedLinks?: Prisma.TrackedLinkUncheckedUpdateManyWithoutOrganizationNestedInput
   invitations?: Prisma.InvitationUncheckedUpdateManyWithoutOrganizationNestedInput
   instagramAccounts?: Prisma.InstagramAccountUncheckedUpdateManyWithoutOrganizationNestedInput
+  propertyListings?: Prisma.PropertyListingUncheckedUpdateManyWithoutOrganizationNestedInput
 }
 
 export type OrganizationCreateWithoutWalletTransactionsInput = {
@@ -7659,6 +8523,9 @@ export type OrganizationCreateWithoutWalletTransactionsInput = {
   name: string
   slug: string
   legalName?: string | null
+  businessType?: string | null
+  industry?: string | null
+  website?: string | null
   email?: string | null
   phone?: string | null
   country?: string
@@ -7704,6 +8571,7 @@ export type OrganizationCreateWithoutWalletTransactionsInput = {
   quickReplies?: Prisma.QuickReplyCreateNestedManyWithoutOrganizationInput
   inboxSettings?: Prisma.InboxSettingsCreateNestedOneWithoutOrganizationInput
   apiKeys?: Prisma.ApiKeyCreateNestedManyWithoutOrganizationInput
+  apiIdempotencyKeys?: Prisma.ApiIdempotencyKeyCreateNestedManyWithoutOrganizationInput
   webhookEndpoints?: Prisma.WebhookEndpointCreateNestedManyWithoutOrganizationInput
   adReferrals?: Prisma.AdReferralCreateNestedManyWithoutOrganizationInput
   segments?: Prisma.SegmentCreateNestedManyWithoutOrganizationInput
@@ -7712,6 +8580,7 @@ export type OrganizationCreateWithoutWalletTransactionsInput = {
   trackedLinks?: Prisma.TrackedLinkCreateNestedManyWithoutOrganizationInput
   invitations?: Prisma.InvitationCreateNestedManyWithoutOrganizationInput
   instagramAccounts?: Prisma.InstagramAccountCreateNestedManyWithoutOrganizationInput
+  propertyListings?: Prisma.PropertyListingCreateNestedManyWithoutOrganizationInput
 }
 
 export type OrganizationUncheckedCreateWithoutWalletTransactionsInput = {
@@ -7719,6 +8588,9 @@ export type OrganizationUncheckedCreateWithoutWalletTransactionsInput = {
   name: string
   slug: string
   legalName?: string | null
+  businessType?: string | null
+  industry?: string | null
+  website?: string | null
   email?: string | null
   phone?: string | null
   country?: string
@@ -7764,6 +8636,7 @@ export type OrganizationUncheckedCreateWithoutWalletTransactionsInput = {
   quickReplies?: Prisma.QuickReplyUncheckedCreateNestedManyWithoutOrganizationInput
   inboxSettings?: Prisma.InboxSettingsUncheckedCreateNestedOneWithoutOrganizationInput
   apiKeys?: Prisma.ApiKeyUncheckedCreateNestedManyWithoutOrganizationInput
+  apiIdempotencyKeys?: Prisma.ApiIdempotencyKeyUncheckedCreateNestedManyWithoutOrganizationInput
   webhookEndpoints?: Prisma.WebhookEndpointUncheckedCreateNestedManyWithoutOrganizationInput
   adReferrals?: Prisma.AdReferralUncheckedCreateNestedManyWithoutOrganizationInput
   segments?: Prisma.SegmentUncheckedCreateNestedManyWithoutOrganizationInput
@@ -7772,6 +8645,7 @@ export type OrganizationUncheckedCreateWithoutWalletTransactionsInput = {
   trackedLinks?: Prisma.TrackedLinkUncheckedCreateNestedManyWithoutOrganizationInput
   invitations?: Prisma.InvitationUncheckedCreateNestedManyWithoutOrganizationInput
   instagramAccounts?: Prisma.InstagramAccountUncheckedCreateNestedManyWithoutOrganizationInput
+  propertyListings?: Prisma.PropertyListingUncheckedCreateNestedManyWithoutOrganizationInput
 }
 
 export type OrganizationCreateOrConnectWithoutWalletTransactionsInput = {
@@ -7795,6 +8669,9 @@ export type OrganizationUpdateWithoutWalletTransactionsInput = {
   name?: Prisma.StringFieldUpdateOperationsInput | string
   slug?: Prisma.StringFieldUpdateOperationsInput | string
   legalName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  businessType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  industry?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  website?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   country?: Prisma.StringFieldUpdateOperationsInput | string
@@ -7840,6 +8717,7 @@ export type OrganizationUpdateWithoutWalletTransactionsInput = {
   quickReplies?: Prisma.QuickReplyUpdateManyWithoutOrganizationNestedInput
   inboxSettings?: Prisma.InboxSettingsUpdateOneWithoutOrganizationNestedInput
   apiKeys?: Prisma.ApiKeyUpdateManyWithoutOrganizationNestedInput
+  apiIdempotencyKeys?: Prisma.ApiIdempotencyKeyUpdateManyWithoutOrganizationNestedInput
   webhookEndpoints?: Prisma.WebhookEndpointUpdateManyWithoutOrganizationNestedInput
   adReferrals?: Prisma.AdReferralUpdateManyWithoutOrganizationNestedInput
   segments?: Prisma.SegmentUpdateManyWithoutOrganizationNestedInput
@@ -7848,6 +8726,7 @@ export type OrganizationUpdateWithoutWalletTransactionsInput = {
   trackedLinks?: Prisma.TrackedLinkUpdateManyWithoutOrganizationNestedInput
   invitations?: Prisma.InvitationUpdateManyWithoutOrganizationNestedInput
   instagramAccounts?: Prisma.InstagramAccountUpdateManyWithoutOrganizationNestedInput
+  propertyListings?: Prisma.PropertyListingUpdateManyWithoutOrganizationNestedInput
 }
 
 export type OrganizationUncheckedUpdateWithoutWalletTransactionsInput = {
@@ -7855,6 +8734,9 @@ export type OrganizationUncheckedUpdateWithoutWalletTransactionsInput = {
   name?: Prisma.StringFieldUpdateOperationsInput | string
   slug?: Prisma.StringFieldUpdateOperationsInput | string
   legalName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  businessType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  industry?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  website?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   country?: Prisma.StringFieldUpdateOperationsInput | string
@@ -7900,6 +8782,7 @@ export type OrganizationUncheckedUpdateWithoutWalletTransactionsInput = {
   quickReplies?: Prisma.QuickReplyUncheckedUpdateManyWithoutOrganizationNestedInput
   inboxSettings?: Prisma.InboxSettingsUncheckedUpdateOneWithoutOrganizationNestedInput
   apiKeys?: Prisma.ApiKeyUncheckedUpdateManyWithoutOrganizationNestedInput
+  apiIdempotencyKeys?: Prisma.ApiIdempotencyKeyUncheckedUpdateManyWithoutOrganizationNestedInput
   webhookEndpoints?: Prisma.WebhookEndpointUncheckedUpdateManyWithoutOrganizationNestedInput
   adReferrals?: Prisma.AdReferralUncheckedUpdateManyWithoutOrganizationNestedInput
   segments?: Prisma.SegmentUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -7908,6 +8791,7 @@ export type OrganizationUncheckedUpdateWithoutWalletTransactionsInput = {
   trackedLinks?: Prisma.TrackedLinkUncheckedUpdateManyWithoutOrganizationNestedInput
   invitations?: Prisma.InvitationUncheckedUpdateManyWithoutOrganizationNestedInput
   instagramAccounts?: Prisma.InstagramAccountUncheckedUpdateManyWithoutOrganizationNestedInput
+  propertyListings?: Prisma.PropertyListingUncheckedUpdateManyWithoutOrganizationNestedInput
 }
 
 export type OrganizationCreateWithoutOrdersInput = {
@@ -7915,6 +8799,9 @@ export type OrganizationCreateWithoutOrdersInput = {
   name: string
   slug: string
   legalName?: string | null
+  businessType?: string | null
+  industry?: string | null
+  website?: string | null
   email?: string | null
   phone?: string | null
   country?: string
@@ -7960,6 +8847,7 @@ export type OrganizationCreateWithoutOrdersInput = {
   quickReplies?: Prisma.QuickReplyCreateNestedManyWithoutOrganizationInput
   inboxSettings?: Prisma.InboxSettingsCreateNestedOneWithoutOrganizationInput
   apiKeys?: Prisma.ApiKeyCreateNestedManyWithoutOrganizationInput
+  apiIdempotencyKeys?: Prisma.ApiIdempotencyKeyCreateNestedManyWithoutOrganizationInput
   webhookEndpoints?: Prisma.WebhookEndpointCreateNestedManyWithoutOrganizationInput
   adReferrals?: Prisma.AdReferralCreateNestedManyWithoutOrganizationInput
   segments?: Prisma.SegmentCreateNestedManyWithoutOrganizationInput
@@ -7968,6 +8856,7 @@ export type OrganizationCreateWithoutOrdersInput = {
   trackedLinks?: Prisma.TrackedLinkCreateNestedManyWithoutOrganizationInput
   invitations?: Prisma.InvitationCreateNestedManyWithoutOrganizationInput
   instagramAccounts?: Prisma.InstagramAccountCreateNestedManyWithoutOrganizationInput
+  propertyListings?: Prisma.PropertyListingCreateNestedManyWithoutOrganizationInput
 }
 
 export type OrganizationUncheckedCreateWithoutOrdersInput = {
@@ -7975,6 +8864,9 @@ export type OrganizationUncheckedCreateWithoutOrdersInput = {
   name: string
   slug: string
   legalName?: string | null
+  businessType?: string | null
+  industry?: string | null
+  website?: string | null
   email?: string | null
   phone?: string | null
   country?: string
@@ -8020,6 +8912,7 @@ export type OrganizationUncheckedCreateWithoutOrdersInput = {
   quickReplies?: Prisma.QuickReplyUncheckedCreateNestedManyWithoutOrganizationInput
   inboxSettings?: Prisma.InboxSettingsUncheckedCreateNestedOneWithoutOrganizationInput
   apiKeys?: Prisma.ApiKeyUncheckedCreateNestedManyWithoutOrganizationInput
+  apiIdempotencyKeys?: Prisma.ApiIdempotencyKeyUncheckedCreateNestedManyWithoutOrganizationInput
   webhookEndpoints?: Prisma.WebhookEndpointUncheckedCreateNestedManyWithoutOrganizationInput
   adReferrals?: Prisma.AdReferralUncheckedCreateNestedManyWithoutOrganizationInput
   segments?: Prisma.SegmentUncheckedCreateNestedManyWithoutOrganizationInput
@@ -8028,6 +8921,7 @@ export type OrganizationUncheckedCreateWithoutOrdersInput = {
   trackedLinks?: Prisma.TrackedLinkUncheckedCreateNestedManyWithoutOrganizationInput
   invitations?: Prisma.InvitationUncheckedCreateNestedManyWithoutOrganizationInput
   instagramAccounts?: Prisma.InstagramAccountUncheckedCreateNestedManyWithoutOrganizationInput
+  propertyListings?: Prisma.PropertyListingUncheckedCreateNestedManyWithoutOrganizationInput
 }
 
 export type OrganizationCreateOrConnectWithoutOrdersInput = {
@@ -8051,6 +8945,9 @@ export type OrganizationUpdateWithoutOrdersInput = {
   name?: Prisma.StringFieldUpdateOperationsInput | string
   slug?: Prisma.StringFieldUpdateOperationsInput | string
   legalName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  businessType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  industry?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  website?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   country?: Prisma.StringFieldUpdateOperationsInput | string
@@ -8096,6 +8993,7 @@ export type OrganizationUpdateWithoutOrdersInput = {
   quickReplies?: Prisma.QuickReplyUpdateManyWithoutOrganizationNestedInput
   inboxSettings?: Prisma.InboxSettingsUpdateOneWithoutOrganizationNestedInput
   apiKeys?: Prisma.ApiKeyUpdateManyWithoutOrganizationNestedInput
+  apiIdempotencyKeys?: Prisma.ApiIdempotencyKeyUpdateManyWithoutOrganizationNestedInput
   webhookEndpoints?: Prisma.WebhookEndpointUpdateManyWithoutOrganizationNestedInput
   adReferrals?: Prisma.AdReferralUpdateManyWithoutOrganizationNestedInput
   segments?: Prisma.SegmentUpdateManyWithoutOrganizationNestedInput
@@ -8104,6 +9002,7 @@ export type OrganizationUpdateWithoutOrdersInput = {
   trackedLinks?: Prisma.TrackedLinkUpdateManyWithoutOrganizationNestedInput
   invitations?: Prisma.InvitationUpdateManyWithoutOrganizationNestedInput
   instagramAccounts?: Prisma.InstagramAccountUpdateManyWithoutOrganizationNestedInput
+  propertyListings?: Prisma.PropertyListingUpdateManyWithoutOrganizationNestedInput
 }
 
 export type OrganizationUncheckedUpdateWithoutOrdersInput = {
@@ -8111,6 +9010,9 @@ export type OrganizationUncheckedUpdateWithoutOrdersInput = {
   name?: Prisma.StringFieldUpdateOperationsInput | string
   slug?: Prisma.StringFieldUpdateOperationsInput | string
   legalName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  businessType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  industry?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  website?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   country?: Prisma.StringFieldUpdateOperationsInput | string
@@ -8156,6 +9058,7 @@ export type OrganizationUncheckedUpdateWithoutOrdersInput = {
   quickReplies?: Prisma.QuickReplyUncheckedUpdateManyWithoutOrganizationNestedInput
   inboxSettings?: Prisma.InboxSettingsUncheckedUpdateOneWithoutOrganizationNestedInput
   apiKeys?: Prisma.ApiKeyUncheckedUpdateManyWithoutOrganizationNestedInput
+  apiIdempotencyKeys?: Prisma.ApiIdempotencyKeyUncheckedUpdateManyWithoutOrganizationNestedInput
   webhookEndpoints?: Prisma.WebhookEndpointUncheckedUpdateManyWithoutOrganizationNestedInput
   adReferrals?: Prisma.AdReferralUncheckedUpdateManyWithoutOrganizationNestedInput
   segments?: Prisma.SegmentUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -8164,6 +9067,7 @@ export type OrganizationUncheckedUpdateWithoutOrdersInput = {
   trackedLinks?: Prisma.TrackedLinkUncheckedUpdateManyWithoutOrganizationNestedInput
   invitations?: Prisma.InvitationUncheckedUpdateManyWithoutOrganizationNestedInput
   instagramAccounts?: Prisma.InstagramAccountUncheckedUpdateManyWithoutOrganizationNestedInput
+  propertyListings?: Prisma.PropertyListingUncheckedUpdateManyWithoutOrganizationNestedInput
 }
 
 export type OrganizationCreateWithoutIntegrationsInput = {
@@ -8171,6 +9075,9 @@ export type OrganizationCreateWithoutIntegrationsInput = {
   name: string
   slug: string
   legalName?: string | null
+  businessType?: string | null
+  industry?: string | null
+  website?: string | null
   email?: string | null
   phone?: string | null
   country?: string
@@ -8216,6 +9123,7 @@ export type OrganizationCreateWithoutIntegrationsInput = {
   quickReplies?: Prisma.QuickReplyCreateNestedManyWithoutOrganizationInput
   inboxSettings?: Prisma.InboxSettingsCreateNestedOneWithoutOrganizationInput
   apiKeys?: Prisma.ApiKeyCreateNestedManyWithoutOrganizationInput
+  apiIdempotencyKeys?: Prisma.ApiIdempotencyKeyCreateNestedManyWithoutOrganizationInput
   webhookEndpoints?: Prisma.WebhookEndpointCreateNestedManyWithoutOrganizationInput
   adReferrals?: Prisma.AdReferralCreateNestedManyWithoutOrganizationInput
   segments?: Prisma.SegmentCreateNestedManyWithoutOrganizationInput
@@ -8224,6 +9132,7 @@ export type OrganizationCreateWithoutIntegrationsInput = {
   trackedLinks?: Prisma.TrackedLinkCreateNestedManyWithoutOrganizationInput
   invitations?: Prisma.InvitationCreateNestedManyWithoutOrganizationInput
   instagramAccounts?: Prisma.InstagramAccountCreateNestedManyWithoutOrganizationInput
+  propertyListings?: Prisma.PropertyListingCreateNestedManyWithoutOrganizationInput
 }
 
 export type OrganizationUncheckedCreateWithoutIntegrationsInput = {
@@ -8231,6 +9140,9 @@ export type OrganizationUncheckedCreateWithoutIntegrationsInput = {
   name: string
   slug: string
   legalName?: string | null
+  businessType?: string | null
+  industry?: string | null
+  website?: string | null
   email?: string | null
   phone?: string | null
   country?: string
@@ -8276,6 +9188,7 @@ export type OrganizationUncheckedCreateWithoutIntegrationsInput = {
   quickReplies?: Prisma.QuickReplyUncheckedCreateNestedManyWithoutOrganizationInput
   inboxSettings?: Prisma.InboxSettingsUncheckedCreateNestedOneWithoutOrganizationInput
   apiKeys?: Prisma.ApiKeyUncheckedCreateNestedManyWithoutOrganizationInput
+  apiIdempotencyKeys?: Prisma.ApiIdempotencyKeyUncheckedCreateNestedManyWithoutOrganizationInput
   webhookEndpoints?: Prisma.WebhookEndpointUncheckedCreateNestedManyWithoutOrganizationInput
   adReferrals?: Prisma.AdReferralUncheckedCreateNestedManyWithoutOrganizationInput
   segments?: Prisma.SegmentUncheckedCreateNestedManyWithoutOrganizationInput
@@ -8284,6 +9197,7 @@ export type OrganizationUncheckedCreateWithoutIntegrationsInput = {
   trackedLinks?: Prisma.TrackedLinkUncheckedCreateNestedManyWithoutOrganizationInput
   invitations?: Prisma.InvitationUncheckedCreateNestedManyWithoutOrganizationInput
   instagramAccounts?: Prisma.InstagramAccountUncheckedCreateNestedManyWithoutOrganizationInput
+  propertyListings?: Prisma.PropertyListingUncheckedCreateNestedManyWithoutOrganizationInput
 }
 
 export type OrganizationCreateOrConnectWithoutIntegrationsInput = {
@@ -8307,6 +9221,9 @@ export type OrganizationUpdateWithoutIntegrationsInput = {
   name?: Prisma.StringFieldUpdateOperationsInput | string
   slug?: Prisma.StringFieldUpdateOperationsInput | string
   legalName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  businessType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  industry?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  website?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   country?: Prisma.StringFieldUpdateOperationsInput | string
@@ -8352,6 +9269,7 @@ export type OrganizationUpdateWithoutIntegrationsInput = {
   quickReplies?: Prisma.QuickReplyUpdateManyWithoutOrganizationNestedInput
   inboxSettings?: Prisma.InboxSettingsUpdateOneWithoutOrganizationNestedInput
   apiKeys?: Prisma.ApiKeyUpdateManyWithoutOrganizationNestedInput
+  apiIdempotencyKeys?: Prisma.ApiIdempotencyKeyUpdateManyWithoutOrganizationNestedInput
   webhookEndpoints?: Prisma.WebhookEndpointUpdateManyWithoutOrganizationNestedInput
   adReferrals?: Prisma.AdReferralUpdateManyWithoutOrganizationNestedInput
   segments?: Prisma.SegmentUpdateManyWithoutOrganizationNestedInput
@@ -8360,6 +9278,7 @@ export type OrganizationUpdateWithoutIntegrationsInput = {
   trackedLinks?: Prisma.TrackedLinkUpdateManyWithoutOrganizationNestedInput
   invitations?: Prisma.InvitationUpdateManyWithoutOrganizationNestedInput
   instagramAccounts?: Prisma.InstagramAccountUpdateManyWithoutOrganizationNestedInput
+  propertyListings?: Prisma.PropertyListingUpdateManyWithoutOrganizationNestedInput
 }
 
 export type OrganizationUncheckedUpdateWithoutIntegrationsInput = {
@@ -8367,6 +9286,9 @@ export type OrganizationUncheckedUpdateWithoutIntegrationsInput = {
   name?: Prisma.StringFieldUpdateOperationsInput | string
   slug?: Prisma.StringFieldUpdateOperationsInput | string
   legalName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  businessType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  industry?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  website?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   country?: Prisma.StringFieldUpdateOperationsInput | string
@@ -8412,6 +9334,7 @@ export type OrganizationUncheckedUpdateWithoutIntegrationsInput = {
   quickReplies?: Prisma.QuickReplyUncheckedUpdateManyWithoutOrganizationNestedInput
   inboxSettings?: Prisma.InboxSettingsUncheckedUpdateOneWithoutOrganizationNestedInput
   apiKeys?: Prisma.ApiKeyUncheckedUpdateManyWithoutOrganizationNestedInput
+  apiIdempotencyKeys?: Prisma.ApiIdempotencyKeyUncheckedUpdateManyWithoutOrganizationNestedInput
   webhookEndpoints?: Prisma.WebhookEndpointUncheckedUpdateManyWithoutOrganizationNestedInput
   adReferrals?: Prisma.AdReferralUncheckedUpdateManyWithoutOrganizationNestedInput
   segments?: Prisma.SegmentUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -8420,6 +9343,7 @@ export type OrganizationUncheckedUpdateWithoutIntegrationsInput = {
   trackedLinks?: Prisma.TrackedLinkUncheckedUpdateManyWithoutOrganizationNestedInput
   invitations?: Prisma.InvitationUncheckedUpdateManyWithoutOrganizationNestedInput
   instagramAccounts?: Prisma.InstagramAccountUncheckedUpdateManyWithoutOrganizationNestedInput
+  propertyListings?: Prisma.PropertyListingUncheckedUpdateManyWithoutOrganizationNestedInput
 }
 
 export type OrganizationCreateWithoutInstagramAccountsInput = {
@@ -8427,6 +9351,9 @@ export type OrganizationCreateWithoutInstagramAccountsInput = {
   name: string
   slug: string
   legalName?: string | null
+  businessType?: string | null
+  industry?: string | null
+  website?: string | null
   email?: string | null
   phone?: string | null
   country?: string
@@ -8472,6 +9399,7 @@ export type OrganizationCreateWithoutInstagramAccountsInput = {
   quickReplies?: Prisma.QuickReplyCreateNestedManyWithoutOrganizationInput
   inboxSettings?: Prisma.InboxSettingsCreateNestedOneWithoutOrganizationInput
   apiKeys?: Prisma.ApiKeyCreateNestedManyWithoutOrganizationInput
+  apiIdempotencyKeys?: Prisma.ApiIdempotencyKeyCreateNestedManyWithoutOrganizationInput
   webhookEndpoints?: Prisma.WebhookEndpointCreateNestedManyWithoutOrganizationInput
   adReferrals?: Prisma.AdReferralCreateNestedManyWithoutOrganizationInput
   segments?: Prisma.SegmentCreateNestedManyWithoutOrganizationInput
@@ -8480,6 +9408,7 @@ export type OrganizationCreateWithoutInstagramAccountsInput = {
   integrations?: Prisma.IntegrationCreateNestedManyWithoutOrganizationInput
   trackedLinks?: Prisma.TrackedLinkCreateNestedManyWithoutOrganizationInput
   invitations?: Prisma.InvitationCreateNestedManyWithoutOrganizationInput
+  propertyListings?: Prisma.PropertyListingCreateNestedManyWithoutOrganizationInput
 }
 
 export type OrganizationUncheckedCreateWithoutInstagramAccountsInput = {
@@ -8487,6 +9416,9 @@ export type OrganizationUncheckedCreateWithoutInstagramAccountsInput = {
   name: string
   slug: string
   legalName?: string | null
+  businessType?: string | null
+  industry?: string | null
+  website?: string | null
   email?: string | null
   phone?: string | null
   country?: string
@@ -8532,6 +9464,7 @@ export type OrganizationUncheckedCreateWithoutInstagramAccountsInput = {
   quickReplies?: Prisma.QuickReplyUncheckedCreateNestedManyWithoutOrganizationInput
   inboxSettings?: Prisma.InboxSettingsUncheckedCreateNestedOneWithoutOrganizationInput
   apiKeys?: Prisma.ApiKeyUncheckedCreateNestedManyWithoutOrganizationInput
+  apiIdempotencyKeys?: Prisma.ApiIdempotencyKeyUncheckedCreateNestedManyWithoutOrganizationInput
   webhookEndpoints?: Prisma.WebhookEndpointUncheckedCreateNestedManyWithoutOrganizationInput
   adReferrals?: Prisma.AdReferralUncheckedCreateNestedManyWithoutOrganizationInput
   segments?: Prisma.SegmentUncheckedCreateNestedManyWithoutOrganizationInput
@@ -8540,6 +9473,7 @@ export type OrganizationUncheckedCreateWithoutInstagramAccountsInput = {
   integrations?: Prisma.IntegrationUncheckedCreateNestedManyWithoutOrganizationInput
   trackedLinks?: Prisma.TrackedLinkUncheckedCreateNestedManyWithoutOrganizationInput
   invitations?: Prisma.InvitationUncheckedCreateNestedManyWithoutOrganizationInput
+  propertyListings?: Prisma.PropertyListingUncheckedCreateNestedManyWithoutOrganizationInput
 }
 
 export type OrganizationCreateOrConnectWithoutInstagramAccountsInput = {
@@ -8563,6 +9497,9 @@ export type OrganizationUpdateWithoutInstagramAccountsInput = {
   name?: Prisma.StringFieldUpdateOperationsInput | string
   slug?: Prisma.StringFieldUpdateOperationsInput | string
   legalName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  businessType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  industry?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  website?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   country?: Prisma.StringFieldUpdateOperationsInput | string
@@ -8608,6 +9545,7 @@ export type OrganizationUpdateWithoutInstagramAccountsInput = {
   quickReplies?: Prisma.QuickReplyUpdateManyWithoutOrganizationNestedInput
   inboxSettings?: Prisma.InboxSettingsUpdateOneWithoutOrganizationNestedInput
   apiKeys?: Prisma.ApiKeyUpdateManyWithoutOrganizationNestedInput
+  apiIdempotencyKeys?: Prisma.ApiIdempotencyKeyUpdateManyWithoutOrganizationNestedInput
   webhookEndpoints?: Prisma.WebhookEndpointUpdateManyWithoutOrganizationNestedInput
   adReferrals?: Prisma.AdReferralUpdateManyWithoutOrganizationNestedInput
   segments?: Prisma.SegmentUpdateManyWithoutOrganizationNestedInput
@@ -8616,6 +9554,7 @@ export type OrganizationUpdateWithoutInstagramAccountsInput = {
   integrations?: Prisma.IntegrationUpdateManyWithoutOrganizationNestedInput
   trackedLinks?: Prisma.TrackedLinkUpdateManyWithoutOrganizationNestedInput
   invitations?: Prisma.InvitationUpdateManyWithoutOrganizationNestedInput
+  propertyListings?: Prisma.PropertyListingUpdateManyWithoutOrganizationNestedInput
 }
 
 export type OrganizationUncheckedUpdateWithoutInstagramAccountsInput = {
@@ -8623,6 +9562,9 @@ export type OrganizationUncheckedUpdateWithoutInstagramAccountsInput = {
   name?: Prisma.StringFieldUpdateOperationsInput | string
   slug?: Prisma.StringFieldUpdateOperationsInput | string
   legalName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  businessType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  industry?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  website?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   country?: Prisma.StringFieldUpdateOperationsInput | string
@@ -8668,6 +9610,7 @@ export type OrganizationUncheckedUpdateWithoutInstagramAccountsInput = {
   quickReplies?: Prisma.QuickReplyUncheckedUpdateManyWithoutOrganizationNestedInput
   inboxSettings?: Prisma.InboxSettingsUncheckedUpdateOneWithoutOrganizationNestedInput
   apiKeys?: Prisma.ApiKeyUncheckedUpdateManyWithoutOrganizationNestedInput
+  apiIdempotencyKeys?: Prisma.ApiIdempotencyKeyUncheckedUpdateManyWithoutOrganizationNestedInput
   webhookEndpoints?: Prisma.WebhookEndpointUncheckedUpdateManyWithoutOrganizationNestedInput
   adReferrals?: Prisma.AdReferralUncheckedUpdateManyWithoutOrganizationNestedInput
   segments?: Prisma.SegmentUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -8676,6 +9619,7 @@ export type OrganizationUncheckedUpdateWithoutInstagramAccountsInput = {
   integrations?: Prisma.IntegrationUncheckedUpdateManyWithoutOrganizationNestedInput
   trackedLinks?: Prisma.TrackedLinkUncheckedUpdateManyWithoutOrganizationNestedInput
   invitations?: Prisma.InvitationUncheckedUpdateManyWithoutOrganizationNestedInput
+  propertyListings?: Prisma.PropertyListingUncheckedUpdateManyWithoutOrganizationNestedInput
 }
 
 export type OrganizationCreateWithoutTrackedLinksInput = {
@@ -8683,6 +9627,9 @@ export type OrganizationCreateWithoutTrackedLinksInput = {
   name: string
   slug: string
   legalName?: string | null
+  businessType?: string | null
+  industry?: string | null
+  website?: string | null
   email?: string | null
   phone?: string | null
   country?: string
@@ -8728,6 +9675,7 @@ export type OrganizationCreateWithoutTrackedLinksInput = {
   quickReplies?: Prisma.QuickReplyCreateNestedManyWithoutOrganizationInput
   inboxSettings?: Prisma.InboxSettingsCreateNestedOneWithoutOrganizationInput
   apiKeys?: Prisma.ApiKeyCreateNestedManyWithoutOrganizationInput
+  apiIdempotencyKeys?: Prisma.ApiIdempotencyKeyCreateNestedManyWithoutOrganizationInput
   webhookEndpoints?: Prisma.WebhookEndpointCreateNestedManyWithoutOrganizationInput
   adReferrals?: Prisma.AdReferralCreateNestedManyWithoutOrganizationInput
   segments?: Prisma.SegmentCreateNestedManyWithoutOrganizationInput
@@ -8736,6 +9684,7 @@ export type OrganizationCreateWithoutTrackedLinksInput = {
   integrations?: Prisma.IntegrationCreateNestedManyWithoutOrganizationInput
   invitations?: Prisma.InvitationCreateNestedManyWithoutOrganizationInput
   instagramAccounts?: Prisma.InstagramAccountCreateNestedManyWithoutOrganizationInput
+  propertyListings?: Prisma.PropertyListingCreateNestedManyWithoutOrganizationInput
 }
 
 export type OrganizationUncheckedCreateWithoutTrackedLinksInput = {
@@ -8743,6 +9692,9 @@ export type OrganizationUncheckedCreateWithoutTrackedLinksInput = {
   name: string
   slug: string
   legalName?: string | null
+  businessType?: string | null
+  industry?: string | null
+  website?: string | null
   email?: string | null
   phone?: string | null
   country?: string
@@ -8788,6 +9740,7 @@ export type OrganizationUncheckedCreateWithoutTrackedLinksInput = {
   quickReplies?: Prisma.QuickReplyUncheckedCreateNestedManyWithoutOrganizationInput
   inboxSettings?: Prisma.InboxSettingsUncheckedCreateNestedOneWithoutOrganizationInput
   apiKeys?: Prisma.ApiKeyUncheckedCreateNestedManyWithoutOrganizationInput
+  apiIdempotencyKeys?: Prisma.ApiIdempotencyKeyUncheckedCreateNestedManyWithoutOrganizationInput
   webhookEndpoints?: Prisma.WebhookEndpointUncheckedCreateNestedManyWithoutOrganizationInput
   adReferrals?: Prisma.AdReferralUncheckedCreateNestedManyWithoutOrganizationInput
   segments?: Prisma.SegmentUncheckedCreateNestedManyWithoutOrganizationInput
@@ -8796,6 +9749,7 @@ export type OrganizationUncheckedCreateWithoutTrackedLinksInput = {
   integrations?: Prisma.IntegrationUncheckedCreateNestedManyWithoutOrganizationInput
   invitations?: Prisma.InvitationUncheckedCreateNestedManyWithoutOrganizationInput
   instagramAccounts?: Prisma.InstagramAccountUncheckedCreateNestedManyWithoutOrganizationInput
+  propertyListings?: Prisma.PropertyListingUncheckedCreateNestedManyWithoutOrganizationInput
 }
 
 export type OrganizationCreateOrConnectWithoutTrackedLinksInput = {
@@ -8819,6 +9773,9 @@ export type OrganizationUpdateWithoutTrackedLinksInput = {
   name?: Prisma.StringFieldUpdateOperationsInput | string
   slug?: Prisma.StringFieldUpdateOperationsInput | string
   legalName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  businessType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  industry?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  website?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   country?: Prisma.StringFieldUpdateOperationsInput | string
@@ -8864,6 +9821,7 @@ export type OrganizationUpdateWithoutTrackedLinksInput = {
   quickReplies?: Prisma.QuickReplyUpdateManyWithoutOrganizationNestedInput
   inboxSettings?: Prisma.InboxSettingsUpdateOneWithoutOrganizationNestedInput
   apiKeys?: Prisma.ApiKeyUpdateManyWithoutOrganizationNestedInput
+  apiIdempotencyKeys?: Prisma.ApiIdempotencyKeyUpdateManyWithoutOrganizationNestedInput
   webhookEndpoints?: Prisma.WebhookEndpointUpdateManyWithoutOrganizationNestedInput
   adReferrals?: Prisma.AdReferralUpdateManyWithoutOrganizationNestedInput
   segments?: Prisma.SegmentUpdateManyWithoutOrganizationNestedInput
@@ -8872,6 +9830,7 @@ export type OrganizationUpdateWithoutTrackedLinksInput = {
   integrations?: Prisma.IntegrationUpdateManyWithoutOrganizationNestedInput
   invitations?: Prisma.InvitationUpdateManyWithoutOrganizationNestedInput
   instagramAccounts?: Prisma.InstagramAccountUpdateManyWithoutOrganizationNestedInput
+  propertyListings?: Prisma.PropertyListingUpdateManyWithoutOrganizationNestedInput
 }
 
 export type OrganizationUncheckedUpdateWithoutTrackedLinksInput = {
@@ -8879,6 +9838,9 @@ export type OrganizationUncheckedUpdateWithoutTrackedLinksInput = {
   name?: Prisma.StringFieldUpdateOperationsInput | string
   slug?: Prisma.StringFieldUpdateOperationsInput | string
   legalName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  businessType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  industry?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  website?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   country?: Prisma.StringFieldUpdateOperationsInput | string
@@ -8924,6 +9886,7 @@ export type OrganizationUncheckedUpdateWithoutTrackedLinksInput = {
   quickReplies?: Prisma.QuickReplyUncheckedUpdateManyWithoutOrganizationNestedInput
   inboxSettings?: Prisma.InboxSettingsUncheckedUpdateOneWithoutOrganizationNestedInput
   apiKeys?: Prisma.ApiKeyUncheckedUpdateManyWithoutOrganizationNestedInput
+  apiIdempotencyKeys?: Prisma.ApiIdempotencyKeyUncheckedUpdateManyWithoutOrganizationNestedInput
   webhookEndpoints?: Prisma.WebhookEndpointUncheckedUpdateManyWithoutOrganizationNestedInput
   adReferrals?: Prisma.AdReferralUncheckedUpdateManyWithoutOrganizationNestedInput
   segments?: Prisma.SegmentUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -8932,6 +9895,7 @@ export type OrganizationUncheckedUpdateWithoutTrackedLinksInput = {
   integrations?: Prisma.IntegrationUncheckedUpdateManyWithoutOrganizationNestedInput
   invitations?: Prisma.InvitationUncheckedUpdateManyWithoutOrganizationNestedInput
   instagramAccounts?: Prisma.InstagramAccountUncheckedUpdateManyWithoutOrganizationNestedInput
+  propertyListings?: Prisma.PropertyListingUncheckedUpdateManyWithoutOrganizationNestedInput
 }
 
 export type OrganizationCreateWithoutInvitationsInput = {
@@ -8939,6 +9903,9 @@ export type OrganizationCreateWithoutInvitationsInput = {
   name: string
   slug: string
   legalName?: string | null
+  businessType?: string | null
+  industry?: string | null
+  website?: string | null
   email?: string | null
   phone?: string | null
   country?: string
@@ -8984,6 +9951,7 @@ export type OrganizationCreateWithoutInvitationsInput = {
   quickReplies?: Prisma.QuickReplyCreateNestedManyWithoutOrganizationInput
   inboxSettings?: Prisma.InboxSettingsCreateNestedOneWithoutOrganizationInput
   apiKeys?: Prisma.ApiKeyCreateNestedManyWithoutOrganizationInput
+  apiIdempotencyKeys?: Prisma.ApiIdempotencyKeyCreateNestedManyWithoutOrganizationInput
   webhookEndpoints?: Prisma.WebhookEndpointCreateNestedManyWithoutOrganizationInput
   adReferrals?: Prisma.AdReferralCreateNestedManyWithoutOrganizationInput
   segments?: Prisma.SegmentCreateNestedManyWithoutOrganizationInput
@@ -8992,6 +9960,7 @@ export type OrganizationCreateWithoutInvitationsInput = {
   integrations?: Prisma.IntegrationCreateNestedManyWithoutOrganizationInput
   trackedLinks?: Prisma.TrackedLinkCreateNestedManyWithoutOrganizationInput
   instagramAccounts?: Prisma.InstagramAccountCreateNestedManyWithoutOrganizationInput
+  propertyListings?: Prisma.PropertyListingCreateNestedManyWithoutOrganizationInput
 }
 
 export type OrganizationUncheckedCreateWithoutInvitationsInput = {
@@ -8999,6 +9968,9 @@ export type OrganizationUncheckedCreateWithoutInvitationsInput = {
   name: string
   slug: string
   legalName?: string | null
+  businessType?: string | null
+  industry?: string | null
+  website?: string | null
   email?: string | null
   phone?: string | null
   country?: string
@@ -9044,6 +10016,7 @@ export type OrganizationUncheckedCreateWithoutInvitationsInput = {
   quickReplies?: Prisma.QuickReplyUncheckedCreateNestedManyWithoutOrganizationInput
   inboxSettings?: Prisma.InboxSettingsUncheckedCreateNestedOneWithoutOrganizationInput
   apiKeys?: Prisma.ApiKeyUncheckedCreateNestedManyWithoutOrganizationInput
+  apiIdempotencyKeys?: Prisma.ApiIdempotencyKeyUncheckedCreateNestedManyWithoutOrganizationInput
   webhookEndpoints?: Prisma.WebhookEndpointUncheckedCreateNestedManyWithoutOrganizationInput
   adReferrals?: Prisma.AdReferralUncheckedCreateNestedManyWithoutOrganizationInput
   segments?: Prisma.SegmentUncheckedCreateNestedManyWithoutOrganizationInput
@@ -9052,6 +10025,7 @@ export type OrganizationUncheckedCreateWithoutInvitationsInput = {
   integrations?: Prisma.IntegrationUncheckedCreateNestedManyWithoutOrganizationInput
   trackedLinks?: Prisma.TrackedLinkUncheckedCreateNestedManyWithoutOrganizationInput
   instagramAccounts?: Prisma.InstagramAccountUncheckedCreateNestedManyWithoutOrganizationInput
+  propertyListings?: Prisma.PropertyListingUncheckedCreateNestedManyWithoutOrganizationInput
 }
 
 export type OrganizationCreateOrConnectWithoutInvitationsInput = {
@@ -9075,6 +10049,9 @@ export type OrganizationUpdateWithoutInvitationsInput = {
   name?: Prisma.StringFieldUpdateOperationsInput | string
   slug?: Prisma.StringFieldUpdateOperationsInput | string
   legalName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  businessType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  industry?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  website?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   country?: Prisma.StringFieldUpdateOperationsInput | string
@@ -9120,6 +10097,7 @@ export type OrganizationUpdateWithoutInvitationsInput = {
   quickReplies?: Prisma.QuickReplyUpdateManyWithoutOrganizationNestedInput
   inboxSettings?: Prisma.InboxSettingsUpdateOneWithoutOrganizationNestedInput
   apiKeys?: Prisma.ApiKeyUpdateManyWithoutOrganizationNestedInput
+  apiIdempotencyKeys?: Prisma.ApiIdempotencyKeyUpdateManyWithoutOrganizationNestedInput
   webhookEndpoints?: Prisma.WebhookEndpointUpdateManyWithoutOrganizationNestedInput
   adReferrals?: Prisma.AdReferralUpdateManyWithoutOrganizationNestedInput
   segments?: Prisma.SegmentUpdateManyWithoutOrganizationNestedInput
@@ -9128,6 +10106,7 @@ export type OrganizationUpdateWithoutInvitationsInput = {
   integrations?: Prisma.IntegrationUpdateManyWithoutOrganizationNestedInput
   trackedLinks?: Prisma.TrackedLinkUpdateManyWithoutOrganizationNestedInput
   instagramAccounts?: Prisma.InstagramAccountUpdateManyWithoutOrganizationNestedInput
+  propertyListings?: Prisma.PropertyListingUpdateManyWithoutOrganizationNestedInput
 }
 
 export type OrganizationUncheckedUpdateWithoutInvitationsInput = {
@@ -9135,6 +10114,9 @@ export type OrganizationUncheckedUpdateWithoutInvitationsInput = {
   name?: Prisma.StringFieldUpdateOperationsInput | string
   slug?: Prisma.StringFieldUpdateOperationsInput | string
   legalName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  businessType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  industry?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  website?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   country?: Prisma.StringFieldUpdateOperationsInput | string
@@ -9180,6 +10162,7 @@ export type OrganizationUncheckedUpdateWithoutInvitationsInput = {
   quickReplies?: Prisma.QuickReplyUncheckedUpdateManyWithoutOrganizationNestedInput
   inboxSettings?: Prisma.InboxSettingsUncheckedUpdateOneWithoutOrganizationNestedInput
   apiKeys?: Prisma.ApiKeyUncheckedUpdateManyWithoutOrganizationNestedInput
+  apiIdempotencyKeys?: Prisma.ApiIdempotencyKeyUncheckedUpdateManyWithoutOrganizationNestedInput
   webhookEndpoints?: Prisma.WebhookEndpointUncheckedUpdateManyWithoutOrganizationNestedInput
   adReferrals?: Prisma.AdReferralUncheckedUpdateManyWithoutOrganizationNestedInput
   segments?: Prisma.SegmentUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -9188,6 +10171,7 @@ export type OrganizationUncheckedUpdateWithoutInvitationsInput = {
   integrations?: Prisma.IntegrationUncheckedUpdateManyWithoutOrganizationNestedInput
   trackedLinks?: Prisma.TrackedLinkUncheckedUpdateManyWithoutOrganizationNestedInput
   instagramAccounts?: Prisma.InstagramAccountUncheckedUpdateManyWithoutOrganizationNestedInput
+  propertyListings?: Prisma.PropertyListingUncheckedUpdateManyWithoutOrganizationNestedInput
 }
 
 export type OrganizationCreateWithoutPaymentAccountsInput = {
@@ -9195,6 +10179,9 @@ export type OrganizationCreateWithoutPaymentAccountsInput = {
   name: string
   slug: string
   legalName?: string | null
+  businessType?: string | null
+  industry?: string | null
+  website?: string | null
   email?: string | null
   phone?: string | null
   country?: string
@@ -9239,6 +10226,7 @@ export type OrganizationCreateWithoutPaymentAccountsInput = {
   quickReplies?: Prisma.QuickReplyCreateNestedManyWithoutOrganizationInput
   inboxSettings?: Prisma.InboxSettingsCreateNestedOneWithoutOrganizationInput
   apiKeys?: Prisma.ApiKeyCreateNestedManyWithoutOrganizationInput
+  apiIdempotencyKeys?: Prisma.ApiIdempotencyKeyCreateNestedManyWithoutOrganizationInput
   webhookEndpoints?: Prisma.WebhookEndpointCreateNestedManyWithoutOrganizationInput
   adReferrals?: Prisma.AdReferralCreateNestedManyWithoutOrganizationInput
   segments?: Prisma.SegmentCreateNestedManyWithoutOrganizationInput
@@ -9248,6 +10236,7 @@ export type OrganizationCreateWithoutPaymentAccountsInput = {
   trackedLinks?: Prisma.TrackedLinkCreateNestedManyWithoutOrganizationInput
   invitations?: Prisma.InvitationCreateNestedManyWithoutOrganizationInput
   instagramAccounts?: Prisma.InstagramAccountCreateNestedManyWithoutOrganizationInput
+  propertyListings?: Prisma.PropertyListingCreateNestedManyWithoutOrganizationInput
 }
 
 export type OrganizationUncheckedCreateWithoutPaymentAccountsInput = {
@@ -9255,6 +10244,9 @@ export type OrganizationUncheckedCreateWithoutPaymentAccountsInput = {
   name: string
   slug: string
   legalName?: string | null
+  businessType?: string | null
+  industry?: string | null
+  website?: string | null
   email?: string | null
   phone?: string | null
   country?: string
@@ -9299,6 +10291,7 @@ export type OrganizationUncheckedCreateWithoutPaymentAccountsInput = {
   quickReplies?: Prisma.QuickReplyUncheckedCreateNestedManyWithoutOrganizationInput
   inboxSettings?: Prisma.InboxSettingsUncheckedCreateNestedOneWithoutOrganizationInput
   apiKeys?: Prisma.ApiKeyUncheckedCreateNestedManyWithoutOrganizationInput
+  apiIdempotencyKeys?: Prisma.ApiIdempotencyKeyUncheckedCreateNestedManyWithoutOrganizationInput
   webhookEndpoints?: Prisma.WebhookEndpointUncheckedCreateNestedManyWithoutOrganizationInput
   adReferrals?: Prisma.AdReferralUncheckedCreateNestedManyWithoutOrganizationInput
   segments?: Prisma.SegmentUncheckedCreateNestedManyWithoutOrganizationInput
@@ -9308,6 +10301,7 @@ export type OrganizationUncheckedCreateWithoutPaymentAccountsInput = {
   trackedLinks?: Prisma.TrackedLinkUncheckedCreateNestedManyWithoutOrganizationInput
   invitations?: Prisma.InvitationUncheckedCreateNestedManyWithoutOrganizationInput
   instagramAccounts?: Prisma.InstagramAccountUncheckedCreateNestedManyWithoutOrganizationInput
+  propertyListings?: Prisma.PropertyListingUncheckedCreateNestedManyWithoutOrganizationInput
 }
 
 export type OrganizationCreateOrConnectWithoutPaymentAccountsInput = {
@@ -9331,6 +10325,9 @@ export type OrganizationUpdateWithoutPaymentAccountsInput = {
   name?: Prisma.StringFieldUpdateOperationsInput | string
   slug?: Prisma.StringFieldUpdateOperationsInput | string
   legalName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  businessType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  industry?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  website?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   country?: Prisma.StringFieldUpdateOperationsInput | string
@@ -9375,6 +10372,7 @@ export type OrganizationUpdateWithoutPaymentAccountsInput = {
   quickReplies?: Prisma.QuickReplyUpdateManyWithoutOrganizationNestedInput
   inboxSettings?: Prisma.InboxSettingsUpdateOneWithoutOrganizationNestedInput
   apiKeys?: Prisma.ApiKeyUpdateManyWithoutOrganizationNestedInput
+  apiIdempotencyKeys?: Prisma.ApiIdempotencyKeyUpdateManyWithoutOrganizationNestedInput
   webhookEndpoints?: Prisma.WebhookEndpointUpdateManyWithoutOrganizationNestedInput
   adReferrals?: Prisma.AdReferralUpdateManyWithoutOrganizationNestedInput
   segments?: Prisma.SegmentUpdateManyWithoutOrganizationNestedInput
@@ -9384,6 +10382,7 @@ export type OrganizationUpdateWithoutPaymentAccountsInput = {
   trackedLinks?: Prisma.TrackedLinkUpdateManyWithoutOrganizationNestedInput
   invitations?: Prisma.InvitationUpdateManyWithoutOrganizationNestedInput
   instagramAccounts?: Prisma.InstagramAccountUpdateManyWithoutOrganizationNestedInput
+  propertyListings?: Prisma.PropertyListingUpdateManyWithoutOrganizationNestedInput
 }
 
 export type OrganizationUncheckedUpdateWithoutPaymentAccountsInput = {
@@ -9391,6 +10390,9 @@ export type OrganizationUncheckedUpdateWithoutPaymentAccountsInput = {
   name?: Prisma.StringFieldUpdateOperationsInput | string
   slug?: Prisma.StringFieldUpdateOperationsInput | string
   legalName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  businessType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  industry?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  website?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   country?: Prisma.StringFieldUpdateOperationsInput | string
@@ -9435,6 +10437,7 @@ export type OrganizationUncheckedUpdateWithoutPaymentAccountsInput = {
   quickReplies?: Prisma.QuickReplyUncheckedUpdateManyWithoutOrganizationNestedInput
   inboxSettings?: Prisma.InboxSettingsUncheckedUpdateOneWithoutOrganizationNestedInput
   apiKeys?: Prisma.ApiKeyUncheckedUpdateManyWithoutOrganizationNestedInput
+  apiIdempotencyKeys?: Prisma.ApiIdempotencyKeyUncheckedUpdateManyWithoutOrganizationNestedInput
   webhookEndpoints?: Prisma.WebhookEndpointUncheckedUpdateManyWithoutOrganizationNestedInput
   adReferrals?: Prisma.AdReferralUncheckedUpdateManyWithoutOrganizationNestedInput
   segments?: Prisma.SegmentUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -9444,6 +10447,7 @@ export type OrganizationUncheckedUpdateWithoutPaymentAccountsInput = {
   trackedLinks?: Prisma.TrackedLinkUncheckedUpdateManyWithoutOrganizationNestedInput
   invitations?: Prisma.InvitationUncheckedUpdateManyWithoutOrganizationNestedInput
   instagramAccounts?: Prisma.InstagramAccountUncheckedUpdateManyWithoutOrganizationNestedInput
+  propertyListings?: Prisma.PropertyListingUncheckedUpdateManyWithoutOrganizationNestedInput
 }
 
 export type OrganizationCreateWithoutCallsInput = {
@@ -9451,6 +10455,9 @@ export type OrganizationCreateWithoutCallsInput = {
   name: string
   slug: string
   legalName?: string | null
+  businessType?: string | null
+  industry?: string | null
+  website?: string | null
   email?: string | null
   phone?: string | null
   country?: string
@@ -9495,6 +10502,7 @@ export type OrganizationCreateWithoutCallsInput = {
   quickReplies?: Prisma.QuickReplyCreateNestedManyWithoutOrganizationInput
   inboxSettings?: Prisma.InboxSettingsCreateNestedOneWithoutOrganizationInput
   apiKeys?: Prisma.ApiKeyCreateNestedManyWithoutOrganizationInput
+  apiIdempotencyKeys?: Prisma.ApiIdempotencyKeyCreateNestedManyWithoutOrganizationInput
   webhookEndpoints?: Prisma.WebhookEndpointCreateNestedManyWithoutOrganizationInput
   adReferrals?: Prisma.AdReferralCreateNestedManyWithoutOrganizationInput
   segments?: Prisma.SegmentCreateNestedManyWithoutOrganizationInput
@@ -9504,6 +10512,7 @@ export type OrganizationCreateWithoutCallsInput = {
   trackedLinks?: Prisma.TrackedLinkCreateNestedManyWithoutOrganizationInput
   invitations?: Prisma.InvitationCreateNestedManyWithoutOrganizationInput
   instagramAccounts?: Prisma.InstagramAccountCreateNestedManyWithoutOrganizationInput
+  propertyListings?: Prisma.PropertyListingCreateNestedManyWithoutOrganizationInput
 }
 
 export type OrganizationUncheckedCreateWithoutCallsInput = {
@@ -9511,6 +10520,9 @@ export type OrganizationUncheckedCreateWithoutCallsInput = {
   name: string
   slug: string
   legalName?: string | null
+  businessType?: string | null
+  industry?: string | null
+  website?: string | null
   email?: string | null
   phone?: string | null
   country?: string
@@ -9555,6 +10567,7 @@ export type OrganizationUncheckedCreateWithoutCallsInput = {
   quickReplies?: Prisma.QuickReplyUncheckedCreateNestedManyWithoutOrganizationInput
   inboxSettings?: Prisma.InboxSettingsUncheckedCreateNestedOneWithoutOrganizationInput
   apiKeys?: Prisma.ApiKeyUncheckedCreateNestedManyWithoutOrganizationInput
+  apiIdempotencyKeys?: Prisma.ApiIdempotencyKeyUncheckedCreateNestedManyWithoutOrganizationInput
   webhookEndpoints?: Prisma.WebhookEndpointUncheckedCreateNestedManyWithoutOrganizationInput
   adReferrals?: Prisma.AdReferralUncheckedCreateNestedManyWithoutOrganizationInput
   segments?: Prisma.SegmentUncheckedCreateNestedManyWithoutOrganizationInput
@@ -9564,6 +10577,7 @@ export type OrganizationUncheckedCreateWithoutCallsInput = {
   trackedLinks?: Prisma.TrackedLinkUncheckedCreateNestedManyWithoutOrganizationInput
   invitations?: Prisma.InvitationUncheckedCreateNestedManyWithoutOrganizationInput
   instagramAccounts?: Prisma.InstagramAccountUncheckedCreateNestedManyWithoutOrganizationInput
+  propertyListings?: Prisma.PropertyListingUncheckedCreateNestedManyWithoutOrganizationInput
 }
 
 export type OrganizationCreateOrConnectWithoutCallsInput = {
@@ -9587,6 +10601,9 @@ export type OrganizationUpdateWithoutCallsInput = {
   name?: Prisma.StringFieldUpdateOperationsInput | string
   slug?: Prisma.StringFieldUpdateOperationsInput | string
   legalName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  businessType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  industry?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  website?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   country?: Prisma.StringFieldUpdateOperationsInput | string
@@ -9631,6 +10648,7 @@ export type OrganizationUpdateWithoutCallsInput = {
   quickReplies?: Prisma.QuickReplyUpdateManyWithoutOrganizationNestedInput
   inboxSettings?: Prisma.InboxSettingsUpdateOneWithoutOrganizationNestedInput
   apiKeys?: Prisma.ApiKeyUpdateManyWithoutOrganizationNestedInput
+  apiIdempotencyKeys?: Prisma.ApiIdempotencyKeyUpdateManyWithoutOrganizationNestedInput
   webhookEndpoints?: Prisma.WebhookEndpointUpdateManyWithoutOrganizationNestedInput
   adReferrals?: Prisma.AdReferralUpdateManyWithoutOrganizationNestedInput
   segments?: Prisma.SegmentUpdateManyWithoutOrganizationNestedInput
@@ -9640,6 +10658,7 @@ export type OrganizationUpdateWithoutCallsInput = {
   trackedLinks?: Prisma.TrackedLinkUpdateManyWithoutOrganizationNestedInput
   invitations?: Prisma.InvitationUpdateManyWithoutOrganizationNestedInput
   instagramAccounts?: Prisma.InstagramAccountUpdateManyWithoutOrganizationNestedInput
+  propertyListings?: Prisma.PropertyListingUpdateManyWithoutOrganizationNestedInput
 }
 
 export type OrganizationUncheckedUpdateWithoutCallsInput = {
@@ -9647,6 +10666,9 @@ export type OrganizationUncheckedUpdateWithoutCallsInput = {
   name?: Prisma.StringFieldUpdateOperationsInput | string
   slug?: Prisma.StringFieldUpdateOperationsInput | string
   legalName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  businessType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  industry?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  website?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   country?: Prisma.StringFieldUpdateOperationsInput | string
@@ -9691,6 +10713,7 @@ export type OrganizationUncheckedUpdateWithoutCallsInput = {
   quickReplies?: Prisma.QuickReplyUncheckedUpdateManyWithoutOrganizationNestedInput
   inboxSettings?: Prisma.InboxSettingsUncheckedUpdateOneWithoutOrganizationNestedInput
   apiKeys?: Prisma.ApiKeyUncheckedUpdateManyWithoutOrganizationNestedInput
+  apiIdempotencyKeys?: Prisma.ApiIdempotencyKeyUncheckedUpdateManyWithoutOrganizationNestedInput
   webhookEndpoints?: Prisma.WebhookEndpointUncheckedUpdateManyWithoutOrganizationNestedInput
   adReferrals?: Prisma.AdReferralUncheckedUpdateManyWithoutOrganizationNestedInput
   segments?: Prisma.SegmentUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -9700,6 +10723,7 @@ export type OrganizationUncheckedUpdateWithoutCallsInput = {
   trackedLinks?: Prisma.TrackedLinkUncheckedUpdateManyWithoutOrganizationNestedInput
   invitations?: Prisma.InvitationUncheckedUpdateManyWithoutOrganizationNestedInput
   instagramAccounts?: Prisma.InstagramAccountUncheckedUpdateManyWithoutOrganizationNestedInput
+  propertyListings?: Prisma.PropertyListingUncheckedUpdateManyWithoutOrganizationNestedInput
 }
 
 export type OrganizationCreateWithoutPartnerAccountInput = {
@@ -9707,6 +10731,9 @@ export type OrganizationCreateWithoutPartnerAccountInput = {
   name: string
   slug: string
   legalName?: string | null
+  businessType?: string | null
+  industry?: string | null
+  website?: string | null
   email?: string | null
   phone?: string | null
   country?: string
@@ -9751,6 +10778,7 @@ export type OrganizationCreateWithoutPartnerAccountInput = {
   quickReplies?: Prisma.QuickReplyCreateNestedManyWithoutOrganizationInput
   inboxSettings?: Prisma.InboxSettingsCreateNestedOneWithoutOrganizationInput
   apiKeys?: Prisma.ApiKeyCreateNestedManyWithoutOrganizationInput
+  apiIdempotencyKeys?: Prisma.ApiIdempotencyKeyCreateNestedManyWithoutOrganizationInput
   webhookEndpoints?: Prisma.WebhookEndpointCreateNestedManyWithoutOrganizationInput
   adReferrals?: Prisma.AdReferralCreateNestedManyWithoutOrganizationInput
   segments?: Prisma.SegmentCreateNestedManyWithoutOrganizationInput
@@ -9760,6 +10788,7 @@ export type OrganizationCreateWithoutPartnerAccountInput = {
   trackedLinks?: Prisma.TrackedLinkCreateNestedManyWithoutOrganizationInput
   invitations?: Prisma.InvitationCreateNestedManyWithoutOrganizationInput
   instagramAccounts?: Prisma.InstagramAccountCreateNestedManyWithoutOrganizationInput
+  propertyListings?: Prisma.PropertyListingCreateNestedManyWithoutOrganizationInput
 }
 
 export type OrganizationUncheckedCreateWithoutPartnerAccountInput = {
@@ -9767,6 +10796,9 @@ export type OrganizationUncheckedCreateWithoutPartnerAccountInput = {
   name: string
   slug: string
   legalName?: string | null
+  businessType?: string | null
+  industry?: string | null
+  website?: string | null
   email?: string | null
   phone?: string | null
   country?: string
@@ -9811,6 +10843,7 @@ export type OrganizationUncheckedCreateWithoutPartnerAccountInput = {
   quickReplies?: Prisma.QuickReplyUncheckedCreateNestedManyWithoutOrganizationInput
   inboxSettings?: Prisma.InboxSettingsUncheckedCreateNestedOneWithoutOrganizationInput
   apiKeys?: Prisma.ApiKeyUncheckedCreateNestedManyWithoutOrganizationInput
+  apiIdempotencyKeys?: Prisma.ApiIdempotencyKeyUncheckedCreateNestedManyWithoutOrganizationInput
   webhookEndpoints?: Prisma.WebhookEndpointUncheckedCreateNestedManyWithoutOrganizationInput
   adReferrals?: Prisma.AdReferralUncheckedCreateNestedManyWithoutOrganizationInput
   segments?: Prisma.SegmentUncheckedCreateNestedManyWithoutOrganizationInput
@@ -9820,6 +10853,7 @@ export type OrganizationUncheckedCreateWithoutPartnerAccountInput = {
   trackedLinks?: Prisma.TrackedLinkUncheckedCreateNestedManyWithoutOrganizationInput
   invitations?: Prisma.InvitationUncheckedCreateNestedManyWithoutOrganizationInput
   instagramAccounts?: Prisma.InstagramAccountUncheckedCreateNestedManyWithoutOrganizationInput
+  propertyListings?: Prisma.PropertyListingUncheckedCreateNestedManyWithoutOrganizationInput
 }
 
 export type OrganizationCreateOrConnectWithoutPartnerAccountInput = {
@@ -9843,6 +10877,9 @@ export type OrganizationUpdateWithoutPartnerAccountInput = {
   name?: Prisma.StringFieldUpdateOperationsInput | string
   slug?: Prisma.StringFieldUpdateOperationsInput | string
   legalName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  businessType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  industry?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  website?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   country?: Prisma.StringFieldUpdateOperationsInput | string
@@ -9887,6 +10924,7 @@ export type OrganizationUpdateWithoutPartnerAccountInput = {
   quickReplies?: Prisma.QuickReplyUpdateManyWithoutOrganizationNestedInput
   inboxSettings?: Prisma.InboxSettingsUpdateOneWithoutOrganizationNestedInput
   apiKeys?: Prisma.ApiKeyUpdateManyWithoutOrganizationNestedInput
+  apiIdempotencyKeys?: Prisma.ApiIdempotencyKeyUpdateManyWithoutOrganizationNestedInput
   webhookEndpoints?: Prisma.WebhookEndpointUpdateManyWithoutOrganizationNestedInput
   adReferrals?: Prisma.AdReferralUpdateManyWithoutOrganizationNestedInput
   segments?: Prisma.SegmentUpdateManyWithoutOrganizationNestedInput
@@ -9896,6 +10934,7 @@ export type OrganizationUpdateWithoutPartnerAccountInput = {
   trackedLinks?: Prisma.TrackedLinkUpdateManyWithoutOrganizationNestedInput
   invitations?: Prisma.InvitationUpdateManyWithoutOrganizationNestedInput
   instagramAccounts?: Prisma.InstagramAccountUpdateManyWithoutOrganizationNestedInput
+  propertyListings?: Prisma.PropertyListingUpdateManyWithoutOrganizationNestedInput
 }
 
 export type OrganizationUncheckedUpdateWithoutPartnerAccountInput = {
@@ -9903,6 +10942,9 @@ export type OrganizationUncheckedUpdateWithoutPartnerAccountInput = {
   name?: Prisma.StringFieldUpdateOperationsInput | string
   slug?: Prisma.StringFieldUpdateOperationsInput | string
   legalName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  businessType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  industry?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  website?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   country?: Prisma.StringFieldUpdateOperationsInput | string
@@ -9947,6 +10989,7 @@ export type OrganizationUncheckedUpdateWithoutPartnerAccountInput = {
   quickReplies?: Prisma.QuickReplyUncheckedUpdateManyWithoutOrganizationNestedInput
   inboxSettings?: Prisma.InboxSettingsUncheckedUpdateOneWithoutOrganizationNestedInput
   apiKeys?: Prisma.ApiKeyUncheckedUpdateManyWithoutOrganizationNestedInput
+  apiIdempotencyKeys?: Prisma.ApiIdempotencyKeyUncheckedUpdateManyWithoutOrganizationNestedInput
   webhookEndpoints?: Prisma.WebhookEndpointUncheckedUpdateManyWithoutOrganizationNestedInput
   adReferrals?: Prisma.AdReferralUncheckedUpdateManyWithoutOrganizationNestedInput
   segments?: Prisma.SegmentUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -9956,6 +10999,7 @@ export type OrganizationUncheckedUpdateWithoutPartnerAccountInput = {
   trackedLinks?: Prisma.TrackedLinkUncheckedUpdateManyWithoutOrganizationNestedInput
   invitations?: Prisma.InvitationUncheckedUpdateManyWithoutOrganizationNestedInput
   instagramAccounts?: Prisma.InstagramAccountUncheckedUpdateManyWithoutOrganizationNestedInput
+  propertyListings?: Prisma.PropertyListingUncheckedUpdateManyWithoutOrganizationNestedInput
 }
 
 export type OrganizationCreateWithoutSitePagesInput = {
@@ -9963,6 +11007,9 @@ export type OrganizationCreateWithoutSitePagesInput = {
   name: string
   slug: string
   legalName?: string | null
+  businessType?: string | null
+  industry?: string | null
+  website?: string | null
   email?: string | null
   phone?: string | null
   country?: string
@@ -10007,6 +11054,7 @@ export type OrganizationCreateWithoutSitePagesInput = {
   quickReplies?: Prisma.QuickReplyCreateNestedManyWithoutOrganizationInput
   inboxSettings?: Prisma.InboxSettingsCreateNestedOneWithoutOrganizationInput
   apiKeys?: Prisma.ApiKeyCreateNestedManyWithoutOrganizationInput
+  apiIdempotencyKeys?: Prisma.ApiIdempotencyKeyCreateNestedManyWithoutOrganizationInput
   webhookEndpoints?: Prisma.WebhookEndpointCreateNestedManyWithoutOrganizationInput
   adReferrals?: Prisma.AdReferralCreateNestedManyWithoutOrganizationInput
   segments?: Prisma.SegmentCreateNestedManyWithoutOrganizationInput
@@ -10016,6 +11064,7 @@ export type OrganizationCreateWithoutSitePagesInput = {
   trackedLinks?: Prisma.TrackedLinkCreateNestedManyWithoutOrganizationInput
   invitations?: Prisma.InvitationCreateNestedManyWithoutOrganizationInput
   instagramAccounts?: Prisma.InstagramAccountCreateNestedManyWithoutOrganizationInput
+  propertyListings?: Prisma.PropertyListingCreateNestedManyWithoutOrganizationInput
 }
 
 export type OrganizationUncheckedCreateWithoutSitePagesInput = {
@@ -10023,6 +11072,9 @@ export type OrganizationUncheckedCreateWithoutSitePagesInput = {
   name: string
   slug: string
   legalName?: string | null
+  businessType?: string | null
+  industry?: string | null
+  website?: string | null
   email?: string | null
   phone?: string | null
   country?: string
@@ -10067,6 +11119,7 @@ export type OrganizationUncheckedCreateWithoutSitePagesInput = {
   quickReplies?: Prisma.QuickReplyUncheckedCreateNestedManyWithoutOrganizationInput
   inboxSettings?: Prisma.InboxSettingsUncheckedCreateNestedOneWithoutOrganizationInput
   apiKeys?: Prisma.ApiKeyUncheckedCreateNestedManyWithoutOrganizationInput
+  apiIdempotencyKeys?: Prisma.ApiIdempotencyKeyUncheckedCreateNestedManyWithoutOrganizationInput
   webhookEndpoints?: Prisma.WebhookEndpointUncheckedCreateNestedManyWithoutOrganizationInput
   adReferrals?: Prisma.AdReferralUncheckedCreateNestedManyWithoutOrganizationInput
   segments?: Prisma.SegmentUncheckedCreateNestedManyWithoutOrganizationInput
@@ -10076,6 +11129,7 @@ export type OrganizationUncheckedCreateWithoutSitePagesInput = {
   trackedLinks?: Prisma.TrackedLinkUncheckedCreateNestedManyWithoutOrganizationInput
   invitations?: Prisma.InvitationUncheckedCreateNestedManyWithoutOrganizationInput
   instagramAccounts?: Prisma.InstagramAccountUncheckedCreateNestedManyWithoutOrganizationInput
+  propertyListings?: Prisma.PropertyListingUncheckedCreateNestedManyWithoutOrganizationInput
 }
 
 export type OrganizationCreateOrConnectWithoutSitePagesInput = {
@@ -10099,6 +11153,9 @@ export type OrganizationUpdateWithoutSitePagesInput = {
   name?: Prisma.StringFieldUpdateOperationsInput | string
   slug?: Prisma.StringFieldUpdateOperationsInput | string
   legalName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  businessType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  industry?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  website?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   country?: Prisma.StringFieldUpdateOperationsInput | string
@@ -10143,6 +11200,7 @@ export type OrganizationUpdateWithoutSitePagesInput = {
   quickReplies?: Prisma.QuickReplyUpdateManyWithoutOrganizationNestedInput
   inboxSettings?: Prisma.InboxSettingsUpdateOneWithoutOrganizationNestedInput
   apiKeys?: Prisma.ApiKeyUpdateManyWithoutOrganizationNestedInput
+  apiIdempotencyKeys?: Prisma.ApiIdempotencyKeyUpdateManyWithoutOrganizationNestedInput
   webhookEndpoints?: Prisma.WebhookEndpointUpdateManyWithoutOrganizationNestedInput
   adReferrals?: Prisma.AdReferralUpdateManyWithoutOrganizationNestedInput
   segments?: Prisma.SegmentUpdateManyWithoutOrganizationNestedInput
@@ -10152,6 +11210,7 @@ export type OrganizationUpdateWithoutSitePagesInput = {
   trackedLinks?: Prisma.TrackedLinkUpdateManyWithoutOrganizationNestedInput
   invitations?: Prisma.InvitationUpdateManyWithoutOrganizationNestedInput
   instagramAccounts?: Prisma.InstagramAccountUpdateManyWithoutOrganizationNestedInput
+  propertyListings?: Prisma.PropertyListingUpdateManyWithoutOrganizationNestedInput
 }
 
 export type OrganizationUncheckedUpdateWithoutSitePagesInput = {
@@ -10159,6 +11218,9 @@ export type OrganizationUncheckedUpdateWithoutSitePagesInput = {
   name?: Prisma.StringFieldUpdateOperationsInput | string
   slug?: Prisma.StringFieldUpdateOperationsInput | string
   legalName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  businessType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  industry?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  website?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   country?: Prisma.StringFieldUpdateOperationsInput | string
@@ -10203,6 +11265,284 @@ export type OrganizationUncheckedUpdateWithoutSitePagesInput = {
   quickReplies?: Prisma.QuickReplyUncheckedUpdateManyWithoutOrganizationNestedInput
   inboxSettings?: Prisma.InboxSettingsUncheckedUpdateOneWithoutOrganizationNestedInput
   apiKeys?: Prisma.ApiKeyUncheckedUpdateManyWithoutOrganizationNestedInput
+  apiIdempotencyKeys?: Prisma.ApiIdempotencyKeyUncheckedUpdateManyWithoutOrganizationNestedInput
+  webhookEndpoints?: Prisma.WebhookEndpointUncheckedUpdateManyWithoutOrganizationNestedInput
+  adReferrals?: Prisma.AdReferralUncheckedUpdateManyWithoutOrganizationNestedInput
+  segments?: Prisma.SegmentUncheckedUpdateManyWithoutOrganizationNestedInput
+  walletTransactions?: Prisma.WalletTransactionUncheckedUpdateManyWithoutOrganizationNestedInput
+  orders?: Prisma.OrderUncheckedUpdateManyWithoutOrganizationNestedInput
+  integrations?: Prisma.IntegrationUncheckedUpdateManyWithoutOrganizationNestedInput
+  trackedLinks?: Prisma.TrackedLinkUncheckedUpdateManyWithoutOrganizationNestedInput
+  invitations?: Prisma.InvitationUncheckedUpdateManyWithoutOrganizationNestedInput
+  instagramAccounts?: Prisma.InstagramAccountUncheckedUpdateManyWithoutOrganizationNestedInput
+  propertyListings?: Prisma.PropertyListingUncheckedUpdateManyWithoutOrganizationNestedInput
+}
+
+export type OrganizationCreateWithoutPropertyListingsInput = {
+  id?: string
+  name: string
+  slug: string
+  legalName?: string | null
+  businessType?: string | null
+  industry?: string | null
+  website?: string | null
+  email?: string | null
+  phone?: string | null
+  country?: string
+  timezone?: string
+  currency?: string
+  gstin?: string | null
+  state?: string | null
+  billingAddress?: string | null
+  billingCity?: string | null
+  billingPostalCode?: string | null
+  billingStateCode?: string | null
+  walletBalance?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  billingExempt?: boolean
+  partnerId?: string | null
+  messagingBillingMode?: string | null
+  lowBalanceAlertAt?: Date | string | null
+  status?: $Enums.OrganizationStatus
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  paymentAccounts?: Prisma.PaymentAccountCreateNestedManyWithoutOrganizationInput
+  calls?: Prisma.CallCreateNestedManyWithoutOrganizationInput
+  sitePages?: Prisma.SitePageCreateNestedManyWithoutOrganizationInput
+  pageClicks?: Prisma.PageClickCreateNestedManyWithoutOrganizationInput
+  partnerAccount?: Prisma.PartnerCreateNestedOneWithoutOrganizationInput
+  memberships?: Prisma.MembershipCreateNestedManyWithoutOrganizationInput
+  oauthStates?: Prisma.OAuthStateCreateNestedManyWithoutOrganizationInput
+  metaConnections?: Prisma.MetaConnectionCreateNestedManyWithoutOrganizationInput
+  wabas?: Prisma.WabaCreateNestedManyWithoutOrganizationInput
+  onboarding?: Prisma.OnboardingCreateNestedOneWithoutOrganizationInput
+  subscriptions?: Prisma.SubscriptionCreateNestedManyWithoutOrganizationInput
+  payments?: Prisma.PaymentCreateNestedManyWithoutOrganizationInput
+  invoices?: Prisma.InvoiceCreateNestedManyWithoutOrganizationInput
+  contacts?: Prisma.ContactCreateNestedManyWithoutOrganizationInput
+  conversations?: Prisma.ConversationCreateNestedManyWithoutOrganizationInput
+  campaigns?: Prisma.CampaignCreateNestedManyWithoutOrganizationInput
+  templates?: Prisma.TemplateCreateNestedManyWithoutOrganizationInput
+  workflows?: Prisma.WorkflowCreateNestedManyWithoutOrganizationInput
+  forms?: Prisma.HostedFormCreateNestedManyWithoutOrganizationInput
+  notifications?: Prisma.NotificationCreateNestedManyWithoutOrganizationInput
+  auditLogs?: Prisma.AuditLogCreateNestedManyWithoutOrganizationInput
+  supportTickets?: Prisma.SupportTicketCreateNestedManyWithoutOrganizationInput
+  webhookEvents?: Prisma.WebhookEventCreateNestedManyWithoutOrganizationInput
+  quickReplies?: Prisma.QuickReplyCreateNestedManyWithoutOrganizationInput
+  inboxSettings?: Prisma.InboxSettingsCreateNestedOneWithoutOrganizationInput
+  apiKeys?: Prisma.ApiKeyCreateNestedManyWithoutOrganizationInput
+  apiIdempotencyKeys?: Prisma.ApiIdempotencyKeyCreateNestedManyWithoutOrganizationInput
+  webhookEndpoints?: Prisma.WebhookEndpointCreateNestedManyWithoutOrganizationInput
+  adReferrals?: Prisma.AdReferralCreateNestedManyWithoutOrganizationInput
+  segments?: Prisma.SegmentCreateNestedManyWithoutOrganizationInput
+  walletTransactions?: Prisma.WalletTransactionCreateNestedManyWithoutOrganizationInput
+  orders?: Prisma.OrderCreateNestedManyWithoutOrganizationInput
+  integrations?: Prisma.IntegrationCreateNestedManyWithoutOrganizationInput
+  trackedLinks?: Prisma.TrackedLinkCreateNestedManyWithoutOrganizationInput
+  invitations?: Prisma.InvitationCreateNestedManyWithoutOrganizationInput
+  instagramAccounts?: Prisma.InstagramAccountCreateNestedManyWithoutOrganizationInput
+}
+
+export type OrganizationUncheckedCreateWithoutPropertyListingsInput = {
+  id?: string
+  name: string
+  slug: string
+  legalName?: string | null
+  businessType?: string | null
+  industry?: string | null
+  website?: string | null
+  email?: string | null
+  phone?: string | null
+  country?: string
+  timezone?: string
+  currency?: string
+  gstin?: string | null
+  state?: string | null
+  billingAddress?: string | null
+  billingCity?: string | null
+  billingPostalCode?: string | null
+  billingStateCode?: string | null
+  walletBalance?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  billingExempt?: boolean
+  partnerId?: string | null
+  messagingBillingMode?: string | null
+  lowBalanceAlertAt?: Date | string | null
+  status?: $Enums.OrganizationStatus
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  paymentAccounts?: Prisma.PaymentAccountUncheckedCreateNestedManyWithoutOrganizationInput
+  calls?: Prisma.CallUncheckedCreateNestedManyWithoutOrganizationInput
+  sitePages?: Prisma.SitePageUncheckedCreateNestedManyWithoutOrganizationInput
+  pageClicks?: Prisma.PageClickUncheckedCreateNestedManyWithoutOrganizationInput
+  partnerAccount?: Prisma.PartnerUncheckedCreateNestedOneWithoutOrganizationInput
+  memberships?: Prisma.MembershipUncheckedCreateNestedManyWithoutOrganizationInput
+  oauthStates?: Prisma.OAuthStateUncheckedCreateNestedManyWithoutOrganizationInput
+  metaConnections?: Prisma.MetaConnectionUncheckedCreateNestedManyWithoutOrganizationInput
+  wabas?: Prisma.WabaUncheckedCreateNestedManyWithoutOrganizationInput
+  onboarding?: Prisma.OnboardingUncheckedCreateNestedOneWithoutOrganizationInput
+  subscriptions?: Prisma.SubscriptionUncheckedCreateNestedManyWithoutOrganizationInput
+  payments?: Prisma.PaymentUncheckedCreateNestedManyWithoutOrganizationInput
+  invoices?: Prisma.InvoiceUncheckedCreateNestedManyWithoutOrganizationInput
+  contacts?: Prisma.ContactUncheckedCreateNestedManyWithoutOrganizationInput
+  conversations?: Prisma.ConversationUncheckedCreateNestedManyWithoutOrganizationInput
+  campaigns?: Prisma.CampaignUncheckedCreateNestedManyWithoutOrganizationInput
+  templates?: Prisma.TemplateUncheckedCreateNestedManyWithoutOrganizationInput
+  workflows?: Prisma.WorkflowUncheckedCreateNestedManyWithoutOrganizationInput
+  forms?: Prisma.HostedFormUncheckedCreateNestedManyWithoutOrganizationInput
+  notifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutOrganizationInput
+  auditLogs?: Prisma.AuditLogUncheckedCreateNestedManyWithoutOrganizationInput
+  supportTickets?: Prisma.SupportTicketUncheckedCreateNestedManyWithoutOrganizationInput
+  webhookEvents?: Prisma.WebhookEventUncheckedCreateNestedManyWithoutOrganizationInput
+  quickReplies?: Prisma.QuickReplyUncheckedCreateNestedManyWithoutOrganizationInput
+  inboxSettings?: Prisma.InboxSettingsUncheckedCreateNestedOneWithoutOrganizationInput
+  apiKeys?: Prisma.ApiKeyUncheckedCreateNestedManyWithoutOrganizationInput
+  apiIdempotencyKeys?: Prisma.ApiIdempotencyKeyUncheckedCreateNestedManyWithoutOrganizationInput
+  webhookEndpoints?: Prisma.WebhookEndpointUncheckedCreateNestedManyWithoutOrganizationInput
+  adReferrals?: Prisma.AdReferralUncheckedCreateNestedManyWithoutOrganizationInput
+  segments?: Prisma.SegmentUncheckedCreateNestedManyWithoutOrganizationInput
+  walletTransactions?: Prisma.WalletTransactionUncheckedCreateNestedManyWithoutOrganizationInput
+  orders?: Prisma.OrderUncheckedCreateNestedManyWithoutOrganizationInput
+  integrations?: Prisma.IntegrationUncheckedCreateNestedManyWithoutOrganizationInput
+  trackedLinks?: Prisma.TrackedLinkUncheckedCreateNestedManyWithoutOrganizationInput
+  invitations?: Prisma.InvitationUncheckedCreateNestedManyWithoutOrganizationInput
+  instagramAccounts?: Prisma.InstagramAccountUncheckedCreateNestedManyWithoutOrganizationInput
+}
+
+export type OrganizationCreateOrConnectWithoutPropertyListingsInput = {
+  where: Prisma.OrganizationWhereUniqueInput
+  create: Prisma.XOR<Prisma.OrganizationCreateWithoutPropertyListingsInput, Prisma.OrganizationUncheckedCreateWithoutPropertyListingsInput>
+}
+
+export type OrganizationUpsertWithoutPropertyListingsInput = {
+  update: Prisma.XOR<Prisma.OrganizationUpdateWithoutPropertyListingsInput, Prisma.OrganizationUncheckedUpdateWithoutPropertyListingsInput>
+  create: Prisma.XOR<Prisma.OrganizationCreateWithoutPropertyListingsInput, Prisma.OrganizationUncheckedCreateWithoutPropertyListingsInput>
+  where?: Prisma.OrganizationWhereInput
+}
+
+export type OrganizationUpdateToOneWithWhereWithoutPropertyListingsInput = {
+  where?: Prisma.OrganizationWhereInput
+  data: Prisma.XOR<Prisma.OrganizationUpdateWithoutPropertyListingsInput, Prisma.OrganizationUncheckedUpdateWithoutPropertyListingsInput>
+}
+
+export type OrganizationUpdateWithoutPropertyListingsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  slug?: Prisma.StringFieldUpdateOperationsInput | string
+  legalName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  businessType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  industry?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  website?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  country?: Prisma.StringFieldUpdateOperationsInput | string
+  timezone?: Prisma.StringFieldUpdateOperationsInput | string
+  currency?: Prisma.StringFieldUpdateOperationsInput | string
+  gstin?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  state?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  billingAddress?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  billingCity?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  billingPostalCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  billingStateCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  walletBalance?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  billingExempt?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  partnerId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  messagingBillingMode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  lowBalanceAlertAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  status?: Prisma.EnumOrganizationStatusFieldUpdateOperationsInput | $Enums.OrganizationStatus
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  paymentAccounts?: Prisma.PaymentAccountUpdateManyWithoutOrganizationNestedInput
+  calls?: Prisma.CallUpdateManyWithoutOrganizationNestedInput
+  sitePages?: Prisma.SitePageUpdateManyWithoutOrganizationNestedInput
+  pageClicks?: Prisma.PageClickUpdateManyWithoutOrganizationNestedInput
+  partnerAccount?: Prisma.PartnerUpdateOneWithoutOrganizationNestedInput
+  memberships?: Prisma.MembershipUpdateManyWithoutOrganizationNestedInput
+  oauthStates?: Prisma.OAuthStateUpdateManyWithoutOrganizationNestedInput
+  metaConnections?: Prisma.MetaConnectionUpdateManyWithoutOrganizationNestedInput
+  wabas?: Prisma.WabaUpdateManyWithoutOrganizationNestedInput
+  onboarding?: Prisma.OnboardingUpdateOneWithoutOrganizationNestedInput
+  subscriptions?: Prisma.SubscriptionUpdateManyWithoutOrganizationNestedInput
+  payments?: Prisma.PaymentUpdateManyWithoutOrganizationNestedInput
+  invoices?: Prisma.InvoiceUpdateManyWithoutOrganizationNestedInput
+  contacts?: Prisma.ContactUpdateManyWithoutOrganizationNestedInput
+  conversations?: Prisma.ConversationUpdateManyWithoutOrganizationNestedInput
+  campaigns?: Prisma.CampaignUpdateManyWithoutOrganizationNestedInput
+  templates?: Prisma.TemplateUpdateManyWithoutOrganizationNestedInput
+  workflows?: Prisma.WorkflowUpdateManyWithoutOrganizationNestedInput
+  forms?: Prisma.HostedFormUpdateManyWithoutOrganizationNestedInput
+  notifications?: Prisma.NotificationUpdateManyWithoutOrganizationNestedInput
+  auditLogs?: Prisma.AuditLogUpdateManyWithoutOrganizationNestedInput
+  supportTickets?: Prisma.SupportTicketUpdateManyWithoutOrganizationNestedInput
+  webhookEvents?: Prisma.WebhookEventUpdateManyWithoutOrganizationNestedInput
+  quickReplies?: Prisma.QuickReplyUpdateManyWithoutOrganizationNestedInput
+  inboxSettings?: Prisma.InboxSettingsUpdateOneWithoutOrganizationNestedInput
+  apiKeys?: Prisma.ApiKeyUpdateManyWithoutOrganizationNestedInput
+  apiIdempotencyKeys?: Prisma.ApiIdempotencyKeyUpdateManyWithoutOrganizationNestedInput
+  webhookEndpoints?: Prisma.WebhookEndpointUpdateManyWithoutOrganizationNestedInput
+  adReferrals?: Prisma.AdReferralUpdateManyWithoutOrganizationNestedInput
+  segments?: Prisma.SegmentUpdateManyWithoutOrganizationNestedInput
+  walletTransactions?: Prisma.WalletTransactionUpdateManyWithoutOrganizationNestedInput
+  orders?: Prisma.OrderUpdateManyWithoutOrganizationNestedInput
+  integrations?: Prisma.IntegrationUpdateManyWithoutOrganizationNestedInput
+  trackedLinks?: Prisma.TrackedLinkUpdateManyWithoutOrganizationNestedInput
+  invitations?: Prisma.InvitationUpdateManyWithoutOrganizationNestedInput
+  instagramAccounts?: Prisma.InstagramAccountUpdateManyWithoutOrganizationNestedInput
+}
+
+export type OrganizationUncheckedUpdateWithoutPropertyListingsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  slug?: Prisma.StringFieldUpdateOperationsInput | string
+  legalName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  businessType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  industry?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  website?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  country?: Prisma.StringFieldUpdateOperationsInput | string
+  timezone?: Prisma.StringFieldUpdateOperationsInput | string
+  currency?: Prisma.StringFieldUpdateOperationsInput | string
+  gstin?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  state?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  billingAddress?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  billingCity?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  billingPostalCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  billingStateCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  walletBalance?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  billingExempt?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  partnerId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  messagingBillingMode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  lowBalanceAlertAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  status?: Prisma.EnumOrganizationStatusFieldUpdateOperationsInput | $Enums.OrganizationStatus
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  paymentAccounts?: Prisma.PaymentAccountUncheckedUpdateManyWithoutOrganizationNestedInput
+  calls?: Prisma.CallUncheckedUpdateManyWithoutOrganizationNestedInput
+  sitePages?: Prisma.SitePageUncheckedUpdateManyWithoutOrganizationNestedInput
+  pageClicks?: Prisma.PageClickUncheckedUpdateManyWithoutOrganizationNestedInput
+  partnerAccount?: Prisma.PartnerUncheckedUpdateOneWithoutOrganizationNestedInput
+  memberships?: Prisma.MembershipUncheckedUpdateManyWithoutOrganizationNestedInput
+  oauthStates?: Prisma.OAuthStateUncheckedUpdateManyWithoutOrganizationNestedInput
+  metaConnections?: Prisma.MetaConnectionUncheckedUpdateManyWithoutOrganizationNestedInput
+  wabas?: Prisma.WabaUncheckedUpdateManyWithoutOrganizationNestedInput
+  onboarding?: Prisma.OnboardingUncheckedUpdateOneWithoutOrganizationNestedInput
+  subscriptions?: Prisma.SubscriptionUncheckedUpdateManyWithoutOrganizationNestedInput
+  payments?: Prisma.PaymentUncheckedUpdateManyWithoutOrganizationNestedInput
+  invoices?: Prisma.InvoiceUncheckedUpdateManyWithoutOrganizationNestedInput
+  contacts?: Prisma.ContactUncheckedUpdateManyWithoutOrganizationNestedInput
+  conversations?: Prisma.ConversationUncheckedUpdateManyWithoutOrganizationNestedInput
+  campaigns?: Prisma.CampaignUncheckedUpdateManyWithoutOrganizationNestedInput
+  templates?: Prisma.TemplateUncheckedUpdateManyWithoutOrganizationNestedInput
+  workflows?: Prisma.WorkflowUncheckedUpdateManyWithoutOrganizationNestedInput
+  forms?: Prisma.HostedFormUncheckedUpdateManyWithoutOrganizationNestedInput
+  notifications?: Prisma.NotificationUncheckedUpdateManyWithoutOrganizationNestedInput
+  auditLogs?: Prisma.AuditLogUncheckedUpdateManyWithoutOrganizationNestedInput
+  supportTickets?: Prisma.SupportTicketUncheckedUpdateManyWithoutOrganizationNestedInput
+  webhookEvents?: Prisma.WebhookEventUncheckedUpdateManyWithoutOrganizationNestedInput
+  quickReplies?: Prisma.QuickReplyUncheckedUpdateManyWithoutOrganizationNestedInput
+  inboxSettings?: Prisma.InboxSettingsUncheckedUpdateOneWithoutOrganizationNestedInput
+  apiKeys?: Prisma.ApiKeyUncheckedUpdateManyWithoutOrganizationNestedInput
+  apiIdempotencyKeys?: Prisma.ApiIdempotencyKeyUncheckedUpdateManyWithoutOrganizationNestedInput
   webhookEndpoints?: Prisma.WebhookEndpointUncheckedUpdateManyWithoutOrganizationNestedInput
   adReferrals?: Prisma.AdReferralUncheckedUpdateManyWithoutOrganizationNestedInput
   segments?: Prisma.SegmentUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -10219,6 +11559,9 @@ export type OrganizationCreateWithoutPageClicksInput = {
   name: string
   slug: string
   legalName?: string | null
+  businessType?: string | null
+  industry?: string | null
+  website?: string | null
   email?: string | null
   phone?: string | null
   country?: string
@@ -10263,6 +11606,7 @@ export type OrganizationCreateWithoutPageClicksInput = {
   quickReplies?: Prisma.QuickReplyCreateNestedManyWithoutOrganizationInput
   inboxSettings?: Prisma.InboxSettingsCreateNestedOneWithoutOrganizationInput
   apiKeys?: Prisma.ApiKeyCreateNestedManyWithoutOrganizationInput
+  apiIdempotencyKeys?: Prisma.ApiIdempotencyKeyCreateNestedManyWithoutOrganizationInput
   webhookEndpoints?: Prisma.WebhookEndpointCreateNestedManyWithoutOrganizationInput
   adReferrals?: Prisma.AdReferralCreateNestedManyWithoutOrganizationInput
   segments?: Prisma.SegmentCreateNestedManyWithoutOrganizationInput
@@ -10272,6 +11616,7 @@ export type OrganizationCreateWithoutPageClicksInput = {
   trackedLinks?: Prisma.TrackedLinkCreateNestedManyWithoutOrganizationInput
   invitations?: Prisma.InvitationCreateNestedManyWithoutOrganizationInput
   instagramAccounts?: Prisma.InstagramAccountCreateNestedManyWithoutOrganizationInput
+  propertyListings?: Prisma.PropertyListingCreateNestedManyWithoutOrganizationInput
 }
 
 export type OrganizationUncheckedCreateWithoutPageClicksInput = {
@@ -10279,6 +11624,9 @@ export type OrganizationUncheckedCreateWithoutPageClicksInput = {
   name: string
   slug: string
   legalName?: string | null
+  businessType?: string | null
+  industry?: string | null
+  website?: string | null
   email?: string | null
   phone?: string | null
   country?: string
@@ -10323,6 +11671,7 @@ export type OrganizationUncheckedCreateWithoutPageClicksInput = {
   quickReplies?: Prisma.QuickReplyUncheckedCreateNestedManyWithoutOrganizationInput
   inboxSettings?: Prisma.InboxSettingsUncheckedCreateNestedOneWithoutOrganizationInput
   apiKeys?: Prisma.ApiKeyUncheckedCreateNestedManyWithoutOrganizationInput
+  apiIdempotencyKeys?: Prisma.ApiIdempotencyKeyUncheckedCreateNestedManyWithoutOrganizationInput
   webhookEndpoints?: Prisma.WebhookEndpointUncheckedCreateNestedManyWithoutOrganizationInput
   adReferrals?: Prisma.AdReferralUncheckedCreateNestedManyWithoutOrganizationInput
   segments?: Prisma.SegmentUncheckedCreateNestedManyWithoutOrganizationInput
@@ -10332,6 +11681,7 @@ export type OrganizationUncheckedCreateWithoutPageClicksInput = {
   trackedLinks?: Prisma.TrackedLinkUncheckedCreateNestedManyWithoutOrganizationInput
   invitations?: Prisma.InvitationUncheckedCreateNestedManyWithoutOrganizationInput
   instagramAccounts?: Prisma.InstagramAccountUncheckedCreateNestedManyWithoutOrganizationInput
+  propertyListings?: Prisma.PropertyListingUncheckedCreateNestedManyWithoutOrganizationInput
 }
 
 export type OrganizationCreateOrConnectWithoutPageClicksInput = {
@@ -10355,6 +11705,9 @@ export type OrganizationUpdateWithoutPageClicksInput = {
   name?: Prisma.StringFieldUpdateOperationsInput | string
   slug?: Prisma.StringFieldUpdateOperationsInput | string
   legalName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  businessType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  industry?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  website?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   country?: Prisma.StringFieldUpdateOperationsInput | string
@@ -10399,6 +11752,7 @@ export type OrganizationUpdateWithoutPageClicksInput = {
   quickReplies?: Prisma.QuickReplyUpdateManyWithoutOrganizationNestedInput
   inboxSettings?: Prisma.InboxSettingsUpdateOneWithoutOrganizationNestedInput
   apiKeys?: Prisma.ApiKeyUpdateManyWithoutOrganizationNestedInput
+  apiIdempotencyKeys?: Prisma.ApiIdempotencyKeyUpdateManyWithoutOrganizationNestedInput
   webhookEndpoints?: Prisma.WebhookEndpointUpdateManyWithoutOrganizationNestedInput
   adReferrals?: Prisma.AdReferralUpdateManyWithoutOrganizationNestedInput
   segments?: Prisma.SegmentUpdateManyWithoutOrganizationNestedInput
@@ -10408,6 +11762,7 @@ export type OrganizationUpdateWithoutPageClicksInput = {
   trackedLinks?: Prisma.TrackedLinkUpdateManyWithoutOrganizationNestedInput
   invitations?: Prisma.InvitationUpdateManyWithoutOrganizationNestedInput
   instagramAccounts?: Prisma.InstagramAccountUpdateManyWithoutOrganizationNestedInput
+  propertyListings?: Prisma.PropertyListingUpdateManyWithoutOrganizationNestedInput
 }
 
 export type OrganizationUncheckedUpdateWithoutPageClicksInput = {
@@ -10415,6 +11770,9 @@ export type OrganizationUncheckedUpdateWithoutPageClicksInput = {
   name?: Prisma.StringFieldUpdateOperationsInput | string
   slug?: Prisma.StringFieldUpdateOperationsInput | string
   legalName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  businessType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  industry?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  website?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   country?: Prisma.StringFieldUpdateOperationsInput | string
@@ -10459,6 +11817,7 @@ export type OrganizationUncheckedUpdateWithoutPageClicksInput = {
   quickReplies?: Prisma.QuickReplyUncheckedUpdateManyWithoutOrganizationNestedInput
   inboxSettings?: Prisma.InboxSettingsUncheckedUpdateOneWithoutOrganizationNestedInput
   apiKeys?: Prisma.ApiKeyUncheckedUpdateManyWithoutOrganizationNestedInput
+  apiIdempotencyKeys?: Prisma.ApiIdempotencyKeyUncheckedUpdateManyWithoutOrganizationNestedInput
   webhookEndpoints?: Prisma.WebhookEndpointUncheckedUpdateManyWithoutOrganizationNestedInput
   adReferrals?: Prisma.AdReferralUncheckedUpdateManyWithoutOrganizationNestedInput
   segments?: Prisma.SegmentUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -10468,6 +11827,7 @@ export type OrganizationUncheckedUpdateWithoutPageClicksInput = {
   trackedLinks?: Prisma.TrackedLinkUncheckedUpdateManyWithoutOrganizationNestedInput
   invitations?: Prisma.InvitationUncheckedUpdateManyWithoutOrganizationNestedInput
   instagramAccounts?: Prisma.InstagramAccountUncheckedUpdateManyWithoutOrganizationNestedInput
+  propertyListings?: Prisma.PropertyListingUncheckedUpdateManyWithoutOrganizationNestedInput
 }
 
 
@@ -10499,6 +11859,7 @@ export type OrganizationCountOutputType = {
   webhookEvents: number
   quickReplies: number
   apiKeys: number
+  apiIdempotencyKeys: number
   webhookEndpoints: number
   adReferrals: number
   segments: number
@@ -10508,6 +11869,7 @@ export type OrganizationCountOutputType = {
   trackedLinks: number
   invitations: number
   instagramAccounts: number
+  propertyListings: number
 }
 
 export type OrganizationCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -10534,6 +11896,7 @@ export type OrganizationCountOutputTypeSelect<ExtArgs extends runtime.Types.Exte
   webhookEvents?: boolean | OrganizationCountOutputTypeCountWebhookEventsArgs
   quickReplies?: boolean | OrganizationCountOutputTypeCountQuickRepliesArgs
   apiKeys?: boolean | OrganizationCountOutputTypeCountApiKeysArgs
+  apiIdempotencyKeys?: boolean | OrganizationCountOutputTypeCountApiIdempotencyKeysArgs
   webhookEndpoints?: boolean | OrganizationCountOutputTypeCountWebhookEndpointsArgs
   adReferrals?: boolean | OrganizationCountOutputTypeCountAdReferralsArgs
   segments?: boolean | OrganizationCountOutputTypeCountSegmentsArgs
@@ -10543,6 +11906,7 @@ export type OrganizationCountOutputTypeSelect<ExtArgs extends runtime.Types.Exte
   trackedLinks?: boolean | OrganizationCountOutputTypeCountTrackedLinksArgs
   invitations?: boolean | OrganizationCountOutputTypeCountInvitationsArgs
   instagramAccounts?: boolean | OrganizationCountOutputTypeCountInstagramAccountsArgs
+  propertyListings?: boolean | OrganizationCountOutputTypeCountPropertyListingsArgs
 }
 
 /**
@@ -10719,6 +12083,13 @@ export type OrganizationCountOutputTypeCountApiKeysArgs<ExtArgs extends runtime.
 /**
  * OrganizationCountOutputType without action
  */
+export type OrganizationCountOutputTypeCountApiIdempotencyKeysArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.ApiIdempotencyKeyWhereInput
+}
+
+/**
+ * OrganizationCountOutputType without action
+ */
 export type OrganizationCountOutputTypeCountWebhookEndpointsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   where?: Prisma.WebhookEndpointWhereInput
 }
@@ -10779,12 +12150,22 @@ export type OrganizationCountOutputTypeCountInstagramAccountsArgs<ExtArgs extend
   where?: Prisma.InstagramAccountWhereInput
 }
 
+/**
+ * OrganizationCountOutputType without action
+ */
+export type OrganizationCountOutputTypeCountPropertyListingsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.PropertyListingWhereInput
+}
+
 
 export type OrganizationSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
   name?: boolean
   slug?: boolean
   legalName?: boolean
+  businessType?: boolean
+  industry?: boolean
+  website?: boolean
   email?: boolean
   phone?: boolean
   country?: boolean
@@ -10830,6 +12211,7 @@ export type OrganizationSelect<ExtArgs extends runtime.Types.Extensions.Internal
   quickReplies?: boolean | Prisma.Organization$quickRepliesArgs<ExtArgs>
   inboxSettings?: boolean | Prisma.Organization$inboxSettingsArgs<ExtArgs>
   apiKeys?: boolean | Prisma.Organization$apiKeysArgs<ExtArgs>
+  apiIdempotencyKeys?: boolean | Prisma.Organization$apiIdempotencyKeysArgs<ExtArgs>
   webhookEndpoints?: boolean | Prisma.Organization$webhookEndpointsArgs<ExtArgs>
   adReferrals?: boolean | Prisma.Organization$adReferralsArgs<ExtArgs>
   segments?: boolean | Prisma.Organization$segmentsArgs<ExtArgs>
@@ -10839,6 +12221,7 @@ export type OrganizationSelect<ExtArgs extends runtime.Types.Extensions.Internal
   trackedLinks?: boolean | Prisma.Organization$trackedLinksArgs<ExtArgs>
   invitations?: boolean | Prisma.Organization$invitationsArgs<ExtArgs>
   instagramAccounts?: boolean | Prisma.Organization$instagramAccountsArgs<ExtArgs>
+  propertyListings?: boolean | Prisma.Organization$propertyListingsArgs<ExtArgs>
   _count?: boolean | Prisma.OrganizationCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["organization"]>
 
@@ -10847,6 +12230,9 @@ export type OrganizationSelectCreateManyAndReturn<ExtArgs extends runtime.Types.
   name?: boolean
   slug?: boolean
   legalName?: boolean
+  businessType?: boolean
+  industry?: boolean
+  website?: boolean
   email?: boolean
   phone?: boolean
   country?: boolean
@@ -10873,6 +12259,9 @@ export type OrganizationSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.
   name?: boolean
   slug?: boolean
   legalName?: boolean
+  businessType?: boolean
+  industry?: boolean
+  website?: boolean
   email?: boolean
   phone?: boolean
   country?: boolean
@@ -10899,6 +12288,9 @@ export type OrganizationSelectScalar = {
   name?: boolean
   slug?: boolean
   legalName?: boolean
+  businessType?: boolean
+  industry?: boolean
+  website?: boolean
   email?: boolean
   phone?: boolean
   country?: boolean
@@ -10920,7 +12312,7 @@ export type OrganizationSelectScalar = {
   updatedAt?: boolean
 }
 
-export type OrganizationOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "name" | "slug" | "legalName" | "email" | "phone" | "country" | "timezone" | "currency" | "gstin" | "state" | "billingAddress" | "billingCity" | "billingPostalCode" | "billingStateCode" | "walletBalance" | "billingExempt" | "partnerId" | "messagingBillingMode" | "lowBalanceAlertAt" | "status" | "createdAt" | "updatedAt", ExtArgs["result"]["organization"]>
+export type OrganizationOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "name" | "slug" | "legalName" | "businessType" | "industry" | "website" | "email" | "phone" | "country" | "timezone" | "currency" | "gstin" | "state" | "billingAddress" | "billingCity" | "billingPostalCode" | "billingStateCode" | "walletBalance" | "billingExempt" | "partnerId" | "messagingBillingMode" | "lowBalanceAlertAt" | "status" | "createdAt" | "updatedAt", ExtArgs["result"]["organization"]>
 export type OrganizationInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   paymentAccounts?: boolean | Prisma.Organization$paymentAccountsArgs<ExtArgs>
   calls?: boolean | Prisma.Organization$callsArgs<ExtArgs>
@@ -10948,6 +12340,7 @@ export type OrganizationInclude<ExtArgs extends runtime.Types.Extensions.Interna
   quickReplies?: boolean | Prisma.Organization$quickRepliesArgs<ExtArgs>
   inboxSettings?: boolean | Prisma.Organization$inboxSettingsArgs<ExtArgs>
   apiKeys?: boolean | Prisma.Organization$apiKeysArgs<ExtArgs>
+  apiIdempotencyKeys?: boolean | Prisma.Organization$apiIdempotencyKeysArgs<ExtArgs>
   webhookEndpoints?: boolean | Prisma.Organization$webhookEndpointsArgs<ExtArgs>
   adReferrals?: boolean | Prisma.Organization$adReferralsArgs<ExtArgs>
   segments?: boolean | Prisma.Organization$segmentsArgs<ExtArgs>
@@ -10957,6 +12350,7 @@ export type OrganizationInclude<ExtArgs extends runtime.Types.Extensions.Interna
   trackedLinks?: boolean | Prisma.Organization$trackedLinksArgs<ExtArgs>
   invitations?: boolean | Prisma.Organization$invitationsArgs<ExtArgs>
   instagramAccounts?: boolean | Prisma.Organization$instagramAccountsArgs<ExtArgs>
+  propertyListings?: boolean | Prisma.Organization$propertyListingsArgs<ExtArgs>
   _count?: boolean | Prisma.OrganizationCountOutputTypeDefaultArgs<ExtArgs>
 }
 export type OrganizationIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {}
@@ -10991,6 +12385,7 @@ export type $OrganizationPayload<ExtArgs extends runtime.Types.Extensions.Intern
     quickReplies: Prisma.$QuickReplyPayload<ExtArgs>[]
     inboxSettings: Prisma.$InboxSettingsPayload<ExtArgs> | null
     apiKeys: Prisma.$ApiKeyPayload<ExtArgs>[]
+    apiIdempotencyKeys: Prisma.$ApiIdempotencyKeyPayload<ExtArgs>[]
     webhookEndpoints: Prisma.$WebhookEndpointPayload<ExtArgs>[]
     adReferrals: Prisma.$AdReferralPayload<ExtArgs>[]
     segments: Prisma.$SegmentPayload<ExtArgs>[]
@@ -11000,12 +12395,16 @@ export type $OrganizationPayload<ExtArgs extends runtime.Types.Extensions.Intern
     trackedLinks: Prisma.$TrackedLinkPayload<ExtArgs>[]
     invitations: Prisma.$InvitationPayload<ExtArgs>[]
     instagramAccounts: Prisma.$InstagramAccountPayload<ExtArgs>[]
+    propertyListings: Prisma.$PropertyListingPayload<ExtArgs>[]
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: string
     name: string
     slug: string
     legalName: string | null
+    businessType: string | null
+    industry: string | null
+    website: string | null
     email: string | null
     phone: string | null
     country: string
@@ -11445,6 +12844,7 @@ export interface Prisma__OrganizationClient<T, Null = never, ExtArgs extends run
   quickReplies<T extends Prisma.Organization$quickRepliesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Organization$quickRepliesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$QuickReplyPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   inboxSettings<T extends Prisma.Organization$inboxSettingsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Organization$inboxSettingsArgs<ExtArgs>>): Prisma.Prisma__InboxSettingsClient<runtime.Types.Result.GetResult<Prisma.$InboxSettingsPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
   apiKeys<T extends Prisma.Organization$apiKeysArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Organization$apiKeysArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$ApiKeyPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  apiIdempotencyKeys<T extends Prisma.Organization$apiIdempotencyKeysArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Organization$apiIdempotencyKeysArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$ApiIdempotencyKeyPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   webhookEndpoints<T extends Prisma.Organization$webhookEndpointsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Organization$webhookEndpointsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$WebhookEndpointPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   adReferrals<T extends Prisma.Organization$adReferralsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Organization$adReferralsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$AdReferralPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   segments<T extends Prisma.Organization$segmentsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Organization$segmentsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$SegmentPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
@@ -11454,6 +12854,7 @@ export interface Prisma__OrganizationClient<T, Null = never, ExtArgs extends run
   trackedLinks<T extends Prisma.Organization$trackedLinksArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Organization$trackedLinksArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$TrackedLinkPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   invitations<T extends Prisma.Organization$invitationsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Organization$invitationsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$InvitationPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   instagramAccounts<T extends Prisma.Organization$instagramAccountsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Organization$instagramAccountsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$InstagramAccountPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  propertyListings<T extends Prisma.Organization$propertyListingsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Organization$propertyListingsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$PropertyListingPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -11487,6 +12888,9 @@ export interface OrganizationFieldRefs {
   readonly name: Prisma.FieldRef<"Organization", 'String'>
   readonly slug: Prisma.FieldRef<"Organization", 'String'>
   readonly legalName: Prisma.FieldRef<"Organization", 'String'>
+  readonly businessType: Prisma.FieldRef<"Organization", 'String'>
+  readonly industry: Prisma.FieldRef<"Organization", 'String'>
+  readonly website: Prisma.FieldRef<"Organization", 'String'>
   readonly email: Prisma.FieldRef<"Organization", 'String'>
   readonly phone: Prisma.FieldRef<"Organization", 'String'>
   readonly country: Prisma.FieldRef<"Organization", 'String'>
@@ -12508,6 +13912,30 @@ export type Organization$apiKeysArgs<ExtArgs extends runtime.Types.Extensions.In
 }
 
 /**
+ * Organization.apiIdempotencyKeys
+ */
+export type Organization$apiIdempotencyKeysArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the ApiIdempotencyKey
+   */
+  select?: Prisma.ApiIdempotencyKeySelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the ApiIdempotencyKey
+   */
+  omit?: Prisma.ApiIdempotencyKeyOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.ApiIdempotencyKeyInclude<ExtArgs> | null
+  where?: Prisma.ApiIdempotencyKeyWhereInput
+  orderBy?: Prisma.ApiIdempotencyKeyOrderByWithRelationInput | Prisma.ApiIdempotencyKeyOrderByWithRelationInput[]
+  cursor?: Prisma.ApiIdempotencyKeyWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.ApiIdempotencyKeyScalarFieldEnum | Prisma.ApiIdempotencyKeyScalarFieldEnum[]
+}
+
+/**
  * Organization.webhookEndpoints
  */
 export type Organization$webhookEndpointsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -12721,6 +14149,30 @@ export type Organization$instagramAccountsArgs<ExtArgs extends runtime.Types.Ext
   take?: number
   skip?: number
   distinct?: Prisma.InstagramAccountScalarFieldEnum | Prisma.InstagramAccountScalarFieldEnum[]
+}
+
+/**
+ * Organization.propertyListings
+ */
+export type Organization$propertyListingsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the PropertyListing
+   */
+  select?: Prisma.PropertyListingSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the PropertyListing
+   */
+  omit?: Prisma.PropertyListingOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.PropertyListingInclude<ExtArgs> | null
+  where?: Prisma.PropertyListingWhereInput
+  orderBy?: Prisma.PropertyListingOrderByWithRelationInput | Prisma.PropertyListingOrderByWithRelationInput[]
+  cursor?: Prisma.PropertyListingWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.PropertyListingScalarFieldEnum | Prisma.PropertyListingScalarFieldEnum[]
 }
 
 /**

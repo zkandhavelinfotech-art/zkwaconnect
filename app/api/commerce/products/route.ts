@@ -77,15 +77,13 @@ export async function GET(request: Request) {
       const page = await listProducts(catalog.id, token, url.searchParams.get("q") || "", url.searchParams.get("after") || "")
       return NextResponse.json({ catalog, ...page })
     } catch (metaErr) {
-      // Fallback to synced commerce catalog from platform_settings or default Smeram catalog
+      // An organization may cache its own catalog for temporary Meta outages.
       const synced = await prisma.platformSetting.findUnique({
         where: { key: `commerce_catalog_${organizationId}` }
-      }) || await prisma.platformSetting.findUnique({
-        where: { key: "smeram_commerce_catalog" }
       })
       const products: any[] = synced?.value
         ? (typeof synced.value === "string" ? JSON.parse(synced.value) : synced.value)
-        : DEFAULT_SMERAM_PRODUCTS
+        : []
 
       const query = (url.searchParams.get("q") || "").toLowerCase().trim()
       const filtered = query
@@ -93,7 +91,7 @@ export async function GET(request: Request) {
         : products
 
       return NextResponse.json({
-        catalog: { id: "cat_smeram_naturals", name: "Smeram Naturals Ayurvedic Wellness Catalog" },
+        catalog: null,
         products: filtered,
         data: filtered,
         fallback: true

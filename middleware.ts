@@ -2,35 +2,46 @@ import { NextRequest, NextResponse } from "next/server"
 
 export function middleware(req: NextRequest) {
   const { pathname } = req.nextUrl
-  const host = (req.headers.get("host") || "").toLowerCase()
+  const rawHost = (req.headers.get("x-forwarded-host") || req.headers.get("host") || "")
+    .split(",")[0]
+    .trim()
+    .toLowerCase()
+  // Strip the development port so the same host rules work for
+  // watsapp.zkwaconnect.local:3005 and the live HTTPS domains.
+  const host = rawHost.split(":")[0]
+  const forwardedProto = (req.headers.get("x-forwarded-proto") || req.nextUrl.protocol.replace(":", ""))
+    .split(",")[0]
+    .trim()
+  const requestedOrigin = rawHost ? `${forwardedProto}://${rawHost}` : req.nextUrl.origin
+  const requestedUrl = (path: string) => new URL(path, requestedOrigin)
   const isProduction = process.env.NODE_ENV === "production"
   const hasSession = Boolean(req.cookies.get("zkwaconnect_session")?.value)
 
-  // ---------------------------------------------------------------------------
-  // 1. API Subdomain Routing: adsapi.zkwaconnect.in, watsapi.zkwaconnect.in, api.zkwaconnect.in
-  // ---------------------------------------------------------------------------
-  if (
-    host.startsWith("adsapi.") ||
-    host.startsWith("watsapi.") ||
-    host.startsWith("api.")
-  ) {
-    // Interactive Swagger documentation entry points
-    if (
-      pathname === "/" ||
-      pathname === "/docs" ||
-      pathname === "/swagger" ||
-      pathname === "/api/swagger"
-    ) {
-      const url = req.nextUrl.clone()
-      url.pathname = "/api/swagger"
-      return NextResponse.rewrite(url)
-    }
+  // The early standalone property demo is now a tenant-owned WhatsApp Pages
+  // feature. Preserve old links while keeping one product workflow.
+  if (pathname.startsWith("/property") || pathname.startsWith("/buy-sell") || pathname.startsWith("/rent")) {
+    return NextResponse.redirect(requestedUrl("/app/pages/real-estate"))
+  }
+  if (pathname === "/app/properties") {
+    return NextResponse.redirect(requestedUrl("/app/pages/real-estate"))
+  }
 
-    // OpenAPI & Swagger JSON specs
-    if (pathname === "/openapi.json" || pathname === "/swagger.json") {
-      const url = req.nextUrl.clone()
-      url.pathname = "/api/v1/openapi.json"
-      return NextResponse.rewrite(url)
+  // ---------------------------------------------------------------------------
+  // 1. API Subdomain Routing: watsapi.zkwaconnect.in (and legacy api.zkwaconnect.in)
+  // ---------------------------------------------------------------------------
+  if (host.startsWith("watsapi.") || host.startsWith("api.")) {
+    if (pathname === "/") {
+      return NextResponse.json({
+        status: "ok",
+        service: "ZKWAConnect Official WhatsApp Business REST API Gateway",
+        version: "5.2.0",
+        documentation: "https://watsapi.zkwaconnect.in/api/swagger",
+        endpoints: {
+          v1: "/api/v1",
+          webhooks: "/api/webhooks/whatsapp",
+          metaWebhooks: "/api/whatsapp/webhooks/meta",
+        },
+      })
     }
 
     // Direct /v1/... to /api/v1/...
@@ -40,7 +51,7 @@ export function middleware(req: NextRequest) {
       return NextResponse.rewrite(url)
     }
 
-    // Direct /api/v1/... and /api/... as-is
+    // Direct /api/v1/... as-is
     if (pathname.startsWith("/api/")) {
       return NextResponse.next()
     }
@@ -54,16 +65,12 @@ export function middleware(req: NextRequest) {
   }
 
   // ---------------------------------------------------------------------------
-  // 2. Client & Super Admin App Subdomain: adsapp.zkmetaads.in (and watsapp.zkwaconnect.in, app.zkwaconnect.in)
+  // 2. Client Dashboard Subdomain Routing: watsapp.zkwaconnect.in (and app.zkwaconnect.in)
   // ---------------------------------------------------------------------------
-  if (
-    host.startsWith("adsapp.") ||
-    host.startsWith("watsapp.") ||
-    host.startsWith("app.")
-  ) {
-    // If user opens subdomain root, send straight to /app or /login
+  if (host.startsWith("watsapp.") || host.startsWith("app.")) {
+    // If user opens the client host root, send straight to the real dashboard.
     if (pathname === "/") {
-      return NextResponse.redirect(new URL(hasSession ? "/app/dashboard" : "/login", req.url))
+      return NextResponse.redirect(requestedUrl(hasSession ? "/app/dashboard" : "/login"))
     }
 
     // Super Admin belongs on main domain (zkwaconnect.in/admin)
@@ -73,22 +80,23 @@ export function middleware(req: NextRequest) {
   }
 
   // ---------------------------------------------------------------------------
-  // 3. Marketing & Unified Main Domain: zkwaconnect.in, www.zkwaconnect.in, zkmetaads.in
+  // 3. Marketing & Super Admin Domain: zkwaconnect.in / www.zkwaconnect.in
   // ---------------------------------------------------------------------------
   if (
-    host === "zkmetaads.in" ||
-    host === "www.zkmetaads.in" ||
     host === "zkwaconnect.in" ||
-    host === "www.zkwaconnect.in"
+    host === "www.zkwaconnect.in" ||
+    host === "zkwaconnect.local" ||
+    host === "www.zkwaconnect.local"
   ) {
-    // Swagger UI convenience redirect
-    if (pathname === "/swagger") {
-      return NextResponse.redirect(new URL("/api/swagger", req.url))
+    // If client opens /app from marketing domain, route to dedicated watsapp subdomain
+    if (
+      isProduction &&
+      (pathname.startsWith("/app") || pathname.startsWith("/onboarding") || pathname.startsWith("/projects") || pathname.startsWith("/partner"))
+    ) {
+      return NextResponse.redirect(new URL(`https://watsapp.zkwaconnect.in${pathname}`, req.url))
     }
 
-    // Allow /app, /app/dashboard, /app/billing, /app/inbox, /admin, and all routes
-    // to be served directly without forcing a redirect to watsapp.zkwaconnect.in.
-    // This ensures smooth operation on single-domain GoDaddy Node.js hosting.
+    // Root serves marketing landing page
     if (pathname === "/") {
       return NextResponse.next()
     }
@@ -108,7 +116,7 @@ export function middleware(req: NextRequest) {
   // 5. Convenience Redirects
   // ---------------------------------------------------------------------------
   if (pathname === "/settings/developer/api-keys" || pathname === "/app/settings/developer/api-keys") {
-    return NextResponse.redirect(new URL("/app/developers", req.url))
+    return NextResponse.redirect(requestedUrl("/app/developers"))
   }
 
   // ---------------------------------------------------------------------------
@@ -116,7 +124,7 @@ export function middleware(req: NextRequest) {
   // ---------------------------------------------------------------------------
   if (pathname.startsWith("/admin") && !pathname.startsWith("/admin/login")) {
     if (!hasSession) {
-      return NextResponse.redirect(new URL("/admin/login", req.url))
+      return NextResponse.redirect(requestedUrl("/admin/login"))
     }
     return NextResponse.next()
   }
@@ -131,16 +139,19 @@ export function middleware(req: NextRequest) {
     pathname.startsWith("/partner")
   ) {
     if (!hasSession) {
-      const url = new URL("/login", req.url)
+      const url = requestedUrl("/login")
       url.searchParams.set("from", pathname)
       return NextResponse.redirect(url)
+    }
+    if (pathname === "/app") {
+      return NextResponse.redirect(requestedUrl("/app/dashboard"))
     }
     return NextResponse.next()
   }
 
-  // If already logged in, redirect /login, /register, /signup to /app/dashboard
-  if ((pathname === "/login" || pathname === "/register" || pathname === "/signup") && hasSession) {
-    return NextResponse.redirect(new URL("/app/dashboard", req.url))
+  // If already logged in, redirect /login and /register to /app
+  if ((pathname === "/login" || pathname === "/register") && hasSession) {
+    return NextResponse.redirect(requestedUrl("/app/dashboard"))
   }
 
   return NextResponse.next()
@@ -149,11 +160,6 @@ export function middleware(req: NextRequest) {
 export const config = {
   matcher: [
     "/",
-    "/docs",
-    "/swagger",
-    "/api/swagger",
-    "/openapi.json",
-    "/swagger.json",
     "/app/:path*",
     "/onboarding/:path*",
     "/projects/:path*",
@@ -162,7 +168,12 @@ export const config = {
     "/admin/:path*",
     "/login",
     "/register",
-    "/signup",
+    "/property",
+    "/property/:path*",
+    "/buy-sell",
+    "/buy-sell/:path*",
+    "/rent",
+    "/rent/:path*",
     "/api/:path*",
     "/v1/:path*",
     "/settings/:path*",

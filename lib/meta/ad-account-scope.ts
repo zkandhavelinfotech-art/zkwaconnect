@@ -31,9 +31,8 @@ export type ScopedAdAccount = {
 
 /**
  * Filters the list of Meta ad accounts strictly for the current client workspace.
- * Each client workspace ONLY sees ad accounts belonging to that client/campaign.
- * Accounts for other clients (e.g. RTA, Sai Mangala, Swaminathan when viewing Smeram)
- * are NEVER included in the dropdown.
+ * Each workspace sees only explicitly assigned accounts or accounts owned by its
+ * connected Meta Business Portfolio. Account-name heuristics are not a security boundary.
  */
 export async function getScopedAdAccounts(
   organizationId: string,
@@ -73,11 +72,12 @@ export async function getScopedAdAccounts(
     select: {
       id: true,
       name: true,
-      slug: true,
+      metaConnections: { select: { businessManagerId: true } },
       wabas: {
         select: {
           wabaId: true,
           name: true,
+          metaBusinessId: true,
         },
       },
     },
@@ -85,7 +85,7 @@ export async function getScopedAdAccounts(
 
   // 2. Fetch catalog / platform assignments if any
   const catalogSetting = await prisma.platformSetting.findUnique({
-    where: { key: "meta_ad_accounts_catalog" },
+    where: { key: `meta_ad_accounts_catalog_${organizationId}` },
   }).catch(() => null)
   const catalogList: any[] = catalogSetting?.value
     ? typeof catalogSetting.value === "string"
@@ -94,20 +94,14 @@ export async function getScopedAdAccounts(
     : []
 
   const orgWabaIds = new Set(org?.wabas ? org.wabas.map(w => w.wabaId) : [])
-  const orgSlug = (org?.slug || "").toLowerCase().trim()
-  const orgName = (org?.name || "").toLowerCase().trim()
-
-  const isSmeram = organizationId === "cmvo20bjh0003swv9gl8v6ozf" || orgSlug.includes("smeram") || orgName.includes("smeram") || orgWabaIds.has("106240309139059")
-  const isRta = orgSlug.includes("rta") || orgName.includes("recruitment") || orgWabaIds.has("1290742346350527")
-  const isSaiMangala = orgSlug.includes("sai-mangala") || orgName.includes("sai mangala") || orgWabaIds.has("1772994176759012")
-  const isMuruga = orgSlug.includes("muruga") || orgName.includes("muruga") || orgWabaIds.has("28019629094290074")
-  const isMaster = orgSlug.includes("zkandhavel") || orgName.includes("zkandhavel") || orgWabaIds.has("107716145657481")
+  const businessIds = new Set([
+    ...(org?.metaConnections || []).map(connection => connection.businessManagerId),
+    ...(org?.wabas || []).map(waba => waba.metaBusinessId),
+  ].filter((value): value is string => Boolean(value)))
 
   // 3. Filter accounts that specifically belong to THIS client organization only
   const filtered = normalizedAccounts.filter(acc => {
     const accId = acc.id
-    const accName = (acc.name || "").toLowerCase().trim()
-
     // a) Explicit catalog assignment by organizationId
     const catalogMatch = catalogList.find(c => c.id === accId)
     if (catalogMatch) {
@@ -123,38 +117,8 @@ export async function getScopedAdAccounts(
       }
     }
 
-    // b) Client-specific strict partitioning
-    if (isSmeram) {
-      // ONLY allow Smeram Industries or Leslie
-      return accName.includes("smeram") || accName.includes("leslie") || accId === "act_173018722752110" || accId === "act_1188979787029754"
-    }
-
-    if (isRta) {
-      // ONLY allow Recruitment Training Academy / RTA
-      return accName.includes("recruitment") || accName.includes("rta") || accId === "act_950356467379151" || accId === "act_1010890075399998"
-    }
-
-    if (isSaiMangala) {
-      // ONLY allow Sai Mangala
-      return accName.includes("sai mangala") || accName.includes("saimangala")
-    }
-
-    if (isMuruga) {
-      // ONLY allow Muruga Homecare
-      return accName.includes("muruga")
-    }
-
-    if (isMaster) {
-      // ONLY allow Zkandhavel Infotech Master / Swaminathan
-      return accName.includes("zkandhavel") || accName.includes("swaminathan") || accId === "act_1136386812206940" || accId === "act_390218491028340"
-    }
-
-    // c) Default match: if account name contains the client's slug
-    if (orgSlug && accName.includes(orgSlug)) {
-      return true
-    }
-
-    return false
+    // b) Meta says the account belongs to this workspace's selected Business Portfolio.
+    return Boolean(acc.business?.id && businessIds.has(acc.business.id))
   })
 
   // Deduplicate by ad account ID

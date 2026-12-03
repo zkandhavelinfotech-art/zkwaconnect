@@ -16,33 +16,47 @@ type PresetClient = {
 export default function ZeroDowntimeMigrationWizard({
   organizationId,
   onMigrationSuccess,
+  initialClientName = "",
+  initialPhone = "",
+  initialProvider = "",
+  initialWabaId = "",
+  initialCountryCode = "91",
 }: {
   organizationId?: string
   onMigrationSuccess?: () => void
+  initialClientName?: string
+  initialPhone?: string
+  initialProvider?: string
+  initialWabaId?: string
+  initialCountryCode?: string
 }) {
   const [presets, setPresets] = useState<PresetClient[]>([])
-  const [selectedPresetId, setSelectedPresetId] = useState<string>("saimangala")
+  const hasRegistrationDraft = Boolean(initialClientName || initialPhone || initialProvider || initialWabaId)
+  const [selectedPresetId, setSelectedPresetId] = useState<string>("custom")
   const [step, setStep] = useState<1 | 2 | 3 | 4>(1)
   const [loading, setLoading] = useState(false)
   const [notice, setNotice] = useState<string | null>(null)
   const [error, setError] = useState<string | null>(null)
 
   // Form State
-  const [clientName, setClientName] = useState("Sai Mangala Homecare Service")
-  const [phoneNumber, setPhoneNumber] = useState("+91 73580 12119")
-  const [wabaId, setWabaId] = useState("")
-  const [businessId, setBusinessId] = useState("106443145765734")
-  const [currentBsp, setCurrentBsp] = useState("Interakt / Meta Direct")
+  const [clientName, setClientName] = useState(initialClientName)
+  const [phoneNumber, setPhoneNumber] = useState(initialPhone)
+  const [wabaId, setWabaId] = useState(initialWabaId)
+  const [businessId, setBusinessId] = useState("")
+  const [currentBsp, setCurrentBsp] = useState(initialProvider || "OTHER")
   const [codeMethod, setCodeMethod] = useState<"SMS" | "VOICE">("SMS")
 
   // Diagnostics & Execution State
   const [diagnostics, setDiagnostics] = useState<any>(null)
   const [otpSent, setOtpSent] = useState(false)
   const [otpCode, setOtpCode] = useState("")
-  const [pinInput, setPinInput] = useState("123456")
+  const [pinInput, setPinInput] = useState("")
+  const [countryCode, setCountryCode] = useState(initialCountryCode)
+  const [migrationAuthorized, setMigrationAuthorized] = useState(false)
   const [transferPhoneId, setTransferPhoneId] = useState("")
   const [migrationResult, setMigrationResult] = useState<any>(null)
   const [creatingWaba, setCreatingWaba] = useState(false)
+  const [coexistenceResult, setCoexistenceResult] = useState<any>(null)
 
   const handleCreateNewWaba = async () => {
     setCreatingWaba(true)
@@ -57,8 +71,10 @@ export default function ZeroDowntimeMigrationWizard({
           businessName: clientName || "New WhatsApp Business Account",
           phoneNumber: phoneNumber,
           displayName: clientName || "WhatsApp Business",
-          pin: pinInput || "123456",
+          pin: pinInput,
+          countryCode,
           businessId: businessId || undefined,
+          confirmProvisioning: migrationAuthorized,
         }),
       })
       const data = await res.json()
@@ -92,7 +108,7 @@ export default function ZeroDowntimeMigrationWizard({
         if (data.presets) {
           setPresets(data.presets)
           const def = data.presets[0]
-          if (def) {
+          if (def && !hasRegistrationDraft) {
             setSelectedPresetId(def.id)
             setClientName(def.name)
             setPhoneNumber(def.phone)
@@ -102,7 +118,7 @@ export default function ZeroDowntimeMigrationWizard({
         }
       })
       .catch(() => {})
-  }, [])
+  }, [hasRegistrationDraft])
 
   const handleSelectPreset = (presetId: string) => {
     setSelectedPresetId(presetId)
@@ -142,7 +158,7 @@ export default function ZeroDowntimeMigrationWizard({
           wabaId: wabaId.trim() || undefined,
           businessId: businessId.trim() || undefined,
           currentBsp,
-          organizationId,
+          countryCode,
         }),
       })
       const json = await res.json()
@@ -157,6 +173,23 @@ export default function ZeroDowntimeMigrationWizard({
     } finally {
       setLoading(false)
     }
+  }
+
+  const handleCoexistenceCheck = async () => {
+    if (!phoneNumber.trim()) return setError("Enter the WhatsApp Business App number first.")
+    setLoading(true); setError(null); setNotice(null)
+    try {
+      const res = await fetch("/api/whatsapp/migration", {
+        method: "POST", headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ action: "coexistence_check", phone: phoneNumber, ownerAuthorized: true, businessAppStillActive: true }),
+      })
+      const body = await res.json()
+      if (!res.ok) throw new Error(body.error || "Could not check coexistence readiness.")
+      setCoexistenceResult(body)
+      setNotice(body.message)
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Could not check coexistence readiness.")
+    } finally { setLoading(false) }
   }
 
   // 2. Execute Zero-Downtime Partner Coexistence Link
@@ -180,7 +213,8 @@ export default function ZeroDowntimeMigrationWizard({
           targetPhoneId: targetPhone,
           phoneNumber,
           displayName: clientName,
-          organizationId,
+          pin: pinInput,
+          confirmPartnerLink: migrationAuthorized,
         }),
       })
       const json = await res.json()
@@ -217,9 +251,10 @@ export default function ZeroDowntimeMigrationWizard({
           action: "request_otp",
           targetWabaId: targetWaba,
           phoneNumber,
+          countryCode,
           displayName: clientName || "WhatsApp Business",
           codeMethod,
-          organizationId,
+          confirmTransfer: migrationAuthorized,
         }),
       })
       const json = await res.json()
@@ -253,7 +288,6 @@ export default function ZeroDowntimeMigrationWizard({
           phoneNumberId: transferPhoneId,
           code: otpCode.trim(),
           pin: pinInput.trim(),
-          organizationId,
         }),
       })
       const json = await res.json()
@@ -281,10 +315,10 @@ export default function ZeroDowntimeMigrationWizard({
             <span>🔄 Official Meta Tech Provider Migration Engine</span>
           </div>
           <h2 style={{ fontFamily: "Sora, sans-serif", fontSize: 18, fontWeight: 800, margin: 0, color: "#fff" }}>
-            Zero-Downtime BSP Migration Wizard
+            WABA Migration & Partner-Link Wizard
           </h2>
           <p style={{ fontSize: 12, color: "#94a3b8", margin: "4px 0 0" }}>
-            Migrate existing WhatsApp Business numbers from other providers (AiSensy, Interakt, Wati, Twilio, Gupshup, or Freelancer Portfolios) into Zkandhavel Infotech without losing approved templates or message history.
+            Link an existing WABA as a partner or transfer an eligible phone number from another provider. Meta eligibility checks determine what can be preserved and whether a brief interruption is required.
           </p>
         </div>
 
@@ -401,6 +435,9 @@ export default function ZeroDowntimeMigrationWizard({
                 placeholder="e.g. +91 73580 12119"
                 style={{ width: "100%", boxSizing: "border-box", background: "#1e293b", border: "1px solid #334155", borderRadius: 6, padding: "8px 12px", color: "#fff", fontSize: 13 }}
               />
+              <label style={{ display: "block", fontSize: 10, color: "#94a3b8", marginTop: 7 }}>Country calling code</label>
+              <input value={countryCode} onChange={e => setCountryCode(e.target.value.replace(/\D/g, "").slice(0, 4))} inputMode="numeric" placeholder="91"
+                style={{ width: 90, boxSizing: "border-box", background: "#1e293b", border: "1px solid #334155", borderRadius: 6, padding: "7px 10px", color: "#fff", fontSize: 12 }} />
             </div>
           </div>
 
@@ -452,6 +489,13 @@ export default function ZeroDowntimeMigrationWizard({
       {/* STEP 2: PRE-CHECK DIAGNOSTICS & PATH SELECTION */}
       {step === 2 && diagnostics && (
         <div style={{ display: "grid", gap: 16 }}>
+          <div style={{ background: "#ecfdf5", border: "1px solid #86efac", borderRadius: 8, padding: 14, color: "#14532d", display: "grid", gap: 8 }}>
+            <strong style={{ fontSize: 13 }}>Using WhatsApp Business App on this same number?</strong>
+            <span style={{ fontSize: 12, lineHeight: 1.5 }}>Use official Meta Business App Coexistence first. It keeps the app active and does not transfer or deregister the number. Meta decides eligibility and sync behavior during Embedded Signup.</span>
+            <label style={{ display: "flex", gap: 8, alignItems: "flex-start", fontSize: 11 }}><input type="checkbox" checked={migrationAuthorized} onChange={e => setMigrationAuthorized(e.target.checked)} />I am the owner or authorized administrator, and the WhatsApp Business App will remain active.</label>
+            <button type="button" onClick={handleCoexistenceCheck} disabled={loading || !migrationAuthorized} style={{ width: "fit-content", background: "#047857", color: "#fff", border: 0, borderRadius: 6, padding: "8px 12px", fontWeight: 800, cursor: loading ? "not-allowed" : "pointer" }}>Check coexistence and continue to Meta</button>
+            {coexistenceResult && <div style={{ fontSize: 11, background: "#fff", borderRadius: 6, padding: 8 }}>{coexistenceResult.message}{coexistenceResult.embeddedSignupReady && <> <a href={coexistenceResult.nextStep} style={{ fontWeight: 800, color: "#047857" }}>Open Meta connection →</a></>}</div>}
+          </div>
           <div style={{ background: "#1e293b", border: "1px solid #334155", borderRadius: 8, padding: 14 }}>
             <h4 style={{ margin: "0 0 10px", fontSize: 14, fontWeight: 800, color: "#fff" }}>
               Diagnostic Results for {diagnostics.formattedPhone}
@@ -472,10 +516,18 @@ export default function ZeroDowntimeMigrationWizard({
               <div style={{ background: "#0f172a", padding: 10, borderRadius: 6 }}>
                 <span style={{ fontSize: 11, color: "#94a3b8", display: "block" }}>Target Tech Provider</span>
                 <strong style={{ fontSize: 12, color: "#60a5fa" }}>
-                  ID: 246511357935583
+                  ID: {diagnostics.techProviderId || "Not configured"}
                 </strong>
               </div>
             </div>
+          </div>
+
+          <div style={{ background: "#fff7ed", color: "#7c2d12", border: "1px solid #fdba74", borderRadius: 8, padding: 12, display: "grid", gap: 10 }}>
+            <strong style={{ fontSize: 12 }}>Migration authorization and security PIN</strong>
+            <input value={pinInput} onChange={e => setPinInput(e.target.value.replace(/\D/g, "").slice(0, 6))} inputMode="numeric" maxLength={6}
+              placeholder="Choose a non-repeating 6-digit PIN" style={{ maxWidth: 280, border: "1px solid #fdba74", borderRadius: 6, padding: "9px 10px", fontSize: 13 }} />
+            <label style={{ display: "flex", gap: 8, alignItems: "flex-start", fontSize: 11, lineHeight: 1.5 }}><input type="checkbox" checked={migrationAuthorized} onChange={e => setMigrationAuthorized(e.target.checked)} />
+              I am authorized by the business owner to link or transfer this number. I understand the previous provider may need a separate, manual access-removal step after successful cutover.</label>
           </div>
 
           {/* TWO MIGRATION PATH CARDS */}
@@ -495,15 +547,15 @@ export default function ZeroDowntimeMigrationWizard({
               <div>
                 <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 8 }}>
                   <span style={{ fontSize: 11, background: "rgba(16,185,129,.2)", color: "#6ee7b7", padding: "3px 8px", borderRadius: 4, fontWeight: 800 }}>
-                    RECOMMENDED (0s DOWNTIME)
+                    RECOMMENDED WHEN ELIGIBLE
                   </span>
                 </div>
                 <h4 style={{ margin: "0 0 6px", fontSize: 14, fontWeight: 800, color: "#fff" }}>
-                  Path A: Partner WABA Coexistence
+                  Path A: Existing WABA Partner Access
                 </h4>
                 <p style={{ fontSize: 12, color: "#cbd5e1", lineHeight: 1.5, margin: 0 }}>
-                  Client WABA is shared with Zkandhavel Infotech Tech Provider without moving the phone number. 
-                  Zero downtime, no phone OTP needed, templates and quality ratings stay 100% active.
+                  Share an existing Cloud API WABA with the configured Tech Provider without moving the phone number.
+                  This is different from WhatsApp Business App Coexistence above. No previous-provider access is removed automatically.
                 </p>
                 {wabaId ? (
                   <div style={{ marginTop: 12, fontSize: 11, color: "#94a3b8", background: "rgba(16,185,129,0.1)", border: "1px solid rgba(16,185,129,0.3)", borderRadius: 6, padding: "8px 10px" }}>
@@ -531,7 +583,7 @@ export default function ZeroDowntimeMigrationWizard({
                       <button
                         type="button"
                         onClick={handleCreateNewWaba}
-                        disabled={creatingWaba}
+                        disabled={creatingWaba || pinInput.length !== 6 || !migrationAuthorized}
                         style={{
                           width: "100%",
                           background: "#2563eb",
@@ -561,10 +613,10 @@ export default function ZeroDowntimeMigrationWizard({
                 <button
                   type="button"
                   onClick={handlePartnerLink}
-                  disabled={loading || !wabaId}
+                  disabled={loading || !wabaId || pinInput.length !== 6 || !migrationAuthorized}
                   style={{ width: "100%", background: "#10b981", color: "#064e3b", border: 0, borderRadius: 8, padding: "10px 16px", fontWeight: 800, fontSize: 12, cursor: loading ? "not-allowed" : "pointer" }}
                 >
-                  {loading ? "Activating Partner Link…" : "🚀 Activate Zero-Downtime Coexistence"}
+                  {loading ? "Activating Partner Link…" : "Activate Existing WABA Partner Access"}
                 </button>
               </div>
             </div>
@@ -591,7 +643,7 @@ export default function ZeroDowntimeMigrationWizard({
                   Path B: Official Number Transfer
                 </h4>
                 <p style={{ fontSize: 12, color: "#cbd5e1", lineHeight: 1.5, margin: 0 }}>
-                  Moves the phone number out of the old provider into Zkandhavel Infotech WABA via Meta Cloud API migration. Triggers an SMS verification OTP to the physical phone.
+                  Moves an eligible phone number to the selected WABA through Meta. This requires owner authorization and SMS or voice verification and may involve a brief cutover window.
                 </p>
                 <div style={{ marginTop: 12, display: "flex", gap: 10, alignItems: "center" }}>
                   <span style={{ fontSize: 11, color: "#94a3b8" }}>Verification Method:</span>
@@ -608,7 +660,7 @@ export default function ZeroDowntimeMigrationWizard({
                 <button
                   type="button"
                   onClick={handleRequestOtp}
-                  disabled={loading || !wabaId}
+                  disabled={loading || !wabaId || pinInput.length !== 6 || !migrationAuthorized}
                   style={{ width: "100%", background: "#2563eb", color: "#fff", border: 0, borderRadius: 8, padding: "10px 16px", fontWeight: 800, fontSize: 12, cursor: loading ? "not-allowed" : "pointer" }}
                 >
                   {loading ? "Requesting Meta Code…" : "📲 Request Migration OTP Code"}
@@ -629,7 +681,7 @@ export default function ZeroDowntimeMigrationWizard({
                 rel="noreferrer"
                 style={{ color: "#34d399", fontSize: 12, textDecoration: "none", fontWeight: 700, background: "rgba(16,185,129,.1)", padding: "4px 8px", borderRadius: 4 }}
               >
-                1. Approve Zkandhavel Infotech Partner Invite (246511357935583) ↗
+                1. Approve Zkandhavel Infotech Partner Invite ({diagnostics.techProviderId}) ↗
               </a>
               <a
                 href={diagnostics.deepLinks.wabaSettings}
@@ -677,7 +729,7 @@ export default function ZeroDowntimeMigrationWizard({
                 maxLength={8}
                 value={otpCode}
                 onChange={e => setOtpCode(e.target.value.replace(/\D/g, ""))}
-                placeholder="123456"
+                placeholder="6-digit code"
                 style={{ width: "100%", boxSizing: "border-box", background: "#1e293b", border: "1px solid #334155", borderRadius: 6, padding: "10px", color: "#fff", fontSize: 16, textAlign: "center", letterSpacing: "0.2em", fontWeight: 800 }}
               />
             </div>
@@ -691,7 +743,7 @@ export default function ZeroDowntimeMigrationWizard({
                 maxLength={6}
                 value={pinInput}
                 onChange={e => setPinInput(e.target.value.replace(/\D/g, ""))}
-                placeholder="123456"
+                placeholder="Your 6-digit PIN"
                 style={{ width: "100%", boxSizing: "border-box", background: "#1e293b", border: "1px solid #334155", borderRadius: 6, padding: "10px", color: "#fff", fontSize: 16, textAlign: "center", letterSpacing: "0.2em", fontWeight: 800 }}
               />
             </div>

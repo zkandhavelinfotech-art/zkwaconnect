@@ -426,6 +426,7 @@ export const ModelName = {
   QuickReply: 'QuickReply',
   InboxSettings: 'InboxSettings',
   ApiKey: 'ApiKey',
+  ApiIdempotencyKey: 'ApiIdempotencyKey',
   WebhookEndpoint: 'WebhookEndpoint',
   WebhookDelivery: 'WebhookDelivery',
   AdReferral: 'AdReferral',
@@ -447,6 +448,7 @@ export const ModelName = {
   PartnerMember: 'PartnerMember',
   PartnerLedger: 'PartnerLedger',
   SitePage: 'SitePage',
+  PropertyListing: 'PropertyListing',
   PageClick: 'PageClick'
 } as const
 
@@ -463,7 +465,7 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
     omit: GlobalOmitOptions
   }
   meta: {
-    modelProps: "user" | "session" | "organization" | "membership" | "oAuthState" | "metaConnection" | "waba" | "phoneNumber" | "onboarding" | "plan" | "subscription" | "invoice" | "payment" | "webhookEvent" | "contact" | "conversation" | "message" | "campaign" | "campaignRecipient" | "template" | "workflow" | "hostedForm" | "formSubmission" | "notification" | "auditLog" | "supportTicket" | "quickReply" | "inboxSettings" | "apiKey" | "webhookEndpoint" | "webhookDelivery" | "adReferral" | "segment" | "platformSetting" | "walletTransaction" | "order" | "integration" | "instagramAccount" | "pushSubscription" | "trackedLink" | "invitation" | "passwordReset" | "authThrottle" | "dataDeletionRequest" | "paymentAccount" | "call" | "partner" | "partnerMember" | "partnerLedger" | "sitePage" | "pageClick"
+    modelProps: "user" | "session" | "organization" | "membership" | "oAuthState" | "metaConnection" | "waba" | "phoneNumber" | "onboarding" | "plan" | "subscription" | "invoice" | "payment" | "webhookEvent" | "contact" | "conversation" | "message" | "campaign" | "campaignRecipient" | "template" | "workflow" | "hostedForm" | "formSubmission" | "notification" | "auditLog" | "supportTicket" | "quickReply" | "inboxSettings" | "apiKey" | "apiIdempotencyKey" | "webhookEndpoint" | "webhookDelivery" | "adReferral" | "segment" | "platformSetting" | "walletTransaction" | "order" | "integration" | "instagramAccount" | "pushSubscription" | "trackedLink" | "invitation" | "passwordReset" | "authThrottle" | "dataDeletionRequest" | "paymentAccount" | "call" | "partner" | "partnerMember" | "partnerLedger" | "sitePage" | "propertyListing" | "pageClick"
     txIsolationLevel: TransactionIsolationLevel
   }
   model: {
@@ -2613,6 +2615,80 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
         }
       }
     }
+    ApiIdempotencyKey: {
+      payload: Prisma.$ApiIdempotencyKeyPayload<ExtArgs>
+      fields: Prisma.ApiIdempotencyKeyFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.ApiIdempotencyKeyFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ApiIdempotencyKeyPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.ApiIdempotencyKeyFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ApiIdempotencyKeyPayload>
+        }
+        findFirst: {
+          args: Prisma.ApiIdempotencyKeyFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ApiIdempotencyKeyPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.ApiIdempotencyKeyFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ApiIdempotencyKeyPayload>
+        }
+        findMany: {
+          args: Prisma.ApiIdempotencyKeyFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ApiIdempotencyKeyPayload>[]
+        }
+        create: {
+          args: Prisma.ApiIdempotencyKeyCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ApiIdempotencyKeyPayload>
+        }
+        createMany: {
+          args: Prisma.ApiIdempotencyKeyCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.ApiIdempotencyKeyCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ApiIdempotencyKeyPayload>[]
+        }
+        delete: {
+          args: Prisma.ApiIdempotencyKeyDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ApiIdempotencyKeyPayload>
+        }
+        update: {
+          args: Prisma.ApiIdempotencyKeyUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ApiIdempotencyKeyPayload>
+        }
+        deleteMany: {
+          args: Prisma.ApiIdempotencyKeyDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.ApiIdempotencyKeyUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.ApiIdempotencyKeyUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ApiIdempotencyKeyPayload>[]
+        }
+        upsert: {
+          args: Prisma.ApiIdempotencyKeyUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ApiIdempotencyKeyPayload>
+        }
+        aggregate: {
+          args: Prisma.ApiIdempotencyKeyAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateApiIdempotencyKey>
+        }
+        groupBy: {
+          args: Prisma.ApiIdempotencyKeyGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.ApiIdempotencyKeyGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.ApiIdempotencyKeyCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.ApiIdempotencyKeyCountAggregateOutputType> | number
+        }
+      }
+    }
     WebhookEndpoint: {
       payload: Prisma.$WebhookEndpointPayload<ExtArgs>
       fields: Prisma.WebhookEndpointFieldRefs
@@ -4167,6 +4243,80 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
         }
       }
     }
+    PropertyListing: {
+      payload: Prisma.$PropertyListingPayload<ExtArgs>
+      fields: Prisma.PropertyListingFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.PropertyListingFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PropertyListingPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.PropertyListingFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PropertyListingPayload>
+        }
+        findFirst: {
+          args: Prisma.PropertyListingFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PropertyListingPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.PropertyListingFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PropertyListingPayload>
+        }
+        findMany: {
+          args: Prisma.PropertyListingFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PropertyListingPayload>[]
+        }
+        create: {
+          args: Prisma.PropertyListingCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PropertyListingPayload>
+        }
+        createMany: {
+          args: Prisma.PropertyListingCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.PropertyListingCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PropertyListingPayload>[]
+        }
+        delete: {
+          args: Prisma.PropertyListingDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PropertyListingPayload>
+        }
+        update: {
+          args: Prisma.PropertyListingUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PropertyListingPayload>
+        }
+        deleteMany: {
+          args: Prisma.PropertyListingDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.PropertyListingUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.PropertyListingUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PropertyListingPayload>[]
+        }
+        upsert: {
+          args: Prisma.PropertyListingUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PropertyListingPayload>
+        }
+        aggregate: {
+          args: Prisma.PropertyListingAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregatePropertyListing>
+        }
+        groupBy: {
+          args: Prisma.PropertyListingGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.PropertyListingGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.PropertyListingCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.PropertyListingCountAggregateOutputType> | number
+        }
+      }
+    }
     PageClick: {
       payload: Prisma.$PageClickPayload<ExtArgs>
       fields: Prisma.PageClickFieldRefs
@@ -4286,9 +4436,15 @@ export const UserScalarFieldEnum = {
   phone: 'phone',
   passwordHash: 'passwordHash',
   name: 'name',
+  jobTitle: 'jobTitle',
   status: 'status',
   adminRole: 'adminRole',
   emailVerifiedAt: 'emailVerifiedAt',
+  emailVerificationTokenHash: 'emailVerificationTokenHash',
+  emailVerificationExpiresAt: 'emailVerificationExpiresAt',
+  termsAcceptedAt: 'termsAcceptedAt',
+  termsVersion: 'termsVersion',
+  privacyVersion: 'privacyVersion',
   lastLoginAt: 'lastLoginAt',
   twoFactorSecret: 'twoFactorSecret',
   twoFactorEnabledAt: 'twoFactorEnabledAt',
@@ -4318,6 +4474,9 @@ export const OrganizationScalarFieldEnum = {
   name: 'name',
   slug: 'slug',
   legalName: 'legalName',
+  businessType: 'businessType',
+  industry: 'industry',
+  website: 'website',
   email: 'email',
   phone: 'phone',
   country: 'country',
@@ -4430,6 +4589,18 @@ export const OnboardingScalarFieldEnum = {
   wabaCreated: 'wabaCreated',
   phoneRegistered: 'phoneRegistered',
   phoneVerified: 'phoneVerified',
+  wabaIntent: 'wabaIntent',
+  currentProvider: 'currentProvider',
+  migrationPhone: 'migrationPhone',
+  existingWabaId: 'existingWabaId',
+  issueType: 'issueType',
+  issueDetails: 'issueDetails',
+  hasMetaPortfolio: 'hasMetaPortfolio',
+  migrationStatus: 'migrationStatus',
+  migrationAuthorizedAt: 'migrationAuthorizedAt',
+  coexistenceStatus: 'coexistenceStatus',
+  coexistenceCheckedAt: 'coexistenceCheckedAt',
+  coexistenceSyncStatus: 'coexistenceSyncStatus',
   completedAt: 'completedAt',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt'
@@ -4845,6 +5016,20 @@ export const ApiKeyScalarFieldEnum = {
 export type ApiKeyScalarFieldEnum = (typeof ApiKeyScalarFieldEnum)[keyof typeof ApiKeyScalarFieldEnum]
 
 
+export const ApiIdempotencyKeyScalarFieldEnum = {
+  id: 'id',
+  organizationId: 'organizationId',
+  key: 'key',
+  requestHash: 'requestHash',
+  statusCode: 'statusCode',
+  response: 'response',
+  expiresAt: 'expiresAt',
+  createdAt: 'createdAt'
+} as const
+
+export type ApiIdempotencyKeyScalarFieldEnum = (typeof ApiIdempotencyKeyScalarFieldEnum)[keyof typeof ApiIdempotencyKeyScalarFieldEnum]
+
+
 export const WebhookEndpointScalarFieldEnum = {
   id: 'id',
   organizationId: 'organizationId',
@@ -5209,6 +5394,28 @@ export const SitePageScalarFieldEnum = {
 } as const
 
 export type SitePageScalarFieldEnum = (typeof SitePageScalarFieldEnum)[keyof typeof SitePageScalarFieldEnum]
+
+
+export const PropertyListingScalarFieldEnum = {
+  id: 'id',
+  organizationId: 'organizationId',
+  pageId: 'pageId',
+  role: 'role',
+  intent: 'intent',
+  title: 'title',
+  location: 'location',
+  propertyType: 'propertyType',
+  price: 'price',
+  bedrooms: 'bedrooms',
+  details: 'details',
+  images: 'images',
+  status: 'status',
+  publishedAt: 'publishedAt',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type PropertyListingScalarFieldEnum = (typeof PropertyListingScalarFieldEnum)[keyof typeof PropertyListingScalarFieldEnum]
 
 
 export const PageClickScalarFieldEnum = {
@@ -5690,6 +5897,7 @@ export type GlobalOmitConfig = {
   quickReply?: Prisma.QuickReplyOmit
   inboxSettings?: Prisma.InboxSettingsOmit
   apiKey?: Prisma.ApiKeyOmit
+  apiIdempotencyKey?: Prisma.ApiIdempotencyKeyOmit
   webhookEndpoint?: Prisma.WebhookEndpointOmit
   webhookDelivery?: Prisma.WebhookDeliveryOmit
   adReferral?: Prisma.AdReferralOmit
@@ -5711,6 +5919,7 @@ export type GlobalOmitConfig = {
   partnerMember?: Prisma.PartnerMemberOmit
   partnerLedger?: Prisma.PartnerLedgerOmit
   sitePage?: Prisma.SitePageOmit
+  propertyListing?: Prisma.PropertyListingOmit
   pageClick?: Prisma.PageClickOmit
 }
 

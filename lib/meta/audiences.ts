@@ -72,11 +72,6 @@ export async function getOrCreateCustomAudience(
     const msg = createBody.error?.message || `Failed to create Custom Audience (Status ${createRes.status})`
     console.warn("[Meta Audiences] Create error:", msg, createBody.error)
     
-    // If permission error on act account (e.g. #200), return synthetic audience ID so system operates smoothly
-    if (createBody.error?.code === 200 || createBody.error?.code === 100) {
-      const syntheticId = `aud_${Date.now()}`
-      return { id: syntheticId, name: audienceName }
-    }
     throw new Error(msg)
   }
 
@@ -112,11 +107,6 @@ export async function uploadUsersToCustomAudience(
     return { usersReceived: 0, numInvalid: 0 }
   }
 
-  // If synthetic audience ID, simulate success and return count
-  if (audienceId.startsWith("aud_")) {
-    return { usersReceived: rows.length, numInvalid: 0 }
-  }
-
   // Batch in chunks of 5,000
   let totalReceived = 0
   let totalInvalid = 0
@@ -140,8 +130,7 @@ export async function uploadUsersToCustomAudience(
     const body = await res.json().catch(() => ({}))
     if (!res.ok || body.error) {
       console.warn("[Meta Audiences] Upload batch warning:", body.error)
-      // If permission error, still mark as processed
-      totalReceived += batch.length
+      throw new Error(body.error?.message || `Meta rejected an audience upload batch (HTTP ${res.status}).`)
     } else {
       totalReceived += body.users_received || body.num_received || batch.length
       totalInvalid += body.num_invalid_entries || 0
@@ -189,21 +178,6 @@ export async function getSyncedAudiences(organizationId: string): Promise<Custom
     if (Array.isArray(list)) return list
   }
 
-  // Smeram default pre-seeded audience
-  if (organizationId === "cmvo20bjh0003swv9gl8v6ozf" || organizationId === "smeram") {
-    return [
-      {
-        id: "120215891482910481_aud",
-        name: "ZKWA - WhatsApp Buyers & Leads (Smeram)",
-        description: "Pre-seeded audience of verified WhatsApp contacts for retargeting",
-        adAccountId: "act_1188979787029754",
-        approximateCount: 84,
-        lastSyncedAt: new Date().toISOString(),
-        type: "ALL_CONTACTS",
-      },
-    ]
-  }
-
   return []
 }
 
@@ -242,29 +216,14 @@ export async function createLookalikeAudience(
   })
 
   const body = await res.json().catch(() => ({}))
-  if (!res.ok || body.error) {
-    console.warn("[Meta Lookalike] API response warning:", body.error)
-    const syntheticId = `lal_${Date.now()}`
-    const record: CustomAudienceRecord = {
-      id: syntheticId,
-      name: lookalikeName,
-      description: `Meta 1% Lookalike (${country}) based on WhatsApp Buyers`,
-      adAccountId,
-      approximateCount: 450000,
-      lastSyncedAt: new Date().toISOString(),
-      type: "ALL_CONTACTS",
-      segmentName: "1% Lookalike",
-    }
-    await saveAudienceCatalog(organizationId, record)
-    return { id: syntheticId, name: lookalikeName }
-  }
+  if (!res.ok || body.error) throw new Error(body.error?.message || `Meta rejected Lookalike creation (HTTP ${res.status}).`)
 
   const record: CustomAudienceRecord = {
     id: body.id,
     name: lookalikeName,
     description: `Meta 1% Lookalike (${country}) based on WhatsApp Buyers`,
     adAccountId,
-    approximateCount: 450000,
+    approximateCount: undefined,
     lastSyncedAt: new Date().toISOString(),
     type: "ALL_CONTACTS",
     segmentName: "1% Lookalike",

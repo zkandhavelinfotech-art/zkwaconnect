@@ -1,7 +1,6 @@
 generator client {
-  provider        = "prisma-client"
-  output          = "../generated/prisma"
-  previewFeatures = ["driverAdapters"]
+  provider = "prisma-client"
+  output   = "../generated/prisma"
 }
 
 datasource db {
@@ -62,6 +61,7 @@ enum OnboardingStep {
   PHONE_VERIFICATION_PENDING
   PHONE_VERIFIED
   ACTIVATION_PENDING
+  MANUAL_REVIEW
   COMPLETED
 }
 
@@ -94,22 +94,28 @@ enum PaymentMethod {
 }
 
 model User {
-  id                 String     @id @default(cuid())
-  email              String     @unique
-  phone              String?
-  passwordHash       String?
-  name               String
-  status             UserStatus @default(ACTIVE)
-  adminRole          AdminRole  @default(NONE)
-  emailVerifiedAt    DateTime?
-  lastLoginAt        DateTime?
+  id                         String     @id @default(cuid())
+  email                      String     @unique
+  phone                      String?
+  passwordHash               String?
+  name                       String
+  jobTitle                   String?
+  status                     UserStatus @default(ACTIVE)
+  adminRole                  AdminRole  @default(NONE)
+  emailVerifiedAt            DateTime?
+  emailVerificationTokenHash String?
+  emailVerificationExpiresAt DateTime?
+  termsAcceptedAt            DateTime?
+  termsVersion               String?
+  privacyVersion             String?
+  lastLoginAt                DateTime?
   // Two-factor sign-in (authenticator app): encrypted TOTP secret, set when 2FA is turned on; recovery codes are hashed
-  twoFactorSecret    String?
-  twoFactorEnabledAt DateTime?
-  twoFactorRecovery  Json?
-  passwordChangedAt  DateTime?
-  createdAt          DateTime   @default(now())
-  updatedAt          DateTime   @updatedAt
+  twoFactorSecret            String?
+  twoFactorEnabledAt         DateTime?
+  twoFactorRecovery          Json?
+  passwordChangedAt          DateTime?
+  createdAt                  DateTime   @default(now())
+  updatedAt                  DateTime   @updatedAt
 
   memberships           Membership[]
   passwordResets        PasswordReset[]
@@ -141,6 +147,9 @@ model Organization {
   name                 String
   slug                 String             @unique
   legalName            String?
+  businessType         String?
+  industry             String?
+  website              String?            @db.VarChar(500)
   email                String?
   phone                String?
   country              String             @default("IN")
@@ -190,6 +199,7 @@ model Organization {
   quickReplies       QuickReply[]
   inboxSettings      InboxSettings?
   apiKeys            ApiKey[]
+  apiIdempotencyKeys ApiIdempotencyKey[]
   webhookEndpoints   WebhookEndpoint[]
   adReferrals        AdReferral[]
   segments           Segment[]
@@ -199,6 +209,7 @@ model Organization {
   trackedLinks       TrackedLink[]
   invitations        Invitation[]
   instagramAccounts  InstagramAccount[]
+  propertyListings   PropertyListing[]
 
   @@map("organizations")
 }
@@ -295,18 +306,30 @@ model PhoneNumber {
 }
 
 model Onboarding {
-  id              String         @id @default(cuid())
-  organizationId  String         @unique
-  currentStep     OnboardingStep @default(NOT_STARTED)
-  status          OnboardingStep @default(NOT_STARTED)
-  metaConnected   Boolean        @default(false)
-  wabaCreated     Boolean        @default(false)
-  phoneRegistered Boolean        @default(false)
-  phoneVerified   Boolean        @default(false)
-  completedAt     DateTime?
-  createdAt       DateTime       @default(now())
-  updatedAt       DateTime       @updatedAt
-  organization    Organization   @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  id                    String         @id @default(cuid())
+  organizationId        String         @unique
+  currentStep           OnboardingStep @default(NOT_STARTED)
+  status                OnboardingStep @default(NOT_STARTED)
+  metaConnected         Boolean        @default(false)
+  wabaCreated           Boolean        @default(false)
+  phoneRegistered       Boolean        @default(false)
+  phoneVerified         Boolean        @default(false)
+  wabaIntent            String?         @db.VarChar(50) // CREATE_OR_SELECT | MIGRATE | ISSUE_HELP
+  currentProvider       String?         @db.VarChar(120)
+  migrationPhone        String?         @db.VarChar(40)
+  existingWabaId        String?         @db.VarChar(40)
+  issueType             String?         @db.VarChar(80)
+  issueDetails          String?         @db.Text
+  hasMetaPortfolio      Boolean?
+  migrationStatus       String?
+  migrationAuthorizedAt DateTime?
+  coexistenceStatus     String?         @db.VarChar(60)
+  coexistenceCheckedAt  DateTime?
+  coexistenceSyncStatus String?         @db.VarChar(60)
+  completedAt           DateTime?
+  createdAt             DateTime       @default(now())
+  updatedAt             DateTime       @updatedAt
+  organization          Organization   @relation(fields: [organizationId], references: [id], onDelete: Cascade)
 
   @@map("onboardings")
 }
@@ -789,6 +812,24 @@ model ApiKey {
   @@map("api_keys")
 }
 
+// A completed public API write can be replayed safely with the same Idempotency-Key.
+// Request and response payloads are retained only for the short replay window.
+model ApiIdempotencyKey {
+  id              String       @id @default(cuid())
+  organizationId  String
+  key             String       @db.VarChar(255)
+  requestHash     String       @db.VarChar(64)
+  statusCode      Int
+  response        Json
+  expiresAt       DateTime
+  createdAt       DateTime     @default(now())
+  organization    Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+
+  @@unique([organizationId, key])
+  @@index([expiresAt])
+  @@map("api_idempotency_keys")
+}
+
 // Customer endpoints that receive events (signed with HMAC-SHA256).
 model WebhookEndpoint {
   id             String            @id @default(cuid())
@@ -1206,9 +1247,38 @@ model SitePage {
 
   organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
   clicks       PageClick[]
+  propertyListings PropertyListing[]
 
   @@index([organizationId, createdAt])
   @@map("site_pages")
+}
+
+// Tenant-owned real-estate inventory. Listings are deliberately separate from
+// the page JSON so they can be searched, moderated and published independently.
+model PropertyListing {
+  id             String    @id @default(cuid())
+  organizationId String
+  pageId         String?
+  role           String
+  intent         String
+  title          String
+  location       String
+  propertyType   String
+  price          String?
+  bedrooms       Int?
+  details        String    @db.Text
+  images         Json?
+  status         String    @default("DRAFT")
+  publishedAt    DateTime?
+  createdAt      DateTime  @default(now())
+  updatedAt      DateTime  @updatedAt
+
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  page         SitePage?    @relation(fields: [pageId], references: [id], onDelete: SetNull)
+
+  @@index([organizationId, status, createdAt])
+  @@index([pageId, status])
+  @@map("property_listings")
 }
 
 // A tap on a page's WhatsApp button. The short ref travels in the pre-filled message, so the chat it starts is attributed to it.

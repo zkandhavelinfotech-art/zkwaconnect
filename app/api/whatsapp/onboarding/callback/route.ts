@@ -253,7 +253,7 @@ export async function POST(request: Request) {
     }
 
     // 6. Zero-copy agency partner linking for Zkandhavel Infotech
-    const agencyPartnerId = process.env.META_AGENCY_BUSINESS_ID || "246511357935583"
+    const agencyPartnerId = process.env.META_AGENCY_BUSINESS_ID || ""
     const clientBizId = waba.owner_business_info?.id
     if (clientBizId && agencyPartnerId) {
       try {

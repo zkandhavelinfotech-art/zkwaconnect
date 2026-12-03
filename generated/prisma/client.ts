@@ -187,6 +187,11 @@ export type InboxSettings = Prisma.InboxSettingsModel
  */
 export type ApiKey = Prisma.ApiKeyModel
 /**
+ * Model ApiIdempotencyKey
+ * 
+ */
+export type ApiIdempotencyKey = Prisma.ApiIdempotencyKeyModel
+/**
  * Model WebhookEndpoint
  * 
  */
@@ -291,6 +296,11 @@ export type PartnerLedger = Prisma.PartnerLedgerModel
  * 
  */
 export type SitePage = Prisma.SitePageModel
+/**
+ * Model PropertyListing
+ * 
+ */
+export type PropertyListing = Prisma.PropertyListingModel
 /**
  * Model PageClick
  * 

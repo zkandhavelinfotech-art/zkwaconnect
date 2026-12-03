@@ -2,6 +2,7 @@
 import { useState, useEffect } from "react"
 import { useRouter } from "next/navigation"
 import { SaasProfitDashboard } from "@/components/admin/SaasProfitDashboard"
+import { AdminControlCenter } from "@/components/admin/AdminControlCenter"
 
 type DashboardData = {
   stats: {
@@ -319,6 +320,10 @@ export default function AdminDashboard() {
             color:"#fde68a",borderRadius:6,padding:"7px 12px",fontSize:12,fontWeight:700,textDecoration:"none"}}>
             🚀 Go-live checklist
           </a>
+          <a href="/admin/database" style={{background:"rgba(59,130,246,.13)",border:"1px solid rgba(96,165,250,.35)",
+            color:"#bfdbfe",borderRadius:6,padding:"7px 12px",fontSize:12,fontWeight:700,textDecoration:"none"}}>
+            Database readiness
+          </a>
           <button onClick={() => setRefresh(value => value + 1)} disabled={loading}
             style={{background:"transparent",border:"1px solid rgba(255,255,255,.15)",
               color:"#fff",borderRadius:6,padding:"7px 12px",fontSize:12,cursor:"pointer"}}>
@@ -348,10 +353,10 @@ export default function AdminDashboard() {
           flexWrap:"wrap",marginBottom:24}}>
           <div>
             <h1 style={{fontFamily:"Sora,sans-serif",fontSize:24,margin:0}}>
-              {tab === "overview" ? "Operations overview" : tab === "onboarding" ? "Super Admin Delegated Tenant Onboarding" : tab === "meta" ? "Meta account & business portfolios" : tab === "profit" ? "SaaS Product Owner Profit Analytics" : tab === "tenants" ? "Customer management" : tab === "payments" ? "Payment review" : "WhatsApp health"}
+              {tab === "overview" ? "SaaS control center" : tab === "onboarding" ? "Super Admin Delegated Tenant Onboarding" : tab === "meta" ? "Meta account & business portfolios" : tab === "profit" ? "SaaS Product Owner Profit Analytics" : tab === "tenants" ? "Customer management" : tab === "payments" ? "Payment review" : "WhatsApp health"}
             </h1>
             <p style={{fontSize:13,color:"rgba(255,255,255,.48)",margin:"6px 0 0"}}>
-              {tab === "overview" ? "Customer, payment, messaging, and platform activity" :
+              {tab === "overview" ? "Prioritized revenue, customer, Meta, webhook, privacy and partner operations" :
                 tab === "onboarding" ? "Inspect tenant onboarding sessions, review error diagnostics, and configure WABA assets on behalf of clients" :
                 tab === "meta" ? "Create the platform app, create or select a portfolio, and manage customer access from one guided workspace" :
                 tab === "profit" ? "Monthly, quarterly, and yearly net profit tracking per client and message commission" :
@@ -375,6 +380,8 @@ export default function AdminDashboard() {
           background:"rgba(52,211,153,.1)",color:"#6ee7b7",fontSize:13}}>{notice}</div>}
 
         {tab === "overview" ? <>
+
+        <AdminControlCenter onNavigate={setTab} />
 
         <section style={{display:"flex",alignItems:"center",justifyContent:"space-between",gap:20,flexWrap:"wrap",padding:"20px 22px",marginBottom:18,borderRadius:14,background:"linear-gradient(105deg,rgba(37,211,102,.13),rgba(59,130,246,.08))",border:"1px solid rgba(37,211,102,.22)"}}>
           <div style={{maxWidth:720}}>

@@ -298,6 +298,7 @@ export type SitePageWhereInput = {
   updatedAt?: Prisma.DateTimeFilter<"SitePage"> | Date | string
   organization?: Prisma.XOR<Prisma.OrganizationScalarRelationFilter, Prisma.OrganizationWhereInput>
   clicks?: Prisma.PageClickListRelationFilter
+  propertyListings?: Prisma.PropertyListingListRelationFilter
 }
 
 export type SitePageOrderByWithRelationInput = {
@@ -320,6 +321,7 @@ export type SitePageOrderByWithRelationInput = {
   updatedAt?: Prisma.SortOrder
   organization?: Prisma.OrganizationOrderByWithRelationInput
   clicks?: Prisma.PageClickOrderByRelationAggregateInput
+  propertyListings?: Prisma.PropertyListingOrderByRelationAggregateInput
 }
 
 export type SitePageWhereUniqueInput = Prisma.AtLeast<{
@@ -345,6 +347,7 @@ export type SitePageWhereUniqueInput = Prisma.AtLeast<{
   updatedAt?: Prisma.DateTimeFilter<"SitePage"> | Date | string
   organization?: Prisma.XOR<Prisma.OrganizationScalarRelationFilter, Prisma.OrganizationWhereInput>
   clicks?: Prisma.PageClickListRelationFilter
+  propertyListings?: Prisma.PropertyListingListRelationFilter
 }, "id" | "slug">
 
 export type SitePageOrderByWithAggregationInput = {
@@ -414,6 +417,7 @@ export type SitePageCreateInput = {
   updatedAt?: Date | string
   organization: Prisma.OrganizationCreateNestedOneWithoutSitePagesInput
   clicks?: Prisma.PageClickCreateNestedManyWithoutPageInput
+  propertyListings?: Prisma.PropertyListingCreateNestedManyWithoutPageInput
 }
 
 export type SitePageUncheckedCreateInput = {
@@ -435,6 +439,7 @@ export type SitePageUncheckedCreateInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   clicks?: Prisma.PageClickUncheckedCreateNestedManyWithoutPageInput
+  propertyListings?: Prisma.PropertyListingUncheckedCreateNestedManyWithoutPageInput
 }
 
 export type SitePageUpdateInput = {
@@ -456,6 +461,7 @@ export type SitePageUpdateInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   organization?: Prisma.OrganizationUpdateOneRequiredWithoutSitePagesNestedInput
   clicks?: Prisma.PageClickUpdateManyWithoutPageNestedInput
+  propertyListings?: Prisma.PropertyListingUpdateManyWithoutPageNestedInput
 }
 
 export type SitePageUncheckedUpdateInput = {
@@ -477,6 +483,7 @@ export type SitePageUncheckedUpdateInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   clicks?: Prisma.PageClickUncheckedUpdateManyWithoutPageNestedInput
+  propertyListings?: Prisma.PropertyListingUncheckedUpdateManyWithoutPageNestedInput
 }
 
 export type SitePageCreateManyInput = {
@@ -608,6 +615,11 @@ export type SitePageSumOrderByAggregateInput = {
   views?: Prisma.SortOrder
 }
 
+export type SitePageNullableScalarRelationFilter = {
+  is?: Prisma.SitePageWhereInput | null
+  isNot?: Prisma.SitePageWhereInput | null
+}
+
 export type SitePageScalarRelationFilter = {
   is?: Prisma.SitePageWhereInput
   isNot?: Prisma.SitePageWhereInput
@@ -655,6 +667,22 @@ export type SitePageUncheckedUpdateManyWithoutOrganizationNestedInput = {
   deleteMany?: Prisma.SitePageScalarWhereInput | Prisma.SitePageScalarWhereInput[]
 }
 
+export type SitePageCreateNestedOneWithoutPropertyListingsInput = {
+  create?: Prisma.XOR<Prisma.SitePageCreateWithoutPropertyListingsInput, Prisma.SitePageUncheckedCreateWithoutPropertyListingsInput>
+  connectOrCreate?: Prisma.SitePageCreateOrConnectWithoutPropertyListingsInput
+  connect?: Prisma.SitePageWhereUniqueInput
+}
+
+export type SitePageUpdateOneWithoutPropertyListingsNestedInput = {
+  create?: Prisma.XOR<Prisma.SitePageCreateWithoutPropertyListingsInput, Prisma.SitePageUncheckedCreateWithoutPropertyListingsInput>
+  connectOrCreate?: Prisma.SitePageCreateOrConnectWithoutPropertyListingsInput
+  upsert?: Prisma.SitePageUpsertWithoutPropertyListingsInput
+  disconnect?: Prisma.SitePageWhereInput | boolean
+  delete?: Prisma.SitePageWhereInput | boolean
+  connect?: Prisma.SitePageWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.SitePageUpdateToOneWithWhereWithoutPropertyListingsInput, Prisma.SitePageUpdateWithoutPropertyListingsInput>, Prisma.SitePageUncheckedUpdateWithoutPropertyListingsInput>
+}
+
 export type SitePageCreateNestedOneWithoutClicksInput = {
   create?: Prisma.XOR<Prisma.SitePageCreateWithoutClicksInput, Prisma.SitePageUncheckedCreateWithoutClicksInput>
   connectOrCreate?: Prisma.SitePageCreateOrConnectWithoutClicksInput
@@ -687,6 +715,7 @@ export type SitePageCreateWithoutOrganizationInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   clicks?: Prisma.PageClickCreateNestedManyWithoutPageInput
+  propertyListings?: Prisma.PropertyListingCreateNestedManyWithoutPageInput
 }
 
 export type SitePageUncheckedCreateWithoutOrganizationInput = {
@@ -707,6 +736,7 @@ export type SitePageUncheckedCreateWithoutOrganizationInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   clicks?: Prisma.PageClickUncheckedCreateNestedManyWithoutPageInput
+  propertyListings?: Prisma.PropertyListingUncheckedCreateNestedManyWithoutPageInput
 }
 
 export type SitePageCreateOrConnectWithoutOrganizationInput = {
@@ -758,6 +788,106 @@ export type SitePageScalarWhereInput = {
   updatedAt?: Prisma.DateTimeFilter<"SitePage"> | Date | string
 }
 
+export type SitePageCreateWithoutPropertyListingsInput = {
+  id?: string
+  type?: string
+  slug: string
+  title: string
+  status?: string
+  whatsappNumber?: string | null
+  theme: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  sections: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  publishedTheme?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  publishedSections?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  seoTitle?: string | null
+  seoDescription?: string | null
+  views?: number
+  publishedAt?: Date | string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  organization: Prisma.OrganizationCreateNestedOneWithoutSitePagesInput
+  clicks?: Prisma.PageClickCreateNestedManyWithoutPageInput
+}
+
+export type SitePageUncheckedCreateWithoutPropertyListingsInput = {
+  id?: string
+  organizationId: string
+  type?: string
+  slug: string
+  title: string
+  status?: string
+  whatsappNumber?: string | null
+  theme: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  sections: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  publishedTheme?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  publishedSections?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  seoTitle?: string | null
+  seoDescription?: string | null
+  views?: number
+  publishedAt?: Date | string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  clicks?: Prisma.PageClickUncheckedCreateNestedManyWithoutPageInput
+}
+
+export type SitePageCreateOrConnectWithoutPropertyListingsInput = {
+  where: Prisma.SitePageWhereUniqueInput
+  create: Prisma.XOR<Prisma.SitePageCreateWithoutPropertyListingsInput, Prisma.SitePageUncheckedCreateWithoutPropertyListingsInput>
+}
+
+export type SitePageUpsertWithoutPropertyListingsInput = {
+  update: Prisma.XOR<Prisma.SitePageUpdateWithoutPropertyListingsInput, Prisma.SitePageUncheckedUpdateWithoutPropertyListingsInput>
+  create: Prisma.XOR<Prisma.SitePageCreateWithoutPropertyListingsInput, Prisma.SitePageUncheckedCreateWithoutPropertyListingsInput>
+  where?: Prisma.SitePageWhereInput
+}
+
+export type SitePageUpdateToOneWithWhereWithoutPropertyListingsInput = {
+  where?: Prisma.SitePageWhereInput
+  data: Prisma.XOR<Prisma.SitePageUpdateWithoutPropertyListingsInput, Prisma.SitePageUncheckedUpdateWithoutPropertyListingsInput>
+}
+
+export type SitePageUpdateWithoutPropertyListingsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  type?: Prisma.StringFieldUpdateOperationsInput | string
+  slug?: Prisma.StringFieldUpdateOperationsInput | string
+  title?: Prisma.StringFieldUpdateOperationsInput | string
+  status?: Prisma.StringFieldUpdateOperationsInput | string
+  whatsappNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  theme?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  sections?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  publishedTheme?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  publishedSections?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  seoTitle?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  seoDescription?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  views?: Prisma.IntFieldUpdateOperationsInput | number
+  publishedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  organization?: Prisma.OrganizationUpdateOneRequiredWithoutSitePagesNestedInput
+  clicks?: Prisma.PageClickUpdateManyWithoutPageNestedInput
+}
+
+export type SitePageUncheckedUpdateWithoutPropertyListingsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  organizationId?: Prisma.StringFieldUpdateOperationsInput | string
+  type?: Prisma.StringFieldUpdateOperationsInput | string
+  slug?: Prisma.StringFieldUpdateOperationsInput | string
+  title?: Prisma.StringFieldUpdateOperationsInput | string
+  status?: Prisma.StringFieldUpdateOperationsInput | string
+  whatsappNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  theme?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  sections?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  publishedTheme?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  publishedSections?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  seoTitle?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  seoDescription?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  views?: Prisma.IntFieldUpdateOperationsInput | number
+  publishedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  clicks?: Prisma.PageClickUncheckedUpdateManyWithoutPageNestedInput
+}
+
 export type SitePageCreateWithoutClicksInput = {
   id?: string
   type?: string
@@ -776,6 +906,7 @@ export type SitePageCreateWithoutClicksInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   organization: Prisma.OrganizationCreateNestedOneWithoutSitePagesInput
+  propertyListings?: Prisma.PropertyListingCreateNestedManyWithoutPageInput
 }
 
 export type SitePageUncheckedCreateWithoutClicksInput = {
@@ -796,6 +927,7 @@ export type SitePageUncheckedCreateWithoutClicksInput = {
   publishedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  propertyListings?: Prisma.PropertyListingUncheckedCreateNestedManyWithoutPageInput
 }
 
 export type SitePageCreateOrConnectWithoutClicksInput = {
@@ -832,6 +964,7 @@ export type SitePageUpdateWithoutClicksInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   organization?: Prisma.OrganizationUpdateOneRequiredWithoutSitePagesNestedInput
+  propertyListings?: Prisma.PropertyListingUpdateManyWithoutPageNestedInput
 }
 
 export type SitePageUncheckedUpdateWithoutClicksInput = {
@@ -852,6 +985,7 @@ export type SitePageUncheckedUpdateWithoutClicksInput = {
   publishedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  propertyListings?: Prisma.PropertyListingUncheckedUpdateManyWithoutPageNestedInput
 }
 
 export type SitePageCreateManyOrganizationInput = {
@@ -891,6 +1025,7 @@ export type SitePageUpdateWithoutOrganizationInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   clicks?: Prisma.PageClickUpdateManyWithoutPageNestedInput
+  propertyListings?: Prisma.PropertyListingUpdateManyWithoutPageNestedInput
 }
 
 export type SitePageUncheckedUpdateWithoutOrganizationInput = {
@@ -911,6 +1046,7 @@ export type SitePageUncheckedUpdateWithoutOrganizationInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   clicks?: Prisma.PageClickUncheckedUpdateManyWithoutPageNestedInput
+  propertyListings?: Prisma.PropertyListingUncheckedUpdateManyWithoutPageNestedInput
 }
 
 export type SitePageUncheckedUpdateManyWithoutOrganizationInput = {
@@ -939,10 +1075,12 @@ export type SitePageUncheckedUpdateManyWithoutOrganizationInput = {
 
 export type SitePageCountOutputType = {
   clicks: number
+  propertyListings: number
 }
 
 export type SitePageCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   clicks?: boolean | SitePageCountOutputTypeCountClicksArgs
+  propertyListings?: boolean | SitePageCountOutputTypeCountPropertyListingsArgs
 }
 
 /**
@@ -960,6 +1098,13 @@ export type SitePageCountOutputTypeDefaultArgs<ExtArgs extends runtime.Types.Ext
  */
 export type SitePageCountOutputTypeCountClicksArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   where?: Prisma.PageClickWhereInput
+}
+
+/**
+ * SitePageCountOutputType without action
+ */
+export type SitePageCountOutputTypeCountPropertyListingsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.PropertyListingWhereInput
 }
 
 
@@ -983,6 +1128,7 @@ export type SitePageSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs
   updatedAt?: boolean
   organization?: boolean | Prisma.OrganizationDefaultArgs<ExtArgs>
   clicks?: boolean | Prisma.SitePage$clicksArgs<ExtArgs>
+  propertyListings?: boolean | Prisma.SitePage$propertyListingsArgs<ExtArgs>
   _count?: boolean | Prisma.SitePageCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["sitePage"]>
 
@@ -1052,6 +1198,7 @@ export type SitePageOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs =
 export type SitePageInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   organization?: boolean | Prisma.OrganizationDefaultArgs<ExtArgs>
   clicks?: boolean | Prisma.SitePage$clicksArgs<ExtArgs>
+  propertyListings?: boolean | Prisma.SitePage$propertyListingsArgs<ExtArgs>
   _count?: boolean | Prisma.SitePageCountOutputTypeDefaultArgs<ExtArgs>
 }
 export type SitePageIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -1066,6 +1213,7 @@ export type $SitePagePayload<ExtArgs extends runtime.Types.Extensions.InternalAr
   objects: {
     organization: Prisma.$OrganizationPayload<ExtArgs>
     clicks: Prisma.$PageClickPayload<ExtArgs>[]
+    propertyListings: Prisma.$PropertyListingPayload<ExtArgs>[]
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: string
@@ -1481,6 +1629,7 @@ export interface Prisma__SitePageClient<T, Null = never, ExtArgs extends runtime
   readonly [Symbol.toStringTag]: "PrismaPromise"
   organization<T extends Prisma.OrganizationDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.OrganizationDefaultArgs<ExtArgs>>): Prisma.Prisma__OrganizationClient<runtime.Types.Result.GetResult<Prisma.$OrganizationPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
   clicks<T extends Prisma.SitePage$clicksArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.SitePage$clicksArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$PageClickPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  propertyListings<T extends Prisma.SitePage$propertyListingsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.SitePage$propertyListingsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$PropertyListingPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -1949,6 +2098,30 @@ export type SitePage$clicksArgs<ExtArgs extends runtime.Types.Extensions.Interna
   take?: number
   skip?: number
   distinct?: Prisma.PageClickScalarFieldEnum | Prisma.PageClickScalarFieldEnum[]
+}
+
+/**
+ * SitePage.propertyListings
+ */
+export type SitePage$propertyListingsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the PropertyListing
+   */
+  select?: Prisma.PropertyListingSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the PropertyListing
+   */
+  omit?: Prisma.PropertyListingOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.PropertyListingInclude<ExtArgs> | null
+  where?: Prisma.PropertyListingWhereInput
+  orderBy?: Prisma.PropertyListingOrderByWithRelationInput | Prisma.PropertyListingOrderByWithRelationInput[]
+  cursor?: Prisma.PropertyListingWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.PropertyListingScalarFieldEnum | Prisma.PropertyListingScalarFieldEnum[]
 }
 
 /**

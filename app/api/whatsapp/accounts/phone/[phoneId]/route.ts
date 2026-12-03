@@ -41,21 +41,12 @@ export async function DELETE(
       return NextResponse.json({ error: "Phone number not found in workspace." }, { status: 404 })
     }
 
-    // Check how many numbers exist on this WABA
-    const totalOnWaba = await prisma.phoneNumber.count({
-      where: { wabaId: phone.wabaId },
-    })
-
-    const url = new URL(request.url)
-    const force = url.searchParams.get("force") === "true"
-
-    if (totalOnWaba <= 1 && !force) {
+    if (phone.status === "CONNECTED") {
       return NextResponse.json(
         {
-          error: "This is the only connected phone number for this WABA. Deleting it will leave the WABA without a channel. Pass force=true to proceed.",
-          canForce: true,
+          error: "This is an active WhatsApp channel. Use Migration, Disconnect, or Number Diagnostics instead; active numbers cannot be removed from this workspace.",
         },
-        { status: 400 }
+        { status: 409 }
       )
     }
 

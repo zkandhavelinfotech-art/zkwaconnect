@@ -28,6 +28,10 @@ export function InstagramConnect() {
     <p style={{ fontSize: 12, color: "#64748b", margin: "0 0 14px" }}>Reply to Instagram DMs from the same inbox as WhatsApp. Needs an Instagram professional account linked to your Facebook Page,
       and <em>Allow access to messages</em> turned on in the Instagram app (Settings → Messages → Connected tools).</p>
     {message && <div role="status" style={{ fontSize: 13, background: "#f1f5f9", borderRadius: 6, padding: "8px 10px", marginBottom: 10 }}>{message}</div>}
+    <a href="/api/meta/oauth/start?capability=instagram&returnTo=/app/meta-account"
+      style={{ display: "inline-block", marginBottom: 12, borderRadius: 6, padding: "7px 11px", background: "#f5f3ff", color: "#6d28d9", fontSize: 12, fontWeight: 700, textDecoration: "none" }}>
+      Grant Instagram permissions
+    </a>
     {!data ? <p style={{ fontSize: 12, color: "#64748b" }}>Loading…</p> : <>
       {data.accounts.map(account => <div key={account.id} style={{ display: "flex", gap: 10, alignItems: "center", border: "1px solid #e2e8f0", borderRadius: 8, padding: 10, marginBottom: 8 }}>
         {avatar(account.pictureUrl)}<div style={{ flex: 1 }}><div style={{ fontWeight: 700 }}>@{account.username}</div><div style={{ fontSize: 12, color: "#64748b" }}>Page: {account.pageName}</div></div>

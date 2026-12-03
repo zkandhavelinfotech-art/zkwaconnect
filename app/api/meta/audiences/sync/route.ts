@@ -1,6 +1,10 @@
 import { NextRequest, NextResponse } from "next/server"
 import { prisma } from "@/lib/db/prisma"
 import { getOnboardingOrganizationId } from "@/lib/onboarding/context"
+import { requireMember } from "@/lib/auth/member"
+import { getMetaAccessToken } from "@/lib/onboarding/context"
+import { getScopedAdAccounts } from "@/lib/meta/ad-account-scope"
+import { metaGraph } from "@/lib/meta/graph"
 import {
   getOrCreateCustomAudience,
   uploadUsersToCustomAudience,
@@ -12,29 +16,16 @@ import {
 
 export async function GET() {
   try {
-    let organizationId = await getOnboardingOrganizationId().catch(() => null)
-    if (!organizationId) {
-      organizationId = "cmvo20bjh0003swv9gl8v6ozf" // Smeram fallback
-    }
+    const { organizationId } = await requireMember()
 
     const audiences = await getSyncedAudiences(organizationId)
 
     // Load available ad accounts
-    const catRes = await prisma.platformSetting.findUnique({ where: { key: "meta_ad_accounts_catalog" } }).catch(() => null)
+    const catRes = await prisma.platformSetting.findUnique({ where: { key: `meta_ad_accounts_catalog_${organizationId}` } }).catch(() => null)
     let adAccounts: any[] = []
     if (catRes?.value) {
       adAccounts = typeof catRes.value === "string" ? JSON.parse(catRes.value) : catRes.value
       if (!Array.isArray(adAccounts)) adAccounts = []
-    }
-
-    // Ensure Smeram ad account is present
-    if (!adAccounts.some(a => a.id === "act_1188979787029754")) {
-      adAccounts.unshift({
-        id: "act_1188979787029754",
-        name: "Smeram Naturals D2C Meta Ads",
-        currency: "INR",
-        status: "ACTIVE",
-      })
     }
 
     // Total contact counts
@@ -54,18 +45,22 @@ export async function GET() {
 
 export async function POST(req: NextRequest) {
   try {
-    let organizationId = await getOnboardingOrganizationId().catch(() => null)
-    if (!organizationId) {
-      organizationId = "cmvo20bjh0003swv9gl8v6ozf" // Smeram fallback
-    }
+    const { organizationId } = await requireMember({ manager: true })
 
     const body = await req.json().catch(() => ({}))
     const action = String(body.action || "sync_custom_audience").trim()
-    const adAccountId = String(body.adAccountId || "act_1188979787029754").trim()
+    const adAccountId = String(body.adAccountId || "").trim()
+    if (!/^act_\d+$/.test(adAccountId)) return NextResponse.json({ error: "Select an accessible Meta ad account." }, { status: 400 })
+    const token = await getMetaAccessToken(organizationId)
+    if (!token) return NextResponse.json({ error: "Connect Meta before managing audiences." }, { status: 409 })
+    const liveAccounts = await metaGraph<{ data: Array<{ id: string; name?: string; business?: { id?: string } }>}>("me/adaccounts?fields=id,name,business&limit=100", token)
+    const { accounts } = await getScopedAdAccounts(organizationId, liveAccounts.data)
+    if (!accounts.some(account => account.id === adAccountId)) return NextResponse.json({ error: "This ad account is not assigned to the active workspace." }, { status: 403 })
 
     // 1-CLICK LOOKALIKE AUDIENCE GENERATION
     if (action === "create_lookalike") {
-      const seedAudienceId = String(body.seedAudienceId || "120215891482910481_aud").trim()
+      const seedAudienceId = String(body.seedAudienceId || "").trim()
+      if (!/^\d+$/.test(seedAudienceId)) return NextResponse.json({ error: "Select a real Meta Custom Audience as the Lookalike source." }, { status: 400 })
       const ratio = Number(body.ratio) || 0.01 // 1% Lookalike default
       const country = String(body.country || "IN").trim().toUpperCase()
       const percentage = Math.round(ratio * 100)

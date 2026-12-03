@@ -83,7 +83,7 @@ export function hashPhone(phone?: string | null): string | null {
 /**
  * Resolve the Meta Pixel ID for an organization.
  */
-export async function getOrganizationPixelId(organizationId: string): Promise<string> {
+export async function getOrganizationPixelId(organizationId: string): Promise<string | null> {
   try {
     const key = `meta_pixel_id_${organizationId}`
     const setting = await prisma.platformSetting.findUnique({ where: { key } }).catch(() => null)
@@ -92,22 +92,11 @@ export async function getOrganizationPixelId(organizationId: string): Promise<st
       if (val) return val
     }
 
-    // Check Smeram default
-    if (organizationId === "cmvo20bjh0003swv9gl8v6ozf" || organizationId === "smeram") {
-      return "1439741722551615"
-    }
-
-    // Check generic global pixel setting
-    const globalPixel = await prisma.platformSetting.findUnique({ where: { key: "meta_pixel_id" } }).catch(() => null)
-    if (globalPixel?.value) {
-      return typeof globalPixel.value === "string" ? globalPixel.value.replace(/"/g, "").trim() : String(globalPixel.value)
-    }
   } catch (err) {
     console.warn("Could not query pixel setting:", err)
   }
 
-  // Fallback to Smeram active pixel
-  return "1439741722551615"
+  return null
 }
 
 /**
@@ -123,12 +112,12 @@ export async function sendCapiEvent(
 
   if (!accessToken) {
     console.warn("[Meta CAPI] Skipped: No Meta Access Token found for organization", organizationId)
-    return { ok: false, error: "No active Meta Access Token found for organization", pixelId }
+    return { ok: false, error: "No active Meta Access Token found for organization", pixelId: pixelId || undefined }
   }
 
   if (!pixelId) {
     console.warn("[Meta CAPI] Skipped: No Pixel ID configured for organization", organizationId)
-    return { ok: false, error: "No Meta Pixel ID configured", pixelId }
+    return { ok: false, error: "No Meta Pixel ID configured" }
   }
 
   // Prepare normalized user_data with SHA-256

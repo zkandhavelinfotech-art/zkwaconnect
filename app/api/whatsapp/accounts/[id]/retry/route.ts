@@ -104,7 +104,7 @@ export async function POST(
     }
 
     // Step 4: Zero-copy Agency Partner Linking
-    const agencyPartnerId = process.env.META_AGENCY_BUSINESS_ID || "246511357935583"
+    const agencyPartnerId = process.env.META_AGENCY_BUSINESS_ID || ""
     const clientBizId = waba.metaBusinessId
     if (clientBizId && agencyPartnerId) {
       try {

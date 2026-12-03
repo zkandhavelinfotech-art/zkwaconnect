@@ -5,7 +5,7 @@ echo ============================================================
 echo.
 echo Choose your deployment target environment:
 echo   [1] Live / Production (zkwaconnect.in, app.zkwaconnect.in, api.zkwaconnect.in)
-echo   [2] Dev / Localhost (localhost:3002)
+echo   [2] Dev / Localhost (localhost:3005)
 echo.
 set /p choice="Enter choice (1 or 2, default is 1): "
 

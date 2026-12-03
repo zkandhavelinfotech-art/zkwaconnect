@@ -511,11 +511,11 @@ docker-compose up -d --build</code></pre>
         document.getElementById('domainApi').textContent = 'https://api.zkwaconnect.in/api/v1';
         document.getElementById('dbName').value = 'zkwaconnect_prod';
       } else {
-        title.innerHTML = '🟢 Dev / Localhost Mode (localhost:3002)';
+        title.innerHTML = '🟢 Dev / Localhost Mode (localhost:3005)';
         sub.textContent = 'Targeting local development on ports 3000-3002 with local MySQL credentials.';
         document.getElementById('domainMarketing').textContent = 'http://localhost:3000';
         document.getElementById('domainApp').textContent = 'http://localhost:3001';
-        document.getElementById('domainApi').textContent = 'http://localhost:3002/api/v1';
+        document.getElementById('domainApi').textContent = 'http://localhost:3005/api/v1';
         document.getElementById('dbName').value = 'zkwaconnect_dev';
       }
 
@@ -563,18 +563,18 @@ ENCRYPTION_KEY="zkwa_live_encryption_master_key_32chars!"
       } else {
         return `# ZKWAConnect v6 — Development / Localhost Environment
 NODE_ENV="development"
-PORT=3002
+PORT=3005
 
 # MySQL Localhost Database Connection (XAMPP / Local MySQL)
 DATABASE_URL="${dbUrl}"
 
 # Development URLs
-NEXT_PUBLIC_APP_URL="http://localhost:3002"
-NEXT_PUBLIC_API_URL="http://localhost:3002/api/v1"
-NEXT_PUBLIC_MARKETING_URL="http://localhost:3002"
+NEXT_PUBLIC_APP_URL="http://localhost:3005"
+NEXT_PUBLIC_API_URL="http://localhost:3005/api/v1"
+NEXT_PUBLIC_MARKETING_URL="http://localhost:3005"
 
 # Local Secrets
-NEXTAUTH_SECRET="zkwa_dev_master_secret_key_32chars!"
+NEXTAUTH_SECRET="replace-with-a-local-random-secret-of-at-least-32-characters"
 ENCRYPTION_KEY="zkwa_dev_encryption_key_32chars_long!"
 `;
       }
@@ -730,7 +730,7 @@ volumes:
         }
 
         // Call the server API to build a fresh, timestamped release version
-        const apiBase = (window.location.protocol === 'file:' ? 'http://localhost:3002' : '');
+        const apiBase = (window.location.protocol === 'file:' ? 'http://localhost:3005' : '');
         const resp = await fetch(`${apiBase}/api/publish/build`, {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },

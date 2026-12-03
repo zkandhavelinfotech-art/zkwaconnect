@@ -64,11 +64,15 @@ jobs:
           node-version: ${{ env.NODE_VERSION }}
           cache: npm
       - run: npm ci --no-audit --no-fund
+      - name: Validate PostgreSQL/MySQL schema parity
+        run: npm run db:validate:schemas
       - run: npx prisma generate
         env:
           DATABASE_URL: postgresql://build:build@localhost:5432/build
       - name: Type check
         run: npx tsc --noEmit
+      - name: Release safety regression checks
+        run: npm run test:release-safety
       - name: Production build
         run: npm run build
         env:
@@ -80,6 +84,8 @@ jobs:
       - name: Package for cPanel hosts
         if: needs.plan.outputs.godaddy == 'true' || needs.plan.outputs.hostgator == 'true'
         run: |
+          DATABASE_URL=mysql://build:build@127.0.0.1:3306/build npx prisma generate --schema prisma/schema.mysql.prisma
+          DATABASE_URL=mysql://build:build@127.0.0.1:3306/build PRISMA_BUILD_MOCK=1 npm run build
           tar --exclude=.next/cache -czf release.tgz .next public prisma generated package.json package-lock.json server.js next.config.ts prisma.config.ts
       - uses: actions/upload-artifact@v4
         if: needs.plan.outputs.godaddy == 'true' || needs.plan.outputs.hostgator == 'true'
