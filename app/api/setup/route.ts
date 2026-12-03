@@ -1,5 +1,4 @@
 import { execFile } from "node:child_process"
-import crypto from "node:crypto"
 import path from "node:path"
 import { promisify } from "node:util"
 import bcrypt from "bcryptjs"
@@ -7,6 +6,8 @@ import { NextRequest, NextResponse } from "next/server"
 import { z } from "zod"
 import { prisma } from "@/lib/db/prisma"
 import { DEFAULT_PLAN_FEATURES, toFeatureJson } from "@/lib/billing/features"
+import { mysqlConnectionFailure } from "@/lib/db/mysql-connection"
+import { configuredSetupToken, hasValidSetupToken } from "@/lib/setup/installer-auth"
 
 export const runtime = "nodejs"
 export const dynamic = "force-dynamic"
@@ -24,20 +25,9 @@ const ownerInput = z.object({
   password: z.string().min(12).max(200),
 })
 
-function installationToken() {
-  const token = (process.env.INITIAL_SETUP_TOKEN || "").trim()
-  return token.length >= 32 && !/(replace|example|changeme|your)/i.test(token) ? token : ""
-}
-
 function configuredOwnerPassword() {
   const password = process.env.SUPER_ADMIN_PASSWORD || ""
   return password.length >= 12 && password.length <= 200 && !/(replace|example|changeme|your)/i.test(password) ? password : ""
-}
-
-function hasValidInstallationKey(value: string) {
-  const configured = installationToken()
-  if (!configured || value.length !== configured.length) return false
-  return crypto.timingSafeEqual(Buffer.from(value), Buffer.from(configured))
 }
 
 async function superAdminCount() {
@@ -53,31 +43,6 @@ function hasValidMySqlDatabaseUrl() {
   } catch {
     return false
   }
-}
-
-function mysqlConnectionFailure(error: unknown) {
-  const codes: string[] = []
-  const messages: string[] = []
-  let current: unknown = error
-  for (let depth = 0; current && depth < 4; depth++) {
-    if (typeof current !== "object") break
-    const item = current as { code?: unknown; errno?: unknown; message?: unknown; cause?: unknown; meta?: { code?: unknown } }
-    for (const code of [item.code, item.errno, item.meta?.code]) if (code != null) codes.push(String(code).toUpperCase())
-    if (typeof item.message === "string") messages.push(item.message.toLowerCase())
-    current = item.cause
-  }
-  const code = codes.join(" ")
-  const message = messages.join(" ")
-  if (/P1000|ER_ACCESS_DENIED_ERROR|ER_DBACCESS_DENIED_ERROR|1044|1045/.test(code) || /access denied|authentication failed/.test(message)) {
-    return { status: "AUTH_REJECTED", message: "MySQL responded but rejected the database user or its permissions. Verify the username/password and grant that user access to this database." }
-  }
-  if (/P1003|ER_BAD_DB_ERROR|1049/.test(code) || /unknown database|database .* does not exist/.test(message)) {
-    return { status: "DATABASE_NOT_FOUND", message: "MySQL is reachable, but the configured database name was not found. Check the database name shown in GoDaddy cPanel." }
-  }
-  if (/P1001|ECONNREFUSED|ETIMEDOUT|ENOTFOUND|EHOSTUNREACH|ECONNRESET/.test(code) || /can't reach database server|connect.*refused|timed out|getaddrinfo/.test(message)) {
-    return { status: "HOST_UNREACHABLE", message: "The app could not reach MySQL at the configured host and port. For GoDaddy cPanel, confirm the database hostname and port in cPanel and restart Node.js after changing them." }
-  }
-  return { status: "CONNECTION_FAILED", message: "MySQL connection failed. Check DATABASE_URL in GoDaddy's protected environment, then verify the database/user exist and the user is assigned to the database." }
 }
 
 async function ensureMySqlSchema() {
@@ -128,7 +93,7 @@ async function createInitialPlatform(input: z.infer<typeof ownerInput>) {
 }
 
 export async function GET() {
-  const setupKeyConfigured = Boolean(installationToken())
+  const setupKeyConfigured = Boolean(configuredSetupToken())
   const ownerDefaults = {
     name: (process.env.OWNER_NAME || "").trim(),
     email: (process.env.SUPER_ADMIN_EMAIL || "").trim(),
@@ -158,7 +123,7 @@ export async function GET() {
 export async function POST(request: NextRequest) {
   try {
     const input = setupInput.parse(await request.json())
-    if (!hasValidInstallationKey(input.installationKey)) return NextResponse.json({ error: "The installation key does not match the token loaded by this server. Re-enter the current GoDaddy INITIAL_SETUP_TOKEN; if you recently changed it, restart Node.js and reload this page." }, { status: 403 })
+    if (!hasValidSetupToken(input.installationKey)) return NextResponse.json({ error: "The installation key does not match the token loaded by this server. Re-enter the current GoDaddy INITIAL_SETUP_TOKEN; if you recently changed it, restart Node.js and reload this page." }, { status: 403 })
     if (!hasValidMySqlDatabaseUrl()) return NextResponse.json({ error: "Set a valid MySQL/MariaDB DATABASE_URL with a database name before installation." }, { status: 400 })
     try {
       await prisma.$queryRaw`SELECT 1 AS connection_test`
