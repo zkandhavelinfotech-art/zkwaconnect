@@ -34,6 +34,17 @@ async function superAdminCount() {
   return prisma.user.count({ where: { adminRole: "SUPER_ADMIN" } })
 }
 
+function hasValidMySqlDatabaseUrl() {
+  const raw = (process.env.DATABASE_URL || "").trim()
+  if (process.env.PRISMA_BUILD_MOCK === "1") return false
+  try {
+    const url = new URL(raw)
+    return ["mysql:", "mariadb:"].includes(url.protocol) && Boolean(url.hostname) && url.pathname.length > 1
+  } catch {
+    return false
+  }
+}
+
 async function ensureMySqlSchema() {
   const databaseUrl = (process.env.DATABASE_URL || "").trim()
   if (!databaseUrl.toLowerCase().startsWith("mysql://")) {
@@ -82,11 +93,24 @@ async function createInitialPlatform(input: z.infer<typeof setupInput>) {
 }
 
 export async function GET() {
+  const setupKeyConfigured = Boolean(installationToken())
+  if (!hasValidMySqlDatabaseUrl()) {
+    return NextResponse.json({ setupRequired: true, databaseReady: false, schemaReady: false, setupKeyConfigured,
+      databaseStatus: "INVALID_URL", databaseMessage: "DATABASE_URL must be a valid MySQL/MariaDB connection URL with a database name." }, { headers: { "Cache-Control": "no-store" } })
+  }
+  try {
+    await prisma.$queryRaw`SELECT 1 AS connection_test`
+  } catch {
+    return NextResponse.json({ setupRequired: true, databaseReady: false, schemaReady: false, setupKeyConfigured,
+      databaseStatus: "CONNECTION_FAILED", databaseMessage: "Could not connect to MySQL. Check the server's DATABASE_URL, credentials, database name and network access." }, { headers: { "Cache-Control": "no-store" } })
+  }
   try {
     const count = await superAdminCount()
-    return NextResponse.json({ setupRequired: count === 0, databaseReady: true, setupKeyConfigured: Boolean(installationToken()) })
+    return NextResponse.json({ setupRequired: count === 0, databaseReady: true, schemaReady: true, setupKeyConfigured,
+      databaseStatus: "CONNECTED", databaseMessage: "MySQL is connected and the application schema is available." }, { headers: { "Cache-Control": "no-store" } })
   } catch {
-    return NextResponse.json({ setupRequired: true, databaseReady: false, setupKeyConfigured: Boolean(installationToken()) })
+    return NextResponse.json({ setupRequired: true, databaseReady: true, schemaReady: false, setupKeyConfigured,
+      databaseStatus: "CONNECTED_SCHEMA_MISSING", databaseMessage: "MySQL is connected. The application schema is not initialized yet; installation can create it." }, { headers: { "Cache-Control": "no-store" } })
   }
 }
 
@@ -94,6 +118,12 @@ export async function POST(request: NextRequest) {
   try {
     const input = setupInput.parse(await request.json())
     if (!hasValidInstallationKey(input.installationKey)) return NextResponse.json({ error: "Installation is not authorized." }, { status: 403 })
+    if (!hasValidMySqlDatabaseUrl()) return NextResponse.json({ error: "Set a valid MySQL/MariaDB DATABASE_URL with a database name before installation." }, { status: 400 })
+    try {
+      await prisma.$queryRaw`SELECT 1 AS connection_test`
+    } catch {
+      return NextResponse.json({ error: "Could not connect to MySQL. Check DATABASE_URL, credentials, database name and network access." }, { status: 503 })
+    }
 
     try {
       if (await superAdminCount()) return NextResponse.json({ error: "Initial setup is already complete. Use the administrator login." }, { status: 409 })

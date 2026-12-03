@@ -1,18 +1,27 @@
 "use client"
 
-import { useEffect, useState } from "react"
+import { useCallback, useEffect, useState } from "react"
 import { useRouter } from "next/navigation"
 
 const field: React.CSSProperties = { width: "100%", boxSizing: "border-box", border: "1px solid #cbd5e1", borderRadius: 8, padding: "11px 12px", fontSize: 14, marginTop: 5 }
 
 export default function InitialSetupPage() {
   const router = useRouter()
-  const [status, setStatus] = useState<{ setupRequired: boolean; databaseReady: boolean; setupKeyConfigured: boolean } | null>(null)
+  const [status, setStatus] = useState<{ setupRequired: boolean; databaseReady: boolean; schemaReady: boolean; setupKeyConfigured: boolean; databaseStatus: string; databaseMessage: string } | null>(null)
   const [form, setForm] = useState({ installationKey: "", name: "", email: "", password: "" })
   const [error, setError] = useState("")
   const [saving, setSaving] = useState(false)
 
-  useEffect(() => { fetch("/api/setup").then(r => r.json()).then(setStatus).catch(() => setError("Could not check installation status.")) }, [])
+  const checkStatus = useCallback(async () => {
+    setStatus(null)
+    setError("")
+    try {
+      const response = await fetch("/api/setup", { cache: "no-store" })
+      const body = await response.json()
+      setStatus(body)
+    } catch { setError("Could not check installation or database status.") }
+  }, [])
+  useEffect(() => { void checkStatus() }, [checkStatus])
   async function submit(event: React.FormEvent) {
     event.preventDefault(); setSaving(true); setError("")
     try {
@@ -29,7 +38,11 @@ export default function InitialSetupPage() {
     <div style={{ fontWeight: 900, fontSize: 11, color: "#075e54", letterSpacing: ".08em" }}>ZKWACONNECT · FIRST-RUN INSTALLER</div>
     <h1 style={{ margin: "8px 0", color: "#0f172a", fontSize: 25 }}>Install database and create owner</h1>
     <p style={{ color: "#475569", fontSize: 13, lineHeight: 1.55 }}>This page is available only until the first Super Admin is created. It creates the MySQL schema, initial plans, and your owner login. It does not expose database credentials.</p>
-    {!status ? <p>Checking installation status…</p> : !status.setupKeyConfigured ? <p style={{ color: "#b45309", background: "#fffbeb", padding: 12, borderRadius: 8 }}>Set a random 32+ character <code>INITIAL_SETUP_TOKEN</code> in the protected GoDaddy environment, restart Node.js, then reload this page.</p> : <form onSubmit={submit} style={{ display: "grid", gap: 13 }}>
+    <div role="status" aria-live="polite" style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 12, background: !status ? "#f8fafc" : status.databaseReady ? "#ecfdf5" : "#fef2f2", color: !status ? "#475569" : status.databaseReady ? "#166534" : "#991b1b", padding: 12, borderRadius: 8, margin: "16px 0" }}>
+      <div><strong>Live MySQL connection:</strong> {status?.databaseMessage || "Checking configured DATABASE_URL…"}</div>
+      <button type="button" onClick={() => void checkStatus()} disabled={!status} style={{ flexShrink: 0, border: "1px solid currentColor", borderRadius: 6, background: "transparent", color: "inherit", padding: "6px 9px", cursor: status ? "pointer" : "wait" }}>Check again</button>
+    </div>
+    {!status ? <p>Checking installation status…</p> : !status.setupKeyConfigured ? <p style={{ color: "#b45309", background: "#fffbeb", padding: 12, borderRadius: 8 }}>Set a random 32+ character <code>INITIAL_SETUP_TOKEN</code> in the protected GoDaddy environment, restart Node.js, then reload this page.</p> : !status.databaseReady ? <p style={{ color: "#991b1b", background: "#fef2f2", padding: 12, borderRadius: 8 }}>Fix the MySQL connection settings in this server&apos;s environment, restart Node.js, then select <strong>Check again</strong>. The connection string and credentials are never displayed here.</p> : <form onSubmit={submit} style={{ display: "grid", gap: 13 }}>
       <label>Installation key<input required type="password" value={form.installationKey} onChange={e => setForm({ ...form, installationKey: e.target.value })} style={field} /></label>
       <label>Super Admin name<input required value={form.name} onChange={e => setForm({ ...form, name: e.target.value })} style={field} /></label>
       <label>Super Admin email<input required type="email" value={form.email} onChange={e => setForm({ ...form, email: e.target.value })} style={field} /></label>
