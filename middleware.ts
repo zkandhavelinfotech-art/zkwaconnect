@@ -163,6 +163,8 @@ export const config = {
     "/admin/:path*",
     "/login",
     "/register",
+    "/setup",
+    "/setup/:path*",
     "/property",
     "/property/:path*",
     "/buy-sell",

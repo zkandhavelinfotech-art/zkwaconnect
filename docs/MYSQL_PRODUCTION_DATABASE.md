@@ -29,6 +29,18 @@ It **does not copy PostgreSQL development data into production MySQL**. Producti
 5. Sign in as Super Admin and open `/admin/database`. Every field should be green.
 6. Test: admin login, client login, Google login, a WABA status view, and a read-only customer record before accepting production traffic.
 
+## First production installation (no existing administrator)
+
+The first install intentionally does **not** require an existing administrator session. It is protected by a one-time environment secret so a public visitor cannot create the platform owner account.
+
+1. Set `DATABASE_URL` to the live MySQL/MariaDB connection in GoDaddy's protected environment.
+2. Generate a random value of at least 32 characters and set it as `INITIAL_SETUP_TOKEN` in the same protected environment. Do not put this value in Git, client JavaScript, or an email.
+3. Deploy and restart the Node.js application. Open `https://zkwaconnect.in/setup`.
+4. Enter the installation key, the first Super Admin name, email, and a password of at least 12 characters. The installer applies the non-destructive MySQL schema, seeds the platform plans, and creates the Super Admin and company workspace.
+5. Sign in at `/admin/login`. The setup page automatically locks after the first Super Admin exists; database status thereafter is available only at `/admin/database` to authenticated administrators.
+
+If the hosting account prevents a web process from running the Prisma CLI, use the command-line procedure above instead: run `npm run db:migrate:mysql`, set `SEED_ADMIN_EMAIL` and `SEED_ADMIN_PASSWORD` as protected environment variables, then run `npm run db:seed`.
+
 ## Current release fields checked
 
 | Release | MySQL fields/table |

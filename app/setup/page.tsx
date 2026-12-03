@@ -1,0 +1,41 @@
+"use client"
+
+import { useEffect, useState } from "react"
+import { useRouter } from "next/navigation"
+
+const field: React.CSSProperties = { width: "100%", boxSizing: "border-box", border: "1px solid #cbd5e1", borderRadius: 8, padding: "11px 12px", fontSize: 14, marginTop: 5 }
+
+export default function InitialSetupPage() {
+  const router = useRouter()
+  const [status, setStatus] = useState<{ setupRequired: boolean; databaseReady: boolean; setupKeyConfigured: boolean } | null>(null)
+  const [form, setForm] = useState({ installationKey: "", name: "", email: "", password: "" })
+  const [error, setError] = useState("")
+  const [saving, setSaving] = useState(false)
+
+  useEffect(() => { fetch("/api/setup").then(r => r.json()).then(setStatus).catch(() => setError("Could not check installation status.")) }, [])
+  async function submit(event: React.FormEvent) {
+    event.preventDefault(); setSaving(true); setError("")
+    try {
+      const response = await fetch("/api/setup", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(form) })
+      const body = await response.json()
+      if (!response.ok) throw new Error(body.error || "Installation failed.")
+      router.replace(body.next || "/admin/login")
+    } catch (reason) { setError(reason instanceof Error ? reason.message : "Installation failed."); setSaving(false) }
+  }
+  if (status && !status.setupRequired) {
+    return <main style={{ minHeight: "100vh", display: "grid", placeItems: "center", fontFamily: "system-ui", background: "#f8fafc", padding: 20 }}><section style={{ maxWidth: 500, background: "white", padding: 30, borderRadius: 14, boxShadow: "0 10px 35px #0f172a18" }}><h1>Installation already complete</h1><p>The first Super Admin has already been created. Database changes are available after administrator sign-in.</p><a href="/admin/login">Open administrator login →</a></section></main>
+  }
+  return <main style={{ minHeight: "100vh", background: "linear-gradient(145deg,#081c32,#075e54)", display: "grid", placeItems: "center", padding: 20, fontFamily: "DM Sans,system-ui,sans-serif" }}><section style={{ width: "100%", maxWidth: 520, background: "white", padding: 30, borderRadius: 16, boxShadow: "0 24px 64px #0005" }}>
+    <div style={{ fontWeight: 900, fontSize: 11, color: "#075e54", letterSpacing: ".08em" }}>ZKWACONNECT · FIRST-RUN INSTALLER</div>
+    <h1 style={{ margin: "8px 0", color: "#0f172a", fontSize: 25 }}>Install database and create owner</h1>
+    <p style={{ color: "#475569", fontSize: 13, lineHeight: 1.55 }}>This page is available only until the first Super Admin is created. It creates the MySQL schema, initial plans, and your owner login. It does not expose database credentials.</p>
+    {!status ? <p>Checking installation status…</p> : !status.setupKeyConfigured ? <p style={{ color: "#b45309", background: "#fffbeb", padding: 12, borderRadius: 8 }}>Set a random 32+ character <code>INITIAL_SETUP_TOKEN</code> in the protected GoDaddy environment, restart Node.js, then reload this page.</p> : <form onSubmit={submit} style={{ display: "grid", gap: 13 }}>
+      <label>Installation key<input required type="password" value={form.installationKey} onChange={e => setForm({ ...form, installationKey: e.target.value })} style={field} /></label>
+      <label>Super Admin name<input required value={form.name} onChange={e => setForm({ ...form, name: e.target.value })} style={field} /></label>
+      <label>Super Admin email<input required type="email" value={form.email} onChange={e => setForm({ ...form, email: e.target.value })} style={field} /></label>
+      <label>Super Admin password <small>(minimum 12 characters)</small><input required minLength={12} type="password" autoComplete="new-password" value={form.password} onChange={e => setForm({ ...form, password: e.target.value })} style={field} /></label>
+      {error && <p role="alert" style={{ color: "#b91c1c", margin: 0 }}>{error}</p>}
+      <button disabled={saving} style={{ border: 0, borderRadius: 8, background: "#075e54", color: "white", padding: 12, fontWeight: 800 }}>{saving ? "Installing…" : "Install and create Super Admin"}</button>
+    </form>}
+  </section></main>
+}
