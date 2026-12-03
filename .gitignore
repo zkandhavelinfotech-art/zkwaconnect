@@ -4,6 +4,8 @@ node_modules/
 # generated/ is tracked so Prisma Client is available in headless build environments
 .env
 .env.local
+.env.production
+.env.production.local
 *.log
 dist/
 .DS_Store

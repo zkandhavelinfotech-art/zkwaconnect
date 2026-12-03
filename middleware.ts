@@ -80,7 +80,7 @@ export function middleware(req: NextRequest) {
   }
 
   // ---------------------------------------------------------------------------
-  // 3. Marketing & Super Admin Domain: zkwaconnect.in / www.zkwaconnect.in
+  // 3. Main-domain routing: marketing, client portal, and Super Admin
   // ---------------------------------------------------------------------------
   if (
     host === "zkwaconnect.in" ||
@@ -88,15 +88,10 @@ export function middleware(req: NextRequest) {
     host === "zkwaconnect.local" ||
     host === "www.zkwaconnect.local"
   ) {
-    // If client opens /app from marketing domain, route to dedicated watsapp subdomain
-    if (
-      isProduction &&
-      (pathname.startsWith("/app") || pathname.startsWith("/onboarding") || pathname.startsWith("/projects") || pathname.startsWith("/partner"))
-    ) {
-      return NextResponse.redirect(new URL(`https://watsapp.zkwaconnect.in${pathname}`, req.url))
-    }
-
-    // Root serves marketing landing page
+    // The initial production deployment is deliberately single-domain:
+    // / is marketing, /app is the client portal, and /admin is the SaaS
+    // super-admin portal.  Do not make these routes depend on DNS for a
+    // future dashboard subdomain.
     if (pathname === "/") {
       return NextResponse.next()
     }
