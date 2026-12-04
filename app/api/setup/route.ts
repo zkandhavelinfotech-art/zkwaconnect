@@ -1,4 +1,5 @@
 import { execFile } from "node:child_process"
+import crypto from "node:crypto"
 import path from "node:path"
 import { promisify } from "node:util"
 import bcrypt from "bcryptjs"
@@ -14,7 +15,7 @@ export const dynamic = "force-dynamic"
 
 const runFile = promisify(execFile)
 const setupInput = z.object({
-  installationKey: z.string().min(1).max(512),
+  installationKey: z.string().max(512).optional(),
   name: z.string().trim().max(120).optional(),
   email: z.string().trim().max(191).optional(),
   password: z.string().max(200).optional(),
@@ -123,7 +124,12 @@ export async function GET() {
 export async function POST(request: NextRequest) {
   try {
     const input = setupInput.parse(await request.json())
-    if (!hasValidSetupToken(input.installationKey)) return NextResponse.json({ error: "The installation key does not match the token loaded by this server. Re-enter the current GoDaddy INITIAL_SETUP_TOKEN; if you recently changed it, restart Node.js and reload this page." }, { status: 403 })
+    const tokenAuthorized = hasValidSetupToken(input.installationKey || "")
+    const configuredPassword = configuredOwnerPassword()
+    const passwordAuthorized = Boolean(configuredPassword && input.password && input.password.length === configuredPassword.length && crypto.timingSafeEqual(Buffer.from(input.password), Buffer.from(configuredPassword)))
+    if (!tokenAuthorized && !passwordAuthorized) return NextResponse.json({ error: configuredPassword
+      ? "Enter the Super Admin password configured on this server, or provide its current installation key."
+      : "Set a protected SUPER_ADMIN_PASSWORD in GoDaddy or configure the current INITIAL_SETUP_TOKEN before creating the owner." }, { status: 403 })
     if (!hasValidMySqlDatabaseUrl()) return NextResponse.json({ error: "Set a valid MySQL/MariaDB DATABASE_URL with a database name before installation." }, { status: 400 })
     try {
       await prisma.$queryRaw`SELECT 1 AS connection_test`
