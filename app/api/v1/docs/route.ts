@@ -6,7 +6,7 @@ export async function GET() {
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>ZKMetaAds & ZKWAConnect REST API — Swagger Docs</title>
+  <title>ZKWAConnect Official WhatsApp Business REST API — Swagger Docs</title>
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/swagger-ui-dist@5.11.0/swagger-ui.css" />
   <link rel="icon" type="image/png" href="/favicon.ico" />
   <style>
@@ -89,14 +89,14 @@ export async function GET() {
     <div class="zk-brand">
       <div class="zk-logo">ZK</div>
       <div>
-        <div class="zk-title">ZKMetaAds & ZKWAConnect REST API</div>
+        <div class="zk-title">ZKWAConnect Official WhatsApp Business REST API</div>
         <div class="zk-subtitle">Official Interactive Swagger / OpenAPI Specification (v1)</div>
       </div>
     </div>
     <div class="zk-links">
-      <a class="zk-link" href="https://adsapp.zkmetaads.in/app/developers" target="_blank">Get API Key</a>
+      <a class="zk-link" href="/app/developers" target="_blank">Get API Key</a>
       <a class="zk-link" href="/api/v1/openapi.json" target="_blank">OpenAPI JSON</a>
-      <a class="zk-link" href="https://zkmetaads.in" target="_blank">ZKMetaAds.in</a>
+      <a class="zk-link" href="https://zkwaconnect.in" target="_blank">ZKWAConnect.in</a>
     </div>
   </header>
 
