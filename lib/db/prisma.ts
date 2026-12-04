@@ -4,8 +4,10 @@ import { PrismaPg } from "@prisma/adapter-pg"
 import { PrismaMariaDb } from "@prisma/adapter-mariadb"
 import { mockAdapterFactory } from "@prisma/driver-adapter-utils"
 import { PrismaClient } from "@/generated/prisma/client"
+import { mysqlDatabaseUrlFromEnvironment } from "@/lib/db/mysql-connection"
 
-const connectionString = (process.env.DATABASE_URL || "").trim()
+const connectionString = mysqlDatabaseUrlFromEnvironment()
+if (connectionString) process.env.DATABASE_URL = connectionString
 
 const globalForPrisma = globalThis as unknown as { prisma: PrismaClient }
 

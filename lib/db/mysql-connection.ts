@@ -13,6 +13,9 @@ export function parseMysqlConnectionString(raw: string): MySqlConnectionInput {
   if (!/^(mysql|mariadb):\/\//i.test(value)) throw new Error("Paste a mysql:// or mariadb:// connection string (the DATABASE_URL= prefix is optional).")
   try {
     const url = new URL(value)
+    // Query/hash characters are almost always an unescaped reserved character
+    // in a copied password for this installer. Reparse the raw authority below.
+    if (url.search || url.hash) throw new Error("Connection string includes query or fragment characters.")
     const database = decode(url.pathname.replace(/^\//, ""))
     const user = decode(url.username)
     if (!url.hostname || !database || !user) throw new Error("The connection string must include username, host, and database.")
@@ -56,7 +59,7 @@ function parseDatabaseUrl() {
 
 export function serverDatabaseSettings() {
   const url = parseDatabaseUrl()
-  const envPassword = (process.env.DB_PASSWORD || "").trim()
+  const envPassword = process.env.DB_PASSWORD || ""
   return {
     host: (process.env.DB_HOST || url?.host || "").trim(),
     port: Number(process.env.DB_PORT || url?.port || 3306),
@@ -66,6 +69,33 @@ export function serverDatabaseSettings() {
     // configured DB_PASSWORD for candidate tests, then fall back to DATABASE_URL.
     password: envPassword || url?.password || "",
     passwordConfigured: Boolean(envPassword || url?.password),
+  }
+}
+
+/** Build Prisma's canonical URL from separate GoDaddy DB_* fields when provided. */
+export function mysqlDatabaseUrlFromEnvironment() {
+  const settings = serverDatabaseSettings()
+  if (settings.host && settings.database && settings.user && settings.password) {
+    const url = new URL("mysql://localhost")
+    url.hostname = settings.host
+    url.port = String(settings.port || 3306)
+    url.username = settings.user
+    url.password = settings.password
+    url.pathname = `/${settings.database}`
+    return url.toString()
+  }
+  const raw = (process.env.DATABASE_URL || "").trim()
+  try {
+    const parsed = parseMysqlConnectionString(raw)
+    const url = new URL("mysql://localhost")
+    url.hostname = parsed.host
+    url.port = String(parsed.port || 3306)
+    url.username = parsed.user
+    url.password = parsed.password || ""
+    url.pathname = `/${parsed.database}`
+    return url.toString()
+  } catch {
+    return raw
   }
 }
 
