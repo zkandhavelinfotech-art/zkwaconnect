@@ -3,6 +3,7 @@ import { requireMember } from "@/lib/auth/member"
 import { getMetaAccessToken } from "@/lib/onboarding/context"
 import { metaGraph } from "@/lib/meta/graph"
 import { META_SCOPE_GROUPS } from "@/lib/meta/scopes"
+import { workspaceBusinessId } from "@/lib/meta/workspace-assets"
 
 export const runtime = "nodejs"
 
@@ -25,17 +26,19 @@ export async function GET() {
     const { organizationId } = await requireMember()
     const token = await getMetaAccessToken(organizationId)
     if (!token) return NextResponse.json({ error: "Connect Meta first." }, { status: 409 })
+    const selectedBusinessId = await workspaceBusinessId(organizationId)
+    if (!selectedBusinessId) return NextResponse.json({ error: "Choose this workspace’s Business Portfolio before viewing its Meta assets." }, { status: 409 })
 
     const errors: string[] = []
-    const [businesses, permissionResult] = await Promise.all([
-      edge("me/businesses?fields=id,name,verification_status&limit=100", token, errors),
+    const [business, permissionResult] = await Promise.all([
+      metaGraph<Asset>(`${selectedBusinessId}?fields=id,name,verification_status`, token).then(value => [value]).catch(error => { errors.push(`business: ${error instanceof Error ? error.message : "Meta request failed"}`); return [] as Asset[] }),
       metaGraph<Edge<Permission>>("me/permissions?fields=permission,status&limit=200", token).catch(error => {
         errors.push(`me/permissions: ${error instanceof Error ? error.message : "Meta request failed"}`)
         return { data: [] }
       }),
     ])
 
-    const portfolios = await Promise.all(businesses.map(async business => {
+    const portfolios = await Promise.all(business.map(async business => {
       const id = business.id
       const [people, systemUsers, ownedWabas, clientWabas, ownedPages, clientPages, adAccounts, clientAdAccounts, catalogs, pixels] = await Promise.all([
         edge(`${id}/business_users?fields=id,name,email,role&limit=100`, token, errors),

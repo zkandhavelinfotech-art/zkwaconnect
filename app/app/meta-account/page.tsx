@@ -12,6 +12,8 @@ import { ProductionUpgradeManager } from "@/components/meta/ProductionUpgradeMan
 import { WhatsAppOnboardingManagementModule } from "@/components/whatsapp/WhatsAppOnboardingManagementModule"
 import { MultiWabaRoutingManager } from "@/components/meta/MultiWabaRoutingManager"
 import { MetaAssetInventory } from "@/components/meta/MetaAssetInventory"
+import { MetaBusinessPortfolioPicker } from "@/components/meta/MetaBusinessPortfolioPicker"
+import { MetaDefaultAssetsPicker } from "@/components/meta/MetaDefaultAssetsPicker"
 
 type MeData = {
   workspace: { id: string; name: string; role: string }
@@ -340,6 +342,8 @@ export default function MetaAccountPage() {
       {/* TAB 3: Facebook Pages, Instagram & Agency Partner */}
       {activeTab === "pages" && (
         <div style={{ display: "grid", gap: 24 }}>
+          <MetaBusinessPortfolioPicker />
+          <MetaDefaultAssetsPicker />
           <MetaAssetInventory />
           <BusinessProfilesManager />
           <InstagramConnect />

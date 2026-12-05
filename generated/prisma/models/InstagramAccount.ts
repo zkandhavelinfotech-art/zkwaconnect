@@ -33,6 +33,7 @@ export type InstagramAccountMinAggregateOutputType = {
   username: string | null
   pictureUrl: string | null
   pageTokenEncrypted: string | null
+  connectionType: string | null
   status: string | null
   createdAt: Date | null
   updatedAt: Date | null
@@ -47,6 +48,7 @@ export type InstagramAccountMaxAggregateOutputType = {
   username: string | null
   pictureUrl: string | null
   pageTokenEncrypted: string | null
+  connectionType: string | null
   status: string | null
   createdAt: Date | null
   updatedAt: Date | null
@@ -61,6 +63,7 @@ export type InstagramAccountCountAggregateOutputType = {
   username: number
   pictureUrl: number
   pageTokenEncrypted: number
+  connectionType: number
   status: number
   createdAt: number
   updatedAt: number
@@ -77,6 +80,7 @@ export type InstagramAccountMinAggregateInputType = {
   username?: true
   pictureUrl?: true
   pageTokenEncrypted?: true
+  connectionType?: true
   status?: true
   createdAt?: true
   updatedAt?: true
@@ -91,6 +95,7 @@ export type InstagramAccountMaxAggregateInputType = {
   username?: true
   pictureUrl?: true
   pageTokenEncrypted?: true
+  connectionType?: true
   status?: true
   createdAt?: true
   updatedAt?: true
@@ -105,6 +110,7 @@ export type InstagramAccountCountAggregateInputType = {
   username?: true
   pictureUrl?: true
   pageTokenEncrypted?: true
+  connectionType?: true
   status?: true
   createdAt?: true
   updatedAt?: true
@@ -186,12 +192,13 @@ export type InstagramAccountGroupByArgs<ExtArgs extends runtime.Types.Extensions
 export type InstagramAccountGroupByOutputType = {
   id: string
   organizationId: string
-  pageId: string
-  pageName: string
+  pageId: string | null
+  pageName: string | null
   igUserId: string
   username: string
   pictureUrl: string | null
   pageTokenEncrypted: string
+  connectionType: string
   status: string
   createdAt: Date
   updatedAt: Date
@@ -221,12 +228,13 @@ export type InstagramAccountWhereInput = {
   NOT?: Prisma.InstagramAccountWhereInput | Prisma.InstagramAccountWhereInput[]
   id?: Prisma.StringFilter<"InstagramAccount"> | string
   organizationId?: Prisma.StringFilter<"InstagramAccount"> | string
-  pageId?: Prisma.StringFilter<"InstagramAccount"> | string
-  pageName?: Prisma.StringFilter<"InstagramAccount"> | string
+  pageId?: Prisma.StringNullableFilter<"InstagramAccount"> | string | null
+  pageName?: Prisma.StringNullableFilter<"InstagramAccount"> | string | null
   igUserId?: Prisma.StringFilter<"InstagramAccount"> | string
   username?: Prisma.StringFilter<"InstagramAccount"> | string
   pictureUrl?: Prisma.StringNullableFilter<"InstagramAccount"> | string | null
   pageTokenEncrypted?: Prisma.StringFilter<"InstagramAccount"> | string
+  connectionType?: Prisma.StringFilter<"InstagramAccount"> | string
   status?: Prisma.StringFilter<"InstagramAccount"> | string
   createdAt?: Prisma.DateTimeFilter<"InstagramAccount"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"InstagramAccount"> | Date | string
@@ -237,12 +245,13 @@ export type InstagramAccountWhereInput = {
 export type InstagramAccountOrderByWithRelationInput = {
   id?: Prisma.SortOrder
   organizationId?: Prisma.SortOrder
-  pageId?: Prisma.SortOrder
-  pageName?: Prisma.SortOrder
+  pageId?: Prisma.SortOrderInput | Prisma.SortOrder
+  pageName?: Prisma.SortOrderInput | Prisma.SortOrder
   igUserId?: Prisma.SortOrder
   username?: Prisma.SortOrder
   pictureUrl?: Prisma.SortOrderInput | Prisma.SortOrder
   pageTokenEncrypted?: Prisma.SortOrder
+  connectionType?: Prisma.SortOrder
   status?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
@@ -258,10 +267,11 @@ export type InstagramAccountWhereUniqueInput = Prisma.AtLeast<{
   OR?: Prisma.InstagramAccountWhereInput[]
   NOT?: Prisma.InstagramAccountWhereInput | Prisma.InstagramAccountWhereInput[]
   organizationId?: Prisma.StringFilter<"InstagramAccount"> | string
-  pageName?: Prisma.StringFilter<"InstagramAccount"> | string
+  pageName?: Prisma.StringNullableFilter<"InstagramAccount"> | string | null
   username?: Prisma.StringFilter<"InstagramAccount"> | string
   pictureUrl?: Prisma.StringNullableFilter<"InstagramAccount"> | string | null
   pageTokenEncrypted?: Prisma.StringFilter<"InstagramAccount"> | string
+  connectionType?: Prisma.StringFilter<"InstagramAccount"> | string
   status?: Prisma.StringFilter<"InstagramAccount"> | string
   createdAt?: Prisma.DateTimeFilter<"InstagramAccount"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"InstagramAccount"> | Date | string
@@ -272,12 +282,13 @@ export type InstagramAccountWhereUniqueInput = Prisma.AtLeast<{
 export type InstagramAccountOrderByWithAggregationInput = {
   id?: Prisma.SortOrder
   organizationId?: Prisma.SortOrder
-  pageId?: Prisma.SortOrder
-  pageName?: Prisma.SortOrder
+  pageId?: Prisma.SortOrderInput | Prisma.SortOrder
+  pageName?: Prisma.SortOrderInput | Prisma.SortOrder
   igUserId?: Prisma.SortOrder
   username?: Prisma.SortOrder
   pictureUrl?: Prisma.SortOrderInput | Prisma.SortOrder
   pageTokenEncrypted?: Prisma.SortOrder
+  connectionType?: Prisma.SortOrder
   status?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
@@ -292,12 +303,13 @@ export type InstagramAccountScalarWhereWithAggregatesInput = {
   NOT?: Prisma.InstagramAccountScalarWhereWithAggregatesInput | Prisma.InstagramAccountScalarWhereWithAggregatesInput[]
   id?: Prisma.StringWithAggregatesFilter<"InstagramAccount"> | string
   organizationId?: Prisma.StringWithAggregatesFilter<"InstagramAccount"> | string
-  pageId?: Prisma.StringWithAggregatesFilter<"InstagramAccount"> | string
-  pageName?: Prisma.StringWithAggregatesFilter<"InstagramAccount"> | string
+  pageId?: Prisma.StringNullableWithAggregatesFilter<"InstagramAccount"> | string | null
+  pageName?: Prisma.StringNullableWithAggregatesFilter<"InstagramAccount"> | string | null
   igUserId?: Prisma.StringWithAggregatesFilter<"InstagramAccount"> | string
   username?: Prisma.StringWithAggregatesFilter<"InstagramAccount"> | string
   pictureUrl?: Prisma.StringNullableWithAggregatesFilter<"InstagramAccount"> | string | null
   pageTokenEncrypted?: Prisma.StringWithAggregatesFilter<"InstagramAccount"> | string
+  connectionType?: Prisma.StringWithAggregatesFilter<"InstagramAccount"> | string
   status?: Prisma.StringWithAggregatesFilter<"InstagramAccount"> | string
   createdAt?: Prisma.DateTimeWithAggregatesFilter<"InstagramAccount"> | Date | string
   updatedAt?: Prisma.DateTimeWithAggregatesFilter<"InstagramAccount"> | Date | string
@@ -305,12 +317,13 @@ export type InstagramAccountScalarWhereWithAggregatesInput = {
 
 export type InstagramAccountCreateInput = {
   id?: string
-  pageId: string
-  pageName: string
+  pageId?: string | null
+  pageName?: string | null
   igUserId: string
   username: string
   pictureUrl?: string | null
   pageTokenEncrypted: string
+  connectionType?: string
   status?: string
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -321,12 +334,13 @@ export type InstagramAccountCreateInput = {
 export type InstagramAccountUncheckedCreateInput = {
   id?: string
   organizationId: string
-  pageId: string
-  pageName: string
+  pageId?: string | null
+  pageName?: string | null
   igUserId: string
   username: string
   pictureUrl?: string | null
   pageTokenEncrypted: string
+  connectionType?: string
   status?: string
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -335,12 +349,13 @@ export type InstagramAccountUncheckedCreateInput = {
 
 export type InstagramAccountUpdateInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
-  pageId?: Prisma.StringFieldUpdateOperationsInput | string
-  pageName?: Prisma.StringFieldUpdateOperationsInput | string
+  pageId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  pageName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   igUserId?: Prisma.StringFieldUpdateOperationsInput | string
   username?: Prisma.StringFieldUpdateOperationsInput | string
   pictureUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   pageTokenEncrypted?: Prisma.StringFieldUpdateOperationsInput | string
+  connectionType?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -351,12 +366,13 @@ export type InstagramAccountUpdateInput = {
 export type InstagramAccountUncheckedUpdateInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   organizationId?: Prisma.StringFieldUpdateOperationsInput | string
-  pageId?: Prisma.StringFieldUpdateOperationsInput | string
-  pageName?: Prisma.StringFieldUpdateOperationsInput | string
+  pageId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  pageName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   igUserId?: Prisma.StringFieldUpdateOperationsInput | string
   username?: Prisma.StringFieldUpdateOperationsInput | string
   pictureUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   pageTokenEncrypted?: Prisma.StringFieldUpdateOperationsInput | string
+  connectionType?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -366,12 +382,13 @@ export type InstagramAccountUncheckedUpdateInput = {
 export type InstagramAccountCreateManyInput = {
   id?: string
   organizationId: string
-  pageId: string
-  pageName: string
+  pageId?: string | null
+  pageName?: string | null
   igUserId: string
   username: string
   pictureUrl?: string | null
   pageTokenEncrypted: string
+  connectionType?: string
   status?: string
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -379,12 +396,13 @@ export type InstagramAccountCreateManyInput = {
 
 export type InstagramAccountUpdateManyMutationInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
-  pageId?: Prisma.StringFieldUpdateOperationsInput | string
-  pageName?: Prisma.StringFieldUpdateOperationsInput | string
+  pageId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  pageName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   igUserId?: Prisma.StringFieldUpdateOperationsInput | string
   username?: Prisma.StringFieldUpdateOperationsInput | string
   pictureUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   pageTokenEncrypted?: Prisma.StringFieldUpdateOperationsInput | string
+  connectionType?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -393,12 +411,13 @@ export type InstagramAccountUpdateManyMutationInput = {
 export type InstagramAccountUncheckedUpdateManyInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   organizationId?: Prisma.StringFieldUpdateOperationsInput | string
-  pageId?: Prisma.StringFieldUpdateOperationsInput | string
-  pageName?: Prisma.StringFieldUpdateOperationsInput | string
+  pageId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  pageName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   igUserId?: Prisma.StringFieldUpdateOperationsInput | string
   username?: Prisma.StringFieldUpdateOperationsInput | string
   pictureUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   pageTokenEncrypted?: Prisma.StringFieldUpdateOperationsInput | string
+  connectionType?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -428,6 +447,7 @@ export type InstagramAccountCountOrderByAggregateInput = {
   username?: Prisma.SortOrder
   pictureUrl?: Prisma.SortOrder
   pageTokenEncrypted?: Prisma.SortOrder
+  connectionType?: Prisma.SortOrder
   status?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
@@ -442,6 +462,7 @@ export type InstagramAccountMaxOrderByAggregateInput = {
   username?: Prisma.SortOrder
   pictureUrl?: Prisma.SortOrder
   pageTokenEncrypted?: Prisma.SortOrder
+  connectionType?: Prisma.SortOrder
   status?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
@@ -456,6 +477,7 @@ export type InstagramAccountMinOrderByAggregateInput = {
   username?: Prisma.SortOrder
   pictureUrl?: Prisma.SortOrder
   pageTokenEncrypted?: Prisma.SortOrder
+  connectionType?: Prisma.SortOrder
   status?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
@@ -521,12 +543,13 @@ export type InstagramAccountUpdateOneWithoutConversationsNestedInput = {
 
 export type InstagramAccountCreateWithoutOrganizationInput = {
   id?: string
-  pageId: string
-  pageName: string
+  pageId?: string | null
+  pageName?: string | null
   igUserId: string
   username: string
   pictureUrl?: string | null
   pageTokenEncrypted: string
+  connectionType?: string
   status?: string
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -535,12 +558,13 @@ export type InstagramAccountCreateWithoutOrganizationInput = {
 
 export type InstagramAccountUncheckedCreateWithoutOrganizationInput = {
   id?: string
-  pageId: string
-  pageName: string
+  pageId?: string | null
+  pageName?: string | null
   igUserId: string
   username: string
   pictureUrl?: string | null
   pageTokenEncrypted: string
+  connectionType?: string
   status?: string
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -579,12 +603,13 @@ export type InstagramAccountScalarWhereInput = {
   NOT?: Prisma.InstagramAccountScalarWhereInput | Prisma.InstagramAccountScalarWhereInput[]
   id?: Prisma.StringFilter<"InstagramAccount"> | string
   organizationId?: Prisma.StringFilter<"InstagramAccount"> | string
-  pageId?: Prisma.StringFilter<"InstagramAccount"> | string
-  pageName?: Prisma.StringFilter<"InstagramAccount"> | string
+  pageId?: Prisma.StringNullableFilter<"InstagramAccount"> | string | null
+  pageName?: Prisma.StringNullableFilter<"InstagramAccount"> | string | null
   igUserId?: Prisma.StringFilter<"InstagramAccount"> | string
   username?: Prisma.StringFilter<"InstagramAccount"> | string
   pictureUrl?: Prisma.StringNullableFilter<"InstagramAccount"> | string | null
   pageTokenEncrypted?: Prisma.StringFilter<"InstagramAccount"> | string
+  connectionType?: Prisma.StringFilter<"InstagramAccount"> | string
   status?: Prisma.StringFilter<"InstagramAccount"> | string
   createdAt?: Prisma.DateTimeFilter<"InstagramAccount"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"InstagramAccount"> | Date | string
@@ -592,12 +617,13 @@ export type InstagramAccountScalarWhereInput = {
 
 export type InstagramAccountCreateWithoutConversationsInput = {
   id?: string
-  pageId: string
-  pageName: string
+  pageId?: string | null
+  pageName?: string | null
   igUserId: string
   username: string
   pictureUrl?: string | null
   pageTokenEncrypted: string
+  connectionType?: string
   status?: string
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -607,12 +633,13 @@ export type InstagramAccountCreateWithoutConversationsInput = {
 export type InstagramAccountUncheckedCreateWithoutConversationsInput = {
   id?: string
   organizationId: string
-  pageId: string
-  pageName: string
+  pageId?: string | null
+  pageName?: string | null
   igUserId: string
   username: string
   pictureUrl?: string | null
   pageTokenEncrypted: string
+  connectionType?: string
   status?: string
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -636,12 +663,13 @@ export type InstagramAccountUpdateToOneWithWhereWithoutConversationsInput = {
 
 export type InstagramAccountUpdateWithoutConversationsInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
-  pageId?: Prisma.StringFieldUpdateOperationsInput | string
-  pageName?: Prisma.StringFieldUpdateOperationsInput | string
+  pageId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  pageName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   igUserId?: Prisma.StringFieldUpdateOperationsInput | string
   username?: Prisma.StringFieldUpdateOperationsInput | string
   pictureUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   pageTokenEncrypted?: Prisma.StringFieldUpdateOperationsInput | string
+  connectionType?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -651,12 +679,13 @@ export type InstagramAccountUpdateWithoutConversationsInput = {
 export type InstagramAccountUncheckedUpdateWithoutConversationsInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   organizationId?: Prisma.StringFieldUpdateOperationsInput | string
-  pageId?: Prisma.StringFieldUpdateOperationsInput | string
-  pageName?: Prisma.StringFieldUpdateOperationsInput | string
+  pageId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  pageName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   igUserId?: Prisma.StringFieldUpdateOperationsInput | string
   username?: Prisma.StringFieldUpdateOperationsInput | string
   pictureUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   pageTokenEncrypted?: Prisma.StringFieldUpdateOperationsInput | string
+  connectionType?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -664,12 +693,13 @@ export type InstagramAccountUncheckedUpdateWithoutConversationsInput = {
 
 export type InstagramAccountCreateManyOrganizationInput = {
   id?: string
-  pageId: string
-  pageName: string
+  pageId?: string | null
+  pageName?: string | null
   igUserId: string
   username: string
   pictureUrl?: string | null
   pageTokenEncrypted: string
+  connectionType?: string
   status?: string
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -677,12 +707,13 @@ export type InstagramAccountCreateManyOrganizationInput = {
 
 export type InstagramAccountUpdateWithoutOrganizationInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
-  pageId?: Prisma.StringFieldUpdateOperationsInput | string
-  pageName?: Prisma.StringFieldUpdateOperationsInput | string
+  pageId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  pageName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   igUserId?: Prisma.StringFieldUpdateOperationsInput | string
   username?: Prisma.StringFieldUpdateOperationsInput | string
   pictureUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   pageTokenEncrypted?: Prisma.StringFieldUpdateOperationsInput | string
+  connectionType?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -691,12 +722,13 @@ export type InstagramAccountUpdateWithoutOrganizationInput = {
 
 export type InstagramAccountUncheckedUpdateWithoutOrganizationInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
-  pageId?: Prisma.StringFieldUpdateOperationsInput | string
-  pageName?: Prisma.StringFieldUpdateOperationsInput | string
+  pageId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  pageName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   igUserId?: Prisma.StringFieldUpdateOperationsInput | string
   username?: Prisma.StringFieldUpdateOperationsInput | string
   pictureUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   pageTokenEncrypted?: Prisma.StringFieldUpdateOperationsInput | string
+  connectionType?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -705,12 +737,13 @@ export type InstagramAccountUncheckedUpdateWithoutOrganizationInput = {
 
 export type InstagramAccountUncheckedUpdateManyWithoutOrganizationInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
-  pageId?: Prisma.StringFieldUpdateOperationsInput | string
-  pageName?: Prisma.StringFieldUpdateOperationsInput | string
+  pageId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  pageName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   igUserId?: Prisma.StringFieldUpdateOperationsInput | string
   username?: Prisma.StringFieldUpdateOperationsInput | string
   pictureUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   pageTokenEncrypted?: Prisma.StringFieldUpdateOperationsInput | string
+  connectionType?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -756,6 +789,7 @@ export type InstagramAccountSelect<ExtArgs extends runtime.Types.Extensions.Inte
   username?: boolean
   pictureUrl?: boolean
   pageTokenEncrypted?: boolean
+  connectionType?: boolean
   status?: boolean
   createdAt?: boolean
   updatedAt?: boolean
@@ -773,6 +807,7 @@ export type InstagramAccountSelectCreateManyAndReturn<ExtArgs extends runtime.Ty
   username?: boolean
   pictureUrl?: boolean
   pageTokenEncrypted?: boolean
+  connectionType?: boolean
   status?: boolean
   createdAt?: boolean
   updatedAt?: boolean
@@ -788,6 +823,7 @@ export type InstagramAccountSelectUpdateManyAndReturn<ExtArgs extends runtime.Ty
   username?: boolean
   pictureUrl?: boolean
   pageTokenEncrypted?: boolean
+  connectionType?: boolean
   status?: boolean
   createdAt?: boolean
   updatedAt?: boolean
@@ -803,12 +839,13 @@ export type InstagramAccountSelectScalar = {
   username?: boolean
   pictureUrl?: boolean
   pageTokenEncrypted?: boolean
+  connectionType?: boolean
   status?: boolean
   createdAt?: boolean
   updatedAt?: boolean
 }
 
-export type InstagramAccountOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "organizationId" | "pageId" | "pageName" | "igUserId" | "username" | "pictureUrl" | "pageTokenEncrypted" | "status" | "createdAt" | "updatedAt", ExtArgs["result"]["instagramAccount"]>
+export type InstagramAccountOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "organizationId" | "pageId" | "pageName" | "igUserId" | "username" | "pictureUrl" | "pageTokenEncrypted" | "connectionType" | "status" | "createdAt" | "updatedAt", ExtArgs["result"]["instagramAccount"]>
 export type InstagramAccountInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   organization?: boolean | Prisma.OrganizationDefaultArgs<ExtArgs>
   conversations?: boolean | Prisma.InstagramAccount$conversationsArgs<ExtArgs>
@@ -830,12 +867,13 @@ export type $InstagramAccountPayload<ExtArgs extends runtime.Types.Extensions.In
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: string
     organizationId: string
-    pageId: string
-    pageName: string
+    pageId: string | null
+    pageName: string | null
     igUserId: string
     username: string
     pictureUrl: string | null
     pageTokenEncrypted: string
+    connectionType: string
     status: string
     createdAt: Date
     updatedAt: Date
@@ -1272,6 +1310,7 @@ export interface InstagramAccountFieldRefs {
   readonly username: Prisma.FieldRef<"InstagramAccount", 'String'>
   readonly pictureUrl: Prisma.FieldRef<"InstagramAccount", 'String'>
   readonly pageTokenEncrypted: Prisma.FieldRef<"InstagramAccount", 'String'>
+  readonly connectionType: Prisma.FieldRef<"InstagramAccount", 'String'>
   readonly status: Prisma.FieldRef<"InstagramAccount", 'String'>
   readonly createdAt: Prisma.FieldRef<"InstagramAccount", 'DateTime'>
   readonly updatedAt: Prisma.FieldRef<"InstagramAccount", 'DateTime'>

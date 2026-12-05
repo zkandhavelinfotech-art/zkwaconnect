@@ -12,6 +12,7 @@ import { trackContactLeadCapi, trackOrderPurchaseCapi } from "@/lib/meta/capi"
 import { handleCodReply } from "@/lib/integrations/store"
 import { sendAndRecord } from "@/lib/whatsapp/send"
 import { generateOrderPaymentLink } from "@/lib/commerce/payment-links"
+import { handleInstagramEntry } from "@/lib/instagram/accounts"
 
 export const runtime = "nodejs"
 
@@ -139,8 +140,7 @@ export async function GET(request: NextRequest) {
   return NextResponse.json({ error: "Webhook verification failed." }, { status: 403 })
 }
 
-function signatureIsValid(rawBody: string, signature: string | null): boolean {
-  const secret = process.env.META_APP_SECRET
+function signatureIsValid(rawBody: string, signature: string | null, secret = process.env.META_APP_SECRET): boolean {
   if (!secret || !signature?.startsWith("sha256=")) return false
   try {
     const expected = Buffer.from(`sha256=${crypto.createHmac("sha256", secret).update(rawBody).digest("hex")}`)
@@ -608,16 +608,29 @@ async function processMessage(
 // Main event intake for WhatsApp messages, delivery receipts, quality updates, and template status
 export async function POST(request: NextRequest) {
   const rawBody = await request.text()
-  if (!signatureIsValid(rawBody, request.headers.get("x-hub-signature-256"))) {
-    return NextResponse.json({ error: "Invalid webhook signature." }, { status: 401 })
-  }
-
   let payload: WebhookBody
   try {
     payload = JSON.parse(rawBody) as WebhookBody
   } catch {
     return NextResponse.json({ error: "Invalid JSON payload." }, { status: 400 })
   }
+
+  const signatureSecret = payload.object === "instagram"
+    ? process.env.INSTAGRAM_APP_SECRET
+    : process.env.META_APP_SECRET
+  if (!signatureIsValid(rawBody, request.headers.get("x-hub-signature-256"), signatureSecret))
+    return NextResponse.json({ error: "Invalid webhook signature." }, { status: 401 })
+
+  if (payload.object === "instagram") {
+    try {
+      for (const entry of payload.entry || []) await handleInstagramEntry(entry as { id?: string; messaging?: Array<Record<string, any>> })
+      return NextResponse.json({ ok: true, received: true })
+    } catch (error) {
+      console.error("[INSTAGRAM_WEBHOOK_ERROR]", error instanceof Error ? error.message : "Instagram webhook processing failed")
+      return NextResponse.json({ error: "Instagram webhook processing failed." }, { status: 500 })
+    }
+  }
+  if (payload.object !== "whatsapp") return NextResponse.json({ ok: true, ignored: true })
 
   try {
     for (const entry of payload.entry || []) {

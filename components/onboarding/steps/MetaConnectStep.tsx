@@ -2,6 +2,7 @@
 import { useCallback, useEffect, useRef, useState } from "react"
 import { Notice, primaryButton, secondaryButton } from "@/components/onboarding/OnboardingShell"
 import { EmbeddedSignupButton, type EmbeddedSignupConfig } from "@/components/onboarding/EmbeddedSignupButton"
+import { MetaBusinessPortfolioPicker } from "@/components/meta/MetaBusinessPortfolioPicker"
 import { META_SCOPES } from "@/lib/meta/scopes"
 
 const oauthErrors: Record<string, string> = {
@@ -131,7 +132,9 @@ export function MetaConnectStep({ status, reload, returnTo, onDone, showAccount 
   if (!status) return <p style={{ fontSize: 13, color: "#64748b" }}>Checking your Meta connection…</p>
   const ready = status.metaLogin.ready
   const canManage = ["OWNER", "ADMIN"].includes(status.account.role)
-  const oauthHref = `/api/meta/oauth/start${returnTo ? `?returnTo=${encodeURIComponent(returnTo)}` : ""}`
+  const oauthParams = new URLSearchParams({ capability: "whatsapp,instagram,pages,ads" })
+  if (returnTo) oauthParams.set("returnTo", returnTo)
+  const oauthHref = `/api/meta/oauth/start?${oauthParams.toString()}`
 
   // Opens Facebook login in a centred popup; falls back to a full-page redirect if popups are blocked.
   function openFacebook() {
@@ -182,6 +185,7 @@ export function MetaConnectStep({ status, reload, returnTo, onDone, showAccount 
           {canManage && <button type="button" onClick={disconnect} disabled={disconnecting} style={{ ...secondaryButton, color: "#b91c1c", borderColor: "#fecaca" }}>
             {disconnecting ? "Disconnecting…" : "Disconnect"}</button>}
         </div>
+        <MetaBusinessPortfolioPicker />
       </div>
     ) : (
       <div style={{ display: "grid", gap: 14, gridTemplateColumns: status.embeddedSignup ? "repeat(auto-fit,minmax(min(100%,260px),1fr))" : "1fr", marginBottom: 20 }}>

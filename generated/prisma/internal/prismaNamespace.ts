@@ -5187,6 +5187,7 @@ export const InstagramAccountScalarFieldEnum = {
   username: 'username',
   pictureUrl: 'pictureUrl',
   pageTokenEncrypted: 'pageTokenEncrypted',
+  connectionType: 'connectionType',
   status: 'status',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt'

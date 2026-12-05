@@ -47,8 +47,13 @@ export async function GET(request: NextRequest) {
       console.warn("[PROFILES_BIZ_DISCOVERY_NOTE]", bizErr)
     }
 
-    // Include stored connection portfolio if not listed
-    const storedBizId = conn?.businessManagerId
+    // Keep client-facing asset discovery pinned to this workspace's selected portfolio.
+    const linkedWaba = await prisma.waba.findFirst({ where: { organizationId, metaBusinessId: { not: null } }, orderBy: { updatedAt: "desc" }, select: { metaBusinessId: true } })
+    const storedBizId = conn?.businessManagerId || linkedWaba?.metaBusinessId || null
+    const isClientWorkspace = session.user.adminRole === "NONE"
+    if (isClientWorkspace) rawBusinesses = rawBusinesses.filter(b => b.id === storedBizId)
+
+    // Include stored workspace portfolio if Meta omitted it from me/businesses.
     if (storedBizId && !rawBusinesses.some(b => b.id === storedBizId)) {
       try {
         const directBiz = await metaGraph<any>(`${storedBizId}?fields=id,name,verification_status`, token)
@@ -60,7 +65,9 @@ export async function GET(request: NextRequest) {
 
     // Determine target business portfolio
     const queryBizId = request.nextUrl.searchParams.get("businessId")
-    const targetBizId = queryBizId || storedBizId || rawBusinesses[0]?.id || ""
+    if (isClientWorkspace && queryBizId && queryBizId !== storedBizId)
+      return NextResponse.json({ error: "That Business Portfolio is not linked to this client workspace." }, { status: 403 })
+    const targetBizId = queryBizId || storedBizId || (isClientWorkspace ? "" : rawBusinesses[0]?.id || "")
 
     // 2. Fetch Ad Accounts (from me/adaccounts and target business)
     let adAccounts: any[] = []
@@ -99,16 +106,20 @@ export async function GET(request: NextRequest) {
         wabas = wabaRes.data || []
       } catch { }
     }
-    try {
-      const meWabaRes = await metaGraph<{ data: any[] }>(
-        "me/whatsapp_business_accounts?fields=id,name,currency,timezone_id,account_review_status&limit=50",
-        token
-      )
-      const meWabas = meWabaRes.data || []
-      for (const mw of meWabas) {
-        if (!wabas.some(w => w.id === mw.id)) wabas.push(mw)
-      }
-    } catch { }
+    // Do not merge the Facebook user's unrelated WABAs into a client workspace.
+    // The selected portfolio above is the tenant boundary for client workspaces.
+    if (!isClientWorkspace) {
+      try {
+        const meWabaRes = await metaGraph<{ data: any[] }>(
+          "me/whatsapp_business_accounts?fields=id,name,currency,timezone_id,account_review_status&limit=50",
+          token
+        )
+        const meWabas = meWabaRes.data || []
+        for (const mw of meWabas) {
+          if (!wabas.some(w => w.id === mw.id)) wabas.push(mw)
+        }
+      } catch { }
+    }
 
     // Enrich WABAs with live phone numbers
     const enrichedWabas = await Promise.all(
@@ -205,6 +216,11 @@ export async function GET(request: NextRequest) {
       )
       userManagedPages = mRes.data || []
     } catch { }
+
+    if (isClientWorkspace) {
+      const allowedPageIds = new Set([...ownedPages, ...clientPages].map(page => page.id))
+      userManagedPages = userManagedPages.filter(page => allowedPageIds.has(page.id))
+    }
 
     // Enrich owned pages with Instagram links & merge portfolio pages into userManagedPages
     const allPortfolioPages = [...ownedPages, ...clientPages]

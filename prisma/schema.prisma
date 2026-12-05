@@ -1000,16 +1000,17 @@ model Integration {
   @@map("integrations")
 }
 
-// An Instagram professional account (via its Facebook Page) connected for the inbox.
+// An Instagram professional account connected through Facebook Login or Instagram Login.
 model InstagramAccount {
   id                 String         @id @default(cuid())
   organizationId     String
-  pageId             String         @unique
-  pageName           String
+  pageId             String?        @unique
+  pageName           String?
   igUserId           String         @unique
   username           String
   pictureUrl         String?
-  pageTokenEncrypted String
+  pageTokenEncrypted String         @db.Text // Page token for Facebook Login; Instagram user token for Instagram Login.
+  connectionType     String         @default("FACEBOOK_LOGIN")
   status             String         @default("CONNECTED")
   createdAt          DateTime       @default(now())
   updatedAt          DateTime       @updatedAt

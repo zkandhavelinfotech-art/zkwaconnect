@@ -4,6 +4,8 @@ import { prisma } from "@/lib/db/prisma"
 import { getMetaAccessToken, getOnboardingOrganizationId } from "@/lib/onboarding/context"
 import { getSession } from "@/lib/auth/session"
 import { getScopedAdAccounts } from "@/lib/meta/ad-account-scope"
+import { workspaceBusinessId, workspacePageIds } from "@/lib/meta/workspace-assets"
+import { getWorkspaceDefaultMetaAssets } from "@/lib/meta/workspace-default-assets"
 import { metaGraph } from "@/lib/meta/graph"
 import { AD_TYPES, SPECIAL_CATEGORIES, buildTargeting, toMinorUnits, type AdType } from "@/lib/meta/ads"
 
@@ -39,10 +41,14 @@ export async function GET() {
         .catch(() => ({ data: [] as Page[] })),
       prisma.phoneNumber.findMany({ where: { status: "CONNECTED", waba: { organizationId, status: "CONNECTED" } }, select: { phoneNumber: true, displayName: true } }),
     ])
+    const businessId = await workspaceBusinessId(organizationId)
+    const defaults = await getWorkspaceDefaultMetaAssets(organizationId)
+    const allowedPageIds = businessId ? await workspacePageIds(accessToken, businessId) : new Set<string>()
+    const workspacePages = pages.data.filter(page => allowedPageIds.has(page.id))
     const { accounts, isSuperAdmin } = await getScopedAdAccounts(organizationId, accountsResult.data, session?.user)
     const granted = new Set(permissions.data.filter(item => item.status === "granted").map(item => item.permission))
     const missing = ["ads_management", "pages_manage_ads", "pages_show_list"].filter(scope => !granted.has(scope))
-    const leadForms = await Promise.all(pages.data.map(page =>
+    const leadForms = await Promise.all(workspacePages.map(page =>
       metaGraph<Edge<{ id: string; name: string; status?: string }>>(`${page.id}/leadgen_forms?fields=id,name,status&limit=50`, page.access_token || accessToken)
         .then(edge => edge.data.filter(form => form.status !== "ARCHIVED").map(form => ({ id: form.id, name: form.name, pageId: page.id })))
         .catch(() => [])))
@@ -51,7 +57,9 @@ export async function GET() {
       missingPermissions: missing,
       adAccounts: accounts.map(account => ({ id: account.id, name: account.name || account.id, currency: account.currency || "INR",
         timezone: account.timezone || null, active: account.active !== false })),
-      pages: pages.data.map(page => ({ id: page.id, name: page.name, picture: page.picture?.data?.url || null,
+      defaultPageId: defaults?.pageId || "",
+      defaultAdAccountId: defaults?.adAccountId || "",
+      pages: workspacePages.map(page => ({ id: page.id, name: page.name, picture: page.picture?.data?.url || null,
         instagram: page.instagram_business_account ? { id: page.instagram_business_account.id, username: page.instagram_business_account.username || null,
           picture: page.instagram_business_account.profile_picture_url || null } : null })),
       leadForms: leadForms.flat(),
@@ -125,7 +133,9 @@ export async function POST(request: Request) {
       "me/accounts?fields=id,name,access_token,instagram_business_account{id}&limit=100",
       accessToken,
     ).catch(() => ({ data: [] as Page[] }))
-    const selectedPage = pages.data.find(page => page.id === input.pageId)
+    const businessId = await workspaceBusinessId(ctx.organizationId)
+    const allowedPageIds = businessId ? await workspacePageIds(accessToken, businessId) : new Set<string>()
+    const selectedPage = pages.data.find(page => page.id === input.pageId && allowedPageIds.has(page.id))
     if (!selectedPage) {
       return NextResponse.json({ error: "Unauthorized Facebook Page: reconnect Meta or select a Page assigned to this workspace." }, { status: 403 })
     }

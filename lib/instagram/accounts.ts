@@ -6,7 +6,7 @@ import { decryptMetaToken, encryptMetaToken } from "@/lib/meta/token"
 import { emitEvent } from "@/lib/developer/webhooks"
 import { autoAssignConversation } from "@/lib/inbox/automation"
 import { notifyNewMessage } from "@/lib/push"
-import { pageCall } from "./client"
+import { instagramLoginCall, pageCall } from "./client"
 
 type PageRow = { id: string; name: string; access_token: string; instagram_business_account?: { id: string; username?: string; profile_picture_url?: string } }
 
@@ -23,9 +23,11 @@ export async function connectInstagram(organizationId: string, userToken: string
   if (taken) throw Object.assign(new Error("This Instagram account is already connected to another workspace."), { status: 409 })
   // Ask Meta to send this Page's (Instagram) messages to our webhook.
   await pageCall(`${page.id}/subscribed_apps?subscribed_fields=messages`, page.access_token, { method: "POST" })
-  const data = { organizationId, pageName: page.name, igUserId: page.instagram_business_account.id, username: page.instagram_business_account.username || page.name,
-    pictureUrl: page.instagram_business_account.profile_picture_url || null, pageTokenEncrypted: encryptMetaToken(page.access_token), status: "CONNECTED" }
-  return prisma.instagramAccount.upsert({ where: { pageId: page.id }, create: { pageId: page.id, ...data }, update: data })
+  const data = { organizationId, pageId: page.id, pageName: page.name, igUserId: page.instagram_business_account.id, username: page.instagram_business_account.username || page.name,
+    pictureUrl: page.instagram_business_account.profile_picture_url || null, pageTokenEncrypted: encryptMetaToken(page.access_token), connectionType: "FACEBOOK_LOGIN", status: "CONNECTED" }
+  const existing = await prisma.instagramAccount.findUnique({ where: { igUserId: page.instagram_business_account.id } })
+  if (existing) return prisma.instagramAccount.update({ where: { id: existing.id }, data })
+  return prisma.instagramAccount.create({ data })
 }
 
 type Messaging = { sender?: { id?: string }; recipient?: { id?: string }; timestamp?: number
@@ -43,7 +45,9 @@ export async function handleInstagramEntry(entry: { id?: string; messaging?: Mes
     const at = event.timestamp ? new Date(event.timestamp) : new Date()
     let contact = await prisma.contact.findFirst({ where: { organizationId: account.organizationId, instagramId: senderId } })
     if (!contact) {
-      const profile = await pageCall<{ name?: string; username?: string }>(`${senderId}?fields=name,username`, decryptMetaToken(account.pageTokenEncrypted)).catch(() => ({} as { name?: string; username?: string }))
+      const profile = account.connectionType === "INSTAGRAM_LOGIN"
+        ? await instagramLoginCall<{ name?: string; username?: string }>(`${senderId}?fields=name,username`, decryptMetaToken(account.pageTokenEncrypted)).catch(() => ({} as { name?: string; username?: string }))
+        : await pageCall<{ name?: string; username?: string }>(`${senderId}?fields=name,username`, decryptMetaToken(account.pageTokenEncrypted)).catch(() => ({} as { name?: string; username?: string }))
       contact = await prisma.contact.create({ data: { organizationId: account.organizationId, phone: `ig:${senderId}`, instagramId: senderId, source: "INSTAGRAM", optedIn: false,
         name: profile.name || (profile.username ? `@${profile.username}` : null), metadata: { attributes: profile.username ? { instagram: profile.username } : {} } } })
       await emitEvent(account.organizationId, "contact.created", { contact: { id: contact.id, instagram_id: senderId, name: contact.name, source: "INSTAGRAM" } })

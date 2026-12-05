@@ -4,6 +4,7 @@ import { prisma } from "@/lib/db/prisma"
 import { decryptMetaToken } from "@/lib/meta/token"
 import { metaGraph } from "@/lib/meta/graph"
 import { requireMember } from "@/lib/auth/member"
+import { workspaceBusinessId } from "@/lib/meta/workspace-assets"
 import { z } from "zod"
 
 export const runtime = "nodejs"
@@ -40,7 +41,9 @@ export async function GET(request: NextRequest) {
       })
     }
 
-    const activeBizId = conn?.businessManagerId || null
+    const activeBizId = await workspaceBusinessId(organizationId)
+    if (!activeBizId) return NextResponse.json({ connected: true, businessId: null, businessPortfolios: [], managedPages: [],
+      message: "Choose this workspace’s Business Portfolio before viewing Facebook Pages." }, { status: 409 })
 
     // 1. Discover all Business Portfolios from Meta Graph API
     let rawBusinesses: any[] = []
@@ -53,6 +56,7 @@ export async function GET(request: NextRequest) {
     } catch (bizErr) {
       console.warn("[FB_PAGES_BIZ_DISCOVERY_NOTE]", bizErr)
     }
+    rawBusinesses = rawBusinesses.filter(business => business.id === activeBizId)
 
     // Ensure activeBizId is represented if not in list
     if (activeBizId && !rawBusinesses.some(b => b.id === activeBizId)) {
@@ -180,7 +184,9 @@ export async function GET(request: NextRequest) {
       }
     }
 
-    const managedPages = Array.from(allDiscoveredPagesMap.values())
+    const selectedPortfolio = businessPortfolios[0]
+    const allowedPageIds = new Set([...(selectedPortfolio?.ownedPages || []), ...(selectedPortfolio?.clientPages || [])].map(page => page.id))
+    const managedPages = Array.from(allDiscoveredPagesMap.values()).filter(page => allowedPageIds.has(page.id))
 
     return NextResponse.json({
       connected: true,
@@ -222,7 +228,10 @@ export async function POST(request: NextRequest) {
       about: z.string().trim().max(255).optional(),
     }).parse(await request.json())
     const { action } = body
-    const targetBizId = body.businessId || conn?.businessManagerId
+    const targetBizId = await workspaceBusinessId(organizationId)
+    if (!targetBizId) return NextResponse.json({ error: "Choose this workspace’s Business Portfolio before managing Pages." }, { status: 409 })
+    if (body.businessId && body.businessId !== targetBizId)
+      return NextResponse.json({ error: "That Business Portfolio is not linked to this client workspace." }, { status: 403 })
 
     // ACTION 1: REQUEST PAGE ACCESS
     if (action === "request_page_access") {

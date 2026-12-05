@@ -3,6 +3,8 @@ import { getSession } from "@/lib/auth/session"
 import { prisma } from "@/lib/db/prisma"
 import { decryptMetaToken } from "@/lib/meta/token"
 import { metaGraph } from "@/lib/meta/graph"
+import { requireMember } from "@/lib/auth/member"
+import { workspaceBusinessId } from "@/lib/meta/workspace-assets"
 import dns from "node:dns/promises"
 
 export const runtime = "nodejs"
@@ -24,11 +26,8 @@ export async function GET(request: NextRequest) {
       return NextResponse.json({ error: "Sign in to continue." }, { status: 401 })
     }
 
-    const membership = session.user.memberships[0]
-    const organizationId = membership?.organizationId
-    if (!organizationId) {
-      return NextResponse.json({ error: "No organization found." }, { status: 400 })
-    }
+    const { organizationId } = await requireMember()
+    const membership = session.user.memberships.find(item => item.organizationId === organizationId)
 
     const connection = await prisma.metaConnection.findFirst({
       where: { organizationId, status: "CONNECTED", accessTokenEncrypted: { not: null } },
@@ -65,6 +64,18 @@ export async function GET(request: NextRequest) {
         businesses: [],
         error: err instanceof Error ? err.message : "Failed to fetch businesses from Meta.",
       })
+    }
+
+    // Client workspaces can inspect only the Business Portfolio linked to that workspace.
+    if (session.user.adminRole === "NONE") {
+      const selectedBusinessId = await workspaceBusinessId(organizationId)
+      businesses = selectedBusinessId ? businesses.filter(business => business.id === selectedBusinessId) : []
+      if (selectedBusinessId && businesses.length === 0) {
+        try {
+          const business = await metaGraph<BusinessDetail>(`${selectedBusinessId}?fields=id,name,legal_name,verification_status,two_factor_type,primary_page,created_time`, token)
+          businesses = [business]
+        } catch { /* Meta may not expose this detail with the granted permissions. */ }
+      }
     }
 
     // 2. Format details with auto-verification readiness & fetch owned domains

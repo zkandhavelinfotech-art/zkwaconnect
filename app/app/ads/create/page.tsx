@@ -5,6 +5,8 @@ import { AD_TYPES, type AdType, type Location } from "@/lib/meta/ads"
 type Options = {
   isSuperAdmin?: boolean
   missingPermissions: string[]
+  defaultPageId?: string
+  defaultAdAccountId?: string
   adAccounts: { id: string; name: string; currency: string; timezone: string | null; active: boolean }[]
   pages: { id: string; name: string; picture: string | null; instagram: { id: string; username: string | null; picture: string | null } | null }[]
   leadForms: { id: string; name: string; pageId: string }[]
@@ -103,8 +105,10 @@ export default function CreateAdPage() {
       const body = await response.json()
       if (!response.ok) throw new Error(body.error || "Could not load your Meta ad accounts.")
       setOptions(body)
-      setAdAccountId(body.adAccounts.find((item: Options["adAccounts"][number]) => item.active)?.id || body.adAccounts[0]?.id || "")
-      setPageId(body.pages[0]?.id || "")
+      setAdAccountId(body.adAccounts.some((item: Options["adAccounts"][number]) => item.id === body.defaultAdAccountId)
+        ? body.defaultAdAccountId
+        : body.adAccounts.find((item: Options["adAccounts"][number]) => item.active)?.id || body.adAccounts[0]?.id || "")
+      setPageId(body.pages.some((item: Options["pages"][number]) => item.id === body.defaultPageId) ? body.defaultPageId : body.pages[0]?.id || "")
 
       // Check if editing a saved draft
       const urlParams = new URLSearchParams(window.location.search)
@@ -1119,12 +1123,12 @@ export default function CreateAdPage() {
             <span>👍 Like</span><span>💬 Comment</span><span>↗ Share</span></div>}
         </div>
         <div style={{ ...card, padding: 18 }}>
-          <div style={{ fontSize: 15, fontWeight: 600 }}>Estimated audience</div>
+          <div style={{ fontSize: 15, fontWeight: 600 }}>Estimated monthly audience size</div>
           <div style={{ fontFamily: "Sora,sans-serif", fontSize: 24, fontWeight: 700, color: "#054640", margin: "8px 0 6px" }}>
             {estimate?.lower && estimate.upper ? `${compact(estimate.lower)} – ${compact(estimate.upper)}` : estimate?.error ? "—" : "Calculating…"}
-            <span style={{ fontSize: 13, fontWeight: 500, color: "#64748b" }}> {estimate?.lower ? "monthly active people" : ""}</span></div>
+            <span style={{ fontSize: 13, fontWeight: 500, color: "#64748b" }}> {estimate?.lower ? "people active in the past month" : ""}</span></div>
           <div style={{ fontSize: 12, color: "#64748b", lineHeight: 1.5 }}>{estimate?.error ? `Meta couldn't estimate this audience: ${estimate.error}`
-            : "Estimates from Meta, based on your targeting. Actual results depend on budget, creative and competition."}</div>
+            : "Meta estimates this audience for the selected ad account and targeting. This is not a daily delivery forecast; budget, creative and competition affect actual results."}</div>
         </div>
       </aside>
     </div>

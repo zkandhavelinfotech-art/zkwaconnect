@@ -4,6 +4,8 @@ import { prisma } from "@/lib/db/prisma"
 import { decryptMetaToken } from "@/lib/meta/token"
 import { graphVersion, metaGraph, metaRedirectUri } from "@/lib/meta/graph"
 import { META_SCOPES } from "@/lib/meta/scopes"
+import { requireMember } from "@/lib/auth/member"
+import { workspaceBusinessId } from "@/lib/meta/workspace-assets"
 
 export const runtime = "nodejs"
 
@@ -39,11 +41,7 @@ export async function GET(request: NextRequest) {
       return NextResponse.json({ error: "Sign in to continue." }, { status: 401 })
     }
 
-    const membership = session.user.memberships[0]
-    const organizationId = membership?.organizationId
-    if (!organizationId) {
-      return NextResponse.json({ error: "No organization found." }, { status: 400 })
-    }
+    const { organizationId } = await requireMember()
 
     const env = process.env
     const appId = env.META_APP_ID || ""
@@ -116,6 +114,11 @@ export async function GET(request: NextRequest) {
         businesses = bizRes.data || []
       } catch {
         businesses = []
+      }
+
+      if (session.user.adminRole === "NONE") {
+        const selectedBusinessId = await workspaceBusinessId(organizationId)
+        businesses = selectedBusinessId ? businesses.filter(business => business.id === selectedBusinessId) : []
       }
 
       // Fetch WABAs under each business

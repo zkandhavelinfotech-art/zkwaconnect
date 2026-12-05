@@ -5,6 +5,8 @@ import { getMetaAccessToken, getOnboardingOrganizationId } from "@/lib/onboardin
 import { getOrganizationFlows } from "@/lib/whatsapp/flows"
 import { getSession } from "@/lib/auth/session"
 import { getScopedAdAccounts } from "@/lib/meta/ad-account-scope"
+import { workspaceBusinessId, workspacePageIds } from "@/lib/meta/workspace-assets"
+import { getWorkspaceDefaultMetaAssets } from "@/lib/meta/workspace-default-assets"
 import { metaGraph } from "@/lib/meta/graph"
 import { toMinorUnits } from "@/lib/meta/ads"
 
@@ -108,14 +110,16 @@ async function getMetaContext() {
   return { organizationId, accessToken }
 }
 
-async function getLeadForms(accessToken: string) {
+async function getLeadForms(accessToken: string, organizationId: string) {
+  const businessId = await workspaceBusinessId(organizationId)
+  const allowedPageIds = businessId ? await workspacePageIds(accessToken, businessId) : new Set<string>()
   let pagesData: MetaPage[] = []
   try {
     const pages = await metaGraph<Edge<MetaPage>>(
       "me/accounts?fields=id,name,access_token,picture{url},instagram_business_account{id,username,profile_picture_url}&limit=100",
       accessToken
     )
-    pagesData = pages.data || []
+    pagesData = (pages.data || []).filter(page => allowedPageIds.has(page.id))
   } catch (err) {
     console.warn("Could not read me/accounts for Meta Pages:", err)
   }
@@ -161,8 +165,8 @@ function fieldsRecord(fields: LeadValue[] = []) {
   ]))
 }
 
-async function getSelectedForm(accessToken: string, formId: string) {
-  const assets = await getLeadForms(accessToken)
+async function getSelectedForm(accessToken: string, formId: string, organizationId: string) {
+  const assets = await getLeadForms(accessToken, organizationId)
   const form = assets.forms.find(item => item.id === formId)
   if (!form) throw new Error("That Lead Form is not accessible to this Meta account.")
   return form
@@ -173,18 +177,20 @@ export async function GET(request: Request) {
     const session = await getSession()
     const { accessToken, organizationId } = await getMetaContext()
     const url = new URL(request.url)
-    const requestedAccountId = url.searchParams.get("adAccountId") || ""
+    const defaults = await getWorkspaceDefaultMetaAssets(organizationId)
+    const explicitAccountId = url.searchParams.get("adAccountId") || ""
     const requestedFormId = url.searchParams.get("formId") || ""
 
     const [accountResult, leadAssets] = await Promise.all([
       metaGraph<Edge<AdAccount>>(`me/adaccounts?fields=${AD_ACCOUNT_FIELDS}&limit=100`, accessToken),
-      getLeadForms(accessToken),
+      getLeadForms(accessToken, organizationId),
     ])
 
     const { accounts, isSuperAdmin } = await getScopedAdAccounts(organizationId, accountResult.data, session?.user)
     
-    const adAccount = requestedAccountId ? accounts.find(account => account.id === requestedAccountId) : accounts[0]
-    if (requestedAccountId && !adAccount)
+    const preferredAccountId = explicitAccountId || defaults?.adAccountId || ""
+    const adAccount = preferredAccountId ? accounts.find(account => account.id === preferredAccountId) || (explicitAccountId ? undefined : accounts[0]) : accounts[0]
+    if (explicitAccountId && !adAccount)
       return NextResponse.json({ error: "That ad account is not accessible to your client workspace." }, { status: 403 })
 
     let activeAccountProfile: AdAccount | null = adAccount || null
@@ -430,6 +436,7 @@ export async function GET(request: Request) {
       isSuperAdmin,
       adAccounts: accounts,
       selectedAdAccountId: adAccount?.id || "",
+      selectedPageId: defaults?.pageId || "",
       accountProfile: activeAccountProfile,
       closedLoopSummary,
       icebreakerAnalytics,
@@ -572,7 +579,7 @@ export async function POST(request: Request) {
 
     // 4. IMPORT LEAD FORM LEADS
     const { formId } = importSchema.parse(body)
-    const form = await getSelectedForm(accessToken, formId)
+    const form = await getSelectedForm(accessToken, formId, organizationId)
     const result = await metaGraph<Edge<MetaLead>>(
       `${form.id}/leads?fields=id,created_time,ad_id,campaign_id,field_data&limit=100`, form.pageAccessToken || accessToken!,
     )

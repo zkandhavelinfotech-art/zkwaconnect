@@ -39,8 +39,8 @@ export async function GET(request: NextRequest) {
   oauthUrl.searchParams.set("state", state)
   oauthUrl.searchParams.set("response_type", "code")
 
-  const configId = request.nextUrl.searchParams.get("config_id") || process.env.META_CONFIG_ID || ""
-  if (configId && !/your-|replace-|example|changeme/i.test(configId)) {
+  const configId = request.nextUrl.searchParams.get("config_id") || process.env.META_BUSINESS_LOGIN_CONFIG_ID || process.env.META_CONFIG_ID || ""
+  if (/^\d{5,25}$/.test(configId)) {
     oauthUrl.searchParams.set("config_id", configId)
   } else {
     oauthUrl.searchParams.set("scope", scopesForCapabilities(capabilities).map(item => item.scope).join(","))
