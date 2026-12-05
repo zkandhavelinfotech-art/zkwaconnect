@@ -2,6 +2,16 @@
 
 Use the **Web application** OAuth 2.0 client named `Webclient_ZKMetaADS`. Keep its client secret in the protected environment, never in Git.
 
+## Google Auth Platform branding
+
+In **Google Auth Platform → Branding → App domain**, use these public URLs:
+
+- Application home page: `https://zkwaconnect.in`
+- Application privacy policy: `https://zkwaconnect.in/privacy`
+- Application terms of service: `https://zkwaconnect.in/terms-of-service`
+
+Add `zkwaconnect.in` under **Authorized domains**.
+
 ## Google Cloud Console
 
 In **Google Auth Platform → Clients → Webclient_ZKMetaADS**, register these exact **Authorized redirect URIs**:
