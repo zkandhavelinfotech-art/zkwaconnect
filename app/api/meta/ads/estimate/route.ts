@@ -16,6 +16,8 @@ const schema = z.object({
     ageMin: z.number().int().min(18).max(65), ageMax: z.number().int().min(18).max(65),
     gender: z.enum(["ALL", "MALE", "FEMALE"]), platforms: z.array(z.enum(["facebook", "instagram"])).min(1),
     specialCategory: z.enum(SPECIAL_CATEGORIES),
+    placementMode: z.enum(["ADVANTAGE_PLUS", "MANUAL"]).optional(),
+    selectedPlacements: z.array(z.enum(["instagram_reels", "instagram_stories", "instagram_feed", "facebook_feed", "facebook_reels", "facebook_stories"])).max(6).optional(),
   }),
 })
 
@@ -38,7 +40,10 @@ export async function POST(request: Request) {
       return NextResponse.json({ error: "Unauthorized ad account for this workspace." }, { status: 403 })
     }
 
-    const spec = encodeURIComponent(JSON.stringify(buildTargeting(input.targeting, input.adType as AdType)))
+    const estimateTargeting = buildTargeting(input.targeting, input.adType as AdType)
+    if (input.targeting.placementMode === "MANUAL" && !(estimateTargeting as { publisher_platforms?: string[] }).publisher_platforms?.length)
+      return NextResponse.json({ error: "Choose at least one manual placement available on the selected platform." }, { status: 400 })
+    const spec = encodeURIComponent(JSON.stringify(estimateTargeting))
     const result = await metaGraph<Estimate>(`${input.adAccountId}/delivery_estimate?optimization_goal=${AD_TYPES[input.adType as AdType].optimizationGoal}&targeting_spec=${spec}`, accessToken)
     const row = result.data?.[0]
     return NextResponse.json({ lower: row?.estimate_mau_lower_bound ?? null, upper: row?.estimate_mau_upper_bound ?? null,

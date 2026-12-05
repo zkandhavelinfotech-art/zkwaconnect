@@ -180,6 +180,10 @@ export async function GET(request: Request) {
     const defaults = await getWorkspaceDefaultMetaAssets(organizationId)
     const explicitAccountId = url.searchParams.get("adAccountId") || ""
     const requestedFormId = url.searchParams.get("formId") || ""
+    const allowedDatePresets = new Set(["today", "yesterday", "last_7d", "last_14d", "last_30d", "last_90d", "this_month", "last_month", "maximum"])
+    const requestedDatePreset = url.searchParams.get("datePreset") || "last_30d"
+    if (!allowedDatePresets.has(requestedDatePreset))
+      return NextResponse.json({ error: "Choose a supported Meta Insights date range." }, { status: 400 })
 
     const [accountResult, leadAssets] = await Promise.all([
       metaGraph<Edge<AdAccount>>(`me/adaccounts?fields=${AD_ACCOUNT_FIELDS}&limit=100`, accessToken),
@@ -244,7 +248,7 @@ export async function GET(request: Request) {
           ctr?: string
           actions?: Array<{ action_type: string; value: string }>
         }>>(
-          `${accountPath}/insights?level=campaign&fields=campaign_id,impressions,clicks,spend,reach,frequency,cpc,cpm,ctr,actions&date_preset=maximum&limit=500`, accessToken,
+          `${accountPath}/insights?level=campaign&fields=campaign_id,impressions,clicks,spend,reach,frequency,cpc,cpm,ctr,actions&date_preset=${requestedDatePreset}&limit=500`, accessToken,
         ).catch(() => ({ data: [] })),
         metaGraph<Edge<{ id: string; name?: string }>>(`${accountPath}/adspixels?fields=id,name&limit=100`, accessToken)
           .catch(() => ({ data: [] })),
@@ -436,6 +440,7 @@ export async function GET(request: Request) {
       isSuperAdmin,
       adAccounts: accounts,
       selectedAdAccountId: adAccount?.id || "",
+      insightsDatePreset: requestedDatePreset,
       selectedPageId: defaults?.pageId || "",
       accountProfile: activeAccountProfile,
       closedLoopSummary,

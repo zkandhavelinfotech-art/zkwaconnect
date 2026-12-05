@@ -19,7 +19,13 @@ async function cookieDomain() {
     .toLowerCase()
     .split(":")[0]
   const configured = process.env.COOKIE_DOMAIN?.trim()
-  if (configured) return configured
+  if (configured) {
+    const cookieHost = configured.replace(/^\./, "").toLowerCase()
+    // A cookie domain is valid only for the current host or one of its parent
+    // domains. For a custom-domain tenant, fall back to a host-only cookie.
+    if (host === cookieHost || host.endsWith(`.${cookieHost}`)) return configured
+    return undefined
+  }
   return process.env.NODE_ENV === "production" && (host === "zkwaconnect.in" || host.endsWith(".zkwaconnect.in"))
     ? ".zkwaconnect.in"
     : undefined

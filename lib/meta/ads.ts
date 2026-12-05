@@ -30,6 +30,8 @@ export type Targeting = {
   specialCategory: typeof SPECIAL_CATEGORIES[number]
   customAudienceId?: string
   audienceStrategy?: "ADVANTAGE_PLUS" | "CUSTOM_AUDIENCE" | "LOOKALIKE"
+  placementMode?: "ADVANTAGE_PLUS" | "MANUAL"
+  selectedPlacements?: ("instagram_reels" | "instagram_stories" | "instagram_feed" | "facebook_feed" | "facebook_reels" | "facebook_stories")[]
 }
 
 // Meta budgets are in the currency's smallest unit; these currencies have no minor unit.
@@ -49,13 +51,31 @@ export function buildTargeting(targeting: Targeting, adType: AdType) {
   if (cities.length) geo.cities = cities
   if (!countries.length && !regions.length && !cities.length) geo.countries = ["IN"]
   const platforms = adType === "INSTAGRAM_DIRECT" ? ["instagram"] : targeting.platforms
+  const positionMap = {
+    instagram_reels: { platform: "instagram", position: "reels" },
+    instagram_stories: { platform: "instagram", position: "story" },
+    instagram_feed: { platform: "instagram", position: "stream" },
+    facebook_feed: { platform: "facebook", position: "feed" },
+    facebook_reels: { platform: "facebook", position: "facebook_reels" },
+    facebook_stories: { platform: "facebook", position: "story" },
+  } as const
+  const manualPlacements = targeting.placementMode === "MANUAL"
+    ? (targeting.selectedPlacements || []).map(id => positionMap[id]).filter(item => platforms.includes(item.platform))
+    : []
+  const selectedPlatforms = targeting.placementMode === "MANUAL"
+    ? [...new Set(manualPlacements.map(item => item.platform))]
+    : platforms
+  const facebookPositions = manualPlacements.filter(item => item.platform === "facebook").map(item => item.position)
+  const instagramPositions = manualPlacements.filter(item => item.platform === "instagram").map(item => item.position)
   return {
     geo_locations: geo,
     // Special ad categories don't allow narrowing by age or gender.
     age_min: special ? 18 : targeting.ageMin,
     age_max: special ? 65 : targeting.ageMax,
     ...(!special && targeting.gender !== "ALL" ? { genders: [targeting.gender === "MALE" ? 1 : 2] } : {}),
-    ...(platforms.length === 1 ? { publisher_platforms: platforms } : {}),
+    ...(selectedPlatforms.length ? { publisher_platforms: selectedPlatforms } : {}),
+    ...(targeting.placementMode === "MANUAL" && facebookPositions.length ? { facebook_positions: facebookPositions } : {}),
+    ...(targeting.placementMode === "MANUAL" && instagramPositions.length ? { instagram_positions: instagramPositions } : {}),
     ...(targeting.customAudienceId ? { custom_audiences: [{ id: targeting.customAudienceId }] } : {}),
     targeting_automation: { advantage_audience: 0 },
   }

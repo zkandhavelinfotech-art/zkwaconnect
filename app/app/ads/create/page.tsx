@@ -15,6 +15,14 @@ type Options = {
 type Created = { campaignId: string; adSetId: string; adId: string; adsManagerUrl: string; status: "PAUSED" | "ACTIVE" }
 
 const TYPE_ICONS: Record<AdType, string> = { WHATSAPP: "💬", INSTAGRAM_DIRECT: "📸", WEBSITE: "🌐", LEAD_FORM: "📝" }
+const PLACEMENT_OPTIONS = [
+  { id: "instagram_reels", platform: "instagram", label: "Instagram Reels" },
+  { id: "instagram_stories", platform: "instagram", label: "Instagram Stories" },
+  { id: "instagram_feed", platform: "instagram", label: "Instagram Feed" },
+  { id: "facebook_feed", platform: "facebook", label: "Facebook Feed" },
+  { id: "facebook_reels", platform: "facebook", label: "Facebook Reels" },
+  { id: "facebook_stories", platform: "facebook", label: "Facebook Stories" },
+] as const
 const SPECIAL_LABELS: Record<string, string> = { NONE: "None", EMPLOYMENT: "Employment (jobs, recruitment)", HOUSING: "Housing (real estate)",
   FINANCIAL_PRODUCTS_SERVICES: "Financial products and services" }
 
@@ -131,6 +139,8 @@ export default function CreateAdPage() {
               if (draft.targeting.gender) setGender(draft.targeting.gender)
               if (draft.targeting.platforms) setPlatforms(draft.targeting.platforms)
               if (draft.targeting.specialCategory) setSpecialCategory(draft.targeting.specialCategory)
+              if (draft.targeting.placementMode) setPlacementMode(draft.targeting.placementMode)
+              if (draft.targeting.selectedPlacements) setSelectedPlacements(draft.targeting.selectedPlacements)
             }
             if (draft.creative) {
               if (draft.creative.primaryText) setPrimaryText(draft.creative.primaryText)
@@ -165,7 +175,11 @@ export default function CreateAdPage() {
     specialCategory,
     audienceStrategy,
     customAudienceId,
-  }), [locations, ageMin, ageMax, gender, platforms, specialCategory, adType, audienceStrategy, customAudienceId])
+    placementMode,
+    selectedPlacements,
+  }), [locations, ageMin, ageMax, gender, platforms, specialCategory, adType, audienceStrategy, customAudienceId, placementMode, selectedPlacements])
+  const selectedAvailablePlacements = selectedPlacements.filter(id => PLACEMENT_OPTIONS.some(item => item.id === id && targeting.platforms.includes(item.platform)
+    && (adType !== "INSTAGRAM_DIRECT" || item.platform === "instagram")))
 
   // Location search (debounced).
   useEffect(() => {
@@ -192,7 +206,7 @@ export default function CreateAdPage() {
     1: adType === "INSTAGRAM_DIRECT" && options && !options.pages.some(p => Boolean(p.instagram?.id))
       ? "Instagram Direct requires an Instagram Business or Creator account connected to your Facebook Page. Please link your Instagram account in Meta Business Suite or choose another Ad Type."
       : "",
-    2: !locations.length ? "Add at least one location." : ageMin > ageMax ? "Minimum age must be below maximum age." : !targeting.platforms.length ? "Pick at least one platform." : "",
+    2: !locations.length ? "Add at least one location." : ageMin > ageMax ? "Minimum age must be below maximum age." : !targeting.platforms.length ? "Pick at least one platform." : placementMode === "MANUAL" && !selectedAvailablePlacements.length ? "Select at least one placement available on the selected platform." : "",
     3: !adAccountId ? "Choose an ad account." : !(dailyBudget > 0) ? "Enter a daily budget." : name.trim().length < 2 ? "Name your campaign." :
       endTime && new Date(endTime) <= new Date(startTime) ? "End date must be after the start date." : "",
     4: !pageId ? "Choose a Facebook Page." : (!image && creativeFormat === "SINGLE") ? "Upload an ad image." :
@@ -569,15 +583,9 @@ export default function CreateAdPage() {
                   Include or Exclude Specific Surfaces (Feed, Reels &amp; Stories):
                 </div>
                 <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(180px, 1fr))", gap: 8 }}>
-                  {[
-                    { id: "instagram_reels", label: "📱 Instagram Reels (Highest ROAS)" },
-                    { id: "instagram_stories", label: "✨ Instagram Stories" },
-                    { id: "instagram_feed", label: "📸 Instagram Feed" },
-                    { id: "facebook_feed", label: "📰 Facebook Feed" },
-                    { id: "facebook_reels", label: "🎬 Facebook Reels" },
-                    { id: "facebook_stories", label: "🌟 Facebook Stories" },
-                  ].map(placement => {
+                  {PLACEMENT_OPTIONS.map(placement => {
                     const isChecked = selectedPlacements.includes(placement.id)
+                    const isAvailable = targeting.platforms.includes(placement.platform) && (adType !== "INSTAGRAM_DIRECT" || placement.platform === "instagram")
                     return (
                       <label
                         key={placement.id}
@@ -590,12 +598,14 @@ export default function CreateAdPage() {
                           border: `1.5px solid ${isChecked ? "#86efac" : "#e2e8f0"}`,
                           borderRadius: 6,
                           fontSize: 12,
-                          cursor: "pointer",
+                          cursor: isAvailable ? "pointer" : "not-allowed",
+                          opacity: isAvailable ? 1 : 0.5,
                         }}
                       >
                         <input
                           type="checkbox"
                           checked={isChecked}
+                          disabled={!isAvailable}
                           onChange={() => {
                             if (isChecked) {
                               if (selectedPlacements.length > 1) {
@@ -615,12 +625,12 @@ export default function CreateAdPage() {
                   })}
                 </div>
                 <div style={{ fontSize: 11, color: "#059669", marginTop: 8, fontWeight: 600 }}>
-                  ✓ Delivering exclusively to {selectedPlacements.length} selected positions on Meta Ads Network.
+                  Delivering to {selectedAvailablePlacements.length} selected compatible placement(s).
                 </div>
               </div>
             ) : (
               <div style={{ background: "#f0fdf4", border: "1px solid #bbf7d0", borderRadius: 8, padding: "10px 12px", fontSize: 12, color: "#166534" }}>
-                ✨ <strong>Advantage+ placements active:</strong> Meta algorithmically allocates budget to the lowest-cost positions across Instagram Reels, Feed, Stories, and Audience Network.
+                ✨ <strong>Advantage+ placements active:</strong> Meta selects eligible placements across the platforms selected above.
               </div>
             )}
           </div>

@@ -273,6 +273,7 @@ export default function MetaAdsPage() {
   const [data, setData] = useState<AdsData | null>(null)
   const [accountId, setAccountId] = useState("")
   const [formId, setFormId] = useState("")
+  const [insightsDatePreset, setInsightsDatePreset] = useState("last_30d")
   const [campaignFilter, setCampaignFilter] = useState<"ALL" | "CTWA" | "WEBSITE" | "DRAFTS">("ALL")
   const [loading, setLoading] = useState(true)
   const [importing, setImporting] = useState(false)
@@ -321,10 +322,8 @@ export default function MetaAdsPage() {
   const [previewCatalogOpen, setPreviewCatalogOpen] = useState(true)
   const [savingAutomation, setSavingAutomation] = useState(false)
 
-  // Prepaid Ad Account Balance & Top-Up Modal State
+  // Meta Billing Hub link state.
   const [topUpModalOpen, setTopUpModalOpen] = useState(false)
-  const [topUpAmount, setTopUpAmount] = useState(2500)
-  const [lowBalanceAlertEnabled, setLowBalanceAlertEnabled] = useState(true)
 
   const [preflightCampaign, setPreflightCampaign] = useState<Campaign | null>(null)
   const [preflightAction, setPreflightAction] = useState<"ACTIVE" | "sync_and_run">("ACTIVE")
@@ -707,6 +706,7 @@ export default function MetaAdsPage() {
     const params = new URLSearchParams()
     if (accountId) params.set("adAccountId", accountId)
     if (formId) params.set("formId", formId)
+    params.set("datePreset", insightsDatePreset)
     fetch(`/api/meta/ads?${params.toString()}`)
       .then(async response => {
         const body = await response.json()
@@ -718,7 +718,7 @@ export default function MetaAdsPage() {
       .catch(reason => { if (active) setError(reason instanceof Error ? reason.message : "Could not load Meta Ads data.") })
       .finally(() => { if (active) setLoading(false) })
     return () => { active = false }
-  }, [accountId, formId, refresh])
+  }, [accountId, formId, insightsDatePreset, refresh])
 
   async function importLeads() {
     if (!formId) return
@@ -768,14 +768,14 @@ export default function MetaAdsPage() {
           <button
             type="button"
             onClick={() => setTopUpModalOpen(true)}
-            title="1-Click Top-up Indian Prepaid Ad Account Credit in Meta Billing Hub"
+            title="Manage payment methods and account funding in Meta Billing Hub"
             style={{
               display: "inline-flex", alignItems: "center", gap: 5, minHeight: 40,
               boxSizing: "border-box", border: "1.5px solid #f59e0b", borderRadius: 6, padding: "8px 12px",
               background: "#fffbeb", color: "#92400e", fontSize: 12, fontWeight: 700, cursor: "pointer"
             }}
           >
-            <span>💳</span> Top-Up Ad Credit
+            <span>💳</span> Meta Billing
           </button>
           {/* CLIENT AD ACCOUNT DISPLAY: Strictly locked to this client workspace */}
           {data && data.adAccounts.length === 1 ? (
@@ -799,6 +799,18 @@ export default function MetaAdsPage() {
               <span>ℹ️</span> No Ad Account assigned to this client workspace
             </div>
           ) : null}
+          <select aria-label="Insights date range" value={insightsDatePreset}
+            onChange={event => setInsightsDatePreset(event.target.value)} style={selectStyle}>
+            <option value="today">Today</option>
+            <option value="yesterday">Yesterday</option>
+            <option value="last_7d">Last 7 days</option>
+            <option value="last_14d">Last 14 days</option>
+            <option value="last_30d">Last 30 days</option>
+            <option value="last_90d">Last 90 days</option>
+            <option value="this_month">This month</option>
+            <option value="last_month">Last month</option>
+            <option value="maximum">Maximum (Meta availability)</option>
+          </select>
           <button onClick={() => setRefresh(value => value + 1)} disabled={loading}
             style={{
               minHeight: 40, border: "1px solid #cbd5d3", borderRadius: 6, padding: "8px 12px",
@@ -861,7 +873,7 @@ export default function MetaAdsPage() {
                   onClick={() => setTopUpModalOpen(true)}
                   style={{ display: "inline-flex", alignItems: "center", gap: 6, padding: "8px 13px", borderRadius: 6, background: "#16a34a", color: "#fff", fontSize: 12, fontWeight: 700, border: 0, cursor: "pointer" }}
                 >
-                  <span>💳</span> Add Funds / Top Up
+                  <span>💳</span> Manage Billing in Meta
                 </button>
               </div>
             </div>
@@ -3368,150 +3380,26 @@ export default function MetaAdsPage() {
         )
       })()}
 
-      {/* 1-CLICK INDIAN PREPAID AD ACCOUNT TOP-UP MODAL */}
+      {/* Meta owns ad-account payment and funding actions. */}
       {topUpModalOpen && (
-        <div style={{ position: "fixed", inset: 0, background: "rgba(15, 23, 42, 0.75)", backdropFilter: "blur(4px)", display: "grid", placeItems: "center", zIndex: 9999, padding: 16 }}>
-          <div style={{ background: "#fff", borderRadius: 14, width: "100%", maxWidth: 520, boxShadow: "0 20px 25px -5px rgba(0, 0, 0, 0.2)", overflow: "hidden", border: "1px solid #cbd5e1" }}>
-            <div style={{ padding: "18px 22px", background: "linear-gradient(135deg, #054640 0%, #075e54 100%)", color: "#fff", display: "flex", justifyContent: "space-between", alignItems: "center" }}>
-              <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
-                <span style={{ fontSize: 22 }}>💳</span>
-                <div>
-                  <h3 style={{ margin: 0, fontFamily: "Sora,sans-serif", fontSize: 16, fontWeight: 700 }}>
-                    Indian Prepaid Ad Account Top-Up
-                  </h3>
-                  <div style={{ fontSize: 11, color: "#86efac", marginTop: 2 }}>
-                    Meta Instant Balance Top-Up via UPI, NetBanking &amp; Cards
-                  </div>
-                </div>
-              </div>
-              <button
-                type="button"
-                onClick={() => setTopUpModalOpen(false)}
-                style={{ background: "rgba(255,255,255,0.15)", border: 0, color: "#fff", borderRadius: "50%", width: 28, height: 28, display: "grid", placeItems: "center", cursor: "pointer", fontSize: 14 }}
-              >
-                ✕
-              </button>
-            </div>
-
-            <div style={{ padding: 22, display: "grid", gap: 16 }}>
-              {/* Account summary */}
-              <div style={{ background: "#f8fafc", border: "1px solid #e2e8f0", borderRadius: 8, padding: "12px 14px", display: "flex", justifyContent: "space-between", alignItems: "center" }}>
-                <div>
-                  <div style={{ fontSize: 11, color: "#64748b" }}>Target Meta Ad Account</div>
-                  <div style={{ fontSize: 13, fontWeight: 700, color: "#0f172a", marginTop: 2 }}>
-                    {profile?.name || "Selected ad account"} (<code>{profile?.id || "Not connected"}</code>)
-                  </div>
-                </div>
-                <div style={{ textAlign: "right" }}>
-                  <div style={{ fontSize: 11, color: "#64748b" }}>Current Balance</div>
-                  <div style={{ fontSize: 14, fontWeight: 800, color: "#16a34a" }}>
-                    {formatMetaMoney(profile?.balance, profile?.currency || "INR")}
-                  </div>
-                </div>
-              </div>
-
-              {/* Amount Presets */}
-              <div>
-                <label style={{ display: "block", fontSize: 12, fontWeight: 700, color: "#334155", marginBottom: 8 }}>
-                  Select Top-Up Amount (INR)
-                </label>
-                <div style={{ display: "grid", gridTemplateColumns: "repeat(4, 1fr)", gap: 8, marginBottom: 10 }}>
-                  {[1000, 2500, 5000, 10000].map(amt => (
-                    <button
-                      key={amt}
-                      type="button"
-                      onClick={() => setTopUpAmount(amt)}
-                      style={{
-                        padding: "10px 6px",
-                        borderRadius: 8,
-                        border: topUpAmount === amt ? "2px solid #059669" : "1px solid #cbd5e1",
-                        background: topUpAmount === amt ? "#ecfdf5" : "#fff",
-                        color: topUpAmount === amt ? "#065f46" : "#1e293b",
-                        fontWeight: 700,
-                        fontSize: 13,
-                        cursor: "pointer",
-                        textAlign: "center"
-                      }}
-                    >
-                      ₹{amt.toLocaleString("en-IN")}
-                    </button>
-                  ))}
-                </div>
-
-                <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
-                  <span style={{ fontSize: 12, color: "#64748b" }}>Custom Amount:</span>
-                  <div style={{ position: "relative", flex: 1 }}>
-                    <span style={{ position: "absolute", left: 10, top: "50%", transform: "translateY(-50%)", fontWeight: 700, color: "#64748b" }}>₹</span>
-                    <input
-                      type="number"
-                      step={100}
-                      min={500}
-                      value={topUpAmount}
-                      onChange={e => setTopUpAmount(Number(e.target.value) || 0)}
-                      style={{ width: "100%", boxSizing: "border-box", padding: "8px 10px 8px 24px", border: "1px solid #cbd5e1", borderRadius: 6, fontWeight: 700, fontSize: 13 }}
-                    />
-                  </div>
-                </div>
-              </div>
-
-              {/* Extended Runway Calculation */}
-              <div style={{ background: "#f0fdf4", border: "1px solid #86efac", borderRadius: 8, padding: "10px 14px", fontSize: 12, color: "#166534" }}>
-                <strong>🚀 Estimated Runway Boost:</strong> Adding ₹{topUpAmount.toLocaleString("en-IN")} extends your active campaign delivery by about <strong>+{(topUpAmount / 999.99).toFixed(1)} days</strong> of continuous ad runtime.
-              </div>
-
-              {/* Low Balance Alert Toggle */}
-              <label style={{ display: "flex", alignItems: "center", gap: 8, fontSize: 12, color: "#334155", cursor: "pointer" }}>
-                <input
-                  type="checkbox"
-                  checked={lowBalanceAlertEnabled}
-                  onChange={e => setLowBalanceAlertEnabled(e.target.checked)}
-                />
-                <span>Alert workspace admin via WhatsApp if balance falls below <strong>₹1,000</strong></span>
-              </label>
-
-              {/* Supported Indian Payment Channels */}
-              <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", borderTop: "1px solid #e2e8f0", paddingTop: 12, fontSize: 11, color: "#64748b" }}>
-                <span>Accepted in India:</span>
-                <span style={{ fontWeight: 600, color: "#0f172a" }}>UPI &bull; NetBanking &bull; Debit / Credit Cards</span>
-              </div>
-            </div>
-
-            {/* Modal Actions */}
-            <div style={{ padding: "14px 22px", background: "#f8fafc", borderTop: "1px solid #e2e8f0", display: "flex", justifyContent: "space-between", alignItems: "center" }}>
-              <button
-                type="button"
-                onClick={() => setTopUpModalOpen(false)}
-                style={{ padding: "8px 16px", borderRadius: 6, border: "1px solid #cbd5e1", background: "#fff", color: "#475569", fontSize: 12, fontWeight: 700, cursor: "pointer" }}
-              >
-                Close
-              </button>
-              <a
-                href={profile ? `https://adsmanager.facebook.com/ads/manager/billing_hub/?act=${(profile.account_id || profile.id).replace(/^act_/, "")}&action=add_funds&amount=${topUpAmount}` : "https://business.facebook.com/latest/settings/ad-accounts"}
-                target="_blank"
-                rel="noreferrer"
-                onClick={() => {
-                  setTopUpModalOpen(false)
-                  setNotice(`Opening Meta Billing Hub for ₹${topUpAmount.toLocaleString("en-IN")} top-up...`)
-                }}
-                style={{
-                  padding: "9px 20px",
-                  borderRadius: 6,
-                  border: 0,
-                  background: "#059669",
-                  color: "#fff",
-                  fontSize: 13,
-                  fontWeight: 700,
-                  textDecoration: "none",
-                  display: "inline-flex",
-                  alignItems: "center",
-                  gap: 6,
-                  boxShadow: "0 2px 6px rgba(5, 150, 105, 0.3)"
-                }}
-              >
-                <span>💳</span> Open Meta Billing Hub (₹{topUpAmount.toLocaleString("en-IN")}) ↗
+        <div style={{ position: "fixed", inset: 0, background: "rgba(15, 23, 42, 0.75)", display: "grid", placeItems: "center", zIndex: 9999, padding: 16 }}>
+          <section role="dialog" aria-modal="true" aria-labelledby="meta-billing-title" style={{ background: "#fff", borderRadius: 12, width: "100%", maxWidth: 480, padding: 22, boxShadow: "0 20px 25px -5px rgba(0, 0, 0, 0.2)" }}>
+            <h2 id="meta-billing-title" style={{ margin: "0 0 8px", fontSize: 18, color: "#0f172a" }}>Manage Meta ad account billing</h2>
+            <p style={{ margin: "0 0 14px", fontSize: 13, color: "#475569", lineHeight: 1.6 }}>
+              {profile?.name || "Selected ad account"} · {profile?.id || "No account selected"}
+            </p>
+            <p style={{ margin: "0 0 18px", padding: 12, borderRadius: 8, background: "#eff6ff", color: "#1e3a8a", fontSize: 12, lineHeight: 1.6 }}>
+              ZKWAConnect can display the balance and check basic billing readiness. Add funds or change payment methods in Meta. Payment details are not entered or stored here.
+            </p>
+            <div style={{ display: "flex", justifyContent: "flex-end", gap: 8 }}>
+              <button type="button" onClick={() => setTopUpModalOpen(false)} style={{ padding: "9px 14px", borderRadius: 6, border: "1px solid #cbd5e1", background: "#fff", color: "#475569", fontWeight: 700, cursor: "pointer" }}>Close</button>
+              <a href={profile ? "https://adsmanager.facebook.com/ads/manager/billing_hub/?act=" + (profile.account_id || profile.id.replace(/^act_/, "")) : "https://business.facebook.com/latest/settings/ad-accounts"}
+                target="_blank" rel="noreferrer" onClick={() => { setTopUpModalOpen(false); setNotice("Opening the selected Meta ad account's billing settings...") }}
+                style={{ padding: "9px 14px", borderRadius: 6, background: "#059669", color: "#fff", fontSize: 12, fontWeight: 700, textDecoration: "none" }}>
+                Open Meta Billing Hub ↗
               </a>
             </div>
-          </div>
+          </section>
         </div>
       )}
     </div>

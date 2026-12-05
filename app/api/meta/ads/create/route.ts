@@ -91,6 +91,8 @@ const createSchema = z.object({
     specialCategory: z.enum(SPECIAL_CATEGORIES),
     audienceStrategy: z.enum(["ADVANTAGE_PLUS", "CUSTOM_AUDIENCE", "LOOKALIKE"]).optional(),
     customAudienceId: z.string().optional(),
+    placementMode: z.enum(["ADVANTAGE_PLUS", "MANUAL"]).optional(),
+    selectedPlacements: z.array(z.enum(["instagram_reels", "instagram_stories", "instagram_feed", "facebook_feed", "facebook_reels", "facebook_stories"])).max(6).optional(),
   }),
   dailyBudget: z.number().positive().max(10_000_000),
   startTime: z.string().datetime({ offset: true }).optional().or(z.literal("")),
@@ -119,6 +121,9 @@ export async function POST(request: Request) {
     const ctx = await context()
     accessToken = ctx.accessToken
     const input = createSchema.parse(await request.json())
+    const campaignTargeting = buildTargeting(input.targeting, input.adType as AdType)
+    if (input.targeting.placementMode === "MANUAL" && !(campaignTargeting as { publisher_platforms?: string[] }).publisher_platforms?.length)
+      return NextResponse.json({ error: "Choose at least one manual placement available on the selected platform." }, { status: 400 })
 
     // Enforce that client tenants cannot create ads in another client's ad account
     const accountsResult = await metaGraph<Edge<{ id: string; name?: string }>>("me/adaccounts?fields=id,name&limit=100", accessToken).catch(() => ({ data: [] }))
@@ -179,7 +184,7 @@ export async function POST(request: Request) {
       daily_budget: toMinorUnits(input.dailyBudget, account.currency || "INR"),
       billing_event: "IMPRESSIONS", optimization_goal: type.optimizationGoal, bid_strategy: "LOWEST_COST_WITHOUT_CAP",
       destination_type: type.destinationType, promoted_object: { page_id: input.pageId },
-      targeting: buildTargeting(input.targeting, input.adType as AdType),
+      targeting: campaignTargeting,
       start_time: start.toISOString(), ...(input.endTime ? { end_time: new Date(input.endTime).toISOString() } : {}),
     })
 
