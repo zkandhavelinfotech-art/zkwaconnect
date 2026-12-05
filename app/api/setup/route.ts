@@ -3,11 +3,13 @@ import crypto from "node:crypto"
 import path from "node:path"
 import { promisify } from "node:util"
 import bcrypt from "bcryptjs"
+import { PrismaMariaDb } from "@prisma/adapter-mariadb"
+import { PrismaClient } from "@/generated/prisma/client"
 import { NextRequest, NextResponse } from "next/server"
 import { z } from "zod"
 import { prisma } from "@/lib/db/prisma"
 import { DEFAULT_PLAN_FEATURES, toFeatureJson } from "@/lib/billing/features"
-import { mysqlConnectionFailure, parseMysqlConnectionString } from "@/lib/db/mysql-connection"
+import { mysqlConnectionFailure, parseMysqlConnectionString, serverDatabaseSettings, testMysqlConnection, type MySqlConnectionInput } from "@/lib/db/mysql-connection"
 import { configuredSetupToken, hasValidSetupToken } from "@/lib/setup/installer-auth"
 
 export const runtime = "nodejs"
@@ -19,6 +21,7 @@ const setupInput = z.object({
   name: z.string().trim().max(120).optional(),
   email: z.string().trim().max(191).optional(),
   password: z.string().max(200).optional(),
+  database: z.object({ host: z.string().trim().min(1).max(253), port: z.number().int().min(1).max(65535), database: z.string().trim().min(1).max(191), user: z.string().trim().min(1).max(191), password: z.string().max(512) }).optional(),
 })
 const ownerInput = z.object({
   name: z.string().trim().min(2).max(120),
@@ -68,25 +71,25 @@ const plans = [
   { name: "Enterprise", slug: "enterprise", monthlyPrice: 9999, annualPrice: 99990, maxUsers: 100, maxPhoneNumbers: 25, maxMessages: 100000 },
 ]
 
-async function createInitialPlatform(input: z.infer<typeof ownerInput>) {
+async function createInitialPlatform(db: PrismaClient, input: z.infer<typeof ownerInput>) {
   for (const plan of plans) {
-    await prisma.plan.upsert({
+    await db.plan.upsert({
       where: { slug: plan.slug }, update: {},
       create: { ...plan, features: toFeatureJson(DEFAULT_PLAN_FEATURES[plan.slug] || []), isPopular: plan.slug === "business" },
     })
   }
   const email = input.email.toLowerCase()
   const passwordHash = await bcrypt.hash(input.password, 12)
-  const user = await prisma.user.upsert({
+  const user = await db.user.upsert({
     where: { email },
     update: { name: input.name, passwordHash, passwordChangedAt: new Date(), status: "ACTIVE", adminRole: "SUPER_ADMIN" },
     create: { email, name: input.name, passwordHash, passwordChangedAt: new Date(), status: "ACTIVE", adminRole: "SUPER_ADMIN" },
   })
-  const organization = await prisma.organization.upsert({
+  const organization = await db.organization.upsert({
     where: { slug: "zkandavel-infotech" }, update: {},
     create: { name: "ZKandhavel Infotech", slug: "zkandavel-infotech", email, billingExempt: true, country: "IN", timezone: "Asia/Kolkata", currency: "INR", status: "ACTIVE" },
   })
-  await prisma.membership.upsert({
+  await db.membership.upsert({
     where: { organizationId_userId: { organizationId: organization.id, userId: user.id } },
     update: { role: "OWNER", status: "ACTIVE" },
     create: { organizationId: organization.id, userId: user.id, role: "OWNER", status: "ACTIVE" },
@@ -130,14 +133,22 @@ export async function POST(request: NextRequest) {
     if (!tokenAuthorized && !passwordAuthorized) return NextResponse.json({ error: configuredPassword
       ? "Enter the Super Admin password configured on this server, or provide its current installation key."
       : "Set a protected SUPER_ADMIN_PASSWORD in GoDaddy or configure the current INITIAL_SETUP_TOKEN before creating the owner." }, { status: 403 })
-    if (!hasValidMySqlDatabaseUrl()) return NextResponse.json({ error: "Set a valid MySQL/MariaDB DATABASE_URL with a database name before installation." }, { status: 400 })
-    try {
-      await prisma.$queryRaw`SELECT 1 AS connection_test`
-    } catch (error) {
+    const serverDatabase = serverDatabaseSettings()
+    let database: MySqlConnectionInput | null = input.database ? { ...input.database, password: input.database.password || serverDatabase.password } : null
+    if (!database) {
+      try { database = parseMysqlConnectionString((process.env.DATABASE_URL || "").trim()) } catch { /* the installer form supplies settings */ }
+    }
+    if (!database || !database.password || process.env.PRISMA_BUILD_MOCK === "1") return NextResponse.json({ error: "Enter valid MySQL host, port, database, username, and password before installation." }, { status: 400 })
+    const databaseUrl = new URL("mysql://localhost")
+    databaseUrl.hostname = database.host
+    databaseUrl.port = String(database.port || 3306)
+    databaseUrl.username = database.user
+    databaseUrl.password = database.password
+    databaseUrl.pathname = `/${database.database}`
+    try { await testMysqlConnection(database) } catch (error) {
       const failure = mysqlConnectionFailure(error)
       return NextResponse.json({ error: failure.message, databaseStatus: failure.status }, { status: 503 })
     }
-
     const owner = ownerInput.safeParse({
       name: input.name || process.env.OWNER_NAME || "",
       email: input.email || process.env.SUPER_ADMIN_EMAIL || "",
@@ -147,15 +158,17 @@ export async function POST(request: NextRequest) {
     })
     if (!owner.success) return NextResponse.json({ error: owner.error.issues[0]?.message || "Enter valid owner details and a password of at least 12 characters." }, { status: 400 })
 
+    const setupPrisma = new PrismaClient({ adapter: new PrismaMariaDb({ host: database.host, port: database.port, user: database.user, password: database.password, database: database.database, connectionLimit: 5, connectTimeout: 8000 }) })
     try {
-      if (await superAdminCount()) return NextResponse.json({ error: "Initial setup is already complete. Use the administrator login." }, { status: 409 })
-    } catch {
-      await ensureMySqlSchema()
-    }
-    if (await superAdminCount()) return NextResponse.json({ error: "Initial setup is already complete. Use the administrator login." }, { status: 409 })
-
-    await createInitialPlatform(owner.data)
-    return NextResponse.json({ ok: true, next: "/admin/login" })
+      try {
+        if (await setupPrisma.user.count({ where: { adminRole: "SUPER_ADMIN" } })) return NextResponse.json({ error: "Initial setup is already complete. Use the administrator login." }, { status: 409 })
+      } catch {
+        await runFile(process.execPath, [path.join(process.cwd(), "scripts", "migrate-mysql.mjs")], { cwd: process.cwd(), env: { ...process.env, DATABASE_URL: databaseUrl.toString() }, timeout: 120_000, maxBuffer: 1024 * 1024 })
+      }
+      if (await setupPrisma.user.count({ where: { adminRole: "SUPER_ADMIN" } })) return NextResponse.json({ error: "Initial setup is already complete. Use the administrator login." }, { status: 409 })
+      await createInitialPlatform(setupPrisma, owner.data)
+      return NextResponse.json({ ok: true, next: "/admin/login" })
+    } finally { await setupPrisma.$disconnect() }
   } catch (error) {
     const message = error instanceof z.ZodError ? error.issues[0]?.message : error instanceof Error ? error.message : "Installation failed."
     console.error("[initial setup]", error)
