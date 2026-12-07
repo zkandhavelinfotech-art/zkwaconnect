@@ -1,8 +1,10 @@
--- ZKWAConnect MySQL/MariaDB schema generated from prisma/schema.mysql.prisma.
--- phpMyAdmin: first select the target database, then use Import to run this file.
--- This file creates tables/indexes/foreign keys only; it does not create a database or users.
--- It contains no DROP statements. The app's /setup installer adds plans and creates the owner.
+-- ZKWAConnect Latest MySQL/MariaDB Production Schema (generated from prisma/schema.mysql.prisma).
+-- phpMyAdmin: select your target empty database, then use Import to execute this SQL file.
+-- Contains all 56 tables, indexes, and foreign keys with zero DROP statements.
+-- After importing, complete /setup (or npm run db:seed) to seed plans and create the Super Admin.
 
+SET NAMES utf8mb4;
+SET FOREIGN_KEY_CHECKS = 0;
 -- CreateTable
 CREATE TABLE `users` (
     `id` VARCHAR(191) NOT NULL,
@@ -1048,8 +1050,9 @@ CREATE TABLE `partner_invitations` (
     `expiresAt` DATETIME(3) NOT NULL,
     `acceptedAt` DATETIME(3) NULL,
     `createdAt` DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
-    INDEX `partner_invitations_partnerId_email_idx`(`partnerId`, `email`),
+
     UNIQUE INDEX `partner_invitations_tokenHash_key`(`tokenHash`),
+    INDEX `partner_invitations_partnerId_email_idx`(`partnerId`, `email`),
     PRIMARY KEY (`id`)
 ) DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
 
@@ -1355,6 +1358,8 @@ ALTER TABLE `partners` ADD CONSTRAINT `partners_organizationId_fkey` FOREIGN KEY
 
 -- AddForeignKey
 ALTER TABLE `partner_members` ADD CONSTRAINT `partner_members_partnerId_fkey` FOREIGN KEY (`partnerId`) REFERENCES `partners`(`id`) ON DELETE CASCADE ON UPDATE CASCADE;
+
+-- AddForeignKey
 ALTER TABLE `partner_invitations` ADD CONSTRAINT `partner_invitations_partnerId_fkey` FOREIGN KEY (`partnerId`) REFERENCES `partners`(`id`) ON DELETE CASCADE ON UPDATE CASCADE;
 
 -- AddForeignKey
@@ -1377,3 +1382,5 @@ ALTER TABLE `page_clicks` ADD CONSTRAINT `page_clicks_organizationId_fkey` FOREI
 
 -- AddForeignKey
 ALTER TABLE `page_clicks` ADD CONSTRAINT `page_clicks_pageId_fkey` FOREIGN KEY (`pageId`) REFERENCES `site_pages`(`id`) ON DELETE CASCADE ON UPDATE CASCADE;
+
+SET FOREIGN_KEY_CHECKS = 1;

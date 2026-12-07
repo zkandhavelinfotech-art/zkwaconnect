@@ -103,11 +103,13 @@ export async function GET() {
     email: (process.env.SUPER_ADMIN_EMAIL || "").trim(),
   }
   const superAdminPasswordConfigured = Boolean(configuredOwnerPassword())
-  if (!hasValidMySqlDatabaseUrl()) {
+  const settings = serverDatabaseSettings()
+  if (!hasValidMySqlDatabaseUrl() && !(settings.host && settings.database && settings.user && settings.password)) {
     return NextResponse.json({ setupRequired: true, databaseReady: false, schemaReady: false, setupKeyConfigured, ownerDefaults, superAdminPasswordConfigured,
       databaseStatus: "INVALID_URL", databaseMessage: "DATABASE_URL must be a valid MySQL/MariaDB connection URL with a database name." }, { headers: { "Cache-Control": "no-store" } })
   }
   try {
+    await testMysqlConnection(settings)
     await prisma.$queryRaw`SELECT 1 AS connection_test`
   } catch (error) {
     const failure = mysqlConnectionFailure(error)
@@ -158,7 +160,19 @@ export async function POST(request: NextRequest) {
     })
     if (!owner.success) return NextResponse.json({ error: owner.error.issues[0]?.message || "Enter valid owner details and a password of at least 12 characters." }, { status: 400 })
 
-    const setupPrisma = new PrismaClient({ adapter: new PrismaMariaDb({ host: database.host, port: database.port, user: database.user, password: database.password, database: database.database, connectionLimit: 5, connectTimeout: 8000 }) })
+    const setupPrisma = new PrismaClient({
+      adapter: new PrismaMariaDb({
+        host: database.host === "localhost" ? "127.0.0.1" : database.host,
+        port: database.port,
+        user: database.user,
+        password: database.password,
+        database: database.database,
+        allowPublicKeyRetrieval: true,
+        connectionLimit: 5,
+        connectTimeout: 8000,
+        ...(process.env.DB_SSL === "true" ? { ssl: { rejectUnauthorized: false } } : {}),
+      }),
+    })
     try {
       try {
         if (await setupPrisma.user.count({ where: { adminRole: "SUPER_ADMIN" } })) return NextResponse.json({ error: "Initial setup is already complete. Use the administrator login." }, { status: 409 })

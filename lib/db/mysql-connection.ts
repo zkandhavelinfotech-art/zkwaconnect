@@ -1,3 +1,4 @@
+import fs from "node:fs"
 import { createConnection } from "mariadb"
 
 export type MySqlConnectionInput = {
@@ -112,27 +113,60 @@ export function mysqlConnectionFailure(error: unknown) {
   }
   const code = codes.join(" ")
   const message = messages.join(" ")
+  const rawError = messages[0] || ""
+  const codeLabel = codes[0] ? ` [${codes[0]}]` : ""
   if (/P1000|ER_ACCESS_DENIED_ERROR|ER_DBACCESS_DENIED_ERROR|1044|1045/.test(code) || /access denied|authentication failed/.test(message)) {
-    return { status: "AUTH_REJECTED", message: "MySQL responded but rejected the database user or its permissions. Verify the username/password and grant that user access to this database." }
+    return { status: "AUTH_REJECTED", message: `MySQL responded but rejected the database user or its permissions${codeLabel}. Verify the username/password and grant that user access to this database.` }
   }
   if (/P1003|ER_BAD_DB_ERROR|1049/.test(code) || /unknown database|database .* does not exist/.test(message)) {
-    return { status: "DATABASE_NOT_FOUND", message: "MySQL is reachable, but the configured database name was not found. Check the database name shown in GoDaddy cPanel." }
+    return { status: "DATABASE_NOT_FOUND", message: `MySQL is reachable, but the configured database name was not found${codeLabel}. Check the database name shown in GoDaddy.` }
   }
-  if (/P1001|ECONNREFUSED|ETIMEDOUT|ENOTFOUND|EHOSTUNREACH|ECONNRESET/.test(code) || /can't reach database server|connect.*refused|timed out|getaddrinfo/.test(message)) {
-    return { status: "HOST_UNREACHABLE", message: "The app could not reach MySQL at the configured host and port. For GoDaddy cPanel, confirm the database hostname and port in cPanel and restart Node.js after changing them." }
+  if (/ER_GET_RSA_PUBLIC_KEY|SELF_SIGNED_CERT|DEPTH_ZERO_SELF_SIGNED_CERT|UNABLE_TO_VERIFY|CERT_/.test(code) || /rsa public key|self-signed|certificate|ssl|tls/.test(message)) {
+    return { status: "TLS_OR_AUTH_PLUGIN_ERROR", message: `MySQL TLS/auth handshake failed${codeLabel}: ${rawError || "enable SSL or allowPublicKeyRetrieval."}` }
   }
-  return { status: "CONNECTION_FAILED", message: "MySQL connection failed. Check DATABASE_URL in GoDaddy's protected environment, then verify the database/user exist and the user is assigned to the database." }
+  if (/P1001|ECONNREFUSED|ETIMEDOUT|ENOTFOUND|EHOSTUNREACH|ECONNRESET|ER_GET_CONNECTION_TIMEOUT/.test(code) || /can't reach database server|connect.*refused|timed out|timeout|getaddrinfo|pool timeout/.test(message)) {
+    return { status: "HOST_UNREACHABLE", message: `The app could not reach MySQL at the configured host and port${codeLabel}. Verify the database host/port, Remote MySQL / VPC access in GoDaddy, and restart Node.js after updating env vars.` }
+  }
+  return { status: "CONNECTION_FAILED", message: `MySQL connection failed${codeLabel}. Check DATABASE_URL in GoDaddy's protected environment, then verify the database/user exist and the user is assigned to the database.` }
+}
+
+function linuxMysqlSocket(host: string): string | undefined {
+  if (process.platform !== "linux" || (host !== "127.0.0.1" && host !== "localhost")) return undefined
+  for (const candidate of ["/var/lib/mysql/mysql.sock", "/var/run/mysqld/mysqld.sock", "/tmp/mysql.sock"]) {
+    try {
+      if (fs.existsSync(candidate)) return candidate
+    } catch { /* ignore */ }
+  }
+  return undefined
 }
 
 export async function testMysqlConnection(input: MySqlConnectionInput) {
-  const connection = await createConnection({
-    host: input.host,
-    port: input.port,
+  const host = input.host === "localhost" ? "127.0.0.1" : input.host
+  const socketPath = linuxMysqlSocket(host)
+  const baseConfig: Record<string, unknown> = {
+    ...(socketPath ? { socketPath } : { host, port: input.port }),
     database: input.database,
     user: input.user,
     password: input.password || undefined,
-    connectTimeout: 8000,
-  })
+    allowPublicKeyRetrieval: true,
+    connectTimeout: 6000,
+    ...(process.env.DB_SSL === "true" ? { ssl: { rejectUnauthorized: false } } : {}),
+  }
+
+  let connection
+  try {
+    connection = await createConnection(baseConfig)
+  } catch (error) {
+    const text = error instanceof Error ? error.message.toLowerCase() : ""
+    const shouldRetrySsl =
+      !baseConfig.ssl &&
+      /(ssl|tls|self-signed|certificate|secure connection|rsa public key)/.test(text)
+    if (!shouldRetrySsl) throw error
+    connection = await createConnection({
+      ...baseConfig,
+      ssl: { rejectUnauthorized: false },
+    })
+  }
   try {
     await connection.query("SELECT 1 AS connection_test")
   } finally {

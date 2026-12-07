@@ -81,12 +81,11 @@ export async function POST(request: Request) {
     return NextResponse.json({ ok: false, error: error instanceof Error ? error.message : "Enter valid MySQL connection details." }, { status: 400, headers: { "Cache-Control": "no-store" } })
   }
   try {
-    if (input.port !== 3306) throw new Error("For this setup check, use MySQL port 3306.")
     input.host = await safeConnectHost(input.host)
     await testMysqlConnection(input)
     return NextResponse.json({ ok: true, message: "MySQL connection succeeded. If these are corrected values, update GoDaddy's protected DATABASE_URL and restart Node.js before installing." }, { headers: { "Cache-Control": "no-store" } })
   } catch (error) {
-    if (error instanceof Error && /connection string|private or reserved|configured database host|port 3306/.test(error.message)) return NextResponse.json({ ok: false, error: error.message }, { status: 400, headers: { "Cache-Control": "no-store" } })
+    if (error instanceof Error && /connection string|private or reserved|configured database host/.test(error.message)) return NextResponse.json({ ok: false, error: error.message }, { status: 400, headers: { "Cache-Control": "no-store" } })
     const failure = mysqlConnectionFailure(error)
     return NextResponse.json({ ok: false, databaseStatus: failure.status, error: failure.message }, { status: 503, headers: { "Cache-Control": "no-store" } })
   }

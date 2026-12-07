@@ -78,14 +78,20 @@ function parseMySqlConfig(rawUrl: string) {
     }
   }
 
+  const useSsl =
+    process.env.DB_SSL === "true" ||
+    /[?&]ssl=(true|1|required)|[?&]ssl-mode=required|[?&]sslaccept=accept_invalid_certs/i.test(urlStr)
+
   const config: any = {
     user,
     password,
     database,
     connectionLimit: 15,
     prepareCacheLength: 0,
+    allowPublicKeyRetrieval: true,
     connectTimeout: 8000,
     acquireTimeout: 10000,
+    ...(useSsl ? { ssl: { rejectUnauthorized: false } } : {}),
   }
 
   if (socketPath) {
