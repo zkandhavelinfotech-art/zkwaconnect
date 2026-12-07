@@ -137,10 +137,10 @@ export async function GET(request: Request) {
         : {}),
       ...(mine ? { assignedUserId:member.userId } : {}),
       ...(phoneNumberId && phoneNumberId !== "ALL" ? { phoneNumberId } : {}),
-      ...(query ? { contact:{ OR:[
+      ...(query ? { OR:[{ contact:{ OR:[
         { name:{ contains:query } },
         { phone:{ contains:query.replace(/\D/g, "") || query } },
-      ] } } : {}),
+      ] } }, { messages:{ some:{ content:{ contains:query } } } }] } : {}),
     }
     const [conversations, counts, members, phoneNumbers, templates, afterHoursCount] = await Promise.all([
       prisma.conversation.findMany({
@@ -188,6 +188,20 @@ const headerMediaSchema = z.object({
 }).optional()
 
 const sendSchema = z.union([
+  z.object({
+    conversationId:z.string().min(1),
+    interactiveKind:z.enum(["BUTTONS","LIST","LOCATION_REQUEST"]),
+    body:z.string().trim().min(1).max(1024),
+    options:z.array(z.string().trim().min(1).max(24)).max(10).optional(),
+    listTitle:z.string().trim().min(1).max(24).optional(),
+    buttonText:z.string().trim().min(1).max(20).optional(),
+  }).superRefine((value,ctx)=>{
+    if(value.interactiveKind==="BUTTONS"){
+      if(!value.options?.length||value.options.length>3)ctx.addIssue({code:"custom",message:"Reply buttons need 1 to 3 options.",path:["options"]})
+      if(value.options?.some(option=>option.length>20))ctx.addIssue({code:"custom",message:"Reply button labels can be at most 20 characters.",path:["options"]})
+    }
+    if(value.interactiveKind==="LIST"&&!value.options?.length)ctx.addIssue({code:"custom",message:"Add at least one list option.",path:["options"]})
+  }),
   z.object({ conversationId:z.string().min(1), note:z.string().trim().min(1, "Write the note.").max(4096) }),
   z.object({ conversationId:z.string().min(1), text:z.string().trim().min(1).max(4096), forceSend:z.boolean().optional() }),
   z.object({
@@ -343,6 +357,24 @@ export async function POST(request: Request) {
 
     const target = { accessToken, metaPhoneNumberId: phone.phoneNumberId, to: conversation.contact.phone,
       conversationId: conversation.id, senderUserId: member.userId }
+
+    if ("interactiveKind" in input) {
+      if (conversation.channel === "INSTAGRAM") return NextResponse.json({ error:"WhatsApp interactive messages are not available for Instagram conversations." }, { status:400 })
+      const inboundAt = await lastInboundAt(conversation.id)
+      if (!inboundAt || Date.now() - inboundAt.getTime() > WINDOW_MS)
+        return NextResponse.json({ error:"WhatsApp buttons, lists, and location requests can only be sent during the 24-hour customer service window." }, { status:409 })
+      const nonce = Date.now().toString(36)
+      const interactive = input.interactiveKind === "LOCATION_REQUEST"
+        ? { type:"location_request_message", body:{ type:"text", text:input.body }, action:{ name:"send_location" } }
+        : input.interactiveKind === "BUTTONS"
+        ? { type:"button", body:{ text:input.body }, action:{ buttons:(input.options || []).map((title,index)=>({ type:"reply", reply:{ id:`inbox_${nonce}_${index+1}`, title } })) } }
+        : { type:"list", body:{ text:input.body }, action:{ button:input.buttonText || "View options", sections:[{ title:input.listTitle || "Options", rows:(input.options || []).map((title,index)=>({ id:`inbox_${nonce}_${index+1}`, title })) }] } }
+      const summary = input.interactiveKind === "LOCATION_REQUEST" ? `📍 ${input.body}` : `${input.body}\n${(input.options || []).map((title,index)=>`${index+1}. ${title}`).join("\n")}`
+      await sendAndRecord(target,{ type:"interactive", interactive },summary,{ source:"INBOX_INTERACTIVE", interactiveKind:input.interactiveKind, options:input.options || [] })
+      await prisma.conversation.update({ where:{ id:conversation.id }, data:{ flowState:Prisma.JsonNull,
+        ...(conversation.assignedUserId ? {} : { assignedUserId:member.userId }) } })
+      return NextResponse.json({ ok:true },{ status:201 })
+    }
 
     // 1. Retry failed outbound message
     if ("retryMessageId" in input) {

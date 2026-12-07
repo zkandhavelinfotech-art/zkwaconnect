@@ -29,15 +29,16 @@ export async function GET() {
     if (!organization) return NextResponse.json({ error: "Unauthorized" }, { status: 401 })
 
     await expireLapsedSubscriptions(organization.id)
-    const [subscription, pending, invoices, payments, plans] = await Promise.all([
+    const [subscription, pending, scheduled, invoices, payments, plans] = await Promise.all([
       prisma.subscription.findFirst({
-        where: { organizationId: organization.id, status: { not: "PENDING_PAYMENT" } }, include: { plan: true },
-        orderBy: { createdAt: "desc" },
+        where: { organizationId: organization.id, status: { not: "PENDING_PAYMENT" }, OR: [{ currentPeriodStart: null }, { currentPeriodStart: { lte: new Date() } }] }, include: { plan: true },
+        orderBy: { currentPeriodStart: "desc" },
       }),
       prisma.subscription.findFirst({
         where: { organizationId: organization.id, status: "PENDING_PAYMENT", invoices: { some: { status: "DUE" } } },
         include: { plan: true, invoices: { where: { status: "DUE" }, take: 1 } }, orderBy: { createdAt: "desc" },
       }),
+      prisma.subscription.findFirst({ where: { organizationId: organization.id, status: "ACTIVE", currentPeriodStart: { gt: new Date() } }, include: { plan: true }, orderBy: { currentPeriodStart: "asc" } }),
       prisma.invoice.findMany({ where: { organizationId: organization.id }, orderBy: { issuedAt: "desc" }, take: 12 }),
       prisma.payment.findMany({
         where: { organizationId: organization.id },
@@ -47,7 +48,7 @@ export async function GET() {
       prisma.plan.findMany({ where: { status: true }, orderBy: { monthlyPrice: "asc" } }),
     ])
     return NextResponse.json({
-      subscription, invoices, payments,
+      subscription, scheduled, invoices, payments,
       plans: plans.map(plan => ({ ...plan, features: featuresOf(plan) })),
       usage: await planState(organization.id).then(state => ({ limits: state.limits, usage: state.usage, active: state.active, onFree: state.onFree, internal: state.internal,
         planName: state.planName, planSlug: state.planSlug, features: state.features })),
@@ -147,8 +148,6 @@ export async function POST(request: Request) {
       price = Math.round(Number(plan.monthlyPrice) * 3 * 0.95)
     }
     if (price === null || Number(price) <= 0) return NextResponse.json({ error: `${plan.name} isn't available with ${interval === "ANNUAL" ? "yearly" : interval === "QUARTERLY" ? "quarterly" : "monthly"} billing.` }, { status: 400 })
-    if (current?.status === "ACTIVE" && Number(plan.monthlyPrice) < Number(current.plan.monthlyPrice))
-      return NextResponse.json({ error: `You're on ${current.plan.name}. Moving to a smaller plan is possible when it ends on ${current.currentPeriodEnd?.toLocaleDateString("en-IN") || "renewal"} — contact support.` }, { status: 400 })
 
     // Re-use the open invoice for the same choice; replace one for a different choice unless it's being verified.
     const openInvoice = pending?.invoices[0]
@@ -162,8 +161,9 @@ export async function POST(request: Request) {
 
     const now = new Date()
     const renewal = current?.status === "ACTIVE" && current.planId === plan.id && current.currentPeriodEnd && current.currentPeriodEnd > now
-    const periodStart = renewal ? current.currentPeriodEnd! : now
-    const description = `ZKWAConnect ${plan.name} plan — ${intervalLabel(interval)}${renewal ? " (renewal)" : ""}`
+    const downgrade = current?.status === "ACTIVE" && Number(plan.monthlyPrice) < Number(current.plan.monthlyPrice) && current.currentPeriodEnd && current.currentPeriodEnd > now
+    const periodStart = renewal || downgrade ? current.currentPeriodEnd! : now
+    const description = `ZKWAConnect ${plan.name} plan — ${intervalLabel(interval)}${renewal ? " (renewal)" : downgrade ? " (scheduled downgrade)" : ""}`
     const result = await prisma.$transaction(async tx => {
       // The abandoned choice stays PENDING_PAYMENT (never shown as the current plan); only its invoice is voided.
       if (pending) {
@@ -172,7 +172,7 @@ export async function POST(request: Request) {
       const subscription = await tx.subscription.create({
         data: {
           organizationId: organization.id, planId: plan.id, status: "PENDING_PAYMENT", billingInterval: interval,
-          startDate: now, currentPeriodStart: periodStart, currentPeriodEnd: addInterval(periodStart, interval),
+          startDate: periodStart, currentPeriodStart: periodStart, currentPeriodEnd: addInterval(periodStart, interval),
         },
       })
       const invoice = await createGstInvoice(tx, organization, subscription.id, Number(price), description)

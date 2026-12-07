@@ -32,6 +32,8 @@ export type PlanAvgAggregateOutputType = {
   maxUsers: number | null
   maxPhoneNumbers: number | null
   maxMessages: number | null
+  maxClients: number | null
+  maxAdAccounts: number | null
 }
 
 export type PlanSumAggregateOutputType = {
@@ -40,6 +42,8 @@ export type PlanSumAggregateOutputType = {
   maxUsers: number | null
   maxPhoneNumbers: number | null
   maxMessages: number | null
+  maxClients: number | null
+  maxAdAccounts: number | null
 }
 
 export type PlanMinAggregateOutputType = {
@@ -52,6 +56,8 @@ export type PlanMinAggregateOutputType = {
   maxUsers: number | null
   maxPhoneNumbers: number | null
   maxMessages: number | null
+  maxClients: number | null
+  maxAdAccounts: number | null
   isPopular: boolean | null
   status: boolean | null
   createdAt: Date | null
@@ -68,6 +74,8 @@ export type PlanMaxAggregateOutputType = {
   maxUsers: number | null
   maxPhoneNumbers: number | null
   maxMessages: number | null
+  maxClients: number | null
+  maxAdAccounts: number | null
   isPopular: boolean | null
   status: boolean | null
   createdAt: Date | null
@@ -84,6 +92,8 @@ export type PlanCountAggregateOutputType = {
   maxUsers: number
   maxPhoneNumbers: number
   maxMessages: number
+  maxClients: number
+  maxAdAccounts: number
   features: number
   isPopular: number
   status: number
@@ -99,6 +109,8 @@ export type PlanAvgAggregateInputType = {
   maxUsers?: true
   maxPhoneNumbers?: true
   maxMessages?: true
+  maxClients?: true
+  maxAdAccounts?: true
 }
 
 export type PlanSumAggregateInputType = {
@@ -107,6 +119,8 @@ export type PlanSumAggregateInputType = {
   maxUsers?: true
   maxPhoneNumbers?: true
   maxMessages?: true
+  maxClients?: true
+  maxAdAccounts?: true
 }
 
 export type PlanMinAggregateInputType = {
@@ -119,6 +133,8 @@ export type PlanMinAggregateInputType = {
   maxUsers?: true
   maxPhoneNumbers?: true
   maxMessages?: true
+  maxClients?: true
+  maxAdAccounts?: true
   isPopular?: true
   status?: true
   createdAt?: true
@@ -135,6 +151,8 @@ export type PlanMaxAggregateInputType = {
   maxUsers?: true
   maxPhoneNumbers?: true
   maxMessages?: true
+  maxClients?: true
+  maxAdAccounts?: true
   isPopular?: true
   status?: true
   createdAt?: true
@@ -151,6 +169,8 @@ export type PlanCountAggregateInputType = {
   maxUsers?: true
   maxPhoneNumbers?: true
   maxMessages?: true
+  maxClients?: true
+  maxAdAccounts?: true
   features?: true
   isPopular?: true
   status?: true
@@ -255,6 +275,8 @@ export type PlanGroupByOutputType = {
   maxUsers: number | null
   maxPhoneNumbers: number | null
   maxMessages: number | null
+  maxClients: number | null
+  maxAdAccounts: number | null
   features: runtime.JsonValue | null
   isPopular: boolean
   status: boolean
@@ -295,6 +317,8 @@ export type PlanWhereInput = {
   maxUsers?: Prisma.IntNullableFilter<"Plan"> | number | null
   maxPhoneNumbers?: Prisma.IntNullableFilter<"Plan"> | number | null
   maxMessages?: Prisma.IntNullableFilter<"Plan"> | number | null
+  maxClients?: Prisma.IntNullableFilter<"Plan"> | number | null
+  maxAdAccounts?: Prisma.IntNullableFilter<"Plan"> | number | null
   features?: Prisma.JsonNullableFilter<"Plan">
   isPopular?: Prisma.BoolFilter<"Plan"> | boolean
   status?: Prisma.BoolFilter<"Plan"> | boolean
@@ -313,6 +337,8 @@ export type PlanOrderByWithRelationInput = {
   maxUsers?: Prisma.SortOrderInput | Prisma.SortOrder
   maxPhoneNumbers?: Prisma.SortOrderInput | Prisma.SortOrder
   maxMessages?: Prisma.SortOrderInput | Prisma.SortOrder
+  maxClients?: Prisma.SortOrderInput | Prisma.SortOrder
+  maxAdAccounts?: Prisma.SortOrderInput | Prisma.SortOrder
   features?: Prisma.SortOrderInput | Prisma.SortOrder
   isPopular?: Prisma.SortOrder
   status?: Prisma.SortOrder
@@ -334,6 +360,8 @@ export type PlanWhereUniqueInput = Prisma.AtLeast<{
   maxUsers?: Prisma.IntNullableFilter<"Plan"> | number | null
   maxPhoneNumbers?: Prisma.IntNullableFilter<"Plan"> | number | null
   maxMessages?: Prisma.IntNullableFilter<"Plan"> | number | null
+  maxClients?: Prisma.IntNullableFilter<"Plan"> | number | null
+  maxAdAccounts?: Prisma.IntNullableFilter<"Plan"> | number | null
   features?: Prisma.JsonNullableFilter<"Plan">
   isPopular?: Prisma.BoolFilter<"Plan"> | boolean
   status?: Prisma.BoolFilter<"Plan"> | boolean
@@ -352,6 +380,8 @@ export type PlanOrderByWithAggregationInput = {
   maxUsers?: Prisma.SortOrderInput | Prisma.SortOrder
   maxPhoneNumbers?: Prisma.SortOrderInput | Prisma.SortOrder
   maxMessages?: Prisma.SortOrderInput | Prisma.SortOrder
+  maxClients?: Prisma.SortOrderInput | Prisma.SortOrder
+  maxAdAccounts?: Prisma.SortOrderInput | Prisma.SortOrder
   features?: Prisma.SortOrderInput | Prisma.SortOrder
   isPopular?: Prisma.SortOrder
   status?: Prisma.SortOrder
@@ -377,6 +407,8 @@ export type PlanScalarWhereWithAggregatesInput = {
   maxUsers?: Prisma.IntNullableWithAggregatesFilter<"Plan"> | number | null
   maxPhoneNumbers?: Prisma.IntNullableWithAggregatesFilter<"Plan"> | number | null
   maxMessages?: Prisma.IntNullableWithAggregatesFilter<"Plan"> | number | null
+  maxClients?: Prisma.IntNullableWithAggregatesFilter<"Plan"> | number | null
+  maxAdAccounts?: Prisma.IntNullableWithAggregatesFilter<"Plan"> | number | null
   features?: Prisma.JsonNullableWithAggregatesFilter<"Plan">
   isPopular?: Prisma.BoolWithAggregatesFilter<"Plan"> | boolean
   status?: Prisma.BoolWithAggregatesFilter<"Plan"> | boolean
@@ -394,6 +426,8 @@ export type PlanCreateInput = {
   maxUsers?: number | null
   maxPhoneNumbers?: number | null
   maxMessages?: number | null
+  maxClients?: number | null
+  maxAdAccounts?: number | null
   features?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   isPopular?: boolean
   status?: boolean
@@ -412,6 +446,8 @@ export type PlanUncheckedCreateInput = {
   maxUsers?: number | null
   maxPhoneNumbers?: number | null
   maxMessages?: number | null
+  maxClients?: number | null
+  maxAdAccounts?: number | null
   features?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   isPopular?: boolean
   status?: boolean
@@ -430,6 +466,8 @@ export type PlanUpdateInput = {
   maxUsers?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   maxPhoneNumbers?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   maxMessages?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  maxClients?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  maxAdAccounts?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   features?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   isPopular?: Prisma.BoolFieldUpdateOperationsInput | boolean
   status?: Prisma.BoolFieldUpdateOperationsInput | boolean
@@ -448,6 +486,8 @@ export type PlanUncheckedUpdateInput = {
   maxUsers?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   maxPhoneNumbers?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   maxMessages?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  maxClients?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  maxAdAccounts?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   features?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   isPopular?: Prisma.BoolFieldUpdateOperationsInput | boolean
   status?: Prisma.BoolFieldUpdateOperationsInput | boolean
@@ -466,6 +506,8 @@ export type PlanCreateManyInput = {
   maxUsers?: number | null
   maxPhoneNumbers?: number | null
   maxMessages?: number | null
+  maxClients?: number | null
+  maxAdAccounts?: number | null
   features?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   isPopular?: boolean
   status?: boolean
@@ -483,6 +525,8 @@ export type PlanUpdateManyMutationInput = {
   maxUsers?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   maxPhoneNumbers?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   maxMessages?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  maxClients?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  maxAdAccounts?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   features?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   isPopular?: Prisma.BoolFieldUpdateOperationsInput | boolean
   status?: Prisma.BoolFieldUpdateOperationsInput | boolean
@@ -500,6 +544,8 @@ export type PlanUncheckedUpdateManyInput = {
   maxUsers?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   maxPhoneNumbers?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   maxMessages?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  maxClients?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  maxAdAccounts?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   features?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   isPopular?: Prisma.BoolFieldUpdateOperationsInput | boolean
   status?: Prisma.BoolFieldUpdateOperationsInput | boolean
@@ -517,6 +563,8 @@ export type PlanCountOrderByAggregateInput = {
   maxUsers?: Prisma.SortOrder
   maxPhoneNumbers?: Prisma.SortOrder
   maxMessages?: Prisma.SortOrder
+  maxClients?: Prisma.SortOrder
+  maxAdAccounts?: Prisma.SortOrder
   features?: Prisma.SortOrder
   isPopular?: Prisma.SortOrder
   status?: Prisma.SortOrder
@@ -530,6 +578,8 @@ export type PlanAvgOrderByAggregateInput = {
   maxUsers?: Prisma.SortOrder
   maxPhoneNumbers?: Prisma.SortOrder
   maxMessages?: Prisma.SortOrder
+  maxClients?: Prisma.SortOrder
+  maxAdAccounts?: Prisma.SortOrder
 }
 
 export type PlanMaxOrderByAggregateInput = {
@@ -542,6 +592,8 @@ export type PlanMaxOrderByAggregateInput = {
   maxUsers?: Prisma.SortOrder
   maxPhoneNumbers?: Prisma.SortOrder
   maxMessages?: Prisma.SortOrder
+  maxClients?: Prisma.SortOrder
+  maxAdAccounts?: Prisma.SortOrder
   isPopular?: Prisma.SortOrder
   status?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
@@ -558,6 +610,8 @@ export type PlanMinOrderByAggregateInput = {
   maxUsers?: Prisma.SortOrder
   maxPhoneNumbers?: Prisma.SortOrder
   maxMessages?: Prisma.SortOrder
+  maxClients?: Prisma.SortOrder
+  maxAdAccounts?: Prisma.SortOrder
   isPopular?: Prisma.SortOrder
   status?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
@@ -570,19 +624,13 @@ export type PlanSumOrderByAggregateInput = {
   maxUsers?: Prisma.SortOrder
   maxPhoneNumbers?: Prisma.SortOrder
   maxMessages?: Prisma.SortOrder
+  maxClients?: Prisma.SortOrder
+  maxAdAccounts?: Prisma.SortOrder
 }
 
 export type PlanScalarRelationFilter = {
   is?: Prisma.PlanWhereInput
   isNot?: Prisma.PlanWhereInput
-}
-
-export type NullableDecimalFieldUpdateOperationsInput = {
-  set?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
-  increment?: runtime.Decimal | runtime.DecimalJsLike | number | string
-  decrement?: runtime.Decimal | runtime.DecimalJsLike | number | string
-  multiply?: runtime.Decimal | runtime.DecimalJsLike | number | string
-  divide?: runtime.Decimal | runtime.DecimalJsLike | number | string
 }
 
 export type NullableIntFieldUpdateOperationsInput = {
@@ -617,6 +665,8 @@ export type PlanCreateWithoutSubscriptionsInput = {
   maxUsers?: number | null
   maxPhoneNumbers?: number | null
   maxMessages?: number | null
+  maxClients?: number | null
+  maxAdAccounts?: number | null
   features?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   isPopular?: boolean
   status?: boolean
@@ -634,6 +684,8 @@ export type PlanUncheckedCreateWithoutSubscriptionsInput = {
   maxUsers?: number | null
   maxPhoneNumbers?: number | null
   maxMessages?: number | null
+  maxClients?: number | null
+  maxAdAccounts?: number | null
   features?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   isPopular?: boolean
   status?: boolean
@@ -667,6 +719,8 @@ export type PlanUpdateWithoutSubscriptionsInput = {
   maxUsers?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   maxPhoneNumbers?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   maxMessages?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  maxClients?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  maxAdAccounts?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   features?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   isPopular?: Prisma.BoolFieldUpdateOperationsInput | boolean
   status?: Prisma.BoolFieldUpdateOperationsInput | boolean
@@ -684,6 +738,8 @@ export type PlanUncheckedUpdateWithoutSubscriptionsInput = {
   maxUsers?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   maxPhoneNumbers?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   maxMessages?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  maxClients?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  maxAdAccounts?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   features?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   isPopular?: Prisma.BoolFieldUpdateOperationsInput | boolean
   status?: Prisma.BoolFieldUpdateOperationsInput | boolean
@@ -732,6 +788,8 @@ export type PlanSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = r
   maxUsers?: boolean
   maxPhoneNumbers?: boolean
   maxMessages?: boolean
+  maxClients?: boolean
+  maxAdAccounts?: boolean
   features?: boolean
   isPopular?: boolean
   status?: boolean
@@ -751,6 +809,8 @@ export type PlanSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extensio
   maxUsers?: boolean
   maxPhoneNumbers?: boolean
   maxMessages?: boolean
+  maxClients?: boolean
+  maxAdAccounts?: boolean
   features?: boolean
   isPopular?: boolean
   status?: boolean
@@ -768,6 +828,8 @@ export type PlanSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensio
   maxUsers?: boolean
   maxPhoneNumbers?: boolean
   maxMessages?: boolean
+  maxClients?: boolean
+  maxAdAccounts?: boolean
   features?: boolean
   isPopular?: boolean
   status?: boolean
@@ -785,6 +847,8 @@ export type PlanSelectScalar = {
   maxUsers?: boolean
   maxPhoneNumbers?: boolean
   maxMessages?: boolean
+  maxClients?: boolean
+  maxAdAccounts?: boolean
   features?: boolean
   isPopular?: boolean
   status?: boolean
@@ -792,7 +856,7 @@ export type PlanSelectScalar = {
   updatedAt?: boolean
 }
 
-export type PlanOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "name" | "slug" | "description" | "monthlyPrice" | "annualPrice" | "maxUsers" | "maxPhoneNumbers" | "maxMessages" | "features" | "isPopular" | "status" | "createdAt" | "updatedAt", ExtArgs["result"]["plan"]>
+export type PlanOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "name" | "slug" | "description" | "monthlyPrice" | "annualPrice" | "maxUsers" | "maxPhoneNumbers" | "maxMessages" | "maxClients" | "maxAdAccounts" | "features" | "isPopular" | "status" | "createdAt" | "updatedAt", ExtArgs["result"]["plan"]>
 export type PlanInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   subscriptions?: boolean | Prisma.Plan$subscriptionsArgs<ExtArgs>
   _count?: boolean | Prisma.PlanCountOutputTypeDefaultArgs<ExtArgs>
@@ -815,6 +879,8 @@ export type $PlanPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs =
     maxUsers: number | null
     maxPhoneNumbers: number | null
     maxMessages: number | null
+    maxClients: number | null
+    maxAdAccounts: number | null
     features: runtime.JsonValue | null
     isPopular: boolean
     status: boolean
@@ -1253,6 +1319,8 @@ export interface PlanFieldRefs {
   readonly maxUsers: Prisma.FieldRef<"Plan", 'Int'>
   readonly maxPhoneNumbers: Prisma.FieldRef<"Plan", 'Int'>
   readonly maxMessages: Prisma.FieldRef<"Plan", 'Int'>
+  readonly maxClients: Prisma.FieldRef<"Plan", 'Int'>
+  readonly maxAdAccounts: Prisma.FieldRef<"Plan", 'Int'>
   readonly features: Prisma.FieldRef<"Plan", 'Json'>
   readonly isPopular: Prisma.FieldRef<"Plan", 'Boolean'>
   readonly status: Prisma.FieldRef<"Plan", 'Boolean'>

@@ -61,7 +61,7 @@ export async function GET() {
     ]
     const base = appUrl || "https://<your-domain>"
     const urls = [
-      { label: "WhatsApp webhook callback URL", value: `${base}/api/webhooks/whatsapp`, where: "Meta App → WhatsApp → Configuration → Webhook (verify token = META_VERIFY_TOKEN; subscribe to messages, message_template_status_update)" },
+      { label: "WhatsApp webhook callback URL", value: `${base}/api/webhooks/whatsapp`, where: "Meta App → WhatsApp → Configuration → Webhook (verify token = META_VERIFY_TOKEN; subscribe to messages, message_template_status_update, group_lifecycle_update and group_participants_update)" },
       { label: "Facebook Login redirect URI", value: process.env.META_OAUTH_REDIRECT_URI || `${base}/api/meta/oauth/callback`, where: "Meta App → Facebook Login for Business → Settings → Valid OAuth Redirect URIs" },
       { label: "Privacy Policy URL", value: `${base}/privacy`, where: "Meta App → Settings → Basic" },
       { label: "Terms of Service URL", value: `${base}/terms`, where: "Meta App → Settings → Basic" },

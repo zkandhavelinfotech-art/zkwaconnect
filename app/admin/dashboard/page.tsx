@@ -31,6 +31,7 @@ type AdminTenant = {
   status: string
   memberships: { user: { name: string; email: string } }[]
   subscriptions: { id: string; status: string; plan: AdminPlan }[]
+  planUsage?: { planName: string | null; status: string; limits: { users: number | null; clients: number | null; adAccounts: number | null }; usage: { users: number; clients: number; adAccounts: number } }
   billingExempt?: boolean
   onboarding: { currentStep: string } | null
   wabas: { id: string; wabaId: string; name: string; status: string; metaBusinessId?: string | null; phoneNumbers: { id?: string; phoneNumber: string; phoneNumberId?: string; displayName?: string | null; status: string; qualityRating: string | null; verificationStatus?: string | null }[] }[]
@@ -566,6 +567,7 @@ export default function AdminDashboard() {
                     {plans.map(plan => <option key={plan.id} value={plan.id}>{plan.name} · ₹{Number(plan.monthlyPrice).toLocaleString("en-IN")}/mo</option>)}
                   </select>
                   <div style={{color:"rgba(255,255,255,.4)",marginTop:4}}>Now: {tenant.subscriptions[0]?.plan.name || "None"}</div>
+                  {tenant.planUsage && <div style={{color:"rgba(255,255,255,.55)",fontSize:10,marginTop:5}}>Usage · {tenant.planUsage.usage.users}/{tenant.planUsage.limits.users ?? "∞"} users · {tenant.planUsage.usage.clients}/{tenant.planUsage.limits.clients ?? "∞"} clients · {tenant.planUsage.usage.adAccounts}/{tenant.planUsage.limits.adAccounts ?? "∞"} ad accounts</div>}
                 </td>
                 <td style={{padding:14}}>
                   <div style={{display:"flex",flexWrap:"wrap",gap:6}}>

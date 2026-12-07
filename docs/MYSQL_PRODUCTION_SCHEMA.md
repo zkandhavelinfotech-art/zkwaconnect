@@ -15,10 +15,10 @@ ZKWAConnect supports PostgreSQL for development/hosted deployments and MySQL or 
 
 1. Use a controlled maintenance window if the change affects large tables.
 2. Create a complete cPanel/phpMyAdmin database backup and verify that it can be downloaded.
-3. Confirm `.env` contains the production MySQL URL:
+3. Confirm the **GoDaddy Node.js app environment** contains the production MySQL URL. An arbitrarily named file such as `.env.production.example1` is not automatically loaded by the app or the migration commands:
 
    ```env
-   DATABASE_URL=mysql://CPANEL_USER:URL_ENCODED_PASSWORD@127.0.0.1:3306/CPANEL_DATABASE
+   DATABASE_URL=mysql://CPANEL_USER:URL_ENCODED_PASSWORD@localhost:3306/CPANEL_DATABASE
    ```
 
 4. Validate both provider schemas:
@@ -30,7 +30,7 @@ ZKWAConnect supports PostgreSQL for development/hosted deployments and MySQL or 
 5. Check connectivity without printing the password:
 
    ```bash
-   npm run db:test
+   npm run db:check:mysql
    ```
 
 ## Empty database
@@ -38,8 +38,10 @@ ZKWAConnect supports PostgreSQL for development/hosted deployments and MySQL or 
 Choose one method:
 
 ```bash
-npm run db:migrate:mysql
+DOTENV_CONFIG_PATH=.env.production.example1 npm run db:migrate:mysql
 ```
+
+Run this in GoDaddy Terminal on the production host. The `DOTENV_CONFIG_PATH` prefix is only needed if the credentials exist in that specially named file; it tells dotenv which file the CLI should load. For credentials entered in cPanel's Node.js App environment, run `npm run db:migrate:mysql` without the prefix. A localhost database connection from a developer machine is a different database.
 
 Or select the empty database in phpMyAdmin and import `prisma/schema-mysql.sql` once. Do not import the complete bootstrap file over a populated database.
 

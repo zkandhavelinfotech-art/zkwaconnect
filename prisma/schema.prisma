@@ -162,6 +162,8 @@ model Organization {
   billingPostalCode    String?
   billingStateCode     String?
   walletBalance        Decimal            @default(0) @db.Decimal(14, 4)
+  // Agency-managed monthly advertising budget target/limit (in the workspace currency).
+  agencyMonthlyBudget  Decimal?           @db.Decimal(14, 2)
   // DIRECT | PLATFORM_FEE | RESELLER — null means the platform default (set by super admin)
   // Internal workspace (the platform owner's own company or managed clients): all features, no limits, no plan or charges
   billingExempt        Boolean            @default(false)
@@ -181,6 +183,7 @@ model Organization {
   memberships        Membership[]
   oauthStates        OAuthState[]
   metaConnections    MetaConnection[]
+  googleAdsConnection GoogleAdsConnection?
   wabas              Waba[]
   onboarding         Onboarding?
   subscriptions      Subscription[]
@@ -258,6 +261,20 @@ model MetaConnection {
 
   @@index([organizationId])
   @@map("meta_connections")
+}
+
+model GoogleAdsConnection {
+  id                   String       @id @default(cuid())
+  organizationId       String       @unique
+  googleEmail          String?
+  refreshTokenEncrypted String      @db.Text
+  customerIds          Json
+  status               String       @default("CONNECTED")
+  connectedAt          DateTime     @default(now())
+  updatedAt            DateTime     @updatedAt
+  organization         Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+
+  @@map("google_ads_connections")
 }
 
 model Waba {
@@ -344,6 +361,8 @@ model Plan {
   maxUsers        Int?
   maxPhoneNumbers Int?
   maxMessages     Int?
+  maxClients      Int?
+  maxAdAccounts   Int?
   features        Json?
   // Shown with a "Most popular" badge on plan cards
   isPopular       Boolean        @default(false)
@@ -1188,7 +1207,9 @@ model Partner {
   createdAt         DateTime        @default(now())
   updatedAt         DateTime        @updatedAt
   members           PartnerMember[]
+  invitations       PartnerInvitation[]
   ledger            PartnerLedger[]
+  reportSchedules   AgencyReportSchedule[]
 
   organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
 
@@ -1200,12 +1221,34 @@ model PartnerMember {
   partnerId String
   userId    String
   role      String   @default("OWNER")
+  clientScope Json?
+  accountScope Json?
+  permissions Json?
+  alertPreferences Json?
   createdAt DateTime @default(now())
   partner   Partner  @relation(fields: [partnerId], references: [id], onDelete: Cascade)
 
   @@unique([partnerId, userId])
   @@index([userId])
   @@map("partner_members")
+}
+
+model PartnerInvitation {
+  id          String   @id @default(cuid())
+  partnerId   String
+  email       String
+  role        String
+  permissions Json?
+  tokenHash   String   @unique
+  clientScope Json?
+  accountScope Json?
+  expiresAt   DateTime
+  acceptedAt  DateTime?
+  createdAt   DateTime @default(now())
+  partner     Partner  @relation(fields: [partnerId], references: [id], onDelete: Cascade)
+
+  @@index([partnerId, email])
+  @@map("partner_invitations")
 }
 
 // Partner money: TOPUP (+), PLAN (− wholesale purchase), COMMISSION (+ earned), PAYOUT (− paid out), ADJUSTMENT (±)
@@ -1223,6 +1266,30 @@ model PartnerLedger {
 
   @@index([partnerId, createdAt])
   @@map("partner_ledger")
+}
+
+model AgencyReportSchedule {
+  id         String   @id @default(cuid())
+  partnerId  String
+  email      String
+  format     String   @default("PDF")
+  frequency  String
+  hourUtc    Int      @default(9)
+  dayOfWeek  Int?
+  dayOfMonth Int?
+  clientId   String?
+  platform   String   @default("ALL")
+  status     String   @default("ACTIVE")
+  nextRunAt  DateTime
+  lastRunAt  DateTime?
+  lastError  String?  @db.Text
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+  partner    Partner  @relation(fields: [partnerId], references: [id], onDelete: Cascade)
+
+  @@index([status, nextRunAt])
+  @@index([partnerId, createdAt])
+  @@map("agency_report_schedules")
 }
 
 // WhatsApp Page Builder: mini-websites, link-in-bio pages and campaign landing pages where every button opens a

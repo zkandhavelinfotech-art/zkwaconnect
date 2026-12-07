@@ -1,6 +1,7 @@
 "use client"
 import { useCallback, useEffect, useRef, useState } from "react"
 import { ProductPicker } from "@/components/inbox/ProductPicker"
+import { InteractiveMessageComposer } from "@/components/inbox/InteractiveMessageComposer"
 import { SendPaymentLinkModal } from "@/components/commerce/SendPaymentLinkModal"
 
 type Status = "OPEN"|"PENDING"|"RESOLVED"|"AFTER_HOURS"
@@ -104,6 +105,7 @@ export default function InboxPage() {
   const [file,setFile] = useState<File|null>(null)
   const [quickOpen,setQuickOpen] = useState(false)
   const [productsOpen,setProductsOpen] = useState(false)
+  const [interactiveOpen,setInteractiveOpen] = useState(false)
   const [paymentModalOpen,setPaymentModalOpen] = useState(false)
   const [accessIssue,setAccessIssue] = useState<AccessIssue|null>(null)
   const fileRef = useRef<HTMLInputElement>(null)
@@ -396,7 +398,7 @@ export default function InboxPage() {
             </button>
           </div>
 
-          <input aria-label="Search conversations" value={search} onChange={event=>setSearch(event.target.value)} placeholder="🔍 Search name or number"
+          <input aria-label="Search conversations by contact or message" value={search} onChange={event=>setSearch(event.target.value)} placeholder="🔍 Search name, number or message"
             style={{width:"100%",boxSizing:"border-box",border:"1px solid #e2e8f0",borderRadius:8,padding:"8px 12px",fontSize:13,outline:"none"}}/>
           <div style={{display:"grid",gridTemplateColumns:"repeat(5, 1fr)",gap:3,marginTop:8}}>
             {(["OPEN","AFTER_HOURS","PENDING","RESOLVED","ALL"] as const).map(item=>{
@@ -859,6 +861,11 @@ export default function InboxPage() {
               </div>}
               {mode==="reply"&&productsOpen&&selectedId&&<ProductPicker conversationId={selectedId} onClose={()=>setProductsOpen(false)}
                 onSent={()=>{setProductsOpen(false);if(selectedId)loadDetail(selectedId).catch(()=>null)}}/>}
+              {mode==="reply"&&interactiveOpen&&<InteractiveMessageComposer onClose={()=>setInteractiveOpen(false)} onSend={async payload=>{
+                const sent=await send(payload)
+                if(!sent)setInteractiveOpen(false)
+                return sent
+              }}/>}
               {file&&<div style={{display:"flex",alignItems:"center",gap:8,background:"#f0fdf4",border:"1px solid #bbf7d0",borderRadius:8,padding:"6px 10px",marginBottom:8,fontSize:12}}>
                 📎 <strong style={{overflow:"hidden",textOverflow:"ellipsis",whiteSpace:"nowrap"}}>{file.name}</strong>
                 <span style={{color:"#64748b"}}>{(file.size/1024/1024).toFixed(1)} MB · the text below becomes the caption</span>
@@ -911,6 +918,7 @@ export default function InboxPage() {
                   <button onClick={()=>setShowTemplates(true)} style={{border:"1px solid #e2e8f0",borderRadius:6,background:"#f8fafc",padding:"3px 9px",fontSize:11,color:"#475569",cursor:"pointer"}}>📋 Template</button>
                   <button onClick={()=>setProductsOpen(value=>!value)} style={{border:"1px solid #e2e8f0",borderRadius:6,background:"#f8fafc",padding:"3px 9px",fontSize:11,color:"#475569",cursor:"pointer"}}>🛍️ Products</button>
                   <button onClick={()=>setPaymentModalOpen(true)} style={{border:"1.5px solid #86efac",borderRadius:6,background:"#f0fdf4",padding:"3px 9px",fontSize:11,color:"#166534",fontWeight:700,cursor:"pointer"}}>💳 Pay Link</button>
+                  {conversation.channel!=="INSTAGRAM"&&detail.windowOpen&&<button onClick={()=>setInteractiveOpen(true)} style={{border:"1px solid #e2e8f0",borderRadius:6,background:"#f8fafc",padding:"3px 9px",fontSize:11,color:"#475569",cursor:"pointer"}}>☷ Interactive</button>}
                   <button onClick={()=>setQuickOpen(value=>!value)} style={{border:"1px solid #e2e8f0",borderRadius:6,background:"#f8fafc",padding:"3px 9px",fontSize:11,color:"#475569",cursor:"pointer"}}>
                     ⚡ Quick replies{detail.quickReplies.length?` (${detail.quickReplies.length})`:""}</button>
                 </span>

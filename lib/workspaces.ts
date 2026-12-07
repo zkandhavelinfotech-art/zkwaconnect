@@ -1,6 +1,6 @@
 import { prisma } from "@/lib/db/prisma"
 import { isCompanyEmail } from "@/lib/company"
-import { TRIAL_DAYS } from "@/lib/billing/reminders"
+import { getBillingSettings } from "@/lib/billing/settings"
 
 async function uniqueSlug(base: string, db: any = prisma): Promise<string> {
   const slug = base.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 48) || "workspace"
@@ -57,7 +57,7 @@ export async function createWorkspace(userId: string, input: WorkspaceRegistrati
   const trialPlan = internal ? null
     : await db.plan.findFirst({ where: { slug: "business", status: true } }) || await db.plan.findUnique({ where: { slug: "starter" } })
   if (trialPlan) {
-    const trialEnd = new Date(Date.now() + TRIAL_DAYS * 86_400_000)
+    const trialEnd = new Date(Date.now() + (await getBillingSettings()).trialDays * 86_400_000)
     await db.subscription.create({ data: { organizationId: organization.id, planId: trialPlan.id, status: "TRIAL",
       startDate: new Date(), trialEndsAt: trialEnd, currentPeriodStart: new Date(), currentPeriodEnd: trialEnd } })
   }

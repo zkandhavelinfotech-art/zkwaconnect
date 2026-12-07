@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server"
-import { forgetPlanCache } from "@/lib/billing/limits"
+import { forgetPlanCache, planState } from "@/lib/billing/limits"
 import { z } from "zod"
 import { prisma }        from "@/lib/db/prisma"
 import { getSession }    from "@/lib/auth/session"
@@ -68,7 +68,11 @@ export async function GET(req: Request) {
         select: { id:true, metadata:true, createdAt:true },
       }),
     ])
-    return NextResponse.json({ organizations, plans, signupRequests, total, page, pages: Math.ceil(total / limit) })
+    const withUsage = await Promise.all(organizations.map(async organization => {
+      const state = await planState(organization.id)
+      return { ...organization, planUsage: { planName: state.planName, status: state.status, limits: state.limits, usage: state.usage } }
+    }))
+    return NextResponse.json({ organizations: withUsage, plans, signupRequests, total, page, pages: Math.ceil(total / limit) })
   } catch (e) {
     return NextResponse.json({ error: e instanceof Error ? e.message : "Forbidden" }, { status: 403 })
   }

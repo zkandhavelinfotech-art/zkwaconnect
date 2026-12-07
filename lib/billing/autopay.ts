@@ -4,21 +4,21 @@ import { createGstInvoice } from "@/lib/billing/invoices"
 import { forgetPlanCache } from "@/lib/billing/limits"
 import { notifyWorkspace } from "@/lib/payments/notify"
 import { accrueCommission } from "@/lib/partners/partners"
+import { getBillingSettings, updateBillingSettings } from "./settings"
 
 // Automatic plan renewal with Razorpay Subscriptions (the platform's own Razorpay account): the customer approves
 // a UPI AutoPay mandate or card once; every charge arrives as subscription.charged → GST invoice + payment + plan extended.
 // Direct UPI can't debit automatically, so it stays the manual alternative.
 
-const SETTING = "billing_options"
-export type BillingOptions = { autopay: boolean }
+export type BillingOptions = { autopay: boolean; trialDays: number }
 
 export async function billingOptions(): Promise<BillingOptions> {
-  const row = await prisma.platformSetting.findUnique({ where: { key: SETTING } })
-  return { autopay: Boolean((row?.value as Partial<BillingOptions> | undefined)?.autopay) }
+  return getBillingSettings()
 }
-export async function saveBillingOptions(value: BillingOptions) {
-  await prisma.platformSetting.upsert({ where: { key: SETTING }, update: { value }, create: { key: SETTING, value } })
+export async function saveBillingOptions(value: Partial<BillingOptions>) {
+  await updateBillingSettings(value)
 }
+export async function configuredTrialDays() { return (await billingOptions()).trialDays }
 export const razorpayConfigured = () => Boolean(process.env.RAZORPAY_KEY_ID && process.env.RAZORPAY_KEY_SECRET)
 export async function autopayAvailable() { return razorpayConfigured() && (await billingOptions()).autopay }
 

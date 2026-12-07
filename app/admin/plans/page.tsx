@@ -3,7 +3,7 @@ import { useEffect, useState } from "react"
 
 type Feature = { key: string; label: string; group: string; description: string }
 type Plan = { id: string; slug: string; name: string; description: string | null; monthlyPrice: number; annualPrice: number | null; maxUsers: number | null
-  maxPhoneNumbers: number | null; maxMessages: number | null; isPopular: boolean; status: boolean; features: string[]; workspaces: number }
+  maxPhoneNumbers: number | null; maxMessages: number | null; maxClients: number | null; maxAdAccounts: number | null; isPopular: boolean; status: boolean; features: string[]; workspaces: number }
 
 const bg = "#0f172a", muted = "rgba(255,255,255,.5)"
 const panel: React.CSSProperties = { background: "#172235", border: "1px solid rgba(255,255,255,.08)", borderRadius: 8, padding: 18, marginBottom: 16 }
@@ -18,7 +18,7 @@ export default function AdminPlansPage() {
   const [notice, setNotice] = useState("")
   const [company, setCompany] = useState<{ emails: { email: string; account: { name: string } | null }[]; internal: { id: string; name: string }[] } | null>(null)
   const [emailsText, setEmailsText] = useState("")
-  const [payOptions, setPayOptions] = useState<{ autopay: boolean; razorpayConfigured: boolean; upiConfigured: boolean; webhook: string } | null>(null)
+  const [payOptions, setPayOptions] = useState<{ autopay: boolean; trialDays: number; razorpayConfigured: boolean; upiConfigured: boolean; webhook: string } | null>(null)
 
   async function load() {
     const response = await fetch("/api/admin/plans")
@@ -35,6 +35,13 @@ export default function AdminPlansPage() {
   async function setAutopay(autopay: boolean) {
     setError(""); setNotice("")
     const response = await fetch("/api/admin/billing-options", { method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ autopay }) })
+    const body = await response.json()
+    if (!response.ok) { setError(body.error); return }
+    setNotice(body.message); loadPayOptions()
+  }
+  async function setTrialDays(trialDays: number) {
+    setError(""); setNotice("")
+    const response = await fetch("/api/admin/billing-options", { method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ trialDays }) })
     const body = await response.json()
     if (!response.ok) { setError(body.error); return }
     setNotice(body.message); loadPayOptions()
@@ -97,17 +104,20 @@ export default function AdminPlansPage() {
         <input type="checkbox" checked={payOptions.autopay} disabled={!payOptions.razorpayConfigured} onChange={event => setAutopay(event.target.checked)} />
         Automatic renewal with Razorpay (UPI AutoPay mandate or card){!payOptions.razorpayConfigured && <span style={{ color: "#fcd34d" }}> — set RAZORPAY_KEY_ID / RAZORPAY_KEY_SECRET first</span>}
       </label>
+      <label style={{ display: "flex", gap: 8, alignItems: "center", fontSize: 13, marginTop: 12 }}>Free trial length (days)
+        <input type="number" min={1} max={365} value={payOptions.trialDays} onChange={event => setPayOptions({ ...payOptions, trialDays: Number(event.target.value) || 1 })} onBlur={() => setTrialDays(payOptions.trialDays)} style={{ ...input, width: 90 }} />
+      </label>
       {payOptions.autopay && <p style={{ fontSize: 12, color: muted, margin: "8px 0 0" }}>Razorpay Dashboard → Webhooks → <code>{payOptions.webhook}</code> with events subscription.charged, subscription.halted, subscription.cancelled, subscription.completed and payment_link.paid (secret = RAZORPAY_WEBHOOK_SECRET). Subscriptions must be enabled on your Razorpay account.</p>}
     </section>}
 
     {!editing ? <section style={{ ...panel, padding: 0, overflowX: "auto" }}>
-      <table style={{ width: "100%", minWidth: 760, borderCollapse: "collapse", fontSize: 13, textAlign: "left" }}>
-        <thead style={{ color: muted, fontSize: 12 }}><tr>{["Plan", "Price / month", "Users", "Numbers", "Messages / mo", "Features", "Workspaces", ""].map(text => <th key={text} style={{ padding: "10px 14px", fontWeight: 600 }}>{text}</th>)}</tr></thead>
+      <table style={{ width: "100%", minWidth: 940, borderCollapse: "collapse", fontSize: 13, textAlign: "left" }}>
+        <thead style={{ color: muted, fontSize: 12 }}><tr>{["Plan", "Price / month", "Users", "Numbers", "Messages / mo", "Clients", "Ad accounts", "Features", "Workspaces", ""].map(text => <th key={text} style={{ padding: "10px 14px", fontWeight: 600 }}>{text}</th>)}</tr></thead>
         <tbody>{plans.map(plan => <tr key={plan.id} style={{ borderTop: "1px solid rgba(255,255,255,.07)", opacity: plan.status ? 1 : .5 }}>
           <td style={{ padding: "10px 14px", fontWeight: 700 }}>{plan.name}{plan.isPopular ? " ⭐" : ""}{!plan.status && <span style={{ color: "#fca5a5", fontWeight: 400 }}> (hidden)</span>}<div style={{ fontSize: 11, color: muted }}>{plan.slug}</div></td>
           <td style={{ padding: "10px 14px" }}>₹{plan.monthlyPrice.toLocaleString("en-IN")}</td>
           <td style={{ padding: "10px 14px" }}>{plan.maxUsers ?? "∞"}</td><td style={{ padding: "10px 14px" }}>{plan.maxPhoneNumbers ?? "∞"}</td>
-          <td style={{ padding: "10px 14px" }}>{plan.maxMessages?.toLocaleString("en-IN") ?? "∞"}</td><td style={{ padding: "10px 14px" }}>{plan.features.length} / {features.length}</td>
+          <td style={{ padding: "10px 14px" }}>{plan.maxMessages?.toLocaleString("en-IN") ?? "∞"}</td><td style={{ padding: "10px 14px" }}>{plan.maxClients ?? "∞"}</td><td style={{ padding: "10px 14px" }}>{plan.maxAdAccounts ?? "∞"}</td><td style={{ padding: "10px 14px" }}>{plan.features.length} / {features.length}</td>
           <td style={{ padding: "10px 14px" }}>{plan.workspaces}</td>
           <td style={{ padding: "10px 14px" }}><button onClick={() => setEditing(plan)} style={{ ...btn, padding: "6px 12px" }}>Edit</button></td>
         </tr>)}</tbody>
@@ -121,6 +131,8 @@ export default function AdminPlansPage() {
         <label style={{ fontSize: 12, color: muted }}>Users (blank = unlimited)<input type="number" min={0} value={editing.maxUsers ?? ""} onChange={event => set({ maxUsers: num(event.target.value) })} style={input} /></label>
         <label style={{ fontSize: 12, color: muted }}>WhatsApp numbers<input type="number" min={0} value={editing.maxPhoneNumbers ?? ""} onChange={event => set({ maxPhoneNumbers: num(event.target.value) })} style={input} /></label>
         <label style={{ fontSize: 12, color: muted }}>Messages / month<input type="number" min={0} value={editing.maxMessages ?? ""} onChange={event => set({ maxMessages: num(event.target.value) })} style={input} /></label>
+        <label style={{ fontSize: 12, color: muted }}>Agency clients (blank = unlimited)<input type="number" min={0} value={editing.maxClients ?? ""} onChange={event => set({ maxClients: num(event.target.value) })} style={input} /></label>
+        <label style={{ fontSize: 12, color: muted }}>Connected ad accounts (blank = unlimited)<input type="number" min={0} value={editing.maxAdAccounts ?? ""} onChange={event => set({ maxAdAccounts: num(event.target.value) })} style={input} /></label>
       </div>
       <label style={{ display: "block", fontSize: 12, color: muted, marginTop: 10 }}>Short description<input value={editing.description || ""} maxLength={200} onChange={event => set({ description: event.target.value || null })} style={input} /></label>
       <div style={{ display: "flex", gap: 18, margin: "12px 0", fontSize: 13 }}>

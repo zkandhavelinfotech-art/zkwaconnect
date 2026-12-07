@@ -45,6 +45,10 @@ export type PartnerMemberCountAggregateOutputType = {
   partnerId: number
   userId: number
   role: number
+  clientScope: number
+  accountScope: number
+  permissions: number
+  alertPreferences: number
   createdAt: number
   _all: number
 }
@@ -71,6 +75,10 @@ export type PartnerMemberCountAggregateInputType = {
   partnerId?: true
   userId?: true
   role?: true
+  clientScope?: true
+  accountScope?: true
+  permissions?: true
+  alertPreferences?: true
   createdAt?: true
   _all?: true
 }
@@ -152,6 +160,10 @@ export type PartnerMemberGroupByOutputType = {
   partnerId: string
   userId: string
   role: string
+  clientScope: runtime.JsonValue | null
+  accountScope: runtime.JsonValue | null
+  permissions: runtime.JsonValue | null
+  alertPreferences: runtime.JsonValue | null
   createdAt: Date
   _count: PartnerMemberCountAggregateOutputType | null
   _min: PartnerMemberMinAggregateOutputType | null
@@ -181,6 +193,10 @@ export type PartnerMemberWhereInput = {
   partnerId?: Prisma.StringFilter<"PartnerMember"> | string
   userId?: Prisma.StringFilter<"PartnerMember"> | string
   role?: Prisma.StringFilter<"PartnerMember"> | string
+  clientScope?: Prisma.JsonNullableFilter<"PartnerMember">
+  accountScope?: Prisma.JsonNullableFilter<"PartnerMember">
+  permissions?: Prisma.JsonNullableFilter<"PartnerMember">
+  alertPreferences?: Prisma.JsonNullableFilter<"PartnerMember">
   createdAt?: Prisma.DateTimeFilter<"PartnerMember"> | Date | string
   partner?: Prisma.XOR<Prisma.PartnerScalarRelationFilter, Prisma.PartnerWhereInput>
 }
@@ -190,6 +206,10 @@ export type PartnerMemberOrderByWithRelationInput = {
   partnerId?: Prisma.SortOrder
   userId?: Prisma.SortOrder
   role?: Prisma.SortOrder
+  clientScope?: Prisma.SortOrderInput | Prisma.SortOrder
+  accountScope?: Prisma.SortOrderInput | Prisma.SortOrder
+  permissions?: Prisma.SortOrderInput | Prisma.SortOrder
+  alertPreferences?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   partner?: Prisma.PartnerOrderByWithRelationInput
 }
@@ -203,6 +223,10 @@ export type PartnerMemberWhereUniqueInput = Prisma.AtLeast<{
   partnerId?: Prisma.StringFilter<"PartnerMember"> | string
   userId?: Prisma.StringFilter<"PartnerMember"> | string
   role?: Prisma.StringFilter<"PartnerMember"> | string
+  clientScope?: Prisma.JsonNullableFilter<"PartnerMember">
+  accountScope?: Prisma.JsonNullableFilter<"PartnerMember">
+  permissions?: Prisma.JsonNullableFilter<"PartnerMember">
+  alertPreferences?: Prisma.JsonNullableFilter<"PartnerMember">
   createdAt?: Prisma.DateTimeFilter<"PartnerMember"> | Date | string
   partner?: Prisma.XOR<Prisma.PartnerScalarRelationFilter, Prisma.PartnerWhereInput>
 }, "id" | "partnerId_userId">
@@ -212,6 +236,10 @@ export type PartnerMemberOrderByWithAggregationInput = {
   partnerId?: Prisma.SortOrder
   userId?: Prisma.SortOrder
   role?: Prisma.SortOrder
+  clientScope?: Prisma.SortOrderInput | Prisma.SortOrder
+  accountScope?: Prisma.SortOrderInput | Prisma.SortOrder
+  permissions?: Prisma.SortOrderInput | Prisma.SortOrder
+  alertPreferences?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   _count?: Prisma.PartnerMemberCountOrderByAggregateInput
   _max?: Prisma.PartnerMemberMaxOrderByAggregateInput
@@ -226,6 +254,10 @@ export type PartnerMemberScalarWhereWithAggregatesInput = {
   partnerId?: Prisma.StringWithAggregatesFilter<"PartnerMember"> | string
   userId?: Prisma.StringWithAggregatesFilter<"PartnerMember"> | string
   role?: Prisma.StringWithAggregatesFilter<"PartnerMember"> | string
+  clientScope?: Prisma.JsonNullableWithAggregatesFilter<"PartnerMember">
+  accountScope?: Prisma.JsonNullableWithAggregatesFilter<"PartnerMember">
+  permissions?: Prisma.JsonNullableWithAggregatesFilter<"PartnerMember">
+  alertPreferences?: Prisma.JsonNullableWithAggregatesFilter<"PartnerMember">
   createdAt?: Prisma.DateTimeWithAggregatesFilter<"PartnerMember"> | Date | string
 }
 
@@ -233,6 +265,10 @@ export type PartnerMemberCreateInput = {
   id?: string
   userId: string
   role?: string
+  clientScope?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  accountScope?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  permissions?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  alertPreferences?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   createdAt?: Date | string
   partner: Prisma.PartnerCreateNestedOneWithoutMembersInput
 }
@@ -242,6 +278,10 @@ export type PartnerMemberUncheckedCreateInput = {
   partnerId: string
   userId: string
   role?: string
+  clientScope?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  accountScope?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  permissions?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  alertPreferences?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   createdAt?: Date | string
 }
 
@@ -249,6 +289,10 @@ export type PartnerMemberUpdateInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   userId?: Prisma.StringFieldUpdateOperationsInput | string
   role?: Prisma.StringFieldUpdateOperationsInput | string
+  clientScope?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  accountScope?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  permissions?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  alertPreferences?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   partner?: Prisma.PartnerUpdateOneRequiredWithoutMembersNestedInput
 }
@@ -258,6 +302,10 @@ export type PartnerMemberUncheckedUpdateInput = {
   partnerId?: Prisma.StringFieldUpdateOperationsInput | string
   userId?: Prisma.StringFieldUpdateOperationsInput | string
   role?: Prisma.StringFieldUpdateOperationsInput | string
+  clientScope?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  accountScope?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  permissions?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  alertPreferences?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
@@ -266,6 +314,10 @@ export type PartnerMemberCreateManyInput = {
   partnerId: string
   userId: string
   role?: string
+  clientScope?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  accountScope?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  permissions?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  alertPreferences?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   createdAt?: Date | string
 }
 
@@ -273,6 +325,10 @@ export type PartnerMemberUpdateManyMutationInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   userId?: Prisma.StringFieldUpdateOperationsInput | string
   role?: Prisma.StringFieldUpdateOperationsInput | string
+  clientScope?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  accountScope?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  permissions?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  alertPreferences?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
@@ -281,6 +337,10 @@ export type PartnerMemberUncheckedUpdateManyInput = {
   partnerId?: Prisma.StringFieldUpdateOperationsInput | string
   userId?: Prisma.StringFieldUpdateOperationsInput | string
   role?: Prisma.StringFieldUpdateOperationsInput | string
+  clientScope?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  accountScope?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  permissions?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  alertPreferences?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
@@ -304,6 +364,10 @@ export type PartnerMemberCountOrderByAggregateInput = {
   partnerId?: Prisma.SortOrder
   userId?: Prisma.SortOrder
   role?: Prisma.SortOrder
+  clientScope?: Prisma.SortOrder
+  accountScope?: Prisma.SortOrder
+  permissions?: Prisma.SortOrder
+  alertPreferences?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
 }
 
@@ -369,6 +433,10 @@ export type PartnerMemberCreateWithoutPartnerInput = {
   id?: string
   userId: string
   role?: string
+  clientScope?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  accountScope?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  permissions?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  alertPreferences?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   createdAt?: Date | string
 }
 
@@ -376,6 +444,10 @@ export type PartnerMemberUncheckedCreateWithoutPartnerInput = {
   id?: string
   userId: string
   role?: string
+  clientScope?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  accountScope?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  permissions?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  alertPreferences?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   createdAt?: Date | string
 }
 
@@ -413,6 +485,10 @@ export type PartnerMemberScalarWhereInput = {
   partnerId?: Prisma.StringFilter<"PartnerMember"> | string
   userId?: Prisma.StringFilter<"PartnerMember"> | string
   role?: Prisma.StringFilter<"PartnerMember"> | string
+  clientScope?: Prisma.JsonNullableFilter<"PartnerMember">
+  accountScope?: Prisma.JsonNullableFilter<"PartnerMember">
+  permissions?: Prisma.JsonNullableFilter<"PartnerMember">
+  alertPreferences?: Prisma.JsonNullableFilter<"PartnerMember">
   createdAt?: Prisma.DateTimeFilter<"PartnerMember"> | Date | string
 }
 
@@ -420,6 +496,10 @@ export type PartnerMemberCreateManyPartnerInput = {
   id?: string
   userId: string
   role?: string
+  clientScope?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  accountScope?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  permissions?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  alertPreferences?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   createdAt?: Date | string
 }
 
@@ -427,6 +507,10 @@ export type PartnerMemberUpdateWithoutPartnerInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   userId?: Prisma.StringFieldUpdateOperationsInput | string
   role?: Prisma.StringFieldUpdateOperationsInput | string
+  clientScope?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  accountScope?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  permissions?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  alertPreferences?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
@@ -434,6 +518,10 @@ export type PartnerMemberUncheckedUpdateWithoutPartnerInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   userId?: Prisma.StringFieldUpdateOperationsInput | string
   role?: Prisma.StringFieldUpdateOperationsInput | string
+  clientScope?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  accountScope?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  permissions?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  alertPreferences?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
@@ -441,6 +529,10 @@ export type PartnerMemberUncheckedUpdateManyWithoutPartnerInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   userId?: Prisma.StringFieldUpdateOperationsInput | string
   role?: Prisma.StringFieldUpdateOperationsInput | string
+  clientScope?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  accountScope?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  permissions?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  alertPreferences?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
@@ -451,6 +543,10 @@ export type PartnerMemberSelect<ExtArgs extends runtime.Types.Extensions.Interna
   partnerId?: boolean
   userId?: boolean
   role?: boolean
+  clientScope?: boolean
+  accountScope?: boolean
+  permissions?: boolean
+  alertPreferences?: boolean
   createdAt?: boolean
   partner?: boolean | Prisma.PartnerDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["partnerMember"]>
@@ -460,6 +556,10 @@ export type PartnerMemberSelectCreateManyAndReturn<ExtArgs extends runtime.Types
   partnerId?: boolean
   userId?: boolean
   role?: boolean
+  clientScope?: boolean
+  accountScope?: boolean
+  permissions?: boolean
+  alertPreferences?: boolean
   createdAt?: boolean
   partner?: boolean | Prisma.PartnerDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["partnerMember"]>
@@ -469,6 +569,10 @@ export type PartnerMemberSelectUpdateManyAndReturn<ExtArgs extends runtime.Types
   partnerId?: boolean
   userId?: boolean
   role?: boolean
+  clientScope?: boolean
+  accountScope?: boolean
+  permissions?: boolean
+  alertPreferences?: boolean
   createdAt?: boolean
   partner?: boolean | Prisma.PartnerDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["partnerMember"]>
@@ -478,10 +582,14 @@ export type PartnerMemberSelectScalar = {
   partnerId?: boolean
   userId?: boolean
   role?: boolean
+  clientScope?: boolean
+  accountScope?: boolean
+  permissions?: boolean
+  alertPreferences?: boolean
   createdAt?: boolean
 }
 
-export type PartnerMemberOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "partnerId" | "userId" | "role" | "createdAt", ExtArgs["result"]["partnerMember"]>
+export type PartnerMemberOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "partnerId" | "userId" | "role" | "clientScope" | "accountScope" | "permissions" | "alertPreferences" | "createdAt", ExtArgs["result"]["partnerMember"]>
 export type PartnerMemberInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   partner?: boolean | Prisma.PartnerDefaultArgs<ExtArgs>
 }
@@ -502,6 +610,10 @@ export type $PartnerMemberPayload<ExtArgs extends runtime.Types.Extensions.Inter
     partnerId: string
     userId: string
     role: string
+    clientScope: runtime.JsonValue | null
+    accountScope: runtime.JsonValue | null
+    permissions: runtime.JsonValue | null
+    alertPreferences: runtime.JsonValue | null
     createdAt: Date
   }, ExtArgs["result"]["partnerMember"]>
   composites: {}
@@ -931,6 +1043,10 @@ export interface PartnerMemberFieldRefs {
   readonly partnerId: Prisma.FieldRef<"PartnerMember", 'String'>
   readonly userId: Prisma.FieldRef<"PartnerMember", 'String'>
   readonly role: Prisma.FieldRef<"PartnerMember", 'String'>
+  readonly clientScope: Prisma.FieldRef<"PartnerMember", 'Json'>
+  readonly accountScope: Prisma.FieldRef<"PartnerMember", 'Json'>
+  readonly permissions: Prisma.FieldRef<"PartnerMember", 'Json'>
+  readonly alertPreferences: Prisma.FieldRef<"PartnerMember", 'Json'>
   readonly createdAt: Prisma.FieldRef<"PartnerMember", 'DateTime'>
 }
     

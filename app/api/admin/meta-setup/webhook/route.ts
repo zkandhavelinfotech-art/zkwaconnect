@@ -7,7 +7,7 @@ import { metaLoginConfig } from "@/lib/meta/config"
 
 export const runtime = "nodejs"
 
-const FIELDS = ["messages", "message_template_status_update", "template_category_update"]
+const FIELDS = ["messages", "message_template_status_update", "template_category_update", "group_lifecycle_update", "group_participants_update"]
 const schema = z.object({ callbackUrl: z.string().trim().url().optional() })
 
 // Registers (or updates) the Meta app's WhatsApp webhook. Meta immediately calls the callback URL to verify it,

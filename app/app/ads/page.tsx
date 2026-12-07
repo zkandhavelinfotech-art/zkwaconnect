@@ -1,6 +1,7 @@
 "use client"
 import { useEffect, useState } from "react"
 import { AdsOperationsPanel } from "@/components/meta/AdsOperationsPanel"
+import { AdSetManager } from "@/components/meta/AdSetManager"
 
 type AdAccount = {
   id: string
@@ -1162,6 +1163,7 @@ export default function MetaAdsPage() {
                 </td>
                 <td style={{ padding: 12 }}>
                   <div style={{ display: "flex", alignItems: "center", gap: 5, flexWrap: "wrap" }}>
+                    <AdSetManager adAccountId={accountId} campaignId={campaign.id} currency={data.adAccounts.find(account => account.id === accountId)?.currency || "INR"} onChanged={() => setRefresh(value => value + 1)} />
                     <button
                       onClick={() => openAnalyticsModal(campaign)}
                       title="View delivery schedule, reach, conversion breakdown & configure Thank-You bot workflow"

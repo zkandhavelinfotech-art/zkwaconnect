@@ -2,7 +2,7 @@ import { prisma } from "@/lib/db/prisma"
 import { featuresOf, lockedMessage, type FeatureKey, type PlanSummary } from "./features"
 
 // All plans (with their features), cached briefly: feature checks run on every API request.
-type CachedPlan = PlanSummary & { id: string; maxUsers: number | null; maxPhoneNumbers: number | null; maxMessages: number | null; status: boolean }
+type CachedPlan = PlanSummary & { id: string; maxUsers: number | null; maxPhoneNumbers: number | null; maxMessages: number | null; maxClients: number | null; maxAdAccounts: number | null; status: boolean }
 let cache: { at: number; plans: CachedPlan[] } | null = null
 const TTL = 60_000
 
@@ -10,7 +10,7 @@ export async function allPlans() {
   if (cache && Date.now() - cache.at < TTL) return cache.plans
   const rows = await prisma.plan.findMany({ orderBy: { monthlyPrice: "asc" } })
   const plans = rows.map(row => ({ id: row.id, slug: row.slug, name: row.name, monthlyPrice: Number(row.monthlyPrice), features: featuresOf(row),
-    maxUsers: row.maxUsers, maxPhoneNumbers: row.maxPhoneNumbers, maxMessages: row.maxMessages, status: row.status }))
+    maxUsers: row.maxUsers, maxPhoneNumbers: row.maxPhoneNumbers, maxMessages: row.maxMessages, maxClients: row.maxClients, maxAdAccounts: row.maxAdAccounts, status: row.status }))
   cache = { at: Date.now(), plans }
   return plans
 }

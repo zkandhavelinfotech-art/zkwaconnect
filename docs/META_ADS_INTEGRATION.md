@@ -10,6 +10,7 @@ Instagram Login is a separate connection for Instagram professional-account feat
 
 - Read campaign, ad-set, ad-account status, funding summary, and campaign insights from the selected workspace-scoped ad account.
 - Create supported WhatsApp, Instagram Direct, Website, and Lead Form campaigns, including a campaign, ad set, creative, and ad in Meta. New campaigns default to paused unless the user explicitly selects live launch.
+- View, edit, pause, activate, and duplicate ad sets on a campaign. Duplicated ad sets reuse the source targeting and creatives and are created paused for review.
 - Apply manual placement selections for Facebook Feed/Reels/Stories and Instagram Feed/Reels/Stories to the actual ad-set targeting sent to Meta; placement selection is also included in the audience-size estimate.
 - Update supported campaign status, name, one-ad-set budget, and schedule; changes are sent to Meta.
 - Display account billing readiness and open Meta Billing Hub for payment-method management.
@@ -17,7 +18,7 @@ Instagram Login is a separate connection for Instagram professional-account feat
 
 ## Not full Meta Ads Manager parity
 
-The integration is not a complete replacement for Ads Manager. Current creation does not cover every Meta objective, bid strategy, attribution setting, conversion location, pixel/event configuration, Advantage+ option, placement control, catalog/dynamic creative format, experiment, rule, or reporting breakdown. Unsupported settings should be created or managed in Meta Ads Manager.
+The integration is not a complete replacement for Ads Manager. Campaign creation currently offers WhatsApp, Instagram Direct, Website, and Lead Form objectives. Existing Meta campaign objectives cannot be changed after publication; create a new campaign to use a different objective. Ad set editing in ZKWAConnect covers name, status, daily budget, and start/end schedule. Targeting, bid strategy, optimization goal, attribution settings, pixel/event configuration, advanced Advantage+ options, experiments, rules, and reporting breakdowns remain available in Meta Ads Manager.
 
 The app reads funding details and checks basic eligibility; it does not collect card or bank details or change the account's payment method. Those actions stay in Meta Billing Hub. Reporting currently provides a core campaign summary; it does not expose every Ads Insights metric, breakdown, attribution window, export format, or Meta report view.
 

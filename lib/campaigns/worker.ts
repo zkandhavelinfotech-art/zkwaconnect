@@ -27,7 +27,7 @@ export function sendRatePerSecond() {
 
 type Claimed = { id: string; phone: string; contactId: string | null; variables: Prisma.JsonValue; attempts: number }
 type Context = { token: string; metaPhoneNumberId: string; phoneNumberId: string; organizationId: string; content: string
-  templateId: string; templateName: string; category: string | null; template: Parameters<typeof trackedButtonComponents>[0]; base: { name: string; language: { code: string }; components?: Record<string, unknown>[] } }
+  templateId: string; templateName: string; category: string | null; marketingEndpoint: boolean; template: Parameters<typeof trackedButtonComponents>[0]; base: { name: string; language: { code: string }; components?: Record<string, unknown>[] } }
 
 export async function syncCampaignCounts(campaignId: string) {
   const groups = await prisma.campaignRecipient.groupBy({ by: ["status"], where: { campaignId }, _count: { _all: true } })
@@ -102,16 +102,27 @@ async function releaseClaims(ids: string[]) {
 }
 
 async function prepare(campaignId: string): Promise<Context | string> {
-  const campaign = await prisma.campaign.findUniqueOrThrow({ where: { id: campaignId }, include: { template: true, phoneNumber: true } })
+  const campaign = await prisma.campaign.findUniqueOrThrow({ where: { id: campaignId }, include: { template: true, phoneNumber: { include: { waba: true } } } })
   if (!campaign.template || campaign.template.status !== "APPROVED") return "The template is no longer approved by WhatsApp."
   if (!(await hasFeature(campaign.organizationId, "broadcasts"))) return (await lockedError("broadcasts")).message
   if (campaign.phoneNumber.status !== "CONNECTED") return "The WhatsApp number is no longer connected."
   const token = await getMetaAccessToken(campaign.organizationId)
   if (!token) return "Meta is not connected for this workspace. Reconnect Facebook, then resume."
+  let marketingEndpoint = false
+  if ((campaign.template.category || "").toUpperCase() === "MARKETING") {
+    try {
+      const status = await metaGraph<{ marketing_messages_onboarding_status?: string }>(
+        `${campaign.phoneNumber.waba.wabaId}?fields=marketing_messages_onboarding_status`, token)
+      marketingEndpoint = status.marketing_messages_onboarding_status === "ONBOARDED"
+    } catch {
+      // Keep campaigns deliverable through Cloud API when this WABA cannot expose MM API status.
+    }
+  }
   try {
     // Media headers / carousel cards are uploaded once (cached); body values are added per recipient.
     const base = await buildTemplateMessage(campaign.template, [], { accessToken: token, metaPhoneNumberId: campaign.phoneNumber.phoneNumberId }, { links: false })
     return { token, base, metaPhoneNumberId: campaign.phoneNumber.phoneNumberId, phoneNumberId: campaign.phoneNumberId, organizationId: campaign.organizationId,
+      marketingEndpoint,
       content: campaign.template.content || campaign.template.name, templateId: campaign.template.id, templateName: campaign.template.name, category: campaign.template.category, template: campaign.template }
   } catch (error) {
     return error instanceof Error ? error.message : "Could not prepare the template."
@@ -157,9 +168,12 @@ async function sendOne(campaignId: string, context: Context, recipient: Claimed)
   }
   try {
     await sleepJitter(25, 75)
-    const result = await metaGraph<{ messages?: { id: string }[] }>(`${context.metaPhoneNumberId}/messages`, context.token, {
+    const endpoint = context.marketingEndpoint ? "marketing_messages" : "messages"
+    const result = await metaGraph<{ messages?: { id: string }[] }>(`${context.metaPhoneNumberId}/${endpoint}`, context.token, {
       method: "POST", headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ messaging_product: "whatsapp", recipient_type: "individual", to: recipient.phone, type: "template", template: await withTrackedButtons(context, campaignId, recipient, templateFor(context.base, values)) }),
+      body: JSON.stringify({ messaging_product: "whatsapp", recipient_type: "individual", to: recipient.phone, type: "template",
+        ...(context.marketingEndpoint ? { product_policy: "CLOUD_API_FALLBACK" } : {}),
+        template: await withTrackedButtons(context, campaignId, recipient, templateFor(context.base, values)) }),
     })
     messageId = result.messages?.[0]?.id
   } catch (error) {

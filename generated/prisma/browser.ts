@@ -48,6 +48,11 @@ export type OAuthState = Prisma.OAuthStateModel
  */
 export type MetaConnection = Prisma.MetaConnectionModel
 /**
+ * Model GoogleAdsConnection
+ * 
+ */
+export type GoogleAdsConnection = Prisma.GoogleAdsConnectionModel
+/**
  * Model Waba
  * 
  */
@@ -263,10 +268,20 @@ export type Partner = Prisma.PartnerModel
  */
 export type PartnerMember = Prisma.PartnerMemberModel
 /**
+ * Model PartnerInvitation
+ * 
+ */
+export type PartnerInvitation = Prisma.PartnerInvitationModel
+/**
  * Model PartnerLedger
  * 
  */
 export type PartnerLedger = Prisma.PartnerLedgerModel
+/**
+ * Model AgencyReportSchedule
+ * 
+ */
+export type AgencyReportSchedule = Prisma.AgencyReportScheduleModel
 /**
  * Model SitePage
  * 

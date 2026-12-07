@@ -37,6 +37,7 @@ export const FEATURES = {
   prioritySupport:         { label: "Priority support", group: "Support", description: "Faster answers from our India-based team." },
   onboardingSetup:         { label: "Dedicated 1:1 onboarding & setup", group: "Support", description: "Hands-on account setup, template migration and team training." },
   whiteLabel:              { label: "White-label partner programme", group: "Support", description: "Run client workspaces under your own brand, logo and web address (partner panel)." },
+  agencyManagement:        { label: "Agency client management", group: "Agency", description: "Create and manage separate client workspaces with agency reporting and team access." },
   dedicatedManager:        { label: "Dedicated manager & SLA guarantee", group: "Support", description: "A named account manager and an uptime commitment." },
 } as const
 export type FeatureKey = keyof typeof FEATURES
@@ -46,7 +47,7 @@ const ESSENTIALS: FeatureKey[] = ["whatsappApi", "inbox", "templates", "contacts
 const STARTER: FeatureKey[] = [...ESSENTIALS, "broadcasts", "segments", "smartAudience", "speed40"]
 const BUSINESS: FeatureKey[] = [...STARTER, "flows", "forms", "inboxAutomation", "smartRouting", "clickTracking", "campaignBudget", "analytics", "commerce", "ads", "api", "instagram"]
 const PROFESSIONAL: FeatureKey[] = [...BUSINESS, "integrations", "calling", "numberMasking", "speed250", "prioritySupport"]
-const ENTERPRISE: FeatureKey[] = [...PROFESSIONAL, "whiteLabel", "dedicatedManager", "speed1000", "auditLogs", "onboardingSetup"]
+const ENTERPRISE: FeatureKey[] = [...PROFESSIONAL, "whiteLabel", "agencyManagement", "dedicatedManager", "speed1000", "auditLogs", "onboardingSetup"]
 
 // Starting split (approved 2026-10-20). Super admins can change it per plan afterwards.
 export const DEFAULT_PLAN_FEATURES: Record<string, FeatureKey[]> = {

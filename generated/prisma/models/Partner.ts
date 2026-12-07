@@ -353,7 +353,9 @@ export type PartnerWhereInput = {
   createdAt?: Prisma.DateTimeFilter<"Partner"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"Partner"> | Date | string
   members?: Prisma.PartnerMemberListRelationFilter
+  invitations?: Prisma.PartnerInvitationListRelationFilter
   ledger?: Prisma.PartnerLedgerListRelationFilter
+  reportSchedules?: Prisma.AgencyReportScheduleListRelationFilter
   organization?: Prisma.XOR<Prisma.OrganizationScalarRelationFilter, Prisma.OrganizationWhereInput>
 }
 
@@ -380,7 +382,9 @@ export type PartnerOrderByWithRelationInput = {
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
   members?: Prisma.PartnerMemberOrderByRelationAggregateInput
+  invitations?: Prisma.PartnerInvitationOrderByRelationAggregateInput
   ledger?: Prisma.PartnerLedgerOrderByRelationAggregateInput
+  reportSchedules?: Prisma.AgencyReportScheduleOrderByRelationAggregateInput
   organization?: Prisma.OrganizationOrderByWithRelationInput
 }
 
@@ -410,7 +414,9 @@ export type PartnerWhereUniqueInput = Prisma.AtLeast<{
   createdAt?: Prisma.DateTimeFilter<"Partner"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"Partner"> | Date | string
   members?: Prisma.PartnerMemberListRelationFilter
+  invitations?: Prisma.PartnerInvitationListRelationFilter
   ledger?: Prisma.PartnerLedgerListRelationFilter
+  reportSchedules?: Prisma.AgencyReportScheduleListRelationFilter
   organization?: Prisma.XOR<Prisma.OrganizationScalarRelationFilter, Prisma.OrganizationWhereInput>
 }, "id" | "organizationId" | "slug" | "customDomain">
 
@@ -492,7 +498,9 @@ export type PartnerCreateInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   members?: Prisma.PartnerMemberCreateNestedManyWithoutPartnerInput
+  invitations?: Prisma.PartnerInvitationCreateNestedManyWithoutPartnerInput
   ledger?: Prisma.PartnerLedgerCreateNestedManyWithoutPartnerInput
+  reportSchedules?: Prisma.AgencyReportScheduleCreateNestedManyWithoutPartnerInput
   organization: Prisma.OrganizationCreateNestedOneWithoutPartnerAccountInput
 }
 
@@ -519,7 +527,9 @@ export type PartnerUncheckedCreateInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   members?: Prisma.PartnerMemberUncheckedCreateNestedManyWithoutPartnerInput
+  invitations?: Prisma.PartnerInvitationUncheckedCreateNestedManyWithoutPartnerInput
   ledger?: Prisma.PartnerLedgerUncheckedCreateNestedManyWithoutPartnerInput
+  reportSchedules?: Prisma.AgencyReportScheduleUncheckedCreateNestedManyWithoutPartnerInput
 }
 
 export type PartnerUpdateInput = {
@@ -544,7 +554,9 @@ export type PartnerUpdateInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   members?: Prisma.PartnerMemberUpdateManyWithoutPartnerNestedInput
+  invitations?: Prisma.PartnerInvitationUpdateManyWithoutPartnerNestedInput
   ledger?: Prisma.PartnerLedgerUpdateManyWithoutPartnerNestedInput
+  reportSchedules?: Prisma.AgencyReportScheduleUpdateManyWithoutPartnerNestedInput
   organization?: Prisma.OrganizationUpdateOneRequiredWithoutPartnerAccountNestedInput
 }
 
@@ -571,7 +583,9 @@ export type PartnerUncheckedUpdateInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   members?: Prisma.PartnerMemberUncheckedUpdateManyWithoutPartnerNestedInput
+  invitations?: Prisma.PartnerInvitationUncheckedUpdateManyWithoutPartnerNestedInput
   ledger?: Prisma.PartnerLedgerUncheckedUpdateManyWithoutPartnerNestedInput
+  reportSchedules?: Prisma.AgencyReportScheduleUncheckedUpdateManyWithoutPartnerNestedInput
 }
 
 export type PartnerCreateManyInput = {
@@ -785,6 +799,20 @@ export type PartnerUpdateOneRequiredWithoutMembersNestedInput = {
   update?: Prisma.XOR<Prisma.XOR<Prisma.PartnerUpdateToOneWithWhereWithoutMembersInput, Prisma.PartnerUpdateWithoutMembersInput>, Prisma.PartnerUncheckedUpdateWithoutMembersInput>
 }
 
+export type PartnerCreateNestedOneWithoutInvitationsInput = {
+  create?: Prisma.XOR<Prisma.PartnerCreateWithoutInvitationsInput, Prisma.PartnerUncheckedCreateWithoutInvitationsInput>
+  connectOrCreate?: Prisma.PartnerCreateOrConnectWithoutInvitationsInput
+  connect?: Prisma.PartnerWhereUniqueInput
+}
+
+export type PartnerUpdateOneRequiredWithoutInvitationsNestedInput = {
+  create?: Prisma.XOR<Prisma.PartnerCreateWithoutInvitationsInput, Prisma.PartnerUncheckedCreateWithoutInvitationsInput>
+  connectOrCreate?: Prisma.PartnerCreateOrConnectWithoutInvitationsInput
+  upsert?: Prisma.PartnerUpsertWithoutInvitationsInput
+  connect?: Prisma.PartnerWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.PartnerUpdateToOneWithWhereWithoutInvitationsInput, Prisma.PartnerUpdateWithoutInvitationsInput>, Prisma.PartnerUncheckedUpdateWithoutInvitationsInput>
+}
+
 export type PartnerCreateNestedOneWithoutLedgerInput = {
   create?: Prisma.XOR<Prisma.PartnerCreateWithoutLedgerInput, Prisma.PartnerUncheckedCreateWithoutLedgerInput>
   connectOrCreate?: Prisma.PartnerCreateOrConnectWithoutLedgerInput
@@ -797,6 +825,20 @@ export type PartnerUpdateOneRequiredWithoutLedgerNestedInput = {
   upsert?: Prisma.PartnerUpsertWithoutLedgerInput
   connect?: Prisma.PartnerWhereUniqueInput
   update?: Prisma.XOR<Prisma.XOR<Prisma.PartnerUpdateToOneWithWhereWithoutLedgerInput, Prisma.PartnerUpdateWithoutLedgerInput>, Prisma.PartnerUncheckedUpdateWithoutLedgerInput>
+}
+
+export type PartnerCreateNestedOneWithoutReportSchedulesInput = {
+  create?: Prisma.XOR<Prisma.PartnerCreateWithoutReportSchedulesInput, Prisma.PartnerUncheckedCreateWithoutReportSchedulesInput>
+  connectOrCreate?: Prisma.PartnerCreateOrConnectWithoutReportSchedulesInput
+  connect?: Prisma.PartnerWhereUniqueInput
+}
+
+export type PartnerUpdateOneRequiredWithoutReportSchedulesNestedInput = {
+  create?: Prisma.XOR<Prisma.PartnerCreateWithoutReportSchedulesInput, Prisma.PartnerUncheckedCreateWithoutReportSchedulesInput>
+  connectOrCreate?: Prisma.PartnerCreateOrConnectWithoutReportSchedulesInput
+  upsert?: Prisma.PartnerUpsertWithoutReportSchedulesInput
+  connect?: Prisma.PartnerWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.PartnerUpdateToOneWithWhereWithoutReportSchedulesInput, Prisma.PartnerUpdateWithoutReportSchedulesInput>, Prisma.PartnerUncheckedUpdateWithoutReportSchedulesInput>
 }
 
 export type PartnerCreateWithoutOrganizationInput = {
@@ -821,7 +863,9 @@ export type PartnerCreateWithoutOrganizationInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   members?: Prisma.PartnerMemberCreateNestedManyWithoutPartnerInput
+  invitations?: Prisma.PartnerInvitationCreateNestedManyWithoutPartnerInput
   ledger?: Prisma.PartnerLedgerCreateNestedManyWithoutPartnerInput
+  reportSchedules?: Prisma.AgencyReportScheduleCreateNestedManyWithoutPartnerInput
 }
 
 export type PartnerUncheckedCreateWithoutOrganizationInput = {
@@ -846,7 +890,9 @@ export type PartnerUncheckedCreateWithoutOrganizationInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   members?: Prisma.PartnerMemberUncheckedCreateNestedManyWithoutPartnerInput
+  invitations?: Prisma.PartnerInvitationUncheckedCreateNestedManyWithoutPartnerInput
   ledger?: Prisma.PartnerLedgerUncheckedCreateNestedManyWithoutPartnerInput
+  reportSchedules?: Prisma.AgencyReportScheduleUncheckedCreateNestedManyWithoutPartnerInput
 }
 
 export type PartnerCreateOrConnectWithoutOrganizationInput = {
@@ -887,7 +933,9 @@ export type PartnerUpdateWithoutOrganizationInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   members?: Prisma.PartnerMemberUpdateManyWithoutPartnerNestedInput
+  invitations?: Prisma.PartnerInvitationUpdateManyWithoutPartnerNestedInput
   ledger?: Prisma.PartnerLedgerUpdateManyWithoutPartnerNestedInput
+  reportSchedules?: Prisma.AgencyReportScheduleUpdateManyWithoutPartnerNestedInput
 }
 
 export type PartnerUncheckedUpdateWithoutOrganizationInput = {
@@ -912,7 +960,9 @@ export type PartnerUncheckedUpdateWithoutOrganizationInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   members?: Prisma.PartnerMemberUncheckedUpdateManyWithoutPartnerNestedInput
+  invitations?: Prisma.PartnerInvitationUncheckedUpdateManyWithoutPartnerNestedInput
   ledger?: Prisma.PartnerLedgerUncheckedUpdateManyWithoutPartnerNestedInput
+  reportSchedules?: Prisma.AgencyReportScheduleUncheckedUpdateManyWithoutPartnerNestedInput
 }
 
 export type PartnerCreateWithoutMembersInput = {
@@ -936,7 +986,9 @@ export type PartnerCreateWithoutMembersInput = {
   approvedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  invitations?: Prisma.PartnerInvitationCreateNestedManyWithoutPartnerInput
   ledger?: Prisma.PartnerLedgerCreateNestedManyWithoutPartnerInput
+  reportSchedules?: Prisma.AgencyReportScheduleCreateNestedManyWithoutPartnerInput
   organization: Prisma.OrganizationCreateNestedOneWithoutPartnerAccountInput
 }
 
@@ -962,7 +1014,9 @@ export type PartnerUncheckedCreateWithoutMembersInput = {
   approvedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  invitations?: Prisma.PartnerInvitationUncheckedCreateNestedManyWithoutPartnerInput
   ledger?: Prisma.PartnerLedgerUncheckedCreateNestedManyWithoutPartnerInput
+  reportSchedules?: Prisma.AgencyReportScheduleUncheckedCreateNestedManyWithoutPartnerInput
 }
 
 export type PartnerCreateOrConnectWithoutMembersInput = {
@@ -1002,7 +1056,9 @@ export type PartnerUpdateWithoutMembersInput = {
   approvedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  invitations?: Prisma.PartnerInvitationUpdateManyWithoutPartnerNestedInput
   ledger?: Prisma.PartnerLedgerUpdateManyWithoutPartnerNestedInput
+  reportSchedules?: Prisma.AgencyReportScheduleUpdateManyWithoutPartnerNestedInput
   organization?: Prisma.OrganizationUpdateOneRequiredWithoutPartnerAccountNestedInput
 }
 
@@ -1028,7 +1084,133 @@ export type PartnerUncheckedUpdateWithoutMembersInput = {
   approvedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  invitations?: Prisma.PartnerInvitationUncheckedUpdateManyWithoutPartnerNestedInput
   ledger?: Prisma.PartnerLedgerUncheckedUpdateManyWithoutPartnerNestedInput
+  reportSchedules?: Prisma.AgencyReportScheduleUncheckedUpdateManyWithoutPartnerNestedInput
+}
+
+export type PartnerCreateWithoutInvitationsInput = {
+  id?: string
+  name: string
+  slug: string
+  status?: string
+  model?: string
+  discountPercent?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  commissionPercent?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  walletBalance?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  brandName?: string | null
+  logoPath?: string | null
+  primaryColor?: string | null
+  supportEmail?: string | null
+  supportPhone?: string | null
+  hidePoweredBy?: boolean
+  customDomain?: string | null
+  domainVerifiedAt?: Date | string | null
+  note?: string | null
+  approvedAt?: Date | string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  members?: Prisma.PartnerMemberCreateNestedManyWithoutPartnerInput
+  ledger?: Prisma.PartnerLedgerCreateNestedManyWithoutPartnerInput
+  reportSchedules?: Prisma.AgencyReportScheduleCreateNestedManyWithoutPartnerInput
+  organization: Prisma.OrganizationCreateNestedOneWithoutPartnerAccountInput
+}
+
+export type PartnerUncheckedCreateWithoutInvitationsInput = {
+  id?: string
+  organizationId: string
+  name: string
+  slug: string
+  status?: string
+  model?: string
+  discountPercent?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  commissionPercent?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  walletBalance?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  brandName?: string | null
+  logoPath?: string | null
+  primaryColor?: string | null
+  supportEmail?: string | null
+  supportPhone?: string | null
+  hidePoweredBy?: boolean
+  customDomain?: string | null
+  domainVerifiedAt?: Date | string | null
+  note?: string | null
+  approvedAt?: Date | string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  members?: Prisma.PartnerMemberUncheckedCreateNestedManyWithoutPartnerInput
+  ledger?: Prisma.PartnerLedgerUncheckedCreateNestedManyWithoutPartnerInput
+  reportSchedules?: Prisma.AgencyReportScheduleUncheckedCreateNestedManyWithoutPartnerInput
+}
+
+export type PartnerCreateOrConnectWithoutInvitationsInput = {
+  where: Prisma.PartnerWhereUniqueInput
+  create: Prisma.XOR<Prisma.PartnerCreateWithoutInvitationsInput, Prisma.PartnerUncheckedCreateWithoutInvitationsInput>
+}
+
+export type PartnerUpsertWithoutInvitationsInput = {
+  update: Prisma.XOR<Prisma.PartnerUpdateWithoutInvitationsInput, Prisma.PartnerUncheckedUpdateWithoutInvitationsInput>
+  create: Prisma.XOR<Prisma.PartnerCreateWithoutInvitationsInput, Prisma.PartnerUncheckedCreateWithoutInvitationsInput>
+  where?: Prisma.PartnerWhereInput
+}
+
+export type PartnerUpdateToOneWithWhereWithoutInvitationsInput = {
+  where?: Prisma.PartnerWhereInput
+  data: Prisma.XOR<Prisma.PartnerUpdateWithoutInvitationsInput, Prisma.PartnerUncheckedUpdateWithoutInvitationsInput>
+}
+
+export type PartnerUpdateWithoutInvitationsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  slug?: Prisma.StringFieldUpdateOperationsInput | string
+  status?: Prisma.StringFieldUpdateOperationsInput | string
+  model?: Prisma.StringFieldUpdateOperationsInput | string
+  discountPercent?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  commissionPercent?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  walletBalance?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  brandName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  logoPath?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  primaryColor?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  supportEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  supportPhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  hidePoweredBy?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  customDomain?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  domainVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  note?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  approvedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  members?: Prisma.PartnerMemberUpdateManyWithoutPartnerNestedInput
+  ledger?: Prisma.PartnerLedgerUpdateManyWithoutPartnerNestedInput
+  reportSchedules?: Prisma.AgencyReportScheduleUpdateManyWithoutPartnerNestedInput
+  organization?: Prisma.OrganizationUpdateOneRequiredWithoutPartnerAccountNestedInput
+}
+
+export type PartnerUncheckedUpdateWithoutInvitationsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  organizationId?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  slug?: Prisma.StringFieldUpdateOperationsInput | string
+  status?: Prisma.StringFieldUpdateOperationsInput | string
+  model?: Prisma.StringFieldUpdateOperationsInput | string
+  discountPercent?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  commissionPercent?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  walletBalance?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  brandName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  logoPath?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  primaryColor?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  supportEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  supportPhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  hidePoweredBy?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  customDomain?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  domainVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  note?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  approvedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  members?: Prisma.PartnerMemberUncheckedUpdateManyWithoutPartnerNestedInput
+  ledger?: Prisma.PartnerLedgerUncheckedUpdateManyWithoutPartnerNestedInput
+  reportSchedules?: Prisma.AgencyReportScheduleUncheckedUpdateManyWithoutPartnerNestedInput
 }
 
 export type PartnerCreateWithoutLedgerInput = {
@@ -1053,6 +1235,8 @@ export type PartnerCreateWithoutLedgerInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   members?: Prisma.PartnerMemberCreateNestedManyWithoutPartnerInput
+  invitations?: Prisma.PartnerInvitationCreateNestedManyWithoutPartnerInput
+  reportSchedules?: Prisma.AgencyReportScheduleCreateNestedManyWithoutPartnerInput
   organization: Prisma.OrganizationCreateNestedOneWithoutPartnerAccountInput
 }
 
@@ -1079,6 +1263,8 @@ export type PartnerUncheckedCreateWithoutLedgerInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   members?: Prisma.PartnerMemberUncheckedCreateNestedManyWithoutPartnerInput
+  invitations?: Prisma.PartnerInvitationUncheckedCreateNestedManyWithoutPartnerInput
+  reportSchedules?: Prisma.AgencyReportScheduleUncheckedCreateNestedManyWithoutPartnerInput
 }
 
 export type PartnerCreateOrConnectWithoutLedgerInput = {
@@ -1119,6 +1305,8 @@ export type PartnerUpdateWithoutLedgerInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   members?: Prisma.PartnerMemberUpdateManyWithoutPartnerNestedInput
+  invitations?: Prisma.PartnerInvitationUpdateManyWithoutPartnerNestedInput
+  reportSchedules?: Prisma.AgencyReportScheduleUpdateManyWithoutPartnerNestedInput
   organization?: Prisma.OrganizationUpdateOneRequiredWithoutPartnerAccountNestedInput
 }
 
@@ -1145,6 +1333,132 @@ export type PartnerUncheckedUpdateWithoutLedgerInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   members?: Prisma.PartnerMemberUncheckedUpdateManyWithoutPartnerNestedInput
+  invitations?: Prisma.PartnerInvitationUncheckedUpdateManyWithoutPartnerNestedInput
+  reportSchedules?: Prisma.AgencyReportScheduleUncheckedUpdateManyWithoutPartnerNestedInput
+}
+
+export type PartnerCreateWithoutReportSchedulesInput = {
+  id?: string
+  name: string
+  slug: string
+  status?: string
+  model?: string
+  discountPercent?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  commissionPercent?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  walletBalance?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  brandName?: string | null
+  logoPath?: string | null
+  primaryColor?: string | null
+  supportEmail?: string | null
+  supportPhone?: string | null
+  hidePoweredBy?: boolean
+  customDomain?: string | null
+  domainVerifiedAt?: Date | string | null
+  note?: string | null
+  approvedAt?: Date | string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  members?: Prisma.PartnerMemberCreateNestedManyWithoutPartnerInput
+  invitations?: Prisma.PartnerInvitationCreateNestedManyWithoutPartnerInput
+  ledger?: Prisma.PartnerLedgerCreateNestedManyWithoutPartnerInput
+  organization: Prisma.OrganizationCreateNestedOneWithoutPartnerAccountInput
+}
+
+export type PartnerUncheckedCreateWithoutReportSchedulesInput = {
+  id?: string
+  organizationId: string
+  name: string
+  slug: string
+  status?: string
+  model?: string
+  discountPercent?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  commissionPercent?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  walletBalance?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  brandName?: string | null
+  logoPath?: string | null
+  primaryColor?: string | null
+  supportEmail?: string | null
+  supportPhone?: string | null
+  hidePoweredBy?: boolean
+  customDomain?: string | null
+  domainVerifiedAt?: Date | string | null
+  note?: string | null
+  approvedAt?: Date | string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  members?: Prisma.PartnerMemberUncheckedCreateNestedManyWithoutPartnerInput
+  invitations?: Prisma.PartnerInvitationUncheckedCreateNestedManyWithoutPartnerInput
+  ledger?: Prisma.PartnerLedgerUncheckedCreateNestedManyWithoutPartnerInput
+}
+
+export type PartnerCreateOrConnectWithoutReportSchedulesInput = {
+  where: Prisma.PartnerWhereUniqueInput
+  create: Prisma.XOR<Prisma.PartnerCreateWithoutReportSchedulesInput, Prisma.PartnerUncheckedCreateWithoutReportSchedulesInput>
+}
+
+export type PartnerUpsertWithoutReportSchedulesInput = {
+  update: Prisma.XOR<Prisma.PartnerUpdateWithoutReportSchedulesInput, Prisma.PartnerUncheckedUpdateWithoutReportSchedulesInput>
+  create: Prisma.XOR<Prisma.PartnerCreateWithoutReportSchedulesInput, Prisma.PartnerUncheckedCreateWithoutReportSchedulesInput>
+  where?: Prisma.PartnerWhereInput
+}
+
+export type PartnerUpdateToOneWithWhereWithoutReportSchedulesInput = {
+  where?: Prisma.PartnerWhereInput
+  data: Prisma.XOR<Prisma.PartnerUpdateWithoutReportSchedulesInput, Prisma.PartnerUncheckedUpdateWithoutReportSchedulesInput>
+}
+
+export type PartnerUpdateWithoutReportSchedulesInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  slug?: Prisma.StringFieldUpdateOperationsInput | string
+  status?: Prisma.StringFieldUpdateOperationsInput | string
+  model?: Prisma.StringFieldUpdateOperationsInput | string
+  discountPercent?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  commissionPercent?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  walletBalance?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  brandName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  logoPath?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  primaryColor?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  supportEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  supportPhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  hidePoweredBy?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  customDomain?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  domainVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  note?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  approvedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  members?: Prisma.PartnerMemberUpdateManyWithoutPartnerNestedInput
+  invitations?: Prisma.PartnerInvitationUpdateManyWithoutPartnerNestedInput
+  ledger?: Prisma.PartnerLedgerUpdateManyWithoutPartnerNestedInput
+  organization?: Prisma.OrganizationUpdateOneRequiredWithoutPartnerAccountNestedInput
+}
+
+export type PartnerUncheckedUpdateWithoutReportSchedulesInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  organizationId?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  slug?: Prisma.StringFieldUpdateOperationsInput | string
+  status?: Prisma.StringFieldUpdateOperationsInput | string
+  model?: Prisma.StringFieldUpdateOperationsInput | string
+  discountPercent?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  commissionPercent?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  walletBalance?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  brandName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  logoPath?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  primaryColor?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  supportEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  supportPhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  hidePoweredBy?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  customDomain?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  domainVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  note?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  approvedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  members?: Prisma.PartnerMemberUncheckedUpdateManyWithoutPartnerNestedInput
+  invitations?: Prisma.PartnerInvitationUncheckedUpdateManyWithoutPartnerNestedInput
+  ledger?: Prisma.PartnerLedgerUncheckedUpdateManyWithoutPartnerNestedInput
 }
 
 
@@ -1154,12 +1468,16 @@ export type PartnerUncheckedUpdateWithoutLedgerInput = {
 
 export type PartnerCountOutputType = {
   members: number
+  invitations: number
   ledger: number
+  reportSchedules: number
 }
 
 export type PartnerCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   members?: boolean | PartnerCountOutputTypeCountMembersArgs
+  invitations?: boolean | PartnerCountOutputTypeCountInvitationsArgs
   ledger?: boolean | PartnerCountOutputTypeCountLedgerArgs
+  reportSchedules?: boolean | PartnerCountOutputTypeCountReportSchedulesArgs
 }
 
 /**
@@ -1182,8 +1500,22 @@ export type PartnerCountOutputTypeCountMembersArgs<ExtArgs extends runtime.Types
 /**
  * PartnerCountOutputType without action
  */
+export type PartnerCountOutputTypeCountInvitationsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.PartnerInvitationWhereInput
+}
+
+/**
+ * PartnerCountOutputType without action
+ */
 export type PartnerCountOutputTypeCountLedgerArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   where?: Prisma.PartnerLedgerWhereInput
+}
+
+/**
+ * PartnerCountOutputType without action
+ */
+export type PartnerCountOutputTypeCountReportSchedulesArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.AgencyReportScheduleWhereInput
 }
 
 
@@ -1210,7 +1542,9 @@ export type PartnerSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs 
   createdAt?: boolean
   updatedAt?: boolean
   members?: boolean | Prisma.Partner$membersArgs<ExtArgs>
+  invitations?: boolean | Prisma.Partner$invitationsArgs<ExtArgs>
   ledger?: boolean | Prisma.Partner$ledgerArgs<ExtArgs>
+  reportSchedules?: boolean | Prisma.Partner$reportSchedulesArgs<ExtArgs>
   organization?: boolean | Prisma.OrganizationDefaultArgs<ExtArgs>
   _count?: boolean | Prisma.PartnerCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["partner"]>
@@ -1292,7 +1626,9 @@ export type PartnerSelectScalar = {
 export type PartnerOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "organizationId" | "name" | "slug" | "status" | "model" | "discountPercent" | "commissionPercent" | "walletBalance" | "brandName" | "logoPath" | "primaryColor" | "supportEmail" | "supportPhone" | "hidePoweredBy" | "customDomain" | "domainVerifiedAt" | "note" | "approvedAt" | "createdAt" | "updatedAt", ExtArgs["result"]["partner"]>
 export type PartnerInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   members?: boolean | Prisma.Partner$membersArgs<ExtArgs>
+  invitations?: boolean | Prisma.Partner$invitationsArgs<ExtArgs>
   ledger?: boolean | Prisma.Partner$ledgerArgs<ExtArgs>
+  reportSchedules?: boolean | Prisma.Partner$reportSchedulesArgs<ExtArgs>
   organization?: boolean | Prisma.OrganizationDefaultArgs<ExtArgs>
   _count?: boolean | Prisma.PartnerCountOutputTypeDefaultArgs<ExtArgs>
 }
@@ -1307,7 +1643,9 @@ export type $PartnerPayload<ExtArgs extends runtime.Types.Extensions.InternalArg
   name: "Partner"
   objects: {
     members: Prisma.$PartnerMemberPayload<ExtArgs>[]
+    invitations: Prisma.$PartnerInvitationPayload<ExtArgs>[]
     ledger: Prisma.$PartnerLedgerPayload<ExtArgs>[]
+    reportSchedules: Prisma.$AgencyReportSchedulePayload<ExtArgs>[]
     organization: Prisma.$OrganizationPayload<ExtArgs>
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
@@ -1727,7 +2065,9 @@ readonly fields: PartnerFieldRefs;
 export interface Prisma__PartnerClient<T, Null = never, ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
   readonly [Symbol.toStringTag]: "PrismaPromise"
   members<T extends Prisma.Partner$membersArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Partner$membersArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$PartnerMemberPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  invitations<T extends Prisma.Partner$invitationsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Partner$invitationsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$PartnerInvitationPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   ledger<T extends Prisma.Partner$ledgerArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Partner$ledgerArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$PartnerLedgerPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  reportSchedules<T extends Prisma.Partner$reportSchedulesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Partner$reportSchedulesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$AgencyReportSchedulePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   organization<T extends Prisma.OrganizationDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.OrganizationDefaultArgs<ExtArgs>>): Prisma.Prisma__OrganizationClient<runtime.Types.Result.GetResult<Prisma.$OrganizationPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
@@ -2204,6 +2544,30 @@ export type Partner$membersArgs<ExtArgs extends runtime.Types.Extensions.Interna
 }
 
 /**
+ * Partner.invitations
+ */
+export type Partner$invitationsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the PartnerInvitation
+   */
+  select?: Prisma.PartnerInvitationSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the PartnerInvitation
+   */
+  omit?: Prisma.PartnerInvitationOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.PartnerInvitationInclude<ExtArgs> | null
+  where?: Prisma.PartnerInvitationWhereInput
+  orderBy?: Prisma.PartnerInvitationOrderByWithRelationInput | Prisma.PartnerInvitationOrderByWithRelationInput[]
+  cursor?: Prisma.PartnerInvitationWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.PartnerInvitationScalarFieldEnum | Prisma.PartnerInvitationScalarFieldEnum[]
+}
+
+/**
  * Partner.ledger
  */
 export type Partner$ledgerArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -2225,6 +2589,30 @@ export type Partner$ledgerArgs<ExtArgs extends runtime.Types.Extensions.Internal
   take?: number
   skip?: number
   distinct?: Prisma.PartnerLedgerScalarFieldEnum | Prisma.PartnerLedgerScalarFieldEnum[]
+}
+
+/**
+ * Partner.reportSchedules
+ */
+export type Partner$reportSchedulesArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the AgencyReportSchedule
+   */
+  select?: Prisma.AgencyReportScheduleSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the AgencyReportSchedule
+   */
+  omit?: Prisma.AgencyReportScheduleOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.AgencyReportScheduleInclude<ExtArgs> | null
+  where?: Prisma.AgencyReportScheduleWhereInput
+  orderBy?: Prisma.AgencyReportScheduleOrderByWithRelationInput | Prisma.AgencyReportScheduleOrderByWithRelationInput[]
+  cursor?: Prisma.AgencyReportScheduleWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.AgencyReportScheduleScalarFieldEnum | Prisma.AgencyReportScheduleScalarFieldEnum[]
 }
 
 /**

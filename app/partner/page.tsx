@@ -3,11 +3,14 @@ import { useEffect, useState } from "react"
 import QRCode from "qrcode"
 import { UpiAppButtons } from "@/components/payments/UpiAppButtons"
 import { upiAppLinks, upiUri } from "@/lib/payments/upi"
+import { CampaignHub } from "@/components/partner/CampaignHub"
+import { AgencyReports } from "@/components/partner/AgencyReports"
+import { AgencyTeam } from "@/components/partner/AgencyTeam"
 
 type Partner = { id: string; name: string; slug: string; status: string; model: "WHOLESALE" | "COMMISSION"; discountPercent: number; commissionPercent: number; walletBalance: number
   brandName: string | null; primaryColor: string | null; supportEmail: string | null; supportPhone: string | null; hidePoweredBy: boolean; customDomain: string | null; domainVerifiedAt: string | null; role: string }
 type Client = { id: string; name: string; status: string; createdAt: string; subscription: { status: string; currentPeriodEnd: string | null; billingInterval: string; plan: { name: string } } | null
-  owners: { name: string; email: string }[]; numbers: string[] }
+  owners: { name: string; email: string }[]; numbers: string[]; currency: string; agencyMonthlyBudget: number | null }
 type Plan = { id: string; name: string; monthlyPrice: number; annualPrice: number | null; wholesaleMonthly: number; wholesaleAnnual: number | null }
 type Ledger = { id: string; type: string; amount: string | number; balanceAfter: string | number; description: string; createdAt: string }
 type Topup = { id: string; invoiceNumber: string; total: string | number; status: string; issuedAt: string; payments: { status: string; transactionId: string | null }[] }
@@ -23,23 +26,30 @@ const inr = (value: number | string) => `₹${Number(value).toLocaleString("en-I
 
 export default function PartnerPage() {
   const [data, setData] = useState<Data | null>(null)
-  const [tab, setTab] = useState<"clients" | "money" | "brand">("clients")
+  const [tab, setTab] = useState<"overview" | "reports" | "clients" | "team" | "money" | "brand">("overview")
   const [error, setError] = useState("")
   const [notice, setNotice] = useState("")
   const [busy, setBusy] = useState("")
   const [apply, setApply] = useState({ organizationId: "", name: "", slug: "", note: "" })
   const [client, setClient] = useState({ name: "", ownerEmail: "" })
+  const [newBudget, setNewBudget] = useState("")
+  const [budgetDrafts, setBudgetDrafts] = useState<Record<string, string>>({})
+  const [adsOverview, setAdsOverview] = useState<any>(null)
+  const [adsOverviewLoading, setAdsOverviewLoading] = useState(false)
+  const [adsDatePreset, setAdsDatePreset] = useState("last_30d")
   const [invite, setInvite] = useState("")
   const [planFor, setPlanFor] = useState<{ id: string; planId: string; interval: "MONTHLY" | "ANNUAL" } | null>(null)
   const [topup, setTopup] = useState({ amount: "5000", invoice: null as null | { id: string; invoiceNumber: string; total: number }, utr: "", qr: "" })
   const [brand, setBrand] = useState({ brandName: "", primaryColor: "", supportEmail: "", supportPhone: "", hidePoweredBy: false, logo: "" })
   const [domain, setDomain] = useState("")
+  const partner = data?.partner
 
   async function load() {
     const response = await fetch("/api/partner")
     const body = await response.json()
     if (!response.ok) { setError(body.error); return }
     setData(body)
+    setBudgetDrafts(Object.fromEntries((body.clients || []).map((item: Client) => [item.id, item.agencyMonthlyBudget == null ? "" : String(item.agencyMonthlyBudget)])))
     if (body.partner) {
       setBrand({ brandName: body.partner.brandName || body.partner.name, primaryColor: body.partner.primaryColor || "", supportEmail: body.partner.supportEmail || "",
         supportPhone: body.partner.supportPhone || "", hidePoweredBy: body.partner.hidePoweredBy, logo: "" })
@@ -47,6 +57,18 @@ export default function PartnerPage() {
     } else if (body.workspaces?.[0]) setApply(current => ({ ...current, organizationId: current.organizationId || body.workspaces[0].id }))
   }
   useEffect(() => { load() }, [])
+  useEffect(() => {
+    if (partner?.status !== "ACTIVE" || tab !== "overview") return
+    let cancelled = false
+    setAdsOverviewLoading(true)
+    fetch(`/api/partner/ads-overview?datePreset=${encodeURIComponent(adsDatePreset)}`).then(async response => {
+      const body = await response.json()
+      if (!response.ok) throw new Error(body.error || "Could not load ads overview.")
+      if (!cancelled) setAdsOverview(body)
+    }).catch(reason => { if (!cancelled) setError(reason instanceof Error ? reason.message : "Could not load ads overview.") })
+      .finally(() => { if (!cancelled) setAdsOverviewLoading(false) })
+    return () => { cancelled = true }
+  }, [partner?.id, partner?.status, tab, adsDatePreset])
 
   async function call(url: string, method: string, body: unknown, key: string) {
     setBusy(key); setError(""); setNotice("")
@@ -71,8 +93,12 @@ export default function PartnerPage() {
     const reader = new FileReader(); reader.onload = () => setBrand(current => ({ ...current, logo: String(reader.result) })); reader.readAsDataURL(file)
   }
 
-  const partner = data?.partner
   const color = partner?.primaryColor || "#075e54"
+  const overviewTotals = adsOverview?.totals
+  const canManageTeam = partner?.role === "OWNER" || partner?.role === "AGENCY_OWNER" || partner?.role === "AGENCY_ADMIN"
+  const canManageClients = canManageTeam
+  const canSeeFinance = partner?.role === "OWNER" || partner?.role === "AGENCY_OWNER"
+  const formatAmounts = (rows: { currency: string; value: number }[] | undefined) => rows?.length ? rows.map(row => `${row.currency} ${Number(row.value).toLocaleString("en-IN", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`).join(" · ") : "—"
 
   return <div style={page}>
     <header style={{ background: color, color: "#fff", padding: "14px 16px" }}>
@@ -121,18 +147,61 @@ export default function PartnerPage() {
             <div style={{ fontSize: 16, fontWeight: 800, marginTop: 4 }}>{partner.model === "WHOLESALE" ? `Wholesale · ${partner.discountPercent}% off list prices` : `Commission · ${partner.commissionPercent}% of client payments`}</div></div>
         </div>
         <div role="tablist" style={{ display: "flex", gap: 6, marginBottom: 12 }}>
-          {([["clients", "Clients"], ["money", partner.model === "WHOLESALE" ? "Wallet" : "Earnings"], ["brand", "Branding & domain"]] as const).map(([key, text]) =>
+          {([["overview", "Ads overview"], ["reports", "Reports"], ...(canManageClients ? [["clients", "Clients"] as const] : []), ...(canManageTeam ? [["team", "Team & alerts"] as const] : []), ...(canSeeFinance ? [["money", partner.model === "WHOLESALE" ? "Wallet" : "Earnings"] as const, ["brand", "Branding & domain"] as const] : [])] as const).map(([key, text]) =>
             <button key={key} role="tab" aria-selected={tab === key} type="button" onClick={() => setTab(key)} style={tab === key ? btn(color) : btn("#fff", "#334155")}>{text}</button>)}
         </div>
+
+        {tab === "overview" && <section>
+          <div style={{ ...card, display: "flex", justifyContent: "space-between", alignItems: "center", gap: 12, flexWrap: "wrap" }}>
+            <div><h2 style={{ margin: 0, fontSize: 16 }}>Advertising performance across clients</h2><p style={{ margin: "4px 0 0", color: "#64748b", fontSize: 12 }}>Meta (Facebook and Instagram) and connected Google Ads customer accounts</p></div>
+            <select aria-label="Ads report date range" value={adsDatePreset} onChange={event => setAdsDatePreset(event.target.value)} style={{ ...field, width: "auto" }}>
+              <option value="last_7d">Last 7 days</option><option value="last_30d">Last 30 days</option><option value="this_month">This month</option><option value="last_month">Last month</option><option value="maximum">Maximum</option>
+            </select>
+          </div>
+          {adsOverviewLoading && !adsOverview && <p style={{ color: "#64748b", fontSize: 13 }}>Loading Meta insights…</p>}
+          {adsOverview && <>
+            {(() => {
+              const t = adsOverview.totals
+              const money = (rows: { currency: string; value: number }[] | undefined) => rows?.length ? rows.map(row => `${row.currency} ${Number(row.value).toLocaleString("en-IN", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`).join(" · ") : "—"
+              const cards = [
+                ["Advertising spend", money(t.spendByCurrency)], ["Impressions", Number(t.impressions).toLocaleString("en-IN")],
+                ["Reach (summed)", Number(t.reach).toLocaleString("en-IN")], ["Clicks", Number(t.clicks).toLocaleString("en-IN")],
+                ["CTR", t.ctr == null ? "—" : `${t.ctr}%`], ["CPC", money(t.cpcByCurrency)],
+                ["Conversions", Number(t.conversions).toLocaleString("en-IN")], ["Cost / conversion", money(t.costPerConversion)],
+                ["Conversion rate", t.conversionRate == null ? "—" : `${t.conversionRate}%`], ["ROAS (purchase value)", t.roasByCurrency?.length ? t.roasByCurrency.map((row: any) => `${row.currency} ${row.value}×`).join(" · ") : "Unavailable"],
+              ]
+              return <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(185px,1fr))", gap: 10, marginBottom: 14 }}>
+                {cards.map(([title, value]) => <div key={title} style={{ ...card, margin: 0 }}><div style={{ fontSize: 11, fontWeight: 700, color: "#64748b" }}>{title}</div><div style={{ fontSize: 18, fontWeight: 800, marginTop: 7, overflowWrap: "anywhere" }}>{value}</div></div>)}
+              </div>
+            })()}
+            <section style={{ ...card, padding: 0, overflowX: "auto" }}><table style={{ width: "100%", minWidth: 760, borderCollapse: "collapse", fontSize: 13, textAlign: "left" }}>
+              <thead style={{ background: "#f7faf9", color: "#647b77", fontSize: 12 }}><tr>{["Client", "Meta / Google accounts", "Spend by currency", "Impressions", "Reach", "Clicks", "CTR", "Conversions"].map(label => <th key={label} style={{ padding: 11, fontWeight: 600 }}>{label}</th>)}</tr></thead>
+              <tbody>{adsOverview.clients.map((client: any) => <tr key={client.id} style={{ borderTop: "1px solid #edf1f0" }}>
+                <td style={{ padding: 11, fontWeight: 700 }}>{client.name}</td><td style={{ padding: 11 }}>{client.metrics.accounts} / {client.metrics.googleAccounts}</td>
+                <td style={{ padding: 11 }}>{formatAmounts(Object.entries(client.currencies).map(([currency, metric]: [string, any]) => ({ currency, value: metric.spend })))}</td>
+                <td style={{ padding: 11 }}>{Number(client.metrics.impressions).toLocaleString("en-IN")}</td><td style={{ padding: 11 }}>{Number(client.metrics.reach).toLocaleString("en-IN")}</td>
+                <td style={{ padding: 11 }}>{Number(client.metrics.clicks).toLocaleString("en-IN")}</td><td style={{ padding: 11 }}>{client.metrics.impressions ? `${(client.metrics.clicks / client.metrics.impressions * 100).toFixed(2)}%` : "—"}</td>
+                <td style={{ padding: 11 }}>{Number(client.metrics.conversions).toLocaleString("en-IN")}</td>
+              </tr>)}</tbody>
+            </table></section>
+            <p style={{ fontSize: 11, color: "#64748b", margin: "8px 2px" }}>{overviewTotals.reachNote} Currency-sensitive values are grouped by account currency. Conversion value and ROAS use platform-reported purchase values; platform attribution may overlap. {adsOverviewLoading ? "Refreshing…" : `${overviewTotals.accounts} Meta ad accounts and ${overviewTotals.googleAccounts} Google Ads customers reported.`}</p>
+            {overviewTotals.warnings?.length > 0 && <details style={{ ...card, fontSize: 12, color: "#8a5a10" }}><summary>{overviewTotals.warnings.length} account connection or reporting notices</summary><ul>{overviewTotals.warnings.map((warning: string, index: number) => <li key={`${warning}-${index}`}>{warning}</li>)}</ul></details>}
+          </>}
+          <CampaignHub />
+        </section>}
+
+        {tab === "reports" && <AgencyReports canManageSchedules={partner.role === "OWNER" || partner.role === "AGENCY_OWNER" || partner.role === "AGENCY_ADMIN"} />}
+        {tab === "team" && canManageTeam && <AgencyTeam />}
 
         {tab === "clients" && <>
           <section style={card}>
             <h2 style={{ fontSize: 15, margin: "0 0 4px" }}>Add a client</h2>
             <p style={{ fontSize: 12, color: "#64748b", margin: "0 0 8px" }}>Creates their workspace{partner.model === "WHOLESALE" ? " (7-day trial until you assign a plan)" : " with a 7-day trial; they then buy a plan and you earn commission"}. You stay an owner so you can set it up for them.</p>
-            <form onSubmit={async event => { event.preventDefault(); const result = await call("/api/partner/clients", "POST", client, "client"); if (result) { setInvite(result.inviteUrl || ""); setClient({ name: "", ownerEmail: "" }) } }}
+            <form onSubmit={async event => { event.preventDefault(); const result = await call("/api/partner/clients", "POST", { ...client, agencyMonthlyBudget: newBudget ? Number(newBudget) : null }, "client"); if (result) { setInvite(result.inviteUrl || ""); setClient({ name: "", ownerEmail: "" }); setNewBudget("") } }}
               style={{ display: "flex", gap: 8, flexWrap: "wrap", alignItems: "flex-end" }}>
               <label style={{ flex: "1 1 200px" }}><span style={label}>Business name</span><input required minLength={2} value={client.name} onChange={event => setClient({ ...client, name: event.target.value })} style={field} /></label>
               <label style={{ flex: "1 1 220px" }}><span style={label}>Client&apos;s email (optional — sends an invite)</span><input type="email" value={client.ownerEmail} onChange={event => setClient({ ...client, ownerEmail: event.target.value })} style={field} /></label>
+              <label style={{ flex: "0 1 180px" }}><span style={label}>Monthly ads budget target (optional)</span><input type="number" min="0.01" step="0.01" value={newBudget} onChange={event => setNewBudget(event.target.value)} style={field} /></label>
               <button type="submit" disabled={busy === "client"} style={btn(color)}>Create client</button>
             </form>
             {invite && <div style={{ marginTop: 10, fontSize: 12, wordBreak: "break-all" }}>Invitation link (valid 7 days): <code>{invite}</code>{" "}
@@ -140,14 +209,15 @@ export default function PartnerPage() {
           </section>
           <section style={{ ...card, padding: 0, overflowX: "auto" }}>
             <table style={{ width: "100%", minWidth: 720, borderCollapse: "collapse", fontSize: 13, textAlign: "left" }}>
-              <thead style={{ background: "#f7faf9", color: "#647b77", fontSize: 12 }}><tr>{["Client", "Plan", "Until", "Owner", "WhatsApp", ""].map(text => <th key={text} style={{ padding: 11, fontWeight: 600 }}>{text}</th>)}</tr></thead>
+              <thead style={{ background: "#f7faf9", color: "#647b77", fontSize: 12 }}><tr>{["Client", "Ads budget target / month", "Plan", "Until", "Owner", "WhatsApp", ""].map(text => <th key={text} style={{ padding: 11, fontWeight: 600 }}>{text}</th>)}</tr></thead>
               <tbody>{data?.clients?.map(item => <tr key={item.id} style={{ borderTop: "1px solid #edf1f0", verticalAlign: "top" }}>
                 <td style={{ padding: 11, fontWeight: 700 }}>{item.name}</td>
+                <td style={{ padding: 11, minWidth: 175 }}><div style={{ display: "flex", gap: 5 }}><input aria-label={`${item.name} monthly ads budget`} type="number" min="0.01" step="0.01" placeholder="Not set" value={budgetDrafts[item.id] ?? ""} onChange={event => setBudgetDrafts(current => ({ ...current, [item.id]: event.target.value }))} style={{ ...field, minWidth: 110 }} /><button type="button" disabled={busy === `budget-${item.id}`} onClick={() => call("/api/partner/clients", "PATCH", { organizationId: item.id, agencyMonthlyBudget: budgetDrafts[item.id] ? Number(budgetDrafts[item.id]) : null }, `budget-${item.id}`)} style={btn("#fff", "#075e54")}>Save</button></div><small style={{ color: "#64748b" }}>{item.currency}</small></td>
                 <td style={{ padding: 11 }}>{item.subscription ? `${item.subscription.plan.name} · ${item.subscription.status.toLowerCase()}` : "Free"}</td>
                 <td style={{ padding: 11 }}>{item.subscription?.currentPeriodEnd ? new Date(item.subscription.currentPeriodEnd).toLocaleDateString("en-IN") : "-"}</td>
                 <td style={{ padding: 11 }}>{item.owners.filter(owner => owner.email).map(owner => owner.email).join(", ") || "-"}</td>
                 <td style={{ padding: 11 }}>{item.numbers.join(", ") || "Not connected"}</td>
-                <td style={{ padding: 11 }}>{partner.model === "WHOLESALE" && (planFor?.id === item.id
+                <td style={{ padding: 11, whiteSpace: "nowrap" }}><button type="button" disabled={busy === `open-${item.id}`} onClick={async () => { setBusy(`open-${item.id}`); const response = await fetch("/api/workspaces/select", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ organizationId: item.id }) }); const result = await response.json(); setBusy(""); if (response.ok) window.location.href = "/app/ads"; else setError(result.error || "Could not open client Ads.") }} style={btn(color)}>Open Ads &amp; reports</button><div style={{ marginTop: 6 }}>{partner.model === "WHOLESALE" && (planFor?.id === item.id
                   ? <div style={{ display: "grid", gap: 6, minWidth: 220 }}>
                       <select aria-label="Plan" value={planFor.planId} onChange={event => setPlanFor({ ...planFor, planId: event.target.value })} style={field}>
                         {data?.plans?.map(plan => <option key={plan.id} value={plan.id}>{plan.name} — {inr(planFor.interval === "ANNUAL" ? plan.wholesaleAnnual ?? 0 : plan.wholesaleMonthly)} (list {inr(planFor.interval === "ANNUAL" ? plan.annualPrice ?? 0 : plan.monthlyPrice)})</option>)}</select>
@@ -155,7 +225,7 @@ export default function PartnerPage() {
                       <div style={{ display: "flex", gap: 6 }}><button type="button" disabled={busy === item.id} onClick={async () => { if (await call("/api/partner/clients", "PUT", { organizationId: item.id, planId: planFor.planId, interval: planFor.interval }, item.id)) setPlanFor(null) }} style={btn(color)}>Pay from wallet</button>
                         <button type="button" onClick={() => setPlanFor(null)} style={btn("#fff", "#475569")}>Cancel</button></div>
                     </div>
-                  : <button type="button" onClick={() => setPlanFor({ id: item.id, planId: data?.plans?.[0]?.id || "", interval: "MONTHLY" })} style={btn("#fff", "#075e54")}>Buy / renew plan</button>)}</td>
+                  : <button type="button" onClick={() => setPlanFor({ id: item.id, planId: data?.plans?.[0]?.id || "", interval: "MONTHLY" })} style={btn("#fff", "#075e54")}>Buy / renew plan</button>)}</div></td>
               </tr>)}</tbody>
             </table>
             {!data?.clients?.length && <div style={{ padding: 16, fontSize: 13, color: "#64748b" }}>No clients yet.</div>}

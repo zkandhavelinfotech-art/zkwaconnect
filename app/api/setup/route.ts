@@ -64,11 +64,11 @@ async function ensureMySqlSchema() {
 }
 
 const plans = [
-  { name: "Free", slug: "free", monthlyPrice: 0, annualPrice: 0, maxUsers: 1, maxPhoneNumbers: 1, maxMessages: 250 },
-  { name: "Starter", slug: "starter", monthlyPrice: 999, annualPrice: 9990, maxUsers: 3, maxPhoneNumbers: 1, maxMessages: 1000 },
-  { name: "Business", slug: "business", monthlyPrice: 2499, annualPrice: 24990, maxUsers: 10, maxPhoneNumbers: 3, maxMessages: 10000 },
-  { name: "Professional", slug: "professional", monthlyPrice: 4999, annualPrice: 49990, maxUsers: 25, maxPhoneNumbers: 10, maxMessages: 50000 },
-  { name: "Enterprise", slug: "enterprise", monthlyPrice: 9999, annualPrice: 99990, maxUsers: 100, maxPhoneNumbers: 25, maxMessages: 100000 },
+  { name: "Free", slug: "free", monthlyPrice: 0, annualPrice: 0, maxUsers: 1, maxPhoneNumbers: 1, maxMessages: 250, maxClients: 0, maxAdAccounts: 0 },
+  { name: "Starter", slug: "starter", monthlyPrice: 999, annualPrice: 9990, maxUsers: 3, maxPhoneNumbers: 1, maxMessages: 1000, maxClients: 0, maxAdAccounts: 1 },
+  { name: "Business", slug: "business", monthlyPrice: 2499, annualPrice: 24990, maxUsers: 10, maxPhoneNumbers: 3, maxMessages: 10000, maxClients: 0, maxAdAccounts: 3 },
+  { name: "Professional", slug: "professional", monthlyPrice: 4999, annualPrice: 49990, maxUsers: 25, maxPhoneNumbers: 10, maxMessages: 50000, maxClients: 0, maxAdAccounts: 10 },
+  { name: "Enterprise", slug: "enterprise", monthlyPrice: 9999, annualPrice: 99990, maxUsers: 100, maxPhoneNumbers: 25, maxMessages: 100000, maxClients: 25, maxAdAccounts: 50 },
 ]
 
 async function createInitialPlatform(db: PrismaClient, input: z.infer<typeof ownerInput>) {

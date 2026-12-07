@@ -6,6 +6,7 @@ import { metaGraph } from "@/lib/meta/graph"
 import { workspaceBusinessId } from "@/lib/meta/workspace-assets"
 import { getScopedAdAccounts } from "@/lib/meta/ad-account-scope"
 import { getWorkspaceDefaultMetaAssets, saveWorkspaceDefaultMetaAssets } from "@/lib/meta/workspace-default-assets"
+import { assertAdAccountTotal, planState } from "@/lib/billing/limits"
 
 export const runtime = "nodejs"
 export const dynamic = "force-dynamic"
@@ -67,6 +68,8 @@ export async function POST(request: Request) {
     const assets = await selectableAssets(member.organizationId)
     if (!assets.pages.some(page => page.id === input.pageId)) return NextResponse.json({ error: "Choose a Page assigned to this workspace’s selected Business Portfolio." }, { status: 403 })
     if (!assets.adAccounts.some(account => account.id === input.adAccountId)) return NextResponse.json({ error: "Choose an ad account assigned to this workspace’s selected Business Portfolio." }, { status: 403 })
+    const [saved, state] = await Promise.all([getWorkspaceDefaultMetaAssets(member.organizationId), planState(member.organizationId)])
+    await assertAdAccountTotal(member.organizationId, Math.max(0, state.usage.adAccounts - (saved ? 1 : 0)) + 1)
     await saveWorkspaceDefaultMetaAssets(member.organizationId, input)
     return NextResponse.json({ ok: true, defaults: input, message: "Default Facebook Page and ad account saved for this workspace." })
   } catch (error) { return failure(error) }

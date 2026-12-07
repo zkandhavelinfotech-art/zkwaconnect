@@ -13,6 +13,7 @@ import { handleCodReply } from "@/lib/integrations/store"
 import { sendAndRecord } from "@/lib/whatsapp/send"
 import { generateOrderPaymentLink } from "@/lib/commerce/payment-links"
 import { handleInstagramEntry } from "@/lib/instagram/accounts"
+import { emailAgencyAlert, recordPartnerAlert } from "@/lib/partners/alerts"
 
 export const runtime = "nodejs"
 
@@ -76,6 +77,7 @@ type ChangeValue = {
   contacts?: { profile?: { name?: string }; wa_id?: string }[]
   messages?: IncomingMessage[]
   statuses?: IncomingStatus[]
+  groups?: { group_id?: string; request_id?: string; subject?: string; invite_link?: string; type?: string; errors?: { message?: string }[] }[]
   // Template webhook events
   event?: string
   message_template_id?: number | string
@@ -632,6 +634,7 @@ export async function POST(request: NextRequest) {
   }
   if (payload.object !== "whatsapp") return NextResponse.json({ ok: true, ignored: true })
 
+  let webhookOrganizationId: string | null = null
   try {
     for (const entry of payload.entry || []) {
       const entryWabaId = entry.id || null
@@ -650,7 +653,31 @@ export async function POST(request: NextRequest) {
           : null
 
         const organizationId = phoneNumber?.waba?.organizationId || null
+        if (organizationId) webhookOrganizationId = organizationId
         const wabaId = phoneNumber?.waba?.wabaId || entryWabaId
+
+        if (field === "group_lifecycle_update" && organizationId && value.groups?.length) {
+          const key = `whatsapp_groups_${organizationId}`
+          const existing = await prisma.platformSetting.findUnique({ where: { key }, select: { value: true } })
+          const groups = Array.isArray(existing?.value) ? existing.value as unknown as Array<Record<string, unknown>> : []
+          for (const event of value.groups) {
+            const index = event.request_id ? groups.findIndex(group => group.requestId === event.request_id) : -1
+            const previous = index >= 0 ? groups[index] : {}
+            const next = {
+              ...previous,
+              ...(event.group_id ? { groupId: event.group_id } : {}),
+              ...(event.request_id ? { requestId: event.request_id } : {}),
+              ...(event.subject ? { subject: event.subject } : {}),
+              ...(event.invite_link ? { inviteLink: event.invite_link } : {}),
+              phoneNumberId: phoneNumber?.id || previous.phoneNumberId,
+              status: event.type?.toLowerCase().includes("failed") ? "FAILED" : "ACTIVE",
+              ...(event.errors?.[0]?.message ? { error: event.errors[0].message } : {}),
+            }
+            if (index >= 0) groups[index] = next
+            else groups.unshift(next)
+          }
+          await prisma.platformSetting.upsert({ where: { key }, create: { key, value: groups as Prisma.InputJsonValue }, update: { value: groups as Prisma.InputJsonValue } })
+        }
 
         // =========================================================================
         // 1. DELIVERY RECEIPTS & STATUS UPDATES (sent, delivered, read, failed)
@@ -705,6 +732,12 @@ export async function POST(request: NextRequest) {
                   ...(status.status === "read" ? { readAt: statusTimestamp } : {}),
                 },
               })
+
+              if (status.status === "failed" && organizationId) {
+                const failureText = status.errors?.[0]?.message || status.errors?.[0]?.title || "Message delivery failed"
+                void recordPartnerAlert({ organizationId, type: `WHATSAPP_DELIVERY_FAILURE_${status.errors?.[0]?.code || "UNKNOWN"}`, category: "whatsapp_delivery",
+                  title: "WhatsApp message delivery failure", message: failureText, metadata: { code: status.errors?.[0]?.code, messageId: message.id } }).catch(() => null)
+              }
 
               // Update campaign metrics if message is part of a broadcast
               const campaignId = currentMeta.campaignId
@@ -859,6 +892,8 @@ export async function POST(request: NextRequest) {
                     },
                   },
                 }).catch(() => null)
+                void emailAgencyAlert({ organizationId: phone.waba.organizationId, category: "whatsapp_phone_quality", title: `WhatsApp Quality Update: ${phone.phoneNumber}`,
+                  message: `Number status updated to ${eventType || "REVIEW"} (Quality: ${newRating || "Active"}, Limit: ${currentLimit || "Tier Standard"}).` })
               }
             }
           }
@@ -909,6 +944,9 @@ export async function POST(request: NextRequest) {
                     metadata: { decision, verifiedName, reason: value.rejection_reason },
                   },
                 }).catch(() => null)
+                void emailAgencyAlert({ organizationId: phone.waba.organizationId, category: "whatsapp_phone_quality",
+                  title: decision === "APPROVED" ? "WhatsApp display name approved" : "WhatsApp display name rejected",
+                  message: `Verified display name '${verifiedName || phone.phoneNumber}' was ${decision.toLowerCase()} by Meta.` })
               }
             }
           }
@@ -948,6 +986,8 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({ ok: true, received: true, processedAt: new Date().toISOString() })
   } catch (error) {
     console.error("[META_WEBHOOK_PROCESSING_ERROR]", error)
+    if (webhookOrganizationId) void recordPartnerAlert({ organizationId: webhookOrganizationId, type: "WHATSAPP_WEBHOOK_PROCESSING_ERROR", category: "whatsapp_webhook",
+      title: "WhatsApp API webhook processing error", message: error instanceof Error ? error.message : "A WhatsApp API webhook could not be processed." }).catch(() => null)
     return NextResponse.json(
       { error: error instanceof Error ? error.message : "Webhook processing encountered an error." },
       { status: 500 }

@@ -61,3 +61,13 @@ node scripts/import-google-oauth.mjs "C:\path\to\client_secret.json" production
 ```
 
 For GoDaddy/cPanel or other managed hosts, use the host's protected environment-variable settings instead of uploading the JSON file. The importer does not print the secret.
+
+## Google Ads reporting
+
+Google sign-in and Google Ads authorization are separate grants. To report Google Ads performance, configure `GOOGLE_ADS_DEVELOPER_TOKEN` from the Google Ads API Center and register `/api/google-ads/callback` as an authorized redirect URI on the OAuth client. Set `GOOGLE_ADS_OAUTH_REDIRECT_URI` to that exact URI for the deployment. The integration requests the `https://www.googleapis.com/auth/adwords` scope and stores its refresh token encrypted.
+
+In each client workspace, open **Integrations → Google Ads reporting**, connect the Google identity that has Ads access, then enter the 10-digit customer IDs to report. For manager-account access, set `GOOGLE_ADS_LOGIN_CUSTOMER_ID` to the manager customer ID. The agency overview groups monetary metrics by account currency. Google reach is unavailable in this integration.
+
+The agency **Ads overview → Campaign management** can filter Meta and Google campaigns by client and platform, inspect campaign-level delivery, pause/resume, edit supported names, budgets and schedules, duplicate supported campaign shells, and remove campaigns. Central Google creation currently creates paused Search campaigns; add ad groups and ads before enabling. Google duplication currently supports Search campaigns and creates a paused shell without ad groups/ads. Meta campaign duplication likewise creates a paused campaign shell; recreate or duplicate its ad sets and ads in the client workspace.
+
+The agency **Reports** tab supports custom ranges up to 366 days, daily/weekly/monthly grouping, client/platform breakdowns, PDF and XLSX downloads, and scheduled email delivery. Scheduled sends require SMTP settings and the `agency_report_schedules` database migration. Vercel calls `/api/cron/agency-reports` hourly using `CRON_SECRET`; on other hosts, configure an hourly request with `Authorization: Bearer <CRON_SECRET>`.

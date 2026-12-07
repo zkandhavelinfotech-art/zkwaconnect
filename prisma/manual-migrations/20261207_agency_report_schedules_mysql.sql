@@ -1,0 +1,22 @@
+CREATE TABLE `agency_report_schedules` (
+  `id` VARCHAR(191) NOT NULL,
+  `partnerId` VARCHAR(191) NOT NULL,
+  `email` VARCHAR(191) NOT NULL,
+  `format` VARCHAR(191) NOT NULL DEFAULT 'PDF',
+  `frequency` VARCHAR(191) NOT NULL,
+  `hourUtc` INTEGER NOT NULL DEFAULT 9,
+  `dayOfWeek` INTEGER NULL,
+  `dayOfMonth` INTEGER NULL,
+  `clientId` VARCHAR(191) NULL,
+  `platform` VARCHAR(191) NOT NULL DEFAULT 'ALL',
+  `status` VARCHAR(191) NOT NULL DEFAULT 'ACTIVE',
+  `nextRunAt` DATETIME(3) NOT NULL,
+  `lastRunAt` DATETIME(3) NULL,
+  `lastError` TEXT NULL,
+  `createdAt` DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
+  `updatedAt` DATETIME(3) NOT NULL,
+  INDEX `agency_report_schedules_status_nextRunAt_idx` (`status`, `nextRunAt`),
+  INDEX `agency_report_schedules_partnerId_createdAt_idx` (`partnerId`, `createdAt`),
+  PRIMARY KEY (`id`),
+  CONSTRAINT `agency_report_schedules_partnerId_fkey` FOREIGN KEY (`partnerId`) REFERENCES `partners`(`id`) ON DELETE CASCADE ON UPDATE CASCADE
+) DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;

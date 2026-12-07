@@ -1,7 +1,7 @@
 import { Prisma } from "@/generated/prisma/client"
 import { prisma } from "@/lib/db/prisma"
 import { addInterval } from "@/lib/billing/activate"
-import { forgetPlanCache } from "@/lib/billing/limits"
+import { assertAgencyClientAvailable, forgetPlanCache } from "@/lib/billing/limits"
 import { createWorkspace } from "@/lib/workspaces"
 import { INVITE_DAYS, hashInviteToken, newInviteToken } from "@/lib/team"
 
@@ -15,15 +15,41 @@ type Tx = Prisma.TransactionClient
 
 export async function partnerForUser(userId: string) {
   const member = await prisma.partnerMember.findFirst({ where: { userId }, include: { partner: true }, orderBy: { createdAt: "asc" } })
-  return member ? { ...member.partner, role: member.role } : null
+  return member ? { ...member.partner, role: member.role, memberId: member.id, clientScope: member.clientScope, accountScope: member.accountScope,
+    permissions: member.permissions } : null
 }
 
-export async function requirePartner(userId: string, options: { active?: boolean; owner?: boolean } = { active: true }) {
+const rolePermissions: Record<string, string[]> = {
+  OWNER: ["team.manage", "settings.manage", "clients.manage", "campaigns.manage", "campaigns.read", "reports.read", "alerts.manage", "audit.read"],
+  AGENCY_OWNER: ["team.manage", "settings.manage", "clients.manage", "campaigns.manage", "campaigns.read", "reports.read", "alerts.manage", "audit.read"],
+  AGENCY_ADMIN: ["team.manage", "clients.manage", "campaigns.manage", "campaigns.read", "reports.read", "alerts.manage", "audit.read"],
+  CAMPAIGN_MANAGER: ["campaigns.manage", "campaigns.read", "reports.read", "audit.read"],
+  MARKETING_EXECUTIVE: ["campaigns.read", "reports.read"],
+  CLIENT_READ_ONLY: ["campaigns.read", "reports.read"],
+}
+
+export async function requirePartner(userId: string, options: { active?: boolean; owner?: boolean; permission?: string } = { active: true }) {
   const partner = await partnerForUser(userId)
   if (!partner) throw Object.assign(new Error("You're not part of a partner account. Apply under Partner programme."), { status: 403 })
   if (options.active !== false && partner.status !== "ACTIVE") throw Object.assign(new Error(partner.status === "PENDING" ? "Your partner application is waiting for approval." : "This partner account is suspended."), { status: 403 })
-  if (options.owner && partner.role !== "OWNER") throw Object.assign(new Error("Only the partner owner can do this."), { status: 403 })
+  if (options.owner && !["OWNER", "AGENCY_OWNER"].includes(partner.role)) throw Object.assign(new Error("Only the agency owner can do this."), { status: 403 })
+  if (options.permission) {
+    const granted = Array.isArray(partner.permissions) ? partner.permissions.filter((value): value is string => typeof value === "string") : rolePermissions[partner.role] || []
+    if (!granted.includes(options.permission)) throw Object.assign(new Error("Your agency role does not allow this action."), { status: 403 })
+  }
   return partner
+}
+
+export function partnerClientScope(partner: { clientScope?: unknown }, partnerId: string, requestedId?: string | null) {
+  const assigned = Array.isArray(partner.clientScope) ? partner.clientScope.filter((value): value is string => typeof value === "string") : null
+  if (requestedId && assigned && !assigned.includes(requestedId)) throw Object.assign(new Error("You do not have access to this client."), { status: 403 })
+  return { partnerId, ...(requestedId ? { id: requestedId } : {}), ...(assigned ? { id: { in: requestedId ? [requestedId] : assigned } } : {}) }
+}
+
+export function partnerAccountAllowed(partner: { accountScope?: unknown }, organizationId: string, platform: string, accountId: string) {
+  if (!Array.isArray(partner.accountScope)) return true
+  const scopes = partner.accountScope.filter((value): value is { organizationId: string; platform: string; accountId: string } => Boolean(value && typeof value === "object" && "organizationId" in value && "platform" in value && "accountId" in value))
+  return scopes.some(scope => scope.organizationId === organizationId && scope.platform.toUpperCase() === platform.toUpperCase() && scope.accountId === accountId)
 }
 
 const RESERVED = new Set(["app", "www", "api", "admin", "mail", "partner", "partners", "static", "cdn", "help", "support", "status"])
@@ -84,10 +110,12 @@ export async function accrueCommission(tx: Tx, organizationId: string, invoice: 
 }
 
 // New client workspace under the partner + an invitation for the client's owner.
-export async function createClient(partnerId: string, userId: string, input: { name: string; ownerEmail?: string; requestUrl: string }) {
+export async function createClient(partnerId: string, userId: string, input: { name: string; ownerEmail?: string; agencyMonthlyBudget?: number; requestUrl: string }) {
   const partner = await prisma.partner.findUniqueOrThrow({ where: { id: partnerId } })
+  await assertAgencyClientAvailable(partner.organizationId)
   const org = await createWorkspace(userId, { name: input.name })
-  await prisma.organization.update({ where: { id: org.id }, data: { partnerId, billingExempt: false } })
+  await prisma.organization.update({ where: { id: org.id }, data: { partnerId, billingExempt: false,
+    agencyMonthlyBudget: input.agencyMonthlyBudget ?? null } })
   let inviteUrl: string | null = null
   if (input.ownerEmail) {
     const token = newInviteToken()
@@ -134,10 +162,11 @@ export async function assignClientPlan(partnerId: string, input: { organizationI
 // What a partner sees about its clients.
 export async function partnerClients(partnerId: string) {
   const orgs = await prisma.organization.findMany({ where: { partnerId }, orderBy: { createdAt: "desc" },
-    select: { id: true, name: true, status: true, createdAt: true,
+    select: { id: true, name: true, status: true, createdAt: true, currency: true, agencyMonthlyBudget: true,
       subscriptions: { where: { status: { in: ["TRIAL", "ACTIVE", "PENDING_PAYMENT", "EXPIRED"] } }, orderBy: { createdAt: "desc" }, take: 1, select: { status: true, currentPeriodEnd: true, billingInterval: true, plan: { select: { name: true } } } },
       memberships: { where: { role: "OWNER", status: "ACTIVE" }, select: { user: { select: { name: true, email: true } } } },
       wabas: { select: { phoneNumbers: { where: { status: "CONNECTED" }, select: { phoneNumber: true } } } } } })
-  return orgs.map(org => ({ id: org.id, name: org.name, status: org.status, createdAt: org.createdAt, subscription: org.subscriptions[0] || null,
+  return orgs.map(org => ({ id: org.id, name: org.name, status: org.status, createdAt: org.createdAt, currency: org.currency,
+    agencyMonthlyBudget: org.agencyMonthlyBudget === null ? null : Number(org.agencyMonthlyBudget), subscription: org.subscriptions[0] || null,
     owners: org.memberships.map(member => member.user), numbers: org.wabas.flatMap(waba => waba.phoneNumbers.map(phone => phone.phoneNumber)) }))
 }

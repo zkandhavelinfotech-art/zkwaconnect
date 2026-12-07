@@ -28,10 +28,12 @@ export type AggregateOrganization = {
 
 export type OrganizationAvgAggregateOutputType = {
   walletBalance: runtime.Decimal | null
+  agencyMonthlyBudget: runtime.Decimal | null
 }
 
 export type OrganizationSumAggregateOutputType = {
   walletBalance: runtime.Decimal | null
+  agencyMonthlyBudget: runtime.Decimal | null
 }
 
 export type OrganizationMinAggregateOutputType = {
@@ -54,6 +56,7 @@ export type OrganizationMinAggregateOutputType = {
   billingPostalCode: string | null
   billingStateCode: string | null
   walletBalance: runtime.Decimal | null
+  agencyMonthlyBudget: runtime.Decimal | null
   billingExempt: boolean | null
   partnerId: string | null
   messagingBillingMode: string | null
@@ -83,6 +86,7 @@ export type OrganizationMaxAggregateOutputType = {
   billingPostalCode: string | null
   billingStateCode: string | null
   walletBalance: runtime.Decimal | null
+  agencyMonthlyBudget: runtime.Decimal | null
   billingExempt: boolean | null
   partnerId: string | null
   messagingBillingMode: string | null
@@ -112,6 +116,7 @@ export type OrganizationCountAggregateOutputType = {
   billingPostalCode: number
   billingStateCode: number
   walletBalance: number
+  agencyMonthlyBudget: number
   billingExempt: number
   partnerId: number
   messagingBillingMode: number
@@ -125,10 +130,12 @@ export type OrganizationCountAggregateOutputType = {
 
 export type OrganizationAvgAggregateInputType = {
   walletBalance?: true
+  agencyMonthlyBudget?: true
 }
 
 export type OrganizationSumAggregateInputType = {
   walletBalance?: true
+  agencyMonthlyBudget?: true
 }
 
 export type OrganizationMinAggregateInputType = {
@@ -151,6 +158,7 @@ export type OrganizationMinAggregateInputType = {
   billingPostalCode?: true
   billingStateCode?: true
   walletBalance?: true
+  agencyMonthlyBudget?: true
   billingExempt?: true
   partnerId?: true
   messagingBillingMode?: true
@@ -180,6 +188,7 @@ export type OrganizationMaxAggregateInputType = {
   billingPostalCode?: true
   billingStateCode?: true
   walletBalance?: true
+  agencyMonthlyBudget?: true
   billingExempt?: true
   partnerId?: true
   messagingBillingMode?: true
@@ -209,6 +218,7 @@ export type OrganizationCountAggregateInputType = {
   billingPostalCode?: true
   billingStateCode?: true
   walletBalance?: true
+  agencyMonthlyBudget?: true
   billingExempt?: true
   partnerId?: true
   messagingBillingMode?: true
@@ -325,6 +335,7 @@ export type OrganizationGroupByOutputType = {
   billingPostalCode: string | null
   billingStateCode: string | null
   walletBalance: runtime.Decimal
+  agencyMonthlyBudget: runtime.Decimal | null
   billingExempt: boolean
   partnerId: string | null
   messagingBillingMode: string | null
@@ -377,6 +388,7 @@ export type OrganizationWhereInput = {
   billingPostalCode?: Prisma.StringNullableFilter<"Organization"> | string | null
   billingStateCode?: Prisma.StringNullableFilter<"Organization"> | string | null
   walletBalance?: Prisma.DecimalFilter<"Organization"> | runtime.Decimal | runtime.DecimalJsLike | number | string
+  agencyMonthlyBudget?: Prisma.DecimalNullableFilter<"Organization"> | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   billingExempt?: Prisma.BoolFilter<"Organization"> | boolean
   partnerId?: Prisma.StringNullableFilter<"Organization"> | string | null
   messagingBillingMode?: Prisma.StringNullableFilter<"Organization"> | string | null
@@ -392,6 +404,7 @@ export type OrganizationWhereInput = {
   memberships?: Prisma.MembershipListRelationFilter
   oauthStates?: Prisma.OAuthStateListRelationFilter
   metaConnections?: Prisma.MetaConnectionListRelationFilter
+  googleAdsConnection?: Prisma.XOR<Prisma.GoogleAdsConnectionNullableScalarRelationFilter, Prisma.GoogleAdsConnectionWhereInput> | null
   wabas?: Prisma.WabaListRelationFilter
   onboarding?: Prisma.XOR<Prisma.OnboardingNullableScalarRelationFilter, Prisma.OnboardingWhereInput> | null
   subscriptions?: Prisma.SubscriptionListRelationFilter
@@ -443,6 +456,7 @@ export type OrganizationOrderByWithRelationInput = {
   billingPostalCode?: Prisma.SortOrderInput | Prisma.SortOrder
   billingStateCode?: Prisma.SortOrderInput | Prisma.SortOrder
   walletBalance?: Prisma.SortOrder
+  agencyMonthlyBudget?: Prisma.SortOrderInput | Prisma.SortOrder
   billingExempt?: Prisma.SortOrder
   partnerId?: Prisma.SortOrderInput | Prisma.SortOrder
   messagingBillingMode?: Prisma.SortOrderInput | Prisma.SortOrder
@@ -458,6 +472,7 @@ export type OrganizationOrderByWithRelationInput = {
   memberships?: Prisma.MembershipOrderByRelationAggregateInput
   oauthStates?: Prisma.OAuthStateOrderByRelationAggregateInput
   metaConnections?: Prisma.MetaConnectionOrderByRelationAggregateInput
+  googleAdsConnection?: Prisma.GoogleAdsConnectionOrderByWithRelationInput
   wabas?: Prisma.WabaOrderByRelationAggregateInput
   onboarding?: Prisma.OnboardingOrderByWithRelationInput
   subscriptions?: Prisma.SubscriptionOrderByRelationAggregateInput
@@ -512,6 +527,7 @@ export type OrganizationWhereUniqueInput = Prisma.AtLeast<{
   billingPostalCode?: Prisma.StringNullableFilter<"Organization"> | string | null
   billingStateCode?: Prisma.StringNullableFilter<"Organization"> | string | null
   walletBalance?: Prisma.DecimalFilter<"Organization"> | runtime.Decimal | runtime.DecimalJsLike | number | string
+  agencyMonthlyBudget?: Prisma.DecimalNullableFilter<"Organization"> | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   billingExempt?: Prisma.BoolFilter<"Organization"> | boolean
   partnerId?: Prisma.StringNullableFilter<"Organization"> | string | null
   messagingBillingMode?: Prisma.StringNullableFilter<"Organization"> | string | null
@@ -527,6 +543,7 @@ export type OrganizationWhereUniqueInput = Prisma.AtLeast<{
   memberships?: Prisma.MembershipListRelationFilter
   oauthStates?: Prisma.OAuthStateListRelationFilter
   metaConnections?: Prisma.MetaConnectionListRelationFilter
+  googleAdsConnection?: Prisma.XOR<Prisma.GoogleAdsConnectionNullableScalarRelationFilter, Prisma.GoogleAdsConnectionWhereInput> | null
   wabas?: Prisma.WabaListRelationFilter
   onboarding?: Prisma.XOR<Prisma.OnboardingNullableScalarRelationFilter, Prisma.OnboardingWhereInput> | null
   subscriptions?: Prisma.SubscriptionListRelationFilter
@@ -578,6 +595,7 @@ export type OrganizationOrderByWithAggregationInput = {
   billingPostalCode?: Prisma.SortOrderInput | Prisma.SortOrder
   billingStateCode?: Prisma.SortOrderInput | Prisma.SortOrder
   walletBalance?: Prisma.SortOrder
+  agencyMonthlyBudget?: Prisma.SortOrderInput | Prisma.SortOrder
   billingExempt?: Prisma.SortOrder
   partnerId?: Prisma.SortOrderInput | Prisma.SortOrder
   messagingBillingMode?: Prisma.SortOrderInput | Prisma.SortOrder
@@ -615,6 +633,7 @@ export type OrganizationScalarWhereWithAggregatesInput = {
   billingPostalCode?: Prisma.StringNullableWithAggregatesFilter<"Organization"> | string | null
   billingStateCode?: Prisma.StringNullableWithAggregatesFilter<"Organization"> | string | null
   walletBalance?: Prisma.DecimalWithAggregatesFilter<"Organization"> | runtime.Decimal | runtime.DecimalJsLike | number | string
+  agencyMonthlyBudget?: Prisma.DecimalNullableWithAggregatesFilter<"Organization"> | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   billingExempt?: Prisma.BoolWithAggregatesFilter<"Organization"> | boolean
   partnerId?: Prisma.StringNullableWithAggregatesFilter<"Organization"> | string | null
   messagingBillingMode?: Prisma.StringNullableWithAggregatesFilter<"Organization"> | string | null
@@ -644,6 +663,7 @@ export type OrganizationCreateInput = {
   billingPostalCode?: string | null
   billingStateCode?: string | null
   walletBalance?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  agencyMonthlyBudget?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   billingExempt?: boolean
   partnerId?: string | null
   messagingBillingMode?: string | null
@@ -659,6 +679,7 @@ export type OrganizationCreateInput = {
   memberships?: Prisma.MembershipCreateNestedManyWithoutOrganizationInput
   oauthStates?: Prisma.OAuthStateCreateNestedManyWithoutOrganizationInput
   metaConnections?: Prisma.MetaConnectionCreateNestedManyWithoutOrganizationInput
+  googleAdsConnection?: Prisma.GoogleAdsConnectionCreateNestedOneWithoutOrganizationInput
   wabas?: Prisma.WabaCreateNestedManyWithoutOrganizationInput
   onboarding?: Prisma.OnboardingCreateNestedOneWithoutOrganizationInput
   subscriptions?: Prisma.SubscriptionCreateNestedManyWithoutOrganizationInput
@@ -710,6 +731,7 @@ export type OrganizationUncheckedCreateInput = {
   billingPostalCode?: string | null
   billingStateCode?: string | null
   walletBalance?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  agencyMonthlyBudget?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   billingExempt?: boolean
   partnerId?: string | null
   messagingBillingMode?: string | null
@@ -725,6 +747,7 @@ export type OrganizationUncheckedCreateInput = {
   memberships?: Prisma.MembershipUncheckedCreateNestedManyWithoutOrganizationInput
   oauthStates?: Prisma.OAuthStateUncheckedCreateNestedManyWithoutOrganizationInput
   metaConnections?: Prisma.MetaConnectionUncheckedCreateNestedManyWithoutOrganizationInput
+  googleAdsConnection?: Prisma.GoogleAdsConnectionUncheckedCreateNestedOneWithoutOrganizationInput
   wabas?: Prisma.WabaUncheckedCreateNestedManyWithoutOrganizationInput
   onboarding?: Prisma.OnboardingUncheckedCreateNestedOneWithoutOrganizationInput
   subscriptions?: Prisma.SubscriptionUncheckedCreateNestedManyWithoutOrganizationInput
@@ -776,6 +799,7 @@ export type OrganizationUpdateInput = {
   billingPostalCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   billingStateCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   walletBalance?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  agencyMonthlyBudget?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   billingExempt?: Prisma.BoolFieldUpdateOperationsInput | boolean
   partnerId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   messagingBillingMode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -791,6 +815,7 @@ export type OrganizationUpdateInput = {
   memberships?: Prisma.MembershipUpdateManyWithoutOrganizationNestedInput
   oauthStates?: Prisma.OAuthStateUpdateManyWithoutOrganizationNestedInput
   metaConnections?: Prisma.MetaConnectionUpdateManyWithoutOrganizationNestedInput
+  googleAdsConnection?: Prisma.GoogleAdsConnectionUpdateOneWithoutOrganizationNestedInput
   wabas?: Prisma.WabaUpdateManyWithoutOrganizationNestedInput
   onboarding?: Prisma.OnboardingUpdateOneWithoutOrganizationNestedInput
   subscriptions?: Prisma.SubscriptionUpdateManyWithoutOrganizationNestedInput
@@ -842,6 +867,7 @@ export type OrganizationUncheckedUpdateInput = {
   billingPostalCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   billingStateCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   walletBalance?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  agencyMonthlyBudget?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   billingExempt?: Prisma.BoolFieldUpdateOperationsInput | boolean
   partnerId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   messagingBillingMode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -857,6 +883,7 @@ export type OrganizationUncheckedUpdateInput = {
   memberships?: Prisma.MembershipUncheckedUpdateManyWithoutOrganizationNestedInput
   oauthStates?: Prisma.OAuthStateUncheckedUpdateManyWithoutOrganizationNestedInput
   metaConnections?: Prisma.MetaConnectionUncheckedUpdateManyWithoutOrganizationNestedInput
+  googleAdsConnection?: Prisma.GoogleAdsConnectionUncheckedUpdateOneWithoutOrganizationNestedInput
   wabas?: Prisma.WabaUncheckedUpdateManyWithoutOrganizationNestedInput
   onboarding?: Prisma.OnboardingUncheckedUpdateOneWithoutOrganizationNestedInput
   subscriptions?: Prisma.SubscriptionUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -908,6 +935,7 @@ export type OrganizationCreateManyInput = {
   billingPostalCode?: string | null
   billingStateCode?: string | null
   walletBalance?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  agencyMonthlyBudget?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   billingExempt?: boolean
   partnerId?: string | null
   messagingBillingMode?: string | null
@@ -937,6 +965,7 @@ export type OrganizationUpdateManyMutationInput = {
   billingPostalCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   billingStateCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   walletBalance?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  agencyMonthlyBudget?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   billingExempt?: Prisma.BoolFieldUpdateOperationsInput | boolean
   partnerId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   messagingBillingMode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -966,6 +995,7 @@ export type OrganizationUncheckedUpdateManyInput = {
   billingPostalCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   billingStateCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   walletBalance?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  agencyMonthlyBudget?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   billingExempt?: Prisma.BoolFieldUpdateOperationsInput | boolean
   partnerId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   messagingBillingMode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -995,6 +1025,7 @@ export type OrganizationCountOrderByAggregateInput = {
   billingPostalCode?: Prisma.SortOrder
   billingStateCode?: Prisma.SortOrder
   walletBalance?: Prisma.SortOrder
+  agencyMonthlyBudget?: Prisma.SortOrder
   billingExempt?: Prisma.SortOrder
   partnerId?: Prisma.SortOrder
   messagingBillingMode?: Prisma.SortOrder
@@ -1006,6 +1037,7 @@ export type OrganizationCountOrderByAggregateInput = {
 
 export type OrganizationAvgOrderByAggregateInput = {
   walletBalance?: Prisma.SortOrder
+  agencyMonthlyBudget?: Prisma.SortOrder
 }
 
 export type OrganizationMaxOrderByAggregateInput = {
@@ -1028,6 +1060,7 @@ export type OrganizationMaxOrderByAggregateInput = {
   billingPostalCode?: Prisma.SortOrder
   billingStateCode?: Prisma.SortOrder
   walletBalance?: Prisma.SortOrder
+  agencyMonthlyBudget?: Prisma.SortOrder
   billingExempt?: Prisma.SortOrder
   partnerId?: Prisma.SortOrder
   messagingBillingMode?: Prisma.SortOrder
@@ -1057,6 +1090,7 @@ export type OrganizationMinOrderByAggregateInput = {
   billingPostalCode?: Prisma.SortOrder
   billingStateCode?: Prisma.SortOrder
   walletBalance?: Prisma.SortOrder
+  agencyMonthlyBudget?: Prisma.SortOrder
   billingExempt?: Prisma.SortOrder
   partnerId?: Prisma.SortOrder
   messagingBillingMode?: Prisma.SortOrder
@@ -1068,6 +1102,7 @@ export type OrganizationMinOrderByAggregateInput = {
 
 export type OrganizationSumOrderByAggregateInput = {
   walletBalance?: Prisma.SortOrder
+  agencyMonthlyBudget?: Prisma.SortOrder
 }
 
 export type OrganizationScalarRelationFilter = {
@@ -1082,6 +1117,14 @@ export type OrganizationNullableScalarRelationFilter = {
 
 export type DecimalFieldUpdateOperationsInput = {
   set?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  increment?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  decrement?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  multiply?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  divide?: runtime.Decimal | runtime.DecimalJsLike | number | string
+}
+
+export type NullableDecimalFieldUpdateOperationsInput = {
+  set?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   increment?: runtime.Decimal | runtime.DecimalJsLike | number | string
   decrement?: runtime.Decimal | runtime.DecimalJsLike | number | string
   multiply?: runtime.Decimal | runtime.DecimalJsLike | number | string
@@ -1136,6 +1179,20 @@ export type OrganizationUpdateOneRequiredWithoutMetaConnectionsNestedInput = {
   upsert?: Prisma.OrganizationUpsertWithoutMetaConnectionsInput
   connect?: Prisma.OrganizationWhereUniqueInput
   update?: Prisma.XOR<Prisma.XOR<Prisma.OrganizationUpdateToOneWithWhereWithoutMetaConnectionsInput, Prisma.OrganizationUpdateWithoutMetaConnectionsInput>, Prisma.OrganizationUncheckedUpdateWithoutMetaConnectionsInput>
+}
+
+export type OrganizationCreateNestedOneWithoutGoogleAdsConnectionInput = {
+  create?: Prisma.XOR<Prisma.OrganizationCreateWithoutGoogleAdsConnectionInput, Prisma.OrganizationUncheckedCreateWithoutGoogleAdsConnectionInput>
+  connectOrCreate?: Prisma.OrganizationCreateOrConnectWithoutGoogleAdsConnectionInput
+  connect?: Prisma.OrganizationWhereUniqueInput
+}
+
+export type OrganizationUpdateOneRequiredWithoutGoogleAdsConnectionNestedInput = {
+  create?: Prisma.XOR<Prisma.OrganizationCreateWithoutGoogleAdsConnectionInput, Prisma.OrganizationUncheckedCreateWithoutGoogleAdsConnectionInput>
+  connectOrCreate?: Prisma.OrganizationCreateOrConnectWithoutGoogleAdsConnectionInput
+  upsert?: Prisma.OrganizationUpsertWithoutGoogleAdsConnectionInput
+  connect?: Prisma.OrganizationWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.OrganizationUpdateToOneWithWhereWithoutGoogleAdsConnectionInput, Prisma.OrganizationUpdateWithoutGoogleAdsConnectionInput>, Prisma.OrganizationUncheckedUpdateWithoutGoogleAdsConnectionInput>
 }
 
 export type OrganizationCreateNestedOneWithoutWabasInput = {
@@ -1638,6 +1695,7 @@ export type OrganizationCreateWithoutMembershipsInput = {
   billingPostalCode?: string | null
   billingStateCode?: string | null
   walletBalance?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  agencyMonthlyBudget?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   billingExempt?: boolean
   partnerId?: string | null
   messagingBillingMode?: string | null
@@ -1652,6 +1710,7 @@ export type OrganizationCreateWithoutMembershipsInput = {
   partnerAccount?: Prisma.PartnerCreateNestedOneWithoutOrganizationInput
   oauthStates?: Prisma.OAuthStateCreateNestedManyWithoutOrganizationInput
   metaConnections?: Prisma.MetaConnectionCreateNestedManyWithoutOrganizationInput
+  googleAdsConnection?: Prisma.GoogleAdsConnectionCreateNestedOneWithoutOrganizationInput
   wabas?: Prisma.WabaCreateNestedManyWithoutOrganizationInput
   onboarding?: Prisma.OnboardingCreateNestedOneWithoutOrganizationInput
   subscriptions?: Prisma.SubscriptionCreateNestedManyWithoutOrganizationInput
@@ -1703,6 +1762,7 @@ export type OrganizationUncheckedCreateWithoutMembershipsInput = {
   billingPostalCode?: string | null
   billingStateCode?: string | null
   walletBalance?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  agencyMonthlyBudget?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   billingExempt?: boolean
   partnerId?: string | null
   messagingBillingMode?: string | null
@@ -1717,6 +1777,7 @@ export type OrganizationUncheckedCreateWithoutMembershipsInput = {
   partnerAccount?: Prisma.PartnerUncheckedCreateNestedOneWithoutOrganizationInput
   oauthStates?: Prisma.OAuthStateUncheckedCreateNestedManyWithoutOrganizationInput
   metaConnections?: Prisma.MetaConnectionUncheckedCreateNestedManyWithoutOrganizationInput
+  googleAdsConnection?: Prisma.GoogleAdsConnectionUncheckedCreateNestedOneWithoutOrganizationInput
   wabas?: Prisma.WabaUncheckedCreateNestedManyWithoutOrganizationInput
   onboarding?: Prisma.OnboardingUncheckedCreateNestedOneWithoutOrganizationInput
   subscriptions?: Prisma.SubscriptionUncheckedCreateNestedManyWithoutOrganizationInput
@@ -1784,6 +1845,7 @@ export type OrganizationUpdateWithoutMembershipsInput = {
   billingPostalCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   billingStateCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   walletBalance?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  agencyMonthlyBudget?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   billingExempt?: Prisma.BoolFieldUpdateOperationsInput | boolean
   partnerId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   messagingBillingMode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1798,6 +1860,7 @@ export type OrganizationUpdateWithoutMembershipsInput = {
   partnerAccount?: Prisma.PartnerUpdateOneWithoutOrganizationNestedInput
   oauthStates?: Prisma.OAuthStateUpdateManyWithoutOrganizationNestedInput
   metaConnections?: Prisma.MetaConnectionUpdateManyWithoutOrganizationNestedInput
+  googleAdsConnection?: Prisma.GoogleAdsConnectionUpdateOneWithoutOrganizationNestedInput
   wabas?: Prisma.WabaUpdateManyWithoutOrganizationNestedInput
   onboarding?: Prisma.OnboardingUpdateOneWithoutOrganizationNestedInput
   subscriptions?: Prisma.SubscriptionUpdateManyWithoutOrganizationNestedInput
@@ -1849,6 +1912,7 @@ export type OrganizationUncheckedUpdateWithoutMembershipsInput = {
   billingPostalCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   billingStateCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   walletBalance?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  agencyMonthlyBudget?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   billingExempt?: Prisma.BoolFieldUpdateOperationsInput | boolean
   partnerId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   messagingBillingMode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1863,6 +1927,7 @@ export type OrganizationUncheckedUpdateWithoutMembershipsInput = {
   partnerAccount?: Prisma.PartnerUncheckedUpdateOneWithoutOrganizationNestedInput
   oauthStates?: Prisma.OAuthStateUncheckedUpdateManyWithoutOrganizationNestedInput
   metaConnections?: Prisma.MetaConnectionUncheckedUpdateManyWithoutOrganizationNestedInput
+  googleAdsConnection?: Prisma.GoogleAdsConnectionUncheckedUpdateOneWithoutOrganizationNestedInput
   wabas?: Prisma.WabaUncheckedUpdateManyWithoutOrganizationNestedInput
   onboarding?: Prisma.OnboardingUncheckedUpdateOneWithoutOrganizationNestedInput
   subscriptions?: Prisma.SubscriptionUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -1914,6 +1979,7 @@ export type OrganizationCreateWithoutOauthStatesInput = {
   billingPostalCode?: string | null
   billingStateCode?: string | null
   walletBalance?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  agencyMonthlyBudget?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   billingExempt?: boolean
   partnerId?: string | null
   messagingBillingMode?: string | null
@@ -1928,6 +1994,7 @@ export type OrganizationCreateWithoutOauthStatesInput = {
   partnerAccount?: Prisma.PartnerCreateNestedOneWithoutOrganizationInput
   memberships?: Prisma.MembershipCreateNestedManyWithoutOrganizationInput
   metaConnections?: Prisma.MetaConnectionCreateNestedManyWithoutOrganizationInput
+  googleAdsConnection?: Prisma.GoogleAdsConnectionCreateNestedOneWithoutOrganizationInput
   wabas?: Prisma.WabaCreateNestedManyWithoutOrganizationInput
   onboarding?: Prisma.OnboardingCreateNestedOneWithoutOrganizationInput
   subscriptions?: Prisma.SubscriptionCreateNestedManyWithoutOrganizationInput
@@ -1979,6 +2046,7 @@ export type OrganizationUncheckedCreateWithoutOauthStatesInput = {
   billingPostalCode?: string | null
   billingStateCode?: string | null
   walletBalance?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  agencyMonthlyBudget?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   billingExempt?: boolean
   partnerId?: string | null
   messagingBillingMode?: string | null
@@ -1993,6 +2061,7 @@ export type OrganizationUncheckedCreateWithoutOauthStatesInput = {
   partnerAccount?: Prisma.PartnerUncheckedCreateNestedOneWithoutOrganizationInput
   memberships?: Prisma.MembershipUncheckedCreateNestedManyWithoutOrganizationInput
   metaConnections?: Prisma.MetaConnectionUncheckedCreateNestedManyWithoutOrganizationInput
+  googleAdsConnection?: Prisma.GoogleAdsConnectionUncheckedCreateNestedOneWithoutOrganizationInput
   wabas?: Prisma.WabaUncheckedCreateNestedManyWithoutOrganizationInput
   onboarding?: Prisma.OnboardingUncheckedCreateNestedOneWithoutOrganizationInput
   subscriptions?: Prisma.SubscriptionUncheckedCreateNestedManyWithoutOrganizationInput
@@ -2060,6 +2129,7 @@ export type OrganizationUpdateWithoutOauthStatesInput = {
   billingPostalCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   billingStateCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   walletBalance?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  agencyMonthlyBudget?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   billingExempt?: Prisma.BoolFieldUpdateOperationsInput | boolean
   partnerId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   messagingBillingMode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -2074,6 +2144,7 @@ export type OrganizationUpdateWithoutOauthStatesInput = {
   partnerAccount?: Prisma.PartnerUpdateOneWithoutOrganizationNestedInput
   memberships?: Prisma.MembershipUpdateManyWithoutOrganizationNestedInput
   metaConnections?: Prisma.MetaConnectionUpdateManyWithoutOrganizationNestedInput
+  googleAdsConnection?: Prisma.GoogleAdsConnectionUpdateOneWithoutOrganizationNestedInput
   wabas?: Prisma.WabaUpdateManyWithoutOrganizationNestedInput
   onboarding?: Prisma.OnboardingUpdateOneWithoutOrganizationNestedInput
   subscriptions?: Prisma.SubscriptionUpdateManyWithoutOrganizationNestedInput
@@ -2125,6 +2196,7 @@ export type OrganizationUncheckedUpdateWithoutOauthStatesInput = {
   billingPostalCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   billingStateCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   walletBalance?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  agencyMonthlyBudget?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   billingExempt?: Prisma.BoolFieldUpdateOperationsInput | boolean
   partnerId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   messagingBillingMode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -2139,6 +2211,7 @@ export type OrganizationUncheckedUpdateWithoutOauthStatesInput = {
   partnerAccount?: Prisma.PartnerUncheckedUpdateOneWithoutOrganizationNestedInput
   memberships?: Prisma.MembershipUncheckedUpdateManyWithoutOrganizationNestedInput
   metaConnections?: Prisma.MetaConnectionUncheckedUpdateManyWithoutOrganizationNestedInput
+  googleAdsConnection?: Prisma.GoogleAdsConnectionUncheckedUpdateOneWithoutOrganizationNestedInput
   wabas?: Prisma.WabaUncheckedUpdateManyWithoutOrganizationNestedInput
   onboarding?: Prisma.OnboardingUncheckedUpdateOneWithoutOrganizationNestedInput
   subscriptions?: Prisma.SubscriptionUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -2190,6 +2263,7 @@ export type OrganizationCreateWithoutMetaConnectionsInput = {
   billingPostalCode?: string | null
   billingStateCode?: string | null
   walletBalance?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  agencyMonthlyBudget?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   billingExempt?: boolean
   partnerId?: string | null
   messagingBillingMode?: string | null
@@ -2204,6 +2278,7 @@ export type OrganizationCreateWithoutMetaConnectionsInput = {
   partnerAccount?: Prisma.PartnerCreateNestedOneWithoutOrganizationInput
   memberships?: Prisma.MembershipCreateNestedManyWithoutOrganizationInput
   oauthStates?: Prisma.OAuthStateCreateNestedManyWithoutOrganizationInput
+  googleAdsConnection?: Prisma.GoogleAdsConnectionCreateNestedOneWithoutOrganizationInput
   wabas?: Prisma.WabaCreateNestedManyWithoutOrganizationInput
   onboarding?: Prisma.OnboardingCreateNestedOneWithoutOrganizationInput
   subscriptions?: Prisma.SubscriptionCreateNestedManyWithoutOrganizationInput
@@ -2255,6 +2330,7 @@ export type OrganizationUncheckedCreateWithoutMetaConnectionsInput = {
   billingPostalCode?: string | null
   billingStateCode?: string | null
   walletBalance?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  agencyMonthlyBudget?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   billingExempt?: boolean
   partnerId?: string | null
   messagingBillingMode?: string | null
@@ -2269,6 +2345,7 @@ export type OrganizationUncheckedCreateWithoutMetaConnectionsInput = {
   partnerAccount?: Prisma.PartnerUncheckedCreateNestedOneWithoutOrganizationInput
   memberships?: Prisma.MembershipUncheckedCreateNestedManyWithoutOrganizationInput
   oauthStates?: Prisma.OAuthStateUncheckedCreateNestedManyWithoutOrganizationInput
+  googleAdsConnection?: Prisma.GoogleAdsConnectionUncheckedCreateNestedOneWithoutOrganizationInput
   wabas?: Prisma.WabaUncheckedCreateNestedManyWithoutOrganizationInput
   onboarding?: Prisma.OnboardingUncheckedCreateNestedOneWithoutOrganizationInput
   subscriptions?: Prisma.SubscriptionUncheckedCreateNestedManyWithoutOrganizationInput
@@ -2336,6 +2413,7 @@ export type OrganizationUpdateWithoutMetaConnectionsInput = {
   billingPostalCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   billingStateCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   walletBalance?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  agencyMonthlyBudget?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   billingExempt?: Prisma.BoolFieldUpdateOperationsInput | boolean
   partnerId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   messagingBillingMode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -2350,6 +2428,7 @@ export type OrganizationUpdateWithoutMetaConnectionsInput = {
   partnerAccount?: Prisma.PartnerUpdateOneWithoutOrganizationNestedInput
   memberships?: Prisma.MembershipUpdateManyWithoutOrganizationNestedInput
   oauthStates?: Prisma.OAuthStateUpdateManyWithoutOrganizationNestedInput
+  googleAdsConnection?: Prisma.GoogleAdsConnectionUpdateOneWithoutOrganizationNestedInput
   wabas?: Prisma.WabaUpdateManyWithoutOrganizationNestedInput
   onboarding?: Prisma.OnboardingUpdateOneWithoutOrganizationNestedInput
   subscriptions?: Prisma.SubscriptionUpdateManyWithoutOrganizationNestedInput
@@ -2401,6 +2480,7 @@ export type OrganizationUncheckedUpdateWithoutMetaConnectionsInput = {
   billingPostalCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   billingStateCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   walletBalance?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  agencyMonthlyBudget?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   billingExempt?: Prisma.BoolFieldUpdateOperationsInput | boolean
   partnerId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   messagingBillingMode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -2415,6 +2495,291 @@ export type OrganizationUncheckedUpdateWithoutMetaConnectionsInput = {
   partnerAccount?: Prisma.PartnerUncheckedUpdateOneWithoutOrganizationNestedInput
   memberships?: Prisma.MembershipUncheckedUpdateManyWithoutOrganizationNestedInput
   oauthStates?: Prisma.OAuthStateUncheckedUpdateManyWithoutOrganizationNestedInput
+  googleAdsConnection?: Prisma.GoogleAdsConnectionUncheckedUpdateOneWithoutOrganizationNestedInput
+  wabas?: Prisma.WabaUncheckedUpdateManyWithoutOrganizationNestedInput
+  onboarding?: Prisma.OnboardingUncheckedUpdateOneWithoutOrganizationNestedInput
+  subscriptions?: Prisma.SubscriptionUncheckedUpdateManyWithoutOrganizationNestedInput
+  payments?: Prisma.PaymentUncheckedUpdateManyWithoutOrganizationNestedInput
+  invoices?: Prisma.InvoiceUncheckedUpdateManyWithoutOrganizationNestedInput
+  contacts?: Prisma.ContactUncheckedUpdateManyWithoutOrganizationNestedInput
+  conversations?: Prisma.ConversationUncheckedUpdateManyWithoutOrganizationNestedInput
+  campaigns?: Prisma.CampaignUncheckedUpdateManyWithoutOrganizationNestedInput
+  templates?: Prisma.TemplateUncheckedUpdateManyWithoutOrganizationNestedInput
+  workflows?: Prisma.WorkflowUncheckedUpdateManyWithoutOrganizationNestedInput
+  forms?: Prisma.HostedFormUncheckedUpdateManyWithoutOrganizationNestedInput
+  notifications?: Prisma.NotificationUncheckedUpdateManyWithoutOrganizationNestedInput
+  auditLogs?: Prisma.AuditLogUncheckedUpdateManyWithoutOrganizationNestedInput
+  supportTickets?: Prisma.SupportTicketUncheckedUpdateManyWithoutOrganizationNestedInput
+  webhookEvents?: Prisma.WebhookEventUncheckedUpdateManyWithoutOrganizationNestedInput
+  quickReplies?: Prisma.QuickReplyUncheckedUpdateManyWithoutOrganizationNestedInput
+  inboxSettings?: Prisma.InboxSettingsUncheckedUpdateOneWithoutOrganizationNestedInput
+  apiKeys?: Prisma.ApiKeyUncheckedUpdateManyWithoutOrganizationNestedInput
+  apiIdempotencyKeys?: Prisma.ApiIdempotencyKeyUncheckedUpdateManyWithoutOrganizationNestedInput
+  webhookEndpoints?: Prisma.WebhookEndpointUncheckedUpdateManyWithoutOrganizationNestedInput
+  adReferrals?: Prisma.AdReferralUncheckedUpdateManyWithoutOrganizationNestedInput
+  segments?: Prisma.SegmentUncheckedUpdateManyWithoutOrganizationNestedInput
+  walletTransactions?: Prisma.WalletTransactionUncheckedUpdateManyWithoutOrganizationNestedInput
+  orders?: Prisma.OrderUncheckedUpdateManyWithoutOrganizationNestedInput
+  integrations?: Prisma.IntegrationUncheckedUpdateManyWithoutOrganizationNestedInput
+  trackedLinks?: Prisma.TrackedLinkUncheckedUpdateManyWithoutOrganizationNestedInput
+  invitations?: Prisma.InvitationUncheckedUpdateManyWithoutOrganizationNestedInput
+  instagramAccounts?: Prisma.InstagramAccountUncheckedUpdateManyWithoutOrganizationNestedInput
+  propertyListings?: Prisma.PropertyListingUncheckedUpdateManyWithoutOrganizationNestedInput
+}
+
+export type OrganizationCreateWithoutGoogleAdsConnectionInput = {
+  id?: string
+  name: string
+  slug: string
+  legalName?: string | null
+  businessType?: string | null
+  industry?: string | null
+  website?: string | null
+  email?: string | null
+  phone?: string | null
+  country?: string
+  timezone?: string
+  currency?: string
+  gstin?: string | null
+  state?: string | null
+  billingAddress?: string | null
+  billingCity?: string | null
+  billingPostalCode?: string | null
+  billingStateCode?: string | null
+  walletBalance?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  agencyMonthlyBudget?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  billingExempt?: boolean
+  partnerId?: string | null
+  messagingBillingMode?: string | null
+  lowBalanceAlertAt?: Date | string | null
+  status?: $Enums.OrganizationStatus
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  paymentAccounts?: Prisma.PaymentAccountCreateNestedManyWithoutOrganizationInput
+  calls?: Prisma.CallCreateNestedManyWithoutOrganizationInput
+  sitePages?: Prisma.SitePageCreateNestedManyWithoutOrganizationInput
+  pageClicks?: Prisma.PageClickCreateNestedManyWithoutOrganizationInput
+  partnerAccount?: Prisma.PartnerCreateNestedOneWithoutOrganizationInput
+  memberships?: Prisma.MembershipCreateNestedManyWithoutOrganizationInput
+  oauthStates?: Prisma.OAuthStateCreateNestedManyWithoutOrganizationInput
+  metaConnections?: Prisma.MetaConnectionCreateNestedManyWithoutOrganizationInput
+  wabas?: Prisma.WabaCreateNestedManyWithoutOrganizationInput
+  onboarding?: Prisma.OnboardingCreateNestedOneWithoutOrganizationInput
+  subscriptions?: Prisma.SubscriptionCreateNestedManyWithoutOrganizationInput
+  payments?: Prisma.PaymentCreateNestedManyWithoutOrganizationInput
+  invoices?: Prisma.InvoiceCreateNestedManyWithoutOrganizationInput
+  contacts?: Prisma.ContactCreateNestedManyWithoutOrganizationInput
+  conversations?: Prisma.ConversationCreateNestedManyWithoutOrganizationInput
+  campaigns?: Prisma.CampaignCreateNestedManyWithoutOrganizationInput
+  templates?: Prisma.TemplateCreateNestedManyWithoutOrganizationInput
+  workflows?: Prisma.WorkflowCreateNestedManyWithoutOrganizationInput
+  forms?: Prisma.HostedFormCreateNestedManyWithoutOrganizationInput
+  notifications?: Prisma.NotificationCreateNestedManyWithoutOrganizationInput
+  auditLogs?: Prisma.AuditLogCreateNestedManyWithoutOrganizationInput
+  supportTickets?: Prisma.SupportTicketCreateNestedManyWithoutOrganizationInput
+  webhookEvents?: Prisma.WebhookEventCreateNestedManyWithoutOrganizationInput
+  quickReplies?: Prisma.QuickReplyCreateNestedManyWithoutOrganizationInput
+  inboxSettings?: Prisma.InboxSettingsCreateNestedOneWithoutOrganizationInput
+  apiKeys?: Prisma.ApiKeyCreateNestedManyWithoutOrganizationInput
+  apiIdempotencyKeys?: Prisma.ApiIdempotencyKeyCreateNestedManyWithoutOrganizationInput
+  webhookEndpoints?: Prisma.WebhookEndpointCreateNestedManyWithoutOrganizationInput
+  adReferrals?: Prisma.AdReferralCreateNestedManyWithoutOrganizationInput
+  segments?: Prisma.SegmentCreateNestedManyWithoutOrganizationInput
+  walletTransactions?: Prisma.WalletTransactionCreateNestedManyWithoutOrganizationInput
+  orders?: Prisma.OrderCreateNestedManyWithoutOrganizationInput
+  integrations?: Prisma.IntegrationCreateNestedManyWithoutOrganizationInput
+  trackedLinks?: Prisma.TrackedLinkCreateNestedManyWithoutOrganizationInput
+  invitations?: Prisma.InvitationCreateNestedManyWithoutOrganizationInput
+  instagramAccounts?: Prisma.InstagramAccountCreateNestedManyWithoutOrganizationInput
+  propertyListings?: Prisma.PropertyListingCreateNestedManyWithoutOrganizationInput
+}
+
+export type OrganizationUncheckedCreateWithoutGoogleAdsConnectionInput = {
+  id?: string
+  name: string
+  slug: string
+  legalName?: string | null
+  businessType?: string | null
+  industry?: string | null
+  website?: string | null
+  email?: string | null
+  phone?: string | null
+  country?: string
+  timezone?: string
+  currency?: string
+  gstin?: string | null
+  state?: string | null
+  billingAddress?: string | null
+  billingCity?: string | null
+  billingPostalCode?: string | null
+  billingStateCode?: string | null
+  walletBalance?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  agencyMonthlyBudget?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  billingExempt?: boolean
+  partnerId?: string | null
+  messagingBillingMode?: string | null
+  lowBalanceAlertAt?: Date | string | null
+  status?: $Enums.OrganizationStatus
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  paymentAccounts?: Prisma.PaymentAccountUncheckedCreateNestedManyWithoutOrganizationInput
+  calls?: Prisma.CallUncheckedCreateNestedManyWithoutOrganizationInput
+  sitePages?: Prisma.SitePageUncheckedCreateNestedManyWithoutOrganizationInput
+  pageClicks?: Prisma.PageClickUncheckedCreateNestedManyWithoutOrganizationInput
+  partnerAccount?: Prisma.PartnerUncheckedCreateNestedOneWithoutOrganizationInput
+  memberships?: Prisma.MembershipUncheckedCreateNestedManyWithoutOrganizationInput
+  oauthStates?: Prisma.OAuthStateUncheckedCreateNestedManyWithoutOrganizationInput
+  metaConnections?: Prisma.MetaConnectionUncheckedCreateNestedManyWithoutOrganizationInput
+  wabas?: Prisma.WabaUncheckedCreateNestedManyWithoutOrganizationInput
+  onboarding?: Prisma.OnboardingUncheckedCreateNestedOneWithoutOrganizationInput
+  subscriptions?: Prisma.SubscriptionUncheckedCreateNestedManyWithoutOrganizationInput
+  payments?: Prisma.PaymentUncheckedCreateNestedManyWithoutOrganizationInput
+  invoices?: Prisma.InvoiceUncheckedCreateNestedManyWithoutOrganizationInput
+  contacts?: Prisma.ContactUncheckedCreateNestedManyWithoutOrganizationInput
+  conversations?: Prisma.ConversationUncheckedCreateNestedManyWithoutOrganizationInput
+  campaigns?: Prisma.CampaignUncheckedCreateNestedManyWithoutOrganizationInput
+  templates?: Prisma.TemplateUncheckedCreateNestedManyWithoutOrganizationInput
+  workflows?: Prisma.WorkflowUncheckedCreateNestedManyWithoutOrganizationInput
+  forms?: Prisma.HostedFormUncheckedCreateNestedManyWithoutOrganizationInput
+  notifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutOrganizationInput
+  auditLogs?: Prisma.AuditLogUncheckedCreateNestedManyWithoutOrganizationInput
+  supportTickets?: Prisma.SupportTicketUncheckedCreateNestedManyWithoutOrganizationInput
+  webhookEvents?: Prisma.WebhookEventUncheckedCreateNestedManyWithoutOrganizationInput
+  quickReplies?: Prisma.QuickReplyUncheckedCreateNestedManyWithoutOrganizationInput
+  inboxSettings?: Prisma.InboxSettingsUncheckedCreateNestedOneWithoutOrganizationInput
+  apiKeys?: Prisma.ApiKeyUncheckedCreateNestedManyWithoutOrganizationInput
+  apiIdempotencyKeys?: Prisma.ApiIdempotencyKeyUncheckedCreateNestedManyWithoutOrganizationInput
+  webhookEndpoints?: Prisma.WebhookEndpointUncheckedCreateNestedManyWithoutOrganizationInput
+  adReferrals?: Prisma.AdReferralUncheckedCreateNestedManyWithoutOrganizationInput
+  segments?: Prisma.SegmentUncheckedCreateNestedManyWithoutOrganizationInput
+  walletTransactions?: Prisma.WalletTransactionUncheckedCreateNestedManyWithoutOrganizationInput
+  orders?: Prisma.OrderUncheckedCreateNestedManyWithoutOrganizationInput
+  integrations?: Prisma.IntegrationUncheckedCreateNestedManyWithoutOrganizationInput
+  trackedLinks?: Prisma.TrackedLinkUncheckedCreateNestedManyWithoutOrganizationInput
+  invitations?: Prisma.InvitationUncheckedCreateNestedManyWithoutOrganizationInput
+  instagramAccounts?: Prisma.InstagramAccountUncheckedCreateNestedManyWithoutOrganizationInput
+  propertyListings?: Prisma.PropertyListingUncheckedCreateNestedManyWithoutOrganizationInput
+}
+
+export type OrganizationCreateOrConnectWithoutGoogleAdsConnectionInput = {
+  where: Prisma.OrganizationWhereUniqueInput
+  create: Prisma.XOR<Prisma.OrganizationCreateWithoutGoogleAdsConnectionInput, Prisma.OrganizationUncheckedCreateWithoutGoogleAdsConnectionInput>
+}
+
+export type OrganizationUpsertWithoutGoogleAdsConnectionInput = {
+  update: Prisma.XOR<Prisma.OrganizationUpdateWithoutGoogleAdsConnectionInput, Prisma.OrganizationUncheckedUpdateWithoutGoogleAdsConnectionInput>
+  create: Prisma.XOR<Prisma.OrganizationCreateWithoutGoogleAdsConnectionInput, Prisma.OrganizationUncheckedCreateWithoutGoogleAdsConnectionInput>
+  where?: Prisma.OrganizationWhereInput
+}
+
+export type OrganizationUpdateToOneWithWhereWithoutGoogleAdsConnectionInput = {
+  where?: Prisma.OrganizationWhereInput
+  data: Prisma.XOR<Prisma.OrganizationUpdateWithoutGoogleAdsConnectionInput, Prisma.OrganizationUncheckedUpdateWithoutGoogleAdsConnectionInput>
+}
+
+export type OrganizationUpdateWithoutGoogleAdsConnectionInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  slug?: Prisma.StringFieldUpdateOperationsInput | string
+  legalName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  businessType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  industry?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  website?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  country?: Prisma.StringFieldUpdateOperationsInput | string
+  timezone?: Prisma.StringFieldUpdateOperationsInput | string
+  currency?: Prisma.StringFieldUpdateOperationsInput | string
+  gstin?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  state?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  billingAddress?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  billingCity?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  billingPostalCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  billingStateCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  walletBalance?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  agencyMonthlyBudget?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  billingExempt?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  partnerId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  messagingBillingMode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  lowBalanceAlertAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  status?: Prisma.EnumOrganizationStatusFieldUpdateOperationsInput | $Enums.OrganizationStatus
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  paymentAccounts?: Prisma.PaymentAccountUpdateManyWithoutOrganizationNestedInput
+  calls?: Prisma.CallUpdateManyWithoutOrganizationNestedInput
+  sitePages?: Prisma.SitePageUpdateManyWithoutOrganizationNestedInput
+  pageClicks?: Prisma.PageClickUpdateManyWithoutOrganizationNestedInput
+  partnerAccount?: Prisma.PartnerUpdateOneWithoutOrganizationNestedInput
+  memberships?: Prisma.MembershipUpdateManyWithoutOrganizationNestedInput
+  oauthStates?: Prisma.OAuthStateUpdateManyWithoutOrganizationNestedInput
+  metaConnections?: Prisma.MetaConnectionUpdateManyWithoutOrganizationNestedInput
+  wabas?: Prisma.WabaUpdateManyWithoutOrganizationNestedInput
+  onboarding?: Prisma.OnboardingUpdateOneWithoutOrganizationNestedInput
+  subscriptions?: Prisma.SubscriptionUpdateManyWithoutOrganizationNestedInput
+  payments?: Prisma.PaymentUpdateManyWithoutOrganizationNestedInput
+  invoices?: Prisma.InvoiceUpdateManyWithoutOrganizationNestedInput
+  contacts?: Prisma.ContactUpdateManyWithoutOrganizationNestedInput
+  conversations?: Prisma.ConversationUpdateManyWithoutOrganizationNestedInput
+  campaigns?: Prisma.CampaignUpdateManyWithoutOrganizationNestedInput
+  templates?: Prisma.TemplateUpdateManyWithoutOrganizationNestedInput
+  workflows?: Prisma.WorkflowUpdateManyWithoutOrganizationNestedInput
+  forms?: Prisma.HostedFormUpdateManyWithoutOrganizationNestedInput
+  notifications?: Prisma.NotificationUpdateManyWithoutOrganizationNestedInput
+  auditLogs?: Prisma.AuditLogUpdateManyWithoutOrganizationNestedInput
+  supportTickets?: Prisma.SupportTicketUpdateManyWithoutOrganizationNestedInput
+  webhookEvents?: Prisma.WebhookEventUpdateManyWithoutOrganizationNestedInput
+  quickReplies?: Prisma.QuickReplyUpdateManyWithoutOrganizationNestedInput
+  inboxSettings?: Prisma.InboxSettingsUpdateOneWithoutOrganizationNestedInput
+  apiKeys?: Prisma.ApiKeyUpdateManyWithoutOrganizationNestedInput
+  apiIdempotencyKeys?: Prisma.ApiIdempotencyKeyUpdateManyWithoutOrganizationNestedInput
+  webhookEndpoints?: Prisma.WebhookEndpointUpdateManyWithoutOrganizationNestedInput
+  adReferrals?: Prisma.AdReferralUpdateManyWithoutOrganizationNestedInput
+  segments?: Prisma.SegmentUpdateManyWithoutOrganizationNestedInput
+  walletTransactions?: Prisma.WalletTransactionUpdateManyWithoutOrganizationNestedInput
+  orders?: Prisma.OrderUpdateManyWithoutOrganizationNestedInput
+  integrations?: Prisma.IntegrationUpdateManyWithoutOrganizationNestedInput
+  trackedLinks?: Prisma.TrackedLinkUpdateManyWithoutOrganizationNestedInput
+  invitations?: Prisma.InvitationUpdateManyWithoutOrganizationNestedInput
+  instagramAccounts?: Prisma.InstagramAccountUpdateManyWithoutOrganizationNestedInput
+  propertyListings?: Prisma.PropertyListingUpdateManyWithoutOrganizationNestedInput
+}
+
+export type OrganizationUncheckedUpdateWithoutGoogleAdsConnectionInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  slug?: Prisma.StringFieldUpdateOperationsInput | string
+  legalName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  businessType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  industry?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  website?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  country?: Prisma.StringFieldUpdateOperationsInput | string
+  timezone?: Prisma.StringFieldUpdateOperationsInput | string
+  currency?: Prisma.StringFieldUpdateOperationsInput | string
+  gstin?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  state?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  billingAddress?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  billingCity?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  billingPostalCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  billingStateCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  walletBalance?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  agencyMonthlyBudget?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  billingExempt?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  partnerId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  messagingBillingMode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  lowBalanceAlertAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  status?: Prisma.EnumOrganizationStatusFieldUpdateOperationsInput | $Enums.OrganizationStatus
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  paymentAccounts?: Prisma.PaymentAccountUncheckedUpdateManyWithoutOrganizationNestedInput
+  calls?: Prisma.CallUncheckedUpdateManyWithoutOrganizationNestedInput
+  sitePages?: Prisma.SitePageUncheckedUpdateManyWithoutOrganizationNestedInput
+  pageClicks?: Prisma.PageClickUncheckedUpdateManyWithoutOrganizationNestedInput
+  partnerAccount?: Prisma.PartnerUncheckedUpdateOneWithoutOrganizationNestedInput
+  memberships?: Prisma.MembershipUncheckedUpdateManyWithoutOrganizationNestedInput
+  oauthStates?: Prisma.OAuthStateUncheckedUpdateManyWithoutOrganizationNestedInput
+  metaConnections?: Prisma.MetaConnectionUncheckedUpdateManyWithoutOrganizationNestedInput
   wabas?: Prisma.WabaUncheckedUpdateManyWithoutOrganizationNestedInput
   onboarding?: Prisma.OnboardingUncheckedUpdateOneWithoutOrganizationNestedInput
   subscriptions?: Prisma.SubscriptionUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -2466,6 +2831,7 @@ export type OrganizationCreateWithoutWabasInput = {
   billingPostalCode?: string | null
   billingStateCode?: string | null
   walletBalance?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  agencyMonthlyBudget?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   billingExempt?: boolean
   partnerId?: string | null
   messagingBillingMode?: string | null
@@ -2481,6 +2847,7 @@ export type OrganizationCreateWithoutWabasInput = {
   memberships?: Prisma.MembershipCreateNestedManyWithoutOrganizationInput
   oauthStates?: Prisma.OAuthStateCreateNestedManyWithoutOrganizationInput
   metaConnections?: Prisma.MetaConnectionCreateNestedManyWithoutOrganizationInput
+  googleAdsConnection?: Prisma.GoogleAdsConnectionCreateNestedOneWithoutOrganizationInput
   onboarding?: Prisma.OnboardingCreateNestedOneWithoutOrganizationInput
   subscriptions?: Prisma.SubscriptionCreateNestedManyWithoutOrganizationInput
   payments?: Prisma.PaymentCreateNestedManyWithoutOrganizationInput
@@ -2531,6 +2898,7 @@ export type OrganizationUncheckedCreateWithoutWabasInput = {
   billingPostalCode?: string | null
   billingStateCode?: string | null
   walletBalance?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  agencyMonthlyBudget?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   billingExempt?: boolean
   partnerId?: string | null
   messagingBillingMode?: string | null
@@ -2546,6 +2914,7 @@ export type OrganizationUncheckedCreateWithoutWabasInput = {
   memberships?: Prisma.MembershipUncheckedCreateNestedManyWithoutOrganizationInput
   oauthStates?: Prisma.OAuthStateUncheckedCreateNestedManyWithoutOrganizationInput
   metaConnections?: Prisma.MetaConnectionUncheckedCreateNestedManyWithoutOrganizationInput
+  googleAdsConnection?: Prisma.GoogleAdsConnectionUncheckedCreateNestedOneWithoutOrganizationInput
   onboarding?: Prisma.OnboardingUncheckedCreateNestedOneWithoutOrganizationInput
   subscriptions?: Prisma.SubscriptionUncheckedCreateNestedManyWithoutOrganizationInput
   payments?: Prisma.PaymentUncheckedCreateNestedManyWithoutOrganizationInput
@@ -2612,6 +2981,7 @@ export type OrganizationUpdateWithoutWabasInput = {
   billingPostalCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   billingStateCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   walletBalance?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  agencyMonthlyBudget?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   billingExempt?: Prisma.BoolFieldUpdateOperationsInput | boolean
   partnerId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   messagingBillingMode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -2627,6 +2997,7 @@ export type OrganizationUpdateWithoutWabasInput = {
   memberships?: Prisma.MembershipUpdateManyWithoutOrganizationNestedInput
   oauthStates?: Prisma.OAuthStateUpdateManyWithoutOrganizationNestedInput
   metaConnections?: Prisma.MetaConnectionUpdateManyWithoutOrganizationNestedInput
+  googleAdsConnection?: Prisma.GoogleAdsConnectionUpdateOneWithoutOrganizationNestedInput
   onboarding?: Prisma.OnboardingUpdateOneWithoutOrganizationNestedInput
   subscriptions?: Prisma.SubscriptionUpdateManyWithoutOrganizationNestedInput
   payments?: Prisma.PaymentUpdateManyWithoutOrganizationNestedInput
@@ -2677,6 +3048,7 @@ export type OrganizationUncheckedUpdateWithoutWabasInput = {
   billingPostalCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   billingStateCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   walletBalance?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  agencyMonthlyBudget?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   billingExempt?: Prisma.BoolFieldUpdateOperationsInput | boolean
   partnerId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   messagingBillingMode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -2692,6 +3064,7 @@ export type OrganizationUncheckedUpdateWithoutWabasInput = {
   memberships?: Prisma.MembershipUncheckedUpdateManyWithoutOrganizationNestedInput
   oauthStates?: Prisma.OAuthStateUncheckedUpdateManyWithoutOrganizationNestedInput
   metaConnections?: Prisma.MetaConnectionUncheckedUpdateManyWithoutOrganizationNestedInput
+  googleAdsConnection?: Prisma.GoogleAdsConnectionUncheckedUpdateOneWithoutOrganizationNestedInput
   onboarding?: Prisma.OnboardingUncheckedUpdateOneWithoutOrganizationNestedInput
   subscriptions?: Prisma.SubscriptionUncheckedUpdateManyWithoutOrganizationNestedInput
   payments?: Prisma.PaymentUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -2742,6 +3115,7 @@ export type OrganizationCreateWithoutOnboardingInput = {
   billingPostalCode?: string | null
   billingStateCode?: string | null
   walletBalance?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  agencyMonthlyBudget?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   billingExempt?: boolean
   partnerId?: string | null
   messagingBillingMode?: string | null
@@ -2757,6 +3131,7 @@ export type OrganizationCreateWithoutOnboardingInput = {
   memberships?: Prisma.MembershipCreateNestedManyWithoutOrganizationInput
   oauthStates?: Prisma.OAuthStateCreateNestedManyWithoutOrganizationInput
   metaConnections?: Prisma.MetaConnectionCreateNestedManyWithoutOrganizationInput
+  googleAdsConnection?: Prisma.GoogleAdsConnectionCreateNestedOneWithoutOrganizationInput
   wabas?: Prisma.WabaCreateNestedManyWithoutOrganizationInput
   subscriptions?: Prisma.SubscriptionCreateNestedManyWithoutOrganizationInput
   payments?: Prisma.PaymentCreateNestedManyWithoutOrganizationInput
@@ -2807,6 +3182,7 @@ export type OrganizationUncheckedCreateWithoutOnboardingInput = {
   billingPostalCode?: string | null
   billingStateCode?: string | null
   walletBalance?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  agencyMonthlyBudget?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   billingExempt?: boolean
   partnerId?: string | null
   messagingBillingMode?: string | null
@@ -2822,6 +3198,7 @@ export type OrganizationUncheckedCreateWithoutOnboardingInput = {
   memberships?: Prisma.MembershipUncheckedCreateNestedManyWithoutOrganizationInput
   oauthStates?: Prisma.OAuthStateUncheckedCreateNestedManyWithoutOrganizationInput
   metaConnections?: Prisma.MetaConnectionUncheckedCreateNestedManyWithoutOrganizationInput
+  googleAdsConnection?: Prisma.GoogleAdsConnectionUncheckedCreateNestedOneWithoutOrganizationInput
   wabas?: Prisma.WabaUncheckedCreateNestedManyWithoutOrganizationInput
   subscriptions?: Prisma.SubscriptionUncheckedCreateNestedManyWithoutOrganizationInput
   payments?: Prisma.PaymentUncheckedCreateNestedManyWithoutOrganizationInput
@@ -2888,6 +3265,7 @@ export type OrganizationUpdateWithoutOnboardingInput = {
   billingPostalCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   billingStateCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   walletBalance?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  agencyMonthlyBudget?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   billingExempt?: Prisma.BoolFieldUpdateOperationsInput | boolean
   partnerId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   messagingBillingMode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -2903,6 +3281,7 @@ export type OrganizationUpdateWithoutOnboardingInput = {
   memberships?: Prisma.MembershipUpdateManyWithoutOrganizationNestedInput
   oauthStates?: Prisma.OAuthStateUpdateManyWithoutOrganizationNestedInput
   metaConnections?: Prisma.MetaConnectionUpdateManyWithoutOrganizationNestedInput
+  googleAdsConnection?: Prisma.GoogleAdsConnectionUpdateOneWithoutOrganizationNestedInput
   wabas?: Prisma.WabaUpdateManyWithoutOrganizationNestedInput
   subscriptions?: Prisma.SubscriptionUpdateManyWithoutOrganizationNestedInput
   payments?: Prisma.PaymentUpdateManyWithoutOrganizationNestedInput
@@ -2953,6 +3332,7 @@ export type OrganizationUncheckedUpdateWithoutOnboardingInput = {
   billingPostalCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   billingStateCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   walletBalance?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  agencyMonthlyBudget?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   billingExempt?: Prisma.BoolFieldUpdateOperationsInput | boolean
   partnerId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   messagingBillingMode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -2968,6 +3348,7 @@ export type OrganizationUncheckedUpdateWithoutOnboardingInput = {
   memberships?: Prisma.MembershipUncheckedUpdateManyWithoutOrganizationNestedInput
   oauthStates?: Prisma.OAuthStateUncheckedUpdateManyWithoutOrganizationNestedInput
   metaConnections?: Prisma.MetaConnectionUncheckedUpdateManyWithoutOrganizationNestedInput
+  googleAdsConnection?: Prisma.GoogleAdsConnectionUncheckedUpdateOneWithoutOrganizationNestedInput
   wabas?: Prisma.WabaUncheckedUpdateManyWithoutOrganizationNestedInput
   subscriptions?: Prisma.SubscriptionUncheckedUpdateManyWithoutOrganizationNestedInput
   payments?: Prisma.PaymentUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -3018,6 +3399,7 @@ export type OrganizationCreateWithoutSubscriptionsInput = {
   billingPostalCode?: string | null
   billingStateCode?: string | null
   walletBalance?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  agencyMonthlyBudget?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   billingExempt?: boolean
   partnerId?: string | null
   messagingBillingMode?: string | null
@@ -3033,6 +3415,7 @@ export type OrganizationCreateWithoutSubscriptionsInput = {
   memberships?: Prisma.MembershipCreateNestedManyWithoutOrganizationInput
   oauthStates?: Prisma.OAuthStateCreateNestedManyWithoutOrganizationInput
   metaConnections?: Prisma.MetaConnectionCreateNestedManyWithoutOrganizationInput
+  googleAdsConnection?: Prisma.GoogleAdsConnectionCreateNestedOneWithoutOrganizationInput
   wabas?: Prisma.WabaCreateNestedManyWithoutOrganizationInput
   onboarding?: Prisma.OnboardingCreateNestedOneWithoutOrganizationInput
   payments?: Prisma.PaymentCreateNestedManyWithoutOrganizationInput
@@ -3083,6 +3466,7 @@ export type OrganizationUncheckedCreateWithoutSubscriptionsInput = {
   billingPostalCode?: string | null
   billingStateCode?: string | null
   walletBalance?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  agencyMonthlyBudget?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   billingExempt?: boolean
   partnerId?: string | null
   messagingBillingMode?: string | null
@@ -3098,6 +3482,7 @@ export type OrganizationUncheckedCreateWithoutSubscriptionsInput = {
   memberships?: Prisma.MembershipUncheckedCreateNestedManyWithoutOrganizationInput
   oauthStates?: Prisma.OAuthStateUncheckedCreateNestedManyWithoutOrganizationInput
   metaConnections?: Prisma.MetaConnectionUncheckedCreateNestedManyWithoutOrganizationInput
+  googleAdsConnection?: Prisma.GoogleAdsConnectionUncheckedCreateNestedOneWithoutOrganizationInput
   wabas?: Prisma.WabaUncheckedCreateNestedManyWithoutOrganizationInput
   onboarding?: Prisma.OnboardingUncheckedCreateNestedOneWithoutOrganizationInput
   payments?: Prisma.PaymentUncheckedCreateNestedManyWithoutOrganizationInput
@@ -3164,6 +3549,7 @@ export type OrganizationUpdateWithoutSubscriptionsInput = {
   billingPostalCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   billingStateCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   walletBalance?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  agencyMonthlyBudget?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   billingExempt?: Prisma.BoolFieldUpdateOperationsInput | boolean
   partnerId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   messagingBillingMode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -3179,6 +3565,7 @@ export type OrganizationUpdateWithoutSubscriptionsInput = {
   memberships?: Prisma.MembershipUpdateManyWithoutOrganizationNestedInput
   oauthStates?: Prisma.OAuthStateUpdateManyWithoutOrganizationNestedInput
   metaConnections?: Prisma.MetaConnectionUpdateManyWithoutOrganizationNestedInput
+  googleAdsConnection?: Prisma.GoogleAdsConnectionUpdateOneWithoutOrganizationNestedInput
   wabas?: Prisma.WabaUpdateManyWithoutOrganizationNestedInput
   onboarding?: Prisma.OnboardingUpdateOneWithoutOrganizationNestedInput
   payments?: Prisma.PaymentUpdateManyWithoutOrganizationNestedInput
@@ -3229,6 +3616,7 @@ export type OrganizationUncheckedUpdateWithoutSubscriptionsInput = {
   billingPostalCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   billingStateCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   walletBalance?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  agencyMonthlyBudget?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   billingExempt?: Prisma.BoolFieldUpdateOperationsInput | boolean
   partnerId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   messagingBillingMode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -3244,6 +3632,7 @@ export type OrganizationUncheckedUpdateWithoutSubscriptionsInput = {
   memberships?: Prisma.MembershipUncheckedUpdateManyWithoutOrganizationNestedInput
   oauthStates?: Prisma.OAuthStateUncheckedUpdateManyWithoutOrganizationNestedInput
   metaConnections?: Prisma.MetaConnectionUncheckedUpdateManyWithoutOrganizationNestedInput
+  googleAdsConnection?: Prisma.GoogleAdsConnectionUncheckedUpdateOneWithoutOrganizationNestedInput
   wabas?: Prisma.WabaUncheckedUpdateManyWithoutOrganizationNestedInput
   onboarding?: Prisma.OnboardingUncheckedUpdateOneWithoutOrganizationNestedInput
   payments?: Prisma.PaymentUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -3294,6 +3683,7 @@ export type OrganizationCreateWithoutInvoicesInput = {
   billingPostalCode?: string | null
   billingStateCode?: string | null
   walletBalance?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  agencyMonthlyBudget?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   billingExempt?: boolean
   partnerId?: string | null
   messagingBillingMode?: string | null
@@ -3309,6 +3699,7 @@ export type OrganizationCreateWithoutInvoicesInput = {
   memberships?: Prisma.MembershipCreateNestedManyWithoutOrganizationInput
   oauthStates?: Prisma.OAuthStateCreateNestedManyWithoutOrganizationInput
   metaConnections?: Prisma.MetaConnectionCreateNestedManyWithoutOrganizationInput
+  googleAdsConnection?: Prisma.GoogleAdsConnectionCreateNestedOneWithoutOrganizationInput
   wabas?: Prisma.WabaCreateNestedManyWithoutOrganizationInput
   onboarding?: Prisma.OnboardingCreateNestedOneWithoutOrganizationInput
   subscriptions?: Prisma.SubscriptionCreateNestedManyWithoutOrganizationInput
@@ -3359,6 +3750,7 @@ export type OrganizationUncheckedCreateWithoutInvoicesInput = {
   billingPostalCode?: string | null
   billingStateCode?: string | null
   walletBalance?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  agencyMonthlyBudget?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   billingExempt?: boolean
   partnerId?: string | null
   messagingBillingMode?: string | null
@@ -3374,6 +3766,7 @@ export type OrganizationUncheckedCreateWithoutInvoicesInput = {
   memberships?: Prisma.MembershipUncheckedCreateNestedManyWithoutOrganizationInput
   oauthStates?: Prisma.OAuthStateUncheckedCreateNestedManyWithoutOrganizationInput
   metaConnections?: Prisma.MetaConnectionUncheckedCreateNestedManyWithoutOrganizationInput
+  googleAdsConnection?: Prisma.GoogleAdsConnectionUncheckedCreateNestedOneWithoutOrganizationInput
   wabas?: Prisma.WabaUncheckedCreateNestedManyWithoutOrganizationInput
   onboarding?: Prisma.OnboardingUncheckedCreateNestedOneWithoutOrganizationInput
   subscriptions?: Prisma.SubscriptionUncheckedCreateNestedManyWithoutOrganizationInput
@@ -3440,6 +3833,7 @@ export type OrganizationUpdateWithoutInvoicesInput = {
   billingPostalCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   billingStateCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   walletBalance?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  agencyMonthlyBudget?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   billingExempt?: Prisma.BoolFieldUpdateOperationsInput | boolean
   partnerId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   messagingBillingMode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -3455,6 +3849,7 @@ export type OrganizationUpdateWithoutInvoicesInput = {
   memberships?: Prisma.MembershipUpdateManyWithoutOrganizationNestedInput
   oauthStates?: Prisma.OAuthStateUpdateManyWithoutOrganizationNestedInput
   metaConnections?: Prisma.MetaConnectionUpdateManyWithoutOrganizationNestedInput
+  googleAdsConnection?: Prisma.GoogleAdsConnectionUpdateOneWithoutOrganizationNestedInput
   wabas?: Prisma.WabaUpdateManyWithoutOrganizationNestedInput
   onboarding?: Prisma.OnboardingUpdateOneWithoutOrganizationNestedInput
   subscriptions?: Prisma.SubscriptionUpdateManyWithoutOrganizationNestedInput
@@ -3505,6 +3900,7 @@ export type OrganizationUncheckedUpdateWithoutInvoicesInput = {
   billingPostalCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   billingStateCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   walletBalance?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  agencyMonthlyBudget?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   billingExempt?: Prisma.BoolFieldUpdateOperationsInput | boolean
   partnerId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   messagingBillingMode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -3520,6 +3916,7 @@ export type OrganizationUncheckedUpdateWithoutInvoicesInput = {
   memberships?: Prisma.MembershipUncheckedUpdateManyWithoutOrganizationNestedInput
   oauthStates?: Prisma.OAuthStateUncheckedUpdateManyWithoutOrganizationNestedInput
   metaConnections?: Prisma.MetaConnectionUncheckedUpdateManyWithoutOrganizationNestedInput
+  googleAdsConnection?: Prisma.GoogleAdsConnectionUncheckedUpdateOneWithoutOrganizationNestedInput
   wabas?: Prisma.WabaUncheckedUpdateManyWithoutOrganizationNestedInput
   onboarding?: Prisma.OnboardingUncheckedUpdateOneWithoutOrganizationNestedInput
   subscriptions?: Prisma.SubscriptionUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -3570,6 +3967,7 @@ export type OrganizationCreateWithoutPaymentsInput = {
   billingPostalCode?: string | null
   billingStateCode?: string | null
   walletBalance?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  agencyMonthlyBudget?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   billingExempt?: boolean
   partnerId?: string | null
   messagingBillingMode?: string | null
@@ -3585,6 +3983,7 @@ export type OrganizationCreateWithoutPaymentsInput = {
   memberships?: Prisma.MembershipCreateNestedManyWithoutOrganizationInput
   oauthStates?: Prisma.OAuthStateCreateNestedManyWithoutOrganizationInput
   metaConnections?: Prisma.MetaConnectionCreateNestedManyWithoutOrganizationInput
+  googleAdsConnection?: Prisma.GoogleAdsConnectionCreateNestedOneWithoutOrganizationInput
   wabas?: Prisma.WabaCreateNestedManyWithoutOrganizationInput
   onboarding?: Prisma.OnboardingCreateNestedOneWithoutOrganizationInput
   subscriptions?: Prisma.SubscriptionCreateNestedManyWithoutOrganizationInput
@@ -3635,6 +4034,7 @@ export type OrganizationUncheckedCreateWithoutPaymentsInput = {
   billingPostalCode?: string | null
   billingStateCode?: string | null
   walletBalance?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  agencyMonthlyBudget?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   billingExempt?: boolean
   partnerId?: string | null
   messagingBillingMode?: string | null
@@ -3650,6 +4050,7 @@ export type OrganizationUncheckedCreateWithoutPaymentsInput = {
   memberships?: Prisma.MembershipUncheckedCreateNestedManyWithoutOrganizationInput
   oauthStates?: Prisma.OAuthStateUncheckedCreateNestedManyWithoutOrganizationInput
   metaConnections?: Prisma.MetaConnectionUncheckedCreateNestedManyWithoutOrganizationInput
+  googleAdsConnection?: Prisma.GoogleAdsConnectionUncheckedCreateNestedOneWithoutOrganizationInput
   wabas?: Prisma.WabaUncheckedCreateNestedManyWithoutOrganizationInput
   onboarding?: Prisma.OnboardingUncheckedCreateNestedOneWithoutOrganizationInput
   subscriptions?: Prisma.SubscriptionUncheckedCreateNestedManyWithoutOrganizationInput
@@ -3716,6 +4117,7 @@ export type OrganizationUpdateWithoutPaymentsInput = {
   billingPostalCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   billingStateCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   walletBalance?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  agencyMonthlyBudget?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   billingExempt?: Prisma.BoolFieldUpdateOperationsInput | boolean
   partnerId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   messagingBillingMode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -3731,6 +4133,7 @@ export type OrganizationUpdateWithoutPaymentsInput = {
   memberships?: Prisma.MembershipUpdateManyWithoutOrganizationNestedInput
   oauthStates?: Prisma.OAuthStateUpdateManyWithoutOrganizationNestedInput
   metaConnections?: Prisma.MetaConnectionUpdateManyWithoutOrganizationNestedInput
+  googleAdsConnection?: Prisma.GoogleAdsConnectionUpdateOneWithoutOrganizationNestedInput
   wabas?: Prisma.WabaUpdateManyWithoutOrganizationNestedInput
   onboarding?: Prisma.OnboardingUpdateOneWithoutOrganizationNestedInput
   subscriptions?: Prisma.SubscriptionUpdateManyWithoutOrganizationNestedInput
@@ -3781,6 +4184,7 @@ export type OrganizationUncheckedUpdateWithoutPaymentsInput = {
   billingPostalCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   billingStateCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   walletBalance?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  agencyMonthlyBudget?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   billingExempt?: Prisma.BoolFieldUpdateOperationsInput | boolean
   partnerId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   messagingBillingMode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -3796,6 +4200,7 @@ export type OrganizationUncheckedUpdateWithoutPaymentsInput = {
   memberships?: Prisma.MembershipUncheckedUpdateManyWithoutOrganizationNestedInput
   oauthStates?: Prisma.OAuthStateUncheckedUpdateManyWithoutOrganizationNestedInput
   metaConnections?: Prisma.MetaConnectionUncheckedUpdateManyWithoutOrganizationNestedInput
+  googleAdsConnection?: Prisma.GoogleAdsConnectionUncheckedUpdateOneWithoutOrganizationNestedInput
   wabas?: Prisma.WabaUncheckedUpdateManyWithoutOrganizationNestedInput
   onboarding?: Prisma.OnboardingUncheckedUpdateOneWithoutOrganizationNestedInput
   subscriptions?: Prisma.SubscriptionUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -3846,6 +4251,7 @@ export type OrganizationCreateWithoutWebhookEventsInput = {
   billingPostalCode?: string | null
   billingStateCode?: string | null
   walletBalance?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  agencyMonthlyBudget?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   billingExempt?: boolean
   partnerId?: string | null
   messagingBillingMode?: string | null
@@ -3861,6 +4267,7 @@ export type OrganizationCreateWithoutWebhookEventsInput = {
   memberships?: Prisma.MembershipCreateNestedManyWithoutOrganizationInput
   oauthStates?: Prisma.OAuthStateCreateNestedManyWithoutOrganizationInput
   metaConnections?: Prisma.MetaConnectionCreateNestedManyWithoutOrganizationInput
+  googleAdsConnection?: Prisma.GoogleAdsConnectionCreateNestedOneWithoutOrganizationInput
   wabas?: Prisma.WabaCreateNestedManyWithoutOrganizationInput
   onboarding?: Prisma.OnboardingCreateNestedOneWithoutOrganizationInput
   subscriptions?: Prisma.SubscriptionCreateNestedManyWithoutOrganizationInput
@@ -3911,6 +4318,7 @@ export type OrganizationUncheckedCreateWithoutWebhookEventsInput = {
   billingPostalCode?: string | null
   billingStateCode?: string | null
   walletBalance?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  agencyMonthlyBudget?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   billingExempt?: boolean
   partnerId?: string | null
   messagingBillingMode?: string | null
@@ -3926,6 +4334,7 @@ export type OrganizationUncheckedCreateWithoutWebhookEventsInput = {
   memberships?: Prisma.MembershipUncheckedCreateNestedManyWithoutOrganizationInput
   oauthStates?: Prisma.OAuthStateUncheckedCreateNestedManyWithoutOrganizationInput
   metaConnections?: Prisma.MetaConnectionUncheckedCreateNestedManyWithoutOrganizationInput
+  googleAdsConnection?: Prisma.GoogleAdsConnectionUncheckedCreateNestedOneWithoutOrganizationInput
   wabas?: Prisma.WabaUncheckedCreateNestedManyWithoutOrganizationInput
   onboarding?: Prisma.OnboardingUncheckedCreateNestedOneWithoutOrganizationInput
   subscriptions?: Prisma.SubscriptionUncheckedCreateNestedManyWithoutOrganizationInput
@@ -3992,6 +4401,7 @@ export type OrganizationUpdateWithoutWebhookEventsInput = {
   billingPostalCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   billingStateCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   walletBalance?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  agencyMonthlyBudget?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   billingExempt?: Prisma.BoolFieldUpdateOperationsInput | boolean
   partnerId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   messagingBillingMode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -4007,6 +4417,7 @@ export type OrganizationUpdateWithoutWebhookEventsInput = {
   memberships?: Prisma.MembershipUpdateManyWithoutOrganizationNestedInput
   oauthStates?: Prisma.OAuthStateUpdateManyWithoutOrganizationNestedInput
   metaConnections?: Prisma.MetaConnectionUpdateManyWithoutOrganizationNestedInput
+  googleAdsConnection?: Prisma.GoogleAdsConnectionUpdateOneWithoutOrganizationNestedInput
   wabas?: Prisma.WabaUpdateManyWithoutOrganizationNestedInput
   onboarding?: Prisma.OnboardingUpdateOneWithoutOrganizationNestedInput
   subscriptions?: Prisma.SubscriptionUpdateManyWithoutOrganizationNestedInput
@@ -4057,6 +4468,7 @@ export type OrganizationUncheckedUpdateWithoutWebhookEventsInput = {
   billingPostalCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   billingStateCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   walletBalance?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  agencyMonthlyBudget?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   billingExempt?: Prisma.BoolFieldUpdateOperationsInput | boolean
   partnerId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   messagingBillingMode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -4072,6 +4484,7 @@ export type OrganizationUncheckedUpdateWithoutWebhookEventsInput = {
   memberships?: Prisma.MembershipUncheckedUpdateManyWithoutOrganizationNestedInput
   oauthStates?: Prisma.OAuthStateUncheckedUpdateManyWithoutOrganizationNestedInput
   metaConnections?: Prisma.MetaConnectionUncheckedUpdateManyWithoutOrganizationNestedInput
+  googleAdsConnection?: Prisma.GoogleAdsConnectionUncheckedUpdateOneWithoutOrganizationNestedInput
   wabas?: Prisma.WabaUncheckedUpdateManyWithoutOrganizationNestedInput
   onboarding?: Prisma.OnboardingUncheckedUpdateOneWithoutOrganizationNestedInput
   subscriptions?: Prisma.SubscriptionUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -4122,6 +4535,7 @@ export type OrganizationCreateWithoutContactsInput = {
   billingPostalCode?: string | null
   billingStateCode?: string | null
   walletBalance?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  agencyMonthlyBudget?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   billingExempt?: boolean
   partnerId?: string | null
   messagingBillingMode?: string | null
@@ -4137,6 +4551,7 @@ export type OrganizationCreateWithoutContactsInput = {
   memberships?: Prisma.MembershipCreateNestedManyWithoutOrganizationInput
   oauthStates?: Prisma.OAuthStateCreateNestedManyWithoutOrganizationInput
   metaConnections?: Prisma.MetaConnectionCreateNestedManyWithoutOrganizationInput
+  googleAdsConnection?: Prisma.GoogleAdsConnectionCreateNestedOneWithoutOrganizationInput
   wabas?: Prisma.WabaCreateNestedManyWithoutOrganizationInput
   onboarding?: Prisma.OnboardingCreateNestedOneWithoutOrganizationInput
   subscriptions?: Prisma.SubscriptionCreateNestedManyWithoutOrganizationInput
@@ -4187,6 +4602,7 @@ export type OrganizationUncheckedCreateWithoutContactsInput = {
   billingPostalCode?: string | null
   billingStateCode?: string | null
   walletBalance?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  agencyMonthlyBudget?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   billingExempt?: boolean
   partnerId?: string | null
   messagingBillingMode?: string | null
@@ -4202,6 +4618,7 @@ export type OrganizationUncheckedCreateWithoutContactsInput = {
   memberships?: Prisma.MembershipUncheckedCreateNestedManyWithoutOrganizationInput
   oauthStates?: Prisma.OAuthStateUncheckedCreateNestedManyWithoutOrganizationInput
   metaConnections?: Prisma.MetaConnectionUncheckedCreateNestedManyWithoutOrganizationInput
+  googleAdsConnection?: Prisma.GoogleAdsConnectionUncheckedCreateNestedOneWithoutOrganizationInput
   wabas?: Prisma.WabaUncheckedCreateNestedManyWithoutOrganizationInput
   onboarding?: Prisma.OnboardingUncheckedCreateNestedOneWithoutOrganizationInput
   subscriptions?: Prisma.SubscriptionUncheckedCreateNestedManyWithoutOrganizationInput
@@ -4268,6 +4685,7 @@ export type OrganizationUpdateWithoutContactsInput = {
   billingPostalCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   billingStateCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   walletBalance?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  agencyMonthlyBudget?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   billingExempt?: Prisma.BoolFieldUpdateOperationsInput | boolean
   partnerId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   messagingBillingMode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -4283,6 +4701,7 @@ export type OrganizationUpdateWithoutContactsInput = {
   memberships?: Prisma.MembershipUpdateManyWithoutOrganizationNestedInput
   oauthStates?: Prisma.OAuthStateUpdateManyWithoutOrganizationNestedInput
   metaConnections?: Prisma.MetaConnectionUpdateManyWithoutOrganizationNestedInput
+  googleAdsConnection?: Prisma.GoogleAdsConnectionUpdateOneWithoutOrganizationNestedInput
   wabas?: Prisma.WabaUpdateManyWithoutOrganizationNestedInput
   onboarding?: Prisma.OnboardingUpdateOneWithoutOrganizationNestedInput
   subscriptions?: Prisma.SubscriptionUpdateManyWithoutOrganizationNestedInput
@@ -4333,6 +4752,7 @@ export type OrganizationUncheckedUpdateWithoutContactsInput = {
   billingPostalCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   billingStateCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   walletBalance?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  agencyMonthlyBudget?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   billingExempt?: Prisma.BoolFieldUpdateOperationsInput | boolean
   partnerId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   messagingBillingMode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -4348,6 +4768,7 @@ export type OrganizationUncheckedUpdateWithoutContactsInput = {
   memberships?: Prisma.MembershipUncheckedUpdateManyWithoutOrganizationNestedInput
   oauthStates?: Prisma.OAuthStateUncheckedUpdateManyWithoutOrganizationNestedInput
   metaConnections?: Prisma.MetaConnectionUncheckedUpdateManyWithoutOrganizationNestedInput
+  googleAdsConnection?: Prisma.GoogleAdsConnectionUncheckedUpdateOneWithoutOrganizationNestedInput
   wabas?: Prisma.WabaUncheckedUpdateManyWithoutOrganizationNestedInput
   onboarding?: Prisma.OnboardingUncheckedUpdateOneWithoutOrganizationNestedInput
   subscriptions?: Prisma.SubscriptionUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -4398,6 +4819,7 @@ export type OrganizationCreateWithoutConversationsInput = {
   billingPostalCode?: string | null
   billingStateCode?: string | null
   walletBalance?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  agencyMonthlyBudget?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   billingExempt?: boolean
   partnerId?: string | null
   messagingBillingMode?: string | null
@@ -4413,6 +4835,7 @@ export type OrganizationCreateWithoutConversationsInput = {
   memberships?: Prisma.MembershipCreateNestedManyWithoutOrganizationInput
   oauthStates?: Prisma.OAuthStateCreateNestedManyWithoutOrganizationInput
   metaConnections?: Prisma.MetaConnectionCreateNestedManyWithoutOrganizationInput
+  googleAdsConnection?: Prisma.GoogleAdsConnectionCreateNestedOneWithoutOrganizationInput
   wabas?: Prisma.WabaCreateNestedManyWithoutOrganizationInput
   onboarding?: Prisma.OnboardingCreateNestedOneWithoutOrganizationInput
   subscriptions?: Prisma.SubscriptionCreateNestedManyWithoutOrganizationInput
@@ -4463,6 +4886,7 @@ export type OrganizationUncheckedCreateWithoutConversationsInput = {
   billingPostalCode?: string | null
   billingStateCode?: string | null
   walletBalance?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  agencyMonthlyBudget?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   billingExempt?: boolean
   partnerId?: string | null
   messagingBillingMode?: string | null
@@ -4478,6 +4902,7 @@ export type OrganizationUncheckedCreateWithoutConversationsInput = {
   memberships?: Prisma.MembershipUncheckedCreateNestedManyWithoutOrganizationInput
   oauthStates?: Prisma.OAuthStateUncheckedCreateNestedManyWithoutOrganizationInput
   metaConnections?: Prisma.MetaConnectionUncheckedCreateNestedManyWithoutOrganizationInput
+  googleAdsConnection?: Prisma.GoogleAdsConnectionUncheckedCreateNestedOneWithoutOrganizationInput
   wabas?: Prisma.WabaUncheckedCreateNestedManyWithoutOrganizationInput
   onboarding?: Prisma.OnboardingUncheckedCreateNestedOneWithoutOrganizationInput
   subscriptions?: Prisma.SubscriptionUncheckedCreateNestedManyWithoutOrganizationInput
@@ -4544,6 +4969,7 @@ export type OrganizationUpdateWithoutConversationsInput = {
   billingPostalCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   billingStateCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   walletBalance?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  agencyMonthlyBudget?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   billingExempt?: Prisma.BoolFieldUpdateOperationsInput | boolean
   partnerId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   messagingBillingMode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -4559,6 +4985,7 @@ export type OrganizationUpdateWithoutConversationsInput = {
   memberships?: Prisma.MembershipUpdateManyWithoutOrganizationNestedInput
   oauthStates?: Prisma.OAuthStateUpdateManyWithoutOrganizationNestedInput
   metaConnections?: Prisma.MetaConnectionUpdateManyWithoutOrganizationNestedInput
+  googleAdsConnection?: Prisma.GoogleAdsConnectionUpdateOneWithoutOrganizationNestedInput
   wabas?: Prisma.WabaUpdateManyWithoutOrganizationNestedInput
   onboarding?: Prisma.OnboardingUpdateOneWithoutOrganizationNestedInput
   subscriptions?: Prisma.SubscriptionUpdateManyWithoutOrganizationNestedInput
@@ -4609,6 +5036,7 @@ export type OrganizationUncheckedUpdateWithoutConversationsInput = {
   billingPostalCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   billingStateCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   walletBalance?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  agencyMonthlyBudget?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   billingExempt?: Prisma.BoolFieldUpdateOperationsInput | boolean
   partnerId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   messagingBillingMode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -4624,6 +5052,7 @@ export type OrganizationUncheckedUpdateWithoutConversationsInput = {
   memberships?: Prisma.MembershipUncheckedUpdateManyWithoutOrganizationNestedInput
   oauthStates?: Prisma.OAuthStateUncheckedUpdateManyWithoutOrganizationNestedInput
   metaConnections?: Prisma.MetaConnectionUncheckedUpdateManyWithoutOrganizationNestedInput
+  googleAdsConnection?: Prisma.GoogleAdsConnectionUncheckedUpdateOneWithoutOrganizationNestedInput
   wabas?: Prisma.WabaUncheckedUpdateManyWithoutOrganizationNestedInput
   onboarding?: Prisma.OnboardingUncheckedUpdateOneWithoutOrganizationNestedInput
   subscriptions?: Prisma.SubscriptionUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -4674,6 +5103,7 @@ export type OrganizationCreateWithoutCampaignsInput = {
   billingPostalCode?: string | null
   billingStateCode?: string | null
   walletBalance?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  agencyMonthlyBudget?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   billingExempt?: boolean
   partnerId?: string | null
   messagingBillingMode?: string | null
@@ -4689,6 +5119,7 @@ export type OrganizationCreateWithoutCampaignsInput = {
   memberships?: Prisma.MembershipCreateNestedManyWithoutOrganizationInput
   oauthStates?: Prisma.OAuthStateCreateNestedManyWithoutOrganizationInput
   metaConnections?: Prisma.MetaConnectionCreateNestedManyWithoutOrganizationInput
+  googleAdsConnection?: Prisma.GoogleAdsConnectionCreateNestedOneWithoutOrganizationInput
   wabas?: Prisma.WabaCreateNestedManyWithoutOrganizationInput
   onboarding?: Prisma.OnboardingCreateNestedOneWithoutOrganizationInput
   subscriptions?: Prisma.SubscriptionCreateNestedManyWithoutOrganizationInput
@@ -4739,6 +5170,7 @@ export type OrganizationUncheckedCreateWithoutCampaignsInput = {
   billingPostalCode?: string | null
   billingStateCode?: string | null
   walletBalance?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  agencyMonthlyBudget?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   billingExempt?: boolean
   partnerId?: string | null
   messagingBillingMode?: string | null
@@ -4754,6 +5186,7 @@ export type OrganizationUncheckedCreateWithoutCampaignsInput = {
   memberships?: Prisma.MembershipUncheckedCreateNestedManyWithoutOrganizationInput
   oauthStates?: Prisma.OAuthStateUncheckedCreateNestedManyWithoutOrganizationInput
   metaConnections?: Prisma.MetaConnectionUncheckedCreateNestedManyWithoutOrganizationInput
+  googleAdsConnection?: Prisma.GoogleAdsConnectionUncheckedCreateNestedOneWithoutOrganizationInput
   wabas?: Prisma.WabaUncheckedCreateNestedManyWithoutOrganizationInput
   onboarding?: Prisma.OnboardingUncheckedCreateNestedOneWithoutOrganizationInput
   subscriptions?: Prisma.SubscriptionUncheckedCreateNestedManyWithoutOrganizationInput
@@ -4820,6 +5253,7 @@ export type OrganizationUpdateWithoutCampaignsInput = {
   billingPostalCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   billingStateCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   walletBalance?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  agencyMonthlyBudget?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   billingExempt?: Prisma.BoolFieldUpdateOperationsInput | boolean
   partnerId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   messagingBillingMode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -4835,6 +5269,7 @@ export type OrganizationUpdateWithoutCampaignsInput = {
   memberships?: Prisma.MembershipUpdateManyWithoutOrganizationNestedInput
   oauthStates?: Prisma.OAuthStateUpdateManyWithoutOrganizationNestedInput
   metaConnections?: Prisma.MetaConnectionUpdateManyWithoutOrganizationNestedInput
+  googleAdsConnection?: Prisma.GoogleAdsConnectionUpdateOneWithoutOrganizationNestedInput
   wabas?: Prisma.WabaUpdateManyWithoutOrganizationNestedInput
   onboarding?: Prisma.OnboardingUpdateOneWithoutOrganizationNestedInput
   subscriptions?: Prisma.SubscriptionUpdateManyWithoutOrganizationNestedInput
@@ -4885,6 +5320,7 @@ export type OrganizationUncheckedUpdateWithoutCampaignsInput = {
   billingPostalCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   billingStateCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   walletBalance?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  agencyMonthlyBudget?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   billingExempt?: Prisma.BoolFieldUpdateOperationsInput | boolean
   partnerId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   messagingBillingMode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -4900,6 +5336,7 @@ export type OrganizationUncheckedUpdateWithoutCampaignsInput = {
   memberships?: Prisma.MembershipUncheckedUpdateManyWithoutOrganizationNestedInput
   oauthStates?: Prisma.OAuthStateUncheckedUpdateManyWithoutOrganizationNestedInput
   metaConnections?: Prisma.MetaConnectionUncheckedUpdateManyWithoutOrganizationNestedInput
+  googleAdsConnection?: Prisma.GoogleAdsConnectionUncheckedUpdateOneWithoutOrganizationNestedInput
   wabas?: Prisma.WabaUncheckedUpdateManyWithoutOrganizationNestedInput
   onboarding?: Prisma.OnboardingUncheckedUpdateOneWithoutOrganizationNestedInput
   subscriptions?: Prisma.SubscriptionUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -4950,6 +5387,7 @@ export type OrganizationCreateWithoutTemplatesInput = {
   billingPostalCode?: string | null
   billingStateCode?: string | null
   walletBalance?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  agencyMonthlyBudget?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   billingExempt?: boolean
   partnerId?: string | null
   messagingBillingMode?: string | null
@@ -4965,6 +5403,7 @@ export type OrganizationCreateWithoutTemplatesInput = {
   memberships?: Prisma.MembershipCreateNestedManyWithoutOrganizationInput
   oauthStates?: Prisma.OAuthStateCreateNestedManyWithoutOrganizationInput
   metaConnections?: Prisma.MetaConnectionCreateNestedManyWithoutOrganizationInput
+  googleAdsConnection?: Prisma.GoogleAdsConnectionCreateNestedOneWithoutOrganizationInput
   wabas?: Prisma.WabaCreateNestedManyWithoutOrganizationInput
   onboarding?: Prisma.OnboardingCreateNestedOneWithoutOrganizationInput
   subscriptions?: Prisma.SubscriptionCreateNestedManyWithoutOrganizationInput
@@ -5015,6 +5454,7 @@ export type OrganizationUncheckedCreateWithoutTemplatesInput = {
   billingPostalCode?: string | null
   billingStateCode?: string | null
   walletBalance?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  agencyMonthlyBudget?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   billingExempt?: boolean
   partnerId?: string | null
   messagingBillingMode?: string | null
@@ -5030,6 +5470,7 @@ export type OrganizationUncheckedCreateWithoutTemplatesInput = {
   memberships?: Prisma.MembershipUncheckedCreateNestedManyWithoutOrganizationInput
   oauthStates?: Prisma.OAuthStateUncheckedCreateNestedManyWithoutOrganizationInput
   metaConnections?: Prisma.MetaConnectionUncheckedCreateNestedManyWithoutOrganizationInput
+  googleAdsConnection?: Prisma.GoogleAdsConnectionUncheckedCreateNestedOneWithoutOrganizationInput
   wabas?: Prisma.WabaUncheckedCreateNestedManyWithoutOrganizationInput
   onboarding?: Prisma.OnboardingUncheckedCreateNestedOneWithoutOrganizationInput
   subscriptions?: Prisma.SubscriptionUncheckedCreateNestedManyWithoutOrganizationInput
@@ -5096,6 +5537,7 @@ export type OrganizationUpdateWithoutTemplatesInput = {
   billingPostalCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   billingStateCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   walletBalance?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  agencyMonthlyBudget?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   billingExempt?: Prisma.BoolFieldUpdateOperationsInput | boolean
   partnerId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   messagingBillingMode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -5111,6 +5553,7 @@ export type OrganizationUpdateWithoutTemplatesInput = {
   memberships?: Prisma.MembershipUpdateManyWithoutOrganizationNestedInput
   oauthStates?: Prisma.OAuthStateUpdateManyWithoutOrganizationNestedInput
   metaConnections?: Prisma.MetaConnectionUpdateManyWithoutOrganizationNestedInput
+  googleAdsConnection?: Prisma.GoogleAdsConnectionUpdateOneWithoutOrganizationNestedInput
   wabas?: Prisma.WabaUpdateManyWithoutOrganizationNestedInput
   onboarding?: Prisma.OnboardingUpdateOneWithoutOrganizationNestedInput
   subscriptions?: Prisma.SubscriptionUpdateManyWithoutOrganizationNestedInput
@@ -5161,6 +5604,7 @@ export type OrganizationUncheckedUpdateWithoutTemplatesInput = {
   billingPostalCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   billingStateCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   walletBalance?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  agencyMonthlyBudget?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   billingExempt?: Prisma.BoolFieldUpdateOperationsInput | boolean
   partnerId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   messagingBillingMode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -5176,6 +5620,7 @@ export type OrganizationUncheckedUpdateWithoutTemplatesInput = {
   memberships?: Prisma.MembershipUncheckedUpdateManyWithoutOrganizationNestedInput
   oauthStates?: Prisma.OAuthStateUncheckedUpdateManyWithoutOrganizationNestedInput
   metaConnections?: Prisma.MetaConnectionUncheckedUpdateManyWithoutOrganizationNestedInput
+  googleAdsConnection?: Prisma.GoogleAdsConnectionUncheckedUpdateOneWithoutOrganizationNestedInput
   wabas?: Prisma.WabaUncheckedUpdateManyWithoutOrganizationNestedInput
   onboarding?: Prisma.OnboardingUncheckedUpdateOneWithoutOrganizationNestedInput
   subscriptions?: Prisma.SubscriptionUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -5226,6 +5671,7 @@ export type OrganizationCreateWithoutWorkflowsInput = {
   billingPostalCode?: string | null
   billingStateCode?: string | null
   walletBalance?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  agencyMonthlyBudget?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   billingExempt?: boolean
   partnerId?: string | null
   messagingBillingMode?: string | null
@@ -5241,6 +5687,7 @@ export type OrganizationCreateWithoutWorkflowsInput = {
   memberships?: Prisma.MembershipCreateNestedManyWithoutOrganizationInput
   oauthStates?: Prisma.OAuthStateCreateNestedManyWithoutOrganizationInput
   metaConnections?: Prisma.MetaConnectionCreateNestedManyWithoutOrganizationInput
+  googleAdsConnection?: Prisma.GoogleAdsConnectionCreateNestedOneWithoutOrganizationInput
   wabas?: Prisma.WabaCreateNestedManyWithoutOrganizationInput
   onboarding?: Prisma.OnboardingCreateNestedOneWithoutOrganizationInput
   subscriptions?: Prisma.SubscriptionCreateNestedManyWithoutOrganizationInput
@@ -5291,6 +5738,7 @@ export type OrganizationUncheckedCreateWithoutWorkflowsInput = {
   billingPostalCode?: string | null
   billingStateCode?: string | null
   walletBalance?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  agencyMonthlyBudget?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   billingExempt?: boolean
   partnerId?: string | null
   messagingBillingMode?: string | null
@@ -5306,6 +5754,7 @@ export type OrganizationUncheckedCreateWithoutWorkflowsInput = {
   memberships?: Prisma.MembershipUncheckedCreateNestedManyWithoutOrganizationInput
   oauthStates?: Prisma.OAuthStateUncheckedCreateNestedManyWithoutOrganizationInput
   metaConnections?: Prisma.MetaConnectionUncheckedCreateNestedManyWithoutOrganizationInput
+  googleAdsConnection?: Prisma.GoogleAdsConnectionUncheckedCreateNestedOneWithoutOrganizationInput
   wabas?: Prisma.WabaUncheckedCreateNestedManyWithoutOrganizationInput
   onboarding?: Prisma.OnboardingUncheckedCreateNestedOneWithoutOrganizationInput
   subscriptions?: Prisma.SubscriptionUncheckedCreateNestedManyWithoutOrganizationInput
@@ -5372,6 +5821,7 @@ export type OrganizationUpdateWithoutWorkflowsInput = {
   billingPostalCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   billingStateCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   walletBalance?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  agencyMonthlyBudget?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   billingExempt?: Prisma.BoolFieldUpdateOperationsInput | boolean
   partnerId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   messagingBillingMode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -5387,6 +5837,7 @@ export type OrganizationUpdateWithoutWorkflowsInput = {
   memberships?: Prisma.MembershipUpdateManyWithoutOrganizationNestedInput
   oauthStates?: Prisma.OAuthStateUpdateManyWithoutOrganizationNestedInput
   metaConnections?: Prisma.MetaConnectionUpdateManyWithoutOrganizationNestedInput
+  googleAdsConnection?: Prisma.GoogleAdsConnectionUpdateOneWithoutOrganizationNestedInput
   wabas?: Prisma.WabaUpdateManyWithoutOrganizationNestedInput
   onboarding?: Prisma.OnboardingUpdateOneWithoutOrganizationNestedInput
   subscriptions?: Prisma.SubscriptionUpdateManyWithoutOrganizationNestedInput
@@ -5437,6 +5888,7 @@ export type OrganizationUncheckedUpdateWithoutWorkflowsInput = {
   billingPostalCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   billingStateCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   walletBalance?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  agencyMonthlyBudget?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   billingExempt?: Prisma.BoolFieldUpdateOperationsInput | boolean
   partnerId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   messagingBillingMode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -5452,6 +5904,7 @@ export type OrganizationUncheckedUpdateWithoutWorkflowsInput = {
   memberships?: Prisma.MembershipUncheckedUpdateManyWithoutOrganizationNestedInput
   oauthStates?: Prisma.OAuthStateUncheckedUpdateManyWithoutOrganizationNestedInput
   metaConnections?: Prisma.MetaConnectionUncheckedUpdateManyWithoutOrganizationNestedInput
+  googleAdsConnection?: Prisma.GoogleAdsConnectionUncheckedUpdateOneWithoutOrganizationNestedInput
   wabas?: Prisma.WabaUncheckedUpdateManyWithoutOrganizationNestedInput
   onboarding?: Prisma.OnboardingUncheckedUpdateOneWithoutOrganizationNestedInput
   subscriptions?: Prisma.SubscriptionUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -5502,6 +5955,7 @@ export type OrganizationCreateWithoutFormsInput = {
   billingPostalCode?: string | null
   billingStateCode?: string | null
   walletBalance?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  agencyMonthlyBudget?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   billingExempt?: boolean
   partnerId?: string | null
   messagingBillingMode?: string | null
@@ -5517,6 +5971,7 @@ export type OrganizationCreateWithoutFormsInput = {
   memberships?: Prisma.MembershipCreateNestedManyWithoutOrganizationInput
   oauthStates?: Prisma.OAuthStateCreateNestedManyWithoutOrganizationInput
   metaConnections?: Prisma.MetaConnectionCreateNestedManyWithoutOrganizationInput
+  googleAdsConnection?: Prisma.GoogleAdsConnectionCreateNestedOneWithoutOrganizationInput
   wabas?: Prisma.WabaCreateNestedManyWithoutOrganizationInput
   onboarding?: Prisma.OnboardingCreateNestedOneWithoutOrganizationInput
   subscriptions?: Prisma.SubscriptionCreateNestedManyWithoutOrganizationInput
@@ -5567,6 +6022,7 @@ export type OrganizationUncheckedCreateWithoutFormsInput = {
   billingPostalCode?: string | null
   billingStateCode?: string | null
   walletBalance?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  agencyMonthlyBudget?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   billingExempt?: boolean
   partnerId?: string | null
   messagingBillingMode?: string | null
@@ -5582,6 +6038,7 @@ export type OrganizationUncheckedCreateWithoutFormsInput = {
   memberships?: Prisma.MembershipUncheckedCreateNestedManyWithoutOrganizationInput
   oauthStates?: Prisma.OAuthStateUncheckedCreateNestedManyWithoutOrganizationInput
   metaConnections?: Prisma.MetaConnectionUncheckedCreateNestedManyWithoutOrganizationInput
+  googleAdsConnection?: Prisma.GoogleAdsConnectionUncheckedCreateNestedOneWithoutOrganizationInput
   wabas?: Prisma.WabaUncheckedCreateNestedManyWithoutOrganizationInput
   onboarding?: Prisma.OnboardingUncheckedCreateNestedOneWithoutOrganizationInput
   subscriptions?: Prisma.SubscriptionUncheckedCreateNestedManyWithoutOrganizationInput
@@ -5648,6 +6105,7 @@ export type OrganizationUpdateWithoutFormsInput = {
   billingPostalCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   billingStateCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   walletBalance?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  agencyMonthlyBudget?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   billingExempt?: Prisma.BoolFieldUpdateOperationsInput | boolean
   partnerId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   messagingBillingMode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -5663,6 +6121,7 @@ export type OrganizationUpdateWithoutFormsInput = {
   memberships?: Prisma.MembershipUpdateManyWithoutOrganizationNestedInput
   oauthStates?: Prisma.OAuthStateUpdateManyWithoutOrganizationNestedInput
   metaConnections?: Prisma.MetaConnectionUpdateManyWithoutOrganizationNestedInput
+  googleAdsConnection?: Prisma.GoogleAdsConnectionUpdateOneWithoutOrganizationNestedInput
   wabas?: Prisma.WabaUpdateManyWithoutOrganizationNestedInput
   onboarding?: Prisma.OnboardingUpdateOneWithoutOrganizationNestedInput
   subscriptions?: Prisma.SubscriptionUpdateManyWithoutOrganizationNestedInput
@@ -5713,6 +6172,7 @@ export type OrganizationUncheckedUpdateWithoutFormsInput = {
   billingPostalCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   billingStateCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   walletBalance?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  agencyMonthlyBudget?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   billingExempt?: Prisma.BoolFieldUpdateOperationsInput | boolean
   partnerId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   messagingBillingMode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -5728,6 +6188,7 @@ export type OrganizationUncheckedUpdateWithoutFormsInput = {
   memberships?: Prisma.MembershipUncheckedUpdateManyWithoutOrganizationNestedInput
   oauthStates?: Prisma.OAuthStateUncheckedUpdateManyWithoutOrganizationNestedInput
   metaConnections?: Prisma.MetaConnectionUncheckedUpdateManyWithoutOrganizationNestedInput
+  googleAdsConnection?: Prisma.GoogleAdsConnectionUncheckedUpdateOneWithoutOrganizationNestedInput
   wabas?: Prisma.WabaUncheckedUpdateManyWithoutOrganizationNestedInput
   onboarding?: Prisma.OnboardingUncheckedUpdateOneWithoutOrganizationNestedInput
   subscriptions?: Prisma.SubscriptionUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -5778,6 +6239,7 @@ export type OrganizationCreateWithoutNotificationsInput = {
   billingPostalCode?: string | null
   billingStateCode?: string | null
   walletBalance?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  agencyMonthlyBudget?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   billingExempt?: boolean
   partnerId?: string | null
   messagingBillingMode?: string | null
@@ -5793,6 +6255,7 @@ export type OrganizationCreateWithoutNotificationsInput = {
   memberships?: Prisma.MembershipCreateNestedManyWithoutOrganizationInput
   oauthStates?: Prisma.OAuthStateCreateNestedManyWithoutOrganizationInput
   metaConnections?: Prisma.MetaConnectionCreateNestedManyWithoutOrganizationInput
+  googleAdsConnection?: Prisma.GoogleAdsConnectionCreateNestedOneWithoutOrganizationInput
   wabas?: Prisma.WabaCreateNestedManyWithoutOrganizationInput
   onboarding?: Prisma.OnboardingCreateNestedOneWithoutOrganizationInput
   subscriptions?: Prisma.SubscriptionCreateNestedManyWithoutOrganizationInput
@@ -5843,6 +6306,7 @@ export type OrganizationUncheckedCreateWithoutNotificationsInput = {
   billingPostalCode?: string | null
   billingStateCode?: string | null
   walletBalance?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  agencyMonthlyBudget?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   billingExempt?: boolean
   partnerId?: string | null
   messagingBillingMode?: string | null
@@ -5858,6 +6322,7 @@ export type OrganizationUncheckedCreateWithoutNotificationsInput = {
   memberships?: Prisma.MembershipUncheckedCreateNestedManyWithoutOrganizationInput
   oauthStates?: Prisma.OAuthStateUncheckedCreateNestedManyWithoutOrganizationInput
   metaConnections?: Prisma.MetaConnectionUncheckedCreateNestedManyWithoutOrganizationInput
+  googleAdsConnection?: Prisma.GoogleAdsConnectionUncheckedCreateNestedOneWithoutOrganizationInput
   wabas?: Prisma.WabaUncheckedCreateNestedManyWithoutOrganizationInput
   onboarding?: Prisma.OnboardingUncheckedCreateNestedOneWithoutOrganizationInput
   subscriptions?: Prisma.SubscriptionUncheckedCreateNestedManyWithoutOrganizationInput
@@ -5924,6 +6389,7 @@ export type OrganizationUpdateWithoutNotificationsInput = {
   billingPostalCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   billingStateCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   walletBalance?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  agencyMonthlyBudget?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   billingExempt?: Prisma.BoolFieldUpdateOperationsInput | boolean
   partnerId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   messagingBillingMode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -5939,6 +6405,7 @@ export type OrganizationUpdateWithoutNotificationsInput = {
   memberships?: Prisma.MembershipUpdateManyWithoutOrganizationNestedInput
   oauthStates?: Prisma.OAuthStateUpdateManyWithoutOrganizationNestedInput
   metaConnections?: Prisma.MetaConnectionUpdateManyWithoutOrganizationNestedInput
+  googleAdsConnection?: Prisma.GoogleAdsConnectionUpdateOneWithoutOrganizationNestedInput
   wabas?: Prisma.WabaUpdateManyWithoutOrganizationNestedInput
   onboarding?: Prisma.OnboardingUpdateOneWithoutOrganizationNestedInput
   subscriptions?: Prisma.SubscriptionUpdateManyWithoutOrganizationNestedInput
@@ -5989,6 +6456,7 @@ export type OrganizationUncheckedUpdateWithoutNotificationsInput = {
   billingPostalCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   billingStateCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   walletBalance?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  agencyMonthlyBudget?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   billingExempt?: Prisma.BoolFieldUpdateOperationsInput | boolean
   partnerId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   messagingBillingMode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -6004,6 +6472,7 @@ export type OrganizationUncheckedUpdateWithoutNotificationsInput = {
   memberships?: Prisma.MembershipUncheckedUpdateManyWithoutOrganizationNestedInput
   oauthStates?: Prisma.OAuthStateUncheckedUpdateManyWithoutOrganizationNestedInput
   metaConnections?: Prisma.MetaConnectionUncheckedUpdateManyWithoutOrganizationNestedInput
+  googleAdsConnection?: Prisma.GoogleAdsConnectionUncheckedUpdateOneWithoutOrganizationNestedInput
   wabas?: Prisma.WabaUncheckedUpdateManyWithoutOrganizationNestedInput
   onboarding?: Prisma.OnboardingUncheckedUpdateOneWithoutOrganizationNestedInput
   subscriptions?: Prisma.SubscriptionUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -6054,6 +6523,7 @@ export type OrganizationCreateWithoutAuditLogsInput = {
   billingPostalCode?: string | null
   billingStateCode?: string | null
   walletBalance?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  agencyMonthlyBudget?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   billingExempt?: boolean
   partnerId?: string | null
   messagingBillingMode?: string | null
@@ -6069,6 +6539,7 @@ export type OrganizationCreateWithoutAuditLogsInput = {
   memberships?: Prisma.MembershipCreateNestedManyWithoutOrganizationInput
   oauthStates?: Prisma.OAuthStateCreateNestedManyWithoutOrganizationInput
   metaConnections?: Prisma.MetaConnectionCreateNestedManyWithoutOrganizationInput
+  googleAdsConnection?: Prisma.GoogleAdsConnectionCreateNestedOneWithoutOrganizationInput
   wabas?: Prisma.WabaCreateNestedManyWithoutOrganizationInput
   onboarding?: Prisma.OnboardingCreateNestedOneWithoutOrganizationInput
   subscriptions?: Prisma.SubscriptionCreateNestedManyWithoutOrganizationInput
@@ -6119,6 +6590,7 @@ export type OrganizationUncheckedCreateWithoutAuditLogsInput = {
   billingPostalCode?: string | null
   billingStateCode?: string | null
   walletBalance?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  agencyMonthlyBudget?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   billingExempt?: boolean
   partnerId?: string | null
   messagingBillingMode?: string | null
@@ -6134,6 +6606,7 @@ export type OrganizationUncheckedCreateWithoutAuditLogsInput = {
   memberships?: Prisma.MembershipUncheckedCreateNestedManyWithoutOrganizationInput
   oauthStates?: Prisma.OAuthStateUncheckedCreateNestedManyWithoutOrganizationInput
   metaConnections?: Prisma.MetaConnectionUncheckedCreateNestedManyWithoutOrganizationInput
+  googleAdsConnection?: Prisma.GoogleAdsConnectionUncheckedCreateNestedOneWithoutOrganizationInput
   wabas?: Prisma.WabaUncheckedCreateNestedManyWithoutOrganizationInput
   onboarding?: Prisma.OnboardingUncheckedCreateNestedOneWithoutOrganizationInput
   subscriptions?: Prisma.SubscriptionUncheckedCreateNestedManyWithoutOrganizationInput
@@ -6200,6 +6673,7 @@ export type OrganizationUpdateWithoutAuditLogsInput = {
   billingPostalCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   billingStateCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   walletBalance?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  agencyMonthlyBudget?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   billingExempt?: Prisma.BoolFieldUpdateOperationsInput | boolean
   partnerId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   messagingBillingMode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -6215,6 +6689,7 @@ export type OrganizationUpdateWithoutAuditLogsInput = {
   memberships?: Prisma.MembershipUpdateManyWithoutOrganizationNestedInput
   oauthStates?: Prisma.OAuthStateUpdateManyWithoutOrganizationNestedInput
   metaConnections?: Prisma.MetaConnectionUpdateManyWithoutOrganizationNestedInput
+  googleAdsConnection?: Prisma.GoogleAdsConnectionUpdateOneWithoutOrganizationNestedInput
   wabas?: Prisma.WabaUpdateManyWithoutOrganizationNestedInput
   onboarding?: Prisma.OnboardingUpdateOneWithoutOrganizationNestedInput
   subscriptions?: Prisma.SubscriptionUpdateManyWithoutOrganizationNestedInput
@@ -6265,6 +6740,7 @@ export type OrganizationUncheckedUpdateWithoutAuditLogsInput = {
   billingPostalCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   billingStateCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   walletBalance?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  agencyMonthlyBudget?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   billingExempt?: Prisma.BoolFieldUpdateOperationsInput | boolean
   partnerId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   messagingBillingMode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -6280,6 +6756,7 @@ export type OrganizationUncheckedUpdateWithoutAuditLogsInput = {
   memberships?: Prisma.MembershipUncheckedUpdateManyWithoutOrganizationNestedInput
   oauthStates?: Prisma.OAuthStateUncheckedUpdateManyWithoutOrganizationNestedInput
   metaConnections?: Prisma.MetaConnectionUncheckedUpdateManyWithoutOrganizationNestedInput
+  googleAdsConnection?: Prisma.GoogleAdsConnectionUncheckedUpdateOneWithoutOrganizationNestedInput
   wabas?: Prisma.WabaUncheckedUpdateManyWithoutOrganizationNestedInput
   onboarding?: Prisma.OnboardingUncheckedUpdateOneWithoutOrganizationNestedInput
   subscriptions?: Prisma.SubscriptionUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -6330,6 +6807,7 @@ export type OrganizationCreateWithoutSupportTicketsInput = {
   billingPostalCode?: string | null
   billingStateCode?: string | null
   walletBalance?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  agencyMonthlyBudget?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   billingExempt?: boolean
   partnerId?: string | null
   messagingBillingMode?: string | null
@@ -6345,6 +6823,7 @@ export type OrganizationCreateWithoutSupportTicketsInput = {
   memberships?: Prisma.MembershipCreateNestedManyWithoutOrganizationInput
   oauthStates?: Prisma.OAuthStateCreateNestedManyWithoutOrganizationInput
   metaConnections?: Prisma.MetaConnectionCreateNestedManyWithoutOrganizationInput
+  googleAdsConnection?: Prisma.GoogleAdsConnectionCreateNestedOneWithoutOrganizationInput
   wabas?: Prisma.WabaCreateNestedManyWithoutOrganizationInput
   onboarding?: Prisma.OnboardingCreateNestedOneWithoutOrganizationInput
   subscriptions?: Prisma.SubscriptionCreateNestedManyWithoutOrganizationInput
@@ -6395,6 +6874,7 @@ export type OrganizationUncheckedCreateWithoutSupportTicketsInput = {
   billingPostalCode?: string | null
   billingStateCode?: string | null
   walletBalance?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  agencyMonthlyBudget?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   billingExempt?: boolean
   partnerId?: string | null
   messagingBillingMode?: string | null
@@ -6410,6 +6890,7 @@ export type OrganizationUncheckedCreateWithoutSupportTicketsInput = {
   memberships?: Prisma.MembershipUncheckedCreateNestedManyWithoutOrganizationInput
   oauthStates?: Prisma.OAuthStateUncheckedCreateNestedManyWithoutOrganizationInput
   metaConnections?: Prisma.MetaConnectionUncheckedCreateNestedManyWithoutOrganizationInput
+  googleAdsConnection?: Prisma.GoogleAdsConnectionUncheckedCreateNestedOneWithoutOrganizationInput
   wabas?: Prisma.WabaUncheckedCreateNestedManyWithoutOrganizationInput
   onboarding?: Prisma.OnboardingUncheckedCreateNestedOneWithoutOrganizationInput
   subscriptions?: Prisma.SubscriptionUncheckedCreateNestedManyWithoutOrganizationInput
@@ -6476,6 +6957,7 @@ export type OrganizationUpdateWithoutSupportTicketsInput = {
   billingPostalCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   billingStateCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   walletBalance?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  agencyMonthlyBudget?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   billingExempt?: Prisma.BoolFieldUpdateOperationsInput | boolean
   partnerId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   messagingBillingMode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -6491,6 +6973,7 @@ export type OrganizationUpdateWithoutSupportTicketsInput = {
   memberships?: Prisma.MembershipUpdateManyWithoutOrganizationNestedInput
   oauthStates?: Prisma.OAuthStateUpdateManyWithoutOrganizationNestedInput
   metaConnections?: Prisma.MetaConnectionUpdateManyWithoutOrganizationNestedInput
+  googleAdsConnection?: Prisma.GoogleAdsConnectionUpdateOneWithoutOrganizationNestedInput
   wabas?: Prisma.WabaUpdateManyWithoutOrganizationNestedInput
   onboarding?: Prisma.OnboardingUpdateOneWithoutOrganizationNestedInput
   subscriptions?: Prisma.SubscriptionUpdateManyWithoutOrganizationNestedInput
@@ -6541,6 +7024,7 @@ export type OrganizationUncheckedUpdateWithoutSupportTicketsInput = {
   billingPostalCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   billingStateCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   walletBalance?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  agencyMonthlyBudget?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   billingExempt?: Prisma.BoolFieldUpdateOperationsInput | boolean
   partnerId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   messagingBillingMode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -6556,6 +7040,7 @@ export type OrganizationUncheckedUpdateWithoutSupportTicketsInput = {
   memberships?: Prisma.MembershipUncheckedUpdateManyWithoutOrganizationNestedInput
   oauthStates?: Prisma.OAuthStateUncheckedUpdateManyWithoutOrganizationNestedInput
   metaConnections?: Prisma.MetaConnectionUncheckedUpdateManyWithoutOrganizationNestedInput
+  googleAdsConnection?: Prisma.GoogleAdsConnectionUncheckedUpdateOneWithoutOrganizationNestedInput
   wabas?: Prisma.WabaUncheckedUpdateManyWithoutOrganizationNestedInput
   onboarding?: Prisma.OnboardingUncheckedUpdateOneWithoutOrganizationNestedInput
   subscriptions?: Prisma.SubscriptionUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -6606,6 +7091,7 @@ export type OrganizationCreateWithoutQuickRepliesInput = {
   billingPostalCode?: string | null
   billingStateCode?: string | null
   walletBalance?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  agencyMonthlyBudget?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   billingExempt?: boolean
   partnerId?: string | null
   messagingBillingMode?: string | null
@@ -6621,6 +7107,7 @@ export type OrganizationCreateWithoutQuickRepliesInput = {
   memberships?: Prisma.MembershipCreateNestedManyWithoutOrganizationInput
   oauthStates?: Prisma.OAuthStateCreateNestedManyWithoutOrganizationInput
   metaConnections?: Prisma.MetaConnectionCreateNestedManyWithoutOrganizationInput
+  googleAdsConnection?: Prisma.GoogleAdsConnectionCreateNestedOneWithoutOrganizationInput
   wabas?: Prisma.WabaCreateNestedManyWithoutOrganizationInput
   onboarding?: Prisma.OnboardingCreateNestedOneWithoutOrganizationInput
   subscriptions?: Prisma.SubscriptionCreateNestedManyWithoutOrganizationInput
@@ -6671,6 +7158,7 @@ export type OrganizationUncheckedCreateWithoutQuickRepliesInput = {
   billingPostalCode?: string | null
   billingStateCode?: string | null
   walletBalance?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  agencyMonthlyBudget?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   billingExempt?: boolean
   partnerId?: string | null
   messagingBillingMode?: string | null
@@ -6686,6 +7174,7 @@ export type OrganizationUncheckedCreateWithoutQuickRepliesInput = {
   memberships?: Prisma.MembershipUncheckedCreateNestedManyWithoutOrganizationInput
   oauthStates?: Prisma.OAuthStateUncheckedCreateNestedManyWithoutOrganizationInput
   metaConnections?: Prisma.MetaConnectionUncheckedCreateNestedManyWithoutOrganizationInput
+  googleAdsConnection?: Prisma.GoogleAdsConnectionUncheckedCreateNestedOneWithoutOrganizationInput
   wabas?: Prisma.WabaUncheckedCreateNestedManyWithoutOrganizationInput
   onboarding?: Prisma.OnboardingUncheckedCreateNestedOneWithoutOrganizationInput
   subscriptions?: Prisma.SubscriptionUncheckedCreateNestedManyWithoutOrganizationInput
@@ -6752,6 +7241,7 @@ export type OrganizationUpdateWithoutQuickRepliesInput = {
   billingPostalCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   billingStateCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   walletBalance?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  agencyMonthlyBudget?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   billingExempt?: Prisma.BoolFieldUpdateOperationsInput | boolean
   partnerId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   messagingBillingMode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -6767,6 +7257,7 @@ export type OrganizationUpdateWithoutQuickRepliesInput = {
   memberships?: Prisma.MembershipUpdateManyWithoutOrganizationNestedInput
   oauthStates?: Prisma.OAuthStateUpdateManyWithoutOrganizationNestedInput
   metaConnections?: Prisma.MetaConnectionUpdateManyWithoutOrganizationNestedInput
+  googleAdsConnection?: Prisma.GoogleAdsConnectionUpdateOneWithoutOrganizationNestedInput
   wabas?: Prisma.WabaUpdateManyWithoutOrganizationNestedInput
   onboarding?: Prisma.OnboardingUpdateOneWithoutOrganizationNestedInput
   subscriptions?: Prisma.SubscriptionUpdateManyWithoutOrganizationNestedInput
@@ -6817,6 +7308,7 @@ export type OrganizationUncheckedUpdateWithoutQuickRepliesInput = {
   billingPostalCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   billingStateCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   walletBalance?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  agencyMonthlyBudget?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   billingExempt?: Prisma.BoolFieldUpdateOperationsInput | boolean
   partnerId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   messagingBillingMode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -6832,6 +7324,7 @@ export type OrganizationUncheckedUpdateWithoutQuickRepliesInput = {
   memberships?: Prisma.MembershipUncheckedUpdateManyWithoutOrganizationNestedInput
   oauthStates?: Prisma.OAuthStateUncheckedUpdateManyWithoutOrganizationNestedInput
   metaConnections?: Prisma.MetaConnectionUncheckedUpdateManyWithoutOrganizationNestedInput
+  googleAdsConnection?: Prisma.GoogleAdsConnectionUncheckedUpdateOneWithoutOrganizationNestedInput
   wabas?: Prisma.WabaUncheckedUpdateManyWithoutOrganizationNestedInput
   onboarding?: Prisma.OnboardingUncheckedUpdateOneWithoutOrganizationNestedInput
   subscriptions?: Prisma.SubscriptionUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -6882,6 +7375,7 @@ export type OrganizationCreateWithoutInboxSettingsInput = {
   billingPostalCode?: string | null
   billingStateCode?: string | null
   walletBalance?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  agencyMonthlyBudget?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   billingExempt?: boolean
   partnerId?: string | null
   messagingBillingMode?: string | null
@@ -6897,6 +7391,7 @@ export type OrganizationCreateWithoutInboxSettingsInput = {
   memberships?: Prisma.MembershipCreateNestedManyWithoutOrganizationInput
   oauthStates?: Prisma.OAuthStateCreateNestedManyWithoutOrganizationInput
   metaConnections?: Prisma.MetaConnectionCreateNestedManyWithoutOrganizationInput
+  googleAdsConnection?: Prisma.GoogleAdsConnectionCreateNestedOneWithoutOrganizationInput
   wabas?: Prisma.WabaCreateNestedManyWithoutOrganizationInput
   onboarding?: Prisma.OnboardingCreateNestedOneWithoutOrganizationInput
   subscriptions?: Prisma.SubscriptionCreateNestedManyWithoutOrganizationInput
@@ -6947,6 +7442,7 @@ export type OrganizationUncheckedCreateWithoutInboxSettingsInput = {
   billingPostalCode?: string | null
   billingStateCode?: string | null
   walletBalance?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  agencyMonthlyBudget?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   billingExempt?: boolean
   partnerId?: string | null
   messagingBillingMode?: string | null
@@ -6962,6 +7458,7 @@ export type OrganizationUncheckedCreateWithoutInboxSettingsInput = {
   memberships?: Prisma.MembershipUncheckedCreateNestedManyWithoutOrganizationInput
   oauthStates?: Prisma.OAuthStateUncheckedCreateNestedManyWithoutOrganizationInput
   metaConnections?: Prisma.MetaConnectionUncheckedCreateNestedManyWithoutOrganizationInput
+  googleAdsConnection?: Prisma.GoogleAdsConnectionUncheckedCreateNestedOneWithoutOrganizationInput
   wabas?: Prisma.WabaUncheckedCreateNestedManyWithoutOrganizationInput
   onboarding?: Prisma.OnboardingUncheckedCreateNestedOneWithoutOrganizationInput
   subscriptions?: Prisma.SubscriptionUncheckedCreateNestedManyWithoutOrganizationInput
@@ -7028,6 +7525,7 @@ export type OrganizationUpdateWithoutInboxSettingsInput = {
   billingPostalCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   billingStateCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   walletBalance?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  agencyMonthlyBudget?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   billingExempt?: Prisma.BoolFieldUpdateOperationsInput | boolean
   partnerId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   messagingBillingMode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -7043,6 +7541,7 @@ export type OrganizationUpdateWithoutInboxSettingsInput = {
   memberships?: Prisma.MembershipUpdateManyWithoutOrganizationNestedInput
   oauthStates?: Prisma.OAuthStateUpdateManyWithoutOrganizationNestedInput
   metaConnections?: Prisma.MetaConnectionUpdateManyWithoutOrganizationNestedInput
+  googleAdsConnection?: Prisma.GoogleAdsConnectionUpdateOneWithoutOrganizationNestedInput
   wabas?: Prisma.WabaUpdateManyWithoutOrganizationNestedInput
   onboarding?: Prisma.OnboardingUpdateOneWithoutOrganizationNestedInput
   subscriptions?: Prisma.SubscriptionUpdateManyWithoutOrganizationNestedInput
@@ -7093,6 +7592,7 @@ export type OrganizationUncheckedUpdateWithoutInboxSettingsInput = {
   billingPostalCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   billingStateCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   walletBalance?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  agencyMonthlyBudget?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   billingExempt?: Prisma.BoolFieldUpdateOperationsInput | boolean
   partnerId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   messagingBillingMode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -7108,6 +7608,7 @@ export type OrganizationUncheckedUpdateWithoutInboxSettingsInput = {
   memberships?: Prisma.MembershipUncheckedUpdateManyWithoutOrganizationNestedInput
   oauthStates?: Prisma.OAuthStateUncheckedUpdateManyWithoutOrganizationNestedInput
   metaConnections?: Prisma.MetaConnectionUncheckedUpdateManyWithoutOrganizationNestedInput
+  googleAdsConnection?: Prisma.GoogleAdsConnectionUncheckedUpdateOneWithoutOrganizationNestedInput
   wabas?: Prisma.WabaUncheckedUpdateManyWithoutOrganizationNestedInput
   onboarding?: Prisma.OnboardingUncheckedUpdateOneWithoutOrganizationNestedInput
   subscriptions?: Prisma.SubscriptionUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -7158,6 +7659,7 @@ export type OrganizationCreateWithoutApiKeysInput = {
   billingPostalCode?: string | null
   billingStateCode?: string | null
   walletBalance?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  agencyMonthlyBudget?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   billingExempt?: boolean
   partnerId?: string | null
   messagingBillingMode?: string | null
@@ -7173,6 +7675,7 @@ export type OrganizationCreateWithoutApiKeysInput = {
   memberships?: Prisma.MembershipCreateNestedManyWithoutOrganizationInput
   oauthStates?: Prisma.OAuthStateCreateNestedManyWithoutOrganizationInput
   metaConnections?: Prisma.MetaConnectionCreateNestedManyWithoutOrganizationInput
+  googleAdsConnection?: Prisma.GoogleAdsConnectionCreateNestedOneWithoutOrganizationInput
   wabas?: Prisma.WabaCreateNestedManyWithoutOrganizationInput
   onboarding?: Prisma.OnboardingCreateNestedOneWithoutOrganizationInput
   subscriptions?: Prisma.SubscriptionCreateNestedManyWithoutOrganizationInput
@@ -7223,6 +7726,7 @@ export type OrganizationUncheckedCreateWithoutApiKeysInput = {
   billingPostalCode?: string | null
   billingStateCode?: string | null
   walletBalance?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  agencyMonthlyBudget?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   billingExempt?: boolean
   partnerId?: string | null
   messagingBillingMode?: string | null
@@ -7238,6 +7742,7 @@ export type OrganizationUncheckedCreateWithoutApiKeysInput = {
   memberships?: Prisma.MembershipUncheckedCreateNestedManyWithoutOrganizationInput
   oauthStates?: Prisma.OAuthStateUncheckedCreateNestedManyWithoutOrganizationInput
   metaConnections?: Prisma.MetaConnectionUncheckedCreateNestedManyWithoutOrganizationInput
+  googleAdsConnection?: Prisma.GoogleAdsConnectionUncheckedCreateNestedOneWithoutOrganizationInput
   wabas?: Prisma.WabaUncheckedCreateNestedManyWithoutOrganizationInput
   onboarding?: Prisma.OnboardingUncheckedCreateNestedOneWithoutOrganizationInput
   subscriptions?: Prisma.SubscriptionUncheckedCreateNestedManyWithoutOrganizationInput
@@ -7304,6 +7809,7 @@ export type OrganizationUpdateWithoutApiKeysInput = {
   billingPostalCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   billingStateCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   walletBalance?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  agencyMonthlyBudget?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   billingExempt?: Prisma.BoolFieldUpdateOperationsInput | boolean
   partnerId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   messagingBillingMode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -7319,6 +7825,7 @@ export type OrganizationUpdateWithoutApiKeysInput = {
   memberships?: Prisma.MembershipUpdateManyWithoutOrganizationNestedInput
   oauthStates?: Prisma.OAuthStateUpdateManyWithoutOrganizationNestedInput
   metaConnections?: Prisma.MetaConnectionUpdateManyWithoutOrganizationNestedInput
+  googleAdsConnection?: Prisma.GoogleAdsConnectionUpdateOneWithoutOrganizationNestedInput
   wabas?: Prisma.WabaUpdateManyWithoutOrganizationNestedInput
   onboarding?: Prisma.OnboardingUpdateOneWithoutOrganizationNestedInput
   subscriptions?: Prisma.SubscriptionUpdateManyWithoutOrganizationNestedInput
@@ -7369,6 +7876,7 @@ export type OrganizationUncheckedUpdateWithoutApiKeysInput = {
   billingPostalCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   billingStateCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   walletBalance?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  agencyMonthlyBudget?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   billingExempt?: Prisma.BoolFieldUpdateOperationsInput | boolean
   partnerId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   messagingBillingMode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -7384,6 +7892,7 @@ export type OrganizationUncheckedUpdateWithoutApiKeysInput = {
   memberships?: Prisma.MembershipUncheckedUpdateManyWithoutOrganizationNestedInput
   oauthStates?: Prisma.OAuthStateUncheckedUpdateManyWithoutOrganizationNestedInput
   metaConnections?: Prisma.MetaConnectionUncheckedUpdateManyWithoutOrganizationNestedInput
+  googleAdsConnection?: Prisma.GoogleAdsConnectionUncheckedUpdateOneWithoutOrganizationNestedInput
   wabas?: Prisma.WabaUncheckedUpdateManyWithoutOrganizationNestedInput
   onboarding?: Prisma.OnboardingUncheckedUpdateOneWithoutOrganizationNestedInput
   subscriptions?: Prisma.SubscriptionUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -7434,6 +7943,7 @@ export type OrganizationCreateWithoutApiIdempotencyKeysInput = {
   billingPostalCode?: string | null
   billingStateCode?: string | null
   walletBalance?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  agencyMonthlyBudget?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   billingExempt?: boolean
   partnerId?: string | null
   messagingBillingMode?: string | null
@@ -7449,6 +7959,7 @@ export type OrganizationCreateWithoutApiIdempotencyKeysInput = {
   memberships?: Prisma.MembershipCreateNestedManyWithoutOrganizationInput
   oauthStates?: Prisma.OAuthStateCreateNestedManyWithoutOrganizationInput
   metaConnections?: Prisma.MetaConnectionCreateNestedManyWithoutOrganizationInput
+  googleAdsConnection?: Prisma.GoogleAdsConnectionCreateNestedOneWithoutOrganizationInput
   wabas?: Prisma.WabaCreateNestedManyWithoutOrganizationInput
   onboarding?: Prisma.OnboardingCreateNestedOneWithoutOrganizationInput
   subscriptions?: Prisma.SubscriptionCreateNestedManyWithoutOrganizationInput
@@ -7499,6 +8010,7 @@ export type OrganizationUncheckedCreateWithoutApiIdempotencyKeysInput = {
   billingPostalCode?: string | null
   billingStateCode?: string | null
   walletBalance?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  agencyMonthlyBudget?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   billingExempt?: boolean
   partnerId?: string | null
   messagingBillingMode?: string | null
@@ -7514,6 +8026,7 @@ export type OrganizationUncheckedCreateWithoutApiIdempotencyKeysInput = {
   memberships?: Prisma.MembershipUncheckedCreateNestedManyWithoutOrganizationInput
   oauthStates?: Prisma.OAuthStateUncheckedCreateNestedManyWithoutOrganizationInput
   metaConnections?: Prisma.MetaConnectionUncheckedCreateNestedManyWithoutOrganizationInput
+  googleAdsConnection?: Prisma.GoogleAdsConnectionUncheckedCreateNestedOneWithoutOrganizationInput
   wabas?: Prisma.WabaUncheckedCreateNestedManyWithoutOrganizationInput
   onboarding?: Prisma.OnboardingUncheckedCreateNestedOneWithoutOrganizationInput
   subscriptions?: Prisma.SubscriptionUncheckedCreateNestedManyWithoutOrganizationInput
@@ -7580,6 +8093,7 @@ export type OrganizationUpdateWithoutApiIdempotencyKeysInput = {
   billingPostalCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   billingStateCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   walletBalance?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  agencyMonthlyBudget?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   billingExempt?: Prisma.BoolFieldUpdateOperationsInput | boolean
   partnerId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   messagingBillingMode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -7595,6 +8109,7 @@ export type OrganizationUpdateWithoutApiIdempotencyKeysInput = {
   memberships?: Prisma.MembershipUpdateManyWithoutOrganizationNestedInput
   oauthStates?: Prisma.OAuthStateUpdateManyWithoutOrganizationNestedInput
   metaConnections?: Prisma.MetaConnectionUpdateManyWithoutOrganizationNestedInput
+  googleAdsConnection?: Prisma.GoogleAdsConnectionUpdateOneWithoutOrganizationNestedInput
   wabas?: Prisma.WabaUpdateManyWithoutOrganizationNestedInput
   onboarding?: Prisma.OnboardingUpdateOneWithoutOrganizationNestedInput
   subscriptions?: Prisma.SubscriptionUpdateManyWithoutOrganizationNestedInput
@@ -7645,6 +8160,7 @@ export type OrganizationUncheckedUpdateWithoutApiIdempotencyKeysInput = {
   billingPostalCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   billingStateCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   walletBalance?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  agencyMonthlyBudget?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   billingExempt?: Prisma.BoolFieldUpdateOperationsInput | boolean
   partnerId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   messagingBillingMode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -7660,6 +8176,7 @@ export type OrganizationUncheckedUpdateWithoutApiIdempotencyKeysInput = {
   memberships?: Prisma.MembershipUncheckedUpdateManyWithoutOrganizationNestedInput
   oauthStates?: Prisma.OAuthStateUncheckedUpdateManyWithoutOrganizationNestedInput
   metaConnections?: Prisma.MetaConnectionUncheckedUpdateManyWithoutOrganizationNestedInput
+  googleAdsConnection?: Prisma.GoogleAdsConnectionUncheckedUpdateOneWithoutOrganizationNestedInput
   wabas?: Prisma.WabaUncheckedUpdateManyWithoutOrganizationNestedInput
   onboarding?: Prisma.OnboardingUncheckedUpdateOneWithoutOrganizationNestedInput
   subscriptions?: Prisma.SubscriptionUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -7710,6 +8227,7 @@ export type OrganizationCreateWithoutWebhookEndpointsInput = {
   billingPostalCode?: string | null
   billingStateCode?: string | null
   walletBalance?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  agencyMonthlyBudget?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   billingExempt?: boolean
   partnerId?: string | null
   messagingBillingMode?: string | null
@@ -7725,6 +8243,7 @@ export type OrganizationCreateWithoutWebhookEndpointsInput = {
   memberships?: Prisma.MembershipCreateNestedManyWithoutOrganizationInput
   oauthStates?: Prisma.OAuthStateCreateNestedManyWithoutOrganizationInput
   metaConnections?: Prisma.MetaConnectionCreateNestedManyWithoutOrganizationInput
+  googleAdsConnection?: Prisma.GoogleAdsConnectionCreateNestedOneWithoutOrganizationInput
   wabas?: Prisma.WabaCreateNestedManyWithoutOrganizationInput
   onboarding?: Prisma.OnboardingCreateNestedOneWithoutOrganizationInput
   subscriptions?: Prisma.SubscriptionCreateNestedManyWithoutOrganizationInput
@@ -7775,6 +8294,7 @@ export type OrganizationUncheckedCreateWithoutWebhookEndpointsInput = {
   billingPostalCode?: string | null
   billingStateCode?: string | null
   walletBalance?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  agencyMonthlyBudget?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   billingExempt?: boolean
   partnerId?: string | null
   messagingBillingMode?: string | null
@@ -7790,6 +8310,7 @@ export type OrganizationUncheckedCreateWithoutWebhookEndpointsInput = {
   memberships?: Prisma.MembershipUncheckedCreateNestedManyWithoutOrganizationInput
   oauthStates?: Prisma.OAuthStateUncheckedCreateNestedManyWithoutOrganizationInput
   metaConnections?: Prisma.MetaConnectionUncheckedCreateNestedManyWithoutOrganizationInput
+  googleAdsConnection?: Prisma.GoogleAdsConnectionUncheckedCreateNestedOneWithoutOrganizationInput
   wabas?: Prisma.WabaUncheckedCreateNestedManyWithoutOrganizationInput
   onboarding?: Prisma.OnboardingUncheckedCreateNestedOneWithoutOrganizationInput
   subscriptions?: Prisma.SubscriptionUncheckedCreateNestedManyWithoutOrganizationInput
@@ -7856,6 +8377,7 @@ export type OrganizationUpdateWithoutWebhookEndpointsInput = {
   billingPostalCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   billingStateCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   walletBalance?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  agencyMonthlyBudget?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   billingExempt?: Prisma.BoolFieldUpdateOperationsInput | boolean
   partnerId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   messagingBillingMode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -7871,6 +8393,7 @@ export type OrganizationUpdateWithoutWebhookEndpointsInput = {
   memberships?: Prisma.MembershipUpdateManyWithoutOrganizationNestedInput
   oauthStates?: Prisma.OAuthStateUpdateManyWithoutOrganizationNestedInput
   metaConnections?: Prisma.MetaConnectionUpdateManyWithoutOrganizationNestedInput
+  googleAdsConnection?: Prisma.GoogleAdsConnectionUpdateOneWithoutOrganizationNestedInput
   wabas?: Prisma.WabaUpdateManyWithoutOrganizationNestedInput
   onboarding?: Prisma.OnboardingUpdateOneWithoutOrganizationNestedInput
   subscriptions?: Prisma.SubscriptionUpdateManyWithoutOrganizationNestedInput
@@ -7921,6 +8444,7 @@ export type OrganizationUncheckedUpdateWithoutWebhookEndpointsInput = {
   billingPostalCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   billingStateCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   walletBalance?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  agencyMonthlyBudget?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   billingExempt?: Prisma.BoolFieldUpdateOperationsInput | boolean
   partnerId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   messagingBillingMode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -7936,6 +8460,7 @@ export type OrganizationUncheckedUpdateWithoutWebhookEndpointsInput = {
   memberships?: Prisma.MembershipUncheckedUpdateManyWithoutOrganizationNestedInput
   oauthStates?: Prisma.OAuthStateUncheckedUpdateManyWithoutOrganizationNestedInput
   metaConnections?: Prisma.MetaConnectionUncheckedUpdateManyWithoutOrganizationNestedInput
+  googleAdsConnection?: Prisma.GoogleAdsConnectionUncheckedUpdateOneWithoutOrganizationNestedInput
   wabas?: Prisma.WabaUncheckedUpdateManyWithoutOrganizationNestedInput
   onboarding?: Prisma.OnboardingUncheckedUpdateOneWithoutOrganizationNestedInput
   subscriptions?: Prisma.SubscriptionUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -7986,6 +8511,7 @@ export type OrganizationCreateWithoutAdReferralsInput = {
   billingPostalCode?: string | null
   billingStateCode?: string | null
   walletBalance?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  agencyMonthlyBudget?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   billingExempt?: boolean
   partnerId?: string | null
   messagingBillingMode?: string | null
@@ -8001,6 +8527,7 @@ export type OrganizationCreateWithoutAdReferralsInput = {
   memberships?: Prisma.MembershipCreateNestedManyWithoutOrganizationInput
   oauthStates?: Prisma.OAuthStateCreateNestedManyWithoutOrganizationInput
   metaConnections?: Prisma.MetaConnectionCreateNestedManyWithoutOrganizationInput
+  googleAdsConnection?: Prisma.GoogleAdsConnectionCreateNestedOneWithoutOrganizationInput
   wabas?: Prisma.WabaCreateNestedManyWithoutOrganizationInput
   onboarding?: Prisma.OnboardingCreateNestedOneWithoutOrganizationInput
   subscriptions?: Prisma.SubscriptionCreateNestedManyWithoutOrganizationInput
@@ -8051,6 +8578,7 @@ export type OrganizationUncheckedCreateWithoutAdReferralsInput = {
   billingPostalCode?: string | null
   billingStateCode?: string | null
   walletBalance?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  agencyMonthlyBudget?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   billingExempt?: boolean
   partnerId?: string | null
   messagingBillingMode?: string | null
@@ -8066,6 +8594,7 @@ export type OrganizationUncheckedCreateWithoutAdReferralsInput = {
   memberships?: Prisma.MembershipUncheckedCreateNestedManyWithoutOrganizationInput
   oauthStates?: Prisma.OAuthStateUncheckedCreateNestedManyWithoutOrganizationInput
   metaConnections?: Prisma.MetaConnectionUncheckedCreateNestedManyWithoutOrganizationInput
+  googleAdsConnection?: Prisma.GoogleAdsConnectionUncheckedCreateNestedOneWithoutOrganizationInput
   wabas?: Prisma.WabaUncheckedCreateNestedManyWithoutOrganizationInput
   onboarding?: Prisma.OnboardingUncheckedCreateNestedOneWithoutOrganizationInput
   subscriptions?: Prisma.SubscriptionUncheckedCreateNestedManyWithoutOrganizationInput
@@ -8132,6 +8661,7 @@ export type OrganizationUpdateWithoutAdReferralsInput = {
   billingPostalCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   billingStateCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   walletBalance?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  agencyMonthlyBudget?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   billingExempt?: Prisma.BoolFieldUpdateOperationsInput | boolean
   partnerId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   messagingBillingMode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -8147,6 +8677,7 @@ export type OrganizationUpdateWithoutAdReferralsInput = {
   memberships?: Prisma.MembershipUpdateManyWithoutOrganizationNestedInput
   oauthStates?: Prisma.OAuthStateUpdateManyWithoutOrganizationNestedInput
   metaConnections?: Prisma.MetaConnectionUpdateManyWithoutOrganizationNestedInput
+  googleAdsConnection?: Prisma.GoogleAdsConnectionUpdateOneWithoutOrganizationNestedInput
   wabas?: Prisma.WabaUpdateManyWithoutOrganizationNestedInput
   onboarding?: Prisma.OnboardingUpdateOneWithoutOrganizationNestedInput
   subscriptions?: Prisma.SubscriptionUpdateManyWithoutOrganizationNestedInput
@@ -8197,6 +8728,7 @@ export type OrganizationUncheckedUpdateWithoutAdReferralsInput = {
   billingPostalCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   billingStateCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   walletBalance?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  agencyMonthlyBudget?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   billingExempt?: Prisma.BoolFieldUpdateOperationsInput | boolean
   partnerId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   messagingBillingMode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -8212,6 +8744,7 @@ export type OrganizationUncheckedUpdateWithoutAdReferralsInput = {
   memberships?: Prisma.MembershipUncheckedUpdateManyWithoutOrganizationNestedInput
   oauthStates?: Prisma.OAuthStateUncheckedUpdateManyWithoutOrganizationNestedInput
   metaConnections?: Prisma.MetaConnectionUncheckedUpdateManyWithoutOrganizationNestedInput
+  googleAdsConnection?: Prisma.GoogleAdsConnectionUncheckedUpdateOneWithoutOrganizationNestedInput
   wabas?: Prisma.WabaUncheckedUpdateManyWithoutOrganizationNestedInput
   onboarding?: Prisma.OnboardingUncheckedUpdateOneWithoutOrganizationNestedInput
   subscriptions?: Prisma.SubscriptionUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -8262,6 +8795,7 @@ export type OrganizationCreateWithoutSegmentsInput = {
   billingPostalCode?: string | null
   billingStateCode?: string | null
   walletBalance?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  agencyMonthlyBudget?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   billingExempt?: boolean
   partnerId?: string | null
   messagingBillingMode?: string | null
@@ -8277,6 +8811,7 @@ export type OrganizationCreateWithoutSegmentsInput = {
   memberships?: Prisma.MembershipCreateNestedManyWithoutOrganizationInput
   oauthStates?: Prisma.OAuthStateCreateNestedManyWithoutOrganizationInput
   metaConnections?: Prisma.MetaConnectionCreateNestedManyWithoutOrganizationInput
+  googleAdsConnection?: Prisma.GoogleAdsConnectionCreateNestedOneWithoutOrganizationInput
   wabas?: Prisma.WabaCreateNestedManyWithoutOrganizationInput
   onboarding?: Prisma.OnboardingCreateNestedOneWithoutOrganizationInput
   subscriptions?: Prisma.SubscriptionCreateNestedManyWithoutOrganizationInput
@@ -8327,6 +8862,7 @@ export type OrganizationUncheckedCreateWithoutSegmentsInput = {
   billingPostalCode?: string | null
   billingStateCode?: string | null
   walletBalance?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  agencyMonthlyBudget?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   billingExempt?: boolean
   partnerId?: string | null
   messagingBillingMode?: string | null
@@ -8342,6 +8878,7 @@ export type OrganizationUncheckedCreateWithoutSegmentsInput = {
   memberships?: Prisma.MembershipUncheckedCreateNestedManyWithoutOrganizationInput
   oauthStates?: Prisma.OAuthStateUncheckedCreateNestedManyWithoutOrganizationInput
   metaConnections?: Prisma.MetaConnectionUncheckedCreateNestedManyWithoutOrganizationInput
+  googleAdsConnection?: Prisma.GoogleAdsConnectionUncheckedCreateNestedOneWithoutOrganizationInput
   wabas?: Prisma.WabaUncheckedCreateNestedManyWithoutOrganizationInput
   onboarding?: Prisma.OnboardingUncheckedCreateNestedOneWithoutOrganizationInput
   subscriptions?: Prisma.SubscriptionUncheckedCreateNestedManyWithoutOrganizationInput
@@ -8408,6 +8945,7 @@ export type OrganizationUpdateWithoutSegmentsInput = {
   billingPostalCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   billingStateCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   walletBalance?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  agencyMonthlyBudget?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   billingExempt?: Prisma.BoolFieldUpdateOperationsInput | boolean
   partnerId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   messagingBillingMode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -8423,6 +8961,7 @@ export type OrganizationUpdateWithoutSegmentsInput = {
   memberships?: Prisma.MembershipUpdateManyWithoutOrganizationNestedInput
   oauthStates?: Prisma.OAuthStateUpdateManyWithoutOrganizationNestedInput
   metaConnections?: Prisma.MetaConnectionUpdateManyWithoutOrganizationNestedInput
+  googleAdsConnection?: Prisma.GoogleAdsConnectionUpdateOneWithoutOrganizationNestedInput
   wabas?: Prisma.WabaUpdateManyWithoutOrganizationNestedInput
   onboarding?: Prisma.OnboardingUpdateOneWithoutOrganizationNestedInput
   subscriptions?: Prisma.SubscriptionUpdateManyWithoutOrganizationNestedInput
@@ -8473,6 +9012,7 @@ export type OrganizationUncheckedUpdateWithoutSegmentsInput = {
   billingPostalCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   billingStateCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   walletBalance?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  agencyMonthlyBudget?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   billingExempt?: Prisma.BoolFieldUpdateOperationsInput | boolean
   partnerId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   messagingBillingMode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -8488,6 +9028,7 @@ export type OrganizationUncheckedUpdateWithoutSegmentsInput = {
   memberships?: Prisma.MembershipUncheckedUpdateManyWithoutOrganizationNestedInput
   oauthStates?: Prisma.OAuthStateUncheckedUpdateManyWithoutOrganizationNestedInput
   metaConnections?: Prisma.MetaConnectionUncheckedUpdateManyWithoutOrganizationNestedInput
+  googleAdsConnection?: Prisma.GoogleAdsConnectionUncheckedUpdateOneWithoutOrganizationNestedInput
   wabas?: Prisma.WabaUncheckedUpdateManyWithoutOrganizationNestedInput
   onboarding?: Prisma.OnboardingUncheckedUpdateOneWithoutOrganizationNestedInput
   subscriptions?: Prisma.SubscriptionUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -8538,6 +9079,7 @@ export type OrganizationCreateWithoutWalletTransactionsInput = {
   billingPostalCode?: string | null
   billingStateCode?: string | null
   walletBalance?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  agencyMonthlyBudget?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   billingExempt?: boolean
   partnerId?: string | null
   messagingBillingMode?: string | null
@@ -8553,6 +9095,7 @@ export type OrganizationCreateWithoutWalletTransactionsInput = {
   memberships?: Prisma.MembershipCreateNestedManyWithoutOrganizationInput
   oauthStates?: Prisma.OAuthStateCreateNestedManyWithoutOrganizationInput
   metaConnections?: Prisma.MetaConnectionCreateNestedManyWithoutOrganizationInput
+  googleAdsConnection?: Prisma.GoogleAdsConnectionCreateNestedOneWithoutOrganizationInput
   wabas?: Prisma.WabaCreateNestedManyWithoutOrganizationInput
   onboarding?: Prisma.OnboardingCreateNestedOneWithoutOrganizationInput
   subscriptions?: Prisma.SubscriptionCreateNestedManyWithoutOrganizationInput
@@ -8603,6 +9146,7 @@ export type OrganizationUncheckedCreateWithoutWalletTransactionsInput = {
   billingPostalCode?: string | null
   billingStateCode?: string | null
   walletBalance?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  agencyMonthlyBudget?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   billingExempt?: boolean
   partnerId?: string | null
   messagingBillingMode?: string | null
@@ -8618,6 +9162,7 @@ export type OrganizationUncheckedCreateWithoutWalletTransactionsInput = {
   memberships?: Prisma.MembershipUncheckedCreateNestedManyWithoutOrganizationInput
   oauthStates?: Prisma.OAuthStateUncheckedCreateNestedManyWithoutOrganizationInput
   metaConnections?: Prisma.MetaConnectionUncheckedCreateNestedManyWithoutOrganizationInput
+  googleAdsConnection?: Prisma.GoogleAdsConnectionUncheckedCreateNestedOneWithoutOrganizationInput
   wabas?: Prisma.WabaUncheckedCreateNestedManyWithoutOrganizationInput
   onboarding?: Prisma.OnboardingUncheckedCreateNestedOneWithoutOrganizationInput
   subscriptions?: Prisma.SubscriptionUncheckedCreateNestedManyWithoutOrganizationInput
@@ -8684,6 +9229,7 @@ export type OrganizationUpdateWithoutWalletTransactionsInput = {
   billingPostalCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   billingStateCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   walletBalance?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  agencyMonthlyBudget?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   billingExempt?: Prisma.BoolFieldUpdateOperationsInput | boolean
   partnerId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   messagingBillingMode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -8699,6 +9245,7 @@ export type OrganizationUpdateWithoutWalletTransactionsInput = {
   memberships?: Prisma.MembershipUpdateManyWithoutOrganizationNestedInput
   oauthStates?: Prisma.OAuthStateUpdateManyWithoutOrganizationNestedInput
   metaConnections?: Prisma.MetaConnectionUpdateManyWithoutOrganizationNestedInput
+  googleAdsConnection?: Prisma.GoogleAdsConnectionUpdateOneWithoutOrganizationNestedInput
   wabas?: Prisma.WabaUpdateManyWithoutOrganizationNestedInput
   onboarding?: Prisma.OnboardingUpdateOneWithoutOrganizationNestedInput
   subscriptions?: Prisma.SubscriptionUpdateManyWithoutOrganizationNestedInput
@@ -8749,6 +9296,7 @@ export type OrganizationUncheckedUpdateWithoutWalletTransactionsInput = {
   billingPostalCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   billingStateCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   walletBalance?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  agencyMonthlyBudget?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   billingExempt?: Prisma.BoolFieldUpdateOperationsInput | boolean
   partnerId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   messagingBillingMode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -8764,6 +9312,7 @@ export type OrganizationUncheckedUpdateWithoutWalletTransactionsInput = {
   memberships?: Prisma.MembershipUncheckedUpdateManyWithoutOrganizationNestedInput
   oauthStates?: Prisma.OAuthStateUncheckedUpdateManyWithoutOrganizationNestedInput
   metaConnections?: Prisma.MetaConnectionUncheckedUpdateManyWithoutOrganizationNestedInput
+  googleAdsConnection?: Prisma.GoogleAdsConnectionUncheckedUpdateOneWithoutOrganizationNestedInput
   wabas?: Prisma.WabaUncheckedUpdateManyWithoutOrganizationNestedInput
   onboarding?: Prisma.OnboardingUncheckedUpdateOneWithoutOrganizationNestedInput
   subscriptions?: Prisma.SubscriptionUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -8814,6 +9363,7 @@ export type OrganizationCreateWithoutOrdersInput = {
   billingPostalCode?: string | null
   billingStateCode?: string | null
   walletBalance?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  agencyMonthlyBudget?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   billingExempt?: boolean
   partnerId?: string | null
   messagingBillingMode?: string | null
@@ -8829,6 +9379,7 @@ export type OrganizationCreateWithoutOrdersInput = {
   memberships?: Prisma.MembershipCreateNestedManyWithoutOrganizationInput
   oauthStates?: Prisma.OAuthStateCreateNestedManyWithoutOrganizationInput
   metaConnections?: Prisma.MetaConnectionCreateNestedManyWithoutOrganizationInput
+  googleAdsConnection?: Prisma.GoogleAdsConnectionCreateNestedOneWithoutOrganizationInput
   wabas?: Prisma.WabaCreateNestedManyWithoutOrganizationInput
   onboarding?: Prisma.OnboardingCreateNestedOneWithoutOrganizationInput
   subscriptions?: Prisma.SubscriptionCreateNestedManyWithoutOrganizationInput
@@ -8879,6 +9430,7 @@ export type OrganizationUncheckedCreateWithoutOrdersInput = {
   billingPostalCode?: string | null
   billingStateCode?: string | null
   walletBalance?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  agencyMonthlyBudget?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   billingExempt?: boolean
   partnerId?: string | null
   messagingBillingMode?: string | null
@@ -8894,6 +9446,7 @@ export type OrganizationUncheckedCreateWithoutOrdersInput = {
   memberships?: Prisma.MembershipUncheckedCreateNestedManyWithoutOrganizationInput
   oauthStates?: Prisma.OAuthStateUncheckedCreateNestedManyWithoutOrganizationInput
   metaConnections?: Prisma.MetaConnectionUncheckedCreateNestedManyWithoutOrganizationInput
+  googleAdsConnection?: Prisma.GoogleAdsConnectionUncheckedCreateNestedOneWithoutOrganizationInput
   wabas?: Prisma.WabaUncheckedCreateNestedManyWithoutOrganizationInput
   onboarding?: Prisma.OnboardingUncheckedCreateNestedOneWithoutOrganizationInput
   subscriptions?: Prisma.SubscriptionUncheckedCreateNestedManyWithoutOrganizationInput
@@ -8960,6 +9513,7 @@ export type OrganizationUpdateWithoutOrdersInput = {
   billingPostalCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   billingStateCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   walletBalance?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  agencyMonthlyBudget?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   billingExempt?: Prisma.BoolFieldUpdateOperationsInput | boolean
   partnerId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   messagingBillingMode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -8975,6 +9529,7 @@ export type OrganizationUpdateWithoutOrdersInput = {
   memberships?: Prisma.MembershipUpdateManyWithoutOrganizationNestedInput
   oauthStates?: Prisma.OAuthStateUpdateManyWithoutOrganizationNestedInput
   metaConnections?: Prisma.MetaConnectionUpdateManyWithoutOrganizationNestedInput
+  googleAdsConnection?: Prisma.GoogleAdsConnectionUpdateOneWithoutOrganizationNestedInput
   wabas?: Prisma.WabaUpdateManyWithoutOrganizationNestedInput
   onboarding?: Prisma.OnboardingUpdateOneWithoutOrganizationNestedInput
   subscriptions?: Prisma.SubscriptionUpdateManyWithoutOrganizationNestedInput
@@ -9025,6 +9580,7 @@ export type OrganizationUncheckedUpdateWithoutOrdersInput = {
   billingPostalCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   billingStateCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   walletBalance?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  agencyMonthlyBudget?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   billingExempt?: Prisma.BoolFieldUpdateOperationsInput | boolean
   partnerId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   messagingBillingMode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -9040,6 +9596,7 @@ export type OrganizationUncheckedUpdateWithoutOrdersInput = {
   memberships?: Prisma.MembershipUncheckedUpdateManyWithoutOrganizationNestedInput
   oauthStates?: Prisma.OAuthStateUncheckedUpdateManyWithoutOrganizationNestedInput
   metaConnections?: Prisma.MetaConnectionUncheckedUpdateManyWithoutOrganizationNestedInput
+  googleAdsConnection?: Prisma.GoogleAdsConnectionUncheckedUpdateOneWithoutOrganizationNestedInput
   wabas?: Prisma.WabaUncheckedUpdateManyWithoutOrganizationNestedInput
   onboarding?: Prisma.OnboardingUncheckedUpdateOneWithoutOrganizationNestedInput
   subscriptions?: Prisma.SubscriptionUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -9090,6 +9647,7 @@ export type OrganizationCreateWithoutIntegrationsInput = {
   billingPostalCode?: string | null
   billingStateCode?: string | null
   walletBalance?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  agencyMonthlyBudget?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   billingExempt?: boolean
   partnerId?: string | null
   messagingBillingMode?: string | null
@@ -9105,6 +9663,7 @@ export type OrganizationCreateWithoutIntegrationsInput = {
   memberships?: Prisma.MembershipCreateNestedManyWithoutOrganizationInput
   oauthStates?: Prisma.OAuthStateCreateNestedManyWithoutOrganizationInput
   metaConnections?: Prisma.MetaConnectionCreateNestedManyWithoutOrganizationInput
+  googleAdsConnection?: Prisma.GoogleAdsConnectionCreateNestedOneWithoutOrganizationInput
   wabas?: Prisma.WabaCreateNestedManyWithoutOrganizationInput
   onboarding?: Prisma.OnboardingCreateNestedOneWithoutOrganizationInput
   subscriptions?: Prisma.SubscriptionCreateNestedManyWithoutOrganizationInput
@@ -9155,6 +9714,7 @@ export type OrganizationUncheckedCreateWithoutIntegrationsInput = {
   billingPostalCode?: string | null
   billingStateCode?: string | null
   walletBalance?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  agencyMonthlyBudget?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   billingExempt?: boolean
   partnerId?: string | null
   messagingBillingMode?: string | null
@@ -9170,6 +9730,7 @@ export type OrganizationUncheckedCreateWithoutIntegrationsInput = {
   memberships?: Prisma.MembershipUncheckedCreateNestedManyWithoutOrganizationInput
   oauthStates?: Prisma.OAuthStateUncheckedCreateNestedManyWithoutOrganizationInput
   metaConnections?: Prisma.MetaConnectionUncheckedCreateNestedManyWithoutOrganizationInput
+  googleAdsConnection?: Prisma.GoogleAdsConnectionUncheckedCreateNestedOneWithoutOrganizationInput
   wabas?: Prisma.WabaUncheckedCreateNestedManyWithoutOrganizationInput
   onboarding?: Prisma.OnboardingUncheckedCreateNestedOneWithoutOrganizationInput
   subscriptions?: Prisma.SubscriptionUncheckedCreateNestedManyWithoutOrganizationInput
@@ -9236,6 +9797,7 @@ export type OrganizationUpdateWithoutIntegrationsInput = {
   billingPostalCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   billingStateCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   walletBalance?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  agencyMonthlyBudget?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   billingExempt?: Prisma.BoolFieldUpdateOperationsInput | boolean
   partnerId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   messagingBillingMode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -9251,6 +9813,7 @@ export type OrganizationUpdateWithoutIntegrationsInput = {
   memberships?: Prisma.MembershipUpdateManyWithoutOrganizationNestedInput
   oauthStates?: Prisma.OAuthStateUpdateManyWithoutOrganizationNestedInput
   metaConnections?: Prisma.MetaConnectionUpdateManyWithoutOrganizationNestedInput
+  googleAdsConnection?: Prisma.GoogleAdsConnectionUpdateOneWithoutOrganizationNestedInput
   wabas?: Prisma.WabaUpdateManyWithoutOrganizationNestedInput
   onboarding?: Prisma.OnboardingUpdateOneWithoutOrganizationNestedInput
   subscriptions?: Prisma.SubscriptionUpdateManyWithoutOrganizationNestedInput
@@ -9301,6 +9864,7 @@ export type OrganizationUncheckedUpdateWithoutIntegrationsInput = {
   billingPostalCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   billingStateCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   walletBalance?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  agencyMonthlyBudget?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   billingExempt?: Prisma.BoolFieldUpdateOperationsInput | boolean
   partnerId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   messagingBillingMode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -9316,6 +9880,7 @@ export type OrganizationUncheckedUpdateWithoutIntegrationsInput = {
   memberships?: Prisma.MembershipUncheckedUpdateManyWithoutOrganizationNestedInput
   oauthStates?: Prisma.OAuthStateUncheckedUpdateManyWithoutOrganizationNestedInput
   metaConnections?: Prisma.MetaConnectionUncheckedUpdateManyWithoutOrganizationNestedInput
+  googleAdsConnection?: Prisma.GoogleAdsConnectionUncheckedUpdateOneWithoutOrganizationNestedInput
   wabas?: Prisma.WabaUncheckedUpdateManyWithoutOrganizationNestedInput
   onboarding?: Prisma.OnboardingUncheckedUpdateOneWithoutOrganizationNestedInput
   subscriptions?: Prisma.SubscriptionUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -9366,6 +9931,7 @@ export type OrganizationCreateWithoutInstagramAccountsInput = {
   billingPostalCode?: string | null
   billingStateCode?: string | null
   walletBalance?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  agencyMonthlyBudget?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   billingExempt?: boolean
   partnerId?: string | null
   messagingBillingMode?: string | null
@@ -9381,6 +9947,7 @@ export type OrganizationCreateWithoutInstagramAccountsInput = {
   memberships?: Prisma.MembershipCreateNestedManyWithoutOrganizationInput
   oauthStates?: Prisma.OAuthStateCreateNestedManyWithoutOrganizationInput
   metaConnections?: Prisma.MetaConnectionCreateNestedManyWithoutOrganizationInput
+  googleAdsConnection?: Prisma.GoogleAdsConnectionCreateNestedOneWithoutOrganizationInput
   wabas?: Prisma.WabaCreateNestedManyWithoutOrganizationInput
   onboarding?: Prisma.OnboardingCreateNestedOneWithoutOrganizationInput
   subscriptions?: Prisma.SubscriptionCreateNestedManyWithoutOrganizationInput
@@ -9431,6 +9998,7 @@ export type OrganizationUncheckedCreateWithoutInstagramAccountsInput = {
   billingPostalCode?: string | null
   billingStateCode?: string | null
   walletBalance?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  agencyMonthlyBudget?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   billingExempt?: boolean
   partnerId?: string | null
   messagingBillingMode?: string | null
@@ -9446,6 +10014,7 @@ export type OrganizationUncheckedCreateWithoutInstagramAccountsInput = {
   memberships?: Prisma.MembershipUncheckedCreateNestedManyWithoutOrganizationInput
   oauthStates?: Prisma.OAuthStateUncheckedCreateNestedManyWithoutOrganizationInput
   metaConnections?: Prisma.MetaConnectionUncheckedCreateNestedManyWithoutOrganizationInput
+  googleAdsConnection?: Prisma.GoogleAdsConnectionUncheckedCreateNestedOneWithoutOrganizationInput
   wabas?: Prisma.WabaUncheckedCreateNestedManyWithoutOrganizationInput
   onboarding?: Prisma.OnboardingUncheckedCreateNestedOneWithoutOrganizationInput
   subscriptions?: Prisma.SubscriptionUncheckedCreateNestedManyWithoutOrganizationInput
@@ -9512,6 +10081,7 @@ export type OrganizationUpdateWithoutInstagramAccountsInput = {
   billingPostalCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   billingStateCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   walletBalance?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  agencyMonthlyBudget?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   billingExempt?: Prisma.BoolFieldUpdateOperationsInput | boolean
   partnerId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   messagingBillingMode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -9527,6 +10097,7 @@ export type OrganizationUpdateWithoutInstagramAccountsInput = {
   memberships?: Prisma.MembershipUpdateManyWithoutOrganizationNestedInput
   oauthStates?: Prisma.OAuthStateUpdateManyWithoutOrganizationNestedInput
   metaConnections?: Prisma.MetaConnectionUpdateManyWithoutOrganizationNestedInput
+  googleAdsConnection?: Prisma.GoogleAdsConnectionUpdateOneWithoutOrganizationNestedInput
   wabas?: Prisma.WabaUpdateManyWithoutOrganizationNestedInput
   onboarding?: Prisma.OnboardingUpdateOneWithoutOrganizationNestedInput
   subscriptions?: Prisma.SubscriptionUpdateManyWithoutOrganizationNestedInput
@@ -9577,6 +10148,7 @@ export type OrganizationUncheckedUpdateWithoutInstagramAccountsInput = {
   billingPostalCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   billingStateCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   walletBalance?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  agencyMonthlyBudget?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   billingExempt?: Prisma.BoolFieldUpdateOperationsInput | boolean
   partnerId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   messagingBillingMode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -9592,6 +10164,7 @@ export type OrganizationUncheckedUpdateWithoutInstagramAccountsInput = {
   memberships?: Prisma.MembershipUncheckedUpdateManyWithoutOrganizationNestedInput
   oauthStates?: Prisma.OAuthStateUncheckedUpdateManyWithoutOrganizationNestedInput
   metaConnections?: Prisma.MetaConnectionUncheckedUpdateManyWithoutOrganizationNestedInput
+  googleAdsConnection?: Prisma.GoogleAdsConnectionUncheckedUpdateOneWithoutOrganizationNestedInput
   wabas?: Prisma.WabaUncheckedUpdateManyWithoutOrganizationNestedInput
   onboarding?: Prisma.OnboardingUncheckedUpdateOneWithoutOrganizationNestedInput
   subscriptions?: Prisma.SubscriptionUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -9642,6 +10215,7 @@ export type OrganizationCreateWithoutTrackedLinksInput = {
   billingPostalCode?: string | null
   billingStateCode?: string | null
   walletBalance?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  agencyMonthlyBudget?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   billingExempt?: boolean
   partnerId?: string | null
   messagingBillingMode?: string | null
@@ -9657,6 +10231,7 @@ export type OrganizationCreateWithoutTrackedLinksInput = {
   memberships?: Prisma.MembershipCreateNestedManyWithoutOrganizationInput
   oauthStates?: Prisma.OAuthStateCreateNestedManyWithoutOrganizationInput
   metaConnections?: Prisma.MetaConnectionCreateNestedManyWithoutOrganizationInput
+  googleAdsConnection?: Prisma.GoogleAdsConnectionCreateNestedOneWithoutOrganizationInput
   wabas?: Prisma.WabaCreateNestedManyWithoutOrganizationInput
   onboarding?: Prisma.OnboardingCreateNestedOneWithoutOrganizationInput
   subscriptions?: Prisma.SubscriptionCreateNestedManyWithoutOrganizationInput
@@ -9707,6 +10282,7 @@ export type OrganizationUncheckedCreateWithoutTrackedLinksInput = {
   billingPostalCode?: string | null
   billingStateCode?: string | null
   walletBalance?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  agencyMonthlyBudget?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   billingExempt?: boolean
   partnerId?: string | null
   messagingBillingMode?: string | null
@@ -9722,6 +10298,7 @@ export type OrganizationUncheckedCreateWithoutTrackedLinksInput = {
   memberships?: Prisma.MembershipUncheckedCreateNestedManyWithoutOrganizationInput
   oauthStates?: Prisma.OAuthStateUncheckedCreateNestedManyWithoutOrganizationInput
   metaConnections?: Prisma.MetaConnectionUncheckedCreateNestedManyWithoutOrganizationInput
+  googleAdsConnection?: Prisma.GoogleAdsConnectionUncheckedCreateNestedOneWithoutOrganizationInput
   wabas?: Prisma.WabaUncheckedCreateNestedManyWithoutOrganizationInput
   onboarding?: Prisma.OnboardingUncheckedCreateNestedOneWithoutOrganizationInput
   subscriptions?: Prisma.SubscriptionUncheckedCreateNestedManyWithoutOrganizationInput
@@ -9788,6 +10365,7 @@ export type OrganizationUpdateWithoutTrackedLinksInput = {
   billingPostalCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   billingStateCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   walletBalance?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  agencyMonthlyBudget?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   billingExempt?: Prisma.BoolFieldUpdateOperationsInput | boolean
   partnerId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   messagingBillingMode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -9803,6 +10381,7 @@ export type OrganizationUpdateWithoutTrackedLinksInput = {
   memberships?: Prisma.MembershipUpdateManyWithoutOrganizationNestedInput
   oauthStates?: Prisma.OAuthStateUpdateManyWithoutOrganizationNestedInput
   metaConnections?: Prisma.MetaConnectionUpdateManyWithoutOrganizationNestedInput
+  googleAdsConnection?: Prisma.GoogleAdsConnectionUpdateOneWithoutOrganizationNestedInput
   wabas?: Prisma.WabaUpdateManyWithoutOrganizationNestedInput
   onboarding?: Prisma.OnboardingUpdateOneWithoutOrganizationNestedInput
   subscriptions?: Prisma.SubscriptionUpdateManyWithoutOrganizationNestedInput
@@ -9853,6 +10432,7 @@ export type OrganizationUncheckedUpdateWithoutTrackedLinksInput = {
   billingPostalCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   billingStateCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   walletBalance?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  agencyMonthlyBudget?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   billingExempt?: Prisma.BoolFieldUpdateOperationsInput | boolean
   partnerId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   messagingBillingMode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -9868,6 +10448,7 @@ export type OrganizationUncheckedUpdateWithoutTrackedLinksInput = {
   memberships?: Prisma.MembershipUncheckedUpdateManyWithoutOrganizationNestedInput
   oauthStates?: Prisma.OAuthStateUncheckedUpdateManyWithoutOrganizationNestedInput
   metaConnections?: Prisma.MetaConnectionUncheckedUpdateManyWithoutOrganizationNestedInput
+  googleAdsConnection?: Prisma.GoogleAdsConnectionUncheckedUpdateOneWithoutOrganizationNestedInput
   wabas?: Prisma.WabaUncheckedUpdateManyWithoutOrganizationNestedInput
   onboarding?: Prisma.OnboardingUncheckedUpdateOneWithoutOrganizationNestedInput
   subscriptions?: Prisma.SubscriptionUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -9918,6 +10499,7 @@ export type OrganizationCreateWithoutInvitationsInput = {
   billingPostalCode?: string | null
   billingStateCode?: string | null
   walletBalance?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  agencyMonthlyBudget?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   billingExempt?: boolean
   partnerId?: string | null
   messagingBillingMode?: string | null
@@ -9933,6 +10515,7 @@ export type OrganizationCreateWithoutInvitationsInput = {
   memberships?: Prisma.MembershipCreateNestedManyWithoutOrganizationInput
   oauthStates?: Prisma.OAuthStateCreateNestedManyWithoutOrganizationInput
   metaConnections?: Prisma.MetaConnectionCreateNestedManyWithoutOrganizationInput
+  googleAdsConnection?: Prisma.GoogleAdsConnectionCreateNestedOneWithoutOrganizationInput
   wabas?: Prisma.WabaCreateNestedManyWithoutOrganizationInput
   onboarding?: Prisma.OnboardingCreateNestedOneWithoutOrganizationInput
   subscriptions?: Prisma.SubscriptionCreateNestedManyWithoutOrganizationInput
@@ -9983,6 +10566,7 @@ export type OrganizationUncheckedCreateWithoutInvitationsInput = {
   billingPostalCode?: string | null
   billingStateCode?: string | null
   walletBalance?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  agencyMonthlyBudget?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   billingExempt?: boolean
   partnerId?: string | null
   messagingBillingMode?: string | null
@@ -9998,6 +10582,7 @@ export type OrganizationUncheckedCreateWithoutInvitationsInput = {
   memberships?: Prisma.MembershipUncheckedCreateNestedManyWithoutOrganizationInput
   oauthStates?: Prisma.OAuthStateUncheckedCreateNestedManyWithoutOrganizationInput
   metaConnections?: Prisma.MetaConnectionUncheckedCreateNestedManyWithoutOrganizationInput
+  googleAdsConnection?: Prisma.GoogleAdsConnectionUncheckedCreateNestedOneWithoutOrganizationInput
   wabas?: Prisma.WabaUncheckedCreateNestedManyWithoutOrganizationInput
   onboarding?: Prisma.OnboardingUncheckedCreateNestedOneWithoutOrganizationInput
   subscriptions?: Prisma.SubscriptionUncheckedCreateNestedManyWithoutOrganizationInput
@@ -10064,6 +10649,7 @@ export type OrganizationUpdateWithoutInvitationsInput = {
   billingPostalCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   billingStateCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   walletBalance?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  agencyMonthlyBudget?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   billingExempt?: Prisma.BoolFieldUpdateOperationsInput | boolean
   partnerId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   messagingBillingMode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -10079,6 +10665,7 @@ export type OrganizationUpdateWithoutInvitationsInput = {
   memberships?: Prisma.MembershipUpdateManyWithoutOrganizationNestedInput
   oauthStates?: Prisma.OAuthStateUpdateManyWithoutOrganizationNestedInput
   metaConnections?: Prisma.MetaConnectionUpdateManyWithoutOrganizationNestedInput
+  googleAdsConnection?: Prisma.GoogleAdsConnectionUpdateOneWithoutOrganizationNestedInput
   wabas?: Prisma.WabaUpdateManyWithoutOrganizationNestedInput
   onboarding?: Prisma.OnboardingUpdateOneWithoutOrganizationNestedInput
   subscriptions?: Prisma.SubscriptionUpdateManyWithoutOrganizationNestedInput
@@ -10129,6 +10716,7 @@ export type OrganizationUncheckedUpdateWithoutInvitationsInput = {
   billingPostalCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   billingStateCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   walletBalance?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  agencyMonthlyBudget?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   billingExempt?: Prisma.BoolFieldUpdateOperationsInput | boolean
   partnerId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   messagingBillingMode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -10144,6 +10732,7 @@ export type OrganizationUncheckedUpdateWithoutInvitationsInput = {
   memberships?: Prisma.MembershipUncheckedUpdateManyWithoutOrganizationNestedInput
   oauthStates?: Prisma.OAuthStateUncheckedUpdateManyWithoutOrganizationNestedInput
   metaConnections?: Prisma.MetaConnectionUncheckedUpdateManyWithoutOrganizationNestedInput
+  googleAdsConnection?: Prisma.GoogleAdsConnectionUncheckedUpdateOneWithoutOrganizationNestedInput
   wabas?: Prisma.WabaUncheckedUpdateManyWithoutOrganizationNestedInput
   onboarding?: Prisma.OnboardingUncheckedUpdateOneWithoutOrganizationNestedInput
   subscriptions?: Prisma.SubscriptionUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -10194,6 +10783,7 @@ export type OrganizationCreateWithoutPaymentAccountsInput = {
   billingPostalCode?: string | null
   billingStateCode?: string | null
   walletBalance?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  agencyMonthlyBudget?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   billingExempt?: boolean
   partnerId?: string | null
   messagingBillingMode?: string | null
@@ -10208,6 +10798,7 @@ export type OrganizationCreateWithoutPaymentAccountsInput = {
   memberships?: Prisma.MembershipCreateNestedManyWithoutOrganizationInput
   oauthStates?: Prisma.OAuthStateCreateNestedManyWithoutOrganizationInput
   metaConnections?: Prisma.MetaConnectionCreateNestedManyWithoutOrganizationInput
+  googleAdsConnection?: Prisma.GoogleAdsConnectionCreateNestedOneWithoutOrganizationInput
   wabas?: Prisma.WabaCreateNestedManyWithoutOrganizationInput
   onboarding?: Prisma.OnboardingCreateNestedOneWithoutOrganizationInput
   subscriptions?: Prisma.SubscriptionCreateNestedManyWithoutOrganizationInput
@@ -10259,6 +10850,7 @@ export type OrganizationUncheckedCreateWithoutPaymentAccountsInput = {
   billingPostalCode?: string | null
   billingStateCode?: string | null
   walletBalance?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  agencyMonthlyBudget?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   billingExempt?: boolean
   partnerId?: string | null
   messagingBillingMode?: string | null
@@ -10273,6 +10865,7 @@ export type OrganizationUncheckedCreateWithoutPaymentAccountsInput = {
   memberships?: Prisma.MembershipUncheckedCreateNestedManyWithoutOrganizationInput
   oauthStates?: Prisma.OAuthStateUncheckedCreateNestedManyWithoutOrganizationInput
   metaConnections?: Prisma.MetaConnectionUncheckedCreateNestedManyWithoutOrganizationInput
+  googleAdsConnection?: Prisma.GoogleAdsConnectionUncheckedCreateNestedOneWithoutOrganizationInput
   wabas?: Prisma.WabaUncheckedCreateNestedManyWithoutOrganizationInput
   onboarding?: Prisma.OnboardingUncheckedCreateNestedOneWithoutOrganizationInput
   subscriptions?: Prisma.SubscriptionUncheckedCreateNestedManyWithoutOrganizationInput
@@ -10340,6 +10933,7 @@ export type OrganizationUpdateWithoutPaymentAccountsInput = {
   billingPostalCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   billingStateCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   walletBalance?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  agencyMonthlyBudget?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   billingExempt?: Prisma.BoolFieldUpdateOperationsInput | boolean
   partnerId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   messagingBillingMode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -10354,6 +10948,7 @@ export type OrganizationUpdateWithoutPaymentAccountsInput = {
   memberships?: Prisma.MembershipUpdateManyWithoutOrganizationNestedInput
   oauthStates?: Prisma.OAuthStateUpdateManyWithoutOrganizationNestedInput
   metaConnections?: Prisma.MetaConnectionUpdateManyWithoutOrganizationNestedInput
+  googleAdsConnection?: Prisma.GoogleAdsConnectionUpdateOneWithoutOrganizationNestedInput
   wabas?: Prisma.WabaUpdateManyWithoutOrganizationNestedInput
   onboarding?: Prisma.OnboardingUpdateOneWithoutOrganizationNestedInput
   subscriptions?: Prisma.SubscriptionUpdateManyWithoutOrganizationNestedInput
@@ -10405,6 +11000,7 @@ export type OrganizationUncheckedUpdateWithoutPaymentAccountsInput = {
   billingPostalCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   billingStateCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   walletBalance?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  agencyMonthlyBudget?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   billingExempt?: Prisma.BoolFieldUpdateOperationsInput | boolean
   partnerId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   messagingBillingMode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -10419,6 +11015,7 @@ export type OrganizationUncheckedUpdateWithoutPaymentAccountsInput = {
   memberships?: Prisma.MembershipUncheckedUpdateManyWithoutOrganizationNestedInput
   oauthStates?: Prisma.OAuthStateUncheckedUpdateManyWithoutOrganizationNestedInput
   metaConnections?: Prisma.MetaConnectionUncheckedUpdateManyWithoutOrganizationNestedInput
+  googleAdsConnection?: Prisma.GoogleAdsConnectionUncheckedUpdateOneWithoutOrganizationNestedInput
   wabas?: Prisma.WabaUncheckedUpdateManyWithoutOrganizationNestedInput
   onboarding?: Prisma.OnboardingUncheckedUpdateOneWithoutOrganizationNestedInput
   subscriptions?: Prisma.SubscriptionUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -10470,6 +11067,7 @@ export type OrganizationCreateWithoutCallsInput = {
   billingPostalCode?: string | null
   billingStateCode?: string | null
   walletBalance?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  agencyMonthlyBudget?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   billingExempt?: boolean
   partnerId?: string | null
   messagingBillingMode?: string | null
@@ -10484,6 +11082,7 @@ export type OrganizationCreateWithoutCallsInput = {
   memberships?: Prisma.MembershipCreateNestedManyWithoutOrganizationInput
   oauthStates?: Prisma.OAuthStateCreateNestedManyWithoutOrganizationInput
   metaConnections?: Prisma.MetaConnectionCreateNestedManyWithoutOrganizationInput
+  googleAdsConnection?: Prisma.GoogleAdsConnectionCreateNestedOneWithoutOrganizationInput
   wabas?: Prisma.WabaCreateNestedManyWithoutOrganizationInput
   onboarding?: Prisma.OnboardingCreateNestedOneWithoutOrganizationInput
   subscriptions?: Prisma.SubscriptionCreateNestedManyWithoutOrganizationInput
@@ -10535,6 +11134,7 @@ export type OrganizationUncheckedCreateWithoutCallsInput = {
   billingPostalCode?: string | null
   billingStateCode?: string | null
   walletBalance?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  agencyMonthlyBudget?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   billingExempt?: boolean
   partnerId?: string | null
   messagingBillingMode?: string | null
@@ -10549,6 +11149,7 @@ export type OrganizationUncheckedCreateWithoutCallsInput = {
   memberships?: Prisma.MembershipUncheckedCreateNestedManyWithoutOrganizationInput
   oauthStates?: Prisma.OAuthStateUncheckedCreateNestedManyWithoutOrganizationInput
   metaConnections?: Prisma.MetaConnectionUncheckedCreateNestedManyWithoutOrganizationInput
+  googleAdsConnection?: Prisma.GoogleAdsConnectionUncheckedCreateNestedOneWithoutOrganizationInput
   wabas?: Prisma.WabaUncheckedCreateNestedManyWithoutOrganizationInput
   onboarding?: Prisma.OnboardingUncheckedCreateNestedOneWithoutOrganizationInput
   subscriptions?: Prisma.SubscriptionUncheckedCreateNestedManyWithoutOrganizationInput
@@ -10616,6 +11217,7 @@ export type OrganizationUpdateWithoutCallsInput = {
   billingPostalCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   billingStateCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   walletBalance?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  agencyMonthlyBudget?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   billingExempt?: Prisma.BoolFieldUpdateOperationsInput | boolean
   partnerId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   messagingBillingMode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -10630,6 +11232,7 @@ export type OrganizationUpdateWithoutCallsInput = {
   memberships?: Prisma.MembershipUpdateManyWithoutOrganizationNestedInput
   oauthStates?: Prisma.OAuthStateUpdateManyWithoutOrganizationNestedInput
   metaConnections?: Prisma.MetaConnectionUpdateManyWithoutOrganizationNestedInput
+  googleAdsConnection?: Prisma.GoogleAdsConnectionUpdateOneWithoutOrganizationNestedInput
   wabas?: Prisma.WabaUpdateManyWithoutOrganizationNestedInput
   onboarding?: Prisma.OnboardingUpdateOneWithoutOrganizationNestedInput
   subscriptions?: Prisma.SubscriptionUpdateManyWithoutOrganizationNestedInput
@@ -10681,6 +11284,7 @@ export type OrganizationUncheckedUpdateWithoutCallsInput = {
   billingPostalCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   billingStateCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   walletBalance?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  agencyMonthlyBudget?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   billingExempt?: Prisma.BoolFieldUpdateOperationsInput | boolean
   partnerId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   messagingBillingMode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -10695,6 +11299,7 @@ export type OrganizationUncheckedUpdateWithoutCallsInput = {
   memberships?: Prisma.MembershipUncheckedUpdateManyWithoutOrganizationNestedInput
   oauthStates?: Prisma.OAuthStateUncheckedUpdateManyWithoutOrganizationNestedInput
   metaConnections?: Prisma.MetaConnectionUncheckedUpdateManyWithoutOrganizationNestedInput
+  googleAdsConnection?: Prisma.GoogleAdsConnectionUncheckedUpdateOneWithoutOrganizationNestedInput
   wabas?: Prisma.WabaUncheckedUpdateManyWithoutOrganizationNestedInput
   onboarding?: Prisma.OnboardingUncheckedUpdateOneWithoutOrganizationNestedInput
   subscriptions?: Prisma.SubscriptionUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -10746,6 +11351,7 @@ export type OrganizationCreateWithoutPartnerAccountInput = {
   billingPostalCode?: string | null
   billingStateCode?: string | null
   walletBalance?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  agencyMonthlyBudget?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   billingExempt?: boolean
   partnerId?: string | null
   messagingBillingMode?: string | null
@@ -10760,6 +11366,7 @@ export type OrganizationCreateWithoutPartnerAccountInput = {
   memberships?: Prisma.MembershipCreateNestedManyWithoutOrganizationInput
   oauthStates?: Prisma.OAuthStateCreateNestedManyWithoutOrganizationInput
   metaConnections?: Prisma.MetaConnectionCreateNestedManyWithoutOrganizationInput
+  googleAdsConnection?: Prisma.GoogleAdsConnectionCreateNestedOneWithoutOrganizationInput
   wabas?: Prisma.WabaCreateNestedManyWithoutOrganizationInput
   onboarding?: Prisma.OnboardingCreateNestedOneWithoutOrganizationInput
   subscriptions?: Prisma.SubscriptionCreateNestedManyWithoutOrganizationInput
@@ -10811,6 +11418,7 @@ export type OrganizationUncheckedCreateWithoutPartnerAccountInput = {
   billingPostalCode?: string | null
   billingStateCode?: string | null
   walletBalance?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  agencyMonthlyBudget?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   billingExempt?: boolean
   partnerId?: string | null
   messagingBillingMode?: string | null
@@ -10825,6 +11433,7 @@ export type OrganizationUncheckedCreateWithoutPartnerAccountInput = {
   memberships?: Prisma.MembershipUncheckedCreateNestedManyWithoutOrganizationInput
   oauthStates?: Prisma.OAuthStateUncheckedCreateNestedManyWithoutOrganizationInput
   metaConnections?: Prisma.MetaConnectionUncheckedCreateNestedManyWithoutOrganizationInput
+  googleAdsConnection?: Prisma.GoogleAdsConnectionUncheckedCreateNestedOneWithoutOrganizationInput
   wabas?: Prisma.WabaUncheckedCreateNestedManyWithoutOrganizationInput
   onboarding?: Prisma.OnboardingUncheckedCreateNestedOneWithoutOrganizationInput
   subscriptions?: Prisma.SubscriptionUncheckedCreateNestedManyWithoutOrganizationInput
@@ -10892,6 +11501,7 @@ export type OrganizationUpdateWithoutPartnerAccountInput = {
   billingPostalCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   billingStateCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   walletBalance?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  agencyMonthlyBudget?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   billingExempt?: Prisma.BoolFieldUpdateOperationsInput | boolean
   partnerId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   messagingBillingMode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -10906,6 +11516,7 @@ export type OrganizationUpdateWithoutPartnerAccountInput = {
   memberships?: Prisma.MembershipUpdateManyWithoutOrganizationNestedInput
   oauthStates?: Prisma.OAuthStateUpdateManyWithoutOrganizationNestedInput
   metaConnections?: Prisma.MetaConnectionUpdateManyWithoutOrganizationNestedInput
+  googleAdsConnection?: Prisma.GoogleAdsConnectionUpdateOneWithoutOrganizationNestedInput
   wabas?: Prisma.WabaUpdateManyWithoutOrganizationNestedInput
   onboarding?: Prisma.OnboardingUpdateOneWithoutOrganizationNestedInput
   subscriptions?: Prisma.SubscriptionUpdateManyWithoutOrganizationNestedInput
@@ -10957,6 +11568,7 @@ export type OrganizationUncheckedUpdateWithoutPartnerAccountInput = {
   billingPostalCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   billingStateCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   walletBalance?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  agencyMonthlyBudget?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   billingExempt?: Prisma.BoolFieldUpdateOperationsInput | boolean
   partnerId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   messagingBillingMode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -10971,6 +11583,7 @@ export type OrganizationUncheckedUpdateWithoutPartnerAccountInput = {
   memberships?: Prisma.MembershipUncheckedUpdateManyWithoutOrganizationNestedInput
   oauthStates?: Prisma.OAuthStateUncheckedUpdateManyWithoutOrganizationNestedInput
   metaConnections?: Prisma.MetaConnectionUncheckedUpdateManyWithoutOrganizationNestedInput
+  googleAdsConnection?: Prisma.GoogleAdsConnectionUncheckedUpdateOneWithoutOrganizationNestedInput
   wabas?: Prisma.WabaUncheckedUpdateManyWithoutOrganizationNestedInput
   onboarding?: Prisma.OnboardingUncheckedUpdateOneWithoutOrganizationNestedInput
   subscriptions?: Prisma.SubscriptionUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -11022,6 +11635,7 @@ export type OrganizationCreateWithoutSitePagesInput = {
   billingPostalCode?: string | null
   billingStateCode?: string | null
   walletBalance?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  agencyMonthlyBudget?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   billingExempt?: boolean
   partnerId?: string | null
   messagingBillingMode?: string | null
@@ -11036,6 +11650,7 @@ export type OrganizationCreateWithoutSitePagesInput = {
   memberships?: Prisma.MembershipCreateNestedManyWithoutOrganizationInput
   oauthStates?: Prisma.OAuthStateCreateNestedManyWithoutOrganizationInput
   metaConnections?: Prisma.MetaConnectionCreateNestedManyWithoutOrganizationInput
+  googleAdsConnection?: Prisma.GoogleAdsConnectionCreateNestedOneWithoutOrganizationInput
   wabas?: Prisma.WabaCreateNestedManyWithoutOrganizationInput
   onboarding?: Prisma.OnboardingCreateNestedOneWithoutOrganizationInput
   subscriptions?: Prisma.SubscriptionCreateNestedManyWithoutOrganizationInput
@@ -11087,6 +11702,7 @@ export type OrganizationUncheckedCreateWithoutSitePagesInput = {
   billingPostalCode?: string | null
   billingStateCode?: string | null
   walletBalance?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  agencyMonthlyBudget?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   billingExempt?: boolean
   partnerId?: string | null
   messagingBillingMode?: string | null
@@ -11101,6 +11717,7 @@ export type OrganizationUncheckedCreateWithoutSitePagesInput = {
   memberships?: Prisma.MembershipUncheckedCreateNestedManyWithoutOrganizationInput
   oauthStates?: Prisma.OAuthStateUncheckedCreateNestedManyWithoutOrganizationInput
   metaConnections?: Prisma.MetaConnectionUncheckedCreateNestedManyWithoutOrganizationInput
+  googleAdsConnection?: Prisma.GoogleAdsConnectionUncheckedCreateNestedOneWithoutOrganizationInput
   wabas?: Prisma.WabaUncheckedCreateNestedManyWithoutOrganizationInput
   onboarding?: Prisma.OnboardingUncheckedCreateNestedOneWithoutOrganizationInput
   subscriptions?: Prisma.SubscriptionUncheckedCreateNestedManyWithoutOrganizationInput
@@ -11168,6 +11785,7 @@ export type OrganizationUpdateWithoutSitePagesInput = {
   billingPostalCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   billingStateCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   walletBalance?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  agencyMonthlyBudget?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   billingExempt?: Prisma.BoolFieldUpdateOperationsInput | boolean
   partnerId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   messagingBillingMode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -11182,6 +11800,7 @@ export type OrganizationUpdateWithoutSitePagesInput = {
   memberships?: Prisma.MembershipUpdateManyWithoutOrganizationNestedInput
   oauthStates?: Prisma.OAuthStateUpdateManyWithoutOrganizationNestedInput
   metaConnections?: Prisma.MetaConnectionUpdateManyWithoutOrganizationNestedInput
+  googleAdsConnection?: Prisma.GoogleAdsConnectionUpdateOneWithoutOrganizationNestedInput
   wabas?: Prisma.WabaUpdateManyWithoutOrganizationNestedInput
   onboarding?: Prisma.OnboardingUpdateOneWithoutOrganizationNestedInput
   subscriptions?: Prisma.SubscriptionUpdateManyWithoutOrganizationNestedInput
@@ -11233,6 +11852,7 @@ export type OrganizationUncheckedUpdateWithoutSitePagesInput = {
   billingPostalCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   billingStateCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   walletBalance?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  agencyMonthlyBudget?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   billingExempt?: Prisma.BoolFieldUpdateOperationsInput | boolean
   partnerId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   messagingBillingMode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -11247,6 +11867,7 @@ export type OrganizationUncheckedUpdateWithoutSitePagesInput = {
   memberships?: Prisma.MembershipUncheckedUpdateManyWithoutOrganizationNestedInput
   oauthStates?: Prisma.OAuthStateUncheckedUpdateManyWithoutOrganizationNestedInput
   metaConnections?: Prisma.MetaConnectionUncheckedUpdateManyWithoutOrganizationNestedInput
+  googleAdsConnection?: Prisma.GoogleAdsConnectionUncheckedUpdateOneWithoutOrganizationNestedInput
   wabas?: Prisma.WabaUncheckedUpdateManyWithoutOrganizationNestedInput
   onboarding?: Prisma.OnboardingUncheckedUpdateOneWithoutOrganizationNestedInput
   subscriptions?: Prisma.SubscriptionUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -11298,6 +11919,7 @@ export type OrganizationCreateWithoutPropertyListingsInput = {
   billingPostalCode?: string | null
   billingStateCode?: string | null
   walletBalance?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  agencyMonthlyBudget?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   billingExempt?: boolean
   partnerId?: string | null
   messagingBillingMode?: string | null
@@ -11313,6 +11935,7 @@ export type OrganizationCreateWithoutPropertyListingsInput = {
   memberships?: Prisma.MembershipCreateNestedManyWithoutOrganizationInput
   oauthStates?: Prisma.OAuthStateCreateNestedManyWithoutOrganizationInput
   metaConnections?: Prisma.MetaConnectionCreateNestedManyWithoutOrganizationInput
+  googleAdsConnection?: Prisma.GoogleAdsConnectionCreateNestedOneWithoutOrganizationInput
   wabas?: Prisma.WabaCreateNestedManyWithoutOrganizationInput
   onboarding?: Prisma.OnboardingCreateNestedOneWithoutOrganizationInput
   subscriptions?: Prisma.SubscriptionCreateNestedManyWithoutOrganizationInput
@@ -11363,6 +11986,7 @@ export type OrganizationUncheckedCreateWithoutPropertyListingsInput = {
   billingPostalCode?: string | null
   billingStateCode?: string | null
   walletBalance?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  agencyMonthlyBudget?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   billingExempt?: boolean
   partnerId?: string | null
   messagingBillingMode?: string | null
@@ -11378,6 +12002,7 @@ export type OrganizationUncheckedCreateWithoutPropertyListingsInput = {
   memberships?: Prisma.MembershipUncheckedCreateNestedManyWithoutOrganizationInput
   oauthStates?: Prisma.OAuthStateUncheckedCreateNestedManyWithoutOrganizationInput
   metaConnections?: Prisma.MetaConnectionUncheckedCreateNestedManyWithoutOrganizationInput
+  googleAdsConnection?: Prisma.GoogleAdsConnectionUncheckedCreateNestedOneWithoutOrganizationInput
   wabas?: Prisma.WabaUncheckedCreateNestedManyWithoutOrganizationInput
   onboarding?: Prisma.OnboardingUncheckedCreateNestedOneWithoutOrganizationInput
   subscriptions?: Prisma.SubscriptionUncheckedCreateNestedManyWithoutOrganizationInput
@@ -11444,6 +12069,7 @@ export type OrganizationUpdateWithoutPropertyListingsInput = {
   billingPostalCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   billingStateCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   walletBalance?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  agencyMonthlyBudget?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   billingExempt?: Prisma.BoolFieldUpdateOperationsInput | boolean
   partnerId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   messagingBillingMode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -11459,6 +12085,7 @@ export type OrganizationUpdateWithoutPropertyListingsInput = {
   memberships?: Prisma.MembershipUpdateManyWithoutOrganizationNestedInput
   oauthStates?: Prisma.OAuthStateUpdateManyWithoutOrganizationNestedInput
   metaConnections?: Prisma.MetaConnectionUpdateManyWithoutOrganizationNestedInput
+  googleAdsConnection?: Prisma.GoogleAdsConnectionUpdateOneWithoutOrganizationNestedInput
   wabas?: Prisma.WabaUpdateManyWithoutOrganizationNestedInput
   onboarding?: Prisma.OnboardingUpdateOneWithoutOrganizationNestedInput
   subscriptions?: Prisma.SubscriptionUpdateManyWithoutOrganizationNestedInput
@@ -11509,6 +12136,7 @@ export type OrganizationUncheckedUpdateWithoutPropertyListingsInput = {
   billingPostalCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   billingStateCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   walletBalance?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  agencyMonthlyBudget?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   billingExempt?: Prisma.BoolFieldUpdateOperationsInput | boolean
   partnerId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   messagingBillingMode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -11524,6 +12152,7 @@ export type OrganizationUncheckedUpdateWithoutPropertyListingsInput = {
   memberships?: Prisma.MembershipUncheckedUpdateManyWithoutOrganizationNestedInput
   oauthStates?: Prisma.OAuthStateUncheckedUpdateManyWithoutOrganizationNestedInput
   metaConnections?: Prisma.MetaConnectionUncheckedUpdateManyWithoutOrganizationNestedInput
+  googleAdsConnection?: Prisma.GoogleAdsConnectionUncheckedUpdateOneWithoutOrganizationNestedInput
   wabas?: Prisma.WabaUncheckedUpdateManyWithoutOrganizationNestedInput
   onboarding?: Prisma.OnboardingUncheckedUpdateOneWithoutOrganizationNestedInput
   subscriptions?: Prisma.SubscriptionUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -11574,6 +12203,7 @@ export type OrganizationCreateWithoutPageClicksInput = {
   billingPostalCode?: string | null
   billingStateCode?: string | null
   walletBalance?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  agencyMonthlyBudget?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   billingExempt?: boolean
   partnerId?: string | null
   messagingBillingMode?: string | null
@@ -11588,6 +12218,7 @@ export type OrganizationCreateWithoutPageClicksInput = {
   memberships?: Prisma.MembershipCreateNestedManyWithoutOrganizationInput
   oauthStates?: Prisma.OAuthStateCreateNestedManyWithoutOrganizationInput
   metaConnections?: Prisma.MetaConnectionCreateNestedManyWithoutOrganizationInput
+  googleAdsConnection?: Prisma.GoogleAdsConnectionCreateNestedOneWithoutOrganizationInput
   wabas?: Prisma.WabaCreateNestedManyWithoutOrganizationInput
   onboarding?: Prisma.OnboardingCreateNestedOneWithoutOrganizationInput
   subscriptions?: Prisma.SubscriptionCreateNestedManyWithoutOrganizationInput
@@ -11639,6 +12270,7 @@ export type OrganizationUncheckedCreateWithoutPageClicksInput = {
   billingPostalCode?: string | null
   billingStateCode?: string | null
   walletBalance?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  agencyMonthlyBudget?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   billingExempt?: boolean
   partnerId?: string | null
   messagingBillingMode?: string | null
@@ -11653,6 +12285,7 @@ export type OrganizationUncheckedCreateWithoutPageClicksInput = {
   memberships?: Prisma.MembershipUncheckedCreateNestedManyWithoutOrganizationInput
   oauthStates?: Prisma.OAuthStateUncheckedCreateNestedManyWithoutOrganizationInput
   metaConnections?: Prisma.MetaConnectionUncheckedCreateNestedManyWithoutOrganizationInput
+  googleAdsConnection?: Prisma.GoogleAdsConnectionUncheckedCreateNestedOneWithoutOrganizationInput
   wabas?: Prisma.WabaUncheckedCreateNestedManyWithoutOrganizationInput
   onboarding?: Prisma.OnboardingUncheckedCreateNestedOneWithoutOrganizationInput
   subscriptions?: Prisma.SubscriptionUncheckedCreateNestedManyWithoutOrganizationInput
@@ -11720,6 +12353,7 @@ export type OrganizationUpdateWithoutPageClicksInput = {
   billingPostalCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   billingStateCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   walletBalance?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  agencyMonthlyBudget?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   billingExempt?: Prisma.BoolFieldUpdateOperationsInput | boolean
   partnerId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   messagingBillingMode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -11734,6 +12368,7 @@ export type OrganizationUpdateWithoutPageClicksInput = {
   memberships?: Prisma.MembershipUpdateManyWithoutOrganizationNestedInput
   oauthStates?: Prisma.OAuthStateUpdateManyWithoutOrganizationNestedInput
   metaConnections?: Prisma.MetaConnectionUpdateManyWithoutOrganizationNestedInput
+  googleAdsConnection?: Prisma.GoogleAdsConnectionUpdateOneWithoutOrganizationNestedInput
   wabas?: Prisma.WabaUpdateManyWithoutOrganizationNestedInput
   onboarding?: Prisma.OnboardingUpdateOneWithoutOrganizationNestedInput
   subscriptions?: Prisma.SubscriptionUpdateManyWithoutOrganizationNestedInput
@@ -11785,6 +12420,7 @@ export type OrganizationUncheckedUpdateWithoutPageClicksInput = {
   billingPostalCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   billingStateCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   walletBalance?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  agencyMonthlyBudget?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   billingExempt?: Prisma.BoolFieldUpdateOperationsInput | boolean
   partnerId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   messagingBillingMode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -11799,6 +12435,7 @@ export type OrganizationUncheckedUpdateWithoutPageClicksInput = {
   memberships?: Prisma.MembershipUncheckedUpdateManyWithoutOrganizationNestedInput
   oauthStates?: Prisma.OAuthStateUncheckedUpdateManyWithoutOrganizationNestedInput
   metaConnections?: Prisma.MetaConnectionUncheckedUpdateManyWithoutOrganizationNestedInput
+  googleAdsConnection?: Prisma.GoogleAdsConnectionUncheckedUpdateOneWithoutOrganizationNestedInput
   wabas?: Prisma.WabaUncheckedUpdateManyWithoutOrganizationNestedInput
   onboarding?: Prisma.OnboardingUncheckedUpdateOneWithoutOrganizationNestedInput
   subscriptions?: Prisma.SubscriptionUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -12178,6 +12815,7 @@ export type OrganizationSelect<ExtArgs extends runtime.Types.Extensions.Internal
   billingPostalCode?: boolean
   billingStateCode?: boolean
   walletBalance?: boolean
+  agencyMonthlyBudget?: boolean
   billingExempt?: boolean
   partnerId?: boolean
   messagingBillingMode?: boolean
@@ -12193,6 +12831,7 @@ export type OrganizationSelect<ExtArgs extends runtime.Types.Extensions.Internal
   memberships?: boolean | Prisma.Organization$membershipsArgs<ExtArgs>
   oauthStates?: boolean | Prisma.Organization$oauthStatesArgs<ExtArgs>
   metaConnections?: boolean | Prisma.Organization$metaConnectionsArgs<ExtArgs>
+  googleAdsConnection?: boolean | Prisma.Organization$googleAdsConnectionArgs<ExtArgs>
   wabas?: boolean | Prisma.Organization$wabasArgs<ExtArgs>
   onboarding?: boolean | Prisma.Organization$onboardingArgs<ExtArgs>
   subscriptions?: boolean | Prisma.Organization$subscriptionsArgs<ExtArgs>
@@ -12245,6 +12884,7 @@ export type OrganizationSelectCreateManyAndReturn<ExtArgs extends runtime.Types.
   billingPostalCode?: boolean
   billingStateCode?: boolean
   walletBalance?: boolean
+  agencyMonthlyBudget?: boolean
   billingExempt?: boolean
   partnerId?: boolean
   messagingBillingMode?: boolean
@@ -12274,6 +12914,7 @@ export type OrganizationSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.
   billingPostalCode?: boolean
   billingStateCode?: boolean
   walletBalance?: boolean
+  agencyMonthlyBudget?: boolean
   billingExempt?: boolean
   partnerId?: boolean
   messagingBillingMode?: boolean
@@ -12303,6 +12944,7 @@ export type OrganizationSelectScalar = {
   billingPostalCode?: boolean
   billingStateCode?: boolean
   walletBalance?: boolean
+  agencyMonthlyBudget?: boolean
   billingExempt?: boolean
   partnerId?: boolean
   messagingBillingMode?: boolean
@@ -12312,7 +12954,7 @@ export type OrganizationSelectScalar = {
   updatedAt?: boolean
 }
 
-export type OrganizationOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "name" | "slug" | "legalName" | "businessType" | "industry" | "website" | "email" | "phone" | "country" | "timezone" | "currency" | "gstin" | "state" | "billingAddress" | "billingCity" | "billingPostalCode" | "billingStateCode" | "walletBalance" | "billingExempt" | "partnerId" | "messagingBillingMode" | "lowBalanceAlertAt" | "status" | "createdAt" | "updatedAt", ExtArgs["result"]["organization"]>
+export type OrganizationOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "name" | "slug" | "legalName" | "businessType" | "industry" | "website" | "email" | "phone" | "country" | "timezone" | "currency" | "gstin" | "state" | "billingAddress" | "billingCity" | "billingPostalCode" | "billingStateCode" | "walletBalance" | "agencyMonthlyBudget" | "billingExempt" | "partnerId" | "messagingBillingMode" | "lowBalanceAlertAt" | "status" | "createdAt" | "updatedAt", ExtArgs["result"]["organization"]>
 export type OrganizationInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   paymentAccounts?: boolean | Prisma.Organization$paymentAccountsArgs<ExtArgs>
   calls?: boolean | Prisma.Organization$callsArgs<ExtArgs>
@@ -12322,6 +12964,7 @@ export type OrganizationInclude<ExtArgs extends runtime.Types.Extensions.Interna
   memberships?: boolean | Prisma.Organization$membershipsArgs<ExtArgs>
   oauthStates?: boolean | Prisma.Organization$oauthStatesArgs<ExtArgs>
   metaConnections?: boolean | Prisma.Organization$metaConnectionsArgs<ExtArgs>
+  googleAdsConnection?: boolean | Prisma.Organization$googleAdsConnectionArgs<ExtArgs>
   wabas?: boolean | Prisma.Organization$wabasArgs<ExtArgs>
   onboarding?: boolean | Prisma.Organization$onboardingArgs<ExtArgs>
   subscriptions?: boolean | Prisma.Organization$subscriptionsArgs<ExtArgs>
@@ -12367,6 +13010,7 @@ export type $OrganizationPayload<ExtArgs extends runtime.Types.Extensions.Intern
     memberships: Prisma.$MembershipPayload<ExtArgs>[]
     oauthStates: Prisma.$OAuthStatePayload<ExtArgs>[]
     metaConnections: Prisma.$MetaConnectionPayload<ExtArgs>[]
+    googleAdsConnection: Prisma.$GoogleAdsConnectionPayload<ExtArgs> | null
     wabas: Prisma.$WabaPayload<ExtArgs>[]
     onboarding: Prisma.$OnboardingPayload<ExtArgs> | null
     subscriptions: Prisma.$SubscriptionPayload<ExtArgs>[]
@@ -12417,6 +13061,7 @@ export type $OrganizationPayload<ExtArgs extends runtime.Types.Extensions.Intern
     billingPostalCode: string | null
     billingStateCode: string | null
     walletBalance: runtime.Decimal
+    agencyMonthlyBudget: runtime.Decimal | null
     billingExempt: boolean
     partnerId: string | null
     messagingBillingMode: string | null
@@ -12826,6 +13471,7 @@ export interface Prisma__OrganizationClient<T, Null = never, ExtArgs extends run
   memberships<T extends Prisma.Organization$membershipsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Organization$membershipsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$MembershipPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   oauthStates<T extends Prisma.Organization$oauthStatesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Organization$oauthStatesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$OAuthStatePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   metaConnections<T extends Prisma.Organization$metaConnectionsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Organization$metaConnectionsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$MetaConnectionPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  googleAdsConnection<T extends Prisma.Organization$googleAdsConnectionArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Organization$googleAdsConnectionArgs<ExtArgs>>): Prisma.Prisma__GoogleAdsConnectionClient<runtime.Types.Result.GetResult<Prisma.$GoogleAdsConnectionPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
   wabas<T extends Prisma.Organization$wabasArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Organization$wabasArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$WabaPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   onboarding<T extends Prisma.Organization$onboardingArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Organization$onboardingArgs<ExtArgs>>): Prisma.Prisma__OnboardingClient<runtime.Types.Result.GetResult<Prisma.$OnboardingPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
   subscriptions<T extends Prisma.Organization$subscriptionsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Organization$subscriptionsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$SubscriptionPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
@@ -12903,6 +13549,7 @@ export interface OrganizationFieldRefs {
   readonly billingPostalCode: Prisma.FieldRef<"Organization", 'String'>
   readonly billingStateCode: Prisma.FieldRef<"Organization", 'String'>
   readonly walletBalance: Prisma.FieldRef<"Organization", 'Decimal'>
+  readonly agencyMonthlyBudget: Prisma.FieldRef<"Organization", 'Decimal'>
   readonly billingExempt: Prisma.FieldRef<"Organization", 'Boolean'>
   readonly partnerId: Prisma.FieldRef<"Organization", 'String'>
   readonly messagingBillingMode: Prisma.FieldRef<"Organization", 'String'>
@@ -13487,6 +14134,25 @@ export type Organization$metaConnectionsArgs<ExtArgs extends runtime.Types.Exten
   take?: number
   skip?: number
   distinct?: Prisma.MetaConnectionScalarFieldEnum | Prisma.MetaConnectionScalarFieldEnum[]
+}
+
+/**
+ * Organization.googleAdsConnection
+ */
+export type Organization$googleAdsConnectionArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the GoogleAdsConnection
+   */
+  select?: Prisma.GoogleAdsConnectionSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the GoogleAdsConnection
+   */
+  omit?: Prisma.GoogleAdsConnectionOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.GoogleAdsConnectionInclude<ExtArgs> | null
+  where?: Prisma.GoogleAdsConnectionWhereInput
 }
 
 /**

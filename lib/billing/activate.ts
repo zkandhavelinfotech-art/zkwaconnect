@@ -41,14 +41,16 @@ export async function activatePaidSubscription(tx: Prisma.TransactionClient, pay
   const subscription = await tx.subscription.findUnique({ where: { id: payment.subscriptionId } })
   if (!subscription) return null
   const previous = await tx.subscription.findFirst({
-    where: { organizationId: payment.organizationId, id: { not: subscription.id }, status: "ACTIVE", planId: subscription.planId, currentPeriodEnd: { gt: now } },
+    where: { organizationId: payment.organizationId, id: { not: subscription.id }, status: "ACTIVE", currentPeriodEnd: { gt: now } },
     orderBy: { currentPeriodEnd: "desc" },
   })
-  const start = previous?.currentPeriodEnd || now
+  const scheduledStart = subscription.currentPeriodStart && subscription.currentPeriodStart > now ? subscription.currentPeriodStart : null
+  const start = scheduledStart || (previous?.planId === subscription.planId ? previous.currentPeriodEnd! : now)
+  const isScheduled = start > now
   const activated = await tx.subscription.update({ where: { id: subscription.id }, data: {
-    status: "ACTIVE", startDate: previous?.startDate || now, currentPeriodStart: start, currentPeriodEnd: addInterval(start, subscription.billingInterval), trialEndsAt: null,
+    status: "ACTIVE", startDate: start, currentPeriodStart: start, currentPeriodEnd: addInterval(start, subscription.billingInterval), trialEndsAt: null,
   } })
-  await tx.subscription.updateMany({
+  if (!isScheduled) await tx.subscription.updateMany({
     where: { organizationId: payment.organizationId, id: { not: subscription.id }, status: { in: ["TRIAL", "ACTIVE", "PAST_DUE", "PENDING_PAYMENT"] } },
     data: { status: "CANCELLED", cancelledAt: now },
   })

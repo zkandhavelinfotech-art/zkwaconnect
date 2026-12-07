@@ -403,6 +403,7 @@ export const ModelName = {
   Membership: 'Membership',
   OAuthState: 'OAuthState',
   MetaConnection: 'MetaConnection',
+  GoogleAdsConnection: 'GoogleAdsConnection',
   Waba: 'Waba',
   PhoneNumber: 'PhoneNumber',
   Onboarding: 'Onboarding',
@@ -446,7 +447,9 @@ export const ModelName = {
   Call: 'Call',
   Partner: 'Partner',
   PartnerMember: 'PartnerMember',
+  PartnerInvitation: 'PartnerInvitation',
   PartnerLedger: 'PartnerLedger',
+  AgencyReportSchedule: 'AgencyReportSchedule',
   SitePage: 'SitePage',
   PropertyListing: 'PropertyListing',
   PageClick: 'PageClick'
@@ -465,7 +468,7 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
     omit: GlobalOmitOptions
   }
   meta: {
-    modelProps: "user" | "session" | "organization" | "membership" | "oAuthState" | "metaConnection" | "waba" | "phoneNumber" | "onboarding" | "plan" | "subscription" | "invoice" | "payment" | "webhookEvent" | "contact" | "conversation" | "message" | "campaign" | "campaignRecipient" | "template" | "workflow" | "hostedForm" | "formSubmission" | "notification" | "auditLog" | "supportTicket" | "quickReply" | "inboxSettings" | "apiKey" | "apiIdempotencyKey" | "webhookEndpoint" | "webhookDelivery" | "adReferral" | "segment" | "platformSetting" | "walletTransaction" | "order" | "integration" | "instagramAccount" | "pushSubscription" | "trackedLink" | "invitation" | "passwordReset" | "authThrottle" | "dataDeletionRequest" | "paymentAccount" | "call" | "partner" | "partnerMember" | "partnerLedger" | "sitePage" | "propertyListing" | "pageClick"
+    modelProps: "user" | "session" | "organization" | "membership" | "oAuthState" | "metaConnection" | "googleAdsConnection" | "waba" | "phoneNumber" | "onboarding" | "plan" | "subscription" | "invoice" | "payment" | "webhookEvent" | "contact" | "conversation" | "message" | "campaign" | "campaignRecipient" | "template" | "workflow" | "hostedForm" | "formSubmission" | "notification" | "auditLog" | "supportTicket" | "quickReply" | "inboxSettings" | "apiKey" | "apiIdempotencyKey" | "webhookEndpoint" | "webhookDelivery" | "adReferral" | "segment" | "platformSetting" | "walletTransaction" | "order" | "integration" | "instagramAccount" | "pushSubscription" | "trackedLink" | "invitation" | "passwordReset" | "authThrottle" | "dataDeletionRequest" | "paymentAccount" | "call" | "partner" | "partnerMember" | "partnerInvitation" | "partnerLedger" | "agencyReportSchedule" | "sitePage" | "propertyListing" | "pageClick"
     txIsolationLevel: TransactionIsolationLevel
   }
   model: {
@@ -910,6 +913,80 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
         count: {
           args: Prisma.MetaConnectionCountArgs<ExtArgs>
           result: runtime.Types.Utils.Optional<Prisma.MetaConnectionCountAggregateOutputType> | number
+        }
+      }
+    }
+    GoogleAdsConnection: {
+      payload: Prisma.$GoogleAdsConnectionPayload<ExtArgs>
+      fields: Prisma.GoogleAdsConnectionFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.GoogleAdsConnectionFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$GoogleAdsConnectionPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.GoogleAdsConnectionFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$GoogleAdsConnectionPayload>
+        }
+        findFirst: {
+          args: Prisma.GoogleAdsConnectionFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$GoogleAdsConnectionPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.GoogleAdsConnectionFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$GoogleAdsConnectionPayload>
+        }
+        findMany: {
+          args: Prisma.GoogleAdsConnectionFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$GoogleAdsConnectionPayload>[]
+        }
+        create: {
+          args: Prisma.GoogleAdsConnectionCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$GoogleAdsConnectionPayload>
+        }
+        createMany: {
+          args: Prisma.GoogleAdsConnectionCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.GoogleAdsConnectionCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$GoogleAdsConnectionPayload>[]
+        }
+        delete: {
+          args: Prisma.GoogleAdsConnectionDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$GoogleAdsConnectionPayload>
+        }
+        update: {
+          args: Prisma.GoogleAdsConnectionUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$GoogleAdsConnectionPayload>
+        }
+        deleteMany: {
+          args: Prisma.GoogleAdsConnectionDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.GoogleAdsConnectionUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.GoogleAdsConnectionUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$GoogleAdsConnectionPayload>[]
+        }
+        upsert: {
+          args: Prisma.GoogleAdsConnectionUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$GoogleAdsConnectionPayload>
+        }
+        aggregate: {
+          args: Prisma.GoogleAdsConnectionAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateGoogleAdsConnection>
+        }
+        groupBy: {
+          args: Prisma.GoogleAdsConnectionGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.GoogleAdsConnectionGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.GoogleAdsConnectionCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.GoogleAdsConnectionCountAggregateOutputType> | number
         }
       }
     }
@@ -4095,6 +4172,80 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
         }
       }
     }
+    PartnerInvitation: {
+      payload: Prisma.$PartnerInvitationPayload<ExtArgs>
+      fields: Prisma.PartnerInvitationFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.PartnerInvitationFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PartnerInvitationPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.PartnerInvitationFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PartnerInvitationPayload>
+        }
+        findFirst: {
+          args: Prisma.PartnerInvitationFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PartnerInvitationPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.PartnerInvitationFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PartnerInvitationPayload>
+        }
+        findMany: {
+          args: Prisma.PartnerInvitationFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PartnerInvitationPayload>[]
+        }
+        create: {
+          args: Prisma.PartnerInvitationCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PartnerInvitationPayload>
+        }
+        createMany: {
+          args: Prisma.PartnerInvitationCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.PartnerInvitationCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PartnerInvitationPayload>[]
+        }
+        delete: {
+          args: Prisma.PartnerInvitationDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PartnerInvitationPayload>
+        }
+        update: {
+          args: Prisma.PartnerInvitationUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PartnerInvitationPayload>
+        }
+        deleteMany: {
+          args: Prisma.PartnerInvitationDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.PartnerInvitationUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.PartnerInvitationUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PartnerInvitationPayload>[]
+        }
+        upsert: {
+          args: Prisma.PartnerInvitationUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PartnerInvitationPayload>
+        }
+        aggregate: {
+          args: Prisma.PartnerInvitationAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregatePartnerInvitation>
+        }
+        groupBy: {
+          args: Prisma.PartnerInvitationGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.PartnerInvitationGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.PartnerInvitationCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.PartnerInvitationCountAggregateOutputType> | number
+        }
+      }
+    }
     PartnerLedger: {
       payload: Prisma.$PartnerLedgerPayload<ExtArgs>
       fields: Prisma.PartnerLedgerFieldRefs
@@ -4166,6 +4317,80 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
         count: {
           args: Prisma.PartnerLedgerCountArgs<ExtArgs>
           result: runtime.Types.Utils.Optional<Prisma.PartnerLedgerCountAggregateOutputType> | number
+        }
+      }
+    }
+    AgencyReportSchedule: {
+      payload: Prisma.$AgencyReportSchedulePayload<ExtArgs>
+      fields: Prisma.AgencyReportScheduleFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.AgencyReportScheduleFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AgencyReportSchedulePayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.AgencyReportScheduleFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AgencyReportSchedulePayload>
+        }
+        findFirst: {
+          args: Prisma.AgencyReportScheduleFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AgencyReportSchedulePayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.AgencyReportScheduleFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AgencyReportSchedulePayload>
+        }
+        findMany: {
+          args: Prisma.AgencyReportScheduleFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AgencyReportSchedulePayload>[]
+        }
+        create: {
+          args: Prisma.AgencyReportScheduleCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AgencyReportSchedulePayload>
+        }
+        createMany: {
+          args: Prisma.AgencyReportScheduleCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.AgencyReportScheduleCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AgencyReportSchedulePayload>[]
+        }
+        delete: {
+          args: Prisma.AgencyReportScheduleDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AgencyReportSchedulePayload>
+        }
+        update: {
+          args: Prisma.AgencyReportScheduleUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AgencyReportSchedulePayload>
+        }
+        deleteMany: {
+          args: Prisma.AgencyReportScheduleDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.AgencyReportScheduleUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.AgencyReportScheduleUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AgencyReportSchedulePayload>[]
+        }
+        upsert: {
+          args: Prisma.AgencyReportScheduleUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AgencyReportSchedulePayload>
+        }
+        aggregate: {
+          args: Prisma.AgencyReportScheduleAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateAgencyReportSchedule>
+        }
+        groupBy: {
+          args: Prisma.AgencyReportScheduleGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AgencyReportScheduleGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.AgencyReportScheduleCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AgencyReportScheduleCountAggregateOutputType> | number
         }
       }
     }
@@ -4489,6 +4714,7 @@ export const OrganizationScalarFieldEnum = {
   billingPostalCode: 'billingPostalCode',
   billingStateCode: 'billingStateCode',
   walletBalance: 'walletBalance',
+  agencyMonthlyBudget: 'agencyMonthlyBudget',
   billingExempt: 'billingExempt',
   partnerId: 'partnerId',
   messagingBillingMode: 'messagingBillingMode',
@@ -4540,6 +4766,20 @@ export const MetaConnectionScalarFieldEnum = {
 } as const
 
 export type MetaConnectionScalarFieldEnum = (typeof MetaConnectionScalarFieldEnum)[keyof typeof MetaConnectionScalarFieldEnum]
+
+
+export const GoogleAdsConnectionScalarFieldEnum = {
+  id: 'id',
+  organizationId: 'organizationId',
+  googleEmail: 'googleEmail',
+  refreshTokenEncrypted: 'refreshTokenEncrypted',
+  customerIds: 'customerIds',
+  status: 'status',
+  connectedAt: 'connectedAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type GoogleAdsConnectionScalarFieldEnum = (typeof GoogleAdsConnectionScalarFieldEnum)[keyof typeof GoogleAdsConnectionScalarFieldEnum]
 
 
 export const WabaScalarFieldEnum = {
@@ -4619,6 +4859,8 @@ export const PlanScalarFieldEnum = {
   maxUsers: 'maxUsers',
   maxPhoneNumbers: 'maxPhoneNumbers',
   maxMessages: 'maxMessages',
+  maxClients: 'maxClients',
+  maxAdAccounts: 'maxAdAccounts',
   features: 'features',
   isPopular: 'isPopular',
   status: 'status',
@@ -5353,10 +5595,31 @@ export const PartnerMemberScalarFieldEnum = {
   partnerId: 'partnerId',
   userId: 'userId',
   role: 'role',
+  clientScope: 'clientScope',
+  accountScope: 'accountScope',
+  permissions: 'permissions',
+  alertPreferences: 'alertPreferences',
   createdAt: 'createdAt'
 } as const
 
 export type PartnerMemberScalarFieldEnum = (typeof PartnerMemberScalarFieldEnum)[keyof typeof PartnerMemberScalarFieldEnum]
+
+
+export const PartnerInvitationScalarFieldEnum = {
+  id: 'id',
+  partnerId: 'partnerId',
+  email: 'email',
+  role: 'role',
+  permissions: 'permissions',
+  tokenHash: 'tokenHash',
+  clientScope: 'clientScope',
+  accountScope: 'accountScope',
+  expiresAt: 'expiresAt',
+  acceptedAt: 'acceptedAt',
+  createdAt: 'createdAt'
+} as const
+
+export type PartnerInvitationScalarFieldEnum = (typeof PartnerInvitationScalarFieldEnum)[keyof typeof PartnerInvitationScalarFieldEnum]
 
 
 export const PartnerLedgerScalarFieldEnum = {
@@ -5372,6 +5635,28 @@ export const PartnerLedgerScalarFieldEnum = {
 } as const
 
 export type PartnerLedgerScalarFieldEnum = (typeof PartnerLedgerScalarFieldEnum)[keyof typeof PartnerLedgerScalarFieldEnum]
+
+
+export const AgencyReportScheduleScalarFieldEnum = {
+  id: 'id',
+  partnerId: 'partnerId',
+  email: 'email',
+  format: 'format',
+  frequency: 'frequency',
+  hourUtc: 'hourUtc',
+  dayOfWeek: 'dayOfWeek',
+  dayOfMonth: 'dayOfMonth',
+  clientId: 'clientId',
+  platform: 'platform',
+  status: 'status',
+  nextRunAt: 'nextRunAt',
+  lastRunAt: 'lastRunAt',
+  lastError: 'lastError',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type AgencyReportScheduleScalarFieldEnum = (typeof AgencyReportScheduleScalarFieldEnum)[keyof typeof AgencyReportScheduleScalarFieldEnum]
 
 
 export const SitePageScalarFieldEnum = {
@@ -5875,6 +6160,7 @@ export type GlobalOmitConfig = {
   membership?: Prisma.MembershipOmit
   oAuthState?: Prisma.OAuthStateOmit
   metaConnection?: Prisma.MetaConnectionOmit
+  googleAdsConnection?: Prisma.GoogleAdsConnectionOmit
   waba?: Prisma.WabaOmit
   phoneNumber?: Prisma.PhoneNumberOmit
   onboarding?: Prisma.OnboardingOmit
@@ -5918,7 +6204,9 @@ export type GlobalOmitConfig = {
   call?: Prisma.CallOmit
   partner?: Prisma.PartnerOmit
   partnerMember?: Prisma.PartnerMemberOmit
+  partnerInvitation?: Prisma.PartnerInvitationOmit
   partnerLedger?: Prisma.PartnerLedgerOmit
+  agencyReportSchedule?: Prisma.AgencyReportScheduleOmit
   sitePage?: Prisma.SitePageOmit
   propertyListing?: Prisma.PropertyListingOmit
   pageClick?: Prisma.PageClickOmit

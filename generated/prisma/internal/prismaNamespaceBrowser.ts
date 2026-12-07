@@ -57,6 +57,7 @@ export const ModelName = {
   Membership: 'Membership',
   OAuthState: 'OAuthState',
   MetaConnection: 'MetaConnection',
+  GoogleAdsConnection: 'GoogleAdsConnection',
   Waba: 'Waba',
   PhoneNumber: 'PhoneNumber',
   Onboarding: 'Onboarding',
@@ -100,7 +101,9 @@ export const ModelName = {
   Call: 'Call',
   Partner: 'Partner',
   PartnerMember: 'PartnerMember',
+  PartnerInvitation: 'PartnerInvitation',
   PartnerLedger: 'PartnerLedger',
+  AgencyReportSchedule: 'AgencyReportSchedule',
   SitePage: 'SitePage',
   PropertyListing: 'PropertyListing',
   PageClick: 'PageClick'
@@ -181,6 +184,7 @@ export const OrganizationScalarFieldEnum = {
   billingPostalCode: 'billingPostalCode',
   billingStateCode: 'billingStateCode',
   walletBalance: 'walletBalance',
+  agencyMonthlyBudget: 'agencyMonthlyBudget',
   billingExempt: 'billingExempt',
   partnerId: 'partnerId',
   messagingBillingMode: 'messagingBillingMode',
@@ -232,6 +236,20 @@ export const MetaConnectionScalarFieldEnum = {
 } as const
 
 export type MetaConnectionScalarFieldEnum = (typeof MetaConnectionScalarFieldEnum)[keyof typeof MetaConnectionScalarFieldEnum]
+
+
+export const GoogleAdsConnectionScalarFieldEnum = {
+  id: 'id',
+  organizationId: 'organizationId',
+  googleEmail: 'googleEmail',
+  refreshTokenEncrypted: 'refreshTokenEncrypted',
+  customerIds: 'customerIds',
+  status: 'status',
+  connectedAt: 'connectedAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type GoogleAdsConnectionScalarFieldEnum = (typeof GoogleAdsConnectionScalarFieldEnum)[keyof typeof GoogleAdsConnectionScalarFieldEnum]
 
 
 export const WabaScalarFieldEnum = {
@@ -311,6 +329,8 @@ export const PlanScalarFieldEnum = {
   maxUsers: 'maxUsers',
   maxPhoneNumbers: 'maxPhoneNumbers',
   maxMessages: 'maxMessages',
+  maxClients: 'maxClients',
+  maxAdAccounts: 'maxAdAccounts',
   features: 'features',
   isPopular: 'isPopular',
   status: 'status',
@@ -1045,10 +1065,31 @@ export const PartnerMemberScalarFieldEnum = {
   partnerId: 'partnerId',
   userId: 'userId',
   role: 'role',
+  clientScope: 'clientScope',
+  accountScope: 'accountScope',
+  permissions: 'permissions',
+  alertPreferences: 'alertPreferences',
   createdAt: 'createdAt'
 } as const
 
 export type PartnerMemberScalarFieldEnum = (typeof PartnerMemberScalarFieldEnum)[keyof typeof PartnerMemberScalarFieldEnum]
+
+
+export const PartnerInvitationScalarFieldEnum = {
+  id: 'id',
+  partnerId: 'partnerId',
+  email: 'email',
+  role: 'role',
+  permissions: 'permissions',
+  tokenHash: 'tokenHash',
+  clientScope: 'clientScope',
+  accountScope: 'accountScope',
+  expiresAt: 'expiresAt',
+  acceptedAt: 'acceptedAt',
+  createdAt: 'createdAt'
+} as const
+
+export type PartnerInvitationScalarFieldEnum = (typeof PartnerInvitationScalarFieldEnum)[keyof typeof PartnerInvitationScalarFieldEnum]
 
 
 export const PartnerLedgerScalarFieldEnum = {
@@ -1064,6 +1105,28 @@ export const PartnerLedgerScalarFieldEnum = {
 } as const
 
 export type PartnerLedgerScalarFieldEnum = (typeof PartnerLedgerScalarFieldEnum)[keyof typeof PartnerLedgerScalarFieldEnum]
+
+
+export const AgencyReportScheduleScalarFieldEnum = {
+  id: 'id',
+  partnerId: 'partnerId',
+  email: 'email',
+  format: 'format',
+  frequency: 'frequency',
+  hourUtc: 'hourUtc',
+  dayOfWeek: 'dayOfWeek',
+  dayOfMonth: 'dayOfMonth',
+  clientId: 'clientId',
+  platform: 'platform',
+  status: 'status',
+  nextRunAt: 'nextRunAt',
+  lastRunAt: 'lastRunAt',
+  lastError: 'lastError',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type AgencyReportScheduleScalarFieldEnum = (typeof AgencyReportScheduleScalarFieldEnum)[keyof typeof AgencyReportScheduleScalarFieldEnum]
 
 
 export const SitePageScalarFieldEnum = {

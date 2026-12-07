@@ -25,6 +25,7 @@ const NAV: NavGroup[] = [
   {
     id: "chat", icon: "💬", label: "Live Chat", items: [
       { href: "/app/inbox", icon: "💬", label: "Inbox" },
+      { href: "/app/groups", icon: "👥", label: "WhatsApp Groups" },
       { href: "/app/calls", icon: "📞", label: "Calls" },
     ]
   },
@@ -33,6 +34,7 @@ const NAV: NavGroup[] = [
       { href: "/app/campaigns", icon: "📣", label: "Broadcasts" },
       { href: "/app/ads/create", icon: "✨", label: "Create New Ad" },
       { href: "/app/ads", icon: "📢", label: "Ads Manager" },
+      { href: "/app/client-ads", icon: "📈", label: "Advertising activity" },
       { href: "/app/templates", icon: "📋", label: "Templates" },
       { href: "/app/pages", icon: "🌐", label: "WhatsApp Pages" },
     ]

@@ -1,4 +1,5 @@
 import { prisma } from "@/lib/db/prisma"
+import { emailAgencyAlert } from "@/lib/partners/alerts"
 
 type TemplateEvent = {
   event?: string
@@ -32,5 +33,8 @@ export async function applyTemplateEvent(wabaId: string, field: string, value: T
       title: value.event === "APPROVED" ? "Template approved" : "Template rejected",
       message: `${value.message_template_name}${reason ? ` — ${reason.replace(/_/g, " ").toLowerCase()}` : ""}`,
       metadata: { templateName: value.message_template_name, wabaId } } }).catch(() => null)
+  if (result.count && (value.event === "APPROVED" || value.event === "REJECTED")) void emailAgencyAlert({ organizationId: waba.organizationId, category: "whatsapp_template",
+    title: value.event === "APPROVED" ? "WhatsApp template approved" : "WhatsApp template rejected",
+    message: `${value.message_template_name}${reason ? ` — ${reason.replace(/_/g, " ").toLowerCase()}` : ""}` })
   return result.count > 0
 }

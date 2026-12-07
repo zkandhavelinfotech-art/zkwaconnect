@@ -8,7 +8,7 @@ import { expireLapsedSubscriptions } from "./activate"
 
 export class PlanLimitError extends Error {
   readonly status = 402
-  constructor(message: string, readonly reason: "expired" | "messages" | "users" | "numbers") {
+  constructor(message: string, readonly reason: "expired" | "messages" | "users" | "numbers" | "clients" | "adAccounts") {
     super(message)
     this.name = "PlanLimitError"
   }
@@ -19,19 +19,22 @@ const startOfMonth = () => { const now = new Date(); return new Date(now.getFull
 export async function planState(organizationId: string) {
   const org = await prisma.organization.findUnique({ where: { id: organizationId }, select: { billingExempt: true } })
   if (org?.billingExempt) {
-    const [users, invites, numbers] = await Promise.all([
+    const [users, invites, numbers, connectedAccounts, partner] = await Promise.all([
       prisma.membership.count({ where: { organizationId, status: "ACTIVE" } }),
       prisma.invitation.count({ where: { organizationId, acceptedAt: null, revokedAt: null, expiresAt: { gt: new Date() } } }),
       prisma.phoneNumber.count({ where: { status: "CONNECTED", waba: { organizationId } } }),
+      connectedAdAccounts(organizationId),
+      prisma.partner.findUnique({ where: { organizationId }, select: { id: true } }),
     ])
+    const clients = partner ? await prisma.organization.count({ where: { partnerId: partner.id } }) : 0
     return {
       active: true, onFree: false, internal: true, features: [...FEATURE_KEYS], status: "INTERNAL", planName: "Internal", planSlug: null as string | null,
-      endsAt: null as Date | null, limits: { messages: null as number | null, users: null as number | null, numbers: null as number | null },
-      usage: { messages: await messagesSince(organizationId, startOfMonth()), users, invites, numbers }, periodStart: startOfMonth()
+      endsAt: null as Date | null, limits: { messages: null as number | null, users: null as number | null, numbers: null as number | null, clients: null as number | null, adAccounts: null as number | null },
+      usage: { messages: await messagesSince(organizationId, startOfMonth()), users, invites, numbers, clients, adAccounts: connectedAccounts }, periodStart: startOfMonth()
     }
   }
   await expireLapsedSubscriptions(organizationId)
-  const subscription = await prisma.subscription.findFirst({ where: { organizationId, status: { not: "PENDING_PAYMENT" } }, include: { plan: true }, orderBy: { createdAt: "desc" } })
+  const subscription = await prisma.subscription.findFirst({ where: { organizationId, status: { not: "PENDING_PAYMENT" }, OR: [{ currentPeriodStart: null }, { currentPeriodStart: { lte: new Date() } }] }, include: { plan: true }, orderBy: { currentPeriodStart: "desc" } })
   const paidOrTrial = Boolean(subscription && ["TRIAL", "ACTIVE"].includes(subscription.status) && (!subscription.currentPeriodEnd || subscription.currentPeriodEnd > new Date()))
   // After a trial or paid period ends, the workspace continues on the Free plan (if one is offered).
   const free = paidOrTrial ? null : await freePlan()
@@ -39,20 +42,33 @@ export async function planState(organizationId: string) {
   const planRow = paidOrTrial ? subscription!.plan : free
   // Messages are counted per calendar month (resets on the 1st).
   const since = startOfMonth()
-  const [messages, users, invites, numbers] = await Promise.all([
+  const [messages, users, invites, numbers, adAccounts, partner] = await Promise.all([
     messagesSince(organizationId, since),
     prisma.membership.count({ where: { organizationId, status: "ACTIVE" } }),
     prisma.invitation.count({ where: { organizationId, acceptedAt: null, revokedAt: null, expiresAt: { gt: new Date() } } }),
     prisma.phoneNumber.count({ where: { status: "CONNECTED", waba: { organizationId } } }),
+    connectedAdAccounts(organizationId),
+    prisma.partner.findUnique({ where: { organizationId }, select: { id: true } }),
   ])
+  const clients = partner ? await prisma.organization.count({ where: { partnerId: partner.id } }) : 0
   return {
     active, onFree: !paidOrTrial && Boolean(free), internal: false, features: paidOrTrial ? featuresOf(subscription!.plan) : free?.features || [],
     status: subscription?.status || "NONE", planName: planRow?.name || subscription?.plan.name || null, planSlug: planRow?.slug || null,
     endsAt: subscription?.status === "TRIAL" ? subscription.trialEndsAt || subscription.currentPeriodEnd : subscription?.currentPeriodEnd || null,
-    limits: planRow ? { messages: planRow.maxMessages ?? null, users: planRow.maxUsers ?? null, numbers: planRow.maxPhoneNumbers ?? null }
-      : { messages: subscription?.plan.maxMessages ?? null, users: subscription?.plan.maxUsers ?? null, numbers: subscription?.plan.maxPhoneNumbers ?? null },
-    usage: { messages, users, invites, numbers }, periodStart: since,
+    limits: planRow ? { messages: planRow.maxMessages ?? null, users: planRow.maxUsers ?? null, numbers: planRow.maxPhoneNumbers ?? null, clients: planRow.maxClients ?? null, adAccounts: planRow.maxAdAccounts ?? null }
+      : { messages: subscription?.plan.maxMessages ?? null, users: subscription?.plan.maxUsers ?? null, numbers: subscription?.plan.maxPhoneNumbers ?? null, clients: subscription?.plan.maxClients ?? null, adAccounts: subscription?.plan.maxAdAccounts ?? null },
+    usage: { messages, users, invites, numbers, clients, adAccounts }, periodStart: since,
   }
+}
+
+async function connectedAdAccounts(organizationId: string) {
+  const [google, meta] = await Promise.all([
+    prisma.googleAdsConnection.findUnique({ where: { organizationId }, select: { status: true, customerIds: true } }),
+    prisma.platformSetting.findUnique({ where: { key: `meta_workspace_default_assets_${organizationId}` }, select: { value: true } }),
+  ])
+  const googleCount = google?.status === "CONNECTED" && Array.isArray(google.customerIds) ? new Set(google.customerIds.filter((id): id is string => typeof id === "string")).size : 0
+  const metaValue = meta?.value as { adAccountId?: unknown } | null
+  return googleCount + (typeof metaValue?.adAccountId === "string" ? 1 : 0)
 }
 
 async function messagesSince(organizationId: string, since: Date) {
@@ -113,4 +129,17 @@ export async function assertNumberAvailable(organizationId: string, adding = 1) 
   const limit = state.limits.numbers
   if (limit !== null && state.usage.numbers + adding > limit)
     throw new PlanLimitError(`Your ${state.planName || "current"} plan allows ${limit} WhatsApp number${limit === 1 ? "" : "s"}. Upgrade under Billing to connect more.`, "numbers")
+}
+
+export async function assertAgencyClientAvailable(organizationId: string) {
+  const state = await planState(organizationId)
+  if (!state.features.includes("agencyManagement")) throw await lockedError("agencyManagement")
+  const limit = state.limits.clients
+  if (limit !== null && state.usage.clients + 1 > limit) throw new PlanLimitError(`Your ${state.planName || "current"} plan allows ${limit} agency client workspace${limit === 1 ? "" : "s"}. Upgrade to add clients.`, "clients")
+}
+
+export async function assertAdAccountTotal(organizationId: string, targetCount: number) {
+  const state = await planState(organizationId)
+  const limit = state.limits.adAccounts
+  if (limit !== null && targetCount > limit) throw new PlanLimitError(`Your ${state.planName || "current"} plan allows ${limit} connected advertising account${limit === 1 ? "" : "s"}. Disconnect an account or upgrade.`, "adAccounts")
 }

@@ -16,18 +16,22 @@ It **does not copy PostgreSQL development data into production MySQL**. Producti
 ## GoDaddy/cPanel deployment procedure
 
 1. In phpMyAdmin, export a complete backup of the live database. Confirm it can be downloaded and restored in a non-production database.
-2. On the production Node.js host, set `DATABASE_URL` to the live MySQL/MariaDB database using protected environment variables. Do not commit it in `.env`.
+2. In **cPanel → Setup Node.js App → Environment variables**, set `DATABASE_URL` and the other required runtime variables, then restart the app. A file named `.env.production.example1` is not loaded automatically by Node.js, Next.js, or dotenv. Keep production credentials out of Git and example files. If you use a file for a one-time CLI migration, explicitly select it as shown below.
 3. Upload the release, install dependencies, then run:
 
    ```bash
-   npm run db:check:mysql
-   npm run db:migrate:mysql
-   npm run db:check:mysql
+   DOTENV_CONFIG_PATH=.env.production.example1 npm run db:check:mysql
+   DOTENV_CONFIG_PATH=.env.production.example1 npm run db:migrate:mysql
+   DOTENV_CONFIG_PATH=.env.production.example1 npm run db:check:mysql
    ```
 
 4. Restart the Node.js application.
 5. Sign in as Super Admin and open `/admin/database`. Every field should be green.
 6. Test: admin login, client login, Google login, a WABA status view, and a read-only customer record before accepting production traffic.
+
+Run those commands from **GoDaddy Terminal on the production host**, in the app directory and with the app's Node.js environment active. `localhost` is relative to the machine running the command. Running them on a PC or a different host would target that machine's own MySQL server, not GoDaddy. If the cPanel Node.js environment already exports `DATABASE_URL`, omit the `DOTENV_CONFIG_PATH=...` prefix. Encode reserved URL characters in the password (for example `!` as `%21`, `;` as `%3B`, `=` as `%3D`); alternatively use the `/setup` page's separate MySQL fields, which accept a raw password.
+
+For a new, empty database, either run `db:migrate:mysql` on the production host, or import `prisma/schema-mysql.sql` once in phpMyAdmin, then complete `/setup` to seed plans and create the initial owner. Do not import the full schema over an existing database.
 
 ## First production installation (no existing administrator)
 

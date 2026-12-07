@@ -66,6 +66,7 @@ CREATE TABLE `organizations` (
     `billingPostalCode` VARCHAR(191) NULL,
     `billingStateCode` VARCHAR(191) NULL,
     `walletBalance` DECIMAL(14, 4) NOT NULL DEFAULT 0,
+    `agencyMonthlyBudget` DECIMAL(14, 2) NULL,
     `billingExempt` BOOLEAN NOT NULL DEFAULT false,
     `partnerId` VARCHAR(191) NULL,
     `messagingBillingMode` VARCHAR(191) NULL,
@@ -121,6 +122,21 @@ CREATE TABLE `meta_connections` (
     `updatedAt` DATETIME(3) NOT NULL,
 
     INDEX `meta_connections_organizationId_idx`(`organizationId`),
+    PRIMARY KEY (`id`)
+) DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+
+-- CreateTable
+CREATE TABLE `google_ads_connections` (
+    `id` VARCHAR(191) NOT NULL,
+    `organizationId` VARCHAR(191) NOT NULL,
+    `googleEmail` VARCHAR(191) NULL,
+    `refreshTokenEncrypted` TEXT NOT NULL,
+    `customerIds` JSON NOT NULL,
+    `status` VARCHAR(191) NOT NULL DEFAULT 'CONNECTED',
+    `connectedAt` DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
+    `updatedAt` DATETIME(3) NOT NULL,
+
+    UNIQUE INDEX `google_ads_connections_organizationId_key`(`organizationId`),
     PRIMARY KEY (`id`)
 ) DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
 
@@ -207,6 +223,8 @@ CREATE TABLE `plans` (
     `maxUsers` INTEGER NULL,
     `maxPhoneNumbers` INTEGER NULL,
     `maxMessages` INTEGER NULL,
+    `maxClients` INTEGER NULL,
+    `maxAdAccounts` INTEGER NULL,
     `features` JSON NULL,
     `isPopular` BOOLEAN NOT NULL DEFAULT false,
     `status` BOOLEAN NOT NULL DEFAULT true,
@@ -1006,10 +1024,32 @@ CREATE TABLE `partner_members` (
     `partnerId` VARCHAR(191) NOT NULL,
     `userId` VARCHAR(191) NOT NULL,
     `role` VARCHAR(191) NOT NULL DEFAULT 'OWNER',
+    `clientScope` JSON NULL,
+    `accountScope` JSON NULL,
+    `permissions` JSON NULL,
+    `alertPreferences` JSON NULL,
     `createdAt` DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
 
     INDEX `partner_members_userId_idx`(`userId`),
     UNIQUE INDEX `partner_members_partnerId_userId_key`(`partnerId`, `userId`),
+    PRIMARY KEY (`id`)
+) DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+
+-- CreateTable
+CREATE TABLE `partner_invitations` (
+    `id` VARCHAR(191) NOT NULL,
+    `partnerId` VARCHAR(191) NOT NULL,
+    `email` VARCHAR(191) NOT NULL,
+    `role` VARCHAR(191) NOT NULL,
+    `permissions` JSON NULL,
+    `tokenHash` VARCHAR(191) NOT NULL,
+    `clientScope` JSON NULL,
+    `accountScope` JSON NULL,
+    `expiresAt` DATETIME(3) NOT NULL,
+    `acceptedAt` DATETIME(3) NULL,
+    `createdAt` DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
+    INDEX `partner_invitations_partnerId_email_idx`(`partnerId`, `email`),
+    UNIQUE INDEX `partner_invitations_tokenHash_key`(`tokenHash`),
     PRIMARY KEY (`id`)
 ) DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
 
@@ -1027,6 +1067,30 @@ CREATE TABLE `partner_ledger` (
 
     UNIQUE INDEX `partner_ledger_reference_key`(`reference`),
     INDEX `partner_ledger_partnerId_createdAt_idx`(`partnerId`, `createdAt`),
+    PRIMARY KEY (`id`)
+) DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+
+-- CreateTable
+CREATE TABLE `agency_report_schedules` (
+    `id` VARCHAR(191) NOT NULL,
+    `partnerId` VARCHAR(191) NOT NULL,
+    `email` VARCHAR(191) NOT NULL,
+    `format` VARCHAR(191) NOT NULL DEFAULT 'PDF',
+    `frequency` VARCHAR(191) NOT NULL,
+    `hourUtc` INTEGER NOT NULL DEFAULT 9,
+    `dayOfWeek` INTEGER NULL,
+    `dayOfMonth` INTEGER NULL,
+    `clientId` VARCHAR(191) NULL,
+    `platform` VARCHAR(191) NOT NULL DEFAULT 'ALL',
+    `status` VARCHAR(191) NOT NULL DEFAULT 'ACTIVE',
+    `nextRunAt` DATETIME(3) NOT NULL,
+    `lastRunAt` DATETIME(3) NULL,
+    `lastError` TEXT NULL,
+    `createdAt` DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
+    `updatedAt` DATETIME(3) NOT NULL,
+
+    INDEX `agency_report_schedules_status_nextRunAt_idx`(`status`, `nextRunAt`),
+    INDEX `agency_report_schedules_partnerId_createdAt_idx`(`partnerId`, `createdAt`),
     PRIMARY KEY (`id`)
 ) DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
 
@@ -1111,6 +1175,9 @@ ALTER TABLE `oauth_states` ADD CONSTRAINT `oauth_states_organizationId_fkey` FOR
 
 -- AddForeignKey
 ALTER TABLE `meta_connections` ADD CONSTRAINT `meta_connections_organizationId_fkey` FOREIGN KEY (`organizationId`) REFERENCES `organizations`(`id`) ON DELETE CASCADE ON UPDATE CASCADE;
+
+-- AddForeignKey
+ALTER TABLE `google_ads_connections` ADD CONSTRAINT `google_ads_connections_organizationId_fkey` FOREIGN KEY (`organizationId`) REFERENCES `organizations`(`id`) ON DELETE CASCADE ON UPDATE CASCADE;
 
 -- AddForeignKey
 ALTER TABLE `wabas` ADD CONSTRAINT `wabas_organizationId_fkey` FOREIGN KEY (`organizationId`) REFERENCES `organizations`(`id`) ON DELETE CASCADE ON UPDATE CASCADE;
@@ -1288,9 +1355,13 @@ ALTER TABLE `partners` ADD CONSTRAINT `partners_organizationId_fkey` FOREIGN KEY
 
 -- AddForeignKey
 ALTER TABLE `partner_members` ADD CONSTRAINT `partner_members_partnerId_fkey` FOREIGN KEY (`partnerId`) REFERENCES `partners`(`id`) ON DELETE CASCADE ON UPDATE CASCADE;
+ALTER TABLE `partner_invitations` ADD CONSTRAINT `partner_invitations_partnerId_fkey` FOREIGN KEY (`partnerId`) REFERENCES `partners`(`id`) ON DELETE CASCADE ON UPDATE CASCADE;
 
 -- AddForeignKey
 ALTER TABLE `partner_ledger` ADD CONSTRAINT `partner_ledger_partnerId_fkey` FOREIGN KEY (`partnerId`) REFERENCES `partners`(`id`) ON DELETE CASCADE ON UPDATE CASCADE;
+
+-- AddForeignKey
+ALTER TABLE `agency_report_schedules` ADD CONSTRAINT `agency_report_schedules_partnerId_fkey` FOREIGN KEY (`partnerId`) REFERENCES `partners`(`id`) ON DELETE CASCADE ON UPDATE CASCADE;
 
 -- AddForeignKey
 ALTER TABLE `site_pages` ADD CONSTRAINT `site_pages_organizationId_fkey` FOREIGN KEY (`organizationId`) REFERENCES `organizations`(`id`) ON DELETE CASCADE ON UPDATE CASCADE;
