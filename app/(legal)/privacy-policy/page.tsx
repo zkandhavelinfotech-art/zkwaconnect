@@ -1,1 +1,1 @@
-export { default, metadata, dynamic } from "../privacy/page"
+export { default, metadata } from "../privacy/page"

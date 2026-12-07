@@ -2,7 +2,6 @@ import type { Metadata } from "next"
 import { LegalPage, company } from "@/components/LegalPage"
 import { DeletionForm } from "./DeletionForm"
 
-export const dynamic = "force-dynamic"
 export const metadata: Metadata = { title: "Data Deletion · ZKWAConnect" }
 
 export default function DataDeletionPage() {

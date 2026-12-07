@@ -1,7 +1,6 @@
 import type { Metadata } from "next"
 import { LegalPage, company } from "@/components/LegalPage"
 
-export const dynamic = "force-dynamic"
 export const metadata: Metadata = { title: "Refund & Cancellation Policy · ZKWAConnect" }
 
 export default function RefundPage() {

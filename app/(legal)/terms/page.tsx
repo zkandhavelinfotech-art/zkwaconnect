@@ -1,7 +1,6 @@
 import type { Metadata } from "next"
 import { LegalPage, company } from "@/components/LegalPage"
 
-export const dynamic = "force-dynamic"
 export const metadata: Metadata = {
   title: "Terms of Service · ZKWAConnect (WhatsApp Business API Platform)",
   description: "Official Terms of Service and End-User Agreement for ZKWAConnect by Zkandhavel Infotech Private Limited.",
@@ -41,7 +40,11 @@ export default function TermsPage() {
       </p>
       <ul>
         <li>
-          When using Google Sign-In, you agree to comply with Google&apos;s Terms of Service and Acceptable Use Policies.
+          When using Google Sign-In or Google APIs, you agree to comply with the{" "}
+          <a href="https://developers.google.com/terms" target="_blank" rel="noreferrer">
+            Google APIs Terms of Service
+          </a>{" "}
+          and Google&apos;s Acceptable Use Policies.
         </li>
         <li>
           Our handling of information received through Google APIs complies strictly with the{" "}
@@ -113,6 +116,7 @@ export default function TermsPage() {
         <li>Reverse engineer, decompile, disassemble, or derive source code from {c.product}.</li>
         <li>Bypass platform rate limits, security barriers, or tenant isolation controls.</li>
         <li>Use automated scripts or scrapers to harvest data without authorization.</li>
+        <li>Use the Service or any connected Google APIs to generate, process, store, or distribute AI-generated Non-Consensual Intimate Imagery (AI NCII), illegal media, harassment, or deceptive spam.</li>
         <li>Resell, sublicense, or rent the platform to third parties without an authorized Partner / Agency Agreement.</li>
       </ul>
 

@@ -1,1 +1,1 @@
-export { default, metadata, dynamic } from "../terms/page"
+export { default, metadata } from "../terms/page"

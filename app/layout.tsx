@@ -28,7 +28,10 @@ export const metadata: Metadata = {
     apple: [{ url: "/icons/zkwaconnect-icon-192.png", sizes: "192x192" }],
   },
   manifest: "/icons/manifest.webmanifest",
-  robots: { index: false, follow: false },
+  robots: { index: true, follow: true },
+  verification: process.env.GOOGLE_SITE_VERIFICATION
+    ? { google: process.env.GOOGLE_SITE_VERIFICATION }
+    : undefined,
 }
 
 export default function RootLayout({

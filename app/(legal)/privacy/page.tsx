@@ -1,7 +1,6 @@
 import type { Metadata } from "next"
 import { LegalPage, company } from "@/components/LegalPage"
 
-export const dynamic = "force-dynamic"
 export const metadata: Metadata = {
   title: "Privacy Policy · ZKWAConnect (WhatsApp Business API Platform)",
   description: "Official Privacy Policy and Google API Services User Data Policy disclosure for ZKWAConnect by Zkandhavel Infotech Private Limited.",
@@ -48,7 +47,12 @@ export default function PrivacyPage() {
           <strong>Messaging &amp; Communication Data:</strong> Inbound and outbound WhatsApp messages, multimedia attachments (images, audio, PDF documents), interactive button responses, and template variables processed via the Meta Cloud API.
         </li>
         <li>
-          <strong>Google Account &amp; OAuth Data:</strong> When you use Google Sign-In or connect Google services (such as Google Sheets integration), we receive basic profile information (name, email address, profile picture) and authorization tokens granted during consent.
+          <strong>Google Account &amp; OAuth Data:</strong> When you use Google Sign-In or connect optional Google integrations, we receive only the minimum data permitted by your consent:
+          <ul>
+            <li><strong>Google Sign-In (<code>openid</code>, <code>email</code>, <code>profile</code>):</strong> Your verified email address, display name, and profile picture strictly for authentication and workspace login.</li>
+            <li><strong>Google Ads Reporting (<code>https://www.googleapis.com/auth/adwords</code>):</strong> When explicitly authorized by a workspace administrator in Integrations, OAuth tokens and authorized Google Ads customer IDs/campaign metrics solely to display unified ad-to-WhatsApp ROI dashboards inside your workspace.</li>
+            <li><strong>Google Sheets Integration:</strong> When explicitly authorized, spreadsheet rows solely to sync opted-in WhatsApp contacts and log campaign delivery statuses.</li>
+          </ul>
         </li>
         <li>
           <strong>Technical Telemetry:</strong> IP addresses, browser user-agents, device fingerprints, session timestamps, and audit event logs to safeguard platform integrity.
@@ -70,26 +74,36 @@ export default function PrivacyPage() {
       <h3>4.1 Specific Use of Google User Data</h3>
       <ul>
         <li>
-          <strong>Authentication (Google Single Sign-On):</strong> We use your Google email address and public profile name strictly to verify your identity, create your user session, and associate you with your authorized workspace.
+          <strong>Authentication (Google Single Sign-On):</strong> We use your Google email address and public profile name strictly to verify your identity, create your authenticated session, and associate you with your authorized {c.product} workspace.
+        </li>
+        <li>
+          <strong>Google Ads Analytics &amp; Reporting:</strong> If you connect a Google Ads account, we fetch campaign performance metrics solely to display your own advertising reports inside your private {c.product} workspace and partner dashboards.
         </li>
         <li>
           <strong>Productivity Integrations (Google Sheets / Workspace):</strong> If you explicitly authorize our Google Sheets integration, we read or append rows solely to synchronize WhatsApp contacts, trigger approved template dispatches, and log message delivery statuses as instructed by your automation workflows.
         </li>
       </ul>
 
-      <h3>4.2 Strict Protections for Google User Data</h3>
+      <h3>4.2 Strict Protections, Retention &amp; Revocation for Google User Data</h3>
       <ul>
         <li>
-          We do <strong>NOT</strong> sell Google user data to any third party, broker, or advertising network.
+          We do <strong>NOT</strong> sell, rent, or transfer Google user data to any third party, data broker, or external advertising network.
         </li>
         <li>
-          We do <strong>NOT</strong> use Google user data to serve personalized, targeted, or interest-based advertisements.
+          We do <strong>NOT</strong> use Google user data to serve third-party personalized, targeted, or interest-based advertisements.
         </li>
         <li>
-          We do <strong>NOT</strong> use or transfer Google user data to train generalized artificial intelligence (AI) or machine learning (ML) models.
+          We do <strong>NOT</strong> use or transfer Google user data to train generalized artificial intelligence (AI) or machine learning (ML) models, nor do we use Google APIs for generating, processing, or distributing AI-generated Non-Consensual Intimate Imagery (AI NCII) or any prohibited media.
         </li>
         <li>
-          <strong>Human Access Restrictions:</strong> No humans at {c.name} have access to your raw Google account data unless: (1) you have provided explicit permission for troubleshooting, (2) it is necessary for security investigations (such as preventing abuse), or (3) required by applicable law.
+          <strong>Encrypted Storage &amp; Revocation:</strong> Any Google OAuth refresh tokens stored for optional workspace integrations are encrypted at rest with AES-256-GCM. You may disconnect integrations inside Workspace Settings or revoke {c.product}&apos;s access at any time from your{" "}
+          <a href="https://myaccount.google.com/permissions" target="_blank" rel="noreferrer">
+            Google Account Permissions
+          </a>
+          {" "}page; stored tokens are purged immediately upon disconnect and all account records are deleted within 30 days of an account deletion request.
+        </li>
+        <li>
+          <strong>Human Access Restrictions:</strong> No humans at {c.name} have access to your raw Google account data unless: (1) you have provided explicit permission for support troubleshooting, (2) it is necessary for security investigations (such as preventing abuse), or (3) required by applicable law.
         </li>
       </ul>
 

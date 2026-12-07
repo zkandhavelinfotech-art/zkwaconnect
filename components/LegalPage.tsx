@@ -12,7 +12,7 @@ export function company() {
     grievance: process.env.GRIEVANCE_OFFICER || "Grievance Officer, Zkandhavel Infotech Private Limited",
     jurisdiction: process.env.LEGAL_JURISDICTION || "Chennai, Tamil Nadu, India",
     product: "ZKWAConnect",
-    tagline: "Official WhatsApp Business API Platform & AI Customer Engagement Gateway",
+    tagline: "Official WhatsApp Business API Platform & CRM Engagement Gateway",
     site: (process.env.APP_URL || "https://zkwaconnect.in").replace(/\/+$/, ""),
     appDomain: "zkwaconnect.in",
   }
@@ -21,8 +21,8 @@ export function company() {
 export const EFFECTIVE_DATE = "26 November 2026"
 
 const links = [
-  ["Privacy Policy", "/privacy-policy"],
-  ["Terms of Service", "/terms-of-service"],
+  ["Privacy Policy", "/privacy"],
+  ["Terms of Service", "/terms"],
   ["Refund & Cancellation", "/refund-policy"],
   ["Data Deletion", "/data-deletion"],
 ]
