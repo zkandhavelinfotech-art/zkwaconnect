@@ -10,7 +10,7 @@ import { z } from "zod"
 import { prisma } from "@/lib/db/prisma"
 import { DEFAULT_PLAN_FEATURES, toFeatureJson } from "@/lib/billing/features"
 import { mysqlConnectionFailure, parseMysqlConnectionString, serverDatabaseSettings, testMysqlConnection, type MySqlConnectionInput } from "@/lib/db/mysql-connection"
-import { configuredSetupToken, hasValidSetupToken } from "@/lib/setup/installer-auth"
+import { configuredSetupToken, hasValidSetupToken, normalizeEnvSecret, safeEqualSecret } from "@/lib/setup/installer-auth"
 
 export const runtime = "nodejs"
 export const dynamic = "force-dynamic"
@@ -30,7 +30,7 @@ const ownerInput = z.object({
 })
 
 function configuredOwnerPassword() {
-  const password = process.env.SUPER_ADMIN_PASSWORD || ""
+  const password = normalizeEnvSecret(process.env.SUPER_ADMIN_PASSWORD)
   return password.length >= 12 && password.length <= 200 && !/(replace|example|changeme|your)/i.test(password) ? password : ""
 }
 
@@ -99,7 +99,7 @@ async function createInitialPlatform(db: PrismaClient, input: z.infer<typeof own
 export async function GET() {
   const setupKeyConfigured = Boolean(configuredSetupToken())
   const ownerDefaults = {
-    name: (process.env.OWNER_NAME || "").trim(),
+    name: (process.env.OWNER_NAME || process.env.SUPER_ADMIN_NAME || "").trim(),
     email: (process.env.SUPER_ADMIN_EMAIL || "").trim(),
   }
   const superAdminPasswordConfigured = Boolean(configuredOwnerPassword())
@@ -131,9 +131,14 @@ export async function POST(request: NextRequest) {
     const input = setupInput.parse(await request.json())
     const tokenAuthorized = hasValidSetupToken(input.installationKey || "")
     const configuredPassword = configuredOwnerPassword()
-    const passwordAuthorized = Boolean(configuredPassword && input.password && input.password.length === configuredPassword.length && crypto.timingSafeEqual(Buffer.from(input.password), Buffer.from(configuredPassword)))
+    const rawInputPassword = input.password || ""
+    const normalizedInputPassword = normalizeEnvSecret(rawInputPassword)
+    const passwordAuthorized = Boolean(
+      configuredPassword &&
+      (safeEqualSecret(rawInputPassword, configuredPassword) || safeEqualSecret(normalizedInputPassword, configuredPassword))
+    )
     if (!tokenAuthorized && !passwordAuthorized) return NextResponse.json({ error: configuredPassword
-      ? "Enter the Super Admin password configured on this server, or provide its current installation key."
+      ? "The Installation Key or Super Admin Password does not match the values currently loaded on the GoDaddy server. Verify INITIAL_SETUP_TOKEN / SUPER_ADMIN_PASSWORD in GoDaddy Environment Variables (without extra quotes) and restart Node.js."
       : "Set a protected SUPER_ADMIN_PASSWORD in GoDaddy or configure the current INITIAL_SETUP_TOKEN before creating the owner." }, { status: 403 })
     const serverDatabase = serverDatabaseSettings()
     let database: MySqlConnectionInput | null = input.database ? { ...input.database, password: input.database.password || serverDatabase.password } : null
@@ -152,11 +157,11 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ error: failure.message, databaseStatus: failure.status }, { status: 503 })
     }
     const owner = ownerInput.safeParse({
-      name: input.name || process.env.OWNER_NAME || "",
+      name: input.name || process.env.OWNER_NAME || process.env.SUPER_ADMIN_NAME || "",
       email: input.email || process.env.SUPER_ADMIN_EMAIL || "",
       // Prefer a password typed in the form; otherwise consume the protected
       // server environment value without returning it to the browser.
-      password: input.password || configuredOwnerPassword(),
+      password: normalizedInputPassword || configuredPassword,
     })
     if (!owner.success) return NextResponse.json({ error: owner.error.issues[0]?.message || "Enter valid owner details and a password of at least 12 characters." }, { status: 400 })
 
