@@ -1,10 +1,21 @@
+const LOCAL_ORIGIN_RE = /^https?:\/\/(localhost|127\.0\.0\.1|(?:[a-z0-9-]+\.)*zkwaconnect\.local)(:\d+)?$/i
+
+function isLocalUrl(value: string | undefined): boolean {
+  if (!value) return false
+  try {
+    return LOCAL_ORIGIN_RE.test(new URL(value).origin)
+  } catch {
+    return false
+  }
+}
+
 export function googleRedirectUri(origin: string) {
   const configuredRedirect = process.env.GOOGLE_OAUTH_REDIRECT_URI?.trim()
   const configuredRedirects = (process.env.GOOGLE_OAUTH_REDIRECT_URIS || "")
     .split(",").map(value => value.trim()).filter(Boolean)
   const registeredRedirects = [...new Set([...configuredRedirects, ...(configuredRedirect ? [configuredRedirect] : [])])]
   const callbackPath = "/api/auth/callback/google"
-  const local = /^https?:\/\/(localhost|127\.0\.0\.1|(?:[a-z0-9-]+\.)*zkwaconnect\.local)(:\d+)?$/i.test(origin)
+  const local = LOCAL_ORIGIN_RE.test(origin)
   if (local) {
     const localUrl = new URL(origin)
     // Google permits plain HTTP for loopback development. Proxy headers can
@@ -24,8 +35,9 @@ export function googleRedirectUri(origin: string) {
     catch { return false }
   })
   if (matchingHostRedirect) return matchingHostRedirect
-  if (configuredRedirect) return configuredRedirect.replace(/\/+$/, "")
-  const configured = process.env.APP_URL || "https://zkwaconnect.in"
+  if (configuredRedirect && !isLocalUrl(configuredRedirect)) return configuredRedirect.replace(/\/+$/, "")
+  const publicAppUrl = process.env.APP_URL && !isLocalUrl(process.env.APP_URL) ? process.env.APP_URL : ""
+  const configured = publicAppUrl || origin || "https://zkwaconnect.in"
   return `${configured.replace(/\/+$/, "")}${callbackPath}`
 }
 
@@ -40,5 +52,7 @@ export function googleAppOrigin(origin: string) {
     try { return new URL(value).origin === origin }
     catch { return false }
   })
-  return registeredOrigin ? origin : (process.env.APP_URL || origin).replace(/\/+$/, "")
+  if (registeredOrigin) return origin
+  const publicAppUrl = process.env.APP_URL && !isLocalUrl(process.env.APP_URL) ? process.env.APP_URL : ""
+  return (publicAppUrl || origin).replace(/\/+$/, "")
 }

@@ -6,6 +6,7 @@ import { graphVersion, metaRedirectUri } from "@/lib/meta/graph"
 import { popupResult } from "@/lib/meta/popup"
 import { MetaCapability, scopesForCapabilities } from "@/lib/meta/scopes"
 import { metaLoginConfig } from "@/lib/meta/config"
+import { requestOrigin, requestUrl } from "@/lib/auth/request-origin"
 
 export const runtime = "nodejs"
 
@@ -13,15 +14,16 @@ export async function GET(request: NextRequest) {
   const session = await getSession()
   const organizationId = session?.user.memberships[0]?.organizationId
   const popup = request.nextUrl.searchParams.get("popup") === "1"
+  const origin = requestOrigin(request)
   if (!organizationId)
-    return popup ? popupResult(request.nextUrl.origin, { ok: false, error: "session_expired" }, "/login")
-      : NextResponse.redirect(new URL("/login", request.url))
+    return popup ? popupResult(origin, { ok: false, error: "session_expired" }, "/login")
+      : NextResponse.redirect(requestUrl(request, "/login"))
 
   const requested = request.nextUrl.searchParams.get("returnTo") || ""
   const returnTo = (requested.startsWith("/onboarding") || requested.startsWith("/app")) && !requested.startsWith("//") ? requested.split("?")[0] : ""
   if (!metaLoginConfig().ready)
-    return popup ? popupResult(request.nextUrl.origin, { ok: false, error: "meta_config_missing" }, returnTo || "/onboarding/meta-connect")
-      : NextResponse.redirect(new URL(`${returnTo || "/onboarding/meta-connect"}?error=meta_config_missing`, request.url))
+    return popup ? popupResult(origin, { ok: false, error: "meta_config_missing" }, returnTo || "/onboarding/meta-connect")
+      : NextResponse.redirect(requestUrl(request, `${returnTo || "/onboarding/meta-connect"}?error=meta_config_missing`))
   const appId = process.env.META_APP_ID!
   const supported = new Set<MetaCapability>(["whatsapp", "instagram", "pages", "ads", "commerce"])
   const capabilities = (request.nextUrl.searchParams.get("capability") || "whatsapp")
@@ -35,7 +37,7 @@ export async function GET(request: NextRequest) {
 
   const oauthUrl = new URL(`https://www.facebook.com/${graphVersion()}/dialog/oauth`)
   oauthUrl.searchParams.set("client_id", appId)
-  oauthUrl.searchParams.set("redirect_uri", metaRedirectUri(request.nextUrl.origin))
+  oauthUrl.searchParams.set("redirect_uri", metaRedirectUri(origin))
   oauthUrl.searchParams.set("state", state)
   oauthUrl.searchParams.set("response_type", "code")
 

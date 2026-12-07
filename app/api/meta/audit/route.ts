@@ -3,6 +3,7 @@ import { getSession } from "@/lib/auth/session"
 import { prisma } from "@/lib/db/prisma"
 import { decryptMetaToken } from "@/lib/meta/token"
 import { graphVersion, metaGraph, metaRedirectUri } from "@/lib/meta/graph"
+import { requestOrigin } from "@/lib/auth/request-origin"
 import { META_SCOPES } from "@/lib/meta/scopes"
 import { requireMember } from "@/lib/auth/member"
 import { workspaceBusinessId } from "@/lib/meta/workspace-assets"
@@ -48,7 +49,7 @@ export async function GET(request: NextRequest) {
     const appSecret = env.META_APP_SECRET || ""
     const verifyToken = env.META_VERIFY_TOKEN || ""
     const configId = env.NEXT_PUBLIC_META_CONFIG_ID || ""
-    const appUrl = (env.APP_URL || env.NEXT_PUBLIC_APP_URL || request.nextUrl.origin).replace(/\/$/, "")
+    const appUrl = (env.APP_URL || env.NEXT_PUBLIC_APP_URL || requestOrigin(request)).replace(/\/$/, "")
 
     // 1. App configuration checks
     const appConfig = {

@@ -4,12 +4,13 @@ import { prisma } from "@/lib/db/prisma"
 import { encryptMetaToken } from "@/lib/meta/token"
 import { graphVersion } from "@/lib/meta/graph"
 import { instagramAppId, instagramAppSecret, instagramRedirectUri } from "@/lib/instagram/oauth"
+import { requestOrigin, requestUrl } from "@/lib/auth/request-origin"
 
 export const runtime = "nodejs"
 
 function returnTo(request: NextRequest, error?: string, warning?: string) {
   const path = request.cookies.get("zk_ig_login_return")?.value || "/app/meta-account"
-  const target = new URL(path.startsWith("/app/") && !path.startsWith("//") ? path : "/app/meta-account", request.url)
+  const target = requestUrl(request, path.startsWith("/app/") && !path.startsWith("//") ? path : "/app/meta-account")
   if (error) target.searchParams.set("instagram_error", error.slice(0, 180))
   else target.searchParams.set("instagram", "connected")
   if (warning) target.searchParams.set("instagram_warning", warning.slice(0, 180))
@@ -45,7 +46,7 @@ export async function GET(request: NextRequest) {
   if (!code || !clientId || !clientSecret) return returnTo(request, "instagram_login_configuration_missing")
 
   try {
-    const redirectUri = instagramRedirectUri(request.nextUrl.origin)
+    const redirectUri = instagramRedirectUri(requestOrigin(request))
     const exchange = await fetch("https://api.instagram.com/oauth/access_token", {
       method: "POST", headers: { "Content-Type": "application/x-www-form-urlencoded" },
       body: new URLSearchParams({ client_id: clientId, client_secret: clientSecret, grant_type: "authorization_code", redirect_uri: redirectUri, code }),

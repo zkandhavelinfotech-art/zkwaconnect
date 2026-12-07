@@ -4,6 +4,7 @@ import { prisma } from "@/lib/db/prisma"
 import { metaRedirectUri } from "@/lib/meta/graph"
 import { exchangeCode, exchangeForLongLived, saveMetaConnection } from "@/lib/meta/connection"
 import { popupResult } from "@/lib/meta/popup"
+import { requestOrigin, requestUrl } from "@/lib/auth/request-origin"
 
 export const runtime = "nodejs"
 
@@ -13,12 +14,12 @@ function safePath(value: string | undefined) {
 
 function returnToSetup(request: NextRequest, error?: string, reason?: string | null) {
   const back = safePath(request.cookies.get("meta_oauth_return")?.value)
-  const target = new URL(back || (error ? "/onboarding/meta-connect" : "/onboarding/waba-setup"), request.url)
+  const target = requestUrl(request, back || (error ? "/onboarding/meta-connect" : "/onboarding/waba-setup"))
   if (error) target.searchParams.set("error", error)
   if (reason) target.searchParams.set("reason", reason.slice(0, 200))
   // Popup logins report back to the opening tab instead of navigating.
   const response = request.cookies.get("meta_oauth_popup")?.value === "1"
-    ? popupResult(request.nextUrl.origin, { ok: !error, error, reason: reason?.slice(0, 200) || null }, `${target.pathname}${target.search}`)
+    ? popupResult(requestOrigin(request), { ok: !error, error, reason: reason?.slice(0, 200) || null }, `${target.pathname}${target.search}`)
     : NextResponse.redirect(target)
   for (const name of ["meta_oauth_state", "meta_oauth_return", "meta_oauth_popup"]) {
     response.cookies.set(name, "", { httpOnly: true, secure: process.env.NODE_ENV === "production", sameSite: "lax", maxAge: 0, path: "/" })
@@ -49,7 +50,7 @@ export async function GET(request: NextRequest) {
   if (consumed.count !== 1) return returnToSetup(request, "oauth_state_expired")
 
   try {
-    const short = await exchangeCode(code, metaRedirectUri(request.nextUrl.origin))
+    const short = await exchangeCode(code, metaRedirectUri(requestOrigin(request)))
     const longLived = await exchangeForLongLived(short.accessToken)
     await saveMetaConnection(storedState.organizationId, { accessToken: longLived.accessToken, expiresIn: longLived.expiresIn ?? 5_184_000 })
     return returnToSetup(request)

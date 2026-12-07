@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server"
 import { prisma } from "@/lib/db/prisma"
 import { createSession, setActiveWorkspace } from "@/lib/auth/session"
 import { googleAppOrigin, googleRedirectUri } from "@/lib/auth/google-oauth"
+import { requestOrigin } from "@/lib/auth/request-origin"
 import { createWorkspace } from "@/lib/workspaces"
 
 export const runtime = "nodejs"
@@ -48,7 +49,7 @@ function businessRegistrationUrl(appOrigin: string, email: string, name: string,
 // GET /api/auth/callback/google
 // Handles Google OAuth 2.0 authorization code exchange and auto-provisions session and workspace.
 export async function GET(request: NextRequest) {
-  const origin = request.nextUrl.origin
+  const origin = requestOrigin(request)
   const appOrigin = googleAppOrigin(origin)
   const code = request.nextUrl.searchParams.get("code")
   const error = request.nextUrl.searchParams.get("error")

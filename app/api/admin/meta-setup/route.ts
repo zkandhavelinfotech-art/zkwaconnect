@@ -5,6 +5,7 @@ import { getSession } from "@/lib/auth/session"
 import { prisma } from "@/lib/db/prisma"
 import { decryptMetaToken } from "@/lib/meta/token"
 import { metaRedirectUri } from "@/lib/meta/graph"
+import { requestOrigin } from "@/lib/auth/request-origin"
 import { isWabaSubscribed } from "@/lib/meta/waba"
 import { META_SCOPES } from "@/lib/meta/scopes"
 import { canWriteEnvFile, updateEnvFile } from "@/lib/admin/env-file"
@@ -43,7 +44,8 @@ export async function GET(request: NextRequest) {
   const appId = env.META_APP_ID || ""
   const appSecret = env.META_APP_SECRET || ""
   const verifyToken = env.META_VERIFY_TOKEN || ""
-  const publicUrl = (env.APP_URL || env.NEXT_PUBLIC_APP_URL || request.nextUrl.origin).replace(/\/$/, "")
+  const reqOrigin = requestOrigin(request)
+  const publicUrl = (env.APP_URL || env.NEXT_PUBLIC_APP_URL || reqOrigin).replace(/\/$/, "")
   const callbackUrl = `${publicUrl}/api/webhooks/whatsapp`
   const redirectUri = env.META_OAUTH_REDIRECT_URI || metaRedirectUri(publicUrl)
 
@@ -154,8 +156,8 @@ export async function GET(request: NextRequest) {
     step: 3,
     title: "OAuth redirect URI",
     status: redirectUri.startsWith("https://") ? "info" : "warn",
-    detail: /^https?:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/.test(request.nextUrl.origin)
-      ? `Testing on this computer: Facebook returns to ${request.nextUrl.origin}/api/meta/oauth/callback (Meta allows localhost while the app is in Development mode). Add ${redirectUri} for the live site.`
+    detail: /^https?:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/.test(reqOrigin)
+      ? `Testing on this computer: Facebook returns to ${reqOrigin}/api/meta/oauth/callback (Meta allows localhost while the app is in Development mode). Add ${redirectUri} for the live site.`
       : redirectUri.startsWith("https://")
       ? "Meta can't report this — add it under Facebook Login for Business → Settings → Valid OAuth Redirect URIs."
       : "Meta only accepts https:// redirect URIs for live apps. Set APP_URL or META_OAUTH_REDIRECT_URI to your public https address.",

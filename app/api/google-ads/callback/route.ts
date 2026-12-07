@@ -2,11 +2,12 @@ import crypto from "node:crypto"
 import { NextRequest, NextResponse } from "next/server"
 import { prisma } from "@/lib/db/prisma"
 import { saveGoogleAdsConnection } from "@/lib/google-ads/api"
+import { requestOrigin, requestUrl } from "@/lib/auth/request-origin"
 
 export const runtime = "nodejs"
 
 function done(request: NextRequest, error?: string) {
-  const response = NextResponse.redirect(new URL(`/app/integrations?${error ? `google_ads_error=${encodeURIComponent(error)}` : "google_ads_connected=1"}`, request.url))
+  const response = NextResponse.redirect(requestUrl(request, `/app/integrations?${error ? `google_ads_error=${encodeURIComponent(error)}` : "google_ads_connected=1"}`))
   response.cookies.set("google_ads_oauth_state", "", { httpOnly: true, secure: process.env.NODE_ENV === "production", sameSite: "lax", maxAge: 0, path: "/" })
   return response
 }
@@ -26,7 +27,7 @@ export async function GET(request: NextRequest) {
   if (!clientId || !clientSecret) return done(request, "oauth_config_missing")
   try {
     const body = new URLSearchParams({ code, client_id: clientId, client_secret: clientSecret,
-      redirect_uri: process.env.GOOGLE_ADS_OAUTH_REDIRECT_URI?.trim() || `${request.nextUrl.origin}/api/google-ads/callback`, grant_type: "authorization_code" })
+      redirect_uri: process.env.GOOGLE_ADS_OAUTH_REDIRECT_URI?.trim() || `${requestOrigin(request)}/api/google-ads/callback`, grant_type: "authorization_code" })
     const exchange = await fetch("https://oauth2.googleapis.com/token", { method: "POST", headers: { "Content-Type": "application/x-www-form-urlencoded" }, body, cache: "no-store" })
     const tokens = await exchange.json() as { access_token?: string; refresh_token?: string; error?: string }
     if (!exchange.ok || !tokens.access_token) return done(request, tokens.error || "token_exchange_failed")

@@ -13,8 +13,8 @@ export function company() {
     jurisdiction: process.env.LEGAL_JURISDICTION || "Chennai, Tamil Nadu, India",
     product: "ZKWAConnect",
     tagline: "Official WhatsApp Business API Platform & AI Customer Engagement Gateway",
-    site: (process.env.APP_URL || "https://watsapp.zkwaconnect.in").replace(/\/+$/, ""),
-    appDomain: "watsapp.zkwaconnect.in",
+    site: (process.env.APP_URL || "https://zkwaconnect.in").replace(/\/+$/, ""),
+    appDomain: "zkwaconnect.in",
   }
 }
 

@@ -2,6 +2,7 @@ import crypto from "node:crypto"
 import { NextRequest, NextResponse } from "next/server"
 import { z } from "zod"
 import { googleRedirectUri } from "@/lib/auth/google-oauth"
+import { requestOrigin, requestUrl } from "@/lib/auth/request-origin"
 import { LIMITS, ThrottleError, assertNotLocked, clientIp, recordFailure } from "@/lib/auth/throttle"
 import { verifyTurnstile } from "@/lib/auth/turnstile"
 
@@ -55,7 +56,7 @@ function cookieOptions(request: NextRequest) {
 function authorization(request: NextRequest, returnTo: string, mode: "login" | "signup") {
   const clientId = process.env.GOOGLE_CLIENT_ID || process.env.NEXT_PUBLIC_GOOGLE_CLIENT_ID
   if (!clientId) return null
-  const redirectUri = googleRedirectUri(request.nextUrl.origin)
+  const redirectUri = googleRedirectUri(requestOrigin(request))
   const state = Buffer.from(JSON.stringify({ nonce: crypto.randomBytes(16).toString("hex"), returnTo, mode })).toString("base64url")
   const url = new URL("https://accounts.google.com/o/oauth2/v2/auth")
   url.searchParams.set("client_id", clientId)
@@ -73,7 +74,7 @@ export async function GET(request: NextRequest) {
   const requested = request.nextUrl.searchParams.get("returnTo") || "/app/dashboard"
   const returnTo = requested.startsWith("/") && !requested.startsWith("//") ? requested : "/app/dashboard"
   const auth = authorization(request, returnTo, "login")
-  if (!auth) return NextResponse.redirect(new URL("/login?error=Google+Sign-In+is+not+configured", request.url))
+  if (!auth) return NextResponse.redirect(requestUrl(request, "/login?error=Google+Sign-In+is+not+configured"))
   const response = NextResponse.redirect(auth.url)
   response.cookies.set("zk_google_oauth_state", auth.state, cookieOptions(request))
   return response

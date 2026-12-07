@@ -3,6 +3,7 @@ import { NextRequest, NextResponse } from "next/server"
 import { requireMember } from "@/lib/auth/member"
 import { prisma } from "@/lib/db/prisma"
 import { instagramAppId, instagramRedirectUri } from "@/lib/instagram/oauth"
+import { requestOrigin, requestUrl } from "@/lib/auth/request-origin"
 
 export const runtime = "nodejs"
 
@@ -12,7 +13,7 @@ export async function GET(request: NextRequest) {
   try {
     const { organizationId } = await requireMember({ manager: true })
     const clientId = instagramAppId()
-    if (!clientId) return NextResponse.redirect(new URL(`${returnTo}?instagram_error=instagram_login_not_configured`, request.url))
+    if (!clientId) return NextResponse.redirect(requestUrl(request, `${returnTo}?instagram_error=instagram_login_not_configured`))
 
     const state = crypto.randomBytes(32).toString("hex")
     const stateHash = crypto.createHash("sha256").update(state).digest("hex")
@@ -20,7 +21,7 @@ export async function GET(request: NextRequest) {
 
     const url = new URL("https://www.instagram.com/oauth/authorize")
     url.searchParams.set("client_id", clientId)
-    url.searchParams.set("redirect_uri", instagramRedirectUri(request.nextUrl.origin))
+    url.searchParams.set("redirect_uri", instagramRedirectUri(requestOrigin(request)))
     url.searchParams.set("response_type", "code")
     url.searchParams.set("scope", "instagram_business_basic,instagram_business_manage_messages")
     url.searchParams.set("state", state)
@@ -32,6 +33,6 @@ export async function GET(request: NextRequest) {
     return response
   } catch (error) {
     const status = (error as { status?: number }).status
-    return NextResponse.redirect(new URL(`${returnTo}?instagram_error=${status === 403 ? "workspace_manager_required" : "sign_in_required"}`, request.url))
+    return NextResponse.redirect(requestUrl(request, `${returnTo}?instagram_error=${status === 403 ? "workspace_manager_required" : "sign_in_required"}`))
   }
 }
