@@ -1,4 +1,8 @@
 "use client"
+
+import { createContext, useContext } from "react"
+
+const InsideAppShellContext = createContext(false)
 import { useState, useEffect, useRef } from "react"
 import { useRouter, usePathname } from "next/navigation"
 import Link from "next/link"
@@ -164,6 +168,11 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
     setFlyout(null)
   }
 
+  const insideAppShell = useContext(InsideAppShellContext)
+  if (insideAppShell) {
+    return <>{children}</>
+  }
+
   if (!ready) return (
     <div style={{
       minHeight: "100vh", background: "#075E54", display: "flex",
@@ -180,6 +189,7 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
   const flyoutGroup = flyout ? NAV.find(group => group.id === flyout.id) : undefined
 
   return (
+    <InsideAppShellContext.Provider value={true}>
     <div className={`zk-shell${compact ? " is-rail" : ""}`}>
       <style>{`
         .zk-shell{display:flex;min-height:100vh;font-family:"DM Sans",sans-serif;background-color:#efeae2;
@@ -216,13 +226,13 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
         .zk-flyout a:hover{background:#f0f2f5}
         .zk-flyout a.active{background:#dcf8c6;color:#054640;font-weight:700}
         .zk-collapse{border:1px solid rgba(255,255,255,.18);background:rgba(0,0,0,.14);color:#fff;border-radius:8px;width:30px;height:30px;cursor:pointer;flex-shrink:0}
-        .zk-topbar{background:#008069;padding:0 20px;height:56px;display:flex;align-items:center;
-          justify-content:space-between;gap:16px;position:sticky;top:0;z-index:40;box-shadow:0 2px 8px rgba(0,64,52,.25)}
+        .zk-topbar{background:#008069;padding:8px 20px;min-height:56px;display:flex;align-items:center;
+          justify-content:space-between;gap:12px;flex-wrap:wrap;position:sticky;top:0;z-index:40;box-shadow:0 2px 8px rgba(0,64,52,.25)}
         .zk-burger{display:none;border:1px solid rgba(255,255,255,.3);background:rgba(255,255,255,.12);border-radius:8px;width:36px;height:36px;font-size:17px;cursor:pointer;color:#fff}
         .zk-content h1{color:#054640 !important}
         .zk-content > div > section, .zk-content section[style*="border"]{border-radius:12px !important;box-shadow:0 1px 3px rgba(11,20,26,.08)}
         .zk-overlay{display:none}
-        .zk-content{flex:1;padding:24px 28px;max-width:1400px;width:100%}
+        .zk-content{flex:1;min-width:0;padding:24px 28px;max-width:1400px;width:100%}
         @media(max-width:900px){
           .zk-sidebar,.is-rail .zk-sidebar{transform:translateX(-100%);width:248px}
           .zk-sidebar.open{transform:none}
@@ -586,5 +596,6 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
       </div>
       {me?.user.isPlatformAdmin && <WorkspaceCreatorModal isOpen={createWorkspaceOpen} onClose={() => setCreateWorkspaceOpen(false)} />}
     </div>
+    </InsideAppShellContext.Provider>
   )
 }

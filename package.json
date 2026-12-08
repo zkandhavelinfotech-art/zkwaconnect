@@ -6,7 +6,7 @@
     "dev": "node scripts/start-dev.js",
     "tunnel": "npx cloudflared tunnel --url http://localhost:3002",
     "postinstall": "node scripts/postinstall.mjs",
-    "build": "prisma generate && next build",
+    "build": "node scripts/clean-next-build.mjs && prisma generate && next build",
     "start": "node server.js",
     "lint": "next lint",
     "typecheck": "tsc --noEmit",

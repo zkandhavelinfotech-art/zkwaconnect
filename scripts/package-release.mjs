@@ -40,6 +40,9 @@ const localNextDir = path.join(rootDir, ".next")
 const packageDatabaseUrl = "mysql://build:build@127.0.0.1:3306/build"
 console.log("⚙️  Building optimized MySQL production bundle before packaging...")
 try {
+  execSync("node scripts/clean-next-build.mjs", {
+    stdio: "inherit", cwd: rootDir,
+  })
   execSync("npx prisma generate --schema prisma/schema.mysql.prisma", {
     stdio: "inherit", cwd: rootDir, env: { ...process.env, DATABASE_URL: packageDatabaseUrl },
   })

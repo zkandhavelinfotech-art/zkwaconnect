@@ -34,6 +34,16 @@ check(!/META_VERIFY_TOKEN\s*\|\|/.test(canonicalWebhook), "Canonical webhook mus
 const audienceSource = read("lib/meta/audiences.ts")
 check(!/syntheticId|simulate success|approximateCount:\s*450000/.test(audienceSource), "Audience operations must not fabricate Meta audience IDs or counts.")
 
+const rootLayoutSource = read("app/layout.tsx")
+check(!/^\s*["']use client["']/.test(rootLayoutSource), "Root app/layout.tsx must remain a Server Component.")
+check(rootLayoutSource.includes("<html") && rootLayoutSource.includes("globals.css"), "Root app/layout.tsx must render <html> and import globals.css.")
+
+const appShellSource = read("app/app/layout.tsx")
+check(appShellSource.includes("InsideAppShellContext"), "app/app/layout.tsx must guard against nested AppLayout shells.")
+
+const airoConfig = read(".airo/config.json")
+check(airoConfig.includes("clean-next-build.mjs"), ".airo/config.json buildCommand must clear stale .next caches before building.")
+
 try {
   assert.equal(failures.length, 0, failures.join("\n"))
   console.log("Release safety checks passed.")
