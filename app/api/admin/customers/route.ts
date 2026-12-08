@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server"
 import { forgetPlanCache, planState } from "@/lib/billing/limits"
 import { z } from "zod"
-import { prisma }        from "@/lib/db/prisma"
+import { insensitive, prisma } from "@/lib/db/prisma"
 import { getSession }    from "@/lib/auth/session"
 import { createGstInvoice } from "@/lib/billing/invoices"
 import { hashPassword } from "@/lib/auth/password"
@@ -25,8 +25,8 @@ export async function GET(req: Request) {
 
     const where: any = q ? {
       OR: [
-        { name:  { contains: q, mode: "insensitive" } },
-        { email: { contains: q, mode: "insensitive" } },
+        { name:  { contains: q, ...insensitive() } },
+        { email: { contains: q, ...insensitive() } },
       ]
     } : {}
 

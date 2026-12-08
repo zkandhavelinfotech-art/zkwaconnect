@@ -48,6 +48,18 @@ for (const mysqlSafeFile of ["lib/billing/limits.ts", "lib/billing/messaging.ts"
   check(read(mysqlSafeFile).includes("isMysqlDatabase"), `${mysqlSafeFile} must handle MySQL queries without PostgreSQL-only casts or jsonb operators.`)
 }
 
+const tsSource = [...files(path.join(root, "app")), ...files(path.join(root, "lib"))]
+  .filter(file => (file.endsWith(".ts") || file.endsWith(".tsx")) && !file.endsWith(path.join("lib", "db", "prisma.ts")))
+  .map(file => fs.readFileSync(file, "utf8"))
+  .join("\n")
+check(!/mode:\s*["']insensitive["']/.test(tsSource), "Use insensitive() from lib/db/prisma.ts instead of literal mode: 'insensitive' so MySQL queries do not fail.")
+
+const adsSource = read("app/api/meta/ads/route.ts")
+check(!/whatsappClicks:\s*320/.test(adsSource), "Meta Ads edit fallback must not inject fabricated whatsappClicks metrics.")
+
+const adsCreateSource = read("app/api/meta/ads/create/route.ts")
+check(!adsCreateSource.includes("http://fb.me/"), "Lead Form creatives must use https://fb.me/.")
+
 try {
   assert.equal(failures.length, 0, failures.join("\n"))
   console.log("Release safety checks passed.")

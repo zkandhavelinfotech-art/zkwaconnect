@@ -5,6 +5,8 @@ import { MAX_DELAY_MINUTES, type FlowGraph, type FlowNode } from "@/lib/flows/ty
 import { readPath, safeFetch } from "@/lib/flows/safe-fetch"
 import { buildTemplateMessage } from "@/lib/whatsapp/template-media"
 import { autoAssignConversation } from "@/lib/inbox/automation"
+import { getMetaAccessToken } from "@/lib/onboarding/context"
+import { metaGraph } from "@/lib/meta/graph"
 
 const MAX_STEPS = 25
 const STATE_TTL_MS = 24 * 60 * 60 * 1000
@@ -458,8 +460,20 @@ export async function handleInboundMessage(ctx: InboundContext): Promise<boolean
         : {}
 
       const sourceId = ctx.referral.sourceId?.trim() || ""
-      // Look up matching automation by ad/campaign ID or fallback to the first active campaign automation
-      const auto = (sourceId && automationsMap[sourceId]) || Object.values(automationsMap)[0] || null
+      let matchedCampaignId = sourceId
+      if (sourceId && !automationsMap[sourceId] && /^\d+$/.test(sourceId) && Object.keys(automationsMap).length > 1) {
+        const token = await getMetaAccessToken(ctx.organizationId).catch(() => null)
+        if (token) {
+          const adInfo = await metaGraph<{ campaign_id?: string }>(`${sourceId}?fields=campaign_id`, token).catch(() => null)
+          if (adInfo?.campaign_id && automationsMap[adInfo.campaign_id]) {
+            matchedCampaignId = adInfo.campaign_id
+          }
+        }
+      }
+      // Match by Ad ID / Campaign ID first; fall back to the first enabled automation.
+      const auto = (matchedCampaignId && automationsMap[matchedCampaignId])
+        || Object.values(automationsMap).find((item: any) => item?.autoReplyEnabled !== false)
+        || null
 
       if (auto && auto.autoReplyEnabled !== false) {
         let sentMessage = false

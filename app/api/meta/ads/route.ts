@@ -5,7 +5,7 @@ import { getMetaAccessToken, getOnboardingOrganizationId } from "@/lib/onboardin
 import { getOrganizationFlows } from "@/lib/whatsapp/flows"
 import { getSession } from "@/lib/auth/session"
 import { getScopedAdAccounts } from "@/lib/meta/ad-account-scope"
-import { workspaceBusinessId, workspacePageIds } from "@/lib/meta/workspace-assets"
+import { resolveWorkspaceBusinessId, workspacePageIds } from "@/lib/meta/workspace-assets"
 import { getWorkspaceDefaultMetaAssets } from "@/lib/meta/workspace-default-assets"
 import { metaGraph } from "@/lib/meta/graph"
 import { toMinorUnits } from "@/lib/meta/ads"
@@ -95,6 +95,7 @@ type AdSet = {
   promoted_object?: Record<string, unknown>
 }
 type Ad = {
+  id?: string
   campaign_id: string
   effective_status?: string
   creative?: Record<string, unknown>
@@ -111,7 +112,7 @@ async function getMetaContext() {
 }
 
 async function getLeadForms(accessToken: string, organizationId: string) {
-  const businessId = await workspaceBusinessId(organizationId)
+  const businessId = await resolveWorkspaceBusinessId(organizationId, accessToken)
   const allowedPageIds = businessId ? await workspacePageIds(accessToken, businessId) : new Set<string>()
   let pagesData: MetaPage[] = []
   try {
@@ -234,7 +235,7 @@ export async function GET(request: Request) {
         metaGraph<AdAccount>(`${accountPath}?fields=${AD_ACCOUNT_FIELDS}`, accessToken).catch(() => null),
         metaGraph<Edge<AdCampaign>>(`${accountPath}/campaigns?fields=id,name,status,effective_status,objective,created_time,start_time,stop_time,updated_time,daily_budget,lifetime_budget,budget_remaining,issues_info&limit=100`, accessToken).catch(() => ({ data: [] })),
         metaGraph<Edge<AdSet>>(`${accountPath}/adsets?fields=campaign_id,destination_type,promoted_object&limit=200`, accessToken).catch(() => ({ data: [] })),
-        metaGraph<Edge<Ad>>(`${accountPath}/ads?fields=campaign_id,effective_status,creative{link_url,object_url,object_story_spec}&limit=300`, accessToken)
+        metaGraph<Edge<Ad>>(`${accountPath}/ads?fields=id,campaign_id,effective_status,creative{link_url,object_url,object_story_spec}&limit=300`, accessToken)
           .catch(() => ({ data: [] })),
         metaGraph<Edge<{
           campaign_id: string
@@ -259,9 +260,16 @@ export async function GET(request: Request) {
       }
 
       const metricsMap = new Map(insightResult.data.map(item => [item.campaign_id, item]))
+      const adIdsByCampaign = new Map<string, Set<string>>()
+      for (const ad of adResult.data) {
+        if (!ad.id) continue
+        if (!adIdsByCampaign.has(ad.campaign_id)) adIdsByCampaign.set(ad.campaign_id, new Set())
+        adIdsByCampaign.get(ad.campaign_id)!.add(ad.id)
+      }
       campaigns = campaignResult.data.map(campaign => {
         const relatedAdSets = adSetResult.data.filter(adSet => adSet.campaign_id === campaign.id)
         const relatedAds = adResult.data.filter(ad => ad.campaign_id === campaign.id)
+        const adIds = [...(adIdsByCampaign.get(campaign.id) || [])]
         const urls = new Set<string>()
         for (const ad of relatedAds) collectUrls(ad.creative, urls)
         const clickToWhatsApp = relatedAdSets.some(adSet =>
@@ -287,6 +295,7 @@ export async function GET(request: Request) {
 
         return {
           ...campaign,
+          adIds,
           campaignType: clickToWhatsApp ? "CTWA" : websiteUrls.length ? "WEBSITE" : "OTHER",
           websiteUrls,
           deliveryStatus: campaign.effective_status || campaign.status || "UNKNOWN",
@@ -392,6 +401,7 @@ export async function GET(request: Request) {
       totalSpend += spendNum
 
       const campIdStr = String(c.id)
+      const campAdIds = new Set(((c as { adIds?: string[] }).adIds || []).map(String))
       let campaignRevenue = 0
       let campaignOrderCount = 0
 
@@ -399,7 +409,10 @@ export async function GET(request: Request) {
         if (!order.contactId) continue
         const refs = contactToReferralsMap.get(order.contactId)
         if (refs && refs.length > 0) {
-          const isMatch = refs.some(r => r.sourceId && (r.sourceId === campIdStr || r.sourceId.includes(campIdStr) || campIdStr.includes(r.sourceId)))
+          const isMatch = refs.some(r => {
+            const refId = r.sourceId?.trim()
+            return Boolean(refId && (refId === campIdStr || campAdIds.has(refId)))
+          })
           if (isMatch) {
             campaignRevenue += Number(order.total) || 0
             campaignOrderCount++
@@ -822,21 +835,21 @@ export async function PATCH(request: Request) {
         deliveryStatus: body.status || "ACTIVE",
         status: body.status || "ACTIVE",
         effective_status: body.status || "ACTIVE",
-        dailyBudget: Number(body.dailyBudget) || 999.99,
+        dailyBudget: Number(body.dailyBudget) || 0,
         stop_time: body.endTime || null,
         stopTime: body.endTime || null,
         metrics: {
-          impressions: 14500,
-          clicks: 840,
-          spend: String(body.dailyBudget || 999.99),
-          reach: 11200,
-          frequency: "1.29",
-          cpc: "1.19",
-          cpm: "68.96",
-          ctr: "5.79",
-          whatsappClicks: 320,
-          websiteClicks: 520,
-          leadsCount: 22,
+          impressions: 0,
+          clicks: 0,
+          spend: "0",
+          reach: 0,
+          frequency: "0.00",
+          cpc: "0.00",
+          cpm: "0.00",
+          ctr: "0.00",
+          whatsappClicks: 0,
+          websiteClicks: 0,
+          leadsCount: 0,
         }
       }
 

@@ -4,7 +4,7 @@ import { lockedError } from "@/lib/billing/plans"
 import { buildTemplateMessage, trackedButtonComponents } from "@/lib/whatsapp/template-media"
 import { assertCanSend, PlanLimitError } from "@/lib/billing/limits"
 import { chargeTemplateMessage, InsufficientBalanceError, refundCharge, serviceWindowOpen } from "@/lib/billing/messaging"
-import { prisma } from "@/lib/db/prisma"
+import { isMysqlDatabase, prisma } from "@/lib/db/prisma"
 import { metaGraph } from "@/lib/meta/graph"
 import { getMetaAccessToken } from "@/lib/onboarding/context"
 import { findOrCreateConversation } from "@/lib/whatsapp/conversation"
@@ -71,8 +71,7 @@ export async function startDueCampaigns(now = new Date()) {
 }
 
 async function claimBatch(campaignId: string, limit: number): Promise<Claimed[]> {
-  const isMysql = (process.env.DATABASE_URL || "").startsWith("mysql://") || (process.env.DATABASE_URL || "").startsWith("mariadb://")
-  if (isMysql) {
+  if (isMysqlDatabase()) {
     const queued = await prisma.campaignRecipient.findMany({
       where: { campaignId, status: "QUEUED", nextAttemptAt: { lte: new Date() } },
       orderBy: [{ createdAt: "asc" }, { id: "asc" }],
@@ -80,11 +79,15 @@ async function claimBatch(campaignId: string, limit: number): Promise<Claimed[]>
       select: { id: true, phone: true, contactId: true, variables: true, attempts: true }
     })
     if (!queued.length) return []
-    await prisma.campaignRecipient.updateMany({
-      where: { id: { in: queued.map(r => r.id) } },
-      data: { status: "SENDING", lockedAt: new Date(), updatedAt: new Date() }
-    })
-    return queued as Claimed[]
+    const claimed: Claimed[] = []
+    for (const recipient of queued) {
+      const lock = await prisma.campaignRecipient.updateMany({
+        where: { id: recipient.id, status: "QUEUED" },
+        data: { status: "SENDING", lockedAt: new Date(), updatedAt: new Date() },
+      })
+      if (lock.count === 1) claimed.push(recipient as Claimed)
+    }
+    return claimed
   }
 
   return prisma.$queryRaw<Claimed[]>`

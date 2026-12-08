@@ -134,7 +134,7 @@ export async function GET(request: NextRequest) {
       ok: true,
       service: "whatsapp-webhook-pipeline",
       status: "ONLINE",
-      version: "v4.0.6",
+      version: "5.2.0",
       heartbeatAt: new Date().toISOString(),
     })
   }
@@ -407,16 +407,30 @@ async function processMessage(
     }
   }
 
-  // Record Icebreaker tap analytics if message text matches common icebreakers
+  // Record Icebreaker tap analytics for Click-to-WhatsApp referrals or configured campaign icebreakers
   if (body) {
     const rawText = body.trim()
     const cleanLower = rawText.toLowerCase()
-    if (cleanLower.includes("hair oil") || cleanLower.includes("price") || cleanLower.includes("offer") || cleanLower.includes("track") || cleanLower.includes("order") || cleanLower.includes("consult") || cleanLower.includes("product") || cleanLower.includes("catalog") || cleanLower.includes("shop") || cleanLower.includes("स्मेरम") || cleanLower.includes("ஸ்மேரம்")) {
+    if (rawText) {
       (async () => {
         try {
+          const automationsSetting = await prisma.platformSetting.findUnique({ where: { key: `campaign_automations_${organizationId}` } }).catch(() => null)
+          const automationsMap: Record<string, { icebreakers?: unknown[] }> = automationsSetting?.value
+            ? (typeof automationsSetting.value === "string" ? JSON.parse(automationsSetting.value) : automationsSetting.value)
+            : {}
+          const configuredIcebreakers = new Set(
+            Object.values(automationsMap)
+              .flatMap(item => (Array.isArray(item?.icebreakers) ? item.icebreakers : []))
+              .filter((text): text is string => typeof text === "string")
+              .map(text => text.trim().toLowerCase())
+              .filter(Boolean),
+          )
+          const isIcebreakerTap = Boolean(message.referral) || configuredIcebreakers.has(cleanLower)
+          if (!isIcebreakerTap) return
+
           const key = `icebreaker_analytics_${organizationId}`
           const setting = await prisma.platformSetting.findUnique({ where: { key } }).catch(() => null)
-          let counts: Record<string, number> = setting?.value
+          const counts: Record<string, number> = setting?.value
             ? (typeof setting.value === "string" ? JSON.parse(setting.value) : setting.value)
             : {}
           counts[rawText] = (counts[rawText] || 0) + 1

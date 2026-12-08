@@ -1,7 +1,7 @@
 import crypto from "node:crypto"
 import { hasFeature } from "@/lib/billing/limits"
 import { Prisma } from "@/generated/prisma/client"
-import { prisma } from "@/lib/db/prisma"
+import { isMysqlDatabase, prisma } from "@/lib/db/prisma"
 import { safeFetch } from "@/lib/flows/safe-fetch"
 
 export const WEBHOOK_EVENTS = {
@@ -56,7 +56,7 @@ type Claimed = { id: string; endpointId: string; event: string; payload: Prisma.
 export async function deliverWebhooks(limit = 25) {
   await prisma.webhookDelivery.updateMany({ where: { status: "SENDING", lockedAt: { lt: new Date(Date.now() - 2 * 60_000) } }, data: { status: "PENDING", lockedAt: null } })
   
-  const isMysql = (process.env.DATABASE_URL || "").startsWith("mysql://") || (process.env.DATABASE_URL || "").startsWith("mariadb://")
+  const isMysql = isMysqlDatabase()
   let claimed: Claimed[] = []
 
   if (isMysql) {
@@ -66,12 +66,12 @@ export async function deliverWebhooks(limit = 25) {
       take: limit,
       select: { id: true, endpointId: true, event: true, payload: true, attempts: true }
     })
-    if (pending.length) {
-      await prisma.webhookDelivery.updateMany({
-        where: { id: { in: pending.map(p => p.id) } },
-        data: { status: "SENDING", lockedAt: new Date() }
+    for (const delivery of pending) {
+      const lock = await prisma.webhookDelivery.updateMany({
+        where: { id: delivery.id, status: "PENDING" },
+        data: { status: "SENDING", lockedAt: new Date() },
       })
-      claimed = pending
+      if (lock.count === 1) claimed.push(delivery)
     }
   } else {
     claimed = await prisma.$queryRaw<Claimed[]>`

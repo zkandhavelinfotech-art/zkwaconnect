@@ -177,6 +177,9 @@ function makeClient(): PrismaClient {
 export const isMysqlDatabase = () =>
   /^(mysql|mariadb):\/\//i.test(process.env.DATABASE_URL || mysqlDatabaseUrlFromEnvironment() || "")
 
+export const insensitive = (): { mode?: "insensitive" } =>
+  isMysqlDatabase() ? {} : { mode: "insensitive" }
+
 export const prisma = globalForPrisma.prisma ?? makeClient()
 if (process.env.NODE_ENV !== "production") globalForPrisma.prisma = prisma
 

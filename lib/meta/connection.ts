@@ -1,6 +1,7 @@
 import { prisma } from "@/lib/db/prisma"
 import { encryptMetaToken } from "@/lib/meta/token"
 import { graphVersion, metaGraph } from "@/lib/meta/graph"
+import { resolveWorkspaceBusinessId } from "@/lib/meta/workspace-assets"
 
 // Exchanges a Facebook Login authorization code for an access token. redirectUri is required for the
 // redirect flow and must be omitted for codes from the JavaScript SDK (Embedded Signup).
@@ -42,6 +43,8 @@ export async function saveMetaConnection(organizationId: string, token: { access
   const existing = await prisma.metaConnection.findFirst({ where: { organizationId } })
   if (existing) await prisma.metaConnection.update({ where: { id: existing.id }, data })
   else await prisma.metaConnection.create({ data: { organizationId, ...data } })
+
+  await resolveWorkspaceBusinessId(organizationId, token.accessToken).catch(() => null)
 
   const onboarding = await prisma.onboarding.findUnique({ where: { organizationId } })
   if (onboarding?.phoneVerified) {

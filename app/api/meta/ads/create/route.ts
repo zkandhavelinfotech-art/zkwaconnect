@@ -4,7 +4,7 @@ import { prisma } from "@/lib/db/prisma"
 import { getMetaAccessToken, getOnboardingOrganizationId } from "@/lib/onboarding/context"
 import { getSession } from "@/lib/auth/session"
 import { getScopedAdAccounts } from "@/lib/meta/ad-account-scope"
-import { workspaceBusinessId, workspacePageIds } from "@/lib/meta/workspace-assets"
+import { resolveWorkspaceBusinessId, workspacePageIds } from "@/lib/meta/workspace-assets"
 import { getWorkspaceDefaultMetaAssets } from "@/lib/meta/workspace-default-assets"
 import { metaGraph } from "@/lib/meta/graph"
 import { AD_TYPES, SPECIAL_CATEGORIES, buildTargeting, toMinorUnits, type AdType } from "@/lib/meta/ads"
@@ -41,7 +41,7 @@ export async function GET() {
         .catch(() => ({ data: [] as Page[] })),
       prisma.phoneNumber.findMany({ where: { status: "CONNECTED", waba: { organizationId, status: "CONNECTED" } }, select: { phoneNumber: true, displayName: true } }),
     ])
-    const businessId = await workspaceBusinessId(organizationId)
+    const businessId = await resolveWorkspaceBusinessId(organizationId, accessToken)
     const defaults = await getWorkspaceDefaultMetaAssets(organizationId)
     const allowedPageIds = businessId ? await workspacePageIds(accessToken, businessId) : new Set<string>()
     const workspacePages = pages.data.filter(page => allowedPageIds.has(page.id))
@@ -138,7 +138,7 @@ export async function POST(request: Request) {
       "me/accounts?fields=id,name,access_token,instagram_business_account{id}&limit=100",
       accessToken,
     ).catch(() => ({ data: [] as Page[] }))
-    const businessId = await workspaceBusinessId(ctx.organizationId)
+    const businessId = await resolveWorkspaceBusinessId(ctx.organizationId, accessToken)
     const allowedPageIds = businessId ? await workspacePageIds(accessToken, businessId) : new Set<string>()
     const selectedPage = pages.data.find(page => page.id === input.pageId && allowedPageIds.has(page.id))
     if (!selectedPage) {
@@ -238,7 +238,7 @@ export async function POST(request: Request) {
       if (input.adType === "INSTAGRAM_DIRECT") Object.assign(linkData, { link: "https://www.instagram.com/",
         call_to_action: { type: cta, value: { app_destination: "INSTAGRAM_DIRECT" } } })
       if (input.adType === "WEBSITE") Object.assign(linkData, { link: input.creative.websiteUrl, call_to_action: { type: cta, value: { link: input.creative.websiteUrl } } })
-      if (input.adType === "LEAD_FORM") Object.assign(linkData, { link: "http://fb.me/", call_to_action: { type: cta, value: { lead_gen_form_id: input.creative.leadFormId } } })
+      if (input.adType === "LEAD_FORM") Object.assign(linkData, { link: "https://fb.me/", call_to_action: { type: cta, value: { lead_gen_form_id: input.creative.leadFormId } } })
     }
 
     const creative = await post<{ id: string }>(`${input.adAccountId}/adcreatives`, {

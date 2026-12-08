@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server"
-import { prisma } from "@/lib/db/prisma"
+import { insensitive, prisma } from "@/lib/db/prisma"
 import { getAdminSession } from "@/lib/auth/admin"
 
 export const runtime = "nodejs"
@@ -26,7 +26,7 @@ export async function GET(request: Request) {
         select: { id: true, errorCode: true, errorMessage: true, failedAt: true, createdAt: true, campaign: { select: { organization: { select: { name: true } } } } },
       }),
       prisma.auditLog.findMany({
-        where: { OR: [{ action: { contains: "ERROR", mode: "insensitive" } }, { action: { contains: "FAIL", mode: "insensitive" } }] }, orderBy: { createdAt: "desc" }, take: limit,
+        where: { OR: [{ action: { contains: "ERROR", ...insensitive() } }, { action: { contains: "FAIL", ...insensitive() } }] }, orderBy: { createdAt: "desc" }, take: limit,
         select: { id: true, action: true, resource: true, createdAt: true, organization: { select: { name: true } } },
       }),
     ])
