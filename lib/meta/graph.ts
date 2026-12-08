@@ -48,10 +48,14 @@ export async function metaGraph<T>(path: string, accessToken: string, init: Requ
 }
 
 export function metaRedirectUri(origin: string) {
-  const configured = process.env.META_OAUTH_REDIRECT_URI
+  const configured = process.env.META_OAUTH_REDIRECT_URI?.trim().replace(/^["']|["']$/g, "")
   // When testing on localhost, come back to this machine: the configured production URI would
   // land on the live site, where this browser's login state doesn't exist.
   const local = /^https?:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/.test(origin)
-  if (configured && !(local && new URL(configured).origin !== origin)) return configured
+  if (configured) {
+    try {
+      if (!(local && new URL(configured).origin !== origin)) return configured
+    } catch { /* fall back to request origin callback */ }
+  }
   return `${origin}/api/meta/oauth/callback`
 }

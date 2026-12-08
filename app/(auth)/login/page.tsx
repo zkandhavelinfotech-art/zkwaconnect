@@ -19,7 +19,14 @@ export default function LoginPage() {
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState("")
 
-  useEffect(() => { try { setForm(current => ({ ...current, email: localStorage.getItem(EMAIL_KEY) || "" })) } catch {} }, [])
+  useEffect(() => {
+    try {
+      const savedEmail = localStorage.getItem(EMAIL_KEY) || ""
+      if (savedEmail) setForm(current => ({ ...current, email: savedEmail }))
+      const queryError = new URLSearchParams(window.location.search).get("error")
+      if (queryError) setError(queryError)
+    } catch {}
+  }, [])
 
   async function submit(event: React.FormEvent) {
     event.preventDefault(); setLoading(true); setError("")
