@@ -4,6 +4,7 @@ import { Prisma } from "@/generated/prisma/client"
 import { prisma } from "@/lib/db/prisma"
 import { errorStatus, requireMember } from "@/lib/auth/member"
 import { contactWhere, describeFilters, parseFilters, segmentFiltersSchema } from "@/lib/contacts/filters"
+import { contactAttributeKeys } from "@/lib/contacts/tags"
 
 export const runtime = "nodejs"
 
@@ -155,9 +156,7 @@ export async function GET() {
     const [segments, campaigns, attributeKeys, sources, syncedCampOrg] = await Promise.all([
       prisma.segment.findMany({ where: { organizationId: orgId }, orderBy: { name: "asc" } }),
       prisma.campaign.findMany({ where: { organizationId: orgId, startedAt: { not: null } }, orderBy: { startedAt: "desc" }, take: 50, select: { id: true, name: true, startedAt: true } }),
-      prisma.$queryRaw<{ key: string }[]>`
-        SELECT DISTINCT key FROM contacts, jsonb_object_keys(CASE WHEN jsonb_typeof(metadata->'attributes') = 'object' THEN metadata->'attributes' ELSE '{}'::jsonb END) AS key
-        WHERE "organizationId" = ${orgId} ORDER BY key LIMIT 100`.catch(() => []),
+      contactAttributeKeys(orgId),
       prisma.contact.groupBy({ by: ["source"], where: { organizationId: orgId }, _count: { _all: true } }),
       prisma.platformSetting.findUnique({ where: { key: `synced_campaigns_${orgId}` } }).catch(() => null),
     ])

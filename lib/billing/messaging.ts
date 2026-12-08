@@ -1,6 +1,6 @@
 import { z } from "zod"
 import { Prisma } from "@/generated/prisma/client"
-import { prisma } from "@/lib/db/prisma"
+import { isMysqlDatabase, prisma } from "@/lib/db/prisma"
 
 // How WhatsApp message charges are collected. Super admins enable modes and set rates; each workspace uses one mode.
 //  DIRECT       – the customer's own payment method in Meta pays Meta; ZKWAConnect charges nothing per message.
@@ -117,14 +117,49 @@ export function compareCosts(settings: MessagingSettings, volumes: Volumes, mode
 
 // Template messages sent in the last N days by category (what Meta bills), for the comparison.
 export async function templateUsage(organizationId: string, days = 30): Promise<Volumes> {
+  const since = new Date(Date.now() - days * 86_400_000)
+  const volumes: Volumes = { MARKETING: 0, UTILITY: 0, AUTHENTICATION: 0 }
+
+  if (isMysqlDatabase()) {
+    const [msgs, templates] = await Promise.all([
+      prisma.message.findMany({
+        where: {
+          direction: "OUTBOUND",
+          type: "TEMPLATE",
+          status: { not: "FAILED" },
+          createdAt: { gte: since },
+          conversation: { organizationId },
+        },
+        select: { metadata: true },
+      }).catch(async () => {
+        const rows = await prisma.$queryRaw<{ templateId: string | null }[]>`
+          SELECT JSON_UNQUOTE(JSON_EXTRACT(m.metadata, '$.templateId')) AS templateId
+          FROM messages m JOIN conversations c ON c.id = m.\`conversationId\`
+          WHERE c.\`organizationId\` = ${organizationId} AND m.direction = 'OUTBOUND' AND m.type = 'TEMPLATE'
+            AND (m.status IS NULL OR m.status <> 'FAILED') AND m.\`createdAt\` >= ${since}`
+        return rows.map(row => ({ metadata: row.templateId ? { templateId: row.templateId } : null }))
+      }),
+      prisma.template.findMany({ where: { organizationId }, select: { id: true, category: true } }),
+    ])
+    const categoryById = new Map(templates.map(template => [template.id, template.category]))
+    for (const message of msgs) {
+      const templateId = message.metadata && typeof message.metadata === "object" && !Array.isArray(message.metadata)
+        ? (message.metadata as Record<string, unknown>).templateId
+        : null
+      if (typeof templateId === "string" && categoryById.has(templateId)) {
+        volumes[normalizeCategory(categoryById.get(templateId) ?? null)] += 1
+      }
+    }
+    return volumes
+  }
+
   const rows = await prisma.$queryRaw<{ category: string | null; count: number }[]>`
     SELECT t.category, COUNT(*)::int AS count
     FROM messages m JOIN conversations c ON c.id = m."conversationId" JOIN templates t ON t.id = m.metadata->>'templateId'
     WHERE c."organizationId" = ${organizationId} AND m.direction = 'OUTBOUND' AND m.type = 'TEMPLATE' AND m.status <> 'FAILED'
-      AND m."createdAt" >= ${new Date(Date.now() - days * 86_400_000)}
+      AND m."createdAt" >= ${since}
     GROUP BY 1`
-  const volumes: Volumes = { MARKETING: 0, UTILITY: 0, AUTHENTICATION: 0 }
-  for (const row of rows) volumes[normalizeCategory(row.category)] += row.count
+  for (const row of rows) volumes[normalizeCategory(row.category)] += Number(row.count || 0)
   return volumes
 }
 
@@ -150,7 +185,7 @@ export async function chargeTemplateMessage(input: { organizationId: string; cat
   if (mode === "DIRECT" || (category === "UTILITY" && input.inServiceWindow)) return null
   const price = priceOf(settings, mode, category)
   if (price.wallet <= 0) return null
-  const isMysql = (process.env.DATABASE_URL || "").startsWith("mysql://") || (process.env.DATABASE_URL || "").startsWith("mariadb://")
+  const isMysql = isMysqlDatabase()
   let balanceAfter: number
 
   if (isMysql) {

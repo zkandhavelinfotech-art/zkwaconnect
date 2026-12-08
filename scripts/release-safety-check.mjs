@@ -44,6 +44,10 @@ check(appShellSource.includes("InsideAppShellContext"), "app/app/layout.tsx must
 const airoConfig = read(".airo/config.json")
 check(airoConfig.includes("clean-next-build.mjs"), ".airo/config.json buildCommand must clear stale .next caches before building.")
 
+for (const mysqlSafeFile of ["lib/billing/limits.ts", "lib/billing/messaging.ts", "lib/contacts/tags.ts"]) {
+  check(read(mysqlSafeFile).includes("isMysqlDatabase"), `${mysqlSafeFile} must handle MySQL queries without PostgreSQL-only casts or jsonb operators.`)
+}
+
 try {
   assert.equal(failures.length, 0, failures.join("\n"))
   console.log("Release safety checks passed.")

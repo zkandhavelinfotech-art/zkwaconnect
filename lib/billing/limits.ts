@@ -1,4 +1,4 @@
-import { prisma } from "@/lib/db/prisma"
+import { isMysqlDatabase, prisma } from "@/lib/db/prisma"
 import { FEATURE_KEYS, featuresOf, type FeatureKey } from "./features"
 import { freePlan, lockedError } from "./plans"
 import { expireLapsedSubscriptions } from "./activate"
@@ -81,10 +81,16 @@ async function messagesSince(organizationId: string, since: Date) {
       },
     })
   } catch {
+    if (isMysqlDatabase()) {
+      const rows = await prisma.$queryRaw<{ count: bigint | number }[]>`
+        SELECT COUNT(*) AS count FROM messages m JOIN conversations c ON c.id = m.\`conversationId\`
+        WHERE c.\`organizationId\` = ${organizationId} AND m.direction = 'OUTBOUND' AND m.\`createdAt\` >= ${since}`
+      return Number(rows[0]?.count || 0)
+    }
     const rows = await prisma.$queryRaw<{ count: number }[]>`
       SELECT COUNT(*)::int AS count FROM messages m JOIN conversations c ON c.id = m."conversationId"
       WHERE c."organizationId" = ${organizationId} AND m.direction = 'OUTBOUND' AND m."createdAt" >= ${since}`
-    return rows[0]?.count || 0
+    return Number(rows[0]?.count || 0)
   }
 }
 

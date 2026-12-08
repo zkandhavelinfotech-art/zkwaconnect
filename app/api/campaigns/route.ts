@@ -6,6 +6,7 @@ import { getSession }    from "@/lib/auth/session"
 import { getMetaAccessToken } from "@/lib/onboarding/context"
 import { metaGraph } from "@/lib/meta/graph"
 import { audienceWhere } from "@/lib/campaigns/audience"
+import { countContactTags } from "@/lib/contacts/tags"
 
 export const maxDuration=60
 
@@ -43,11 +44,7 @@ export async function GET(req: Request) {
         select: { id:true, phoneNumber:true, displayName:true, wabaId:true },
       }),
       prisma.template.findMany({ where: { organizationId }, orderBy: { updatedAt:"desc" } }),
-      prisma.$queryRaw<{ tag:string; count:number }[]>`
-        SELECT tag, COUNT(*)::int AS count
-        FROM contacts, jsonb_array_elements_text(CASE WHEN jsonb_typeof(tags) = 'array' THEN tags ELSE '[]'::jsonb END) AS tag
-        WHERE "organizationId" = ${organizationId} AND "optedIn" = true
-        GROUP BY tag ORDER BY count DESC, tag ASC LIMIT 200`,
+      countContactTags(organizationId, true),
     ])
     return NextResponse.json({ campaigns, phoneNumbers, templates, audienceTags })
   } catch (e) {

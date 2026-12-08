@@ -5,6 +5,7 @@ import { Prisma } from "@/generated/prisma/client"
 import { getSession } from "@/lib/auth/session"
 import { prisma } from "@/lib/db/prisma"
 import { normalizePhone } from "@/lib/contacts/phone"
+import { countContactTags } from "@/lib/contacts/tags"
 import { trackContactLeadCapi } from "@/lib/meta/capi"
 
 async function getOrganizationId() {
@@ -90,11 +91,7 @@ export async function GET(request: Request) {
         take: pageSize,
       }),
       prisma.contact.count({ where }),
-      prisma.$queryRaw<{ tag:string; count:number }[]>`
-        SELECT tag, COUNT(*)::int AS count
-        FROM contacts, jsonb_array_elements_text(CASE WHEN jsonb_typeof(tags) = 'array' THEN tags ELSE '[]'::jsonb END) AS tag
-        WHERE "organizationId" = ${organizationId}
-        GROUP BY tag ORDER BY count DESC, tag ASC LIMIT 200`,
+      countContactTags(organizationId, false),
       prisma.contact.count({ where:{ organizationId, optedIn:true } }),
     ])
     return NextResponse.json({ contacts, total, page, pages: Math.max(1, Math.ceil(total / pageSize)), tags, optedInTotal })
