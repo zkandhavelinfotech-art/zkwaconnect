@@ -1,5 +1,6 @@
 export async function verifyTurnstile(token: string | undefined, ip?: string) {
-  const secret = process.env.TURNSTILE_SECRET_KEY?.trim()
+  const rawSecret = (process.env.TURNSTILE_SECRET_KEY || "").trim().replace(/^["']|["']$/g, "")
+  const secret = rawSecret && !/^your[-_]/i.test(rawSecret) ? rawSecret : ""
   if (!secret) {
     if (process.env.NODE_ENV === "production") throw new Error("Registration protection is not configured.")
     return
