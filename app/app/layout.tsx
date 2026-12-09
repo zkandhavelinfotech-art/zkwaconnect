@@ -127,16 +127,19 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
   const activeGroup = active?.group
   const activeItem = active?.item
 
+  const isAppRoute = !pathname || pathname.startsWith("/app")
+
   useEffect(() => {
+    if (!isAppRoute) return
     try {
       setOpen(JSON.parse(localStorage.getItem(OPEN_KEY) || "{}"))
       setRail(localStorage.getItem(RAIL_KEY) === "1")
     } catch { /* storage unavailable */ }
     fetch("/api/me").then(response => response.ok ? response.json() : null).then(setMe).catch(() => null)
     setReady(true)
-  }, [])
+  }, [isAppRoute])
   // White-label: the partner's name in the browser tab.
-  useEffect(() => { if (me?.brand?.name) document.title = me.brand.name }, [me?.brand?.name])
+  useEffect(() => { if (isAppRoute && me?.brand?.name) document.title = me.brand.name }, [isAppRoute, me?.brand?.name])
 
   // Keep the current page's group open; close the drawer and flyout after navigating.
   useEffect(() => {
@@ -169,7 +172,7 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
   }
 
   const insideAppShell = useContext(InsideAppShellContext)
-  if (insideAppShell) {
+  if (insideAppShell || !isAppRoute) {
     return <>{children}</>
   }
 

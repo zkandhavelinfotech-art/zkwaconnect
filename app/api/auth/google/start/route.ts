@@ -5,23 +5,24 @@ import { googleRedirectUri } from "@/lib/auth/google-oauth"
 import { requestOrigin, requestUrl } from "@/lib/auth/request-origin"
 import { LIMITS, ThrottleError, assertNotLocked, clientIp, recordFailure } from "@/lib/auth/throttle"
 import { verifyTurnstile } from "@/lib/auth/turnstile"
+import { formatZodFieldErrors } from "@/lib/auth/register-validation"
 
 export const runtime = "nodejs"
 
 const signupDraftSchema = z.object({
   jobTitle: z.string().trim().max(100).optional(),
-  phone: z.string().trim().min(8).max(24),
-  businessName: z.string().trim().min(2).max(120),
-  legalName: z.string().trim().min(2).max(160),
-  businessType: z.string().trim().min(2).max(80),
-  industry: z.string().trim().min(2).max(100),
-  businessWebsite: z.union([z.string().trim().url(), z.literal("")]).optional(),
-  country: z.string().trim().length(2).default("IN"),
-  state: z.string().trim().min(2).max(100),
-  billingAddress: z.string().trim().min(5).max(240),
-  billingCity: z.string().trim().min(2).max(100),
-  billingPostalCode: z.string().trim().min(3).max(20),
-  gstin: z.string().trim().max(15).optional(),
+  phone: z.string().trim().min(8, "Enter owner phone number (8–24 characters).").max(24),
+  businessName: z.string().trim().min(2, "Enter brand / trading name (at least 2 characters).").max(120),
+  legalName: z.string().trim().min(2, "Enter legal business name (at least 2 characters).").max(160),
+  businessType: z.string().trim().min(2, "Select a business type.").max(80),
+  industry: z.string().trim().min(2, "Enter your industry (at least 2 characters).").max(100),
+  businessWebsite: z.union([z.string().trim().url("Enter a valid website URL (e.g. https://example.com)."), z.literal("")]).optional(),
+  country: z.string().trim().length(2, "Select a country.").default("IN"),
+  state: z.string().trim().min(2, "Enter your state / region (at least 2 characters).").max(100),
+  billingAddress: z.string().trim().min(5, "Enter your registered business address (at least 5 characters).").max(240),
+  billingCity: z.string().trim().min(2, "Enter your city (at least 2 characters).").max(100),
+  billingPostalCode: z.string().trim().min(3, "Enter your postal / PIN code (3–20 characters).").max(20),
+  gstin: z.string().trim().max(15, "GSTIN / tax ID must be 15 characters or fewer.").optional(),
   wabaIntent: z.enum(["CREATE_OR_SELECT", "MIGRATE", "ISSUE_HELP"]),
   hasMetaPortfolio: z.enum(["YES", "NO", "UNSURE"]),
   currentProvider: z.string().trim().max(120).optional(),
@@ -31,7 +32,7 @@ const signupDraftSchema = z.object({
   issueDetails: z.string().trim().max(1200).optional(),
   expectedVolume: z.enum(["UNDER_1K", "1K_10K", "10K_100K", "OVER_100K"]).optional(),
   message: z.string().trim().max(600).optional(),
-  acceptTerms: z.literal(true),
+  acceptTerms: z.literal(true, { errorMap: () => ({ message: "Accept the Terms and Privacy Policy to continue." }) }),
   turnstileToken: z.string().max(2048).optional(),
 }).superRefine((input, ctx) => {
   if (input.wabaIntent === "MIGRATE") {
@@ -99,6 +100,10 @@ export async function POST(request: NextRequest) {
     response.cookies.set("zk_google_signup_draft", Buffer.from(JSON.stringify(draft)).toString("base64url"), options)
     return response
   } catch (error) {
-    return NextResponse.json({ error: error instanceof z.ZodError ? error.issues[0]?.message : error instanceof Error ? error.message : "Could not start Google signup." }, { status: error instanceof ThrottleError ? 429 : 400 })
+    if (error instanceof z.ZodError) {
+      const { fieldErrors, summary } = formatZodFieldErrors(error)
+      return NextResponse.json({ error: summary, fieldErrors }, { status: 400 })
+    }
+    return NextResponse.json({ error: error instanceof Error ? error.message : "Could not start Google signup." }, { status: error instanceof ThrottleError ? 429 : 400 })
   }
 }

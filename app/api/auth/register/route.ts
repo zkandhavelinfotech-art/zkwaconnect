@@ -7,27 +7,28 @@ import { hashPassword } from "@/lib/auth/password"
 import { createWorkspace } from "@/lib/workspaces"
 import { emailConfigured, sendEmail } from "@/lib/email"
 import { verifyTurnstile } from "@/lib/auth/turnstile"
+import { formatZodFieldErrors } from "@/lib/auth/register-validation"
 
 const TERMS_VERSION = process.env.TERMS_VERSION || "2026-11-28"
 const PRIVACY_VERSION = process.env.PRIVACY_VERSION || "2026-11-28"
 const sha = (value: string) => crypto.createHash("sha256").update(value).digest("hex")
 
 const requestSchema = z.object({
-  name: z.string().trim().min(2).max(100),
+  name: z.string().trim().min(2, "Enter owner name (at least 2 characters).").max(100),
   jobTitle: z.string().trim().max(100).optional(),
-  businessName: z.string().trim().min(2).max(120),
-  legalName: z.string().trim().min(2).max(160),
-  businessType: z.string().trim().min(2).max(80),
-  industry: z.string().trim().min(2).max(100),
-  businessWebsite: z.union([z.string().trim().url(), z.literal("")]).optional(),
-  country: z.string().trim().length(2).default("IN"),
-  state: z.string().trim().min(2).max(100),
-  billingAddress: z.string().trim().min(5).max(240),
-  billingCity: z.string().trim().min(2).max(100),
-  billingPostalCode: z.string().trim().min(3).max(20),
-  gstin: z.string().trim().max(15).optional(),
-  email: z.string().trim().email().max(160),
-  phone: z.string().trim().min(8).max(24),
+  businessName: z.string().trim().min(2, "Enter brand / trading name (at least 2 characters).").max(120),
+  legalName: z.string().trim().min(2, "Enter legal business name (at least 2 characters).").max(160),
+  businessType: z.string().trim().min(2, "Select a business type.").max(80),
+  industry: z.string().trim().min(2, "Enter your industry (at least 2 characters).").max(100),
+  businessWebsite: z.union([z.string().trim().url("Enter a valid website URL (e.g. https://example.com)."), z.literal("")]).optional(),
+  country: z.string().trim().length(2, "Select a country.").default("IN"),
+  state: z.string().trim().min(2, "Enter your state / region (at least 2 characters).").max(100),
+  billingAddress: z.string().trim().min(5, "Enter your registered business address (at least 5 characters).").max(240),
+  billingCity: z.string().trim().min(2, "Enter your city (at least 2 characters).").max(100),
+  billingPostalCode: z.string().trim().min(3, "Enter your postal / PIN code (3–20 characters).").max(20),
+  gstin: z.string().trim().max(15, "GSTIN / tax ID must be 15 characters or fewer.").optional(),
+  email: z.string().trim().email("Enter a valid work email address.").max(160),
+  phone: z.string().trim().min(8, "Enter owner phone number (8–24 characters).").max(24),
   password: z.string().min(8, "Password must be at least 8 characters.").max(200),
   acceptTerms: z.literal(true, { errorMap: () => ({ message: "Accept the Terms and Privacy Policy to continue." }) }),
   expectedVolume: z.enum(["UNDER_1K", "1K_10K", "10K_100K", "OVER_100K"]).optional(),
@@ -130,6 +131,10 @@ export async function POST(request: Request) {
       message: "Workspace created. Verify the owner email to continue." }, { status: 201 })
   } catch (error) {
     if (error instanceof ThrottleError) return NextResponse.json({ error: error.message }, { status: 429, headers: { "Retry-After": String(error.retryAfterSeconds) } })
-    return NextResponse.json({ error: error instanceof z.ZodError ? error.issues[0]?.message : error instanceof Error ? error.message : "Could not submit your request. Please try again." }, { status: 400 })
+    if (error instanceof z.ZodError) {
+      const { fieldErrors, summary } = formatZodFieldErrors(error)
+      return NextResponse.json({ error: summary, fieldErrors }, { status: 400 })
+    }
+    return NextResponse.json({ error: error instanceof Error ? error.message : "Could not submit your request. Please try again." }, { status: 400 })
   }
 }
