@@ -368,7 +368,47 @@ footer{background:var(--navy);border-top:1px solid var(--border);padding:40px 6%
   .foot-top{gap:24px}
   .foot-bottom{align-items:flex-start;flex-direction:column}
   .wa-btn{width:54px;height:54px;right:16px;bottom:16px}
+  .showcase-stage{padding:16px 12px}
+  .sc-arrow{width:34px;height:34px;font-size:16px}
+  .sc-grid-3,.sc-grid-4{grid-template-columns:1fr!important}
+  .sc-browser-body{grid-template-columns:1fr!important}
+  .sc-rail{display:none!important}
 }
+
+/* INTERACTIVE PRODUCT SHOWCASE CAROUSEL */
+.showcase-section{padding:76px 6%;background:linear-gradient(180deg,#06101e 0%,#0b1a2e 100%);border-bottom:1px solid var(--border)}
+.showcase-tabs{display:flex;gap:8px;flex-wrap:wrap;margin:24px 0 20px}
+.sc-tab{background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.12);color:rgba(255,255,255,.78);border-radius:999px;padding:8px 16px;font-size:12.5px;font-weight:700;cursor:pointer;transition:.15s;font-family:"DM Sans",sans-serif}
+.sc-tab:hover{border-color:var(--green);color:#fff}
+.sc-tab.on{background:var(--green);border-color:var(--green);color:#042f2c}
+.showcase-wrap{position:relative;max-width:1160px;margin:0 auto}
+.showcase-stage{position:relative;background:radial-gradient(circle at 20% 20%,#f6f3ea 0%,#ebe6da 100%);border-radius:20px;padding:34px 42px;border:1px solid rgba(255,255,255,.18);box-shadow:0 28px 70px rgba(0,0,0,.45);overflow:hidden;color:#0f172a}
+.sc-slide{display:none;animation:scFade .28s ease}
+.sc-slide.on{display:block}
+@keyframes scFade{from{opacity:.35;transform:translateY(4px)}to{opacity:1;transform:none}}
+.sc-callout-row{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:16px}
+.sc-callout{display:inline-flex;align-items:center;gap:8px;background:#c6f3b6;color:#0f3d1e;border:1.5px solid #86df72;border-radius:12px;padding:8px 15px;font-family:"Sora",sans-serif;font-size:13px;font-weight:800;box-shadow:0 8px 20px rgba(7,94,84,.12)}
+.sc-browser{background:#fff;border-radius:14px;border:1px solid #cbd5e1;overflow:hidden;box-shadow:0 18px 46px rgba(15,23,42,.14)}
+.sc-chrome{height:38px;background:#f8fafc;border-bottom:1px solid #e2e8f0;padding:0 14px;display:flex;align-items:center;justify-content:space-between;gap:12px;font-size:11.5px;color:#475569}
+.sc-dots{display:flex;gap:6px}.sc-dots i{width:9px;height:9px;border-radius:50%;display:block}
+.sc-browser-body{display:grid;grid-template-columns:138px minmax(0,1fr);min-height:380px}
+.sc-rail{background:#0f172a;color:#94a3b8;padding:14px 10px;display:flex;flex-direction:column;gap:4px;font-size:11.5px}
+.sc-rail-item{padding:7px 9px;border-radius:7px;display:flex;align-items:center;gap:7px;font-weight:600}
+.sc-rail-item.on{background:#1d4ed8;color:#fff}
+.sc-main{padding:18px;background:#f8fafc}
+.sc-arrow{position:absolute;top:50%;transform:translateY(-50%);z-index:5;width:44px;height:44px;border-radius:50%;background:#fff;border:1px solid #cbd5e1;color:#0f172a;font-size:20px;font-weight:800;cursor:pointer;box-shadow:0 10px 24px rgba(0,0,0,.22);display:grid;place-items:center;transition:.15s}
+.sc-arrow:hover{background:var(--green);color:#042f2c;border-color:var(--green)}
+.sc-arrow.prev{left:10px}.sc-arrow.next{right:10px}
+.sc-pager{display:flex;justify-content:center;align-items:center;gap:8px;margin-top:18px}
+.sc-dot{width:10px;height:10px;border-radius:999px;background:rgba(255,255,255,.22);border:0;cursor:pointer;transition:.2s}
+.sc-dot.on{width:28px;background:var(--green)}
+.sc-grid-3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.sc-grid-4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.sc-kpi{background:#fff;border:1px solid #e2e8f0;border-radius:10px;padding:12px 14px;display:flex;align-items:center;justify-content:space-between}
+.sc-kpi strong{font-family:"Sora",sans-serif;font-size:22px;color:#0f172a;display:block}
+.sc-kpi span{font-size:11px;color:#64748b;font-weight:600}
+.sc-pill-ok{background:#dcfce7;color:#15803d;padding:2px 8px;border-radius:6px;font-size:10.5px;font-weight:700;display:inline-block}
+.sc-pill-no{background:#fee2e2;color:#b91c1c;padding:2px 8px;border-radius:6px;font-size:10.5px;font-weight:700;display:inline-block}
 </style>
 </head>
 <body>
@@ -449,6 +489,331 @@ footer{background:var(--navy);border-top:1px solid var(--border);padding:40px 6%
     <div class="tb-item">📣 <div><strong>Facebook + Instagram</strong> Ads</div></div>
   </div>
 </div>
+
+<!-- INTERACTIVE PRODUCT WALKTHROUGH CAROUSEL -->
+<section class="showcase-section" id="showcase">
+  <div class="si">
+    <div style="display:flex;justify-content:space-between;align-items:flex-end;gap:18px;flex-wrap:wrap">
+      <div>
+        <div class="stag">Live Workspace Tour</div>
+        <h2 class="sh">Everything You Need in <em>One WhatsApp Workspace</em></h2>
+        <p class="ssub">Explore the visual chatbot flow builder, real-time 24h team inbox, smart contact folders, multi-number credit tracker, and role-based team permissions.</p>
+      </div>
+      <a href="/register?intent=trial" target="_top" class="btn-g" style="padding:11px 20px;font-size:13px">Try Live Workspace Free →</a>
+    </div>
+
+    <div class="showcase-tabs" role="tablist" aria-label="Workspace features">
+      <button type="button" class="sc-tab on" onclick="showSlide(0)">1. Chatbot Flow Builder</button>
+      <button type="button" class="sc-tab" onclick="showSlide(1)">2. Live Chat Inbox</button>
+      <button type="button" class="sc-tab" onclick="showSlide(2)">3. Contacts &amp; Folders</button>
+      <button type="button" class="sc-tab" onclick="showSlide(3)">4. Dashboard &amp; Credits</button>
+      <button type="button" class="sc-tab" onclick="showSlide(4)">5. Team Roles &amp; AI Assistant</button>
+    </div>
+
+    <div class="showcase-wrap">
+      <button type="button" class="sc-arrow prev" aria-label="Previous slide" onclick="stepSlide(-1)">‹</button>
+      <button type="button" class="sc-arrow next" aria-label="Next slide" onclick="stepSlide(1)">›</button>
+
+      <div class="showcase-stage">
+        <!-- SLIDE 1: FLOW BUILDER -->
+        <div class="sc-slide on">
+          <div class="sc-callout-row">
+            <span class="sc-callout">⚡ Drag-and-drop to Build Flows</span>
+            <span class="sc-callout">🎯 Customize Triggers to Launch Flows Instantly</span>
+            <span class="sc-callout">📱 Live WhatsApp Phone Preview</span>
+          </div>
+          <div class="sc-browser">
+            <div class="sc-chrome">
+              <div class="sc-dots"><i style="background:#ef4444"></i><i style="background:#f59e0b"></i><i style="background:#22c55e"></i></div>
+              <div style="font-weight:800;color:#075e54">ZKWAConnect Flow Builder · Product Inquiry Bot</div>
+              <div>WhatsApp Number: <strong>+91 98765 *****</strong> <span class="sc-pill-ok" style="margin-left:6px">● Active</span></div>
+            </div>
+            <div class="sc-browser-body">
+              <div class="sc-rail">
+                <div class="sc-rail-item">📊 Dashboard</div>
+                <div class="sc-rail-item">💬 Inbox</div>
+                <div class="sc-rail-item">👥 Contacts</div>
+                <div class="sc-rail-item">🛡️ Team Queues</div>
+                <div class="sc-rail-item">📋 Templates</div>
+                <div class="sc-rail-item">📣 Broadcast</div>
+                <div class="sc-rail-item on">🔀 Flows</div>
+                <div class="sc-rail-item">🤖 AI Assistant</div>
+                <div class="sc-rail-item">⚙️ Settings</div>
+              </div>
+              <div class="sc-main" style="background:radial-gradient(#cbd5e1 1px,transparent 1px) 0 0/16px 16px #f8fafc;display:grid;grid-template-columns:180px minmax(0,1fr) 235px;gap:14px;align-items:stretch">
+                <div style="background:#fff;border:1px solid #e2e8f0;border-radius:10px;padding:10px">
+                  <div style="display:flex;gap:10px;border-bottom:1px solid #e2e8f0;padding-bottom:6px;margin-bottom:8px;font-size:11px;font-weight:800">
+                    <span style="color:#075e54;border-bottom:2px solid #075e54;padding-bottom:4px">Messages</span>
+                    <span style="color:#64748b">Actions</span>
+                  </div>
+                  <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;font-size:10px;text-align:center;color:#334155">
+                    <div style="border:1px solid #e2e8f0;border-radius:7px;padding:7px 4px;background:#fff">🔘<br/>Text Button</div>
+                    <div style="border:1px solid #e2e8f0;border-radius:7px;padding:7px 4px;background:#fff">🖼️<br/>Media Button</div>
+                    <div style="border:1px solid #e2e8f0;border-radius:7px;padding:7px 4px;background:#fff">📋<br/>List Menu</div>
+                    <div style="border:1px solid #e2e8f0;border-radius:7px;padding:7px 4px;background:#fff">🛍️<br/>Catalog</div>
+                    <div style="border:1px solid #e2e8f0;border-radius:7px;padding:7px 4px;background:#fff">⚡<br/>Template</div>
+                    <div style="border:1px solid #e2e8f0;border-radius:7px;padding:7px 4px;background:#fff">💳<br/>WhatsApp Pay</div>
+                    <div style="border:1px solid #e2e8f0;border-radius:7px;padding:7px 4px;background:#fff">📝<br/>WA Form</div>
+                    <div style="border:1px solid #e2e8f0;border-radius:7px;padding:7px 4px;background:#fff">📅<br/>Date &amp; Time</div>
+                  </div>
+                </div>
+                <div style="display:flex;align-items:center;justify-content:center;gap:14px;flex-wrap:wrap">
+                  <div style="width:190px;background:#fff;border:1.5px solid #2563eb;border-radius:10px;padding:10px;box-shadow:0 8px 20px rgba(37,99,235,.12)">
+                    <div style="font-size:11px;font-weight:800;color:#2563eb;margin-bottom:6px">🚀 Trigger · Keyword / Regex</div>
+                    <div style="display:flex;gap:4px;flex-wrap:wrap;margin-bottom:6px">
+                      <span style="background:#e0f2fe;color:#0369a1;border-radius:5px;padding:2px 6px;font-size:10px;font-weight:700">Hi ×</span>
+                      <span style="background:#e0f2fe;color:#0369a1;border-radius:5px;padding:2px 6px;font-size:10px;font-weight:700">Hello ×</span>
+                      <span style="background:#e0f2fe;color:#0369a1;border-radius:5px;padding:2px 6px;font-size:10px;font-weight:700">Hey ×</span>
+                    </div>
+                    <div style="font-size:10px;color:#64748b">Triggers immediately when a customer sends a matching keyword.</div>
+                  </div>
+                  <div style="font-size:20px;color:#075e54;font-weight:900">⟶</div>
+                  <div style="width:205px;background:#fff;border:1.5px solid #059669;border-radius:10px;padding:10px;box-shadow:0 8px 20px rgba(5,150,105,.12)">
+                    <div style="font-size:11px;font-weight:800;color:#059669;margin-bottom:6px">🖼️ Media Button</div>
+                    <div style="background:#dcfce7;border-radius:8px;padding:12px;text-align:center;font-size:24px;margin-bottom:6px">🎧</div>
+                    <div style="font-size:10.5px;color:#1e293b;margin-bottom:6px">Welcome to ZKWAConnect Store! Choose an option below:</div>
+                    <div style="display:grid;gap:4px;font-size:10px">
+                      <div style="border:1px solid #cbd5e1;border-radius:5px;padding:4px 7px;font-weight:700;color:#0284c7">🌐 Visit Website</div>
+                      <div style="border:1px solid #cbd5e1;border-radius:5px;padding:4px 7px;font-weight:700;color:#075e54">📞 Contact Us</div>
+                    </div>
+                  </div>
+                </div>
+                <div style="background:#0f172a;border-radius:20px;padding:8px;border:3px solid #1e293b;display:flex;flex-direction:column">
+                  <div style="background:#075e54;color:#fff;border-radius:12px 12px 0 0;padding:8px 10px;font-size:11px;font-weight:800">🟢 ZKWAConnect Store</div>
+                  <div style="background:#efeae2;flex:1;padding:10px;border-radius:0 0 12px 12px;display:flex;flex-direction:column;gap:7px;font-size:10.5px">
+                    <div style="align-self:flex-end;background:#d9fdd3;padding:6px 9px;border-radius:8px">Hey, I am looking for headphones?</div>
+                    <div style="background:#fff;padding:7px;border-radius:8px;box-shadow:0 1px 2px rgba(0,0,0,.08)">
+                      <div style="background:#ecfdf5;border-radius:6px;padding:14px;text-align:center;font-size:26px;margin-bottom:5px">🎧</div>
+                      <div><strong>Welcome!</strong> Thank you for choosing us!</div>
+                      <div style="display:grid;grid-template-columns:1fr 1fr;gap:4px;margin-top:6px;text-align:center;color:#0284c7;font-weight:700">
+                        <span style="background:#f0f9ff;padding:4px;border-radius:5px">Contact Us</span>
+                        <span style="background:#f0f9ff;padding:4px;border-radius:5px">Visit Site</span>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- SLIDE 2: LIVE CHAT INBOX -->
+        <div class="sc-slide">
+          <div class="sc-callout-row">
+            <span class="sc-callout">➕ Add Unlimited Contacts</span>
+            <span class="sc-callout">💬 Real Time Chat &amp; Intervene</span>
+            <span class="sc-callout">🧾 Chat Information &amp; 24h SLA Attributes</span>
+          </div>
+          <div class="sc-browser">
+            <div class="sc-chrome">
+              <div class="sc-dots"><i style="background:#ef4444"></i><i style="background:#f59e0b"></i><i style="background:#22c55e"></i></div>
+              <div style="font-weight:800;color:#075e54">ZKWAConnect Live Team Inbox</div>
+              <div>WhatsApp Number: <strong>+91 98765 *****</strong></div>
+            </div>
+            <div class="sc-browser-body">
+              <div class="sc-rail">
+                <div class="sc-rail-item">📊 Dashboard</div>
+                <div class="sc-rail-item on">💬 Inbox</div>
+                <div class="sc-rail-item">👥 Contacts</div>
+                <div class="sc-rail-item">🛡️ Team Queues</div>
+                <div class="sc-rail-item">🔀 Flows</div>
+              </div>
+              <div class="sc-main" style="display:grid;grid-template-columns:190px minmax(0,1fr) 210px;gap:10px;padding:12px">
+                <div style="background:#fff;border:1px solid #e2e8f0;border-radius:10px;padding:8px">
+                  <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
+                    <strong style="font-size:12px">Inbox</strong>
+                    <span style="background:#eff6ff;color:#1d4ed8;border:1px solid #bfdbfe;border-radius:6px;padding:2px 6px;font-size:10px;font-weight:700">Within 24 Hours</span>
+                  </div>
+                  <div style="display:grid;gap:6px;font-size:11px">
+                    <div style="background:#f1f5f9;border-radius:7px;padding:7px"><strong>Krishankant Patel</strong><div style="font-size:10px;color:#64748b">Interactive Message · ● 19h left</div></div>
+                    <div style="border-radius:7px;padding:7px"><strong>Priya Sharma</strong><div style="font-size:10px;color:#64748b">Requested pricing · ● 5h left</div></div>
+                    <div style="border-radius:7px;padding:7px"><strong>Satish Mishra</strong><div style="font-size:10px;color:#64748b">Payment link sent · ● 21h left</div></div>
+                  </div>
+                </div>
+                <div style="background:#efeae2;border:1px solid #e2e8f0;border-radius:10px;padding:12px;display:flex;flex-direction:column;justify-content:space-between">
+                  <div>
+                    <div style="background:#fff;border-radius:8px;padding:7px 10px;font-size:11.5px;font-weight:800;margin-bottom:10px;display:flex;justify-content:space-between">
+                      <span>KP · Krishankant Patel</span><span style="color:#075e54">● Open</span>
+                    </div>
+                    <div style="background:#fff;padding:7px 10px;border-radius:8px;max-width:75%;font-size:11px;margin-bottom:8px">Hey, I am looking for headphones?</div>
+                    <div style="background:#d9fdd3;padding:8px 10px;border-radius:8px;max-width:75%;margin-left:auto;font-size:11px">Welcome to ZKWAConnect Store! Thank you for choosing us!</div>
+                  </div>
+                  <div style="margin-top:14px;text-align:center">
+                    <span style="display:inline-block;background:#fff;border:1.5px solid #cbd5e1;border-radius:8px;padding:7px 16px;font-size:11.5px;font-weight:800;color:#1d4ed8">🙋 Intervene &amp; Reply as Agent</span>
+                  </div>
+                </div>
+                <div style="background:#fff;border:1px solid #e2e8f0;border-radius:10px;padding:10px;font-size:11px">
+                  <div style="font-weight:800;margin-bottom:4px">Krishankant Patel</div>
+                  <span class="sc-pill-ok">Allowed &amp; Opt-In</span>
+                  <div style="margin-top:10px;padding-top:8px;border-top:1px solid #f1f5f9">
+                    <div style="color:#64748b;font-size:10px">24 HOURS STATUS</div>
+                    <div style="color:#15803d;font-weight:800">● Active (Window Open)</div>
+                  </div>
+                  <div style="margin-top:8px;color:#475569;display:grid;gap:5px">
+                    <div style="border-top:1px solid #f1f5f9;padding-top:5px">▾ Contact Custom Fields</div>
+                    <div style="border-top:1px solid #f1f5f9;padding-top:5px">▾ General Details &amp; Tags</div>
+                    <div style="border-top:1px solid #f1f5f9;padding-top:5px">▾ Payment &amp; Order History</div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- SLIDE 3: CONTACTS & FOLDERS -->
+        <div class="sc-slide">
+          <div class="sc-callout-row">
+            <span class="sc-callout">📊 Track Contact Status in One View</span>
+            <span class="sc-callout">📁 Group &amp; Manage Contacts by Folders</span>
+            <span class="sc-callout">👥 Bulk Actions &amp; 24h Status Filter</span>
+          </div>
+          <div class="sc-browser">
+            <div class="sc-chrome">
+              <div class="sc-dots"><i style="background:#ef4444"></i><i style="background:#f59e0b"></i><i style="background:#22c55e"></i></div>
+              <div style="font-weight:800;color:#075e54">ZKWAConnect Contacts &amp; Audience Segments</div>
+              <span style="background:#1d4ed8;color:#fff;padding:4px 10px;border-radius:6px;font-weight:700">+ Add Contact</span>
+            </div>
+            <div class="sc-browser-body">
+              <div class="sc-rail">
+                <div class="sc-rail-item">📊 Dashboard</div>
+                <div class="sc-rail-item">💬 Inbox</div>
+                <div class="sc-rail-item on">👥 Contacts</div>
+                <div class="sc-rail-item">🛡️ Team Queues</div>
+                <div class="sc-rail-item">📣 Broadcast</div>
+              </div>
+              <div class="sc-main">
+                <div class="sc-grid-3" style="margin-bottom:12px">
+                  <div class="sc-kpi"><div><strong>4,305</strong><span>Total Contacts</span></div><span style="font-size:20px">👥</span></div>
+                  <div class="sc-kpi"><div><strong style="color:#15803d">4,305</strong><span>Opted-In Contacts</span></div><span style="font-size:20px">✅</span></div>
+                  <div class="sc-kpi"><div><strong style="color:#dc2626">0</strong><span>Opted-Out Contacts</span></div><span style="font-size:20px">🚫</span></div>
+                </div>
+                <div style="display:grid;grid-template-columns:190px minmax(0,1fr);gap:12px">
+                  <div style="background:#fff;border:1px solid #e2e8f0;border-radius:10px;padding:10px;font-size:11px">
+                    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px"><strong>Contact List</strong><span style="background:#1d4ed8;color:#fff;border-radius:5px;padding:1px 6px">+</span></div>
+                    <div style="background:#eff6ff;color:#1d4ed8;font-weight:700;padding:5px 7px;border-radius:6px">All (4,305)</div>
+                    <div style="padding:5px 7px;color:#475569">Unassigned (360)</div>
+                    <div style="padding:5px 7px;color:#475569">November Broadcast (1,249)</div>
+                    <div style="padding:5px 7px;color:#475569">Meta Leads (251)</div>
+                  </div>
+                  <div style="background:#fff;border:1px solid #e2e8f0;border-radius:10px;padding:10px;font-size:11px">
+                    <div style="display:flex;justify-content:space-between;margin-bottom:8px">
+                      <span style="color:#64748b">🔍 Search mobile or name…</span>
+                      <span style="border:1px solid #93c5fd;color:#1d4ed8;border-radius:6px;padding:2px 8px;font-weight:700">Within 24 Hours</span>
+                    </div>
+                    <table style="width:100%;border-collapse:collapse;text-align:left">
+                      <tr style="border-bottom:1px solid #e2e8f0;color:#64748b"><th style="padding:5px">Status</th><th style="padding:5px">WhatsApp / Name</th><th style="padding:5px">Source</th><th style="padding:5px">24h Status</th></tr>
+                      <tr style="border-bottom:1px solid #f1f5f9"><td style="padding:6px"><span class="sc-pill-ok">Opted-In</span></td><td style="padding:6px"><strong>Priya Sharma</strong> (+91 98277***1)</td><td style="padding:6px">Added by Message</td><td style="padding:6px"><span class="sc-pill-ok">Active</span></td></tr>
+                      <tr style="border-bottom:1px solid #f1f5f9"><td style="padding:6px"><span class="sc-pill-ok">Opted-In</span></td><td style="padding:6px"><strong>Krishankant Patel</strong> (+91 93991***7)</td><td style="padding:6px">Meta Lead Ad</td><td style="padding:6px"><span class="sc-pill-ok">Active</span></td></tr>
+                      <tr><td style="padding:6px"><span class="sc-pill-ok">Opted-In</span></td><td style="padding:6px"><strong>Manu Verma</strong> (+91 88392***5)</td><td style="padding:6px">CSV Import</td><td style="padding:6px"><span class="sc-pill-no">Inactive</span></td></tr>
+                    </table>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- SLIDE 4: DASHBOARD & MESSAGING CREDITS -->
+        <div class="sc-slide">
+          <div class="sc-callout-row">
+            <span class="sc-callout">💳 Track WhatsApp Messaging Credits</span>
+            <span class="sc-callout">🗂️ Organize Numbers into Folders</span>
+            <span class="sc-callout">📲 Manage Multiple WhatsApp Numbers</span>
+          </div>
+          <div class="sc-browser">
+            <div class="sc-chrome">
+              <div class="sc-dots"><i style="background:#ef4444"></i><i style="background:#f59e0b"></i><i style="background:#22c55e"></i></div>
+              <div style="font-weight:800;color:#075e54">ZKWAConnect Multi-WABA &amp; Credit Dashboard</div>
+              <span style="background:#1d4ed8;color:#fff;padding:4px 10px;border-radius:6px;font-weight:700">+ Add WhatsApp Number</span>
+            </div>
+            <div class="sc-browser-body">
+              <div class="sc-rail">
+                <div class="sc-rail-item on">📊 Dashboard</div>
+                <div class="sc-rail-item">💬 Inbox</div>
+                <div class="sc-rail-item">👥 Contacts</div>
+                <div class="sc-rail-item">🛡️ Team Queues</div>
+                <div class="sc-rail-item">⚙️ Settings</div>
+              </div>
+              <div class="sc-main">
+                <div class="sc-grid-4" style="margin-bottom:12px">
+                  <div class="sc-kpi"><div><strong>3,000</strong><span>Credits Allotted</span></div><span>🟡</span></div>
+                  <div class="sc-kpi"><div><strong>150</strong><span>Credits Consumed</span></div><span>📊</span></div>
+                  <div class="sc-kpi"><div><strong style="color:#1d4ed8">2,850</strong><span>Credits Remaining</span></div><span>🔵</span></div>
+                  <div class="sc-kpi"><div><strong style="color:#15803d">4</strong><span>Numbers Connected</span></div><span>🟢</span></div>
+                </div>
+                <div style="background:#fff;border:1px solid #e2e8f0;border-radius:10px;padding:12px;font-size:11px">
+                  <table style="width:100%;border-collapse:collapse;text-align:left">
+                    <tr style="border-bottom:1px solid #e2e8f0;color:#64748b"><th style="padding:6px">Status</th><th style="padding:6px">WhatsApp Number</th><th style="padding:6px">Quality / Tier</th><th style="padding:6px">Credits Used</th><th style="padding:6px">Action</th></tr>
+                    <tr style="border-bottom:1px solid #f1f5f9"><td style="padding:7px"><span class="sc-pill-ok">Active</span></td><td style="padding:7px"><strong>+91 92432 ****4</strong> · Support Line</td><td style="padding:7px">🟢 High · 2,000/day</td><td style="padding:7px">75 / 3,000</td><td style="padding:7px"><span class="sc-pill-ok">Accessing</span></td></tr>
+                    <tr><td style="padding:7px"><span class="sc-pill-ok">Active</span></td><td style="padding:7px"><strong>+91 98260 ****7</strong> · Sales Desk</td><td style="padding:7px">🟢 High · 2,000/day</td><td style="padding:7px">45 / 3,000</td><td style="padding:7px"><span style="border:1px solid #93c5fd;color:#1d4ed8;border-radius:5px;padding:2px 8px;font-weight:700">Access Inbox</span></td></tr>
+                  </table>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- SLIDE 5: TEAM ROLES & AI ASSISTANT -->
+        <div class="sc-slide">
+          <div class="sc-callout-row">
+            <span class="sc-callout">🛡️ Assign Granular Roles &amp; Permissions</span>
+            <span class="sc-callout">📚 Upload Knowledge Base &amp; Train AI</span>
+            <span class="sc-callout">🔌 Save &amp; Embed WhatsApp Widget</span>
+          </div>
+          <div class="sc-browser">
+            <div class="sc-chrome">
+              <div class="sc-dots"><i style="background:#ef4444"></i><i style="background:#f59e0b"></i><i style="background:#22c55e"></i></div>
+              <div style="font-weight:800;color:#075e54">Team Roles Matrix &amp; AI Assistant Studio</div>
+              <span class="sc-pill-ok">RBAC Enforced</span>
+            </div>
+            <div class="sc-browser-body">
+              <div class="sc-rail">
+                <div class="sc-rail-item">📊 Dashboard</div>
+                <div class="sc-rail-item on">🛡️ Team &amp; Roles</div>
+                <div class="sc-rail-item">🤖 AI Assistant</div>
+                <div class="sc-rail-item">🔀 Flows</div>
+              </div>
+              <div class="sc-main" style="display:grid;grid-template-columns:1.25fr 1fr;gap:12px">
+                <div style="background:#fff;border:1px solid #e2e8f0;border-radius:10px;padding:12px;font-size:11px">
+                  <div style="font-weight:800;font-size:13px;margin-bottom:8px">Role &amp; Permission Control</div>
+                  <table style="width:100%;border-collapse:collapse;text-align:center">
+                    <tr style="border-bottom:1px solid #e2e8f0;color:#64748b"><th style="text-align:left;padding:5px">Module</th><th>Owner</th><th>Admin</th><th>Manager</th><th>Agent</th><th>Viewer</th></tr>
+                    <tr style="border-bottom:1px solid #f1f5f9"><td style="text-align:left;padding:5px;font-weight:700">Live Chat Inbox</td><td>Full</td><td>Full</td><td>Full</td><td>Reply</td><td>Read</td></tr>
+                    <tr style="border-bottom:1px solid #f1f5f9"><td style="text-align:left;padding:5px;font-weight:700">Flow Builder</td><td>Full</td><td>Full</td><td>Full</td><td>—</td><td>—</td></tr>
+                    <tr style="border-bottom:1px solid #f1f5f9"><td style="text-align:left;padding:5px;font-weight:700">Broadcasts &amp; Ads</td><td>Full</td><td>Full</td><td>Full</td><td>—</td><td>—</td></tr>
+                    <tr><td style="text-align:left;padding:5px;font-weight:700">Team &amp; Billing</td><td>Full</td><td>Manage</td><td>View</td><td>—</td><td>—</td></tr>
+                  </table>
+                </div>
+                <div style="background:#fff;border:1px solid #e2e8f0;border-radius:10px;padding:12px;font-size:11px">
+                  <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
+                    <strong>ZKWAConnect AI Support Widget</strong>
+                    <span style="background:#1d4ed8;color:#fff;padding:3px 9px;border-radius:6px;font-weight:700">Save &amp; Embed</span>
+                  </div>
+                  <div style="border-radius:10px;border:1px solid #cbd5e1;overflow:hidden">
+                    <div style="background:#075e54;color:#fff;padding:8px 10px;font-weight:800">🟢 ZKWAConnect AI Support</div>
+                    <div style="background:#efeae2;padding:10px;display:grid;gap:6px">
+                      <div style="background:#fff;padding:6px 8px;border-radius:7px;max-width:85%">Hi there! 👋 How can I help today?</div>
+                      <div style="background:#d9fdd3;padding:6px 8px;border-radius:7px;justify-self:end">Do you offer API &amp; Chatbot Flows?</div>
+                      <div style="background:#fff;padding:6px 8px;border-radius:7px;max-width:90%"><strong>AI Agent:</strong> Yes! Unlimited chatbot flows &amp; team inbox are included.</div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="sc-pager" id="sc-pager">
+        <button type="button" class="sc-dot on" aria-label="Slide 1" onclick="showSlide(0)"></button>
+        <button type="button" class="sc-dot" aria-label="Slide 2" onclick="showSlide(1)"></button>
+        <button type="button" class="sc-dot" aria-label="Slide 3" onclick="showSlide(2)"></button>
+        <button type="button" class="sc-dot" aria-label="Slide 4" onclick="showSlide(3)"></button>
+        <button type="button" class="sc-dot" aria-label="Slide 5" onclick="showSlide(4)"></button>
+      </div>
+    </div>
+  </div>
+</section>
 
 <!-- PRICING -->
 <section class="section bg2" id="pricing">
@@ -965,6 +1330,20 @@ function setMonthly(isMonthly) {
   document.getElementById('business-price').innerHTML = `<sup>₹</sup>${p.business.toLocaleString()}<span class="pc-per">/mo</span>`
   document.getElementById('pro-price').innerHTML      = `<sup>₹</sup>${p.pro.toLocaleString()}<span class="pc-per">/mo</span>`
 }
+
+let activeSlide = 0
+const totalSlides = 5
+function showSlide(index) {
+  activeSlide = (index + totalSlides) % totalSlides
+  document.querySelectorAll('.sc-slide').forEach((el, i) => el.classList.toggle('on', i === activeSlide))
+  document.querySelectorAll('.sc-tab').forEach((el, i) => el.classList.toggle('on', i === activeSlide))
+  document.querySelectorAll('.sc-dot').forEach((el, i) => el.classList.toggle('on', i === activeSlide))
+}
+function stepSlide(delta) { showSlide(activeSlide + delta) }
+setInterval(() => {
+  const stage = document.getElementById('showcase')
+  if (stage && !stage.matches(':hover')) stepSlide(1)
+}, 7000)
 </script>
 </body>
 </html>

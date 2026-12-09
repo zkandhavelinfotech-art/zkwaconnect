@@ -21,6 +21,7 @@ function buildWhere(organizationId: string, params: URLSearchParams): Prisma.Con
   const source = params.get("source") || "ALL"
   const tag = (params.get("tag") || "").trim()
   const days = Number(params.get("added") || 0)
+  const window24h = params.get("window24h") === "1"
   const and: Prisma.ContactWhereInput[] = []
   if (consent === "OPTED_IN") and.push({ optedIn:true })
   if (consent === "NOT_OPTED_IN") and.push({ optedIn:false })
@@ -29,6 +30,7 @@ function buildWhere(organizationId: string, params: URLSearchParams): Prisma.Con
   if (tag === "__untagged") and.push({ OR:[{ tags:{ equals:Prisma.DbNull } }, { tags:{ equals:[] } }] })
   else if (tag) and.push({ tags:{ array_contains:[tag] } })
   if (days > 0) and.push({ createdAt:{ gte:new Date(Date.now() - days * 86_400_000) } })
+  if (window24h) and.push({ conversations:{ some:{ lastMessageAt:{ gte:new Date(Date.now() - 86_400_000) } } } })
   if (query) and.push({ OR:[
     { name:{ contains:query } },
     { email:{ contains:query } },
@@ -82,10 +84,13 @@ export async function GET(request: Request) {
 
     const page = Math.max(1, Number(url.searchParams.get("page") || 1))
     const pageSize = 50
-    const [contacts, total, tags, optedInTotal] = await Promise.all([
+    const [contacts, total, tags, optedInTotal, allTotal] = await Promise.all([
       prisma.contact.findMany({
         where,
-        select: { id:true, name:true, phone:true, email:true, source:true, tags:true, metadata:true, optedIn:true, createdAt:true },
+        select: {
+          id:true, name:true, phone:true, email:true, source:true, tags:true, metadata:true, optedIn:true, createdAt:true,
+          conversations: { select:{ id:true, lastMessageAt:true }, orderBy:{ lastMessageAt:"desc" }, take:1 },
+        },
         orderBy: { createdAt: "desc" },
         skip: (page - 1) * pageSize,
         take: pageSize,
@@ -93,8 +98,12 @@ export async function GET(request: Request) {
       prisma.contact.count({ where }),
       countContactTags(organizationId, false),
       prisma.contact.count({ where:{ organizationId, optedIn:true } }),
+      prisma.contact.count({ where:{ organizationId } }),
     ])
-    return NextResponse.json({ contacts, total, page, pages: Math.max(1, Math.ceil(total / pageSize)), tags, optedInTotal })
+    return NextResponse.json({
+      contacts, total, page, pages: Math.max(1, Math.ceil(total / pageSize)), tags, optedInTotal,
+      allTotal, optedOutTotal: Math.max(0, allTotal - optedInTotal),
+    })
   } catch (error) {
     return NextResponse.json({ error: error instanceof Error ? error.message : "Could not load contacts." }, { status: 500 })
   }

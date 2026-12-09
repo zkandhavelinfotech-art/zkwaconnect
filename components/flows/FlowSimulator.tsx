@@ -3,7 +3,7 @@ import { useEffect, useRef, useState } from "react"
 import type { FlowGraph, FlowNode } from "@/lib/flows/types"
 
 // A local, send-nothing approximation of lib/flows/engine.ts for testing flows in the builder.
-type Bubble = { from:"bot"|"user"|"system"; text:string; options?:string[]; list?:string }
+type Bubble = { from:"bot"|"user"|"system"; text:string; options?:string[]; list?:string; imageUrl?:string }
 type SimState = { attributes:Record<string,string>; tags:string[]; waiting:string|null; retries:number }
 
 const norm = (text:string)=>text.trim().toLocaleLowerCase()
@@ -45,7 +45,12 @@ export function FlowSimulator({flow}:{flow:FlowGraph}) {
     if(node.type==="buttons")return {from:"bot",text:[node.data.header,text,node.data.footer].filter(Boolean).join("\n\n"),options:(node.data.options||[]).map(option=>option.title)}
     if(node.type==="list")return {from:"bot",text:[node.data.header,text,node.data.footer].filter(Boolean).join("\n\n"),list:node.data.buttonLabel||"Options",
       options:(node.data.options||[]).map(option=>option.title)}
-    if(node.type==="media")return {from:"bot",text:`📎 ${node.data.mediaType||"image"}: ${node.data.url||""}${text?`\n${text}`:""}`}
+    if(node.type==="media")return {
+      from:"bot",
+      text:text||"",
+      imageUrl:node.data.mediaType!=="document"&&node.data.mediaType!=="video"&&/^https:\/\//.test(node.data.url||"")?node.data.url:undefined,
+      ...(!text&&(!node.data.mediaType||node.data.mediaType==="document"||node.data.mediaType==="video")?{text:`📎 ${node.data.mediaType||"media"}: ${node.data.url||""}`}:{}),
+    }
     if(node.type==="template")return {from:"bot",text:`📋 Template: ${node.data.templateName||"not chosen"}`}
     if(node.type==="askLocation")return {from:"bot",text,options:[SAMPLE_LOCATION]}
     if(node.type==="askMedia")return {from:"bot",text,options:[SAMPLE_MEDIA]}
@@ -147,38 +152,52 @@ export function FlowSimulator({flow}:{flow:FlowGraph}) {
   }
 
   const last = bubbles[bubbles.length-1]
-  return <div style={{display:"flex",flexDirection:"column",height:"100%",minHeight:420}}>
-    <div style={{display:"flex",justifyContent:"space-between",alignItems:"center",marginBottom:8}}>
-      <div style={{fontFamily:"Sora,sans-serif",fontSize:14,fontWeight:700,color:"#183633"}}>Test preview</div>
-      <button onClick={reset} style={{border:"1px solid #d7e2df",borderRadius:6,padding:"5px 8px",background:"#fff",fontSize:11,cursor:"pointer"}}>Restart</button>
+  return <div style={{display:"flex",flexDirection:"column",flex:1,minHeight:430}}>
+    <div style={{display:"flex",justifyContent:"space-between",alignItems:"center",marginBottom:6}}>
+      <span style={{fontSize:10.5,color:"#64748b"}}>Live WhatsApp preview · Nothing sent</span>
+      <button onClick={reset} style={{border:"1px solid #d7e2df",borderRadius:6,padding:"4px 9px",background:"#fff",fontSize:11,fontWeight:700,color:"#183633",cursor:"pointer"}}>↻ Restart</button>
     </div>
-    <div style={{fontSize:10,color:"#71817e",marginBottom:8}}>Nothing is sent to WhatsApp. Uses unsaved changes.</div>
-    <div style={{flex:1,overflowY:"auto",background:"#efeae2",borderRadius:8,padding:10,display:"flex",flexDirection:"column",gap:6}}>
-      {!bubbles.length&&<div style={{fontSize:11,color:"#64748b",textAlign:"center",marginTop:20}}>
-        {start?.data.triggerType==="WELCOME"
-          ? <button onClick={simulateWelcome} style={{border:"1px solid #075e54",borderRadius:16,padding:"6px 12px",background:"#fff",color:"#075e54",fontSize:12,fontWeight:700,cursor:"pointer"}}>👋 Simulate: customer opens the chat</button>
-          : start?.data.triggerType==="AD"?<>Type any message to simulate a customer arriving from your ad.</>
-          : <>Type {keywords[0]?`“${keywords[0]}”`:"a message"} to start the flow.</>}</div>}
-      {bubbles.map((bubble,index)=>bubble.from==="system"?
-        <div key={index} style={{alignSelf:"center",fontSize:10,background:"#fff8c5",color:"#6b5900",borderRadius:6,padding:"3px 8px"}}>{bubble.text}</div>:
-        <div key={index} style={{alignSelf:bubble.from==="user"?"flex-end":"flex-start",maxWidth:"85%"}}>
-          <div style={{background:bubble.from==="user"?"#d9fdd3":"#fff",borderRadius:8,padding:"6px 9px",fontSize:12,color:"#111b21",
-            whiteSpace:"pre-wrap",overflowWrap:"anywhere",boxShadow:"0 1px 1px rgba(0,0,0,.08)"}}>{bubble.text}</div>
-          {bubble.options&&!bubble.list&&bubble.options.map(option=>
-            <button key={option} disabled={bubble!==last} onClick={()=>send(option)} style={{display:"block",width:"100%",marginTop:3,
-              background:"#fff",border:0,borderRadius:8,padding:"6px",fontSize:12,color:"#027eb5",cursor:"pointer"}}>{option}</button>)}
-          {bubble.list&&<details style={{marginTop:3,background:"#fff",borderRadius:8,padding:"6px 9px",fontSize:12}}>
-            <summary style={{color:"#027eb5",cursor:"pointer"}}>☰ {bubble.list}</summary>
-            {bubble.options?.map(option=><button key={option} disabled={bubble!==last} onClick={()=>send(option)}
-              style={{display:"block",width:"100%",textAlign:"left",background:"none",border:0,borderTop:"1px solid #eee",padding:"6px 0",fontSize:12,cursor:"pointer"}}>{option}</button>)}
-          </details>}
-        </div>)}
-      <div ref={endRef}/>
+    <div style={{flex:1,display:"flex",flexDirection:"column",background:"#0f172a",borderRadius:22,padding:7,border:"3px solid #1e293b",minHeight:0,boxShadow:"0 10px 26px rgba(15,23,42,.18)"}}>
+      <div style={{background:"#075e54",color:"#fff",borderRadius:"14px 14px 0 0",padding:"9px 12px",display:"flex",alignItems:"center",justifyContent:"space-between"}}>
+        <div style={{display:"flex",alignItems:"center",gap:8}}>
+          <span style={{width:26,height:26,borderRadius:"50%",background:"#25D366",color:"#053d36",display:"grid",placeItems:"center",fontSize:12,fontWeight:900}}>ZK</span>
+          <div>
+            <div style={{fontSize:12,fontWeight:800,lineHeight:1.1}}>ZKWAConnect Business</div>
+            <div style={{fontSize:9.5,color:"#a7f3d0"}}>● Official WhatsApp Bot</div>
+          </div>
+        </div>
+        <span style={{fontSize:10,background:"rgba(255,255,255,.16)",padding:"2px 7px",borderRadius:10}}>Preview</span>
+      </div>
+      <div style={{flex:1,overflowY:"auto",background:"#efeae2",padding:10,display:"flex",flexDirection:"column",gap:6}}>
+        {!bubbles.length&&<div style={{fontSize:11,color:"#64748b",textAlign:"center",marginTop:24}}>
+          {start?.data.triggerType==="WELCOME"
+            ? <button onClick={simulateWelcome} style={{border:"1px solid #075e54",borderRadius:16,padding:"6px 12px",background:"#fff",color:"#075e54",fontSize:12,fontWeight:700,cursor:"pointer"}}>👋 Simulate: customer opens the chat</button>
+            : start?.data.triggerType==="AD"?<>Type any message to simulate a customer arriving from your ad.</>
+            : <>Type {keywords[0]?`“${keywords[0]}”`:"a message"} to start the flow.</>}</div>}
+        {bubbles.map((bubble,index)=>bubble.from==="system"?
+          <div key={index} style={{alignSelf:"center",fontSize:10,background:"#fff8c5",color:"#6b5900",borderRadius:6,padding:"3px 8px"}}>{bubble.text}</div>:
+          <div key={index} style={{alignSelf:bubble.from==="user"?"flex-end":"flex-start",maxWidth:"86%"}}>
+            <div style={{background:bubble.from==="user"?"#d9fdd3":"#fff",borderRadius:bubble.from==="user"?"10px 10px 2px 10px":"10px 10px 10px 2px",padding:"6px 9px",fontSize:12,color:"#111b21",
+              whiteSpace:"pre-wrap",overflowWrap:"anywhere",boxShadow:"0 1px 1px rgba(0,0,0,.08)"}}>
+              {bubble.imageUrl&&<img src={bubble.imageUrl} alt="Media preview" style={{display:"block",width:"100%",maxHeight:140,objectFit:"cover",borderRadius:6,marginBottom:bubble.text?5:0}}/>}
+              {bubble.text}
+            </div>
+            {bubble.options&&!bubble.list&&bubble.options.map(option=>
+              <button key={option} disabled={bubble!==last} onClick={()=>send(option)} style={{display:"block",width:"100%",marginTop:3,
+                background:"#fff",border:0,borderRadius:8,padding:"6px",fontSize:12,fontWeight:600,color:"#027eb5",cursor:"pointer",boxShadow:"0 1px 1px rgba(0,0,0,.06)"}}>{option}</button>)}
+            {bubble.list&&<details style={{marginTop:3,background:"#fff",borderRadius:8,padding:"6px 9px",fontSize:12}}>
+              <summary style={{color:"#027eb5",cursor:"pointer",fontWeight:600}}>☰ {bubble.list}</summary>
+              {bubble.options?.map(option=><button key={option} disabled={bubble!==last} onClick={()=>send(option)}
+                style={{display:"block",width:"100%",textAlign:"left",background:"none",border:0,borderTop:"1px solid #eee",padding:"6px 0",fontSize:12,cursor:"pointer"}}>{option}</button>)}
+            </details>}
+          </div>)}
+        <div ref={endRef}/>
+      </div>
+      <form onSubmit={event=>{event.preventDefault();send(input)}} style={{display:"flex",gap:6,padding:"7px 8px",background:"#f0f2f5",borderRadius:"0 0 14px 14px"}}>
+        <input aria-label="Test message" value={input} onChange={event=>setInput(event.target.value)} placeholder="Type a message…"
+          style={{flex:1,minHeight:32,padding:"5px 11px",border:"1px solid #cbd5d3",borderRadius:18,fontSize:12,background:"#fff"}}/>
+        <button type="submit" style={{border:0,borderRadius:18,padding:"0 12px",background:"#075e54",color:"#fff",fontSize:12,fontWeight:700,cursor:"pointer"}}>➤</button>
+      </form>
     </div>
-    <form onSubmit={event=>{event.preventDefault();send(input)}} style={{display:"flex",gap:6,marginTop:8}}>
-      <input aria-label="Test message" value={input} onChange={event=>setInput(event.target.value)} placeholder="Type a message"
-        style={{flex:1,minHeight:36,padding:"7px 10px",border:"1px solid #cbd5d3",borderRadius:18,fontSize:12}}/>
-      <button type="submit" style={{border:0,borderRadius:18,padding:"0 14px",background:"#075e54",color:"#fff",fontSize:12,cursor:"pointer"}}>Send</button>
-    </form>
   </div>
 }

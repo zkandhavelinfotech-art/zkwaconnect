@@ -68,6 +68,8 @@ function ticks(status:string|null){
 export default function InboxPage() {
   const [status,setStatus] = useState<Status|"ALL">("OPEN")
   const [mine,setMine] = useState(false)
+  const [within24h,setWithin24h] = useState(false)
+  const [drawerOpen,setDrawerOpen] = useState<{custom:boolean;general:boolean;payment:boolean}>({custom:true,general:true,payment:false})
   const [businessHours,setBusinessHours] = useState<{openNow:boolean;summary:string;nextOpenTime:string}|null>(null)
   const [selectedPhoneId,setSelectedPhoneId] = useState<string>("ALL")
   const [phoneNumbers,setPhoneNumbers] = useState<{id:string;phoneNumber:string;displayName:string|null;status?:string}[]>([])
@@ -303,6 +305,10 @@ export default function InboxPage() {
   const metadata = contact?.metadata&&typeof contact.metadata==="object"?contact.metadata as Record<string,unknown>:{}
   const attributes = metadata.attributes&&typeof metadata.attributes==="object"?Object.entries(metadata.attributes as Record<string,unknown>):[]
   const hoursLeft = detail?.windowEndsAt?Math.max(0,Math.round((new Date(detail.windowEndsAt).getTime()-Date.now())/3_600_000)):0
+  const lastMsgAt = conversation?.messages?.length ? (conversation.messages[conversation.messages.length - 1].sentAt || conversation.messages[conversation.messages.length - 1].createdAt) : null
+  const visibleList = within24h
+    ? list.filter(item => item.lastMessageAt && (Date.now() - new Date(item.lastMessageAt).getTime()) < 86_400_000)
+    : list
 
   async function handleCreateNewChat(e: React.FormEvent) {
     e.preventDefault()
@@ -410,16 +416,21 @@ export default function InboxPage() {
                 {label}{count?` ${count}`:""}</button>
             })}
           </div>
-          <div style={{display:"flex",alignItems:"center",justifyContent:"space-between",marginTop:8}}>
-            <label style={{display:"flex",alignItems:"center",gap:6,fontSize:11,color:"#64748b"}}>
+          <div style={{display:"flex",alignItems:"center",justifyContent:"space-between",marginTop:8,gap:6,flexWrap:"wrap"}}>
+            <label style={{display:"flex",alignItems:"center",gap:5,fontSize:11,color:"#64748b"}}>
               <input type="checkbox" checked={mine} onChange={event=>setMine(event.target.checked)}/> Assigned to me
             </label>
-            <a href="/app/inbox/settings" title="Quick replies, auto-assignment, business hours" style={{fontSize:11,color:"#075e54",fontWeight:700,textDecoration:"none"}}>⚙ Business Hours &amp; Rules</a>
+            <button type="button" onClick={()=>setWithin24h(v=>!v)}
+              style={{border:`1px solid ${within24h?"#1d4ed8":"#bfdbfe"}`,background:within24h?"#1d4ed8":"#eff6ff",
+                color:within24h?"#fff":"#1d4ed8",borderRadius:6,padding:"3px 8px",fontSize:10.5,fontWeight:700,cursor:"pointer"}}>
+              ⏱ Within 24h
+            </button>
+            <a href="/app/inbox/settings" title="Quick replies, auto-assignment, business hours" style={{fontSize:11,color:"#075e54",fontWeight:700,textDecoration:"none"}}>⚙ Rules</a>
           </div>
         </div>
         <div style={{flex:1,overflowY:"auto"}}>
           {loadingList?<div style={{padding:16,fontSize:12,color:"#64748b"}}>Loading conversations…</div>:
-            list.length?list.map(item=><button key={item.id} onClick={()=>open(item.id)} style={{display:"flex",gap:10,width:"100%",textAlign:"left",padding:12,
+            visibleList.length?visibleList.map(item=><button key={item.id} onClick={()=>open(item.id)} style={{display:"flex",gap:10,width:"100%",textAlign:"left",padding:12,
               border:0,borderBottom:"1px solid #f1f5f9",background:selectedId===item.id?"#f0fdf4":"#fff",cursor:"pointer"}}>
               <span style={{width:38,height:38,borderRadius:"50%",background:colorFor(item.contact.id),color:"#fff",flexShrink:0,
                 display:"flex",alignItems:"center",justifyContent:"center",fontSize:13,fontWeight:700}}>{initials(item.contact.name,item.contact.phone)}</span>
@@ -435,6 +446,8 @@ export default function InboxPage() {
                     display:"flex",alignItems:"center",justifyContent:"center",fontSize:10,fontWeight:700,flexShrink:0}}>{item.unreadCount}</span>}
                 </span>
                 <div style={{display:"flex",alignItems:"center",gap:5,marginTop:3,flexWrap:"wrap"}}>
+                  {item.lastMessageAt&&(Date.now()-new Date(item.lastMessageAt).getTime())<86_400_000&&
+                    <span title="24h customer window open" style={{width:7,height:7,borderRadius:"50%",background:"#22c55e",display:"inline-block"}}/>}
                   {item.phoneNumber&&<span style={{fontSize:9,fontWeight:700,background:"#ecfdf5",color:"#065f46",border:"1px solid #a7f3d0",borderRadius:4,padding:"1px 5px"}}>📱 {item.phoneNumber.displayName||item.phoneNumber.phoneNumber}</span>}
                   {(Array.isArray(item.contact?.tags) && (item.contact.tags as any[]).some(t => ["vip", "high value", "enterprise", "wholesale", "premium"].includes(String(t).toLowerCase()))) && (
                     <span style={{fontSize:9,fontWeight:800,background:"#fef3c7",color:"#92400e",border:"1px solid #fde68a",borderRadius:4,padding:"1px 5px"}}>⭐ VIP Line</span>
@@ -447,7 +460,7 @@ export default function InboxPage() {
               </span>
             </button>):
             <div style={{padding:20,fontSize:12,color:"#64748b",lineHeight:1.6}}>
-              {search?"No conversations match your search.":`No ${status==="ALL"?"":status==="AFTER_HOURS"?"after-hours queued ":status.toLowerCase()+" "}conversations. New WhatsApp messages appear here automatically.`}</div>}
+              {within24h?"No conversations active within the last 24 hours.":search?"No conversations match your search.":`No ${status==="ALL"?"":status==="AFTER_HOURS"?"after-hours queued ":status.toLowerCase()+" "}conversations. New WhatsApp messages appear here automatically.`}</div>}
         </div>
       </div>
 
@@ -643,11 +656,19 @@ export default function InboxPage() {
             </div>}
           </div>}
           <div style={{background:"#fff",padding:"10px 16px",borderTop:"1px solid #e2e8f0",overflowY:"auto",maxHeight:"60vh",flexShrink:0}}>
-            <div role="tablist" style={{display:"flex",gap:4,marginBottom:8}}>
-              {([["reply","💬 Reply"],["note","📝 Internal note"]] as const).map(([value,label])=><button key={value} role="tab" aria-selected={mode===value}
-                onClick={()=>{setMode(value);setShowTemplates(false);if(value==="note")setFile(null)}}
-                style={{border:0,borderRadius:6,padding:"4px 10px",fontSize:11,fontWeight:700,cursor:"pointer",
-                  background:mode===value?(value==="note"?"#fef9c3":"#dcfce7"):"#f1f5f9",color:mode===value?(value==="note"?"#854d0e":"#166534"):"#64748b"}}>{label}</button>)}
+            <div role="tablist" style={{display:"flex",gap:4,marginBottom:8,alignItems:"center",justifyContent:"space-between",flexWrap:"wrap"}}>
+              <div style={{display:"flex",gap:4}}>
+                {([["reply","💬 Reply"],["note","📝 Internal note"]] as const).map(([value,label])=><button key={value} role="tab" aria-selected={mode===value}
+                  onClick={()=>{setMode(value);setShowTemplates(false);if(value==="note")setFile(null)}}
+                  style={{border:0,borderRadius:6,padding:"4px 10px",fontSize:11,fontWeight:700,cursor:"pointer",
+                    background:mode===value?(value==="note"?"#fef9c3":"#dcfce7"):"#f1f5f9",color:mode===value?(value==="note"?"#854d0e":"#166534"):"#64748b"}}>{label}</button>)}
+              </div>
+              {currentUserId&&!conversation.assignedUser&&(
+                <button type="button" onClick={()=>patch({assignedUserId:currentUserId})}
+                  style={{border:"1px solid #bfdbfe",background:"#eff6ff",color:"#1d4ed8",borderRadius:7,padding:"4px 11px",fontSize:11,fontWeight:800,cursor:"pointer"}}>
+                  🙋 Intervene &amp; Claim
+                </button>
+              )}
             </div>
             {mode==="reply"&&!detail.windowOpen&&!forceDirectOutbound?(
               <div style={{background:"#fffbeb",border:"1.5px solid #f59e0b",borderRadius:10,padding:14,marginBottom:6,maxHeight:"50vh",overflowY:"auto"}}>
@@ -931,31 +952,98 @@ export default function InboxPage() {
         </>}
       </div>
 
-      {/* Contact details */}
-      {conversation&&<aside className="zk-inbox-contact" style={{width:250,flexShrink:0,borderLeft:"1px solid #e2e8f0",padding:16,overflowY:"auto",fontSize:12,color:"#334155"}}>
-        <div style={{fontFamily:"Sora,sans-serif",fontSize:13,fontWeight:700,color:"#0f172a",marginBottom:10}}>Contact</div>
-        {[["Name",contact!.name||"—"],conversation.channel==="INSTAGRAM"?["Instagram","Direct message"]:["WhatsApp",`+${contact!.phone}`],["Email",contact!.email||"—"],["Source",contact!.source||"Manual"],
-          ["Since",new Date(contact!.createdAt).toLocaleDateString()]].map(([label,value])=>
-          <div key={label} style={{marginBottom:8}}><div style={{fontSize:10,color:"#94a3b8",textTransform:"uppercase",letterSpacing:".05em"}}>{label}</div>
-            <div style={{overflowWrap:"anywhere"}}>{value}</div></div>)}
-        <div style={{marginBottom:8}}><div style={{fontSize:10,color:"#94a3b8",textTransform:"uppercase",letterSpacing:".05em"}}>Marketing consent</div>
-          <div style={{color:contact!.optedIn?"#15803d":"#b45309"}}>{contact!.optedIn?"Opted in":"Not opted in"}</div></div>
-        <div style={{fontSize:10,color:"#94a3b8",textTransform:"uppercase",letterSpacing:".05em",margin:"12px 0 5px"}}>Tags</div>
-        <div style={{display:"flex",gap:4,flexWrap:"wrap"}}>{tags.length?tags.map(tag=><span key={tag} style={{background:"#eef2ff",color:"#4338ca",borderRadius:10,padding:"2px 8px",fontSize:10}}>{tag}</span>):<span style={{color:"#94a3b8"}}>No tags</span>}</div>
-        {attributes.length>0&&<>
-          <div style={{fontSize:10,color:"#94a3b8",textTransform:"uppercase",letterSpacing:".05em",margin:"12px 0 5px"}}>Collected by chatbot</div>
-          {attributes.map(([key,value])=><div key={key} style={{marginBottom:4}}><strong>{key}:</strong> {String(value)}</div>)}
-        </>}
-        {detail.adReferral&&<>
-          <div style={{fontSize:10,color:"#94a3b8",textTransform:"uppercase",letterSpacing:".05em",margin:"12px 0 5px"}}>Came from</div>
-          <div style={{background:"#eff6ff",borderRadius:8,padding:8}}>
-            <div style={{fontWeight:700,color:"#1d4ed8"}}>{detail.adReferral.sourceType==="ad"?"📣 Click-to-WhatsApp ad":"📌 Facebook/Instagram post"}</div>
-            {detail.adReferral.headline&&<div style={{marginTop:3}}>{detail.adReferral.headline}</div>}
-            {detail.adReferral.sourceId&&<div style={{color:"#64748b",marginTop:3}}>ID {detail.adReferral.sourceId}</div>}
-            {detail.adReferral.sourceUrl&&<a href={detail.adReferral.sourceUrl} target="_blank" rel="noreferrer" style={{color:"#1d4ed8"}}>View {detail.adReferral.sourceType==="ad"?"ad":"post"} ↗</a>}
+      {/* Contact details & attributes inspector */}
+      {conversation&&<aside className="zk-inbox-contact" style={{width:278,flexShrink:0,borderLeft:"1px solid #e2e8f0",padding:14,overflowY:"auto",fontSize:12,color:"#334155",background:"#fcfcfd"}}>
+        {/* Contact Header Card */}
+        <div style={{background:"#fff",border:"1px solid #e2e8f0",borderRadius:10,padding:12,marginBottom:12}}>
+          <div style={{display:"flex",alignItems:"center",gap:10}}>
+            <span style={{width:40,height:40,borderRadius:"50%",background:colorFor(contact!.id),color:"#fff",display:"grid",placeItems:"center",fontWeight:800,fontSize:14,flexShrink:0}}>
+              {initials(contact!.name,contact!.phone)}
+            </span>
+            <div style={{minWidth:0}}>
+              <div style={{fontFamily:"Sora,sans-serif",fontSize:13.5,fontWeight:700,color:"#0f172a",overflow:"hidden",textOverflow:"ellipsis",whiteSpace:"nowrap"}}>{contact!.name||`+${contact!.phone}`}</div>
+              <div style={{fontSize:11,color:"#64748b"}}>{conversation.channel==="INSTAGRAM"?"Instagram DM":`+${contact!.phone}`}</div>
+            </div>
           </div>
-        </>}
-        <a href={`/app/contacts?q=${encodeURIComponent(contact!.phone)}`} style={{display:"inline-block",marginTop:14,color:"#075e54",fontWeight:700,textDecoration:"none"}}>Open in Contacts →</a>
+          <div style={{marginTop:9,display:"flex",gap:6,flexWrap:"wrap",alignItems:"center"}}>
+            <span style={{background:contact!.optedIn?"#dcfce7":"#fef3c7",color:contact!.optedIn?"#15803d":"#92400e",borderRadius:6,padding:"2px 8px",fontSize:10.5,fontWeight:700}}>
+              {contact!.optedIn?"✓ Allowed & Opt-In":"⚠ Not Opted In"}
+            </span>
+            {conversation.assignedUser?(
+              <span style={{background:"#eff6ff",color:"#1d4ed8",borderRadius:6,padding:"2px 8px",fontSize:10.5,fontWeight:700}}>
+                👤 {conversation.assignedUser.name}
+              </span>
+            ):(
+              <span style={{background:"#f1f5f9",color:"#475569",borderRadius:6,padding:"2px 8px",fontSize:10.5,fontWeight:600}}>
+                🤖 Bot / Unassigned
+              </span>
+            )}
+          </div>
+        </div>
+
+        {/* Contact Info & 24h SLA */}
+        <div style={{background:"#fff",border:"1px solid #e2e8f0",borderRadius:10,padding:12,marginBottom:12}}>
+          <div style={{fontSize:11,fontWeight:800,color:"#0f172a",marginBottom:8}}>Contact Info</div>
+          <div style={{marginBottom:8}}>
+            <div style={{fontSize:10,color:"#94a3b8",fontWeight:700,textTransform:"uppercase"}}>Last Message</div>
+            <div style={{fontSize:11.5,color:"#1e293b",marginTop:1}}>{lastMsgAt?new Date(lastMsgAt).toLocaleString("en-IN",{dateStyle:"medium",timeStyle:"short"}):"—"}</div>
+          </div>
+          <div style={{marginBottom:8}}>
+            <div style={{fontSize:10,color:"#94a3b8",fontWeight:700,textTransform:"uppercase"}}>24 Hours Status</div>
+            <div style={{fontSize:11.5,fontWeight:700,color:detail.windowOpen?"#15803d":"#b91c1c",marginTop:1}}>
+              {detail.windowOpen?`● Active (${hoursLeft}h left)`:"● Expired (Template needed)"}
+            </div>
+          </div>
+          <div>
+            <div style={{fontSize:10,color:"#94a3b8",fontWeight:700,textTransform:"uppercase"}}>SLA Status</div>
+            <div style={{fontSize:11.5,color:"#475569",marginTop:1}}>{conversation.status==="RESOLVED"?"Resolved":detail.windowOpen?"Within 24h Reply SLA":"Re-open via Template"}</div>
+          </div>
+        </div>
+
+        {/* Collapsible Accordions */}
+        <div style={{background:"#fff",border:"1px solid #e2e8f0",borderRadius:10,overflow:"hidden",marginBottom:12}}>
+          <button type="button" onClick={()=>setDrawerOpen(d=>({...d,custom:!d.custom}))}
+            style={{width:"100%",border:0,background:"#fff",padding:"10px 12px",display:"flex",justifyContent:"space-between",alignItems:"center",cursor:"pointer",fontSize:11.5,fontWeight:700,color:"#0f172a"}}>
+            <span>Contact Custom Fields ({attributes.length})</span><span>{drawerOpen.custom?"▾":"▸"}</span>
+          </button>
+          {drawerOpen.custom&&<div style={{padding:"0 12px 10px",borderTop:"1px solid #f1f5f9"}}>
+            {attributes.length>0?attributes.map(([key,value])=><div key={key} style={{marginTop:6,fontSize:11.5}}>
+              <span style={{color:"#64748b"}}>{key}:</span> <strong>{String(value)}</strong>
+            </div>):<div style={{marginTop:6,fontSize:11,color:"#94a3b8"}}>No custom attributes collected yet.</div>}
+          </div>}
+
+          <button type="button" onClick={()=>setDrawerOpen(d=>({...d,general:!d.general}))}
+            style={{width:"100%",border:0,borderTop:"1px solid #e2e8f0",background:"#fff",padding:"10px 12px",display:"flex",justifyContent:"space-between",alignItems:"center",cursor:"pointer",fontSize:11.5,fontWeight:700,color:"#0f172a"}}>
+            <span>General Details &amp; Tags</span><span>{drawerOpen.general?"▾":"▸"}</span>
+          </button>
+          {drawerOpen.general&&<div style={{padding:"0 12px 10px",borderTop:"1px solid #f1f5f9"}}>
+            {[["Email",contact!.email||"—"],["Source",contact!.source||"Manual"],["Joined",new Date(contact!.createdAt).toLocaleDateString("en-IN")]].map(([l,v])=>
+              <div key={l} style={{marginTop:6}}><span style={{fontSize:10,color:"#94a3b8",textTransform:"uppercase"}}>{l}:</span> <span style={{fontSize:11.5,overflowWrap:"anywhere"}}>{v}</span></div>)}
+            <div style={{marginTop:8,display:"flex",gap:4,flexWrap:"wrap"}}>
+              {tags.length?tags.map(t=><span key={t} style={{background:"#eef2ff",color:"#4338ca",borderRadius:10,padding:"2px 8px",fontSize:10}}>{t}</span>):<span style={{fontSize:11,color:"#94a3b8"}}>No tags</span>}
+            </div>
+          </div>}
+
+          <button type="button" onClick={()=>setDrawerOpen(d=>({...d,payment:!d.payment}))}
+            style={{width:"100%",border:0,borderTop:"1px solid #e2e8f0",background:"#fff",padding:"10px 12px",display:"flex",justifyContent:"space-between",alignItems:"center",cursor:"pointer",fontSize:11.5,fontWeight:700,color:"#0f172a"}}>
+            <span>Payment &amp; Actions</span><span>{drawerOpen.payment?"▾":"▸"}</span>
+          </button>
+          {drawerOpen.payment&&<div style={{padding:"8px 12px 12px",borderTop:"1px solid #f1f5f9",display:"grid",gap:6}}>
+            <button type="button" onClick={()=>setPaymentModalOpen(true)} style={{border:"1px solid #86efac",background:"#f0fdf4",color:"#166534",borderRadius:7,padding:"6px 10px",fontSize:11.5,fontWeight:700,cursor:"pointer"}}>
+              💳 Send Payment Link
+            </button>
+            <a href={`/app/contacts?q=${encodeURIComponent(contact!.phone)}`} style={{border:"1px solid #cbd5e1",background:"#fff",color:"#075e54",borderRadius:7,padding:"6px 10px",fontSize:11.5,fontWeight:700,textDecoration:"none",textAlign:"center"}}>
+              Open Contact Profile →
+            </a>
+          </div>}
+        </div>
+
+        {detail.adReferral&&<div style={{background:"#eff6ff",border:"1px solid #bfdbfe",borderRadius:10,padding:10}}>
+          <div style={{fontWeight:700,color:"#1d4ed8"}}>{detail.adReferral.sourceType==="ad"?"📣 Click-to-WhatsApp Ad":"📌 Facebook/Instagram Post"}</div>
+          {detail.adReferral.headline&&<div style={{marginTop:3,fontSize:11.5}}>{detail.adReferral.headline}</div>}
+          {detail.adReferral.sourceId&&<div style={{color:"#64748b",marginTop:3,fontSize:10.5}}>ID {detail.adReferral.sourceId}</div>}
+          {detail.adReferral.sourceUrl&&<a href={detail.adReferral.sourceUrl} target="_blank" rel="noreferrer" style={{color:"#1d4ed8",fontSize:11,fontWeight:700}}>View {detail.adReferral.sourceType==="ad"?"ad":"post"} ↗</a>}
+        </div>}
       </aside>}
 
       {/* New Chat Modal with Outgoing Phone Line Selector */}

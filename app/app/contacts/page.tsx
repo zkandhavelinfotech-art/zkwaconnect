@@ -1,8 +1,12 @@
 "use client"
 import { useEffect, useMemo, useState } from "react"
 
-type Contact = { id:string; name:string|null; phone:string; email:string|null; source:string|null; tags:unknown; metadata:unknown; optedIn:boolean; createdAt:string }
+type Contact = {
+  id:string; name:string|null; phone:string; email:string|null; source:string|null; tags:unknown; metadata:unknown; optedIn:boolean; createdAt:string
+  conversations?:{ id:string; lastMessageAt:string|null }[]
+}
 type TagCount = { tag:string; count:number }
+type SegmentSummary = { id:string; name:string; count?:number }
 type ImportRow = { phone:string; name:string; email:string; tags:string[] }
 
 const fieldStyle:React.CSSProperties = {minHeight:38,boxSizing:"border-box",border:"1px solid #cbd5d3",borderRadius:6,padding:"7px 10px",fontSize:12,background:"#fff",color:"#183633"}
@@ -63,7 +67,11 @@ export default function ContactsPage() {
   const [contacts,setContacts] = useState<Contact[]>([])
   const [tags,setTags] = useState<TagCount[]>([])
   const [total,setTotal] = useState(0)
+  const [allTotal,setAllTotal] = useState(0)
   const [optedInTotal,setOptedInTotal] = useState(0)
+  const [optedOutTotal,setOptedOutTotal] = useState(0)
+  const [segments,setSegments] = useState<SegmentSummary[]>([])
+  const [window24h,setWindow24h] = useState(false)
   const [pages,setPages] = useState(1)
   const [page,setPage] = useState(1)
   const [search,setSearch] = useState("")
@@ -224,15 +232,20 @@ export default function ContactsPage() {
     const initial = search.get("q")
     if(initial){setSearch(initial);setQuery(initial)}
     const segmentId = search.get("segment")
-    if(segmentId)fetch("/api/segments").then(response=>response.json()).then(body=>{
-      const found = (body.segments||[]).find((item:{id:string})=>item.id===segmentId)
-      if(found)setSegment({id:found.id,name:found.name})
+    fetch("/api/segments").then(response=>response.ok?response.json():null).then(body=>{
+      if(body?.segments){
+        setSegments(body.segments)
+        if(segmentId){
+          const found = body.segments.find((item:{id:string})=>item.id===segmentId)
+          if(found)setSegment({id:found.id,name:found.name})
+        }
+      }
     }).catch(()=>null)
   },[])
   useEffect(()=>{const timer = setTimeout(()=>setQuery(search),300);return ()=>clearTimeout(timer)},[search])
-  useEffect(()=>{setPage(1);setSelected(new Set())},[query,consent,source,tag,added,segment])
+  useEffect(()=>{setPage(1);setSelected(new Set())},[query,consent,source,tag,added,segment,window24h])
 
-  const params = useMemo(()=>new URLSearchParams({q:query,consent,source,tag,added,...(segment?{segment:segment.id}:{})}),[query,consent,source,tag,added,segment])
+  const params = useMemo(()=>new URLSearchParams({q:query,consent,source,tag,added,...(window24h?{window24h:"1"}:{}),...(segment?{segment:segment.id}:{})}),[query,consent,source,tag,added,window24h,segment])
 
   useEffect(()=>{
     let active = true
@@ -241,7 +254,10 @@ export default function ContactsPage() {
       .then(async response=>{
         const body = await response.json()
         if(!response.ok)throw new Error(body.error||"Could not load contacts.")
-        if(active){setContacts(body.contacts||[]);setTotal(body.total||0);setPages(body.pages||1);setTags(body.tags||[]);setOptedInTotal(body.optedInTotal||0)}
+        if(active){
+          setContacts(body.contacts||[]);setTotal(body.total||0);setPages(body.pages||1);setTags(body.tags||[]);setOptedInTotal(body.optedInTotal||0)
+          setAllTotal(body.allTotal??body.total??0);setOptedOutTotal(body.optedOutTotal??Math.max(0,(body.allTotal??body.total??0)-(body.optedInTotal||0)))
+        }
       })
       .catch(reason=>{if(active)setError(reason instanceof Error?reason.message:"Could not load contacts.")})
       .finally(()=>{if(active)setLoading(false)})
@@ -288,17 +304,17 @@ export default function ContactsPage() {
     else{setError("");setImportRows(rows)}
   }
 
-  const filtersActive = query||consent!=="ALL"||source!=="ALL"||tag||added!=="0"||segment
+  const filtersActive = query||consent!=="ALL"||source!=="ALL"||tag||added!=="0"||segment||window24h
   const allSelected = contacts.length>0&&contacts.every(contact=>selected.has(contact.id))
 
   return (
     <div>
-      <div style={{display:"flex",alignItems:"center",justifyContent:"space-between",gap:12,flexWrap:"wrap",marginBottom:18}}>
+      <div style={{display:"flex",alignItems:"center",justifyContent:"space-between",gap:12,flexWrap:"wrap",marginBottom:16}}>
         <div>
           <h1 style={{fontFamily:"Sora,sans-serif",fontSize:22,fontWeight:700,color:"#0f172a",margin:0}}>Contacts</h1>
-          <p style={{fontSize:13,color:"#64748b",margin:"4px 0 0"}}>{total.toLocaleString()} {filtersActive?"matching":"total"} · {optedInTotal.toLocaleString()} opted in to WhatsApp</p>
+          <p style={{fontSize:13,color:"#64748b",margin:"4px 0 0"}}>Add and manage WhatsApp contacts, import CSV lists, and organize audience folders cleanly.</p>
           {segment&&<div style={{display:"inline-flex",alignItems:"center",gap:6,marginTop:6,background:"#eef2ff",color:"#3730a3",borderRadius:14,padding:"4px 10px",fontSize:12,fontWeight:700}}>
-            🎯 Segment: {segment.name}
+            📁 Folder / Segment: {segment.name}
             <button aria-label="Clear segment" onClick={()=>{setSegment(null);window.history.replaceState(null,"","/app/contacts")}} style={{border:0,background:"none",cursor:"pointer",color:"#3730a3"}}>✕</button></div>}
         </div>
         <div style={{display:"flex",gap:8,flexWrap:"wrap"}}>
@@ -308,10 +324,34 @@ export default function ContactsPage() {
           <button onClick={openLookalikeModal} style={{...secondary,display:"inline-flex",alignItems:"center",gap:6,background:"#eff6ff",color:"#1e40af",borderColor:"#93c5fd",fontWeight:700}}>
             <span>👥</span> 1-Click 1% Lookalike
           </button>
-          <a href="/app/contacts/segments" style={secondary}>🎯 Segments</a>
           <a href={`/api/contacts?${params.toString()}&format=csv`} style={secondary}>⬇ Export CSV</a>
           <button onClick={()=>setPanel(panel==="import"?"":"import")} style={secondary}>⬆ Import CSV</button>
-          <button onClick={()=>setPanel(panel==="add"?"":"add")} style={primary}>+ Add contact</button>
+          <button onClick={()=>setPanel(panel==="add"?"":"add")} style={primary}>+ Add Contact</button>
+        </div>
+      </div>
+
+      {/* KPI Summary Cards */}
+      <div style={{display:"grid",gridTemplateColumns:"repeat(auto-fit,minmax(200px,1fr))",gap:12,marginBottom:16}}>
+        <div style={{background:"#fff",border:"1px solid #e2e8f0",borderRadius:12,padding:"14px 18px",display:"flex",alignItems:"center",justifyContent:"space-between"}}>
+          <div>
+            <div style={{fontFamily:"Sora,sans-serif",fontSize:26,fontWeight:800,color:"#0f172a"}}>{allTotal.toLocaleString()}</div>
+            <div style={{fontSize:12,color:"#64748b",fontWeight:600,marginTop:2}}>Total Contacts</div>
+          </div>
+          <span style={{width:42,height:42,borderRadius:10,background:"#fef3c7",color:"#d97706",display:"grid",placeItems:"center",fontSize:20}}>👥</span>
+        </div>
+        <div style={{background:"#fff",border:"1px solid #e2e8f0",borderRadius:12,padding:"14px 18px",display:"flex",alignItems:"center",justifyContent:"space-between"}}>
+          <div>
+            <div style={{fontFamily:"Sora,sans-serif",fontSize:26,fontWeight:800,color:"#15803d"}}>{optedInTotal.toLocaleString()}</div>
+            <div style={{fontSize:12,color:"#64748b",fontWeight:600,marginTop:2}}>Opted-In Contacts</div>
+          </div>
+          <span style={{width:42,height:42,borderRadius:10,background:"#dcfce7",color:"#15803d",display:"grid",placeItems:"center",fontSize:20}}>✅</span>
+        </div>
+        <div style={{background:"#fff",border:"1px solid #e2e8f0",borderRadius:12,padding:"14px 18px",display:"flex",alignItems:"center",justifyContent:"space-between"}}>
+          <div>
+            <div style={{fontFamily:"Sora,sans-serif",fontSize:26,fontWeight:800,color:"#b91c1c"}}>{optedOutTotal.toLocaleString()}</div>
+            <div style={{fontSize:12,color:"#64748b",fontWeight:600,marginTop:2}}>Opted-Out Contacts</div>
+          </div>
+          <span style={{width:42,height:42,borderRadius:10,background:"#fee2e2",color:"#b91c1c",display:"grid",placeItems:"center",fontSize:20}}>🚫</span>
         </div>
       </div>
 
@@ -359,12 +399,58 @@ export default function ContactsPage() {
         </>}
       </div>}
 
-      <div style={{background:"#fff",border:"1px solid #e2e8f0",borderRadius:8,overflow:"hidden"}}>
+      <div style={{display:"grid",gridTemplateColumns:"240px minmax(0,1fr)",gap:14,alignItems:"start"}} className="zk-contacts-layout">
+        <style>{`@media(max-width:960px){.zk-contacts-layout{grid-template-columns:1fr!important}}`}</style>
+        {/* Left Folders / Contact List Sidebar */}
+        <aside style={{background:"#fff",border:"1px solid #e2e8f0",borderRadius:12,padding:12}}>
+          <div style={{display:"flex",alignItems:"center",justifyContent:"space-between",marginBottom:10,paddingBottom:8,borderBottom:"1px solid #f1f5f9"}}>
+            <strong style={{fontFamily:"Sora,sans-serif",fontSize:13.5,color:"#0f172a"}}>Contact List</strong>
+            <a href="/app/contacts/segments" title="Create segment / folder" style={{width:26,height:26,borderRadius:6,background:"#075e54",color:"#fff",display:"grid",placeItems:"center",fontSize:16,fontWeight:700,textDecoration:"none"}}>+</a>
+          </div>
+          <div style={{display:"grid",gap:3,fontSize:12}}>
+            <button type="button" onClick={()=>{setTag("");setSegment(null)}}
+              style={{display:"flex",justifyContent:"space-between",alignItems:"center",border:0,borderRadius:7,padding:"7px 9px",cursor:"pointer",textAlign:"left",
+                background:!tag&&!segment?"#eff6ff":"transparent",color:!tag&&!segment?"#1d4ed8":"#334155",fontWeight:!tag&&!segment?700:500}}>
+              <span>All Contacts</span><span>({allTotal.toLocaleString()})</span>
+            </button>
+            <button type="button" onClick={()=>{setTag("__untagged");setSegment(null)}}
+              style={{display:"flex",justifyContent:"space-between",alignItems:"center",border:0,borderRadius:7,padding:"7px 9px",cursor:"pointer",textAlign:"left",
+                background:tag==="__untagged"?"#eff6ff":"transparent",color:tag==="__untagged"?"#1d4ed8":"#475569",fontWeight:tag==="__untagged"?700:500}}>
+              <span>Untagged</span><span>→</span>
+            </button>
+            {tags.map(item=>(
+              <button key={item.tag} type="button" onClick={()=>{setTag(tag===item.tag?"":item.tag);setSegment(null)}}
+                style={{display:"flex",justifyContent:"space-between",alignItems:"center",gap:6,border:0,borderRadius:7,padding:"7px 9px",cursor:"pointer",textAlign:"left",
+                  background:tag===item.tag?"#eff6ff":"transparent",color:tag===item.tag?"#1d4ed8":"#334155",fontWeight:tag===item.tag?700:500}}>
+                <span style={{overflow:"hidden",textOverflow:"ellipsis",whiteSpace:"nowrap"}}>📁 {item.tag}</span>
+                <span style={{color:"#64748b",fontSize:11}}>({item.count})</span>
+              </button>
+            ))}
+            {segments.length>0&&<>
+              <div style={{fontSize:10,fontWeight:800,color:"#94a3b8",textTransform:"uppercase",letterSpacing:".05em",margin:"10px 6px 4px"}}>Smart Segments</div>
+              {segments.map(seg=>(
+                <button key={seg.id} type="button" onClick={()=>{setSegment({id:seg.id,name:seg.name});setTag("")}}
+                  style={{display:"flex",justifyContent:"space-between",alignItems:"center",gap:6,border:0,borderRadius:7,padding:"7px 9px",cursor:"pointer",textAlign:"left",
+                    background:segment?.id===seg.id?"#ecfdf5":"transparent",color:segment?.id===seg.id?"#075e54":"#334155",fontWeight:segment?.id===seg.id?700:500}}>
+                  <span style={{overflow:"hidden",textOverflow:"ellipsis",whiteSpace:"nowrap"}}>🎯 {seg.name}</span>
+                  {typeof seg.count==="number"&&<span style={{color:"#64748b",fontSize:11}}>({seg.count})</span>}
+                </button>
+              ))}
+            </>}
+          </div>
+        </aside>
+
+        <div style={{background:"#fff",border:"1px solid #e2e8f0",borderRadius:12,overflow:"hidden"}}>
         <div style={{padding:14,borderBottom:"1px solid #e8efee",display:"flex",gap:8,flexWrap:"wrap",alignItems:"center"}}>
-          <input aria-label="Search contacts" value={search} onChange={event=>setSearch(event.target.value)} placeholder="Search name, email, phone"
-            style={{...fieldStyle,width:"min(100%,280px)"}}/>
+          <input aria-label="Search contacts" value={search} onChange={event=>setSearch(event.target.value)} placeholder="Search contacts by Mobile number or Name…"
+            style={{...fieldStyle,flex:1,minWidth:220}}/>
+          <button type="button" onClick={()=>setWindow24h(v=>!v)}
+            style={{border:`1px solid ${window24h?"#1d4ed8":"#93c5fd"}`,background:window24h?"#1d4ed8":"#eff6ff",color:window24h?"#fff":"#1d4ed8",
+              borderRadius:7,padding:"8px 12px",fontSize:12,fontWeight:700,cursor:"pointer"}}>
+            ⏱ Within 24 Hours
+          </button>
           <select aria-label="Tag filter" value={tag} onChange={event=>setTag(event.target.value)} style={fieldStyle}>
-            <option value="">All tags</option><option value="__untagged">Untagged</option>
+            <option value="">All folders / tags</option><option value="__untagged">Untagged</option>
             {tags.map(item=><option key={item.tag} value={item.tag}>{item.tag} ({item.count})</option>)}
           </select>
           <select aria-label="WhatsApp consent filter" value={consent} onChange={event=>setConsent(event.target.value)} style={fieldStyle}>
@@ -377,7 +463,7 @@ export default function ContactsPage() {
             <option value="0">Added any time</option><option value="1">Last 24 hours</option><option value="7">Last 7 days</option>
             <option value="30">Last 30 days</option><option value="90">Last 90 days</option>
           </select>
-          {filtersActive&&<button onClick={()=>{setSearch("");setQuery("");setConsent("ALL");setSource("ALL");setTag("");setAdded("0")}}
+          {filtersActive&&<button onClick={()=>{setSearch("");setQuery("");setConsent("ALL");setSource("ALL");setTag("");setAdded("0");setWindow24h(false)}}
             style={{border:0,background:"none",color:"#075e54",fontSize:12,fontWeight:700,cursor:"pointer"}}>Clear filters</button>}
         </div>
         {tags.length>0&&<div style={{padding:"8px 14px",borderBottom:"1px solid #e8efee",display:"flex",gap:6,flexWrap:"wrap"}}>
@@ -401,24 +487,46 @@ export default function ContactsPage() {
             <thead style={{background:"#f7faf9",color:"#647b77"}}><tr>
               <th style={{width:36,padding:"11px 13px"}}><input type="checkbox" aria-label="Select all on this page" checked={allSelected}
                 onChange={()=>setSelected(current=>{const next = new Set(current);contacts.forEach(contact=>allSelected?next.delete(contact.id):next.add(contact.id));return next})}/></th>
-              {["Name","Phone","Email","Tags","Source","WhatsApp consent","Added"].map(label=><th key={label} style={{padding:"11px 13px",fontWeight:600}}>{label}</th>)}
+              {["Status / Created at","WhatsApp Number / Name","Source / Incoming status","24 Hours Status / Last active","Tags","Action"].map(label=><th key={label} style={{padding:"11px 13px",fontWeight:600}}>{label}</th>)}
             </tr></thead>
             <tbody>{contacts.map(contact=>{
               const attributes = attributesOf(contact)
+              const latestChat = contact.conversations?.[0]
+              const lastActive = latestChat?.lastMessageAt ? new Date(latestChat.lastMessageAt) : null
+              const windowActive = Boolean(lastActive && (Date.now() - lastActive.getTime()) < 86_400_000)
               return <tr key={contact.id} style={{borderTop:"1px solid #edf1f0",background:selected.has(contact.id)?"#f7fdf9":undefined}}>
                 <td style={{padding:13}}><input type="checkbox" aria-label={`Select ${contact.name||contact.phone}`} checked={selected.has(contact.id)}
                   onChange={()=>setSelected(current=>{const next = new Set(current);if(next.has(contact.id))next.delete(contact.id);else next.add(contact.id);return next})}/></td>
-                <td style={{padding:13,fontWeight:700,color:"#183633"}}>{contact.name||"—"}
-                  {attributes.length>0&&<div title={attributes.join("\n")} style={{fontSize:10,fontWeight:400,color:"#71817e",marginTop:3,maxWidth:200,
-                    overflow:"hidden",textOverflow:"ellipsis",whiteSpace:"nowrap"}}>{attributes.join(" · ")}</div>}</td>
-                <td style={{padding:13}}>+{contact.phone}</td>
-                <td style={{padding:13}}>{contact.email||"—"}</td>
-                <td style={{padding:13}}><div style={{display:"flex",gap:4,flexWrap:"wrap",maxWidth:220}}>
+                <td style={{padding:13}}>
+                  <span style={{display:"inline-block",background:contact.optedIn?"#dcfce7":"#fee2e2",color:contact.optedIn?"#15803d":"#b91c1c",borderRadius:6,padding:"2px 8px",fontSize:10.5,fontWeight:700}}>
+                    {contact.optedIn?"Opted-In":"Opted-Out"}
+                  </span>
+                  <div style={{fontSize:11,color:"#64748b",marginTop:4}}>{new Date(contact.createdAt).toLocaleString("en-IN",{dateStyle:"medium",timeStyle:"short"})}</div>
+                </td>
+                <td style={{padding:13}}>
+                  <div style={{fontWeight:700,color:"#1d4ed8"}}>+{contact.phone}</div>
+                  <div style={{fontWeight:600,color:"#183633",marginTop:2}}>{contact.name||"—"}{contact.email?` · ${contact.email}`:""}</div>
+                  {attributes.length>0&&<div title={attributes.join("\n")} style={{fontSize:10,fontWeight:400,color:"#71817e",marginTop:2,maxWidth:220,
+                    overflow:"hidden",textOverflow:"ellipsis",whiteSpace:"nowrap"}}>{attributes.join(" · ")}</div>}
+                </td>
+                <td style={{padding:13}}>
+                  <div style={{fontWeight:600,color:"#334155"}}>{SOURCES.find(([value])=>value===(contact.source||"MANUAL"))?.[1]||contact.source}</div>
+                  <div style={{fontSize:11,color:contact.optedIn?"#16a34a":"#94a3b8",marginTop:2}}>{contact.optedIn?"Allowed":"Paused"}</div>
+                </td>
+                <td style={{padding:13}}>
+                  <span style={{display:"inline-block",background:windowActive?"#dcfce7":"#fee2e2",color:windowActive?"#15803d":"#b91c1c",borderRadius:6,padding:"2px 8px",fontSize:10.5,fontWeight:700}}>
+                    {windowActive?"Active":"Inactive"}
+                  </span>
+                  <div style={{fontSize:11,color:"#64748b",marginTop:4}}>{lastActive?lastActive.toLocaleString("en-IN",{dateStyle:"medium",timeStyle:"short"}):"No recent activity"}</div>
+                </td>
+                <td style={{padding:13}}><div style={{display:"flex",gap:4,flexWrap:"wrap",maxWidth:180}}>
                   {tagsOf(contact).map(item=><span key={item} style={{background:"#eef2ff",color:"#4338ca",borderRadius:10,padding:"2px 7px",fontSize:10}}>{item}</span>)}
                   {!tagsOf(contact).length&&<span style={{color:"#94a3b8"}}>—</span>}</div></td>
-                <td style={{padding:13}}>{SOURCES.find(([value])=>value===(contact.source||"MANUAL"))?.[1]||contact.source}</td>
-                <td style={{padding:13,color:contact.optedIn?"#168253":"#a86b06"}}>{contact.optedIn?"Opted in":"Not opted in"}</td>
-                <td style={{padding:13,color:"#647b77"}}>{new Date(contact.createdAt).toLocaleDateString()}</td>
+                <td style={{padding:13}}>
+                  {latestChat?.id ? (
+                    <a href={`/app/inbox?c=${encodeURIComponent(latestChat.id)}`} style={{border:"1px solid #cbd5e1",borderRadius:6,padding:"4px 9px",fontSize:11,fontWeight:700,color:"#075e54",textDecoration:"none",whiteSpace:"nowrap"}}>💬 Chat</a>
+                  ) : <span style={{color:"#94a3b8"}}>—</span>}
+                </td>
               </tr>})}</tbody>
           </table></div>:!error?<div style={{padding:24,fontSize:13,color:"#71817e"}}>
             {filtersActive?"No contacts match these filters.":"No contacts yet. Add one, import a CSV, or capture leads from Forms and Meta Lead Ads."}</div>:null}
@@ -429,6 +537,7 @@ export default function ContactsPage() {
             <button disabled={page>=pages} onClick={()=>setPage(value=>value+1)} style={secondary}>Next →</button>
           </div>
         </div>}
+        </div>
       </div>
 
       {/* META CUSTOM AUDIENCE RETARGETING MODAL */}

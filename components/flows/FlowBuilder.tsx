@@ -101,6 +101,8 @@ export function FlowBuilder({initialName,initialFlow,status,saving,onSave,workfl
   const [view,setView] = useState({x:20,y:20,zoom:1})
   const [drag,setDrag] = useState<Drag|null>(null)
   const [panel,setPanel] = useState<"edit"|"preview">("edit")
+  const [paletteTab,setPaletteTab] = useState<"message"|"action">("message")
+  const [locked,setLocked] = useState(false)
   const [dirty,setDirty] = useState(false)
   const canvasRef = useRef<HTMLDivElement>(null)
 
@@ -270,25 +272,29 @@ export function FlowBuilder({initialName,initialFlow,status,saving,onSave,workfl
           {saving?"Saving…":dirty?"Save flow":"Saved"}</button>
       </div>
 
-      <div style={{flex:1,display:"grid",gridTemplateColumns:"212px minmax(0,1fr) 320px",gap:12,minHeight:0}}>
+      <div style={{flex:1,display:"grid",gridTemplateColumns:"224px minmax(0,1fr) 336px",gap:12,minHeight:0}}>
         {/* Palette */}
-        <div style={{background:"#fff",border:"1px solid #e2e8f0",borderRadius:8,padding:10,overflowY:"auto"}}>
-          {([["message","Message types"],["action","Actions"]] as const).map(([group,title])=><div key={group} style={{marginBottom:14}}>
-            <div style={{fontFamily:"Sora,sans-serif",fontSize:13,fontWeight:700,color:"#183633",margin:"2px 2px 8px",paddingBottom:6,borderBottom:"1px solid #eef2f1"}}>{title}</div>
-            <div style={{display:"grid",gridTemplateColumns:"1fr 1fr",gap:6}}>
-              {(Object.keys(NODE_META) as FlowNodeType[]).filter(type=>NODE_META[type].group===group).map(type=>
-                <button key={type} draggable onDragStart={event=>event.dataTransfer.setData("application/x-flow-node",type)}
-                  onClick={()=>addNode(type)} title={NODE_META[type].hint}
-                  style={{display:"flex",flexDirection:"column",alignItems:"center",justifyContent:"center",gap:5,minHeight:66,textAlign:"center",
-                    border:"1px solid #e2e8f0",borderRadius:8,background:"#fff",padding:"8px 4px",cursor:"grab",fontSize:11,lineHeight:1.2,color:"#183633",
-                    boxShadow:"0 1px 2px rgba(15,23,42,.04)"}}>
-                  <span style={{fontSize:17,color:NODE_META[type].color}}>{NODE_META[type].icon}</span><span>{NODE_META[type].label}</span>
-                </button>)}
-            </div>
-          </div>)}
-          <div style={{fontSize:10,color:"#71817e",lineHeight:1.5,marginTop:10}}>
-            Drag a step onto the canvas, or click to add it after the selected step. Drag from a ● dot to another step to connect.
-            Select a step or line and press Delete to remove it.
+        <div style={{background:"#fff",border:"1px solid #e2e8f0",borderRadius:10,padding:10,overflowY:"auto",display:"flex",flexDirection:"column"}}>
+          <div style={{display:"grid",gridTemplateColumns:"1fr 1fr",borderBottom:"1px solid #e2e8f0",marginBottom:10}}>
+            {([["message","Messages"],["action","Actions"]] as const).map(([group,title])=>
+              <button key={group} type="button" onClick={()=>setPaletteTab(group)}
+                style={{border:0,background:"none",padding:"8px 4px",fontFamily:"Sora,sans-serif",fontSize:12,fontWeight:paletteTab===group?800:600,cursor:"pointer",
+                  color:paletteTab===group?"#075e54":"#64748b",borderBottom:paletteTab===group?"2px solid #075e54":"2px solid transparent"}}>
+                {title}
+              </button>)}
+          </div>
+          <div style={{display:"grid",gridTemplateColumns:"1fr 1fr",gap:7}}>
+            {(Object.keys(NODE_META) as FlowNodeType[]).filter(type=>NODE_META[type].group===paletteTab).map(type=>
+              <button key={type} draggable onDragStart={event=>event.dataTransfer.setData("application/x-flow-node",type)}
+                onClick={()=>addNode(type)} title={NODE_META[type].hint}
+                style={{display:"flex",flexDirection:"column",alignItems:"center",justifyContent:"center",gap:5,minHeight:70,textAlign:"center",
+                  border:"1px solid #e2e8f0",borderRadius:9,background:"#fff",padding:"8px 5px",cursor:"grab",fontSize:11,fontWeight:600,lineHeight:1.2,color:"#183633",
+                  boxShadow:"0 1px 2px rgba(15,23,42,.04)"}}>
+                <span style={{fontSize:18,color:NODE_META[type].color}}>{NODE_META[type].icon}</span><span>{NODE_META[type].label}</span>
+              </button>)}
+          </div>
+          <div style={{fontSize:10.5,color:"#64748b",lineHeight:1.5,marginTop:"auto",paddingTop:12,borderTop:"1px solid #f1f5f9"}}>
+            Drag any block onto the canvas or click to connect it after the selected step. Switch tabs for <strong>Actions</strong> &amp; Conditions.
           </div>
         </div>
 
@@ -338,11 +344,11 @@ export function FlowBuilder({initialName,initialFlow,status,saving,onSave,workfl
                   event.stopPropagation()
                   const point = toWorld(event.clientX,event.clientY)
                   setSelected(node.id);setSelectedEdge(null);setPanel("edit")
-                  setDrag({kind:"node",id:node.id,dx:point.x-node.x,dy:point.y-node.y})
+                  if(!locked)setDrag({kind:"node",id:node.id,dx:point.x-node.x,dy:point.y-node.y})
                 }}
                 style={{position:"absolute",left:node.x,top:node.y,width:NODE_W,background:"#fff",borderRadius:9,
                   border:`${isSelected?2:1}px solid ${isSelected?meta.color:"#d7e2df"}`,
-                  boxShadow:isSelected?`0 6px 20px ${meta.color}33`:"0 2px 6px rgba(15,23,42,.06)",cursor:"move",userSelect:"none"}}>
+                  boxShadow:isSelected?`0 6px 20px ${meta.color}33`:"0 2px 6px rgba(15,23,42,.06)",cursor:locked?"pointer":"move",userSelect:"none"}}>
                 {node.type!=="start"&&<div style={{position:"absolute",left:-7,top:HEADER_H/2-7,width:14,height:14,borderRadius:"50%",
                   background:"#fff",border:`2px solid ${meta.color}`}}/>}
                 <div style={{height:HEADER_H,display:"flex",alignItems:"center",gap:7,padding:"0 10px",borderBottom:"1px solid #eef2f1",
@@ -351,8 +357,13 @@ export function FlowBuilder({initialName,initialFlow,status,saving,onSave,workfl
                   <span style={{fontSize:12,fontWeight:700,color:meta.color}}>{meta.label}</span>
                 </div>
                 <div style={{height:BODY_H,boxSizing:"border-box",padding:"7px 10px",fontSize:11,color:"#334155",lineHeight:1.4,
-                  overflow:"hidden",whiteSpace:"pre-wrap",overflowWrap:"anywhere",display:"-webkit-box",WebkitLineClamp:3,WebkitBoxOrient:"vertical"}}>
-                  {preview(node)}
+                  overflow:"hidden",whiteSpace:"pre-wrap",overflowWrap:"anywhere"}}>
+                  {node.type==="start"&&(node.data.triggerType||"KEYWORD")==="KEYWORD"&&(node.data.keywords||[]).filter(Boolean).length>0?(
+                    <div style={{display:"flex",flexWrap:"wrap",gap:4}}>
+                      {(node.data.keywords||[]).filter(Boolean).slice(0,5).map(kw=>
+                        <span key={kw} style={{background:"#eff6ff",color:"#1d4ed8",border:"1px solid #bfdbfe",borderRadius:5,padding:"1px 6px",fontSize:10,fontWeight:700}}>{kw}</span>)}
+                    </div>
+                  ):<div style={{display:"-webkit-box",WebkitLineClamp:3,WebkitBoxOrient:"vertical",overflow:"hidden"}}>{preview(node)}</div>}
                 </div>
                 {nodeHandles(node).map(handle=>{
                   const connected = flow.edges.some(edge=>edge.from===node.id&&edge.handle===handle.id)
@@ -374,18 +385,32 @@ export function FlowBuilder({initialName,initialFlow,status,saving,onSave,workfl
           </div>
           {/* Zoom controls */}
           <div style={{position:"absolute",right:10,bottom:10,display:"flex",gap:4,background:"#fff",border:"1px solid #e2e8f0",
-            borderRadius:8,padding:4}}>
+            borderRadius:8,padding:4,boxShadow:"0 2px 8px rgba(15,23,42,.08)"}}>
             <button aria-label="Zoom out" onClick={()=>zoomBy(1/1.2)} style={smallBtn}>−</button>
             <span style={{fontSize:11,alignSelf:"center",minWidth:38,textAlign:"center",color:"#475569"}}>{Math.round(view.zoom*100)}%</span>
             <button aria-label="Zoom in" onClick={()=>zoomBy(1.2)} style={smallBtn}>+</button>
             <button onClick={fitView} style={smallBtn}>Fit</button>
+            <button type="button" title={locked?"Unlock node dragging":"Lock canvas positions"} onClick={()=>setLocked(v=>!v)}
+              style={{...smallBtn,background:locked?"#fef3c7":"#fff",color:locked?"#92400e":"#183633"}}>
+              {locked?"🔒":"🔓"}
+            </button>
           </div>
           {selectedEdge&&<button onClick={()=>{update(current=>({...current,edges:current.edges.filter(edge=>edge.id!==selectedEdge)}));setSelectedEdge(null)}}
             style={{...smallBtn,position:"absolute",left:10,bottom:10,color:"#b91c1c"}}>Delete connection</button>}
         </div>
 
         {/* Inspector / preview */}
-        <div style={{background:"#fff",border:"1px solid #e2e8f0",borderRadius:8,padding:14,overflowY:"auto",minHeight:0}}>
+        <div style={{background:"#fff",border:"1px solid #e2e8f0",borderRadius:10,padding:12,overflowY:"auto",minHeight:0,display:"flex",flexDirection:"column"}}>
+          <div style={{display:"grid",gridTemplateColumns:"1fr 1fr",gap:4,background:"#f1f5f9",borderRadius:8,padding:3,marginBottom:12,flexShrink:0}}>
+            <button type="button" onClick={()=>setPanel("edit")}
+              style={{border:0,borderRadius:6,padding:"6px 8px",fontSize:11.5,fontWeight:700,cursor:"pointer",
+                background:panel==="edit"?"#fff":"transparent",color:panel==="edit"?"#075e54":"#64748b",
+                boxShadow:panel==="edit"?"0 1px 2px rgba(0,0,0,.08)":"none"}}>⚙️ Edit step</button>
+            <button type="button" onClick={()=>setPanel("preview")}
+              style={{border:0,borderRadius:6,padding:"6px 8px",fontSize:11.5,fontWeight:700,cursor:"pointer",
+                background:panel==="preview"?"#fff":"transparent",color:panel==="preview"?"#075e54":"#64748b",
+                boxShadow:panel==="preview"?"0 1px 2px rgba(0,0,0,.08)":"none"}}>📱 Phone preview</button>
+          </div>
           {panel==="preview"?<FlowSimulator flow={flow}/>:selectedNode?
             <Inspector node={selectedNode} templates={templates} flows={otherFlows} iceBreakers={iceBreakers} setData={patch=>setData(selectedNode.id,patch)} setOptions={options=>setOptions(selectedNode,options)}
               onDelete={()=>deleteNode(selectedNode.id)} onDuplicate={()=>duplicateNode(selectedNode.id)}/>:
