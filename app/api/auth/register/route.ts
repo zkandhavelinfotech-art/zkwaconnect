@@ -4,8 +4,9 @@ import { z } from "zod"
 import { prisma } from "@/lib/db/prisma"
 import { LIMITS, ThrottleError, assertNotLocked, clientIp, recordFailure } from "@/lib/auth/throttle"
 import { hashPassword } from "@/lib/auth/password"
+import { createSession, setActiveWorkspace } from "@/lib/auth/session"
 import { createWorkspace } from "@/lib/workspaces"
-import { emailConfigured, sendEmail } from "@/lib/email"
+import { emailConfigured, ownerEmailVerificationRequired, sendEmail } from "@/lib/email"
 import { verifyTurnstile } from "@/lib/auth/turnstile"
 import { formatZodFieldErrors } from "@/lib/auth/register-validation"
 
@@ -64,7 +65,8 @@ export async function POST(request: Request) {
     const signupEmail = LIMITS.signupEmail(email), signupIp = LIMITS.signupIp(ip)
     await assertNotLocked(signupEmail, signupIp)
     await recordFailure(signupEmail, signupIp)
-    if (process.env.NODE_ENV === "production" && !emailConfigured())
+    const requireEmailVerification = ownerEmailVerificationRequired()
+    if (process.env.NODE_ENV === "production" && requireEmailVerification && !emailConfigured())
       return NextResponse.json({ error: "Owner email verification is temporarily unavailable. Please contact support." }, { status: 503 })
     const existing = await prisma.user.findUnique({ where: { email }, select: { id: true } })
     if (existing) return NextResponse.json({ error: "An account with this email already exists. Sign in instead." }, { status: 409 })
@@ -75,8 +77,11 @@ export async function POST(request: Request) {
     const { user, workspace } = await prisma.$transaction(async tx => {
       const user = await tx.user.create({ data: {
         name: input.name, jobTitle: input.jobTitle || null, email, phone: input.phone, passwordHash,
-        status: "INACTIVE", adminRole: "NONE", emailVerificationTokenHash: sha(verificationToken),
-        emailVerificationExpiresAt: verificationExpiresAt, termsAcceptedAt: new Date(), termsVersion: TERMS_VERSION,
+        status: requireEmailVerification ? "INACTIVE" : "ACTIVE",
+        adminRole: "NONE",
+        emailVerificationTokenHash: requireEmailVerification ? sha(verificationToken) : null,
+        emailVerificationExpiresAt: requireEmailVerification ? verificationExpiresAt : null,
+        termsAcceptedAt: new Date(), termsVersion: TERMS_VERSION,
         privacyVersion: PRIVACY_VERSION,
       } })
       const workspace = await createWorkspace(user.id, {
@@ -114,7 +119,7 @@ export async function POST(request: Request) {
 
     const origin = (process.env.APP_URL || new URL(request.url).origin).replace(/\/+$/, "")
     const verificationUrl = `${origin}/api/auth/verify-email?token=${encodeURIComponent(verificationToken)}`
-    if (emailConfigured()) try {
+    if (requireEmailVerification && emailConfigured()) try {
       await sendEmail({ to: email, subject: "Verify your ZKWAConnect owner account", heading: `Hi ${input.name.split(" ")[0]},`,
         paragraphs: ["Verify this email address to activate your business-owner login.", "The verification link expires in 24 hours."],
         button: { text: "Verify owner email", url: verificationUrl }, footer: "If you did not register this business, ignore this message." })
@@ -125,6 +130,11 @@ export async function POST(request: Request) {
           `Business: ${input.businessName}`, `Owner: ${input.name} (${email}, ${input.phone})`,
           `Issue: ${input.issueType}`, input.issueDetails || "No additional details.",
         ], button: { text: "Open onboarding tickets", url: `${origin}/admin/onboarding` } }).catch(error => console.error("[signup] support notification failed", error))
+    }
+    if (!requireEmailVerification) {
+      await createSession(user.id)
+      await setActiveWorkspace(workspace.id)
+      return NextResponse.json({ ok: true, redirect: "/onboarding", message: "Workspace created. Continuing to WABA setup." }, { status: 201 })
     }
     return NextResponse.json({ ok: true, redirect: `/verify-email?email=${encodeURIComponent(email)}`,
       ...(process.env.NODE_ENV !== "production" ? { devVerificationUrl: verificationUrl } : {}),

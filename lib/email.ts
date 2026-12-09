@@ -3,8 +3,33 @@ import nodemailer from "nodemailer"
 // Transactional email over SMTP (Gmail/Google Workspace, Zoho Mail, Amazon SES, Brevo, Hostinger/GoDaddy mail …).
 // Configure SMTP_HOST, SMTP_PORT, SMTP_USER, SMTP_PASS and SMTP_FROM; without them, email is simply not available.
 
+function cleanEnv(value: string | undefined): string {
+  const cleaned = (value || "").trim().replace(/^["']|["']$/g, "")
+  if (!cleaned || /^your[-_]/i.test(cleaned)) return ""
+  return cleaned
+}
+
+function isFalseFlag(value: string | undefined): boolean {
+  return /^(false|0|off|no)$/i.test(cleanEnv(value))
+}
+
+export function smtpEnabled() {
+  const flag = process.env.SMTP ?? process.env.SMTP_ENABLED
+  return !isFalseFlag(flag)
+}
+
+export function ownerEmailVerificationRequired() {
+  const flag = process.env.OWNER_EMAIL_VERIFICATION ?? process.env.ownerEmailVerification ?? process.env.OWNER_EMAIL_VERIFICATION_REQUIRED
+  if (cleanEnv(flag)) return !isFalseFlag(flag)
+  return true
+}
+
 export function emailConfigured() {
-  return Boolean(process.env.SMTP_HOST && process.env.SMTP_FROM)
+  if (!smtpEnabled()) return false
+  const host = cleanEnv(process.env.SMTP_HOST)
+  const from = cleanEnv(process.env.SMTP_FROM)
+  if (!host || /^smtp\.example\.com$/i.test(host) || !from) return false
+  return true
 }
 
 let transport: nodemailer.Transporter | null = null
