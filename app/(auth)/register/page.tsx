@@ -679,7 +679,7 @@ export default function RegisterPage() {
                     <a href="/privacy-policy" target="_blank" style={{ color: "#075e54", fontWeight: 700 }}>
                       Privacy Policy
                     </a>
-                    .
+                    . <span aria-hidden="true" style={{ color: "#dc2626", fontWeight: 800 }}>*</span>
                   </span>
                 </label>
                 {termsState.error && (
@@ -726,7 +726,12 @@ function Field({
     <label style={labelStyle} data-field={name}>
       <span style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 8 }}>
         <span>
-          {label} {optional && <span style={{ fontWeight: 500, color: "#94a3b8" }}>(optional)</span>}
+          {label}
+          {!optional ? (
+            <span aria-hidden="true" style={{ color: "#dc2626", marginLeft: 3 }}>*</span>
+          ) : (
+            <span style={{ fontWeight: 500, color: "#94a3b8" }}> (optional)</span>
+          )}
         </span>
         {state.status === "valid" && (
           <span style={{ fontSize: 10.5, fontWeight: 800, color: "#15803d" }}>✓ Valid</span>
