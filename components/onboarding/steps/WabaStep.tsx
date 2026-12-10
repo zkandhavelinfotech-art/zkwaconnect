@@ -2,6 +2,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react"
 import { Notice, primaryButton, secondaryButton } from "@/components/onboarding/OnboardingShell"
 import { MetaAuditHub } from "@/components/meta/MetaAuditHub"
+import { MetaBusinessPortfolioPicker } from "@/components/meta/MetaBusinessPortfolioPicker"
 
 type Phone = { id: string; display_phone_number: string; verified_name?: string; quality_rating?: string; code_verification_status?: string }
 type WabaOption = {
@@ -47,6 +48,7 @@ export function WabaStep({ onDone, onBack }: { onDone: (redirect: string) => voi
     } finally { setManualBusy(false) }
   }
   const [metaErrors, setMetaErrors] = useState<string[]>([])
+  const [needsPortfolioSelection, setNeedsPortfolioSelection] = useState(false)
   const [selected, setSelected] = useState("")
   const [search, setSearch] = useState("")
   const [loading, setLoading] = useState(true)
@@ -61,6 +63,12 @@ export function WabaStep({ onDone, onBack }: { onDone: (redirect: string) => voi
       const body = await response.json()
       if (response.status === 409) { onBackRef.current?.(); throw new Error("Connect Facebook first.") }
       if (!response.ok) throw new Error(body.error || "Could not load your WhatsApp Business Accounts.")
+      if (body.needsPortfolioSelection) {
+        setNeedsPortfolioSelection(true)
+        setGroups([]); setMetaErrors([])
+        return
+      }
+      setNeedsPortfolioSelection(false)
       const businesses: BusinessGroup[] = body.businesses || []
       setGroups(businesses); setMetaErrors(body.errors || [])
       const all = businesses.flatMap(group => group.wabas)
@@ -71,6 +79,11 @@ export function WabaStep({ onDone, onBack }: { onDone: (redirect: string) => voi
     } finally { setLoading(false) }
   }, [])
   useEffect(() => { load() }, [load])
+  useEffect(() => {
+    const onPortfolioChanged = () => { void load() }
+    window.addEventListener("meta-portfolio-changed", onPortfolioChanged)
+    return () => window.removeEventListener("meta-portfolio-changed", onPortfolioChanged)
+  }, [load])
 
   const all = groups.flatMap(group => group.wabas.map(waba => ({ ...waba, businessId: group.id, businessName: group.name })))
   const current = all.find(waba => waba.active)
@@ -107,7 +120,13 @@ export function WabaStep({ onDone, onBack }: { onDone: (redirect: string) => voi
         <Notice tone="warning">{warning.message}</Notice>
         <button onClick={() => onDone(warning.redirect)} style={primaryButton}>Continue →</button>
       </> : loading ? <p style={{ fontSize: 13, color: "#64748b" }}>Fetching your WhatsApp Business Accounts from Meta…</p> :
-        all.length ? (
+        needsPortfolioSelection ? (
+          <div>
+            <Notice tone="info">Your Facebook account manages multiple Meta Business Portfolios. Link the portfolio for this workspace below to list its WhatsApp Business Accounts.</Notice>
+            <MetaBusinessPortfolioPicker />
+            {onBack && <div style={{ marginTop: 18 }}><button type="button" onClick={onBack} style={secondaryButton}>← Back</button></div>}
+          </div>
+        ) : all.length ? (
           <form onSubmit={saveSelection}>
             <div style={{ display: "flex", gap: 10, alignItems: "center", flexWrap: "wrap", marginBottom: 14 }}>
               <div style={{ fontSize: 11, fontWeight: 700, color: "#64748b", textTransform: "uppercase", letterSpacing: ".06em" }}>
@@ -187,10 +206,10 @@ export function WabaStep({ onDone, onBack }: { onDone: (redirect: string) => voi
                 </button>
               </form>
 
-              {/* Method 2 Direct Developer Link */}
+              {/* Direct WhatsApp Manager & Gateway Links */}
               <div style={{ marginTop: 14, paddingTop: 12, borderTop: "1px dashed #cbd5e1", display: "flex", gap: 8, flexWrap: "wrap", alignItems: "center" }}>
                 <a
-                  href="https://developers.facebook.com/apps/1710743377107186/whatsapp-business/wa-dev-console/"
+                  href="https://business.facebook.com/wa/manage/home/"
                   target="_blank"
                   rel="noreferrer"
                   style={{
@@ -206,7 +225,7 @@ export function WabaStep({ onDone, onBack }: { onDone: (redirect: string) => voi
                     gap: 4,
                   }}
                 >
-                  ⚡ Method 2: Open Meta Developer Console (App 1710743377107186) ↗
+                  ⚡ Method 2: Open Meta WhatsApp Manager ↗
                 </a>
                 <a
                   href="/app/settings/gateway"

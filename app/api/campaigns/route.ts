@@ -121,8 +121,7 @@ export async function PATCH(req: Request) {
       if(campaign.status!=="DRAFT"&&campaign.status!=="PAUSED")
         return NextResponse.json({error:"Only draft or paused campaigns can launch."},{status:409})
       const labels=Array.isArray(campaign.audienceLabels)?campaign.audienceLabels.filter((label):label is string=>typeof label==="string"):[]
-      const where:Prisma.ContactWhereInput={organizationId,optedIn:true,
-        ...(campaign.audienceType==="TAGS"?{OR:labels.map(label=>({tags:{array_contains:[label]}}))}:{})}
+      const where=await audienceWhere(organizationId,campaign.audienceType,labels,campaign.segmentId)
       const recipients=await prisma.contact.findMany({where,select:{id:true,phone:true,name:true},take:501})
       if(recipients.length===0)return NextResponse.json({error:"No opted-in contacts match this campaign audience."},{status:400})
       if(recipients.length>500)return NextResponse.json({error:"This launch is limited to 500 recipients. Narrow the audience with contact labels."},{status:400})
@@ -143,6 +142,7 @@ export async function PATCH(req: Request) {
       for(let offset=0;offset<recipients.length;offset+=5){
         const batch=recipients.slice(offset,offset+5)
         const outcomes=await Promise.all(batch.map(async contact=>{
+          const cleanPhone=contact.phone.replace(/^\+/,"")
           try{
             let conversation=await prisma.conversation.findFirst({where:{organizationId,phoneNumberId:campaign.phoneNumberId,
               contactId:contact.id,status:"OPEN"}})
@@ -154,12 +154,28 @@ export async function PATCH(req: Request) {
               body:JSON.stringify({messaging_product:"whatsapp",recipient_type:"individual",to:contact.phone,type:"template",
                 template:{name:campaign.template!.name,language:{code:campaign.template!.language},...(components?{components}:{})}}),
             })
-            await prisma.message.create({data:{conversationId:conversation.id,externalMessageId:result.messages?.[0]?.id,
+            const externalId=result.messages?.[0]?.id||null
+            await prisma.campaignRecipient.upsert({
+              where:{campaignId_phone:{campaignId:id,phone:cleanPhone}},
+              create:{campaignId:id,organizationId,contactId:contact.id,phone:cleanPhone,name:contact.name,status:"SENT",
+                attempts:1,externalMessageId:externalId,sentAt:new Date()},
+              update:{status:"SENT",attempts:{increment:1},externalMessageId:externalId,sentAt:new Date(),errorMessage:null,failedAt:null},
+            })
+            await prisma.message.create({data:{conversationId:conversation.id,externalMessageId:externalId,
               direction:"OUTBOUND",type:"TEMPLATE",content:campaign.template!.content||campaign.template!.name,status:"SENT",
               sentAt:new Date(),metadata:{campaignId:id,templateId:campaign.templateId}}})
             await prisma.conversation.update({where:{id:conversation.id},data:{lastMessageAt:new Date()}})
             return true
-          }catch{return false}
+          }catch(sendError){
+            const errMsg=sendError instanceof Error?sendError.message.slice(0,400):"Send failed"
+            await prisma.campaignRecipient.upsert({
+              where:{campaignId_phone:{campaignId:id,phone:cleanPhone}},
+              create:{campaignId:id,organizationId,contactId:contact.id,phone:cleanPhone,name:contact.name,status:"FAILED",
+                attempts:1,errorMessage:errMsg,failedAt:new Date()},
+              update:{status:"FAILED",attempts:{increment:1},errorMessage:errMsg,failedAt:new Date()},
+            }).catch(()=>null)
+            return false
+          }
         }))
         sentCount+=outcomes.filter(Boolean).length
         failedCount+=outcomes.length-outcomes.filter(Boolean).length
@@ -184,5 +200,21 @@ export async function PATCH(req: Request) {
     return NextResponse.json({ campaign: updated })
   } catch (e) {
     return NextResponse.json({ error: e instanceof Error ? e.message : "Failed" }, { status: 400 })
+  }
+}
+
+export async function DELETE(req: Request) {
+  try {
+    const { organizationId } = await getOrg()
+    const id = new URL(req.url).searchParams.get("id") || ""
+    if (!id) return NextResponse.json({ error: "Campaign ID is required." }, { status: 400 })
+    const campaign = await prisma.campaign.findFirst({ where: { id, organizationId } })
+    if (!campaign) return NextResponse.json({ error: "Campaign not found." }, { status: 404 })
+    if (["RUNNING", "STARTING"].includes(campaign.status))
+      return NextResponse.json({ error: "Pause or cancel a running campaign before deleting it." }, { status: 400 })
+    await prisma.campaign.delete({ where: { id } })
+    return NextResponse.json({ ok: true, message: `Campaign "${campaign.name}" deleted.` })
+  } catch (e) {
+    return NextResponse.json({ error: e instanceof Error ? e.message : "Could not delete campaign." }, { status: 400 })
   }
 }

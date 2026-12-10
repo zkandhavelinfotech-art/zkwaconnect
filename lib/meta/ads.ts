@@ -67,6 +67,7 @@ export function buildTargeting(targeting: Targeting, adType: AdType) {
     : platforms
   const facebookPositions = manualPlacements.filter(item => item.platform === "facebook").map(item => item.position)
   const instagramPositions = manualPlacements.filter(item => item.platform === "instagram").map(item => item.position)
+  const useAdvantagePlusAudience = !special && targeting.audienceStrategy !== "CUSTOM_AUDIENCE" && targeting.audienceStrategy !== "LOOKALIKE"
   return {
     geo_locations: geo,
     // Special ad categories don't allow narrowing by age or gender.
@@ -77,6 +78,6 @@ export function buildTargeting(targeting: Targeting, adType: AdType) {
     ...(targeting.placementMode === "MANUAL" && facebookPositions.length ? { facebook_positions: facebookPositions } : {}),
     ...(targeting.placementMode === "MANUAL" && instagramPositions.length ? { instagram_positions: instagramPositions } : {}),
     ...(targeting.customAudienceId ? { custom_audiences: [{ id: targeting.customAudienceId }] } : {}),
-    targeting_automation: { advantage_audience: 0 },
+    targeting_automation: { advantage_audience: useAdvantagePlusAudience ? 1 : 0 },
   }
 }

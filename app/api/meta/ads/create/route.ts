@@ -43,8 +43,15 @@ export async function GET() {
     ])
     const businessId = await resolveWorkspaceBusinessId(organizationId, accessToken)
     const defaults = await getWorkspaceDefaultMetaAssets(organizationId)
+    const businessesCount = businessId ? 1 : (await metaGraph<Edge<{ id: string }>>("me/businesses?fields=id&limit=2", accessToken).catch(() => ({ data: [] }))).data.length
     const allowedPageIds = businessId ? await workspacePageIds(accessToken, businessId) : new Set<string>()
-    const workspacePages = pages.data.filter(page => allowedPageIds.has(page.id))
+    const workspacePages = businessId
+      ? pages.data.filter(page => allowedPageIds.has(page.id) || (defaults?.pageId && page.id === defaults.pageId))
+      : businessesCount === 0
+      ? pages.data
+      : defaults?.pageId
+      ? pages.data.filter(page => page.id === defaults.pageId)
+      : []
     const { accounts, isSuperAdmin } = await getScopedAdAccounts(organizationId, accountsResult.data, session?.user)
     const granted = new Set(permissions.data.filter(item => item.status === "granted").map(item => item.permission))
     const missing = ["ads_management", "pages_manage_ads", "pages_show_list"].filter(scope => !granted.has(scope))
@@ -54,6 +61,7 @@ export async function GET() {
         .catch(() => [])))
     return NextResponse.json({
       isSuperAdmin,
+      needsPortfolioSelection: !businessId && businessesCount > 1,
       missingPermissions: missing,
       adAccounts: accounts.map(account => ({ id: account.id, name: account.name || account.id, currency: account.currency || "INR",
         timezone: account.timezone || null, active: account.active !== false })),
@@ -82,6 +90,7 @@ const createSchema = z.object({
   name: z.string().trim().min(2).max(120),
   adAccountId: z.string().regex(/^act_\d+$/),
   pageId: z.string().regex(/^\d+$/),
+  whatsappNumber: z.string().trim().max(24).optional().or(z.literal("")),
   instagramUserId: z.string().regex(/^\d+$/).optional().or(z.literal("")),
   targeting: z.object({
     locations: z.array(locationSchema).max(25),
@@ -139,10 +148,21 @@ export async function POST(request: Request) {
       accessToken,
     ).catch(() => ({ data: [] as Page[] }))
     const businessId = await resolveWorkspaceBusinessId(ctx.organizationId, accessToken)
+    const defaults = await getWorkspaceDefaultMetaAssets(ctx.organizationId)
+    const businessesCount = businessId ? 1 : (await metaGraph<Edge<{ id: string }>>("me/businesses?fields=id&limit=2", accessToken).catch(() => ({ data: [] }))).data.length
     const allowedPageIds = businessId ? await workspacePageIds(accessToken, businessId) : new Set<string>()
-    const selectedPage = pages.data.find(page => page.id === input.pageId && allowedPageIds.has(page.id))
+    const selectedPage = pages.data.find(page => {
+      if (page.id !== input.pageId) return false
+      if (businessId) return allowedPageIds.has(page.id) || (defaults?.pageId && page.id === defaults.pageId)
+      if (businessesCount === 0) return true
+      return Boolean(defaults?.pageId && page.id === defaults.pageId)
+    })
     if (!selectedPage) {
-      return NextResponse.json({ error: "Unauthorized Facebook Page: reconnect Meta or select a Page assigned to this workspace." }, { status: 403 })
+      return NextResponse.json({
+        error: !businessId && businessesCount > 1
+          ? "Select your client's Meta Business Portfolio in Meta Setup before choosing a Facebook Page."
+          : "Unauthorized Facebook Page: reconnect Meta or select a Page assigned to this workspace.",
+      }, { status: 403 })
     }
     if (input.instagramUserId && selectedPage.instagram_business_account?.id !== input.instagramUserId) {
       return NextResponse.json({ error: "The selected Instagram account is not linked to the selected Facebook Page." }, { status: 400 })
@@ -179,11 +199,15 @@ export async function POST(request: Request) {
     campaignId = campaign.id
 
     const start = input.startTime ? new Date(input.startTime) : new Date(Date.now() + 10 * 60_000)
+    const cleanWhatsApp = (input.whatsappNumber || "").replace(/[^\d]/g, "")
+    const promotedObject: Record<string, unknown> = input.adType === "WHATSAPP" && cleanWhatsApp
+      ? { page_id: input.pageId, whatsapp_phone_number: cleanWhatsApp }
+      : { page_id: input.pageId }
     const adSet = await post<{ id: string }>(`${input.adAccountId}/adsets`, {
       name: `${input.name} · Ad set`, campaign_id: campaign.id, status: targetStatus,
       daily_budget: toMinorUnits(input.dailyBudget, account.currency || "INR"),
       billing_event: "IMPRESSIONS", optimization_goal: type.optimizationGoal, bid_strategy: "LOWEST_COST_WITHOUT_CAP",
-      destination_type: type.destinationType, promoted_object: { page_id: input.pageId },
+      destination_type: type.destinationType, promoted_object: promotedObject,
       targeting: campaignTargeting,
       start_time: start.toISOString(), ...(input.endTime ? { end_time: new Date(input.endTime).toISOString() } : {}),
     })

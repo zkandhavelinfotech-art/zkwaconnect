@@ -109,12 +109,11 @@ export async function GET(request: Request) {
           : null,
       }))
       const activeQuickReplies = quickReplies.length > 0 ? quickReplies : [
-        { id: "qr_welcome", shortcut: "welcome", content: "Hi {{name}}! 👋 Welcome to Smeram Naturals. How can we assist you with our 100% authentic Ayurvedic wellness products today?" },
-        { id: "qr_tracking", shortcut: "tracking", content: "Hi {{name}}, please share your registered mobile number or 6-digit Order ID so we can look up your real-time courier tracking details!" },
-        { id: "qr_catalog", shortcut: "catalog", content: "🌿 Explore our authentic Ayurvedic collection (Hair Oil, Virali Thailam, Face Pack, Health Mix) directly on our website:\n👉 https://smeram-naturals.in/collections/all" },
-        { id: "qr_hairoil", shortcut: "hairoil", content: "🌿 Smeram Herbal Hair Oil is made using the ancient Sneha Kalka Drava method. Apply 5–10ml directly to roots, massage for 5 mins, and leave for 1–2 hours or overnight before washing with mild shampoo." },
-        { id: "qr_payment", shortcut: "payment", content: "You can pay securely via UPI, Google Pay, PhonePe, or Cards. We are generating an instant secure payment link for you now!" },
-        { id: "qr_doctor", shortcut: "doctor", content: "🩺 Free Scalp Consultation: Please tell us your current concerns (hair fall, thinning, dandruff, or dryness) so our Ayurvedic specialist can recommend the ideal care routine." },
+        { id: "qr_welcome", shortcut: "welcome", content: "Hi {{name}}! 👋 Welcome! How can our team help you today?" },
+        { id: "qr_details", shortcut: "details", content: "Hi {{name}}, please share your requirement or order ID so our team can assist you right away." },
+        { id: "qr_pricing", shortcut: "pricing", content: "Here are our available service plans and packages. Let us know which option fits best!" },
+        { id: "qr_payment", shortcut: "payment", content: "You can pay securely via UPI, Net Banking, or Card. Let us know when you're ready for the payment link!" },
+        { id: "qr_followup", shortcut: "followup", content: "Hi {{name}}, checking in to see if you need any further help from our team." },
       ]
       return NextResponse.json({
         conversation:{ ...conversation, messages },

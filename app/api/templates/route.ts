@@ -233,6 +233,7 @@ export async function POST(request: Request) {
       mediaAssets = { cards: cardAssets }
     } else if (input.templateType === "CATALOG") {
       // Meta WhatsApp Catalog Multi-Product Message (MPM) Template format
+      if (!input.catalogId) return NextResponse.json({ error: "Select or enter your Meta Commerce Catalog ID before creating a catalog template." }, { status: 400 })
       const body = validateBody(input.body, input.examples)
       if ("error" in body) return NextResponse.json({error:body.error},{status:400})
       const headerComponent = input.header ? {type:"HEADER",format:"TEXT",text:input.header} : null
@@ -248,12 +249,8 @@ export async function POST(request: Request) {
       ]
       content = input.body!
       mediaAssets = {
-        catalogId: input.catalogId || "smeram_ayurveda_catalog_v1",
-        sections: input.catalogSections || [
-          { title: "Hair Care & Growth", productRetailerIds: ["SMERAM_HAIR_OIL_100ML"] },
-          { title: "Joint & Pain Relief", productRetailerIds: ["SMERAM_VIRALI_THAILAM"] },
-          { title: "Skin Glow & Radiance", productRetailerIds: ["SMERAM_AYURGOLD_PACK"] },
-        ]
+        catalogId: input.catalogId,
+        sections: input.catalogSections || [],
       }
     } else if (input.category === "AUTHENTICATION") {
       // Meta accepts Copy Code or One-Tap Autofill for official authentication templates.

@@ -5,7 +5,7 @@ import { getMetaAccessToken, getOnboardingOrganizationId } from "@/lib/onboardin
 import { metaGraph } from "@/lib/meta/graph"
 import { subscribeWaba } from "@/lib/meta/waba"
 import { activateWaba } from "@/lib/onboarding/activate-waba"
-import { workspaceBusinessId } from "@/lib/meta/workspace-assets"
+import { resolveWorkspaceBusinessId, workspaceBusinessId } from "@/lib/meta/workspace-assets"
 
 export const runtime = "nodejs"
 
@@ -25,8 +25,13 @@ export async function GET() {
     if (!organizationId) return NextResponse.json({ error: "Sign in to continue." }, { status: 401 })
     const accessToken = await getMetaAccessToken(organizationId)
     if (!accessToken) return NextResponse.json({ error: "Connect your Meta account first." }, { status: 409 })
-    const selectedBusinessId = await workspaceBusinessId(organizationId)
-    if (!selectedBusinessId) return NextResponse.json({ error: "Choose this workspace’s Meta Business Portfolio before loading WhatsApp accounts." }, { status: 409 })
+    let selectedBusinessId = await workspaceBusinessId(organizationId)
+    if (!selectedBusinessId) {
+      selectedBusinessId = await resolveWorkspaceBusinessId(organizationId, accessToken).catch(() => null)
+    }
+    if (!selectedBusinessId) {
+      return NextResponse.json({ businesses: [], wabas: [], errors: [], needsPortfolioSelection: true })
+    }
 
     const errors: string[] = []
     console.log("[WABA-SETUP] Fetching the selected workspace Business Portfolio.")

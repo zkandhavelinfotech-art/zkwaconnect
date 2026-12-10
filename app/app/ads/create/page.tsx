@@ -239,7 +239,9 @@ export default function CreateAdPage() {
       const imgData = image?.dataUrl || (creativeFormat === "CAROUSEL" ? carouselCards[0]?.imageUrl : "")
       const imgName = image?.name || (creativeFormat === "CAROUSEL" ? "carousel-card-01.jpg" : "ad-image.jpg")
       const response = await fetch("/api/meta/ads/create", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({
-        adType, name, adAccountId, pageId, instagramUserId: page?.instagram?.id || "", targeting, dailyBudget,
+        adType, name, adAccountId, pageId,
+        whatsappNumber: adType === "WHATSAPP" ? (options?.whatsappNumbers?.[0]?.phoneNumber || "") : "",
+        instagramUserId: page?.instagram?.id || "", targeting, dailyBudget,
         startTime: new Date(startTime).toISOString(), endTime: endTime ? new Date(endTime).toISOString() : "",
         runLive,
         creative: {

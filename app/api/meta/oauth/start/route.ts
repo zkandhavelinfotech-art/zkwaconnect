@@ -1,6 +1,6 @@
 import crypto from "node:crypto"
 import { NextRequest, NextResponse } from "next/server"
-import { getSession } from "@/lib/auth/session"
+import { getOnboardingOrganizationId } from "@/lib/onboarding/context"
 import { prisma } from "@/lib/db/prisma"
 import { graphVersion, metaRedirectUri } from "@/lib/meta/graph"
 import { popupResult } from "@/lib/meta/popup"
@@ -11,8 +11,7 @@ import { requestOrigin, requestUrl } from "@/lib/auth/request-origin"
 export const runtime = "nodejs"
 
 export async function GET(request: NextRequest) {
-  const session = await getSession()
-  const organizationId = session?.user.memberships[0]?.organizationId
+  const organizationId = await getOnboardingOrganizationId()
   const popup = request.nextUrl.searchParams.get("popup") === "1"
   const origin = requestOrigin(request)
   if (!organizationId)
