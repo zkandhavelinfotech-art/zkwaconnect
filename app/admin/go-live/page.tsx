@@ -53,7 +53,10 @@ export default function GoLivePage() {
   const groups = [...new Set(data?.checks.map(check => check.group) || [])]
 
   return <div style={{ minHeight: "100vh", background: "#0f172a", color: "#e2e8f0", padding: "24px clamp(16px,4vw,40px)", fontFamily: "DM Sans,system-ui,sans-serif" }}>
-    <a href="/admin/dashboard" style={{ color: "#86efac", fontSize: 12, fontWeight: 700, textDecoration: "none" }}>← Admin dashboard</a>
+    <div style={{ display: "flex", gap: 14, flexWrap: "wrap", fontSize: 12, fontWeight: 700 }}>
+      <a href="/admin/dashboard" style={{ color: "#86efac", textDecoration: "none" }}>← Admin dashboard</a>
+      <a href="/admin/deployment" style={{ color: "#93c5fd", textDecoration: "none" }}>📋 Deployment checklist (9/9) &amp; .env Manager →</a>
+    </div>
     <h1 style={{ fontFamily: "Sora,sans-serif", fontSize: 22, margin: "8px 0 4px" }}>Go-live checklist</h1>
     <p style={{ fontSize: 13, color: muted, margin: "0 0 18px" }}>Everything the live server needs before customers sign up. Settings come from the server&apos;s environment variables (Railway/Vercel → Variables); redeploy after changing them.</p>
     {error && <div role="alert" style={{ padding: 11, background: "rgba(239,68,68,.15)", color: "#fca5a5", borderRadius: 6, marginBottom: 14, fontSize: 13 }}>{error}</div>}

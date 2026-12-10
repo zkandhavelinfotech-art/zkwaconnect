@@ -4,7 +4,8 @@ import { useCallback, useEffect, useState } from "react"
 import { useRouter } from "next/navigation"
 
 const field: React.CSSProperties = { width: "100%", boxSizing: "border-box", border: "1px solid #cbd5e1", borderRadius: 8, padding: "11px 12px", fontSize: 14, marginTop: 5 }
-type SetupStatus = { setupRequired: boolean; databaseReady: boolean; schemaReady: boolean; setupKeyConfigured: boolean; databaseStatus: string; databaseMessage: string; ownerDefaults?: { name?: string; email?: string }; superAdminPasswordConfigured?: boolean }
+type SetupChecklist = { score: number; total: number; engine: string; steps: { id: string; number: number; title: string; ok: boolean }[] }
+type SetupStatus = { setupRequired: boolean; databaseReady: boolean; schemaReady: boolean; setupKeyConfigured: boolean; databaseStatus: string; databaseMessage: string; ownerDefaults?: { name?: string; email?: string }; superAdminPasswordConfigured?: boolean; checklist?: SetupChecklist | null }
 
 export default function InitialSetupPage() {
   const router = useRouter()
@@ -68,6 +69,28 @@ export default function InitialSetupPage() {
       <div><strong>Live MySQL connection:</strong> {status?.databaseMessage || "Checking configured DATABASE_URL…"}</div>
       <button type="button" onClick={() => void checkStatus()} disabled={!status} style={{ flexShrink: 0, border: "1px solid currentColor", borderRadius: 6, background: "transparent", color: "inherit", padding: "6px 9px", cursor: status ? "pointer" : "wait" }}>Check again</button>
     </div>
+
+    {status?.checklist && (
+      <section style={{ padding: 12, marginBottom: 16, border: "1px solid #e2e8f0", borderRadius: 10, background: "#f8fafc" }}>
+        <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 8 }}>
+          <strong style={{ fontSize: 12.5, color: "#0f172a" }}>Production Deployment Checklist Progress</strong>
+          <span style={{ fontSize: 12, fontWeight: 800, color: (status.checklist.score + (dbTest.ok && !status.databaseReady ? 1 : 0)) === status.checklist.total ? "#15803d" : "#b45309" }}>
+            {Math.min(status.checklist.total, status.checklist.score + (dbTest.ok && !status.databaseReady ? 1 : 0))}/{status.checklist.total}
+          </span>
+        </div>
+        <div style={{ display: "grid", gap: 4 }}>
+          {status.checklist.steps.map(step => {
+            const passed = step.ok || (step.id === "mysql_connectivity" && dbTest.ok)
+            return (
+              <div key={step.id} style={{ fontSize: 11.5, color: passed ? "#15803d" : "#475569", display: "flex", gap: 6 }}>
+                <span>{passed ? "✅" : "⬜"}</span>
+                <span>{step.title}</span>
+              </div>
+            )
+          })}
+        </div>
+      </section>
+    )}
 
     {status?.setupRequired && <section style={{ display: "grid", gap: 10, padding: 14, marginBottom: 16, border: "1px solid #dbe4ef", borderRadius: 10, background: "#f8fafc" }}>
       <strong style={{ color: "#0f172a", fontSize: 14 }}>MySQL connection inputs</strong>

@@ -317,6 +317,10 @@ export default function AdminDashboard() {
             color:"#86efac",borderRadius:6,padding:"7px 12px",fontSize:12,fontWeight:700,textDecoration:"none"}}>
             🤝 Partners
           </a>
+          <a href="/admin/deployment" style={{background:"rgba(34,197,94,.2)",border:"1px solid rgba(34,197,94,.5)",
+            color:"#86efac",borderRadius:6,padding:"7px 12px",fontSize:12,fontWeight:800,textDecoration:"none"}}>
+            📋 Deployment (9/9 + .env)
+          </a>
           <a href="/admin/go-live" style={{background:"rgba(250,204,21,.15)",border:"1px solid rgba(250,204,21,.4)",
             color:"#fde68a",borderRadius:6,padding:"7px 12px",fontSize:12,fontWeight:700,textDecoration:"none"}}>
             🚀 Go-live checklist

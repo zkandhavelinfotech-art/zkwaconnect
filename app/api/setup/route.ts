@@ -11,6 +11,7 @@ import { prisma } from "@/lib/db/prisma"
 import { DEFAULT_PLAN_FEATURES, toFeatureJson } from "@/lib/billing/features"
 import { mysqlConnectionFailure, parseMysqlConnectionString, serverDatabaseSettings, testMysqlConnection, type MySqlConnectionInput } from "@/lib/db/mysql-connection"
 import { configuredSetupToken, hasValidSetupToken, normalizeEnvSecret, safeEqualSecret } from "@/lib/setup/installer-auth"
+import { getPreSetupChecklistSummary } from "@/lib/admin/deployment-checklist"
 
 export const runtime = "nodejs"
 export const dynamic = "force-dynamic"
@@ -104,8 +105,9 @@ export async function GET() {
   }
   const superAdminPasswordConfigured = Boolean(configuredOwnerPassword())
   const settings = serverDatabaseSettings()
+  const checklist = await getPreSetupChecklistSummary().catch(() => null)
   if (!hasValidMySqlDatabaseUrl() && !(settings.host && settings.database && settings.user && settings.password)) {
-    return NextResponse.json({ setupRequired: true, databaseReady: false, schemaReady: false, setupKeyConfigured, ownerDefaults, superAdminPasswordConfigured,
+    return NextResponse.json({ setupRequired: true, databaseReady: false, schemaReady: false, setupKeyConfigured, ownerDefaults, superAdminPasswordConfigured, checklist,
       databaseStatus: "INVALID_URL", databaseMessage: "DATABASE_URL must be a valid MySQL/MariaDB connection URL with a database name." }, { headers: { "Cache-Control": "no-store" } })
   }
   try {
@@ -113,15 +115,15 @@ export async function GET() {
     await prisma.$queryRaw`SELECT 1 AS connection_test`
   } catch (error) {
     const failure = mysqlConnectionFailure(error)
-    return NextResponse.json({ setupRequired: true, databaseReady: false, schemaReady: false, setupKeyConfigured, ownerDefaults, superAdminPasswordConfigured,
+    return NextResponse.json({ setupRequired: true, databaseReady: false, schemaReady: false, setupKeyConfigured, ownerDefaults, superAdminPasswordConfigured, checklist,
       databaseStatus: failure.status, databaseMessage: failure.message }, { headers: { "Cache-Control": "no-store" } })
   }
   try {
     const count = await superAdminCount()
-    return NextResponse.json({ setupRequired: count === 0, databaseReady: true, schemaReady: true, setupKeyConfigured, ownerDefaults, superAdminPasswordConfigured,
+    return NextResponse.json({ setupRequired: count === 0, databaseReady: true, schemaReady: true, setupKeyConfigured, ownerDefaults, superAdminPasswordConfigured, checklist,
       databaseStatus: "CONNECTED", databaseMessage: "MySQL is connected and the application schema is available." }, { headers: { "Cache-Control": "no-store" } })
   } catch {
-    return NextResponse.json({ setupRequired: true, databaseReady: true, schemaReady: false, setupKeyConfigured, ownerDefaults, superAdminPasswordConfigured,
+    return NextResponse.json({ setupRequired: true, databaseReady: true, schemaReady: false, setupKeyConfigured, ownerDefaults, superAdminPasswordConfigured, checklist,
       databaseStatus: "CONNECTED_SCHEMA_MISSING", databaseMessage: "MySQL is connected. The application schema is not initialized yet; installation can create it." }, { headers: { "Cache-Control": "no-store" } })
   }
 }
