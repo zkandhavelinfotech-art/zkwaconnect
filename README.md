@@ -104,6 +104,38 @@ with GoDaddy Node.js hosting.
 
 ---
 
+## Production Operations Checklist (Outside Code)
+
+These external provider settings and hosting environment steps are required alongside code deployments and are never stored in Git:
+
+### 1. Live Server Environment (`.env` on GoDaddy / cPanel)
+- Save production secrets in the hosting server's `.env` file or **cPanel → Setup Node.js App → Environment Variables** (never commit secrets into `.env.production.example` or Git).
+- If deploying manually via `git pull` instead of GitHub Actions, delete `.next` (or run `npm run build`) before restarting Node.js so [`server.js`](server.js) compiles the latest build instead of reusing `.next/BUILD_ID`.
+- Verify live status anytime at `https://zkwaconnect.in/api/health`.
+
+### 2. Registration Protection & Email Verification
+- **Cloudflare Turnstile:** Set both `NEXT_PUBLIC_TURNSTILE_SITE_KEY` and `TURNSTILE_SECRET_KEY` on the server, add `zkwaconnect.in` in Cloudflare Turnstile **Hostname Management**, and confirm `/api/health` reports `"registrationProtection": true`.
+- **Owner Email Verification / SMTP:** Either configure real `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASS`, and `SMTP_FROM` credentials, or set `SMTP=false` and `OWNER_EMAIL_VERIFICATION=false` if immediate owner activation without SMTP is desired (Google Sign-In/Sign-Up verifies email without SMTP).
+
+### 3. Meta App, Business Portfolio & Tech Provider Setup
+- Set `META_APP_ID`, `NEXT_PUBLIC_META_APP_ID`, `META_APP_SECRET`, `META_VERIFY_TOKEN`, `META_AGENCY_BUSINESS_ID`, `NEXT_PUBLIC_META_CONFIG_ID` (Embedded Signup Configuration ID), and `META_BUSINESS_LOGIN_CONFIG_ID` in GoDaddy env, then restart Node.js so `/api/health` shows `"meta": true`.
+- In **Meta for Developers → App settings → Basic**:
+  - Set **App Domains** (`zkwaconnect.in`), **Privacy Policy URL** (`https://zkwaconnect.in/privacy`), **Terms of Service URL** (`https://zkwaconnect.in/terms`), and **User Data Deletion URL** (`https://zkwaconnect.in/data-deletion`), then switch the app to **Live** mode.
+- In **Facebook Login for Business → Settings**:
+  - Enable **Client OAuth login**, **Web OAuth login**, and **Enforce HTTPS**.
+  - Add `https://zkwaconnect.in/api/meta/oauth/callback` (and `/api/instagram/oauth/callback` if using Instagram Login) under **Valid OAuth Redirect URIs**, and `https://zkwaconnect.in/` under **Allowed Domains for the JavaScript SDK**.
+- In **WhatsApp → Configuration**:
+  - Set **Webhook Callback URL** to `https://zkwaconnect.in/api/webhooks/whatsapp`, set **Verify Token** to `META_VERIFY_TOKEN`, and subscribe to `messages`, `message_template_status_update`, `phone_number_quality_update`, and `account_update`.
+- **App Review (Advanced Access):** Request Advanced Access for `whatsapp_business_management`, `whatsapp_business_messaging`, `business_management`, `ads_read`, `ads_management`, `pages_manage_ads`, `pages_show_list`, `pages_read_engagement`, `leads_retrieval`, and `catalog_management` so external customers can onboard and run Click-to-WhatsApp ads without being added as App Roles.
+- **Customer vs Tech Provider Facebook Login:** ZKWAConnect Google/password login is separate from Facebook Login. During Step 2 onboarding, whoever clicks **Log in with Facebook** / **Embedded Signup** authenticates with the active `facebook.com` session in that browser—so customers should connect from their own Business Portfolio admin account (or add your Tech Provider Business Portfolio as a Partner/Admin first).
+
+### 4. Google OAuth & Scheduled Cron Jobs
+- Register exact Authorized Redirect URIs in Google Cloud Console (`https://zkwaconnect.in/api/auth/callback/google`), verify domain ownership in Google Search Console, and keep the OAuth consent screen in **Production**.
+- Configure cPanel Cron Jobs (or an external scheduler) with `CRON_SECRET` to hit `/api/cron/...` for delayed chatbot flow steps, scheduled campaigns, and partner reporting.
+- **Optional Future Module:** Visual flow automation currently runs deterministic triggers, interactive menus, webhooks, and human handoff; adding a dedicated document-upload RAG AI Assistant studio would require connecting an external LLM provider key.
+
+---
+
 ## Version History
 
 | Version | Status | What's in it |
