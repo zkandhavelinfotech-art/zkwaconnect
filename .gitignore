@@ -6,6 +6,7 @@ node_modules/
 .env.local
 .env.production
 .env.production.local
+.env.live
 .env.production.example*
 *.log
 dist/

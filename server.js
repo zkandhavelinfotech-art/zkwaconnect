@@ -4,9 +4,14 @@ const path = require("node:path")
 const { spawn, execSync } = require("node:child_process")
 const { createServer } = require("node:http")
 const { loadEnvConfig } = require("@next/env")
+const dotenv = require("dotenv")
 
 // Always a production server
 process.env.NODE_ENV = "production"
+// GoDaddy production credentials are maintained in `.env.live`. Node/Next do
+// not load that filename by default; hosting-panel variables still take
+// precedence because dotenv does not overwrite existing process variables.
+dotenv.config({ path: path.join(__dirname, ".env.live"), override: false })
 loadEnvConfig(__dirname, false)
 
 const rawPort = process.env.PORT

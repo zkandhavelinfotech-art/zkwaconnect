@@ -194,10 +194,10 @@ export async function runDeploymentChecklist(options?: { probeLiveRoutes?: boole
       id: "google_oauth",
       number: 3,
       title: "Configure Google OAuth redirect URI",
-      description: "Confirm Google OAuth client credentials and exact HTTPS Authorized Redirect URI (/api/auth/callback/google) match the production domain.",
+      description: "Add this exact HTTPS callback under Google Cloud → APIs & Services → Credentials → OAuth 2.0 Client → Authorized redirect URIs. Publishing/verifying the consent screen does not register redirect URIs.",
       ok: googleOk,
       detail: googleOk
-        ? `Ready (${googleRedirect})`
+        ? `Callback to register exactly: ${googleRedirect}`
         : !googleClientOk
         ? "Missing GOOGLE_CLIENT_ID or GOOGLE_CLIENT_SECRET"
         : `GOOGLE_OAUTH_REDIRECT_URI must use your HTTPS production domain (current: ${googleRedirect || "unset"})`,

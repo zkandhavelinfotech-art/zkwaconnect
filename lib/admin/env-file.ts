@@ -2,10 +2,10 @@ import fs from "node:fs"
 import fsPromises from "node:fs/promises"
 import path from "node:path"
 
-// Updates KEY=value lines in the project .env, keeping comments and order, and applies the values to this
+// Updates KEY=value lines in the active environment file, keeping comments and order, and applies the values to this
 // running process. Keeps a single .env.backup of the previous file (it contains secrets, so only one copy).
 export async function updateEnvFile(values: Record<string, string>) {
-  const file = path.join(process.cwd(), ".env")
+  const file = resolveEnvFilePath()
   const original = await fsPromises.readFile(file, "utf8").catch(() => "")
   const eol = original.includes("\r\n") ? "\r\n" : "\n"
   const pending = new Map(Object.entries(values))
@@ -108,7 +108,9 @@ function formatEnvValue(value: string): string {
 }
 
 export function resolveEnvFilePath(): string {
-  const candidates = [".env", ".env.production.local", ".env.production", ".env.local"]
+  // `.env.live` is the production source-of-truth used by this GoDaddy deployment.
+  // Prefer it over development/build dotenv files when present.
+  const candidates = [".env.live", ".env.production.local", ".env.production", ".env.local", ".env"]
   for (const name of candidates) {
     const candidate = path.join(process.cwd(), name)
     if (fs.existsSync(candidate)) return candidate

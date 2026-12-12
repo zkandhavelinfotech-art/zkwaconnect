@@ -1,5 +1,9 @@
-import "dotenv/config"
+import dotenv from "dotenv"
+import path from "node:path"
 import { defineConfig } from "prisma/config"
+
+dotenv.config({ path: path.resolve(process.cwd(), ".env.live"), override: false })
+dotenv.config({ override: false })
 
 const databaseUrl =
   process.env.DATABASE_URL ||

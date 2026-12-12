@@ -520,9 +520,10 @@ export default function DeploymentChecklistPage() {
           </form>
 
           <div style={{ overflowX: "auto" }}>
-            <table style={{ width: "100%", minWidth: 860, borderCollapse: "collapse", fontSize: 12 }}>
+            <table style={{ width: "100%", minWidth: 900, borderCollapse: "collapse", fontSize: 12 }}>
               <thead>
                 <tr style={{ borderBottom: "1px solid rgba(255,255,255,.1)", color: "rgba(255,255,255,.55)", textAlign: "left" }}>
+                  <th style={{ padding: "9px 8px", width: 48 }}>S.No.</th>
                   <th style={{ padding: "9px 8px", width: 86 }}>Status</th>
                   <th style={{ padding: "9px 8px", width: 270 }}>Key</th>
                   <th style={{ padding: "9px 8px" }}>Value</th>
@@ -530,10 +531,11 @@ export default function DeploymentChecklistPage() {
                 </tr>
               </thead>
               <tbody>
-                {filteredEntries.map(entry => {
+                {filteredEntries.map((entry, index) => {
                   const isShown = !entry.sensitive || revealAll || revealed.has(entry.id)
                   return (
                     <tr key={entry.id} style={{ borderBottom: "1px solid rgba(255,255,255,.06)", opacity: entry.enabled ? 1 : 0.6 }}>
+                      <td style={{ padding: "8px", color: "rgba(255,255,255,.48)", fontVariantNumeric: "tabular-nums" }}>{index + 1}</td>
                       <td style={{ padding: "8px" }}>
                         <button
                           type="button"
@@ -613,7 +615,7 @@ export default function DeploymentChecklistPage() {
                 })}
                 {!filteredEntries.length && (
                   <tr>
-                    <td colSpan={4} style={{ padding: 18, textAlign: "center", color: "rgba(255,255,255,.5)" }}>
+                    <td colSpan={5} style={{ padding: 18, textAlign: "center", color: "rgba(255,255,255,.5)" }}>
                       No matching environment variables found.
                     </td>
                   </tr>
