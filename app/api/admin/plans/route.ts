@@ -2,7 +2,7 @@ import { NextResponse } from "next/server"
 import { z } from "zod"
 import { prisma } from "@/lib/db/prisma"
 import { getSession } from "@/lib/auth/session"
-import { FEATURE_KEYS, FEATURES, featuresOf, toFeatureJson, type FeatureKey } from "@/lib/billing/features"
+import { DEFAULT_PLAN_FEATURES, FEATURE_KEYS, FEATURES, featuresOf, toFeatureJson, type FeatureKey } from "@/lib/billing/features"
 import { forgetPlans } from "@/lib/billing/plans"
 
 async function superAdmin() {
@@ -15,6 +15,13 @@ const fail = (error: unknown) => NextResponse.json({ error: error instanceof z.Z
 export async function GET() {
   try {
     await superAdmin()
+    // Provision this optional gateway plan once; it stays unavailable until a super admin enables it.
+    await prisma.plan.upsert({ where: { slug: "twilio" }, update: {}, create: {
+      name: "Twilio", slug: "twilio", description: "WhatsApp Business API plan for businesses using Twilio connectivity.",
+      monthlyPrice: 1499, annualPrice: 14990, maxUsers: 3, maxPhoneNumbers: 1, maxMessages: 1000,
+      maxClients: 0, maxAdAccounts: 0, isPopular: false, status: false,
+      features: toFeatureJson(DEFAULT_PLAN_FEATURES.starter),
+    } })
     const plans = await prisma.plan.findMany({ orderBy: { monthlyPrice: "asc" }, include: { _count: { select: { subscriptions: { where: { status: { in: ["TRIAL", "ACTIVE"] } } } } } } })
     return NextResponse.json({ features: FEATURE_KEYS.map(key => ({ key, ...FEATURES[key] })),
       plans: plans.map(plan => ({ id: plan.id, slug: plan.slug, name: plan.name, description: plan.description, monthlyPrice: Number(plan.monthlyPrice),

@@ -136,6 +136,7 @@ export default function AdminPlansPage() {
       </table>
     </section> : <section style={panel}>
       <h2 style={{ fontSize: 16, margin: "0 0 12px" }}>Edit {editing.name} <span style={{ fontSize: 12, color: muted }}>({editing.workspaces} workspace{editing.workspaces === 1 ? "" : "s"} on it now)</span></h2>
+      {editing.slug === "twilio" && <p style={{ padding: 10, borderRadius: 6, background: "rgba(59,130,246,.12)", color: "#bfdbfe", fontSize: 12 }}>The Twilio plan is disabled and hidden from public pricing by default. Enable “Offered to customers” below when you are ready to sell it.</p>}
       <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(min(100%,170px),1fr))", gap: 10 }}>
         <label style={{ fontSize: 12, color: muted }}>Name<input value={editing.name} onChange={event => set({ name: event.target.value })} style={input} /></label>
         <label style={{ fontSize: 12, color: muted }}>₹ / month<input type="number" min={0} value={editing.monthlyPrice} onChange={event => { const monthlyPrice = Number(event.target.value) || 0; set({ monthlyPrice, annualPrice: editing.annualPrice === null ? null : monthlyPrice * 10 }) }} style={input} /></label>

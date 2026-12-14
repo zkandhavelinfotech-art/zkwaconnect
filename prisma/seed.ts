@@ -18,10 +18,11 @@ async function main() {
     { name:"Business",     slug:"business",     monthlyPrice:2499, annualPrice:24990,  maxUsers:10,  maxPhoneNumbers:3,  maxMessages:10000,  maxClients:0, maxAdAccounts:3 },
     { name:"Professional", slug:"professional", monthlyPrice:4999, annualPrice:49990,  maxUsers:25,  maxPhoneNumbers:10, maxMessages:50000,  maxClients:0, maxAdAccounts:10 },
     { name:"Enterprise",   slug:"enterprise",   monthlyPrice:9999, annualPrice:99990,  maxUsers:100, maxPhoneNumbers:25, maxMessages:100000, maxClients:25, maxAdAccounts:50 },
+    { name:"Twilio",       slug:"twilio",       monthlyPrice:1499, annualPrice:14990, maxUsers:3,   maxPhoneNumbers:1,  maxMessages:1000,   maxClients:0, maxAdAccounts:0 },
   ]
   for (const p of plans) {
     await prisma.plan.upsert({ where:{ slug:p.slug }, update:{},
-      create: { ...p, features: toFeatureJson(DEFAULT_PLAN_FEATURES[p.slug] || []), isPopular: p.slug === "business" } })
+      create: { ...p, features: toFeatureJson(DEFAULT_PLAN_FEATURES[p.slug] || DEFAULT_PLAN_FEATURES.starter), isPopular: p.slug === "business", status: p.slug !== "twilio" } })
     console.log(`  ✅ Plan: ${p.name} (₹${p.monthlyPrice}/mo)`)
   }
 
