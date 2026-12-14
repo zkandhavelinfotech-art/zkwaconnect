@@ -18,7 +18,7 @@ export default function AdminPlansPage() {
   const [notice, setNotice] = useState("")
   const [company, setCompany] = useState<{ emails: { email: string; account: { name: string } | null }[]; internal: { id: string; name: string }[] } | null>(null)
   const [emailsText, setEmailsText] = useState("")
-  const [payOptions, setPayOptions] = useState<{ autopay: boolean; trialDays: number; showFreePlan: boolean; razorpayConfigured: boolean; upiConfigured: boolean; webhook: string } | null>(null)
+  const [payOptions, setPayOptions] = useState<{ autopay: boolean; trialDays: number; showFreePlan: boolean; showTwilioGatewayAddon: boolean; razorpayConfigured: boolean; upiConfigured: boolean; webhook: string } | null>(null)
 
   async function load() {
     const response = await fetch("/api/admin/plans")
@@ -51,6 +51,13 @@ export default function AdminPlansPage() {
     const response = await fetch("/api/admin/billing-options", { method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ showFreePlan }) })
     const body = await response.json()
     if (!response.ok) { setError(body.error); return }
+    setNotice(body.message); loadPayOptions()
+  }
+  async function setShowTwilioGatewayAddon(showTwilioGatewayAddon: boolean) {
+    setError(""); setNotice("")
+    const response = await fetch("/api/admin/billing-options", { method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ showTwilioGatewayAddon }) })
+    const body = await response.json()
+    if (!response.ok) { setError(body.error); loadPayOptions(); return }
     setNotice(body.message); loadPayOptions()
   }
 
@@ -119,6 +126,11 @@ export default function AdminPlansPage() {
         Show Free plan on public pricing cards (off = paid-only sales page)
       </label>
       <p style={{ fontSize: 11, color: muted, margin: "5px 0 0 24px" }}>This only controls public sales displays. The Free plan remains active internally as the post-trial fallback.</p>
+      <label style={{ display: "flex", gap: 8, alignItems: "center", fontSize: 13, marginTop: 12 }}>
+        <input type="checkbox" checked={payOptions.showTwilioGatewayAddon} onChange={event => { setPayOptions({ ...payOptions, showTwilioGatewayAddon: event.target.checked }); void setShowTwilioGatewayAddon(event.target.checked) }} />
+        Show the ₹999 Twilio Global Gateway add-on on public pricing
+      </label>
+      <p style={{ fontSize: 11, color: muted, margin: "5px 0 0 24px" }}>Off by default. The separate ₹1,499/month Twilio subscription plan is controlled by its “Offered to customers” setting in the plan list.</p>
       {payOptions.autopay && <p style={{ fontSize: 12, color: muted, margin: "8px 0 0" }}>Razorpay Dashboard → Webhooks → <code>{payOptions.webhook}</code> with events subscription.charged, subscription.halted, subscription.cancelled, subscription.completed and payment_link.paid (secret = RAZORPAY_WEBHOOK_SECRET). Subscriptions must be enabled on your Razorpay account.</p>}
     </section>}
 

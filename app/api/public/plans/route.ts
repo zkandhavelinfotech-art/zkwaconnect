@@ -18,6 +18,7 @@ export async function GET() {
   const mode = effectiveMode(settings, null)
   return NextResponse.json({
     showFreePlan: billingSettings.showFreePlan,
+    showTwilioGatewayAddon: billingSettings.showTwilioGatewayAddon,
     trialDays: billingSettings.trialDays,
     annualOffer: { active: isDecemberAnnualOffer(), freeMonths: isDecemberAnnualOffer() ? 2 : 0 },
     plans: plans.map(plan => ({ slug: plan.slug, name: plan.name, description: plan.description, monthlyPrice: Number(plan.monthlyPrice),

@@ -10,7 +10,7 @@ import { getBillingSettings, updateBillingSettings } from "./settings"
 // a UPI AutoPay mandate or card once; every charge arrives as subscription.charged → GST invoice + payment + plan extended.
 // Direct UPI can't debit automatically, so it stays the manual alternative.
 
-export type BillingOptions = { autopay: boolean; trialDays: number; showFreePlan: boolean }
+export type BillingOptions = { autopay: boolean; trialDays: number; showFreePlan: boolean; showTwilioGatewayAddon: boolean }
 
 export async function billingOptions(): Promise<BillingOptions> {
   return getBillingSettings()
