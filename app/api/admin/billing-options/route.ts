@@ -22,12 +22,15 @@ export async function GET() {
 export async function PUT(request: Request) {
   try {
     await superAdmin()
-    const { autopay, trialDays } = z.object({ autopay: z.boolean().optional(), trialDays: z.number().int().min(1).max(365).optional() }).parse(await request.json())
-    if (autopay === undefined && trialDays === undefined) throw new Error("Choose a billing option to update.")
+    const { autopay, trialDays, showFreePlan } = z.object({ autopay: z.boolean().optional(), trialDays: z.number().int().min(1).max(365).optional(), showFreePlan: z.boolean().optional() }).parse(await request.json())
+    if (autopay === undefined && trialDays === undefined && showFreePlan === undefined) throw new Error("Choose a billing option to update.")
     const current = await billingOptions()
-    const next = { autopay: autopay ?? current.autopay, trialDays: trialDays ?? current.trialDays }
+    const next = { autopay: autopay ?? current.autopay, trialDays: trialDays ?? current.trialDays, showFreePlan: showFreePlan ?? current.showFreePlan }
     if (next.autopay && !razorpayConfigured()) throw new Error("Add RAZORPAY_KEY_ID and RAZORPAY_KEY_SECRET to the server first.")
     await saveBillingOptions(next)
-    return NextResponse.json({ ok: true, message: `Billing settings saved. New workspaces receive a ${next.trialDays}-day trial. ${next.autopay ? "Automatic renewal is on." : "Automatic renewal is off for new purchases."}` })
+    const message = showFreePlan !== undefined ? (showFreePlan ? "The Free plan is now visible on public pricing cards." : "The public pricing page now shows paid plans only; Free remains available as an internal fallback.")
+      : trialDays !== undefined ? `Billing settings saved. New workspaces receive a ${next.trialDays}-day trial.`
+      : next.autopay ? "Customers can now pay with automatic renewal." : "Automatic renewal is off for new purchases."
+    return NextResponse.json({ ok: true, message })
   } catch (error) { return fail(error) }
 }

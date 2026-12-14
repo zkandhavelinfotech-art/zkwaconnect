@@ -1,6 +1,7 @@
 "use client"
 import { Fragment, useEffect, useState } from "react"
 import { FEATURE_KEYS, FEATURES, type FeatureKey } from "@/lib/billing/features"
+import { isDecemberAnnualOffer } from "@/lib/billing/pricing"
 
 export type Interval = "MONTHLY" | "QUARTERLY" | "ANNUAL"
 
@@ -190,7 +191,7 @@ export function PlanCards({
   // Price computation matching AiSensy's exact billing discount structure:
   // - Monthly: 100% of monthlyPrice
   // - Quarterly: 3 months with 5% discount
-  // - Yearly: 10% - 17% discount (annualPrice or 10 months)
+  // - Yearly: December offer charges ten months for a twelve-month term.
   function getPlanPrice(plan: CardPlan, interval: Interval) {
     const base = Number(plan.monthlyPrice)
     if (base === 0) return { perMonth: 0, total: 0, label: "₹0 forever", billedNote: "No card required" }
@@ -207,13 +208,13 @@ export function PlanCards({
     }
 
     if (interval === "ANNUAL") {
-      const annualTotal = Number(plan.annualPrice) > 0 ? Number(plan.annualPrice) : Math.round(base * 12 * 0.90)
+      const annualTotal = Number(plan.annualPrice) > 0 ? Number(plan.annualPrice) : Math.round(base * (isDecemberAnnualOffer() ? 10 : 12))
       const perMonth = Math.round(annualTotal / 12)
       return {
         perMonth,
         total: annualTotal,
         label: `${moneyPlain(perMonth)}/month`,
-        billedNote: `Billed ${moneyPlain(annualTotal)} yearly (10% off)`,
+        billedNote: `Billed ${moneyPlain(annualTotal)} yearly${isDecemberAnnualOffer() ? " · 2 months free" : ""}`,
       }
     }
 
@@ -262,7 +263,7 @@ export function PlanCards({
           </p>
         </div>
 
-        {/* AiSensy Pill Switcher: Monthly, Quarterly (5% Off), Yearly (10% Off) */}
+        {/* Billing period switcher */}
         {onPeriodChange && (
           <div
             role="radiogroup"
@@ -279,7 +280,7 @@ export function PlanCards({
             {[
               { id: "MONTHLY", label: "Monthly" },
               { id: "QUARTERLY", label: "Quarterly (5% Off)" },
-              { id: "ANNUAL", label: "Yearly (10% Off)" },
+              { id: "ANNUAL", label: isDecemberAnnualOffer() ? "Yearly (2 Months Free)" : "Yearly" },
             ].map(cycle => {
               const active = period === cycle.id
               return (
@@ -741,7 +742,7 @@ export function PlanCards({
             <div>
               <div style={{ fontSize: 10, fontWeight: 700, color: "#64748b", textTransform: "uppercase" }}>BILLING CYCLE</div>
               <div style={{ fontSize: 15, fontWeight: 800, color: "#0f172a" }}>
-                {period === "QUARTERLY" ? "Quarterly (5% Off)" : period === "ANNUAL" ? "Yearly (10% Off)" : "Monthly"}
+                {period === "QUARTERLY" ? "Quarterly (5% Off)" : period === "ANNUAL" ? (isDecemberAnnualOffer() ? "Yearly (2 Months Free)" : "Yearly") : "Monthly"}
               </div>
             </div>
 
@@ -825,7 +826,7 @@ export function PlanCards({
                   {confirm.name} Plan ({TIER_META[confirm.slug]?.subtitle || "Growth"})
                 </h2>
                 <div style={{ fontSize: 13, color: "#64748b", marginTop: 2 }}>
-                  Billing Cycle: <strong>{period === "QUARTERLY" ? "Quarterly (5% Off)" : period === "ANNUAL" ? "Yearly (10% Off)" : "Monthly"}</strong>
+                  Billing Cycle: <strong>{period === "QUARTERLY" ? "Quarterly (5% Off)" : period === "ANNUAL" ? (isDecemberAnnualOffer() ? "Yearly (2 Months Free)" : "Yearly") : "Monthly"}</strong>
                 </div>
               </div>
               <button

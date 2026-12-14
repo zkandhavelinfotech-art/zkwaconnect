@@ -128,7 +128,8 @@ nav{position:sticky;top:0;z-index:100;background:rgba(6,16,30,.97);
 .pt-btn.on{background:var(--green);color:#fff}
 .pt-save{font-size:10px;background:rgba(74,222,128,.2);color:var(--lime);
   border-radius:20px;padding:2px 8px;margin-left:4px;font-weight:700}
-.price-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:12px}
+.price-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px}
+.pc-billing-note{font-size:10px;color:rgba(255,255,255,.48);margin-top:3px;min-height:14px}
 .pc{background:var(--card);border:1px solid var(--border);
   border-radius:16px;padding:24px 18px;position:relative;transition:.2s}
 .pc:hover{border-color:rgba(37,211,102,.25)}
@@ -275,6 +276,17 @@ footer{background:var(--navy);border-top:1px solid var(--border);padding:40px 6%
 .bullet .bi{flex-shrink:0;width:28px;height:28px;border-radius:8px;background:rgba(37,211,102,.1);
   display:flex;align-items:center;justify-content:center;font-size:14px}
 .flow-demo{background:var(--card);border:1px solid var(--border);border-radius:18px;padding:22px;position:relative}
+.holiday-overlay{position:fixed;inset:0;z-index:5000;display:none;place-items:center;padding:18px;background:rgba(2,8,23,.78);backdrop-filter:blur(8px)}
+.holiday-overlay.open{display:grid;animation:holidayFade .2s ease-out}
+.holiday-modal{position:relative;width:min(100%,500px);overflow:hidden;border:1px solid rgba(255,255,255,.15);border-radius:22px;padding:32px;background:radial-gradient(circle at 100% 0%,rgba(37,211,102,.22),transparent 42%),linear-gradient(145deg,#122d37,#0b1727 65%);box-shadow:0 30px 100px rgba(0,0,0,.55);color:#fff}
+.holiday-close{position:absolute;top:12px;right:14px;width:36px;height:36px;border:0;border-radius:50%;background:rgba(255,255,255,.1);color:#fff;font-size:22px;cursor:pointer}
+.holiday-kicker{color:#8af0ae;font-size:12px;font-weight:800;letter-spacing:.1em;text-transform:uppercase}
+.holiday-modal h2{margin:12px 36px 10px 0;font-size:clamp(26px,6vw,36px);line-height:1.12}
+.holiday-modal p{color:rgba(255,255,255,.75);line-height:1.6;margin:10px 0}
+.holiday-perk{display:flex;gap:10px;margin:18px 0;padding:13px;border:1px solid rgba(37,211,102,.25);border-radius:12px;background:rgba(37,211,102,.08);font-size:14px;line-height:1.45}
+.holiday-cta{display:block;width:100%;margin-top:20px;padding:15px;border:0;border-radius:12px;background:var(--green);color:#062414;font-weight:800;font-size:15px;cursor:pointer}
+.holiday-terms{font-size:11px!important;color:rgba(255,255,255,.48)!important;margin-top:14px!important}
+@keyframes holidayFade{from{opacity:0}to{opacity:1}}
 .fd-node{background:rgba(255,255,255,.05);border:1px solid var(--border);border-radius:10px;padding:10px 12px;font-size:12px;color:rgba(255,255,255,.75)}
 .fd-node .fd-t{font-size:10px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;margin-bottom:4px}
 .fd-start{border-color:rgba(59,130,246,.35)} .fd-start .fd-t{color:#93c5fd}
@@ -430,11 +442,11 @@ footer{background:var(--navy);border-top:1px solid var(--border);padding:40px 6%
     <a href="#tools">Free Tools</a>
     <a href="#compare">Compare</a>
   </div>
-  <a href="#pricing" class="nav-free">Free Forever</a>
+  <a href="#pricing" class="nav-free" data-free-sales style="display:none">Free Forever</a>
   <a href="/api/swagger" target="_blank" style="color:#a7f3d0;font-size:12px;font-weight:700;text-decoration:none;margin-right:4px">⚡ API Docs</a>
   <a href="/login" target="_top" class="nav-login">Client Login</a>
   <a href="/admin/login" target="_top" style="color:#fde68a;font-size:12px;font-weight:700;text-decoration:none;display:inline-flex;align-items:center;gap:4px;background:rgba(250,204,21,0.12);border:1px solid rgba(250,204,21,0.3);padding:6px 12px;border-radius:20px;margin-right:6px">👑 SaaS Admin</a>
-  <a href="/register?intent=trial" target="_top" class="nav-cta">Start for FREE →</a>
+  <a href="/register?intent=trial" target="_top" class="nav-cta">Start free trial →</a>
 </nav>
 
 <!-- HERO -->
@@ -448,7 +460,7 @@ footer{background:var(--navy);border-top:1px solid var(--border);padding:40px 6%
         <strong>Built on the Official WhatsApp Business API.</strong>
       </p>
       <div class="hero-actions">
-        <a href="/register?intent=trial" target="_top" class="btn-g">▶ Start for FREE</a>
+        <a href="/register?intent=trial" target="_top" class="btn-g">▶ Start free trial</a>
         <a href="#features" class="btn-o">See All Features</a>
       </div>
       <div class="trust-row">
@@ -463,7 +475,7 @@ footer{background:var(--navy);border-top:1px solid var(--border);padding:40px 6%
       <div class="sp a">
         <div class="sp-num">FREE</div>
         <div class="sp-lbl">WhatsApp Business API — forever free</div>
-        <div class="sp-sub">No monthly platform fee on Free plan</div>
+        <div class="sp-sub">Plans from ₹999/month</div>
       </div>
       <div class="sp-2">
         <div class="sp"><div class="sp-num">94%</div><div class="sp-lbl">Delivery rate</div></div>
@@ -819,11 +831,11 @@ footer{background:var(--navy);border-top:1px solid var(--border);padding:40px 6%
 <section class="section bg2" id="pricing">
   <div class="si">
     <div class="stag">Simple pricing</div>
-    <h2 class="sh">Free forever. <em>Pay only when you grow.</em></h2>
+    <h2 class="sh"><span data-paid-pricing-copy>Plans that grow with you. <em>Start with a free trial.</em></span><span data-free-pricing-copy hidden>Free forever. <em>Pay only when you grow.</em></span></h2>
     <p class="ssub">All plans include Official WhatsApp Business API access. Per-message rates from Meta apply on all plans.</p>
 
     <!-- Free forever banner -->
-    <div class="free-banner" style="margin-top:32px">
+    <div class="free-banner" data-free-sales style="display:none;margin-top:32px">
       <div class="fb-left">
         <h3>🎉 Free Forever Plan — WhatsApp API FREE for life</h3>
         <p>Get Official WhatsApp Business API, Blue Tick application, 1,000 free service messages/month and unlimited agent seats — at ₹0 forever. No credit card required.</p>
@@ -835,13 +847,13 @@ footer{background:var(--navy);border-top:1px solid var(--border);padding:40px 6%
     <div class="pricing-toggle">
       <button class="pt-btn on" id="monthly-btn" onclick="setMonthly(true)">Monthly</button>
       <button class="pt-btn" id="yearly-btn" onclick="setMonthly(false)">
-        Yearly <span class="pt-save">SAVE 20%</span>
+        Yearly <span class="pt-save" id="yearly-offer-label">Yearly billing</span>
       </button>
     </div>
 
     <div class="price-grid">
       <!-- Free -->
-      <div class="pc">
+      <div class="pc" data-free-sales style="display:none">
         <div class="pc-name">Free Forever</div>
         <div class="pc-price">₹0<span class="pc-per">/forever</span></div>
         <div class="pc-divider"></div>
@@ -866,9 +878,10 @@ footer{background:var(--navy);border-top:1px solid var(--border);padding:40px 6%
       <div class="pc">
         <div class="pc-name">Starter</div>
         <div class="pc-price" id="starter-price"><sup>₹</sup>999<span class="pc-per">/mo</span></div>
+        <div class="pc-billing-note" id="starter-billing-note">Billed monthly</div>
         <div class="pc-divider"></div>
         <div class="pc-features">
-          <div class="pf"><span class="pf-check">✓</span>Everything in Free</div>
+          <div class="pf"><span class="pf-check">✓</span>Official API, shared inbox and templates</div>
           <div class="pf"><span class="pf-check">✓</span>3 users · 1 phone</div>
           <div class="pf"><span class="pf-check">✓</span>5,000 messages/mo</div>
           <div class="pf"><span class="pf-check">✓</span>5 chatbot flows</div>
@@ -889,6 +902,7 @@ footer{background:var(--navy);border-top:1px solid var(--border);padding:40px 6%
         <div class="hot-tag">⭐ Most Popular</div>
         <div class="pc-name">Business</div>
         <div class="pc-price" id="business-price"><sup>₹</sup>2,499<span class="pc-per">/mo</span></div>
+        <div class="pc-billing-note" id="business-billing-note">Billed monthly</div>
         <div class="pc-divider"></div>
         <div class="pc-features">
           <div class="pf"><span class="pf-check">✓</span>10 users · 3 phones</div>
@@ -912,6 +926,7 @@ footer{background:var(--navy);border-top:1px solid var(--border);padding:40px 6%
       <div class="pc">
         <div class="pc-name">Professional</div>
         <div class="pc-price" id="pro-price"><sup>₹</sup>4,999<span class="pc-per">/mo</span></div>
+        <div class="pc-billing-note" id="professional-billing-note">Billed monthly</div>
         <div class="pc-divider"></div>
         <div class="pc-features">
           <div class="pf"><span class="pf-check">✓</span>25 users · 10 phones</div>
@@ -933,7 +948,8 @@ footer{background:var(--navy);border-top:1px solid var(--border);padding:40px 6%
       <!-- Enterprise -->
       <div class="pc">
         <div class="pc-name">Enterprise</div>
-        <div class="pc-price" style="font-size:24px">Custom</div>
+        <div class="pc-price" id="enterprise-price"><sup>₹</sup>9,999<span class="pc-per">/mo</span></div>
+        <div class="pc-billing-note" id="enterprise-billing-note">Billed monthly</div>
         <div class="pc-divider"></div>
         <div class="pc-features">
           <div class="pf"><span class="pf-check">✓</span>Unlimited users</div>
@@ -965,7 +981,7 @@ footer{background:var(--navy);border-top:1px solid var(--border);padding:40px 6%
     </div>
 
     <p style="text-align:center;font-size:12px;color:rgba(255,255,255,.3);margin-top:20px">
-      All plans include 14-day free trial. Per-message rates are charged by Meta directly and apply on all plans.
+      New accounts start with a <span id="trial-period-note">free trial</span>. Meta message charges are separate from the subscription.
       Compare the published entry plans shown above; competitor pricing may change. Meta message charges are separate.
     </p>
 
@@ -976,8 +992,8 @@ footer{background:var(--navy);border-top:1px solid var(--border);padding:40px 6%
       <div class="pcmp-row"><div>Growth plan</div><div class="pcmp-ours">₹2,499 <small>Business</small></div><div class="pcmp-them">₹3,200 <small>Pro</small></div><div class="pcmp-save">₹701/mo</div></div>
       <div class="pcmp-row"><div>No-code chatbot flow builder</div><div class="pcmp-ours">Included</div><div class="pcmp-them">+₹2,500/mo add-on</div><div class="pcmp-save">₹2,500/mo</div></div>
       <div class="pcmp-row"><div>Growth plan + chatbot flows</div><div class="pcmp-ours">₹2,499</div><div class="pcmp-them">₹5,700</div><div class="pcmp-save">56% less</div></div>
-      <div class="pcmp-row"><div>Yearly billing discount</div><div class="pcmp-ours">20%</div><div class="pcmp-them">10%</div><div class="pcmp-save">2× the discount</div></div>
-      <div class="pcmp-row"><div>Free forever plan</div><div class="pcmp-ours">₹0</div><div class="pcmp-them">₹0</div><div class="pcmp-them">—</div></div>
+      <div class="pcmp-row"><div>Yearly billing</div><div class="pcmp-ours" id="annual-comparison-copy">Save with annual billing</div><div class="pcmp-them">See provider pricing</div><div class="pcmp-save" id="annual-comparison-offer">December offer</div></div>
+      <div class="pcmp-row" data-free-sales style="display:none"><div>Free forever plan</div><div class="pcmp-ours">₹0</div><div class="pcmp-them">₹0</div><div class="pcmp-them">—</div></div>
     </div>
     <p style="font-size:11px;color:rgba(255,255,255,.3);margin-top:10px">
       AiSensy list prices as published by AiSensy (Basic ₹1,500/mo, Pro ₹3,200/mo, chatbot flows add-on ₹2,500/mo for 5 flows), monthly billing, excluding GST. Competitor pricing may change; check their site for current rates.
@@ -1187,7 +1203,7 @@ footer{background:var(--navy);border-top:1px solid var(--border);padding:40px 6%
         <div class="ct-hc">AiSensy</div>
         <div class="ct-hc">Generic tools</div>
       </div>
-      <div class="ct-row"><div class="ct-feat">Free Forever plan (₹0/mo)</div><div class="ct-cell"><span class="yes">✓</span></div><div class="ct-cell"><span class="yes">✓</span></div><div class="ct-cell"><span class="no">✗</span></div></div>
+      <div class="ct-row" data-free-sales style="display:none"><div class="ct-feat">Free Forever plan (₹0/mo)</div><div class="ct-cell"><span class="yes">✓</span></div><div class="ct-cell"><span class="yes">✓</span></div><div class="ct-cell"><span class="no">✗</span></div></div>
       <div class="ct-row"><div class="ct-feat">Official Meta WhatsApp API</div><div class="ct-cell"><span class="yes">✓</span></div><div class="ct-cell"><span class="yes">✓</span></div><div class="ct-cell"><span class="partial">Varies</span></div></div>
       <div class="ct-row"><div class="ct-feat">Paid plan starts at</div><div class="ct-cell" style="color:#4ade80;font-weight:700">₹999/mo</div><div class="ct-cell" style="color:rgba(255,255,255,.5)">₹1,500/mo</div><div class="ct-cell" style="color:rgba(255,255,255,.5)">₹2,000+</div></div>
       <div class="ct-row"><div class="ct-feat">WhatsApp Forms (native)</div><div class="ct-cell"><span class="yes">✓</span></div><div class="ct-cell"><span class="partial">Limited</span></div><div class="ct-cell"><span class="no">✗</span></div></div>
@@ -1211,8 +1227,8 @@ footer{background:var(--navy);border-top:1px solid var(--border);padding:40px 6%
   <div class="si">
     <div class="cta-banner">
       <div class="cta-content">
-        <h2>Start FREE. Scale without limits.</h2>
-        <p>Get Official WhatsApp Business API free. No monthly fee. No credit card. No hidden costs.</p>
+      <h2>Start with a free trial. Scale with confidence.</h2>
+        <p>Try the paid platform free for 7 days. Meta message charges are billed separately.</p>
         <div style="display:flex;gap:14px;margin-top:24px">
           <a href="/register?intent=trial" target="_top" class="btn-g">Start for FREE →</a>
           <a href="#pricing" class="btn-o" style="color:#fff;border-color:rgba(255,255,255,.25)">View Plans</a>
@@ -1220,9 +1236,9 @@ footer{background:var(--navy);border-top:1px solid var(--border);padding:40px 6%
       </div>
       <div class="cta-right">
         <div class="trial-box">
-          <div class="trial-num">FREE</div>
-          <div class="trial-lbl">Forever Plan</div>
-          <div style="font-size:11px;color:rgba(255,255,255,.4);margin-top:4px">+ 14-Day Free Trial on paid</div>
+          <div class="trial-num">7 DAYS</div>
+          <div class="trial-lbl">Free trial</div>
+          <div style="font-size:11px;color:rgba(255,255,255,.4);margin-top:4px">Choose a paid plan after your trial</div>
         </div>
         <a href="/register?intent=trial" target="_top" class="cta-btn">Get Started →</a>
       </div>
@@ -1305,6 +1321,18 @@ footer{background:var(--navy);border-top:1px solid var(--border);padding:40px 6%
 <a class="wa-btn" id="wa-chat-button" href="mailto:hello@zkwaconnect.in?subject=ZKWAConnect%20enquiry"
   aria-label="Contact ZKWAConnect" title="Contact ZKWAConnect">💬</a>
 
+<div class="holiday-overlay" id="holiday-offer" role="dialog" aria-modal="true" aria-labelledby="holiday-offer-title" aria-describedby="holiday-offer-description">
+  <section class="holiday-modal">
+    <button class="holiday-close" type="button" onclick="closeHolidayOffer()" aria-label="Close offer">×</button>
+    <div class="holiday-kicker">Christmas · ZKWAConnect launch offer</div>
+    <h2 id="holiday-offer-title">Get 12 months for the price of 10</h2>
+    <p id="holiday-offer-description">Switch to ZKWAConnect and get two months free on every paid annual plan, from Starter to Enterprise.</p>
+    <div class="holiday-perk"><span aria-hidden="true">✦</span><span><strong>Made for teams switching platforms</strong><br>Includes a complimentary guided setup call to help you get started.</span></div>
+    <button class="holiday-cta" type="button" onclick="claimHolidayOffer()">See launch pricing</button>
+    <p class="holiday-terms">Available on new annual subscriptions through December 31, 2026. Taxes and Meta/WhatsApp conversation charges are separate. Offer applies to eligible paid plans.</p>
+  </section>
+</div>
+
 <script>
 const supportNumber = (new URLSearchParams(window.location.search).get('support') || '').replace(/\D/g, '')
 const whatsappButton = document.getElementById('wa-chat-button')
@@ -1319,17 +1347,75 @@ if (/^\d{8,15}$/.test(supportNumber)) {
   whatsappButton.title = 'WhatsApp contact is not configured. Email ZKWAConnect instead.'
 }
 
-const monthly = {starter:999, business:2499, pro:4999}
-const yearly  = {starter:799, business:1999, pro:3999}
+let pricingPlans = []
+const money = value => Number(value || 0).toLocaleString('en-IN')
+
+async function loadPublicPricing() {
+  try {
+    const response = await fetch('/api/public/plans', {cache:'no-store'})
+    if (!response.ok) return
+    const data = await response.json()
+    pricingPlans = Array.isArray(data.plans) ? data.plans : []
+    const showFree = data.showFreePlan === true
+    const decemberOffer = data.annualOffer?.active === true
+    document.querySelectorAll('[data-free-sales]').forEach(el => { el.style.display = showFree ? (el.classList.contains('nav-free') ? 'inline-flex' : '') : 'none' })
+    document.querySelectorAll('[data-paid-pricing-copy]').forEach(el => { el.hidden = showFree })
+    document.querySelectorAll('[data-free-pricing-copy]').forEach(el => { el.hidden = !showFree })
+    document.getElementById('yearly-offer-label').textContent = decemberOffer ? '2 MONTHS FREE' : '12 months'
+    document.getElementById('annual-comparison-copy').textContent = decemberOffer ? 'Pay for 10 months, get 12' : 'Annual plan pricing'
+    document.getElementById('annual-comparison-offer').textContent = decemberOffer ? 'December offer · 2 months free' : 'Annual billing'
+    document.getElementById('trial-period-note').textContent = `${data.trialDays || 7}-day free trial`
+    document.querySelectorAll('.price-grid .pc:not([data-free-sales]) .pc-btn').forEach(el => { if (el.textContent.toLowerCase().includes('free')) el.textContent = 'Start free trial' })
+    setMonthly(document.getElementById('monthly-btn').classList.contains('on'))
+    if (decemberOffer) scheduleHolidayOffer()
+  } catch (error) { console.warn('Could not load current public plan pricing.', error) }
+}
+
+function updatePlanPrice(slug, priceId, noteId, isMonthly) {
+  const plan = pricingPlans.find(item => item.slug === slug)
+  if (!plan) return
+  const monthlyPrice = Number(plan.monthlyPrice || 0)
+  const annualTotal = Number(plan.annualPrice) > 0 ? Number(plan.annualPrice) : monthlyPrice * 10
+  const shown = isMonthly ? monthlyPrice : Math.round(annualTotal / 12)
+  document.getElementById(priceId).innerHTML = `<sup>₹</sup>${money(shown)}<span class="pc-per">/mo</span>`
+  const note = document.getElementById(noteId)
+  if (note) note.textContent = isMonthly ? 'Billed monthly' : `₹${money(annualTotal)} billed yearly · 2 months free`
+}
 
 function setMonthly(isMonthly) {
   document.getElementById('monthly-btn').classList.toggle('on', isMonthly)
   document.getElementById('yearly-btn').classList.toggle('on', !isMonthly)
-  const p = isMonthly ? monthly : yearly
-  document.getElementById('starter-price').innerHTML  = `<sup>₹</sup>${p.starter.toLocaleString()}<span class="pc-per">/mo</span>`
-  document.getElementById('business-price').innerHTML = `<sup>₹</sup>${p.business.toLocaleString()}<span class="pc-per">/mo</span>`
-  document.getElementById('pro-price').innerHTML      = `<sup>₹</sup>${p.pro.toLocaleString()}<span class="pc-per">/mo</span>`
+  updatePlanPrice('starter', 'starter-price', 'starter-billing-note', isMonthly)
+  updatePlanPrice('business', 'business-price', 'business-billing-note', isMonthly)
+  updatePlanPrice('professional', 'pro-price', 'professional-billing-note', isMonthly)
+  updatePlanPrice('enterprise', 'enterprise-price', 'enterprise-billing-note', isMonthly)
 }
+
+const holidayOfferKey = 'zkwaconnect-christmas-launch-2026-seen'
+function closeHolidayOffer() {
+  document.getElementById('holiday-offer').classList.remove('open')
+  try { localStorage.setItem(holidayOfferKey, String(Date.now())) } catch {}
+}
+function claimHolidayOffer() {
+  closeHolidayOffer()
+  setMonthly(false)
+  document.getElementById('pricing').scrollIntoView({behavior:'smooth', block:'start'})
+}
+function scheduleHolidayOffer() {
+  try {
+    const lastSeen = Number(localStorage.getItem(holidayOfferKey) || 0)
+    if (Date.now() - lastSeen < 24 * 60 * 60 * 1000) return
+  } catch {}
+  window.setTimeout(() => document.getElementById('holiday-offer').classList.add('open'), 2400)
+}
+document.getElementById('holiday-offer').addEventListener('click', event => {
+  if (event.target.id === 'holiday-offer') closeHolidayOffer()
+})
+document.addEventListener('keydown', event => {
+  if (event.key === 'Escape') closeHolidayOffer()
+})
+
+void loadPublicPricing()
 
 let activeSlide = 0
 const totalSlides = 5

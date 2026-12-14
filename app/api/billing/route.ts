@@ -8,6 +8,7 @@ import { createGstInvoice } from "@/lib/billing/invoices"
 import { stateByCode, stateByName } from "@/lib/billing/states"
 import { addInterval, expireLapsedSubscriptions, intervalLabel } from "@/lib/billing/activate"
 import { autopayAvailable } from "@/lib/billing/autopay"
+import { annualPriceFor, isDecemberAnnualOffer } from "@/lib/billing/pricing"
 
 // Client of a wholesale partner: the partner buys and renews the plan, so the client can't buy here.
 async function managedBy(partnerId: string | null) {
@@ -49,7 +50,8 @@ export async function GET() {
     ])
     return NextResponse.json({
       subscription, scheduled, invoices, payments,
-      plans: plans.map(plan => ({ ...plan, features: featuresOf(plan) })),
+      plans: plans.map(plan => ({ ...plan, annualPrice: annualPriceFor(Number(plan.monthlyPrice)), features: featuresOf(plan) })),
+      annualOffer: { active: isDecemberAnnualOffer(), freeMonths: isDecemberAnnualOffer() ? 2 : 0 },
       usage: await planState(organization.id).then(state => ({ limits: state.limits, usage: state.usage, active: state.active, onFree: state.onFree, internal: state.internal,
         planName: state.planName, planSlug: state.planSlug, features: state.features })),
       pending: pending && { id: pending.id, plan: pending.plan, billingInterval: pending.billingInterval, invoice: pending.invoices[0] },
@@ -142,7 +144,7 @@ export async function POST(request: Request) {
     if (!plan) return NextResponse.json({ error: "Plan not found or unavailable." }, { status: 404 })
     let price: any = plan.monthlyPrice
     if (interval === "ANNUAL") {
-      price = plan.annualPrice ?? (Number(plan.monthlyPrice) * 10)
+      price = annualPriceFor(Number(plan.monthlyPrice))
     } else if (interval === "QUARTERLY") {
       // 3 months with 5% off matching AiSensy quarterly pricing model
       price = Math.round(Number(plan.monthlyPrice) * 3 * 0.95)

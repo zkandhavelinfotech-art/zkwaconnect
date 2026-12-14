@@ -29,6 +29,10 @@ const schema = z.object({
   monthlyPrice: z.number().min(0).max(10_000_000), annualPrice: z.number().min(0).max(100_000_000).nullable(),
   maxUsers: limit, maxPhoneNumbers: limit, maxMessages: limit, maxClients: limit, maxAdAccounts: limit, isPopular: z.boolean(), status: z.boolean(),
   features: z.array(z.enum(FEATURE_KEYS as [FeatureKey, ...FeatureKey[]])),
+}).superRefine((input, ctx) => {
+  if (input.annualPrice !== null && Math.abs(input.annualPrice - input.monthlyPrice * 10) > 0.01) {
+    ctx.addIssue({ code: "custom", path: ["annualPrice"], message: "December annual offer must equal 10 months of the monthly price (2 months free)." })
+  }
 })
 
 export async function PUT(request: Request) {

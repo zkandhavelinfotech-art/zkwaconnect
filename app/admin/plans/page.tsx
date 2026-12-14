@@ -18,7 +18,7 @@ export default function AdminPlansPage() {
   const [notice, setNotice] = useState("")
   const [company, setCompany] = useState<{ emails: { email: string; account: { name: string } | null }[]; internal: { id: string; name: string }[] } | null>(null)
   const [emailsText, setEmailsText] = useState("")
-  const [payOptions, setPayOptions] = useState<{ autopay: boolean; trialDays: number; razorpayConfigured: boolean; upiConfigured: boolean; webhook: string } | null>(null)
+  const [payOptions, setPayOptions] = useState<{ autopay: boolean; trialDays: number; showFreePlan: boolean; razorpayConfigured: boolean; upiConfigured: boolean; webhook: string } | null>(null)
 
   async function load() {
     const response = await fetch("/api/admin/plans")
@@ -42,6 +42,13 @@ export default function AdminPlansPage() {
   async function setTrialDays(trialDays: number) {
     setError(""); setNotice("")
     const response = await fetch("/api/admin/billing-options", { method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ trialDays }) })
+    const body = await response.json()
+    if (!response.ok) { setError(body.error); return }
+    setNotice(body.message); loadPayOptions()
+  }
+  async function setShowFreePlan(showFreePlan: boolean) {
+    setError(""); setNotice("")
+    const response = await fetch("/api/admin/billing-options", { method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ showFreePlan }) })
     const body = await response.json()
     if (!response.ok) { setError(body.error); return }
     setNotice(body.message); loadPayOptions()
@@ -107,6 +114,11 @@ export default function AdminPlansPage() {
       <label style={{ display: "flex", gap: 8, alignItems: "center", fontSize: 13, marginTop: 12 }}>Free trial length (days)
         <input type="number" min={1} max={365} value={payOptions.trialDays} onChange={event => setPayOptions({ ...payOptions, trialDays: Number(event.target.value) || 1 })} onBlur={() => setTrialDays(payOptions.trialDays)} style={{ ...input, width: 90 }} />
       </label>
+      <label style={{ display: "flex", gap: 8, alignItems: "center", fontSize: 13, marginTop: 12 }}>
+        <input type="checkbox" checked={payOptions.showFreePlan} onChange={event => { setPayOptions({ ...payOptions, showFreePlan: event.target.checked }); void setShowFreePlan(event.target.checked) }} />
+        Show Free plan on public pricing cards (off = paid-only sales page)
+      </label>
+      <p style={{ fontSize: 11, color: muted, margin: "5px 0 0 24px" }}>This only controls public sales displays. The Free plan remains active internally as the post-trial fallback.</p>
       {payOptions.autopay && <p style={{ fontSize: 12, color: muted, margin: "8px 0 0" }}>Razorpay Dashboard → Webhooks → <code>{payOptions.webhook}</code> with events subscription.charged, subscription.halted, subscription.cancelled, subscription.completed and payment_link.paid (secret = RAZORPAY_WEBHOOK_SECRET). Subscriptions must be enabled on your Razorpay account.</p>}
     </section>}
 
@@ -126,8 +138,8 @@ export default function AdminPlansPage() {
       <h2 style={{ fontSize: 16, margin: "0 0 12px" }}>Edit {editing.name} <span style={{ fontSize: 12, color: muted }}>({editing.workspaces} workspace{editing.workspaces === 1 ? "" : "s"} on it now)</span></h2>
       <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(min(100%,170px),1fr))", gap: 10 }}>
         <label style={{ fontSize: 12, color: muted }}>Name<input value={editing.name} onChange={event => set({ name: event.target.value })} style={input} /></label>
-        <label style={{ fontSize: 12, color: muted }}>₹ / month<input type="number" min={0} value={editing.monthlyPrice} onChange={event => set({ monthlyPrice: Number(event.target.value) || 0 })} style={input} /></label>
-        <label style={{ fontSize: 12, color: muted }}>₹ / year (blank = monthly only)<input type="number" min={0} value={editing.annualPrice ?? ""} onChange={event => set({ annualPrice: num(event.target.value) })} style={input} /></label>
+        <label style={{ fontSize: 12, color: muted }}>₹ / month<input type="number" min={0} value={editing.monthlyPrice} onChange={event => { const monthlyPrice = Number(event.target.value) || 0; set({ monthlyPrice, annualPrice: editing.annualPrice === null ? null : monthlyPrice * 10 }) }} style={input} /></label>
+        <label style={{ fontSize: 12, color: muted }}>Christmas launch annual total (10 months)<input type="number" min={0} value={editing.annualPrice ?? ""} onChange={event => set({ annualPrice: num(event.target.value) })} style={input} /><span style={{ display: "block", fontSize: 10 }}>Auto-set to 10 × monthly price; buyers get 12 months through Dec 31, 2026. Standard annual price applies after the offer.</span></label>
         <label style={{ fontSize: 12, color: muted }}>Users (blank = unlimited)<input type="number" min={0} value={editing.maxUsers ?? ""} onChange={event => set({ maxUsers: num(event.target.value) })} style={input} /></label>
         <label style={{ fontSize: 12, color: muted }}>WhatsApp numbers<input type="number" min={0} value={editing.maxPhoneNumbers ?? ""} onChange={event => set({ maxPhoneNumbers: num(event.target.value) })} style={input} /></label>
         <label style={{ fontSize: 12, color: muted }}>Messages / month<input type="number" min={0} value={editing.maxMessages ?? ""} onChange={event => set({ maxMessages: num(event.target.value) })} style={input} /></label>
