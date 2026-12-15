@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server"
 import { z } from "zod"
-import { metaGraph } from "@/lib/meta/graph"
+import { metaGraph, metaGraphAll } from "@/lib/meta/graph"
 import { getMetaAccessToken } from "@/lib/onboarding/context"
 import { getScopedAdAccounts } from "@/lib/meta/ad-account-scope"
 import { getGoogleAdsInsight, googleAdsMutate, googleAdsRequest, refreshGoogleAdsToken } from "@/lib/google-ads/api"
@@ -40,16 +40,16 @@ export async function GET(request: Request) {
         try {
           const token = await getMetaAccessToken(client.id)
           if (token) {
-            const accountRows = await metaGraph<Edge<any>>("me/adaccounts?fields=id,name,currency,account_status,business{id}&limit=100", token)
-            const { accounts } = await getScopedAdAccounts(client.id, accountRows.data || [])
+            const accountRows = await metaGraphAll<any>("me/adaccounts?fields=id,name,currency,account_status,business{id}&limit=100", token)
+            const { accounts } = await getScopedAdAccounts(client.id, accountRows)
             for (const account of accounts.filter((item: any) => partnerAccountAllowed(partner, client.id, "META", item.id))) {
               try {
                 const [campaignRows, insightRows] = await Promise.all([
-                  metaGraph<Edge<any>>(`${account.id}/campaigns?fields=id,name,status,effective_status,objective,daily_budget,lifetime_budget,start_time,stop_time&limit=500`, token),
-                  metaGraph<Edge<any>>(`${account.id}/insights?level=campaign&fields=campaign_id,impressions,clicks,spend,reach,actions,action_values&date_preset=${preset}&limit=500`, token).catch(() => ({ data: [] })),
+                  metaGraphAll<any>(`${account.id}/campaigns?fields=id,name,status,effective_status,objective,daily_budget,lifetime_budget,start_time,stop_time&limit=500`, token),
+                  metaGraphAll<any>(`${account.id}/insights?level=campaign&fields=campaign_id,impressions,clicks,spend,reach,actions,action_values&date_preset=${preset}&limit=500`, token).catch(() => []),
                 ])
-                const insights = new Map((insightRows.data || []).map((row: any) => [String(row.campaign_id), row]))
-                for (const campaign of campaignRows.data || []) {
+                const insights = new Map(insightRows.map((row: any) => [String(row.campaign_id), row]))
+                for (const campaign of campaignRows) {
                   const metrics: any = insights.get(String(campaign.id)) || {}
                   const campaignStatus = String(campaign.effective_status || campaign.status || "").toUpperCase()
                   if (campaignStatus === "PAUSED" || campaignStatus === "DISAPPROVED") void recordPartnerAlert({ organizationId: client.id,
@@ -167,8 +167,8 @@ export async function POST(request: Request) {
     } else {
       const token = await getMetaAccessToken(client.id)
       if (!token) throw new Error("Meta is not connected for this client.")
-      const accountRows = await metaGraph<Edge<any>>("me/adaccounts?fields=id,name,currency,account_status,business{id}&limit=100", token)
-      const { accounts } = await getScopedAdAccounts(client.id, accountRows.data || [])
+      const accountRows = await metaGraphAll<any>("me/adaccounts?fields=id,name,currency,account_status,business{id}&limit=100", token)
+      const { accounts } = await getScopedAdAccounts(client.id, accountRows)
       const account = accounts.find(item => item.id === input.accountId)
       if (!account) return NextResponse.json({ error: "That Meta ad account is not assigned to this client." }, { status: 403 })
       const campaignOwner = await metaGraph<{ id: string; account_id?: string }>(`${input.campaignId}?fields=id,account_id`, token)

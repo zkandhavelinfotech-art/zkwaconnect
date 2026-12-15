@@ -6,7 +6,7 @@ import { getSession } from "@/lib/auth/session"
 import { getScopedAdAccounts } from "@/lib/meta/ad-account-scope"
 import { resolveWorkspaceBusinessId, workspacePageIds } from "@/lib/meta/workspace-assets"
 import { getWorkspaceDefaultMetaAssets } from "@/lib/meta/workspace-default-assets"
-import { metaGraph } from "@/lib/meta/graph"
+import { metaGraph, metaGraphAll } from "@/lib/meta/graph"
 import { AD_TYPES, SPECIAL_CATEGORIES, buildTargeting, toMinorUnits, type AdType } from "@/lib/meta/ads"
 
 export const runtime = "nodejs"
@@ -33,12 +33,12 @@ export async function GET() {
   try {
     const session = await getSession()
     const { organizationId, accessToken } = await context()
-    const [permissions, accountsResult, pages, phones] = await Promise.all([
+    const [permissions, accountRows, pages, phones] = await Promise.all([
       metaGraph<Edge<{ permission: string; status: string }>>("me/permissions", accessToken).catch(() => ({ data: [] })),
-      metaGraph<Edge<{ id: string; name?: string; account_status?: number; currency?: string; timezone_name?: string }>>(
-        "me/adaccounts?fields=id,name,account_status,currency,timezone_name&limit=100", accessToken).catch(() => ({ data: [] })),
-      metaGraph<Edge<Page>>("me/accounts?fields=id,name,access_token,picture{url},instagram_business_account{id,username,profile_picture_url}&limit=100", accessToken)
-        .catch(() => ({ data: [] as Page[] })),
+      metaGraphAll<{ id: string; name?: string; account_status?: number; currency?: string; timezone_name?: string }>(
+        "me/adaccounts?fields=id,name,account_status,currency,timezone_name&limit=100", accessToken).catch(() => []),
+      metaGraphAll<Page>("me/accounts?fields=id,name,access_token,picture{url},instagram_business_account{id,username,profile_picture_url}&limit=100", accessToken)
+        .catch(() => [] as Page[]),
       prisma.phoneNumber.findMany({ where: { status: "CONNECTED", waba: { organizationId, status: "CONNECTED" } }, select: { phoneNumber: true, displayName: true } }),
     ])
     const businessId = await resolveWorkspaceBusinessId(organizationId, accessToken)
@@ -46,18 +46,18 @@ export async function GET() {
     const businessesCount = businessId ? 1 : (await metaGraph<Edge<{ id: string }>>("me/businesses?fields=id&limit=2", accessToken).catch(() => ({ data: [] }))).data.length
     const allowedPageIds = businessId ? await workspacePageIds(accessToken, businessId) : new Set<string>()
     const workspacePages = businessId
-      ? pages.data.filter(page => allowedPageIds.has(page.id) || (defaults?.pageId && page.id === defaults.pageId))
+      ? pages.filter(page => allowedPageIds.has(page.id) || (defaults?.pageId && page.id === defaults.pageId))
       : businessesCount === 0
-      ? pages.data
+      ? pages
       : defaults?.pageId
-      ? pages.data.filter(page => page.id === defaults.pageId)
+      ? pages.filter(page => page.id === defaults.pageId)
       : []
-    const { accounts, isSuperAdmin } = await getScopedAdAccounts(organizationId, accountsResult.data, session?.user)
+    const { accounts, isSuperAdmin } = await getScopedAdAccounts(organizationId, accountRows, session?.user)
     const granted = new Set(permissions.data.filter(item => item.status === "granted").map(item => item.permission))
     const missing = ["ads_management", "pages_manage_ads", "pages_show_list"].filter(scope => !granted.has(scope))
     const leadForms = await Promise.all(workspacePages.map(page =>
-      metaGraph<Edge<{ id: string; name: string; status?: string }>>(`${page.id}/leadgen_forms?fields=id,name,status&limit=50`, page.access_token || accessToken)
-        .then(edge => edge.data.filter(form => form.status !== "ARCHIVED").map(form => ({ id: form.id, name: form.name, pageId: page.id })))
+      metaGraphAll<{ id: string; name: string; status?: string }>(`${page.id}/leadgen_forms?fields=id,name,status&limit=50`, page.access_token || accessToken)
+        .then(forms => forms.filter(form => form.status !== "ARCHIVED").map(form => ({ id: form.id, name: form.name, pageId: page.id })))
         .catch(() => [])))
     return NextResponse.json({
       isSuperAdmin,
@@ -135,23 +135,23 @@ export async function POST(request: Request) {
       return NextResponse.json({ error: "Choose at least one manual placement available on the selected platform." }, { status: 400 })
 
     // Enforce that client tenants cannot create ads in another client's ad account
-    const accountsResult = await metaGraph<Edge<{ id: string; name?: string }>>("me/adaccounts?fields=id,name&limit=100", accessToken).catch(() => ({ data: [] }))
-    const { accounts, isSuperAdmin } = await getScopedAdAccounts(ctx.organizationId, accountsResult.data, session?.user)
+    const accountsResult = await metaGraphAll<{ id: string; name?: string }>("me/adaccounts?fields=id,name&limit=100", accessToken).catch(() => [])
+    const { accounts, isSuperAdmin } = await getScopedAdAccounts(ctx.organizationId, accountsResult, session?.user)
     if (!isSuperAdmin && !accounts.some(acc => acc.id === input.adAccountId)) {
       return NextResponse.json({ error: "Unauthorized ad account: You can only create campaigns in your workspace's assigned ad account." }, { status: 403 })
     }
 
     // Do not trust a page or Instagram ID supplied by the browser. It must be
     // accessible through the Meta connection belonging to this workspace.
-    const pages = await metaGraph<Edge<Page>>(
+    const pages = await metaGraphAll<Page>(
       "me/accounts?fields=id,name,access_token,instagram_business_account{id}&limit=100",
       accessToken,
-    ).catch(() => ({ data: [] as Page[] }))
+    ).catch(() => [] as Page[])
     const businessId = await resolveWorkspaceBusinessId(ctx.organizationId, accessToken)
     const defaults = await getWorkspaceDefaultMetaAssets(ctx.organizationId)
     const businessesCount = businessId ? 1 : (await metaGraph<Edge<{ id: string }>>("me/businesses?fields=id&limit=2", accessToken).catch(() => ({ data: [] }))).data.length
     const allowedPageIds = businessId ? await workspacePageIds(accessToken, businessId) : new Set<string>()
-    const selectedPage = pages.data.find(page => {
+    const selectedPage = pages.find(page => {
       if (page.id !== input.pageId) return false
       if (businessId) return allowedPageIds.has(page.id) || (defaults?.pageId && page.id === defaults.pageId)
       if (businessesCount === 0) return true
@@ -168,10 +168,10 @@ export async function POST(request: Request) {
       return NextResponse.json({ error: "The selected Instagram account is not linked to the selected Facebook Page." }, { status: 400 })
     }
     if (input.adType === "LEAD_FORM") {
-      const forms = await metaGraph<Edge<{ id: string }>>(
+      const forms = await metaGraphAll<{ id: string }>(
         `${selectedPage.id}/leadgen_forms?fields=id&limit=100`, selectedPage.access_token || accessToken,
-      ).catch(() => ({ data: [] }))
-      if (!forms.data.some(form => form.id === input.creative.leadFormId)) {
+      ).catch(() => [])
+      if (!forms.some(form => form.id === input.creative.leadFormId)) {
         return NextResponse.json({ error: "The selected Lead Form does not belong to the selected Facebook Page." }, { status: 403 })
       }
     }

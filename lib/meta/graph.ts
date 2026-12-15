@@ -18,7 +18,14 @@ export class MetaApiError extends Error {
 }
 
 export async function metaGraph<T>(path: string, accessToken: string, init: RequestInit = {}): Promise<T> {
-  const url = new URL(`https://graph.facebook.com/${graphVersion()}/${path.replace(/^\//, "")}`)
+  const url = /^https:\/\//i.test(path)
+    ? new URL(path)
+    : new URL(`https://graph.facebook.com/${graphVersion()}/${path.replace(/^\//, "")}`)
+  // Pagination links come from Meta. Keep following them on the Graph API host only,
+  // and keep credentials in the Authorization header rather than a query string.
+  if (url.protocol !== "https:" || url.hostname !== "graph.facebook.com" || url.username || url.password)
+    throw new Error("Meta returned an invalid Graph API URL.")
+  url.searchParams.delete("access_token")
   const headers = new Headers(init.headers)
   headers.set("Authorization", `Bearer ${accessToken}`)
 
@@ -45,6 +52,23 @@ export async function metaGraph<T>(path: string, accessToken: string, init: Requ
       body.error?.fbtrace_id)
 
   return body as T
+}
+
+export type MetaGraphEdge<T> = { data?: T[]; paging?: { next?: string } }
+
+/** Fetch every page of a Graph API edge, with an explicit ceiling against runaway pagination. */
+export async function metaGraphAll<T>(path: string, accessToken: string, maxPages = 100): Promise<T[]> {
+  const rows: T[] = []
+  let next: string | null = path
+  let page = 0
+  while (next && page < maxPages) {
+    const result: MetaGraphEdge<T> = await metaGraph<MetaGraphEdge<T>>(next, accessToken)
+    rows.push(...(result.data || []))
+    next = result.paging?.next || null
+    page++
+  }
+  if (next) throw new Error(`Meta pagination exceeded the ${maxPages}-page safety limit.`)
+  return rows
 }
 
 export function metaRedirectUri(origin: string) {

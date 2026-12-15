@@ -1,4 +1,4 @@
-import { metaGraph } from "@/lib/meta/graph"
+import { metaGraph, metaGraphAll } from "@/lib/meta/graph"
 import { getMetaAccessToken } from "@/lib/onboarding/context"
 import { getScopedAdAccounts } from "@/lib/meta/ad-account-scope"
 import { getGoogleAdsInsight, refreshGoogleAdsToken, googleAdsRequest } from "@/lib/google-ads/api"
@@ -38,18 +38,18 @@ export async function buildPartnerAdReport(partnerId: string, filters: AdReportF
       try {
         const token = await getMetaAccessToken(client.id)
         if (token) {
-          const rawAccounts = await metaGraph<Edge<any>>("me/adaccounts?fields=id,name,currency,account_status,business{id}&limit=100", token)
-          const { accounts } = await getScopedAdAccounts(client.id, rawAccounts.data || [])
+          const rawAccounts = await metaGraphAll<any>("me/adaccounts?fields=id,name,currency,account_status,business{id}&limit=100", token)
+          const { accounts } = await getScopedAdAccounts(client.id, rawAccounts)
           for (const account of accounts.filter((item: any) => accountAllowed(client.id, "META", item.id))) {
             try {
               const timeRange = encodeURIComponent(JSON.stringify({ since: from, until: to }))
               const [insights, accountInsights] = await Promise.all([
-                metaGraph<Edge<any>>(`${account.id}/insights?level=campaign&fields=campaign_id,campaign_name,impressions,clicks,spend,actions,action_values,date_start&time_increment=1&time_range=${timeRange}&limit=500`, token),
-                metaGraph<Edge<any>>(`${account.id}/insights?level=account&fields=reach&time_range=${timeRange}&limit=1`, token).catch(() => ({ data: [] })),
+                metaGraphAll<any>(`${account.id}/insights?level=campaign&fields=campaign_id,campaign_name,impressions,clicks,spend,actions,action_values,date_start&time_increment=1&time_range=${timeRange}&limit=500`, token),
+                metaGraphAll<any>(`${account.id}/insights?level=account&fields=reach&time_range=${timeRange}&limit=1`, token).catch(() => []),
               ])
-              const accountReach = Number(accountInsights.data?.[0]?.reach || 0)
+              const accountReach = Number(accountInsights[0]?.reach || 0)
               if (accountReach) reachByAccount.push({ clientId: client.id, clientName: client.name, accountId: account.id, currency: account.currency || "INR", reach: accountReach })
-              for (const insight of insights.data || []) rows.push({ date: insight.date_start || from, platform: "META", clientId: client.id, clientName: client.name,
+              for (const insight of insights) rows.push({ date: insight.date_start || from, platform: "META", clientId: client.id, clientName: client.name,
                 accountId: account.id, accountName: account.name || account.id, campaignId: String(insight.campaign_id || ""), campaignName: insight.campaign_name || "Campaign",
                 currency: account.currency || "INR", spend: Number(insight.spend || 0), impressions: Number(insight.impressions || 0), clicks: Number(insight.clicks || 0),
                 reach: null, conversions: sumActions(insight.actions, actionMatch), conversionValue: sumActions(insight.action_values, purchaseMatch) || null })

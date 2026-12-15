@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server"
 import { z } from "zod"
-import { metaGraph } from "@/lib/meta/graph"
+import { metaGraph, metaGraphAll } from "@/lib/meta/graph"
 import { getMetaAccessToken } from "@/lib/onboarding/context"
 import { getScopedAdAccounts } from "@/lib/meta/ad-account-scope"
 import { partnerAccountAllowed, partnerClientScope, requirePartner } from "@/lib/partners/partners"
@@ -40,8 +40,8 @@ export async function GET(request: Request) {
         const token = await getMetaAccessToken(client.id)
         if (!token) { metrics.warnings.push("Meta account not connected"); void recordPartnerAlert({ organizationId: client.id, type: "AD_ACCOUNT_CONNECTION_META", category: "account_connection", title: "Meta Ads connection needs attention", message: `${client.name}: connect or reauthorize Meta Ads to resume reporting.` }).catch(() => null) }
         else {
-          const accountList = await metaGraph<Edge<Account>>("me/adaccounts?fields=id,name,currency,account_status,business{id}&limit=100", token)
-          const { accounts } = await getScopedAdAccounts(client.id, accountList.data || [])
+          const accountList = await metaGraphAll<Account>("me/adaccounts?fields=id,name,currency,account_status,business{id}&limit=100", token)
+          const { accounts } = await getScopedAdAccounts(client.id, accountList)
           for (const account of accounts.filter(item => partnerAccountAllowed(partner, client.id, "META", item.id))) {
             try {
               const result = await metaGraph<Edge<Insight>>(`${account.id}/insights?level=account&fields=${insightFields}&date_preset=${datePreset}&limit=1`, token)

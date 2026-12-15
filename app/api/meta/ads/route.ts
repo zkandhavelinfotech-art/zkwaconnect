@@ -7,7 +7,7 @@ import { getSession } from "@/lib/auth/session"
 import { getScopedAdAccounts } from "@/lib/meta/ad-account-scope"
 import { resolveWorkspaceBusinessId, workspacePageIds } from "@/lib/meta/workspace-assets"
 import { getWorkspaceDefaultMetaAssets } from "@/lib/meta/workspace-default-assets"
-import { metaGraph } from "@/lib/meta/graph"
+import { metaGraph, metaGraphAll } from "@/lib/meta/graph"
 import { toMinorUnits } from "@/lib/meta/ads"
 
 export const runtime = "nodejs"
@@ -186,12 +186,12 @@ export async function GET(request: Request) {
     if (!allowedDatePresets.has(requestedDatePreset))
       return NextResponse.json({ error: "Choose a supported Meta Insights date range." }, { status: 400 })
 
-    const [accountResult, leadAssets] = await Promise.all([
-      metaGraph<Edge<AdAccount>>(`me/adaccounts?fields=${AD_ACCOUNT_FIELDS}&limit=100`, accessToken),
+    const [accountRows, leadAssets] = await Promise.all([
+      metaGraphAll<AdAccount>(`me/adaccounts?fields=${AD_ACCOUNT_FIELDS}&limit=100`, accessToken),
       getLeadForms(accessToken, organizationId),
     ])
 
-    const { accounts, isSuperAdmin } = await getScopedAdAccounts(organizationId, accountResult.data, session?.user)
+    const { accounts, isSuperAdmin } = await getScopedAdAccounts(organizationId, accountRows, session?.user)
     
     const preferredAccountId = explicitAccountId || defaults?.adAccountId || ""
     const adAccount = preferredAccountId ? accounts.find(account => account.id === preferredAccountId) || (explicitAccountId ? undefined : accounts[0]) : accounts[0]
@@ -231,13 +231,12 @@ export async function GET(request: Request) {
     let pixels: Array<{ id: string; name?: string }> = []
     if (adAccount) {
       const accountPath = adAccount.id
-      const [freshProfile, campaignResult, adSetResult, adResult, insightResult, pixelResult] = await Promise.all([
+      const [freshProfile, campaignRows, adSetRows, adRows, insightRows, pixelRows] = await Promise.all([
         metaGraph<AdAccount>(`${accountPath}?fields=${AD_ACCOUNT_FIELDS}`, accessToken).catch(() => null),
-        metaGraph<Edge<AdCampaign>>(`${accountPath}/campaigns?fields=id,name,status,effective_status,objective,created_time,start_time,stop_time,updated_time,daily_budget,lifetime_budget,budget_remaining,issues_info&limit=100`, accessToken).catch(() => ({ data: [] })),
-        metaGraph<Edge<AdSet>>(`${accountPath}/adsets?fields=campaign_id,destination_type,promoted_object&limit=200`, accessToken).catch(() => ({ data: [] })),
-        metaGraph<Edge<Ad>>(`${accountPath}/ads?fields=id,campaign_id,effective_status,creative{link_url,object_url,object_story_spec}&limit=300`, accessToken)
-          .catch(() => ({ data: [] })),
-        metaGraph<Edge<{
+        metaGraphAll<AdCampaign>(`${accountPath}/campaigns?fields=id,name,status,effective_status,objective,created_time,start_time,stop_time,updated_time,daily_budget,lifetime_budget,budget_remaining,issues_info&limit=100`, accessToken).catch(() => []),
+        metaGraphAll<AdSet>(`${accountPath}/adsets?fields=campaign_id,destination_type,promoted_object&limit=200`, accessToken).catch(() => []),
+        metaGraphAll<Ad>(`${accountPath}/ads?fields=id,campaign_id,effective_status,creative{link_url,object_url,object_story_spec}&limit=300`, accessToken).catch(() => []),
+        metaGraphAll<{
           campaign_id: string
           impressions?: string
           clicks?: string
@@ -248,27 +247,26 @@ export async function GET(request: Request) {
           cpm?: string
           ctr?: string
           actions?: Array<{ action_type: string; value: string }>
-        }>>(
+        }>(
           `${accountPath}/insights?level=campaign&fields=campaign_id,impressions,clicks,spend,reach,frequency,cpc,cpm,ctr,actions&date_preset=${requestedDatePreset}&limit=500`, accessToken,
-        ).catch(() => ({ data: [] })),
-        metaGraph<Edge<{ id: string; name?: string }>>(`${accountPath}/adspixels?fields=id,name&limit=100`, accessToken)
-          .catch(() => ({ data: [] })),
+        ).catch(() => []),
+        metaGraphAll<{ id: string; name?: string }>(`${accountPath}/adspixels?fields=id,name&limit=100`, accessToken).catch(() => []),
       ])
 
       if (freshProfile && freshProfile.id) {
         activeAccountProfile = { ...adAccount, ...freshProfile }
       }
 
-      const metricsMap = new Map(insightResult.data.map(item => [item.campaign_id, item]))
+      const metricsMap = new Map(insightRows.map(item => [item.campaign_id, item]))
       const adIdsByCampaign = new Map<string, Set<string>>()
-      for (const ad of adResult.data) {
+      for (const ad of adRows) {
         if (!ad.id) continue
         if (!adIdsByCampaign.has(ad.campaign_id)) adIdsByCampaign.set(ad.campaign_id, new Set())
         adIdsByCampaign.get(ad.campaign_id)!.add(ad.id)
       }
-      campaigns = campaignResult.data.map(campaign => {
-        const relatedAdSets = adSetResult.data.filter(adSet => adSet.campaign_id === campaign.id)
-        const relatedAds = adResult.data.filter(ad => ad.campaign_id === campaign.id)
+      campaigns = campaignRows.map(campaign => {
+        const relatedAdSets = adSetRows.filter(adSet => adSet.campaign_id === campaign.id)
+        const relatedAds = adRows.filter(ad => ad.campaign_id === campaign.id)
         const adIds = [...(adIdsByCampaign.get(campaign.id) || [])]
         const urls = new Set<string>()
         for (const ad of relatedAds) collectUrls(ad.creative, urls)
@@ -321,7 +319,7 @@ export async function GET(request: Request) {
           },
         }
       })
-      pixels = pixelResult.data
+      pixels = pixelRows
     }
 
     // Meta is the source of truth for campaign delivery, budgets and metrics.
@@ -672,9 +670,9 @@ export async function PATCH(request: Request) {
       const session = await getSession()
       const [campaign, accountResult] = await Promise.all([
         metaGraph<{ id: string; account_id?: string }>(`${campaignId}?fields=id,account_id`, accessToken),
-        metaGraph<Edge<AdAccount>>(`me/adaccounts?fields=${AD_ACCOUNT_FIELDS}&limit=100`, accessToken),
+        metaGraphAll<AdAccount>(`me/adaccounts?fields=${AD_ACCOUNT_FIELDS}&limit=100`, accessToken),
       ])
-      const { accounts } = await getScopedAdAccounts(organizationId, accountResult.data, session?.user)
+      const { accounts } = await getScopedAdAccounts(organizationId, accountResult, session?.user)
       const normalize = (value?: string | null) => String(value || "").replace(/^act_/, "")
       const accountId = normalize(campaign.account_id)
       const account = accounts.find(item => normalize(item.id || item.account_id) === accountId)

@@ -3,7 +3,7 @@ import { z } from "zod"
 import { prisma } from "@/lib/db/prisma"
 import { requireMember } from "@/lib/auth/member"
 import { errorStatus } from "@/lib/auth/member"
-import { metaGraph } from "@/lib/meta/graph"
+import { metaGraphAll } from "@/lib/meta/graph"
 import { getMetaAccessToken } from "@/lib/onboarding/context"
 import { getScopedAdAccounts } from "@/lib/meta/ad-account-scope"
 import { refreshGoogleAdsToken, googleAdsRequest } from "@/lib/google-ads/api"
@@ -13,7 +13,6 @@ import { renderAdReport } from "@/lib/partners/ad-report-export"
 export const runtime = "nodejs"
 export const dynamic = "force-dynamic"
 
-type Edge<T> = { data?: T[] }
 type GoogleBatch<T> = Array<{ results?: T[] }>
 const fail = (error: unknown) => NextResponse.json({ error: error instanceof Error ? error.message : "Could not load advertising activity." }, { status: errorStatus(error) })
 
@@ -35,13 +34,13 @@ export async function GET(request: Request) {
       try {
         const token = await getMetaAccessToken(organizationId)
         if (token) {
-          const raw = await metaGraph<Edge<any>>("me/adaccounts?fields=id,name,currency,account_status,business{id}&limit=100", token)
-          const { accounts } = await getScopedAdAccounts(organizationId, raw.data || [])
+          const raw = await metaGraphAll<any>("me/adaccounts?fields=id,name,currency,account_status,business{id}&limit=100", token)
+          const { accounts } = await getScopedAdAccounts(organizationId, raw)
           platformAccess.meta = { connected: accounts.length > 0, accounts: accounts.map(account => ({ id: account.id, name: account.name, currency: account.currency || "Unknown" })) }
           for (const account of accounts) {
             try {
-              const result = await metaGraph<Edge<any>>(`${account.id}/campaigns?fields=id,name,status,effective_status,objective,daily_budget,lifetime_budget,start_time,stop_time&limit=500`, token)
-              for (const campaign of result.data || []) campaigns.push({ platform: "META", accountId: account.id, accountName: account.name, currency: account.currency || "Unknown",
+              const result = await metaGraphAll<any>(`${account.id}/campaigns?fields=id,name,status,effective_status,objective,daily_budget,lifetime_budget,start_time,stop_time&limit=500`, token)
+              for (const campaign of result) campaigns.push({ platform: "META", accountId: account.id, accountName: account.name, currency: account.currency || "Unknown",
                 id: String(campaign.id), name: campaign.name || "Campaign", status: campaign.effective_status || campaign.status || "UNKNOWN", objective: campaign.objective || "",
                 dailyBudget: campaign.daily_budget ? Number(campaign.daily_budget) / 100 : null, lifetimeBudget: campaign.lifetime_budget ? Number(campaign.lifetime_budget) / 100 : null,
                 startDate: campaign.start_time || null, endDate: campaign.stop_time || null })
