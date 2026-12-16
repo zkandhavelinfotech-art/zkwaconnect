@@ -39,7 +39,8 @@ export async function POST(request: Request) {
     const readiness = {
       platformReady: platformConfig.ready,
       platformMissing: platformConfig.missing,
-      appId: process.env.NEXT_PUBLIC_META_APP_ID || process.env.META_APP_ID || "",
+      // Keep the browser preflight consistent with the server-side OAuth app.
+      appId: process.env.META_APP_ID || process.env.NEXT_PUBLIC_META_APP_ID || "",
       configId: process.env.NEXT_PUBLIC_META_CONFIG_ID || process.env.META_CONFIG_ID || "",
       graphVersion: process.env.META_GRAPH_API_VERSION || "v25.0",
       organization: {

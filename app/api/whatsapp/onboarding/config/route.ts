@@ -10,7 +10,9 @@ export const runtime = "nodejs"
 // Supplies client SDK with Embedded Signup v4 launch parameters without exposing secrets.
 export async function GET(request: NextRequest) {
   const config = metaLoginConfig()
-  const appId = process.env.NEXT_PUBLIC_META_APP_ID || process.env.META_APP_ID || ""
+  // The browser SDK must use the same app whose secret is used by the server
+  // to exchange the authorization code. Treat META_APP_ID as canonical.
+  const appId = process.env.META_APP_ID || process.env.NEXT_PUBLIC_META_APP_ID || ""
   const configId = process.env.NEXT_PUBLIC_META_CONFIG_ID || process.env.META_CONFIG_ID || ""
   const graphVersion = process.env.META_GRAPH_API_VERSION || "v25.0"
   const agencyId = process.env.META_AGENCY_BUSINESS_ID || ""
