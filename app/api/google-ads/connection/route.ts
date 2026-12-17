@@ -11,7 +11,7 @@ export async function GET(request: Request) {
   try {
     const { organizationId } = await requireMember()
     const requestedManagerId = new URL(request.url).searchParams.get("loginCustomerId")?.replace(/\D/g, "") || null
-    const connection = await prisma.googleAdsConnection.findUnique({ where: { organizationId }, select: { googleEmail: true, customerIds: true, loginCustomerId: true, connectedAt: true, status: true } })
+    const connection = await prisma.googleAdsConnection.findUnique({ where: { organizationId }, select: { googleEmail: true, customerIds: true, loginCustomerId: true, connectedAt: true, status: true, lastSuccessfulSyncAt: true } })
     let availableCustomers: { id: string; name: string; currency: string }[] = []
     let accessibleCustomers: AccessibleGoogleCustomer[] = []
     let accessError: string | null = null
@@ -27,10 +27,12 @@ export async function GET(request: Request) {
         } else {
           availableCustomers = accessible.filter(customer => !customer.manager).map(({ id, name, currency }) => ({ id, name, currency }))
         }
+        await prisma.googleAdsConnection.update({ where: { organizationId }, data: { lastSuccessfulSyncAt: new Date() } })
       } catch (error) { accessError = error instanceof Error ? error.message : "Could not load accessible Google Ads accounts." }
     }
     return NextResponse.json({ connected: connection?.status === "CONNECTED", email: connection?.googleEmail || null,
       customerIds: Array.isArray(connection?.customerIds) ? connection.customerIds : [], connectedAt: connection?.connectedAt || null,
+      lastSuccessfulSyncAt: connection?.lastSuccessfulSyncAt || null,
       loginCustomerId: requestedManagerId || connection?.loginCustomerId || "", accessibleCustomers, availableCustomers, accessError,
       configured: Boolean(process.env.GOOGLE_CLIENT_ID && process.env.GOOGLE_CLIENT_SECRET) })
   } catch (error) { return NextResponse.json({ error: error instanceof Error ? error.message : "Could not read connection." }, { status: (error as { status?: number }).status || 400 }) }

@@ -468,6 +468,7 @@ export async function GET(request: Request) {
       lastEventSentAt: typeof lastSuccessfulCapiEvent?.timestamp === "string" ? lastSuccessfulCapiEvent.timestamp : null,
     }
 
+    await prisma.metaConnection.updateMany({ where: { organizationId, status: "CONNECTED" }, data: { lastSyncedAt: new Date() } })
     return NextResponse.json({
       isSuperAdmin,
       adAccounts: accounts,

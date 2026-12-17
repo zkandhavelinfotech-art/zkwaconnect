@@ -222,7 +222,11 @@ export async function POST(request: NextRequest) {
           })
           synced++
         }
-        await prisma.metaConnection.update({ where: { id: connection.id }, data: { lastSyncedAt: new Date() } })
+        const syncedAt = new Date()
+        await prisma.$transaction([
+          prisma.metaConnection.update({ where: { id: connection.id }, data: { lastSyncedAt: syncedAt } }),
+          prisma.waba.update({ where: { id: waba.id }, data: { lastSuccessfulSyncAt: syncedAt } }),
+        ])
         steps.push({ id: "phones", status: "success", message: `${synced} phone number${synced === 1 ? "" : "s"} synchronized.` })
       } catch (error) { steps.push({ id: "phones", status: "failed", message: errorText(error), resolution: resolveMetaError(error) }) }
     }

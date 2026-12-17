@@ -16,6 +16,7 @@ import { featureForPage, type FeatureKey, type PlanSummary } from "@/lib/billing
 import { LockedFeature } from "@/components/billing/LockedFeature"
 import { WorkspaceCreatorModal } from "@/components/workspaces/WorkspaceCreatorModal"
 import { SettingsMenu } from "@/components/SettingsMenu"
+import { WorkspaceFormatProvider } from "@/lib/i18n/workspace-format"
 
 type NavItem = { href: string; icon: string; label: string }
 type NavGroup = { id: string; icon: string; label: string; items: NavItem[] }
@@ -99,7 +100,7 @@ function findActive(pathname: string) {
 
 type Me = {
   user: { name: string; email: string; isPlatformAdmin?: boolean }
-  workspace: { id: string; name: string; role: string; walletBalance: number; currency: string; count: number }
+  workspace: { id: string; name: string; role: string; walletBalance: number; currency: string; locale: string; timezone: string; count: number }
   workspaces?: { id: string; name: string; slug: string; role: string; isCurrent: boolean }[]
   plan: { name: string; status: string; interval: string; renewsOn: string | null; trialEndsAt: string | null } | null
   whatsapp: { connected: boolean; phoneNumber: string | null }
@@ -200,6 +201,7 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
   const flyoutGroup = flyout ? NAV.find(group => group.id === flyout.id) : undefined
 
   return (
+    <WorkspaceFormatProvider value={{ locale: me?.workspace.locale || "en-IN", timezone: me?.workspace.timezone || "Asia/Kolkata", currency: me?.workspace.currency || "INR" }}>
     <InsideAppShellContext.Provider value={true}>
     <div className={`zk-shell${compact ? " is-rail" : ""}`}>
       <style>{`
@@ -609,5 +611,6 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
       {me?.user.isPlatformAdmin && <WorkspaceCreatorModal isOpen={createWorkspaceOpen} onClose={() => setCreateWorkspaceOpen(false)} />}
     </div>
     </InsideAppShellContext.Provider>
+    </WorkspaceFormatProvider>
   )
 }

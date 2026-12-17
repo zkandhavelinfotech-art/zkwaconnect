@@ -4928,6 +4928,7 @@ export const GoogleAdsConnectionScalarFieldEnum = {
   customerIds: 'customerIds',
   status: 'status',
   connectedAt: 'connectedAt',
+  lastSuccessfulSyncAt: 'lastSuccessfulSyncAt',
   updatedAt: 'updatedAt'
 } as const
 
@@ -4946,6 +4947,7 @@ export const WabaScalarFieldEnum = {
   qualityRating: 'qualityRating',
   messagingTier: 'messagingTier',
   verificationStatus: 'verificationStatus',
+  lastSuccessfulSyncAt: 'lastSuccessfulSyncAt',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt'
 } as const
@@ -5302,7 +5304,8 @@ export const AutomationExecutionScalarFieldEnum = {
   error: 'error',
   startedAt: 'startedAt',
   finishedAt: 'finishedAt',
-  durationMs: 'durationMs'
+  durationMs: 'durationMs',
+  retrySafe: 'retrySafe'
 } as const
 
 export type AutomationExecutionScalarFieldEnum = (typeof AutomationExecutionScalarFieldEnum)[keyof typeof AutomationExecutionScalarFieldEnum]

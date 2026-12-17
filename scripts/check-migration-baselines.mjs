@@ -11,6 +11,7 @@ const secondUpgrade = "202612170003_google_ads_login_customer"
 const thirdUpgrade = "202612170004_automation_executions"
 const fourthUpgrade = "202612170005_workspace_regional_preferences"
 const fifthUpgrade = "202612170006_agency_account_limits"
+const sixthUpgrade = "202612170007_integration_sync_and_safe_automation_retry"
 const failures = []
 for (const history of histories) {
   const lock = path.join(history.directory, "migration_lock.toml")
@@ -35,6 +36,10 @@ for (const history of histories) {
   const agencySql = fs.existsSync(agencyUpgrade) ? fs.readFileSync(agencyUpgrade, "utf8") : ""
   if (!agencySql.includes("agencyMonthlyBudget") || !agencySql.includes("maxClients") || !agencySql.includes("maxAdAccounts"))
     failures.push(`${agencyUpgrade} must upgrade agency budget and client/account limits`)
+  const integrationUpgrade = path.join(history.directory, sixthUpgrade, "migration.sql")
+  const integrationSql = fs.existsSync(integrationUpgrade) ? fs.readFileSync(integrationUpgrade, "utf8") : ""
+  for (const field of ["lastSuccessfulSyncAt", "retrySafe"])
+    if (!integrationSql.includes(field)) failures.push(`${integrationUpgrade} must add ${field}`)
   if (!fs.existsSync(history.schema)) failures.push(`${history.schema} is missing`)
   if (!fs.existsSync(history.baselineSchema)) failures.push(`${history.baselineSchema} is missing`)
   else {

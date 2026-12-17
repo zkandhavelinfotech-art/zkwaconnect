@@ -32,6 +32,7 @@ export type GoogleAdsConnectionMinAggregateOutputType = {
   refreshTokenEncrypted: string | null
   status: string | null
   connectedAt: Date | null
+  lastSuccessfulSyncAt: Date | null
   updatedAt: Date | null
 }
 
@@ -43,6 +44,7 @@ export type GoogleAdsConnectionMaxAggregateOutputType = {
   refreshTokenEncrypted: string | null
   status: string | null
   connectedAt: Date | null
+  lastSuccessfulSyncAt: Date | null
   updatedAt: Date | null
 }
 
@@ -55,6 +57,7 @@ export type GoogleAdsConnectionCountAggregateOutputType = {
   customerIds: number
   status: number
   connectedAt: number
+  lastSuccessfulSyncAt: number
   updatedAt: number
   _all: number
 }
@@ -68,6 +71,7 @@ export type GoogleAdsConnectionMinAggregateInputType = {
   refreshTokenEncrypted?: true
   status?: true
   connectedAt?: true
+  lastSuccessfulSyncAt?: true
   updatedAt?: true
 }
 
@@ -79,6 +83,7 @@ export type GoogleAdsConnectionMaxAggregateInputType = {
   refreshTokenEncrypted?: true
   status?: true
   connectedAt?: true
+  lastSuccessfulSyncAt?: true
   updatedAt?: true
 }
 
@@ -91,6 +96,7 @@ export type GoogleAdsConnectionCountAggregateInputType = {
   customerIds?: true
   status?: true
   connectedAt?: true
+  lastSuccessfulSyncAt?: true
   updatedAt?: true
   _all?: true
 }
@@ -176,6 +182,7 @@ export type GoogleAdsConnectionGroupByOutputType = {
   customerIds: runtime.JsonValue
   status: string
   connectedAt: Date
+  lastSuccessfulSyncAt: Date | null
   updatedAt: Date
   _count: GoogleAdsConnectionCountAggregateOutputType | null
   _min: GoogleAdsConnectionMinAggregateOutputType | null
@@ -209,6 +216,7 @@ export type GoogleAdsConnectionWhereInput = {
   customerIds?: Prisma.JsonFilter<"GoogleAdsConnection">
   status?: Prisma.StringFilter<"GoogleAdsConnection"> | string
   connectedAt?: Prisma.DateTimeFilter<"GoogleAdsConnection"> | Date | string
+  lastSuccessfulSyncAt?: Prisma.DateTimeNullableFilter<"GoogleAdsConnection"> | Date | string | null
   updatedAt?: Prisma.DateTimeFilter<"GoogleAdsConnection"> | Date | string
   organization?: Prisma.XOR<Prisma.OrganizationScalarRelationFilter, Prisma.OrganizationWhereInput>
 }
@@ -222,6 +230,7 @@ export type GoogleAdsConnectionOrderByWithRelationInput = {
   customerIds?: Prisma.SortOrder
   status?: Prisma.SortOrder
   connectedAt?: Prisma.SortOrder
+  lastSuccessfulSyncAt?: Prisma.SortOrderInput | Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
   organization?: Prisma.OrganizationOrderByWithRelationInput
 }
@@ -238,6 +247,7 @@ export type GoogleAdsConnectionWhereUniqueInput = Prisma.AtLeast<{
   customerIds?: Prisma.JsonFilter<"GoogleAdsConnection">
   status?: Prisma.StringFilter<"GoogleAdsConnection"> | string
   connectedAt?: Prisma.DateTimeFilter<"GoogleAdsConnection"> | Date | string
+  lastSuccessfulSyncAt?: Prisma.DateTimeNullableFilter<"GoogleAdsConnection"> | Date | string | null
   updatedAt?: Prisma.DateTimeFilter<"GoogleAdsConnection"> | Date | string
   organization?: Prisma.XOR<Prisma.OrganizationScalarRelationFilter, Prisma.OrganizationWhereInput>
 }, "id" | "organizationId">
@@ -251,6 +261,7 @@ export type GoogleAdsConnectionOrderByWithAggregationInput = {
   customerIds?: Prisma.SortOrder
   status?: Prisma.SortOrder
   connectedAt?: Prisma.SortOrder
+  lastSuccessfulSyncAt?: Prisma.SortOrderInput | Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
   _count?: Prisma.GoogleAdsConnectionCountOrderByAggregateInput
   _max?: Prisma.GoogleAdsConnectionMaxOrderByAggregateInput
@@ -269,6 +280,7 @@ export type GoogleAdsConnectionScalarWhereWithAggregatesInput = {
   customerIds?: Prisma.JsonWithAggregatesFilter<"GoogleAdsConnection">
   status?: Prisma.StringWithAggregatesFilter<"GoogleAdsConnection"> | string
   connectedAt?: Prisma.DateTimeWithAggregatesFilter<"GoogleAdsConnection"> | Date | string
+  lastSuccessfulSyncAt?: Prisma.DateTimeNullableWithAggregatesFilter<"GoogleAdsConnection"> | Date | string | null
   updatedAt?: Prisma.DateTimeWithAggregatesFilter<"GoogleAdsConnection"> | Date | string
 }
 
@@ -280,6 +292,7 @@ export type GoogleAdsConnectionCreateInput = {
   customerIds: Prisma.JsonNullValueInput | runtime.InputJsonValue
   status?: string
   connectedAt?: Date | string
+  lastSuccessfulSyncAt?: Date | string | null
   updatedAt?: Date | string
   organization: Prisma.OrganizationCreateNestedOneWithoutGoogleAdsConnectionInput
 }
@@ -293,6 +306,7 @@ export type GoogleAdsConnectionUncheckedCreateInput = {
   customerIds: Prisma.JsonNullValueInput | runtime.InputJsonValue
   status?: string
   connectedAt?: Date | string
+  lastSuccessfulSyncAt?: Date | string | null
   updatedAt?: Date | string
 }
 
@@ -304,6 +318,7 @@ export type GoogleAdsConnectionUpdateInput = {
   customerIds?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   status?: Prisma.StringFieldUpdateOperationsInput | string
   connectedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  lastSuccessfulSyncAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   organization?: Prisma.OrganizationUpdateOneRequiredWithoutGoogleAdsConnectionNestedInput
 }
@@ -317,6 +332,7 @@ export type GoogleAdsConnectionUncheckedUpdateInput = {
   customerIds?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   status?: Prisma.StringFieldUpdateOperationsInput | string
   connectedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  lastSuccessfulSyncAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
@@ -329,6 +345,7 @@ export type GoogleAdsConnectionCreateManyInput = {
   customerIds: Prisma.JsonNullValueInput | runtime.InputJsonValue
   status?: string
   connectedAt?: Date | string
+  lastSuccessfulSyncAt?: Date | string | null
   updatedAt?: Date | string
 }
 
@@ -340,6 +357,7 @@ export type GoogleAdsConnectionUpdateManyMutationInput = {
   customerIds?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   status?: Prisma.StringFieldUpdateOperationsInput | string
   connectedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  lastSuccessfulSyncAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
@@ -352,6 +370,7 @@ export type GoogleAdsConnectionUncheckedUpdateManyInput = {
   customerIds?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   status?: Prisma.StringFieldUpdateOperationsInput | string
   connectedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  lastSuccessfulSyncAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
@@ -369,6 +388,7 @@ export type GoogleAdsConnectionCountOrderByAggregateInput = {
   customerIds?: Prisma.SortOrder
   status?: Prisma.SortOrder
   connectedAt?: Prisma.SortOrder
+  lastSuccessfulSyncAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
 }
 
@@ -380,6 +400,7 @@ export type GoogleAdsConnectionMaxOrderByAggregateInput = {
   refreshTokenEncrypted?: Prisma.SortOrder
   status?: Prisma.SortOrder
   connectedAt?: Prisma.SortOrder
+  lastSuccessfulSyncAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
 }
 
@@ -391,6 +412,7 @@ export type GoogleAdsConnectionMinOrderByAggregateInput = {
   refreshTokenEncrypted?: Prisma.SortOrder
   status?: Prisma.SortOrder
   connectedAt?: Prisma.SortOrder
+  lastSuccessfulSyncAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
 }
 
@@ -434,6 +456,7 @@ export type GoogleAdsConnectionCreateWithoutOrganizationInput = {
   customerIds: Prisma.JsonNullValueInput | runtime.InputJsonValue
   status?: string
   connectedAt?: Date | string
+  lastSuccessfulSyncAt?: Date | string | null
   updatedAt?: Date | string
 }
 
@@ -445,6 +468,7 @@ export type GoogleAdsConnectionUncheckedCreateWithoutOrganizationInput = {
   customerIds: Prisma.JsonNullValueInput | runtime.InputJsonValue
   status?: string
   connectedAt?: Date | string
+  lastSuccessfulSyncAt?: Date | string | null
   updatedAt?: Date | string
 }
 
@@ -472,6 +496,7 @@ export type GoogleAdsConnectionUpdateWithoutOrganizationInput = {
   customerIds?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   status?: Prisma.StringFieldUpdateOperationsInput | string
   connectedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  lastSuccessfulSyncAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
@@ -483,6 +508,7 @@ export type GoogleAdsConnectionUncheckedUpdateWithoutOrganizationInput = {
   customerIds?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   status?: Prisma.StringFieldUpdateOperationsInput | string
   connectedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  lastSuccessfulSyncAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
@@ -497,6 +523,7 @@ export type GoogleAdsConnectionSelect<ExtArgs extends runtime.Types.Extensions.I
   customerIds?: boolean
   status?: boolean
   connectedAt?: boolean
+  lastSuccessfulSyncAt?: boolean
   updatedAt?: boolean
   organization?: boolean | Prisma.OrganizationDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["googleAdsConnection"]>
@@ -510,6 +537,7 @@ export type GoogleAdsConnectionSelectCreateManyAndReturn<ExtArgs extends runtime
   customerIds?: boolean
   status?: boolean
   connectedAt?: boolean
+  lastSuccessfulSyncAt?: boolean
   updatedAt?: boolean
   organization?: boolean | Prisma.OrganizationDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["googleAdsConnection"]>
@@ -523,6 +551,7 @@ export type GoogleAdsConnectionSelectUpdateManyAndReturn<ExtArgs extends runtime
   customerIds?: boolean
   status?: boolean
   connectedAt?: boolean
+  lastSuccessfulSyncAt?: boolean
   updatedAt?: boolean
   organization?: boolean | Prisma.OrganizationDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["googleAdsConnection"]>
@@ -536,10 +565,11 @@ export type GoogleAdsConnectionSelectScalar = {
   customerIds?: boolean
   status?: boolean
   connectedAt?: boolean
+  lastSuccessfulSyncAt?: boolean
   updatedAt?: boolean
 }
 
-export type GoogleAdsConnectionOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "organizationId" | "googleEmail" | "loginCustomerId" | "refreshTokenEncrypted" | "customerIds" | "status" | "connectedAt" | "updatedAt", ExtArgs["result"]["googleAdsConnection"]>
+export type GoogleAdsConnectionOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "organizationId" | "googleEmail" | "loginCustomerId" | "refreshTokenEncrypted" | "customerIds" | "status" | "connectedAt" | "lastSuccessfulSyncAt" | "updatedAt", ExtArgs["result"]["googleAdsConnection"]>
 export type GoogleAdsConnectionInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   organization?: boolean | Prisma.OrganizationDefaultArgs<ExtArgs>
 }
@@ -564,6 +594,7 @@ export type $GoogleAdsConnectionPayload<ExtArgs extends runtime.Types.Extensions
     customerIds: runtime.JsonValue
     status: string
     connectedAt: Date
+    lastSuccessfulSyncAt: Date | null
     updatedAt: Date
   }, ExtArgs["result"]["googleAdsConnection"]>
   composites: {}
@@ -997,6 +1028,7 @@ export interface GoogleAdsConnectionFieldRefs {
   readonly customerIds: Prisma.FieldRef<"GoogleAdsConnection", 'Json'>
   readonly status: Prisma.FieldRef<"GoogleAdsConnection", 'String'>
   readonly connectedAt: Prisma.FieldRef<"GoogleAdsConnection", 'DateTime'>
+  readonly lastSuccessfulSyncAt: Prisma.FieldRef<"GoogleAdsConnection", 'DateTime'>
   readonly updatedAt: Prisma.FieldRef<"GoogleAdsConnection", 'DateTime'>
 }
     

@@ -15,6 +15,7 @@ export function parseSignedRequest(signed: string, appSecret: string) {
   if (given.length !== expected.length || !crypto.timingSafeEqual(given, expected)) throw new Error("Invalid signature")
   const data = JSON.parse(Buffer.from(payload.replace(/-/g, "+").replace(/_/g, "/"), "base64").toString("utf8")) as { algorithm?: string; user_id?: string }
   if (data.algorithm && data.algorithm.toUpperCase() !== "HMAC-SHA256") throw new Error("Unsupported algorithm")
+  if (typeof data.user_id !== "string" || !/^\d{1,32}$/.test(data.user_id)) throw new Error("Missing or invalid Meta user ID")
   return data
 }
 

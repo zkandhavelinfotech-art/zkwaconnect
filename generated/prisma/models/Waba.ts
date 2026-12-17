@@ -36,6 +36,7 @@ export type WabaMinAggregateOutputType = {
   qualityRating: string | null
   messagingTier: string | null
   verificationStatus: string | null
+  lastSuccessfulSyncAt: Date | null
   createdAt: Date | null
   updatedAt: Date | null
 }
@@ -52,6 +53,7 @@ export type WabaMaxAggregateOutputType = {
   qualityRating: string | null
   messagingTier: string | null
   verificationStatus: string | null
+  lastSuccessfulSyncAt: Date | null
   createdAt: Date | null
   updatedAt: Date | null
 }
@@ -68,6 +70,7 @@ export type WabaCountAggregateOutputType = {
   qualityRating: number
   messagingTier: number
   verificationStatus: number
+  lastSuccessfulSyncAt: number
   createdAt: number
   updatedAt: number
   _all: number
@@ -86,6 +89,7 @@ export type WabaMinAggregateInputType = {
   qualityRating?: true
   messagingTier?: true
   verificationStatus?: true
+  lastSuccessfulSyncAt?: true
   createdAt?: true
   updatedAt?: true
 }
@@ -102,6 +106,7 @@ export type WabaMaxAggregateInputType = {
   qualityRating?: true
   messagingTier?: true
   verificationStatus?: true
+  lastSuccessfulSyncAt?: true
   createdAt?: true
   updatedAt?: true
 }
@@ -118,6 +123,7 @@ export type WabaCountAggregateInputType = {
   qualityRating?: true
   messagingTier?: true
   verificationStatus?: true
+  lastSuccessfulSyncAt?: true
   createdAt?: true
   updatedAt?: true
   _all?: true
@@ -207,6 +213,7 @@ export type WabaGroupByOutputType = {
   qualityRating: string | null
   messagingTier: string | null
   verificationStatus: string | null
+  lastSuccessfulSyncAt: Date | null
   createdAt: Date
   updatedAt: Date
   _count: WabaCountAggregateOutputType | null
@@ -244,6 +251,7 @@ export type WabaWhereInput = {
   qualityRating?: Prisma.StringNullableFilter<"Waba"> | string | null
   messagingTier?: Prisma.StringNullableFilter<"Waba"> | string | null
   verificationStatus?: Prisma.StringNullableFilter<"Waba"> | string | null
+  lastSuccessfulSyncAt?: Prisma.DateTimeNullableFilter<"Waba"> | Date | string | null
   createdAt?: Prisma.DateTimeFilter<"Waba"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"Waba"> | Date | string
   organization?: Prisma.XOR<Prisma.OrganizationScalarRelationFilter, Prisma.OrganizationWhereInput>
@@ -264,6 +272,7 @@ export type WabaOrderByWithRelationInput = {
   qualityRating?: Prisma.SortOrderInput | Prisma.SortOrder
   messagingTier?: Prisma.SortOrderInput | Prisma.SortOrder
   verificationStatus?: Prisma.SortOrderInput | Prisma.SortOrder
+  lastSuccessfulSyncAt?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
   organization?: Prisma.OrganizationOrderByWithRelationInput
@@ -287,6 +296,7 @@ export type WabaWhereUniqueInput = Prisma.AtLeast<{
   qualityRating?: Prisma.StringNullableFilter<"Waba"> | string | null
   messagingTier?: Prisma.StringNullableFilter<"Waba"> | string | null
   verificationStatus?: Prisma.StringNullableFilter<"Waba"> | string | null
+  lastSuccessfulSyncAt?: Prisma.DateTimeNullableFilter<"Waba"> | Date | string | null
   createdAt?: Prisma.DateTimeFilter<"Waba"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"Waba"> | Date | string
   organization?: Prisma.XOR<Prisma.OrganizationScalarRelationFilter, Prisma.OrganizationWhereInput>
@@ -307,6 +317,7 @@ export type WabaOrderByWithAggregationInput = {
   qualityRating?: Prisma.SortOrderInput | Prisma.SortOrder
   messagingTier?: Prisma.SortOrderInput | Prisma.SortOrder
   verificationStatus?: Prisma.SortOrderInput | Prisma.SortOrder
+  lastSuccessfulSyncAt?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
   _count?: Prisma.WabaCountOrderByAggregateInput
@@ -329,6 +340,7 @@ export type WabaScalarWhereWithAggregatesInput = {
   qualityRating?: Prisma.StringNullableWithAggregatesFilter<"Waba"> | string | null
   messagingTier?: Prisma.StringNullableWithAggregatesFilter<"Waba"> | string | null
   verificationStatus?: Prisma.StringNullableWithAggregatesFilter<"Waba"> | string | null
+  lastSuccessfulSyncAt?: Prisma.DateTimeNullableWithAggregatesFilter<"Waba"> | Date | string | null
   createdAt?: Prisma.DateTimeWithAggregatesFilter<"Waba"> | Date | string
   updatedAt?: Prisma.DateTimeWithAggregatesFilter<"Waba"> | Date | string
 }
@@ -344,6 +356,7 @@ export type WabaCreateInput = {
   qualityRating?: string | null
   messagingTier?: string | null
   verificationStatus?: string | null
+  lastSuccessfulSyncAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   organization: Prisma.OrganizationCreateNestedOneWithoutWabasInput
@@ -364,6 +377,7 @@ export type WabaUncheckedCreateInput = {
   qualityRating?: string | null
   messagingTier?: string | null
   verificationStatus?: string | null
+  lastSuccessfulSyncAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   phoneNumbers?: Prisma.PhoneNumberUncheckedCreateNestedManyWithoutWabaInput
@@ -382,6 +396,7 @@ export type WabaUpdateInput = {
   qualityRating?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   messagingTier?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   verificationStatus?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  lastSuccessfulSyncAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   organization?: Prisma.OrganizationUpdateOneRequiredWithoutWabasNestedInput
@@ -402,6 +417,7 @@ export type WabaUncheckedUpdateInput = {
   qualityRating?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   messagingTier?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   verificationStatus?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  lastSuccessfulSyncAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   phoneNumbers?: Prisma.PhoneNumberUncheckedUpdateManyWithoutWabaNestedInput
@@ -421,6 +437,7 @@ export type WabaCreateManyInput = {
   qualityRating?: string | null
   messagingTier?: string | null
   verificationStatus?: string | null
+  lastSuccessfulSyncAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
 }
@@ -436,6 +453,7 @@ export type WabaUpdateManyMutationInput = {
   qualityRating?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   messagingTier?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   verificationStatus?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  lastSuccessfulSyncAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -452,6 +470,7 @@ export type WabaUncheckedUpdateManyInput = {
   qualityRating?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   messagingTier?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   verificationStatus?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  lastSuccessfulSyncAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -478,6 +497,7 @@ export type WabaCountOrderByAggregateInput = {
   qualityRating?: Prisma.SortOrder
   messagingTier?: Prisma.SortOrder
   verificationStatus?: Prisma.SortOrder
+  lastSuccessfulSyncAt?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
 }
@@ -494,6 +514,7 @@ export type WabaMaxOrderByAggregateInput = {
   qualityRating?: Prisma.SortOrder
   messagingTier?: Prisma.SortOrder
   verificationStatus?: Prisma.SortOrder
+  lastSuccessfulSyncAt?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
 }
@@ -510,6 +531,7 @@ export type WabaMinOrderByAggregateInput = {
   qualityRating?: Prisma.SortOrder
   messagingTier?: Prisma.SortOrder
   verificationStatus?: Prisma.SortOrder
+  lastSuccessfulSyncAt?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
 }
@@ -621,6 +643,7 @@ export type WabaCreateWithoutOrganizationInput = {
   qualityRating?: string | null
   messagingTier?: string | null
   verificationStatus?: string | null
+  lastSuccessfulSyncAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   phoneNumbers?: Prisma.PhoneNumberCreateNestedManyWithoutWabaInput
@@ -639,6 +662,7 @@ export type WabaUncheckedCreateWithoutOrganizationInput = {
   qualityRating?: string | null
   messagingTier?: string | null
   verificationStatus?: string | null
+  lastSuccessfulSyncAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   phoneNumbers?: Prisma.PhoneNumberUncheckedCreateNestedManyWithoutWabaInput
@@ -687,6 +711,7 @@ export type WabaScalarWhereInput = {
   qualityRating?: Prisma.StringNullableFilter<"Waba"> | string | null
   messagingTier?: Prisma.StringNullableFilter<"Waba"> | string | null
   verificationStatus?: Prisma.StringNullableFilter<"Waba"> | string | null
+  lastSuccessfulSyncAt?: Prisma.DateTimeNullableFilter<"Waba"> | Date | string | null
   createdAt?: Prisma.DateTimeFilter<"Waba"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"Waba"> | Date | string
 }
@@ -702,6 +727,7 @@ export type WabaCreateWithoutPhoneNumbersInput = {
   qualityRating?: string | null
   messagingTier?: string | null
   verificationStatus?: string | null
+  lastSuccessfulSyncAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   organization: Prisma.OrganizationCreateNestedOneWithoutWabasInput
@@ -721,6 +747,7 @@ export type WabaUncheckedCreateWithoutPhoneNumbersInput = {
   qualityRating?: string | null
   messagingTier?: string | null
   verificationStatus?: string | null
+  lastSuccessfulSyncAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   templates?: Prisma.TemplateUncheckedCreateNestedManyWithoutWabaInput
@@ -754,6 +781,7 @@ export type WabaUpdateWithoutPhoneNumbersInput = {
   qualityRating?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   messagingTier?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   verificationStatus?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  lastSuccessfulSyncAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   organization?: Prisma.OrganizationUpdateOneRequiredWithoutWabasNestedInput
@@ -773,6 +801,7 @@ export type WabaUncheckedUpdateWithoutPhoneNumbersInput = {
   qualityRating?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   messagingTier?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   verificationStatus?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  lastSuccessfulSyncAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   templates?: Prisma.TemplateUncheckedUpdateManyWithoutWabaNestedInput
@@ -790,6 +819,7 @@ export type WabaCreateWithoutTemplatesInput = {
   qualityRating?: string | null
   messagingTier?: string | null
   verificationStatus?: string | null
+  lastSuccessfulSyncAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   organization: Prisma.OrganizationCreateNestedOneWithoutWabasInput
@@ -809,6 +839,7 @@ export type WabaUncheckedCreateWithoutTemplatesInput = {
   qualityRating?: string | null
   messagingTier?: string | null
   verificationStatus?: string | null
+  lastSuccessfulSyncAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   phoneNumbers?: Prisma.PhoneNumberUncheckedCreateNestedManyWithoutWabaInput
@@ -842,6 +873,7 @@ export type WabaUpdateWithoutTemplatesInput = {
   qualityRating?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   messagingTier?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   verificationStatus?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  lastSuccessfulSyncAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   organization?: Prisma.OrganizationUpdateOneRequiredWithoutWabasNestedInput
@@ -861,6 +893,7 @@ export type WabaUncheckedUpdateWithoutTemplatesInput = {
   qualityRating?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   messagingTier?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   verificationStatus?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  lastSuccessfulSyncAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   phoneNumbers?: Prisma.PhoneNumberUncheckedUpdateManyWithoutWabaNestedInput
@@ -878,6 +911,7 @@ export type WabaCreateWithoutFormsInput = {
   qualityRating?: string | null
   messagingTier?: string | null
   verificationStatus?: string | null
+  lastSuccessfulSyncAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   organization: Prisma.OrganizationCreateNestedOneWithoutWabasInput
@@ -897,6 +931,7 @@ export type WabaUncheckedCreateWithoutFormsInput = {
   qualityRating?: string | null
   messagingTier?: string | null
   verificationStatus?: string | null
+  lastSuccessfulSyncAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   phoneNumbers?: Prisma.PhoneNumberUncheckedCreateNestedManyWithoutWabaInput
@@ -930,6 +965,7 @@ export type WabaUpdateWithoutFormsInput = {
   qualityRating?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   messagingTier?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   verificationStatus?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  lastSuccessfulSyncAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   organization?: Prisma.OrganizationUpdateOneRequiredWithoutWabasNestedInput
@@ -949,6 +985,7 @@ export type WabaUncheckedUpdateWithoutFormsInput = {
   qualityRating?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   messagingTier?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   verificationStatus?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  lastSuccessfulSyncAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   phoneNumbers?: Prisma.PhoneNumberUncheckedUpdateManyWithoutWabaNestedInput
@@ -966,6 +1003,7 @@ export type WabaCreateManyOrganizationInput = {
   qualityRating?: string | null
   messagingTier?: string | null
   verificationStatus?: string | null
+  lastSuccessfulSyncAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
 }
@@ -981,6 +1019,7 @@ export type WabaUpdateWithoutOrganizationInput = {
   qualityRating?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   messagingTier?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   verificationStatus?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  lastSuccessfulSyncAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   phoneNumbers?: Prisma.PhoneNumberUpdateManyWithoutWabaNestedInput
@@ -999,6 +1038,7 @@ export type WabaUncheckedUpdateWithoutOrganizationInput = {
   qualityRating?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   messagingTier?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   verificationStatus?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  lastSuccessfulSyncAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   phoneNumbers?: Prisma.PhoneNumberUncheckedUpdateManyWithoutWabaNestedInput
@@ -1017,6 +1057,7 @@ export type WabaUncheckedUpdateManyWithoutOrganizationInput = {
   qualityRating?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   messagingTier?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   verificationStatus?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  lastSuccessfulSyncAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -1082,6 +1123,7 @@ export type WabaSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = r
   qualityRating?: boolean
   messagingTier?: boolean
   verificationStatus?: boolean
+  lastSuccessfulSyncAt?: boolean
   createdAt?: boolean
   updatedAt?: boolean
   organization?: boolean | Prisma.OrganizationDefaultArgs<ExtArgs>
@@ -1103,6 +1145,7 @@ export type WabaSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extensio
   qualityRating?: boolean
   messagingTier?: boolean
   verificationStatus?: boolean
+  lastSuccessfulSyncAt?: boolean
   createdAt?: boolean
   updatedAt?: boolean
   organization?: boolean | Prisma.OrganizationDefaultArgs<ExtArgs>
@@ -1120,6 +1163,7 @@ export type WabaSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensio
   qualityRating?: boolean
   messagingTier?: boolean
   verificationStatus?: boolean
+  lastSuccessfulSyncAt?: boolean
   createdAt?: boolean
   updatedAt?: boolean
   organization?: boolean | Prisma.OrganizationDefaultArgs<ExtArgs>
@@ -1137,11 +1181,12 @@ export type WabaSelectScalar = {
   qualityRating?: boolean
   messagingTier?: boolean
   verificationStatus?: boolean
+  lastSuccessfulSyncAt?: boolean
   createdAt?: boolean
   updatedAt?: boolean
 }
 
-export type WabaOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "organizationId" | "metaBusinessId" | "wabaId" | "name" | "status" | "currency" | "timezone" | "qualityRating" | "messagingTier" | "verificationStatus" | "createdAt" | "updatedAt", ExtArgs["result"]["waba"]>
+export type WabaOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "organizationId" | "metaBusinessId" | "wabaId" | "name" | "status" | "currency" | "timezone" | "qualityRating" | "messagingTier" | "verificationStatus" | "lastSuccessfulSyncAt" | "createdAt" | "updatedAt", ExtArgs["result"]["waba"]>
 export type WabaInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   organization?: boolean | Prisma.OrganizationDefaultArgs<ExtArgs>
   phoneNumbers?: boolean | Prisma.Waba$phoneNumbersArgs<ExtArgs>
@@ -1176,6 +1221,7 @@ export type $WabaPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs =
     qualityRating: string | null
     messagingTier: string | null
     verificationStatus: string | null
+    lastSuccessfulSyncAt: Date | null
     createdAt: Date
     updatedAt: Date
   }, ExtArgs["result"]["waba"]>
@@ -1616,6 +1662,7 @@ export interface WabaFieldRefs {
   readonly qualityRating: Prisma.FieldRef<"Waba", 'String'>
   readonly messagingTier: Prisma.FieldRef<"Waba", 'String'>
   readonly verificationStatus: Prisma.FieldRef<"Waba", 'String'>
+  readonly lastSuccessfulSyncAt: Prisma.FieldRef<"Waba", 'DateTime'>
   readonly createdAt: Prisma.FieldRef<"Waba", 'DateTime'>
   readonly updatedAt: Prisma.FieldRef<"Waba", 'DateTime'>
 }

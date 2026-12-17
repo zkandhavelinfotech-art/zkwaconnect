@@ -15,8 +15,8 @@ const MAX_FLOW_HOPS = 3
 
 // resumeAt: set while a Delay step is waiting; the background worker continues the flow then.
 type FlowState = { workflowId: string; nodeId: string; expiresAt: string; retries: number; resumeAt?: string; resuming?: boolean }
-type ContactRow = { id: string; phone: string; name: string | null; email: string | null; tags: Prisma.JsonValue; metadata: Prisma.JsonValue }
-type WorkflowRow = { id: string; name: string; triggerType: string; triggerValue: string; replyText: string; handoffToHuman: boolean; flow: Prisma.JsonValue }
+export type ContactRow = { id: string; phone: string; name: string | null; email: string | null; tags: Prisma.JsonValue; metadata: Prisma.JsonValue }
+export type WorkflowRow = { id: string; name: string; triggerType: string; triggerValue: string; replyText: string; handoffToHuman: boolean; flow: Prisma.JsonValue }
 
 export type InboundContext = {
   organizationId: string
@@ -82,6 +82,7 @@ class FlowRun {
   private attributes: Record<string, string>
   private tags: string[]
   private accessToken: string | null = null
+  private sideEffectStarted = false
 
   constructor(private ctx: InboundContext) {
     const attributes = record(record(ctx.contact.metadata).attributes)
@@ -100,6 +101,7 @@ class FlowRun {
 
   async send(payload: OutboundPayload, summary: string, metadata: Record<string, unknown>) {
     this.accessToken ??= await this.ctx.getAccessToken()
+    this.sideEffectStarted = true
     await sendAndRecord({
       accessToken: this.accessToken, metaPhoneNumberId: this.ctx.metaPhoneNumberId,
       to: this.ctx.contact.phone, conversationId: this.ctx.conversationId
@@ -124,6 +126,7 @@ class FlowRun {
   }
 
   async setState(state: FlowState | null) {
+    this.sideEffectStarted = true
     await prisma.conversation.update({
       where: { id: this.ctx.conversationId },
       data: { flowState: state ? state as unknown as Prisma.InputJsonValue : Prisma.JsonNull }
@@ -131,6 +134,7 @@ class FlowRun {
   }
 
   async saveContact(extra: Prisma.ContactUpdateInput = {}) {
+    this.sideEffectStarted = true
     const metadata = record(this.ctx.contact.metadata)
     await prisma.contact.update({
       where: { id: this.ctx.contact.id }, data: {
@@ -146,6 +150,7 @@ class FlowRun {
   }
 
   async notifyHandoff(workflow: WorkflowRow, reason: string) {
+    this.sideEffectStarted = true
     await prisma.notification.create({
       data: {
         organizationId: this.ctx.organizationId, type: "WORKFLOW_HANDOFF",
@@ -283,6 +288,8 @@ class FlowRun {
     const url = this.personalize(node.data.url || "", encodeURIComponent)
     const body = node.data.method === "POST" ? this.personalize(node.data.body || "", value => JSON.stringify(value).slice(1, -1)) : undefined
     try {
+      // An HTTP request may have succeeded remotely even if the response is lost.
+      this.sideEffectStarted = true
       const result = await safeFetch(url, { method: node.data.method === "GET" ? "GET" : "POST", body })
       if (node.data.attribute) {
         this.attributes[`${node.data.attribute}_status`] = String(result.status)
@@ -308,7 +315,7 @@ class FlowRun {
     return operator === "CONTAINS" ? actual.includes(expected) : actual === expected
   }
 
-  async run(workflow: WorkflowRow, flow: FlowGraph, fromNodeId: string | undefined, lastReply: string, hops = 0): Promise<void> {
+  async run(workflow: WorkflowRow, flow: FlowGraph, fromNodeId: string | undefined, lastReply: string, hops = 0, retryEligible = true): Promise<void> {
     const startedAt = new Date()
     const triggerType = this.ctx.welcome ? "WELCOME" : this.ctx.order ? "ORDER" : this.ctx.referral?.sourceType === "ad" ? "AD" : this.ctx.replyId ? "REPLY" : "MESSAGE"
     const execution = await prisma.automationExecution.create({ data: {
@@ -316,6 +323,7 @@ class FlowRun {
       triggerType, status: "RUNNING", startedAt,
     } }).catch(error => { console.warn("[flows] could not record execution start", error); return null })
     try {
+      this.sideEffectStarted = false
       await this.runSteps(workflow, flow, fromNodeId, lastReply, hops)
       const state = await prisma.conversation.findFirst({ where: { id: this.ctx.conversationId, organizationId: this.ctx.organizationId }, select: { flowState: true } })
       const stateRecord = record(state?.flowState)
@@ -328,7 +336,7 @@ class FlowRun {
       const finishedAt = new Date()
       const message = (error instanceof Error ? error.message : "Automation failed").replace(/(access[_ -]?token|refresh[_ -]?token|client[_ -]?secret|password)\s*[:=]?\s*[^\s,;]+/gi, "$1=[redacted]").slice(0, 500)
       if (execution) await prisma.automationExecution.update({ where: { id: execution.id }, data: {
-        status: "FAILED", error: message, finishedAt, durationMs: Math.max(0, finishedAt.getTime() - startedAt.getTime()),
+        status: "FAILED", retrySafe: retryEligible && triggerType === "MESSAGE" && !this.sideEffectStarted, error: message, finishedAt, durationMs: Math.max(0, finishedAt.getTime() - startedAt.getTime()),
       } }).catch(updateError => console.warn("[flows] could not save execution failure", updateError))
       await this.notifyHandoff(workflow, `automation failed and needs review: ${message}`).catch(handoffError => console.warn("[flows] failure handoff could not be sent", handoffError))
       throw error
@@ -449,6 +457,13 @@ class FlowRun {
     if (node.type !== "question" && node.type !== "askMedia") await this.sendNode(workflow, node)
     await this.setState({ ...state, retries: state.retries + 1 })
   }
+}
+
+export async function retryWorkflowExecution(ctx: InboundContext, workflow: WorkflowRow) {
+  const flow = parseFlow(workflow.flow)
+  const start = flow?.nodes.find(node => node.type === "start")
+  if (!flow || !start) throw new Error("Only visual workflows with a start step can be safely retried.")
+  await new FlowRun(ctx).run(workflow, flow, start.id, ctx.text, 0, false)
 }
 
 // Returns true when a flow (or legacy rule) handled the message, so the inbox can skip the away message.

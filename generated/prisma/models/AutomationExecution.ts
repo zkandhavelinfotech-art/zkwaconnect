@@ -45,6 +45,7 @@ export type AutomationExecutionMinAggregateOutputType = {
   startedAt: Date | null
   finishedAt: Date | null
   durationMs: number | null
+  retrySafe: boolean | null
 }
 
 export type AutomationExecutionMaxAggregateOutputType = {
@@ -58,6 +59,7 @@ export type AutomationExecutionMaxAggregateOutputType = {
   startedAt: Date | null
   finishedAt: Date | null
   durationMs: number | null
+  retrySafe: boolean | null
 }
 
 export type AutomationExecutionCountAggregateOutputType = {
@@ -71,6 +73,7 @@ export type AutomationExecutionCountAggregateOutputType = {
   startedAt: number
   finishedAt: number
   durationMs: number
+  retrySafe: number
   _all: number
 }
 
@@ -94,6 +97,7 @@ export type AutomationExecutionMinAggregateInputType = {
   startedAt?: true
   finishedAt?: true
   durationMs?: true
+  retrySafe?: true
 }
 
 export type AutomationExecutionMaxAggregateInputType = {
@@ -107,6 +111,7 @@ export type AutomationExecutionMaxAggregateInputType = {
   startedAt?: true
   finishedAt?: true
   durationMs?: true
+  retrySafe?: true
 }
 
 export type AutomationExecutionCountAggregateInputType = {
@@ -120,6 +125,7 @@ export type AutomationExecutionCountAggregateInputType = {
   startedAt?: true
   finishedAt?: true
   durationMs?: true
+  retrySafe?: true
   _all?: true
 }
 
@@ -220,6 +226,7 @@ export type AutomationExecutionGroupByOutputType = {
   startedAt: Date
   finishedAt: Date | null
   durationMs: number | null
+  retrySafe: boolean
   _count: AutomationExecutionCountAggregateOutputType | null
   _avg: AutomationExecutionAvgAggregateOutputType | null
   _sum: AutomationExecutionSumAggregateOutputType | null
@@ -256,6 +263,7 @@ export type AutomationExecutionWhereInput = {
   startedAt?: Prisma.DateTimeFilter<"AutomationExecution"> | Date | string
   finishedAt?: Prisma.DateTimeNullableFilter<"AutomationExecution"> | Date | string | null
   durationMs?: Prisma.IntNullableFilter<"AutomationExecution"> | number | null
+  retrySafe?: Prisma.BoolFilter<"AutomationExecution"> | boolean
   organization?: Prisma.XOR<Prisma.OrganizationScalarRelationFilter, Prisma.OrganizationWhereInput>
   workflow?: Prisma.XOR<Prisma.WorkflowScalarRelationFilter, Prisma.WorkflowWhereInput>
   conversation?: Prisma.XOR<Prisma.ConversationScalarRelationFilter, Prisma.ConversationWhereInput>
@@ -272,6 +280,7 @@ export type AutomationExecutionOrderByWithRelationInput = {
   startedAt?: Prisma.SortOrder
   finishedAt?: Prisma.SortOrderInput | Prisma.SortOrder
   durationMs?: Prisma.SortOrderInput | Prisma.SortOrder
+  retrySafe?: Prisma.SortOrder
   organization?: Prisma.OrganizationOrderByWithRelationInput
   workflow?: Prisma.WorkflowOrderByWithRelationInput
   conversation?: Prisma.ConversationOrderByWithRelationInput
@@ -291,6 +300,7 @@ export type AutomationExecutionWhereUniqueInput = Prisma.AtLeast<{
   startedAt?: Prisma.DateTimeFilter<"AutomationExecution"> | Date | string
   finishedAt?: Prisma.DateTimeNullableFilter<"AutomationExecution"> | Date | string | null
   durationMs?: Prisma.IntNullableFilter<"AutomationExecution"> | number | null
+  retrySafe?: Prisma.BoolFilter<"AutomationExecution"> | boolean
   organization?: Prisma.XOR<Prisma.OrganizationScalarRelationFilter, Prisma.OrganizationWhereInput>
   workflow?: Prisma.XOR<Prisma.WorkflowScalarRelationFilter, Prisma.WorkflowWhereInput>
   conversation?: Prisma.XOR<Prisma.ConversationScalarRelationFilter, Prisma.ConversationWhereInput>
@@ -307,6 +317,7 @@ export type AutomationExecutionOrderByWithAggregationInput = {
   startedAt?: Prisma.SortOrder
   finishedAt?: Prisma.SortOrderInput | Prisma.SortOrder
   durationMs?: Prisma.SortOrderInput | Prisma.SortOrder
+  retrySafe?: Prisma.SortOrder
   _count?: Prisma.AutomationExecutionCountOrderByAggregateInput
   _avg?: Prisma.AutomationExecutionAvgOrderByAggregateInput
   _max?: Prisma.AutomationExecutionMaxOrderByAggregateInput
@@ -328,6 +339,7 @@ export type AutomationExecutionScalarWhereWithAggregatesInput = {
   startedAt?: Prisma.DateTimeWithAggregatesFilter<"AutomationExecution"> | Date | string
   finishedAt?: Prisma.DateTimeNullableWithAggregatesFilter<"AutomationExecution"> | Date | string | null
   durationMs?: Prisma.IntNullableWithAggregatesFilter<"AutomationExecution"> | number | null
+  retrySafe?: Prisma.BoolWithAggregatesFilter<"AutomationExecution"> | boolean
 }
 
 export type AutomationExecutionCreateInput = {
@@ -338,6 +350,7 @@ export type AutomationExecutionCreateInput = {
   startedAt?: Date | string
   finishedAt?: Date | string | null
   durationMs?: number | null
+  retrySafe?: boolean
   organization: Prisma.OrganizationCreateNestedOneWithoutAutomationExecutionsInput
   workflow: Prisma.WorkflowCreateNestedOneWithoutExecutionsInput
   conversation: Prisma.ConversationCreateNestedOneWithoutAutomationExecutionsInput
@@ -354,6 +367,7 @@ export type AutomationExecutionUncheckedCreateInput = {
   startedAt?: Date | string
   finishedAt?: Date | string | null
   durationMs?: number | null
+  retrySafe?: boolean
 }
 
 export type AutomationExecutionUpdateInput = {
@@ -364,6 +378,7 @@ export type AutomationExecutionUpdateInput = {
   startedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   finishedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   durationMs?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  retrySafe?: Prisma.BoolFieldUpdateOperationsInput | boolean
   organization?: Prisma.OrganizationUpdateOneRequiredWithoutAutomationExecutionsNestedInput
   workflow?: Prisma.WorkflowUpdateOneRequiredWithoutExecutionsNestedInput
   conversation?: Prisma.ConversationUpdateOneRequiredWithoutAutomationExecutionsNestedInput
@@ -380,6 +395,7 @@ export type AutomationExecutionUncheckedUpdateInput = {
   startedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   finishedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   durationMs?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  retrySafe?: Prisma.BoolFieldUpdateOperationsInput | boolean
 }
 
 export type AutomationExecutionCreateManyInput = {
@@ -393,6 +409,7 @@ export type AutomationExecutionCreateManyInput = {
   startedAt?: Date | string
   finishedAt?: Date | string | null
   durationMs?: number | null
+  retrySafe?: boolean
 }
 
 export type AutomationExecutionUpdateManyMutationInput = {
@@ -403,6 +420,7 @@ export type AutomationExecutionUpdateManyMutationInput = {
   startedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   finishedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   durationMs?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  retrySafe?: Prisma.BoolFieldUpdateOperationsInput | boolean
 }
 
 export type AutomationExecutionUncheckedUpdateManyInput = {
@@ -416,6 +434,7 @@ export type AutomationExecutionUncheckedUpdateManyInput = {
   startedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   finishedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   durationMs?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  retrySafe?: Prisma.BoolFieldUpdateOperationsInput | boolean
 }
 
 export type AutomationExecutionListRelationFilter = {
@@ -439,6 +458,7 @@ export type AutomationExecutionCountOrderByAggregateInput = {
   startedAt?: Prisma.SortOrder
   finishedAt?: Prisma.SortOrder
   durationMs?: Prisma.SortOrder
+  retrySafe?: Prisma.SortOrder
 }
 
 export type AutomationExecutionAvgOrderByAggregateInput = {
@@ -456,6 +476,7 @@ export type AutomationExecutionMaxOrderByAggregateInput = {
   startedAt?: Prisma.SortOrder
   finishedAt?: Prisma.SortOrder
   durationMs?: Prisma.SortOrder
+  retrySafe?: Prisma.SortOrder
 }
 
 export type AutomationExecutionMinOrderByAggregateInput = {
@@ -469,6 +490,7 @@ export type AutomationExecutionMinOrderByAggregateInput = {
   startedAt?: Prisma.SortOrder
   finishedAt?: Prisma.SortOrder
   durationMs?: Prisma.SortOrder
+  retrySafe?: Prisma.SortOrder
 }
 
 export type AutomationExecutionSumOrderByAggregateInput = {
@@ -609,6 +631,7 @@ export type AutomationExecutionCreateWithoutOrganizationInput = {
   startedAt?: Date | string
   finishedAt?: Date | string | null
   durationMs?: number | null
+  retrySafe?: boolean
   workflow: Prisma.WorkflowCreateNestedOneWithoutExecutionsInput
   conversation: Prisma.ConversationCreateNestedOneWithoutAutomationExecutionsInput
 }
@@ -623,6 +646,7 @@ export type AutomationExecutionUncheckedCreateWithoutOrganizationInput = {
   startedAt?: Date | string
   finishedAt?: Date | string | null
   durationMs?: number | null
+  retrySafe?: boolean
 }
 
 export type AutomationExecutionCreateOrConnectWithoutOrganizationInput = {
@@ -665,6 +689,7 @@ export type AutomationExecutionScalarWhereInput = {
   startedAt?: Prisma.DateTimeFilter<"AutomationExecution"> | Date | string
   finishedAt?: Prisma.DateTimeNullableFilter<"AutomationExecution"> | Date | string | null
   durationMs?: Prisma.IntNullableFilter<"AutomationExecution"> | number | null
+  retrySafe?: Prisma.BoolFilter<"AutomationExecution"> | boolean
 }
 
 export type AutomationExecutionCreateWithoutConversationInput = {
@@ -675,6 +700,7 @@ export type AutomationExecutionCreateWithoutConversationInput = {
   startedAt?: Date | string
   finishedAt?: Date | string | null
   durationMs?: number | null
+  retrySafe?: boolean
   organization: Prisma.OrganizationCreateNestedOneWithoutAutomationExecutionsInput
   workflow: Prisma.WorkflowCreateNestedOneWithoutExecutionsInput
 }
@@ -689,6 +715,7 @@ export type AutomationExecutionUncheckedCreateWithoutConversationInput = {
   startedAt?: Date | string
   finishedAt?: Date | string | null
   durationMs?: number | null
+  retrySafe?: boolean
 }
 
 export type AutomationExecutionCreateOrConnectWithoutConversationInput = {
@@ -725,6 +752,7 @@ export type AutomationExecutionCreateWithoutWorkflowInput = {
   startedAt?: Date | string
   finishedAt?: Date | string | null
   durationMs?: number | null
+  retrySafe?: boolean
   organization: Prisma.OrganizationCreateNestedOneWithoutAutomationExecutionsInput
   conversation: Prisma.ConversationCreateNestedOneWithoutAutomationExecutionsInput
 }
@@ -739,6 +767,7 @@ export type AutomationExecutionUncheckedCreateWithoutWorkflowInput = {
   startedAt?: Date | string
   finishedAt?: Date | string | null
   durationMs?: number | null
+  retrySafe?: boolean
 }
 
 export type AutomationExecutionCreateOrConnectWithoutWorkflowInput = {
@@ -777,6 +806,7 @@ export type AutomationExecutionCreateManyOrganizationInput = {
   startedAt?: Date | string
   finishedAt?: Date | string | null
   durationMs?: number | null
+  retrySafe?: boolean
 }
 
 export type AutomationExecutionUpdateWithoutOrganizationInput = {
@@ -787,6 +817,7 @@ export type AutomationExecutionUpdateWithoutOrganizationInput = {
   startedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   finishedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   durationMs?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  retrySafe?: Prisma.BoolFieldUpdateOperationsInput | boolean
   workflow?: Prisma.WorkflowUpdateOneRequiredWithoutExecutionsNestedInput
   conversation?: Prisma.ConversationUpdateOneRequiredWithoutAutomationExecutionsNestedInput
 }
@@ -801,6 +832,7 @@ export type AutomationExecutionUncheckedUpdateWithoutOrganizationInput = {
   startedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   finishedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   durationMs?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  retrySafe?: Prisma.BoolFieldUpdateOperationsInput | boolean
 }
 
 export type AutomationExecutionUncheckedUpdateManyWithoutOrganizationInput = {
@@ -813,6 +845,7 @@ export type AutomationExecutionUncheckedUpdateManyWithoutOrganizationInput = {
   startedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   finishedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   durationMs?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  retrySafe?: Prisma.BoolFieldUpdateOperationsInput | boolean
 }
 
 export type AutomationExecutionCreateManyConversationInput = {
@@ -825,6 +858,7 @@ export type AutomationExecutionCreateManyConversationInput = {
   startedAt?: Date | string
   finishedAt?: Date | string | null
   durationMs?: number | null
+  retrySafe?: boolean
 }
 
 export type AutomationExecutionUpdateWithoutConversationInput = {
@@ -835,6 +869,7 @@ export type AutomationExecutionUpdateWithoutConversationInput = {
   startedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   finishedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   durationMs?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  retrySafe?: Prisma.BoolFieldUpdateOperationsInput | boolean
   organization?: Prisma.OrganizationUpdateOneRequiredWithoutAutomationExecutionsNestedInput
   workflow?: Prisma.WorkflowUpdateOneRequiredWithoutExecutionsNestedInput
 }
@@ -849,6 +884,7 @@ export type AutomationExecutionUncheckedUpdateWithoutConversationInput = {
   startedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   finishedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   durationMs?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  retrySafe?: Prisma.BoolFieldUpdateOperationsInput | boolean
 }
 
 export type AutomationExecutionUncheckedUpdateManyWithoutConversationInput = {
@@ -861,6 +897,7 @@ export type AutomationExecutionUncheckedUpdateManyWithoutConversationInput = {
   startedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   finishedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   durationMs?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  retrySafe?: Prisma.BoolFieldUpdateOperationsInput | boolean
 }
 
 export type AutomationExecutionCreateManyWorkflowInput = {
@@ -873,6 +910,7 @@ export type AutomationExecutionCreateManyWorkflowInput = {
   startedAt?: Date | string
   finishedAt?: Date | string | null
   durationMs?: number | null
+  retrySafe?: boolean
 }
 
 export type AutomationExecutionUpdateWithoutWorkflowInput = {
@@ -883,6 +921,7 @@ export type AutomationExecutionUpdateWithoutWorkflowInput = {
   startedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   finishedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   durationMs?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  retrySafe?: Prisma.BoolFieldUpdateOperationsInput | boolean
   organization?: Prisma.OrganizationUpdateOneRequiredWithoutAutomationExecutionsNestedInput
   conversation?: Prisma.ConversationUpdateOneRequiredWithoutAutomationExecutionsNestedInput
 }
@@ -897,6 +936,7 @@ export type AutomationExecutionUncheckedUpdateWithoutWorkflowInput = {
   startedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   finishedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   durationMs?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  retrySafe?: Prisma.BoolFieldUpdateOperationsInput | boolean
 }
 
 export type AutomationExecutionUncheckedUpdateManyWithoutWorkflowInput = {
@@ -909,6 +949,7 @@ export type AutomationExecutionUncheckedUpdateManyWithoutWorkflowInput = {
   startedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   finishedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   durationMs?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  retrySafe?: Prisma.BoolFieldUpdateOperationsInput | boolean
 }
 
 
@@ -924,6 +965,7 @@ export type AutomationExecutionSelect<ExtArgs extends runtime.Types.Extensions.I
   startedAt?: boolean
   finishedAt?: boolean
   durationMs?: boolean
+  retrySafe?: boolean
   organization?: boolean | Prisma.OrganizationDefaultArgs<ExtArgs>
   workflow?: boolean | Prisma.WorkflowDefaultArgs<ExtArgs>
   conversation?: boolean | Prisma.ConversationDefaultArgs<ExtArgs>
@@ -940,6 +982,7 @@ export type AutomationExecutionSelectCreateManyAndReturn<ExtArgs extends runtime
   startedAt?: boolean
   finishedAt?: boolean
   durationMs?: boolean
+  retrySafe?: boolean
   organization?: boolean | Prisma.OrganizationDefaultArgs<ExtArgs>
   workflow?: boolean | Prisma.WorkflowDefaultArgs<ExtArgs>
   conversation?: boolean | Prisma.ConversationDefaultArgs<ExtArgs>
@@ -956,6 +999,7 @@ export type AutomationExecutionSelectUpdateManyAndReturn<ExtArgs extends runtime
   startedAt?: boolean
   finishedAt?: boolean
   durationMs?: boolean
+  retrySafe?: boolean
   organization?: boolean | Prisma.OrganizationDefaultArgs<ExtArgs>
   workflow?: boolean | Prisma.WorkflowDefaultArgs<ExtArgs>
   conversation?: boolean | Prisma.ConversationDefaultArgs<ExtArgs>
@@ -972,9 +1016,10 @@ export type AutomationExecutionSelectScalar = {
   startedAt?: boolean
   finishedAt?: boolean
   durationMs?: boolean
+  retrySafe?: boolean
 }
 
-export type AutomationExecutionOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "organizationId" | "workflowId" | "conversationId" | "triggerType" | "status" | "error" | "startedAt" | "finishedAt" | "durationMs", ExtArgs["result"]["automationExecution"]>
+export type AutomationExecutionOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "organizationId" | "workflowId" | "conversationId" | "triggerType" | "status" | "error" | "startedAt" | "finishedAt" | "durationMs" | "retrySafe", ExtArgs["result"]["automationExecution"]>
 export type AutomationExecutionInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   organization?: boolean | Prisma.OrganizationDefaultArgs<ExtArgs>
   workflow?: boolean | Prisma.WorkflowDefaultArgs<ExtArgs>
@@ -1009,6 +1054,7 @@ export type $AutomationExecutionPayload<ExtArgs extends runtime.Types.Extensions
     startedAt: Date
     finishedAt: Date | null
     durationMs: number | null
+    retrySafe: boolean
   }, ExtArgs["result"]["automationExecution"]>
   composites: {}
 }
@@ -1445,6 +1491,7 @@ export interface AutomationExecutionFieldRefs {
   readonly startedAt: Prisma.FieldRef<"AutomationExecution", 'DateTime'>
   readonly finishedAt: Prisma.FieldRef<"AutomationExecution", 'DateTime'>
   readonly durationMs: Prisma.FieldRef<"AutomationExecution", 'Int'>
+  readonly retrySafe: Prisma.FieldRef<"AutomationExecution", 'Boolean'>
 }
     
 

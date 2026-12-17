@@ -33,6 +33,7 @@ export async function GET() {
     select: { phoneNumber: true },
   })
   const org = membership.organization
+  const regional = await prisma.organization.findUnique({ where: { id: org.id }, select: { locale: true, timezone: true, currency: true } })
   const subscription = org.subscriptions[0]
   // White-label: the client workspace's partner, else the partner whose address this is, else the user's own partner account.
   const list = await headers()
@@ -41,7 +42,8 @@ export async function GET() {
     || (partner && partner.organizationId === org.id ? await brandForPartner(partner.id) : null)
   return NextResponse.json({
     user: { name: session.user.name, email: session.user.email, isPlatformAdmin: session.user.adminRole !== "NONE" },
-    workspace: { id: org.id, name: org.name, role: membership.role, walletBalance: Number(org.walletBalance), currency: org.currency,
+    workspace: { id: org.id, name: org.name, role: membership.role, walletBalance: Number(org.walletBalance), currency: regional?.currency || org.currency,
+      locale: regional?.locale || "en-IN", timezone: regional?.timezone || "Asia/Kolkata",
       count: session.user.memberships.length },
     workspaces: session.user.memberships.map(m => ({
       id: m.organization.id,

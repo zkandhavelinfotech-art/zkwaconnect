@@ -275,6 +275,7 @@ model GoogleAdsConnection {
   customerIds          Json
   status               String       @default("CONNECTED")
   connectedAt          DateTime     @default(now())
+  lastSuccessfulSyncAt DateTime?
   updatedAt            DateTime     @updatedAt
   organization         Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
 
@@ -293,6 +294,7 @@ model Waba {
   qualityRating      String?
   messagingTier      String?
   verificationStatus String?
+  lastSuccessfulSyncAt DateTime?
   createdAt          DateTime         @default(now())
   updatedAt          DateTime         @updatedAt
   organization       Organization     @relation(fields: [organizationId], references: [id], onDelete: Cascade)
@@ -717,6 +719,7 @@ model AutomationExecution {
   startedAt      DateTime     @default(now()) @db.Timestamp(3)
   finishedAt     DateTime?    @db.Timestamp(3)
   durationMs     Int?
+  retrySafe      Boolean      @default(false)
   organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
   workflow       Workflow     @relation(fields: [workflowId], references: [id], onDelete: Cascade)
   conversation   Conversation @relation(fields: [conversationId], references: [id], onDelete: Cascade)

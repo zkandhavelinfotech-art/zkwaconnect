@@ -15,7 +15,7 @@ export async function GET(request: Request) {
     const executions = await prisma.automationExecution.findMany({
       where: { organizationId, ...(workflowId ? { workflowId } : {}) },
       orderBy: { startedAt: "desc" }, take: 100,
-      select: { id: true, workflowId: true, conversationId: true, triggerType: true, status: true, error: true, startedAt: true, finishedAt: true, durationMs: true,
+      select: { id: true, workflowId: true, conversationId: true, triggerType: true, status: true, error: true, startedAt: true, finishedAt: true, durationMs: true, retrySafe: true,
         workflow: { select: { name: true } },
         conversation: { select: { contact: { select: { name: true, phone: true } }, assignedUser: { select: { name: true } } } },
       },

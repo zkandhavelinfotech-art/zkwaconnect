@@ -9,7 +9,7 @@ export async function GET(request: Request) {
   const code = new URL(request.url).searchParams.get("code")?.trim().toUpperCase() || ""
   const row = /^DEL-[0-9A-F]{10}$/.test(code) ? await prisma.dataDeletionRequest.findUnique({ where: { code } }) : null
   if (!row) return NextResponse.json({ error: "No request found with that confirmation code." }, { status: 404 })
-  return NextResponse.json({ code: row.code, status: row.status, label: DELETION_STATUS[row.status] || row.status, createdAt: row.createdAt, completedAt: row.completedAt })
+  return NextResponse.json({ code: row.code, status: row.status, label: DELETION_STATUS[row.status] || row.status, note: row.note, createdAt: row.createdAt, completedAt: row.completedAt })
 }
 
 // Public request form (for people without an account, or who can't sign in).
@@ -20,7 +20,7 @@ export async function POST(request: Request) {
     await assertNotLocked(LIMITS.resetIp(ip))
     await recordFailure(LIMITS.resetIp(ip))
     const record = await createDeletionRequest({ source: "FORM", email: input.email, note: input.details })
-    return NextResponse.json({ ok: true, code: record.code, message: `Request received. Your confirmation code is ${record.code}. We will verify it's you by email and complete it within 30 days.` })
+    return NextResponse.json({ ok: true, code: record.code, message: `Request received. Your confirmation code is ${record.code}. Support must verify your identity and requested deletion scope before any workspace data is removed.` })
   } catch (error) {
     return NextResponse.json({ error: error instanceof z.ZodError ? error.issues[0]?.message : error instanceof Error ? error.message : "Failed" },
       { status: error instanceof ThrottleError ? 429 : 400 })
