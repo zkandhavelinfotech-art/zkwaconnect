@@ -45,7 +45,11 @@ jobs:
         env:
           PGPASSWORD: postgres
       - name: Create database at previous PostgreSQL schema
-        run: npx prisma db push --schema prisma/baselines/202612170001_schema.prisma --skip-generate
+        run: npx prisma db push --schema prisma/baselines/202612170001_schema.prisma
+        env:
+          DATABASE_URL: postgresql://postgres:postgres@localhost:5432/zkwa_upgrade?schema=public
+      - name: Restore current PostgreSQL client
+        run: npm run db:generate
         env:
           DATABASE_URL: postgresql://postgres:postgres@localhost:5432/zkwa_upgrade?schema=public
       - name: Upgrade previous PostgreSQL schema
@@ -87,9 +91,15 @@ jobs:
       - run: npm run test:db:smoke
       - run: npm run db:status
       - name: Create MySQL upgrade database
-        run: echo "CREATE DATABASE IF NOT EXISTS zkwa_upgrade" | npx prisma db execute --stdin --schema prisma/schema.mysql.prisma
+        run: mysql -h 127.0.0.1 -uroot -e "CREATE DATABASE IF NOT EXISTS zkwa_upgrade"
+        env:
+          MYSQL_PWD: root
       - name: Create database at previous MySQL schema
-        run: npx prisma db push --schema prisma/baselines/202612170001_schema.mysql.prisma --skip-generate
+        run: npx prisma db push --schema prisma/baselines/202612170001_schema.mysql.prisma
+        env:
+          DATABASE_URL: mysql://root:root@127.0.0.1:3306/zkwa_upgrade
+      - name: Restore current MySQL client
+        run: npm run db:generate
         env:
           DATABASE_URL: mysql://root:root@127.0.0.1:3306/zkwa_upgrade
       - name: Upgrade previous MySQL schema
