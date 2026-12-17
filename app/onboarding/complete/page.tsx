@@ -38,12 +38,13 @@ export default function OnboardingCompletePage() {
   return (
     <OnboardingShell step={3} title={complete ? "WhatsApp setup is complete" : "Finish connecting WhatsApp"}
       description={complete ? "Your verified business number is connected to this workspace." : "Complete the remaining steps before sending messages."}
-      badges={complete ? ["Official WhatsApp Business API", "Inbox live", "Ready for campaigns"] : []}
+      badges={complete ? ["Official WhatsApp Business API", "Business number verified"] : []}
       aside={complete ? <Card title="What to do next">
         <div style={{display:"grid",gap:10}}>
-          {[["/app/templates","📋","Pick a message template","Choose from the library and submit to Meta"],
+          {[["/app/settings?whatsappTest=1","💬","Send a test message","Confirm Meta accepts a message from your connected number"],
+            ["/app/templates","📋","Sync message templates","Refresh approved templates from Meta"],
             ["/app/automation","⚡","Build a chatbot","Auto-reply with menus, questions and handoff"],
-            ["/app/contacts","👥","Import your contacts","Upload a CSV and tag your audience"],
+            ["/app/contacts","👥","Import opted-in contacts","Import only contacts who agreed to receive WhatsApp messages"],
             ["/app/settings","⚙️","Complete your profile","Add About, address, website and category"]].map(([href,icon,title,body])=>
             <a key={href} href={href} style={{display:"flex",gap:12,alignItems:"flex-start",textDecoration:"none",color:"#0f172a",
               padding:12,border:"1px solid #e2e8f0",borderRadius:10}}>
@@ -55,7 +56,7 @@ export default function OnboardingCompletePage() {
       </Card> : undefined}>
       {error && <Notice>{error}</Notice>}
       {loading ? <p style={{fontSize:13,color:"#64748b"}}>Checking setup status…</p> : status && <>
-        {complete ? <Notice tone="success">Meta, WABA, and phone number are connected and verified.</Notice>
+        {complete ? <Notice tone="success">Meta, WABA, and phone number are connected and verified. Send a test message to confirm your first outbound request.</Notice>
           : <Notice tone="info">Setup is not complete yet. Continue from the first unfinished step.</Notice>}
         <div style={{border:"1px solid #e0e9e8",borderRadius:7,overflow:"hidden",marginBottom:22}}>
           {[
@@ -80,7 +81,7 @@ export default function OnboardingCompletePage() {
           ))}
         </div>
         {complete ? (
-          <a href="/app/dashboard" style={primaryButton}>Open dashboard →</a>
+          <a href="/app/settings?whatsappTest=1" style={primaryButton}>Send your first test message →</a>
         ) : (
           <a href={nextPath} style={primaryButton}>Continue setup →</a>
         )}

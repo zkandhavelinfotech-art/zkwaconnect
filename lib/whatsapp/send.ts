@@ -2,7 +2,7 @@ import { Prisma } from "@/generated/prisma/client"
 import { assertCanSend } from "@/lib/billing/limits"
 import { chargeTemplateMessage, refundCharge, serviceWindowOpen } from "@/lib/billing/messaging"
 import { prisma } from "@/lib/db/prisma"
-import { metaGraph } from "@/lib/meta/graph"
+import { metaGraph, MetaApiError } from "@/lib/meta/graph"
 
 export type OutboundPayload =
   | { type:"text"; text:{ preview_url:boolean; body:string } }
@@ -16,6 +16,14 @@ type SendTarget = {
   to:string
   conversationId:string
   senderUserId?:string
+}
+
+export class UncertainMessageDeliveryError extends Error {
+  readonly status = 502
+  constructor() {
+    super("WhatsApp did not confirm the send response. Check the conversation or WhatsApp Manager before sending again; this message was not automatically retried.")
+    this.name = "UncertainMessageDeliveryError"
+  }
 }
 
 // Sends a WhatsApp message and records it in the conversation.
@@ -38,7 +46,11 @@ export async function sendAndRecord(target:SendTarget,payload:OutboundPayload,su
       body:JSON.stringify({messaging_product:"whatsapp",recipient_type:"individual",to:target.to,...payload}),
     })
   }catch(error){
-    await refundCharge(charge)
+    // Explicit API rejection means no message was accepted. A timeout, network
+    // failure, or server error can lose the response after acceptance, so retain
+    // the debit and require a delivery check before the user manually retries.
+    if (error instanceof MetaApiError && error.httpStatus < 500) await refundCharge(charge)
+    else throw new UncertainMessageDeliveryError()
     throw error
   }
   await prisma.message.create({data:{

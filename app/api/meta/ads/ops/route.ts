@@ -5,6 +5,7 @@ import { getSession } from "@/lib/auth/session"
 import { getOnboardingOrganizationId, getMetaAccessToken } from "@/lib/onboarding/context"
 import { getScopedAdAccounts } from "@/lib/meta/ad-account-scope"
 import { metaGraph } from "@/lib/meta/graph"
+import { approvalMatchesAccount } from "@/lib/meta/ads-approvals"
 
 export const runtime = "nodejs"
 
@@ -34,7 +35,8 @@ async function context() {
   const session = await getSession()
   const live = await metaGraph<Edge<Account>>(`me/adaccounts?fields=${accountFields}&limit=100`, accessToken)
   const { accounts } = await getScopedAdAccounts(organizationId, live.data, session?.user)
-  return { organizationId, accessToken, accounts }
+  if (!session?.user.id) throw Object.assign(new Error("Sign in to continue."), { status: 401 })
+  return { organizationId, accessToken, accounts, userId: session.user.id }
 }
 function asMoney(value?: string) { return Number(value || 0) / 100 }
 async function scopedAccount(accountId: string, ctx: Awaited<ReturnType<typeof context>>) {
@@ -48,10 +50,11 @@ export async function GET(request: NextRequest) {
     const ctx = await context()
     const accountId = request.nextUrl.searchParams.get("adAccountId") || ctx.accounts[0]?.id
     if (!accountId) return NextResponse.json({ error: "No Meta ad account is assigned to this workspace." }, { status: 409 })
-    const [account, permissions, pixels, creatives, approvals, rules, sync] = await Promise.all([
+    const [account, permissions, pixels, campaigns, creatives, approvals, rules, sync] = await Promise.all([
       scopedAccount(accountId, ctx),
       metaGraph<Edge<{ permission: string; status: string }>>("me/permissions", ctx.accessToken).catch(() => ({ data: [] })),
       metaGraph<Edge<{ id: string; name?: string }>>(`${accountId}/adspixels?fields=id,name&limit=100`, ctx.accessToken).catch(() => ({ data: [] })),
+      metaGraph<Edge<{ id: string; name?: string; status?: string; effective_status?: string }>>(`${accountId}/campaigns?fields=id,name,status,effective_status&limit=100`, ctx.accessToken).catch(() => ({ data: [] })),
       read<any[]>(ctx.organizationId, "creatives", []),
       read<Record<string, any>>(ctx.organizationId, "approvals", {}),
       read<any[]>(ctx.organizationId, "budget_rules", []),
@@ -69,10 +72,11 @@ export async function GET(request: NextRequest) {
       permissionHealthy: missingPermissions.length === 0,
       canPublish: account.account_status === 1 && fundingConfigured && missingPermissions.length === 0 && !(spendCap > 0 && spent >= spendCap),
     }
+    const accountApprovals = Object.fromEntries(Object.entries(approvals).filter(([, approval]) => approval?.adAccountId === accountId))
     return NextResponse.json({
-      ok: true, account, eligibility, missingPermissions, pixels,
+      ok: true, account, eligibility, missingPermissions, pixels, campaigns: campaigns.data,
       creatives: creatives.filter(item => item.adAccountId === accountId),
-      approvals, rules: rules.filter(item => item.adAccountId === accountId),
+      approvals: accountApprovals, rules: rules.filter(item => item.adAccountId === accountId),
       insights: sync[accountId] || null,
       generatedAt: new Date().toISOString(),
     })
@@ -86,11 +90,11 @@ const creativeSchema = z.object({ name: z.string().trim().min(2).max(120), forma
 const ruleSchema = z.object({ id: z.string().optional(), adAccountId: z.string().regex(/^act_\d+$/), name: z.string().trim().min(3).max(120), metric: z.enum(["SPEND", "CPA", "ROAS", "FREQUENCY"]), operator: z.enum(["GT", "GTE", "LT", "LTE"]), threshold: z.number().positive(), action: z.enum(["PAUSE", "ALERT"]), campaignId: z.string().regex(/^\d+$/).optional(), enabled: z.boolean().default(true) })
 const inputSchema = z.discriminatedUnion("action", [
   z.object({ action: z.literal("save_creative"), adAccountId: z.string().regex(/^act_\d+$/), creative: creativeSchema }),
-  z.object({ action: z.literal("delete_creative"), creativeId: z.string().min(1) }),
-  z.object({ action: z.literal("approve_campaign"), campaignId: z.string().regex(/^\d+$/), note: z.string().max(500).optional() }),
+  z.object({ action: z.literal("delete_creative"), adAccountId: z.string().regex(/^act_\d+$/), creativeId: z.string().min(1) }),
+  z.object({ action: z.literal("approve_campaign"), adAccountId: z.string().regex(/^act_\d+$/), campaignId: z.string().regex(/^\d+$/), note: z.string().max(500).optional() }),
   z.object({ action: z.literal("save_budget_rule"), rule: ruleSchema }),
-  z.object({ action: z.literal("delete_budget_rule"), ruleId: z.string().min(1) }),
-  z.object({ action: z.literal("set_lifecycle"), adAccountId: z.string().regex(/^act_\d+$/), campaignId: z.string().regex(/^\d+$/), status: z.enum(["ACTIVE", "PAUSED", "ARCHIVED"]), requireApproval: z.boolean().optional().default(true) }),
+  z.object({ action: z.literal("delete_budget_rule"), adAccountId: z.string().regex(/^act_\d+$/), ruleId: z.string().min(1) }),
+  z.object({ action: z.literal("set_lifecycle"), adAccountId: z.string().regex(/^act_\d+$/), campaignId: z.string().regex(/^\d+$/), status: z.enum(["ACTIVE", "PAUSED", "ARCHIVED"]) }),
   z.object({ action: z.literal("sync_insights"), adAccountId: z.string().regex(/^act_\d+$/), after: z.string().optional() }),
 ])
 
@@ -106,14 +110,21 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ ok: true, creative })
     }
     if (input.action === "delete_creative") {
+      await scopedAccount(input.adAccountId, ctx)
       const all = await read<any[]>(ctx.organizationId, "creatives", [])
-      await write(ctx.organizationId, "creatives", all.filter(item => item.id !== input.creativeId))
+      await write(ctx.organizationId, "creatives", all.filter(item => !(item.id === input.creativeId && item.adAccountId === input.adAccountId)))
       return NextResponse.json({ ok: true })
     }
     if (input.action === "approve_campaign") {
+      const account = await scopedAccount(input.adAccountId, ctx)
+      const campaign = await metaGraph<{ id: string; account_id?: string }>(`${input.campaignId}?fields=id,account_id`, ctx.accessToken)
+      const normalize = (value?: string) => String(value || "").replace(/^act_/, "")
+      if (normalize(campaign.account_id) !== normalize(account.id)) throw Object.assign(new Error("This campaign does not belong to the selected workspace ad account."), { status: 403 })
       const approvals = await read<Record<string, any>>(ctx.organizationId, "approvals", {})
-      approvals[input.campaignId] = { approvedAt: new Date().toISOString(), approvedBy: "workspace-manager", note: input.note || null }
+      approvals[input.campaignId] = { adAccountId: input.adAccountId, approvedAt: new Date().toISOString(), approvedBy: ctx.userId, note: input.note || null }
       await write(ctx.organizationId, "approvals", approvals)
+      await prisma.auditLog.create({ data: { organizationId: ctx.organizationId, action: "META_AD_CAMPAIGN_APPROVED", resource: "Campaign", resourceId: input.campaignId,
+        actorType: "USER", userId: ctx.userId, metadata: { adAccountId: input.adAccountId, note: input.note || null } } })
       return NextResponse.json({ ok: true, approval: approvals[input.campaignId] })
     }
     if (input.action === "save_budget_rule") {
@@ -124,8 +135,9 @@ export async function POST(request: NextRequest) {
       await write(ctx.organizationId, "budget_rules", rules); return NextResponse.json({ ok: true, rule })
     }
     if (input.action === "delete_budget_rule") {
+      await scopedAccount(input.adAccountId, ctx)
       const rules = await read<any[]>(ctx.organizationId, "budget_rules", [])
-      await write(ctx.organizationId, "budget_rules", rules.filter(item => item.id !== input.ruleId)); return NextResponse.json({ ok: true })
+      await write(ctx.organizationId, "budget_rules", rules.filter(item => !(item.id === input.ruleId && item.adAccountId === input.adAccountId))); return NextResponse.json({ ok: true })
     }
     if (input.action === "set_lifecycle") {
       const account = await scopedAccount(input.adAccountId, ctx)
@@ -134,7 +146,7 @@ export async function POST(request: NextRequest) {
       if (normalize(campaign.account_id) !== normalize(account.id)) throw Object.assign(new Error("This campaign does not belong to the selected workspace ad account."), { status: 403 })
       if (input.status === "ACTIVE") {
         const approvals = await read<Record<string, any>>(ctx.organizationId, "approvals", {})
-        if (input.requireApproval && !approvals[input.campaignId]) return NextResponse.json({ error: "Approve this campaign in ZKWAConnect before activating spend." }, { status: 409 })
+        if (!approvalMatchesAccount(approvals[input.campaignId], input.adAccountId)) return NextResponse.json({ error: "Approve this campaign for the selected ad account before activating spend." }, { status: 409 })
         const cap = asMoney(account.spend_cap), spent = asMoney(account.amount_spent)
         const fundingReady = Boolean(account.funding_source_details?.id || account.funding_source_details?.display_string || Number(account.balance || 0) > 0)
         if (account.account_status !== 1 || !fundingReady || (cap > 0 && spent >= cap)) return NextResponse.json({ error: "Ad account is not eligible to activate: check status, funding, and spend cap." }, { status: 409 })

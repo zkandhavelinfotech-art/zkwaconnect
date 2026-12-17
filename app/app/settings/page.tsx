@@ -173,6 +173,16 @@ export default function SettingsPage() {
 
       {/* SECONDARY OPERATIONAL TILES: PLAN USAGE & DEVELOPER API */}
       <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(320px, 1fr))", gap: 18 }}>
+        <section style={{ ...card, borderTop: "3px solid #7c3aed" }}>
+          <h2 style={cardHead}>Privacy &amp; data portability</h2>
+          <p style={{ fontSize: 12, color: "#64748b", margin: "0 0 12px" }}>
+            Download this workspace’s contacts, consent state, tags, and custom contact data as CSV. The export is limited to your current workspace and recorded in its audit log.
+          </p>
+          {data?.canEdit && <a href="/api/app/data-export/contacts" style={{ display: "inline-block", background: "#6d28d9", color: "#fff", textDecoration: "none", borderRadius: 8, padding: "8px 14px", fontSize: 12, fontWeight: 700 }}>
+            Download contacts CSV ↓
+          </a>}
+        </section>
+
         {/* PLAN & USAGE */}
         <section style={{ ...card, borderTop: "3px solid #16a34a" }}>
           <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", marginBottom: 10 }}>

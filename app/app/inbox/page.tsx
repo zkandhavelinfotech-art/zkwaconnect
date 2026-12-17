@@ -27,7 +27,7 @@ type Detail = {
     phoneNumber:{phoneNumber:string;displayName:string|null}|null
     messages:Message[]
   }
-  windowOpen:boolean; windowEndsAt:string|null
+  windowOpen:boolean; windowEndsAt:string|null; responseMetric?:{inboundAt:string|null;responseAt:string|null;waitingMs:number|null}
   templates:{id:string;name:string;language:string;content:string|null;components?:any;mediaAssets?:any}[]
   quickReplies:QuickReply[]; adReferral:AdReferral|null
 }
@@ -43,6 +43,14 @@ const TYPE_LABEL:Record<string,string> = {IMAGE:"📷 Photo",VIDEO:"🎥 Video",
   LOCATION:"📍 Location",REQUEST_WELCOME:"👋 Opened the chat for the first time",CONTACTS:"👤 Contact card",REACTION:"Reaction",UNSUPPORTED:"Unsupported message"}
 
 function initials(name:string|null,phone:string){ return (name||phone).replace(/[^\p{L}\p{N} ]/gu,"").split(" ").filter(Boolean).slice(0,2).map(part=>part[0]).join("").toUpperCase()||"#" }
+function durationLabel(milliseconds:number|null|undefined){
+  if(milliseconds==null)return "No customer message yet"
+  const minutes=Math.floor(milliseconds/60_000)
+  if(minutes<1)return "under 1 min"
+  if(minutes<60)return `${minutes} min`
+  const hours=Math.floor(minutes/60), remainder=minutes%60
+  return remainder?`${hours}h ${remainder}m`:`${hours}h`
+}
 function colorFor(id:string){ let hash=0;for(const char of id)hash=(hash*31+char.charCodeAt(0))|0;return COLORS[Math.abs(hash)%COLORS.length] }
 function preview(message?:{content:string|null;type:string;direction:string}){
   if(!message)return "No messages yet"
@@ -113,10 +121,13 @@ export default function InboxPage() {
   const fileRef = useRef<HTMLInputElement>(null)
   const endRef = useRef<HTMLDivElement>(null)
   const lastMessageId = useRef("")
+  const inboxBootstrapped = useRef(false)
+  const detailBootstrappedFor = useRef<string|null>(null)
 
   const loadList = useCallback(async()=>{
     const params = new URLSearchParams({
       status, q:query,
+      ...(!inboxBootstrapped.current?{}:{bootstrap:"0"}),
       ...(mine?{mine:"1"}:{}),
       ...(selectedPhoneId&&selectedPhoneId!=="ALL"?{phoneNumberId:selectedPhoneId}:{})
     })
@@ -129,13 +140,16 @@ export default function InboxPage() {
     if(body.me)setCurrentUserId(body.me)
     if(body.phoneNumbers)setPhoneNumbers(body.phoneNumbers)
     if(body.templates)setAvailableTemplates(body.templates)
+    inboxBootstrapped.current = true
   },[status,query,mine,selectedPhoneId])
 
   const loadDetail = useCallback(async(id:string)=>{
-    const response = await fetch(`/api/inbox?conversationId=${encodeURIComponent(id)}`)
+    const refreshing = detailBootstrappedFor.current === id
+    const response = await fetch(`/api/inbox?conversationId=${encodeURIComponent(id)}${refreshing?"&refresh=1":""}`)
     const body = await response.json()
     if(!response.ok)throw new Error(body.error||"Could not load conversation.")
-    setDetail(body)
+    detailBootstrappedFor.current = id
+    setDetail(current => current?.conversation.id === id ? { ...current, ...body } : body)
   },[])
 
   useEffect(()=>{const timer = setTimeout(()=>setQuery(search.trim()),300);return ()=>clearTimeout(timer)},[search])
@@ -503,6 +517,9 @@ export default function InboxPage() {
               )}
               {detail.adReferral&&<div title={detail.adReferral.body||""} style={{display:"inline-block",marginTop:3,fontSize:10,fontWeight:700,color:"#1d4ed8",background:"#eff6ff",borderRadius:10,padding:"2px 8px"}}>
                 📣 From {detail.adReferral.sourceType==="ad"?"ad":"post"}{detail.adReferral.headline?`: ${detail.adReferral.headline}`:""}</div>}
+              {detail.responseMetric?.inboundAt&&<div title="Measured from the latest customer message to the first agent reply" style={{display:"inline-flex",alignItems:"center",gap:4,marginTop:4,marginLeft:5,fontSize:10,fontWeight:700,color:detail.responseMetric.responseAt?"#166534":"#92400e",background:detail.responseMetric.responseAt?"#f0fdf4":"#fffbeb",borderRadius:10,padding:"2px 8px"}}>
+                {detail.responseMetric.responseAt?`First reply ${durationLabel(detail.responseMetric.waitingMs)} after customer message`:`Waiting ${durationLabel(detail.responseMetric.waitingMs)} for reply`}
+              </div>}
             </div>
             <div style={{marginLeft:"auto",display:"flex",gap:6,flexWrap:"wrap",alignItems:"center"}}>
               {conversation.channel!=="INSTAGRAM"&&<a href={`/app/calls?contact=${contact!.id}`} title="WhatsApp call" aria-label="WhatsApp call"

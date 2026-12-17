@@ -9,6 +9,8 @@ import { resolveWorkspaceBusinessId, workspacePageIds } from "@/lib/meta/workspa
 import { getWorkspaceDefaultMetaAssets } from "@/lib/meta/workspace-default-assets"
 import { metaGraph, metaGraphAll } from "@/lib/meta/graph"
 import { toMinorUnits } from "@/lib/meta/ads"
+import { getOrganizationPixelId } from "@/lib/meta/capi"
+import { isCancelledOrder, isRevenueOrder } from "@/lib/meta/attribution"
 
 export const runtime = "nodejs"
 
@@ -407,11 +409,12 @@ export async function GET(request: Request) {
         if (!order.contactId) continue
         const refs = contactToReferralsMap.get(order.contactId)
         if (refs && refs.length > 0) {
-          const isMatch = refs.some(r => {
-            const refId = r.sourceId?.trim()
-            return Boolean(refId && (refId === campIdStr || campAdIds.has(refId)))
-          })
-          if (isMatch) {
+          // Attribute each sale to the most recent referral before the order;
+          // older ad clicks must not claim a later sale as well.
+          const lastTouch = refs.find(referral => referral.createdAt <= order.createdAt)
+          const refId = lastTouch?.sourceId?.trim()
+          const isMatch = Boolean(refId && (refId === campIdStr || campAdIds.has(refId)))
+          if (isMatch && isRevenueOrder(order.status) && !isCancelledOrder(order.status)) {
             campaignRevenue += Number(order.total) || 0
             campaignOrderCount++
           }
@@ -437,14 +440,32 @@ export async function GET(request: Request) {
     })
 
     const blendedMultiplier = totalSpend > 0 ? (totalAttributedRevenue / totalSpend) : 0
+    const [pixelId, capiAccessToken, capiSetting] = await Promise.all([
+      getOrganizationPixelId(organizationId),
+      getMetaAccessToken(organizationId).catch(() => null),
+      prisma.platformSetting.findUnique({ where: { key: `meta_capi_logs_${organizationId}` }, select: { value: true } }),
+    ])
+    let capiLogs: Array<Record<string, unknown>> = []
+    try {
+      const value = capiSetting?.value
+      const parsed = typeof value === "string" ? JSON.parse(value) : value
+      if (Array.isArray(parsed)) capiLogs = parsed.filter(item => item && typeof item === "object") as Array<Record<string, unknown>>
+    } catch { capiLogs = [] }
+    const lastSuccessfulCapiEvent = capiLogs.find(item => item.status === "SUCCESS")
+    const ctwaAttributedEvents = capiLogs.filter(item => item.status === "SUCCESS" && item.eventName === "Purchase" && item.hasCtwaClid === true
+      && !(typeof item.eventId === "string" && item.eventId.startsWith("test_capi_"))).length
     const closedLoopSummary = {
       totalSpend,
       totalRevenue: totalAttributedRevenue,
       totalOrders: totalAttributedOrders,
       blendedRoas: `${blendedMultiplier.toFixed(2)}x`,
       currency: adAccount?.currency || "INR",
-      capiLiveSync: true,
-      lastEventSentAt: new Date().toISOString(),
+      capiReady: Boolean(pixelId && capiAccessToken),
+      pixelId,
+      successfulCapiEvents: capiLogs.filter(item => item.status === "SUCCESS").length,
+      failedCapiEvents: capiLogs.filter(item => item.status === "FAILED").length,
+      ctwaAttributedEvents,
+      lastEventSentAt: typeof lastSuccessfulCapiEvent?.timestamp === "string" ? lastSuccessfulCapiEvent.timestamp : null,
     }
 
     return NextResponse.json({

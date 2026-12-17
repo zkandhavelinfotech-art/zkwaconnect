@@ -1,6 +1,6 @@
 import { MetaApiError } from "@/lib/meta/graph"
 
-export type FailureKind = "retry" | "permanent" | "pause" | "opted_out"
+export type FailureKind = "retry" | "permanent" | "pause" | "opted_out" | "uncertain"
 
 // WhatsApp Cloud API error codes: https://developers.facebook.com/docs/whatsapp/cloud-api/support/error-codes
 const RETRY = new Set([1, 2, 4, 17, 341, 80007, 130429, 131000, 131016, 131056, 133004])
@@ -16,11 +16,14 @@ export function classifyFailure(error: unknown): { kind: FailureKind; code: stri
     const message = [error.message, error.details].filter(Boolean).join(" — ").slice(0, 500)
     if (code !== null && OPTED_OUT.has(code)) return { kind: "opted_out", code: String(code), message }
     if (code !== null && PAUSE.has(code)) return { kind: "pause", code: String(code), message }
-    if ((code !== null && RETRY.has(code)) || error.httpStatus >= 500) return { kind: "retry", code: code === null ? null : String(code), message }
+    if (code !== null && RETRY.has(code)) return { kind: "retry", code: String(code), message }
+    // A transport/server timeout may happen after Meta accepted the request. Replaying
+    // such a POST can create a duplicate, so leave it for a human to verify.
+    if (error.httpStatus >= 500) return { kind: "uncertain", code: code === null ? null : String(code), message }
     return { kind: "permanent", code: code === null ? null : String(code), message }
   }
-  // Network errors, timeouts: try again later.
-  return { kind: "retry", code: null, message: error instanceof Error ? error.message.slice(0, 500) : "Network error" }
+  // The client cannot know whether Meta received a request whose response was lost.
+  return { kind: "uncertain", code: null, message: error instanceof Error ? error.message.slice(0, 500) : "Network error" }
 }
 
 // Failures worth retrying from the report (not: not on WhatsApp, opted out, invalid number).

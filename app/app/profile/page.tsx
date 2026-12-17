@@ -18,6 +18,36 @@ function Message({ value }: { value: { ok: boolean; text: string } | null }) {
 }
 
 type DeviceSession = { id: string; current: boolean; createdAt: string; lastSeenAt: string; expiresAt: string }
+type RegionalPreferences = { country:string;currency:string;locale:string;timezone:string }
+
+function RegionalSettings() {
+  const [value,setValue]=useState<RegionalPreferences|null>(null)
+  const [canEdit,setCanEdit]=useState(false)
+  const [busy,setBusy]=useState(false)
+  const [message,setMessage]=useState<{ok:boolean;text:string}|null>(null)
+  useEffect(()=>{fetch("/api/app/org/regional-preferences").then(async response=>{const body=await response.json();if(!response.ok)throw new Error(body.error);setValue(body.preferences);setCanEdit(Boolean(body.canEdit))}).catch(error=>setMessage({ok:false,text:error instanceof Error?error.message:"Could not load workspace regional settings."}))},[])
+  async function save(event:React.FormEvent){event.preventDefault();if(!value)return;setBusy(true);setMessage(null)
+    try{const response=await fetch("/api/app/org/regional-preferences",{method:"PATCH",headers:{"Content-Type":"application/json"},body:JSON.stringify(value)});const body=await response.json();if(!response.ok)throw new Error(body.error||"Could not save preferences.");setValue(body.preferences);setMessage({ok:true,text:body.message})}
+    catch(error){setMessage({ok:false,text:error instanceof Error?error.message:"Could not save preferences."})}finally{setBusy(false)}}
+  const selectStyle={...field} as React.CSSProperties
+  let preview="Enter a valid locale, currency, and time zone to preview formats."
+  if(value)try{preview=`${new Intl.NumberFormat(value.locale,{style:"currency",currency:value.currency}).format(1234.56)} · ${new Intl.DateTimeFormat(value.locale,{dateStyle:"medium",timeStyle:"short",timeZone:value.timezone}).format(new Date())}`}catch{}
+  return <section style={card}>
+    <h2 style={{fontFamily:"Sora,sans-serif",fontSize:16,margin:"0 0 5px"}}>Workspace region &amp; formats</h2>
+    <p style={{fontSize:12,color:"#64748b",margin:"0 0 12px"}}>Set the defaults used for currency, dates, and regional business operations. This does not change the display currency of connected advertising accounts.</p>
+    {!value?<span style={{fontSize:12,color:"#64748b"}}>Loading preferences…</span>:<form onSubmit={save}>
+      <label style={label}>Country or region (ISO 3166-1 alpha-2)<input disabled={!canEdit} required pattern="[A-Z]{2}" maxLength={2} value={value.country} onChange={e=>setValue({...value!,country:e.target.value.toUpperCase()})} style={selectStyle} /></label>
+      <label style={label}>Workspace locale (BCP 47)<input disabled={!canEdit} required list="workspace-locales" maxLength={20} value={value.locale} onChange={e=>setValue({...value!,locale:e.target.value})} style={selectStyle} /><datalist id="workspace-locales">{["en-IN","hi-IN","en-US","en-GB","ar-AE","fr-FR","de-DE","es-ES","pt-BR","ja-JP","zh-CN","id-ID"].map(locale=><option key={locale} value={locale}/>)}</datalist></label>
+      <label style={label}>Default currency (ISO 4217)<input disabled={!canEdit} required list="workspace-currencies" pattern="[A-Z]{3}" maxLength={3} value={value.currency} onChange={e=>setValue({...value!,currency:e.target.value.toUpperCase()})} style={selectStyle} /><datalist id="workspace-currencies">{["INR","USD","GBP","EUR","AED","SGD","AUD","CAD","BRL","JPY","CNY","IDR","SAR","ZAR","NZD","CHF"].map(currency=><option key={currency} value={currency}/>)}</datalist></label>
+      <label style={label}>Time zone (IANA)<input disabled={!canEdit} required list="workspace-timezones" maxLength={64} value={value.timezone} onChange={e=>setValue({...value!,timezone:e.target.value})} style={selectStyle} /><datalist id="workspace-timezones">{["Asia/Kolkata","Asia/Dubai","Asia/Singapore","Australia/Sydney","Europe/London","Europe/Berlin","Europe/Paris","America/Toronto","America/New_York","America/Los_Angeles","America/Sao_Paulo","Pacific/Auckland","UTC"].map(zone=><option key={zone} value={zone}/>)}</datalist></label>
+      <div style={{fontSize:12,color:"#475569",background:"#f8fafc",padding:10,borderRadius:7,marginTop:12}}>Preview: {preview}</div>
+      {canEdit&&<button type="submit" disabled={busy} style={button}>{busy?"Saving…":"Save regional settings"}</button>}
+      {!canEdit&&<p style={{fontSize:12,color:"#64748b"}}>Ask a workspace owner, admin, or manager to change these settings.</p>}
+      <Message value={message}/>
+    </form>}
+  </section>
+}
+
 function SessionSettings() {
   const [sessions, setSessions] = useState<DeviceSession[]>([])
   const [message, setMessage] = useState("")
@@ -36,6 +66,15 @@ function SessionSettings() {
     </div>)}
     {sessions.some(item => !item.current) && <button type="button" onClick={() => revoke({ allOther: true })} style={{ ...button, marginTop: 10, background: "#7f1d1d" }}>Sign out other devices</button>}
     {message && <p role="status" style={{ fontSize: 12, color: "#475569", margin: "10px 0 0" }}>{message}</p>}
+  </section>
+}
+
+function DataPortability() {
+  return <section style={card}>
+    <h2 style={{ fontFamily: "Sora,sans-serif", fontSize: 16, margin: 0 }}>Your workspace data</h2>
+    <p style={{ fontSize: 12, color: "#64748b", margin: "5px 0 12px" }}>Export contacts, conversations, message status history, and campaign summaries in a tenant-scoped stream.</p>
+    <a href="/api/app/data-export" style={{ ...button, display: "inline-block", textDecoration: "none", marginTop: 0 }}>Download workspace export</a>
+    <p style={{ fontSize: 12, color: "#64748b", margin: "12px 0 0" }}>To request account data deletion, follow the <a href="/data-deletion" style={{ color: "#075e54", fontWeight: 700 }}>data deletion instructions</a>. Deletion requests are verified and handled by support.</p>
   </section>
 }
 
@@ -102,6 +141,8 @@ export default function ProfilePage() {
       </form>
 
       <div style={{ display: "grid", gap: 16 }}>
+        <RegionalSettings />
+        <DataPortability />
         <form onSubmit={changePassword} style={card}>
           <h2 style={{ fontFamily: "Sora,sans-serif", fontSize: 16, margin: 0 }}>Change password</h2>
           <label style={label} htmlFor="current">Current password</label>

@@ -1,16 +1,16 @@
-import { Prisma } from "@/generated/prisma/client"
 import { hasFeature } from "@/lib/billing/limits"
 import { lockedError } from "@/lib/billing/plans"
 import { buildTemplateMessage, trackedButtonComponents } from "@/lib/whatsapp/template-media"
 import { assertCanSend, PlanLimitError } from "@/lib/billing/limits"
-import { chargeTemplateMessage, InsufficientBalanceError, refundCharge, serviceWindowOpen } from "@/lib/billing/messaging"
-import { isMysqlDatabase, prisma } from "@/lib/db/prisma"
+import { chargeTemplateMessage, InsufficientBalanceError, MessagingRateCardNotReviewedError, refundCharge, serviceWindowOpen } from "@/lib/billing/messaging"
+import { prisma } from "@/lib/db/prisma"
 import { metaGraph } from "@/lib/meta/graph"
 import { getMetaAccessToken } from "@/lib/onboarding/context"
 import { findOrCreateConversation } from "@/lib/whatsapp/conversation"
 import { materializeRecipients } from "./audience"
 import { classifyFailure, MAX_ATTEMPTS, RETRY_DELAYS_MS } from "./errors"
 import { evaluatePhoneThrottle, sleepJitter } from "./throttle"
+import { claimCampaignRecipients, type ClaimedRecipient } from "./claims"
 
 // Broadcast sender. Each tick: start due scheduled campaigns, then send up to CAMPAIGN_SEND_RATE
 // messages (per second) shared across running campaigns. Recipients are claimed with
@@ -25,7 +25,6 @@ export function sendRatePerSecond() {
   return Number.isFinite(rate) ? Math.min(Math.max(Math.round(rate), 1), 80) : 20
 }
 
-type Claimed = { id: string; phone: string; contactId: string | null; variables: Prisma.JsonValue; attempts: number }
 type Context = { token: string; metaPhoneNumberId: string; phoneNumberId: string; organizationId: string; content: string
   templateId: string; templateName: string; category: string | null; marketingEndpoint: boolean; template: Parameters<typeof trackedButtonComponents>[0]; base: { name: string; language: { code: string }; components?: Record<string, unknown>[] } }
 
@@ -70,36 +69,6 @@ export async function startDueCampaigns(now = new Date()) {
   return due.length
 }
 
-async function claimBatch(campaignId: string, limit: number): Promise<Claimed[]> {
-  if (isMysqlDatabase()) {
-    const queued = await prisma.campaignRecipient.findMany({
-      where: { campaignId, status: "QUEUED", nextAttemptAt: { lte: new Date() } },
-      orderBy: [{ createdAt: "asc" }, { id: "asc" }],
-      take: limit,
-      select: { id: true, phone: true, contactId: true, variables: true, attempts: true }
-    })
-    if (!queued.length) return []
-    const claimed: Claimed[] = []
-    for (const recipient of queued) {
-      const lock = await prisma.campaignRecipient.updateMany({
-        where: { id: recipient.id, status: "QUEUED" },
-        data: { status: "SENDING", lockedAt: new Date(), updatedAt: new Date() },
-      })
-      if (lock.count === 1) claimed.push(recipient as Claimed)
-    }
-    return claimed
-  }
-
-  return prisma.$queryRaw<Claimed[]>`
-    UPDATE campaign_recipients SET status = 'SENDING', "lockedAt" = now(), "updatedAt" = now()
-    WHERE id IN (
-      SELECT id FROM campaign_recipients
-      WHERE "campaignId" = ${campaignId} AND status = 'QUEUED' AND "nextAttemptAt" <= now()
-      ORDER BY "createdAt", id LIMIT ${limit}
-      FOR UPDATE SKIP LOCKED)
-    RETURNING id, phone, "contactId", variables, attempts`
-}
-
 async function releaseClaims(ids: string[]) {
   if (ids.length) await prisma.campaignRecipient.updateMany({ where: { id: { in: ids }, status: "SENDING" }, data: { status: "QUEUED", lockedAt: null } })
 }
@@ -132,7 +101,7 @@ async function prepare(campaignId: string): Promise<Context | string> {
   }
 }
 
-async function withTrackedButtons(context: Context, campaignId: string, recipient: Claimed, message: Context["base"]) {
+async function withTrackedButtons(context: Context, campaignId: string, recipient: ClaimedRecipient, message: Context["base"]) {
   const extra = await trackedButtonComponents(context.template, { organizationId: context.organizationId, campaignId, recipientId: recipient.id, contactId: recipient.contactId || undefined })
   return extra.length ? { ...message, components: [...(message.components || []), ...extra] } : message
 }
@@ -150,7 +119,7 @@ function fill(content: string, values: string[]) {
   return content.replace(/\{\{(\d+)\}\}/g, (match, number) => values[Number(number) - 1] ?? match)
 }
 
-async function sendOne(campaignId: string, context: Context, recipient: Claimed): Promise<string | null> {
+async function sendOne(campaignId: string, context: Context, recipient: ClaimedRecipient): Promise<string | null> {
   const values = Array.isArray(recipient.variables) ? recipient.variables.map(String) : []
   const now = new Date()
   let messageId: string | undefined
@@ -166,7 +135,7 @@ async function sendOne(campaignId: string, context: Context, recipient: Claimed)
     charge = await chargeTemplateMessage({ organizationId: context.organizationId, category: context.category, inServiceWindow: inWindow,
       campaignId, reason: `Broadcast “${context.templateName}” to +${recipient.phone}` })
   } catch (error) {
-    if (error instanceof InsufficientBalanceError || error instanceof PlanLimitError) { await releaseClaims([recipient.id]); return error.message }
+    if (error instanceof InsufficientBalanceError || error instanceof MessagingRateCardNotReviewedError || error instanceof PlanLimitError) { await releaseClaims([recipient.id]); return error.message }
     throw error
   }
   try {
@@ -180,8 +149,15 @@ async function sendOne(campaignId: string, context: Context, recipient: Claimed)
     })
     messageId = result.messages?.[0]?.id
   } catch (error) {
-    await refundCharge(charge)
     const failure = classifyFailure(error)
+    if (failure.kind !== "uncertain") await refundCharge(charge)
+    if (failure.kind === "uncertain") {
+      await prisma.campaignRecipient.update({ where: { id: recipient.id }, data: {
+        status: "FAILED", attempts: recipient.attempts + 1, lockedAt: null, errorCode: "DELIVERY_UNCERTAIN",
+        errorMessage: `Delivery status could not be confirmed. Verify in WhatsApp Manager before retrying. ${failure.message}`.slice(0, 500), failedAt: now,
+      } })
+      return `A delivery response was lost for +${recipient.phone}. The recipient was stopped to prevent an automatic duplicate; verify delivery before retrying.`
+    }
     if (failure.kind === "pause") {
       await releaseClaims([recipient.id])
       return `${failure.message}${failure.code ? ` (code ${failure.code})` : ""}`
@@ -234,7 +210,7 @@ async function runCampaign(campaignId: string, budget: number) {
   }
 
   const effectiveBudget = Math.min(budget, throttle.batchSize)
-  const claimed = await claimBatch(campaignId, effectiveBudget)
+  const claimed = await claimCampaignRecipients(campaignId, effectiveBudget)
   if (!claimed.length) {
     await finishIfDone(campaignId)
     return 0
@@ -259,8 +235,20 @@ async function runCampaign(campaignId: string, budget: number) {
 // One pass of the sender. Returns true when there was work, so the loop can idle otherwise.
 export async function tickCampaigns() {
   const started = await startDueCampaigns()
-  await prisma.campaignRecipient.updateMany({ where: { status: "SENDING", lockedAt: { lt: new Date(Date.now() - STALE_LOCK_MS) } },
-    data: { status: "QUEUED", lockedAt: null } })
+  const staleBefore = new Date(Date.now() - STALE_LOCK_MS)
+  const stale = await prisma.campaignRecipient.findMany({ where: { status: "SENDING", lockedAt: { lt: staleBefore } },
+    select: { id: true, campaignId: true, phone: true } })
+  if (stale.length) {
+    // A worker may die after Meta accepted the request but before recording its
+    // response. Never replay an expired in-flight POST automatically.
+    const staleIds = stale.map(row => row.id)
+    await prisma.campaignRecipient.updateMany({ where: { id: { in: staleIds }, status: "SENDING", lockedAt: { lt: staleBefore } },
+      data: { status: "FAILED", lockedAt: null, errorCode: "DELIVERY_UNCERTAIN",
+        errorMessage: "A sending worker stopped before confirming delivery. Verify in WhatsApp Manager before retrying.", failedAt: new Date() } })
+    const campaignIds = [...new Set(stale.map(row => row.campaignId))]
+    await prisma.campaign.updateMany({ where: { id: { in: campaignIds }, status: "RUNNING" },
+      data: { status: "PAUSED", pausedReason: "A delivery response was not recorded for an in-flight recipient. Verify delivery before resuming to prevent a duplicate." } })
+  }
   const running = await prisma.campaign.findMany({ where: { status: "RUNNING" }, select: { id: true }, orderBy: { startedAt: "asc" }, take: 50 })
   if (!running.length) return started > 0
   const share = Math.max(1, Math.floor(sendRatePerSecond() / running.length))

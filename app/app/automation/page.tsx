@@ -115,6 +115,7 @@ export default function AutomationPage() {
           <p style={{fontSize:13,color:"#64748b",margin:"4px 0 0"}}>Build no-code WhatsApp chatbots with a drag-and-drop flow builder. Qualify leads, answer FAQs and route to your team 24×7.</p>
         </div>
         <div style={{display:"flex",gap:8,alignItems:"center",flexWrap:"wrap"}}>
+          <Link href="/app/automation/history" style={{background:"#fff",border:"1px solid #cbd5e1",color:"#365b57",textDecoration:"none",borderRadius:6,padding:"9px 12px",fontSize:12,fontWeight:700}}>Execution history</Link>
           <Link href="/app/inbox/settings" style={{background:"#f8fafc",border:"1px solid #cbd5e1",color:"#334155",textDecoration:"none",borderRadius:6,padding:"9px 12px",fontSize:12,fontWeight:700,display:"inline-flex",alignItems:"center",gap:6}}>
             <span>🕘</span> Business Hours &amp; OOO
           </Link>
@@ -498,7 +499,7 @@ export default function AutomationPage() {
               <td style={{padding:11,color:workflow.status==="ACTIVE"?"#168253":"#9a6700"}}>{workflow.status}</td>
               <td style={{padding:11,color:"#647b77"}}>{new Date(workflow.updatedAt).toLocaleDateString()}</td>
               <td style={{padding:11,whiteSpace:"nowrap"}}>
-                <Link href={`/app/automation/flows/${workflow.id}`} style={actionStyle}>Edit</Link>{statusButtons(workflow)}
+                <Link href={`/app/automation/flows/${workflow.id}`} style={actionStyle}>Edit</Link><Link href={`/app/automation/history?workflowId=${encodeURIComponent(workflow.id)}`} style={actionStyle}>History</Link>{statusButtons(workflow)}
               </td>
             </tr>)}</tbody>
           </table></div>:<div style={{padding:22,fontSize:12,color:"#71817e"}}>No flows yet. Create one or start from a ready-made flow above.</div>}
@@ -539,7 +540,7 @@ export default function AutomationPage() {
                 <td style={{padding:11}}><div style={{fontWeight:700,color:"#183633"}}>{workflow.name}</div>
                   <div style={{fontSize:11,color:"#71817e",marginTop:2}}>{triggerLabel(workflow)} → {workflow.replyText.slice(0,60)}{workflow.replyText.length>60?"…":""}</div></td>
                 <td style={{padding:11,color:workflow.status==="ACTIVE"?"#168253":"#9a6700"}}>{workflow.status}</td>
-                <td style={{padding:11,whiteSpace:"nowrap"}}>{statusButtons(workflow)}</td>
+                <td style={{padding:11,whiteSpace:"nowrap"}}><Link href={`/app/automation/history?workflowId=${encodeURIComponent(workflow.id)}`} style={actionStyle}>History</Link>{statusButtons(workflow)}</td>
               </tr>)}</tbody>
             </table></div>:<div style={{padding:22,fontSize:12,color:"#71817e"}}>No keyword replies yet.</div>}
         </div>

@@ -1,6 +1,8 @@
 import { z } from "zod"
 import { Prisma } from "@/generated/prisma/client"
 import { isMysqlDatabase, prisma } from "@/lib/db/prisma"
+import { priceOf, walletRateCardReady } from "@/lib/billing/messaging-pricing"
+export { priceOf } from "@/lib/billing/messaging-pricing"
 
 // How WhatsApp message charges are collected. Super admins enable modes and set rates; each workspace uses one mode.
 //  DIRECT       – the customer's own payment method in Meta pays Meta; ZKWAConnect charges nothing per message.
@@ -31,47 +33,54 @@ export const settingsSchema = z.object({
   // Free wallet credit for every new self sign-up (0 = off). It pays message charges in the wallet-based options.
   welcomeCredit: z.number().min(0).max(100_000).default(500),
   showComparisonToCustomers: z.boolean(),
+  rateCardReviewedAt: z.string().regex(/^(?:|\d{4}-\d{2}-\d{2})$/, "Use a valid review date.").default(""),
+  rateCardSource: z.string().trim().max(200).default(""),
   ratesNote: z.string().max(300).default(""),
 }).refine(value => value.enabledModes.includes(value.defaultMode), { message: "The default option must be one of the enabled options.", path: ["defaultMode"] })
 export type MessagingSettings = z.infer<typeof settingsSchema>
 
-export const AISENSY_CLIENT_RATES: Record<Category, number> = {
-  MARKETING: 1.0900,
-  UTILITY: 0.1450,
-  AUTHENTICATION: 0.1450,
+export const DEFAULT_META_RATES: Record<Category, number> = {
+  MARKETING: 0,
+  UTILITY: 0,
+  AUTHENTICATION: 0,
 }
 
-export const META_BASE_RATES: Record<Category, number> = {
-  MARKETING: 0.7846,
-  UTILITY: 0.1150,
-  AUTHENTICATION: 0.1150,
-}
-
-export const SAAS_OWNER_COMMISSION: Record<Category, number> = {
-  MARKETING: 0.3054,
-  UTILITY: 0.0300,
-  AUTHENTICATION: 0.0300,
+export const DEFAULT_PLATFORM_FEES: Record<Category, number> = {
+  MARKETING: 0,
+  UTILITY: 0,
+  AUTHENTICATION: 0,
 }
 
 export const DEFAULT_SETTINGS: MessagingSettings = {
   enabledModes: ["RESELLER", "PLATFORM_FEE", "DIRECT"],
-  defaultMode: "RESELLER",
+  defaultMode: "DIRECT",
   currency: "INR",
-  metaRates: META_BASE_RATES,
-  platformFee: SAAS_OWNER_COMMISSION,
-  resellerMarkupPercent: 38.92,
+  metaRates: DEFAULT_META_RATES,
+  platformFee: DEFAULT_PLATFORM_FEES,
+  resellerMarkupPercent: 0,
   minTopup: 500,
   lowBalanceThreshold: 100,
   welcomeCredit: 50,
   showComparisonToCustomers: true,
-  ratesNote: "Official WhatsApp rates aligned with AiSensy: Marketing ₹1.09, Utility ₹0.145, Authentication ₹0.145, Service ₹0.145 (First 1,000 service conversations free).",
+  rateCardReviewedAt: "",
+  rateCardSource: "",
+  ratesNote: "Messaging estimates are not configured yet. Ask your administrator to enter the current market rate card before comparing prices or using wallet billing.",
+}
+
+export function hasReviewedRateCard(settings: MessagingSettings): boolean {
+  return Boolean(settings.rateCardReviewedAt && settings.rateCardSource.trim())
 }
 const KEY = "messaging_billing"
 
 export async function getMessagingSettings(): Promise<MessagingSettings> {
   const row = await prisma.platformSetting.findUnique({ where: { key: KEY } })
   const parsed = settingsSchema.safeParse({ ...DEFAULT_SETTINGS, ...(row?.value as object || {}) })
-  return parsed.success ? parsed.data : DEFAULT_SETTINGS
+  if (!parsed.success) return DEFAULT_SETTINGS
+  // Replace the old competitor-branded rate-card copy so saved settings cannot
+  // keep presenting a stale vendor price as the customer's actual Meta bill.
+  if (parsed.data.ratesNote.startsWith("Official WhatsApp rates aligned with AiSensy:"))
+    return { ...parsed.data, ratesNote: DEFAULT_SETTINGS.ratesNote, rateCardReviewedAt: "", rateCardSource: "" }
+  return parsed.data
 }
 
 export async function saveMessagingSettings(value: MessagingSettings) {
@@ -85,18 +94,6 @@ export function effectiveMode(settings: MessagingSettings, chosen: string | null
 const round4 = (value: number) => Math.round(value * 10_000) / 10_000
 
 // What one message costs in a mode: paid to Meta by the customer, and charged to the ZKWAConnect wallet.
-export function priceOf(settings: MessagingSettings, mode: Mode, category: Category) {
-  const meta = settings.metaRates[category] ?? META_BASE_RATES[category]
-  if (mode === "DIRECT") return { payToMeta: meta, wallet: 0 }
-  if (mode === "PLATFORM_FEE") {
-    const fee = settings.platformFee[category] ?? SAAS_OWNER_COMMISSION[category]
-    return { payToMeta: meta, wallet: round4(fee) }
-  }
-  // RESELLER / Wallet: charges AiSensy rate (Marketing ₹1.09, Utility ₹0.145, Auth ₹0.145), owner keeps commission markup
-  const clientPrice = AISENSY_CLIENT_RATES[category] ?? round4(meta * (1 + settings.resellerMarkupPercent / 100))
-  return { payToMeta: 0, wallet: round4(clientPrice) }
-}
-
 export function normalizeCategory(value: string | null | undefined): Category {
   const upper = (value || "").toUpperCase()
   return (CATEGORIES as readonly string[]).includes(upper) ? upper as Category : "MARKETING"
@@ -171,6 +168,22 @@ export class InsufficientBalanceError extends Error {
   }
 }
 
+export class MessagingRateCardNotReviewedError extends Error {
+  readonly status = 503
+  constructor() {
+    super("WhatsApp wallet billing is paused until an administrator records a reviewed Meta rate card and source.")
+    this.name = "MessagingRateCardNotReviewedError"
+  }
+}
+
+export class MessagingCurrencyMismatchError extends Error {
+  readonly status = 503
+  constructor(readonly organizationCurrency: string, readonly rateCardCurrency: string) {
+    super(`WhatsApp wallet billing is paused because the workspace currency (${organizationCurrency}) does not match the configured rate-card currency (${rateCardCurrency}).`)
+    this.name = "MessagingCurrencyMismatchError"
+  }
+}
+
 // Charge the wallet for one template message, before it's sent. Utility templates inside an open
 // customer-service window are free on Meta, so they're free here too. Returns the ledger entry to refund on failure.
 export async function chargeTemplateMessage(input: { organizationId: string; category: string | null; inServiceWindow: boolean
@@ -183,38 +196,30 @@ export async function chargeTemplateMessage(input: { organizationId: string; cat
   const mode = effectiveMode(settings, org.messagingBillingMode)
   const category = normalizeCategory(input.category)
   if (mode === "DIRECT" || (category === "UTILITY" && input.inServiceWindow)) return null
+  if (org.currency.toUpperCase() !== settings.currency.toUpperCase()) {
+    throw new MessagingCurrencyMismatchError(org.currency, settings.currency)
+  }
+  if (!walletRateCardReady(settings, mode, category)) {
+    throw new MessagingRateCardNotReviewedError()
+  }
   const price = priceOf(settings, mode, category)
   if (price.wallet <= 0) return null
-  const isMysql = isMysqlDatabase()
-  let balanceAfter: number
-
-  if (isMysql) {
-    const updated = await prisma.$transaction(async tx => {
+  // Atomic conditional debit plus ledger insert. This is safe under concurrent
+  // workers on both supported databases and never leaves a debit without a ledger row.
+  const entry = await prisma.$transaction(async tx => {
+    const debit = await tx.organization.updateMany({ where: { id: input.organizationId, walletBalance: { gte: price.wallet } },
+      data: { walletBalance: { decrement: price.wallet } } })
+    if (!debit.count) {
       const current = await tx.organization.findUniqueOrThrow({ where: { id: input.organizationId }, select: { walletBalance: true } })
-      if (Number(current.walletBalance) < price.wallet) {
-        throw new InsufficientBalanceError(price.wallet, Number(current.walletBalance), org.currency)
-      }
-      return tx.organization.update({
-        where: { id: input.organizationId },
-        data: { walletBalance: { decrement: price.wallet } },
-        select: { walletBalance: true }
-      })
-    })
-    balanceAfter = Number(updated.walletBalance)
-  } else {
-    const debited = await prisma.$queryRaw<{ walletBalance: Prisma.Decimal }[]>`
-      UPDATE organizations SET "walletBalance" = "walletBalance" - ${price.wallet} WHERE id = ${input.organizationId} AND "walletBalance" >= ${price.wallet}
-      RETURNING "walletBalance"`
-    if (!debited.length) {
-      const current = await prisma.organization.findUniqueOrThrow({ where: { id: input.organizationId }, select: { walletBalance: true } })
       throw new InsufficientBalanceError(price.wallet, Number(current.walletBalance), org.currency)
     }
-    balanceAfter = Number(debited[0].walletBalance)
-  }
-  const entry = await prisma.walletTransaction.create({ data: { organizationId: input.organizationId, type: "DEBIT", amount: -price.wallet, balanceAfter,
-    reason: input.reason.slice(0, 200), category, mode,
-    metaCost: mode === "RESELLER" ? (settings.metaRates[category] ?? META_BASE_RATES[category]) : (mode === "PLATFORM_FEE" ? 0 : null),
-    conversationId: input.conversationId, campaignId: input.campaignId } })
+    const updated = await tx.organization.findUniqueOrThrow({ where: { id: input.organizationId }, select: { walletBalance: true } })
+    return tx.walletTransaction.create({ data: { organizationId: input.organizationId, type: "DEBIT", amount: -price.wallet, balanceAfter: updated.walletBalance,
+      reason: input.reason.slice(0, 200), category, mode,
+      metaCost: mode === "RESELLER" ? settings.metaRates[category] : (mode === "PLATFORM_FEE" ? 0 : null),
+      conversationId: input.conversationId, campaignId: input.campaignId } })
+  })
+  const balanceAfter = Number(entry.balanceAfter)
   if (balanceAfter < settings.lowBalanceThreshold) await lowBalanceAlert(input.organizationId, balanceAfter, org.currency)
   return entry.id
 }

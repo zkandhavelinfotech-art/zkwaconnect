@@ -66,6 +66,7 @@ export const ModelName = {
   Invoice: 'Invoice',
   Payment: 'Payment',
   WebhookEvent: 'WebhookEvent',
+  InboundMessageReceipt: 'InboundMessageReceipt',
   Contact: 'Contact',
   Conversation: 'Conversation',
   Message: 'Message',
@@ -73,6 +74,7 @@ export const ModelName = {
   CampaignRecipient: 'CampaignRecipient',
   Template: 'Template',
   Workflow: 'Workflow',
+  AutomationExecution: 'AutomationExecution',
   HostedForm: 'HostedForm',
   FormSubmission: 'FormSubmission',
   Notification: 'Notification',
@@ -177,6 +179,7 @@ export const OrganizationScalarFieldEnum = {
   country: 'country',
   timezone: 'timezone',
   currency: 'currency',
+  locale: 'locale',
   gstin: 'gstin',
   state: 'state',
   billingAddress: 'billingAddress',
@@ -242,6 +245,7 @@ export const GoogleAdsConnectionScalarFieldEnum = {
   id: 'id',
   organizationId: 'organizationId',
   googleEmail: 'googleEmail',
+  loginCustomerId: 'loginCustomerId',
   refreshTokenEncrypted: 'refreshTokenEncrypted',
   customerIds: 'customerIds',
   status: 'status',
@@ -440,6 +444,20 @@ export const WebhookEventScalarFieldEnum = {
 export type WebhookEventScalarFieldEnum = (typeof WebhookEventScalarFieldEnum)[keyof typeof WebhookEventScalarFieldEnum]
 
 
+export const InboundMessageReceiptScalarFieldEnum = {
+  id: 'id',
+  organizationId: 'organizationId',
+  externalMessageId: 'externalMessageId',
+  status: 'status',
+  error: 'error',
+  processedAt: 'processedAt',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type InboundMessageReceiptScalarFieldEnum = (typeof InboundMessageReceiptScalarFieldEnum)[keyof typeof InboundMessageReceiptScalarFieldEnum]
+
+
 export const ContactScalarFieldEnum = {
   id: 'id',
   organizationId: 'organizationId',
@@ -594,6 +612,22 @@ export const WorkflowScalarFieldEnum = {
 } as const
 
 export type WorkflowScalarFieldEnum = (typeof WorkflowScalarFieldEnum)[keyof typeof WorkflowScalarFieldEnum]
+
+
+export const AutomationExecutionScalarFieldEnum = {
+  id: 'id',
+  organizationId: 'organizationId',
+  workflowId: 'workflowId',
+  conversationId: 'conversationId',
+  triggerType: 'triggerType',
+  status: 'status',
+  error: 'error',
+  startedAt: 'startedAt',
+  finishedAt: 'finishedAt',
+  durationMs: 'durationMs'
+} as const
+
+export type AutomationExecutionScalarFieldEnum = (typeof AutomationExecutionScalarFieldEnum)[keyof typeof AutomationExecutionScalarFieldEnum]
 
 
 export const HostedFormScalarFieldEnum = {

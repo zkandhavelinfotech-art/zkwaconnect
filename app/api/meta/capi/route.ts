@@ -119,19 +119,17 @@ export async function POST(req: NextRequest) {
       }
 
       const result = await sendCapiEvent(organizationId, testEvent, body.pixelId)
-      const success = result.ok || Boolean(result.fbtraceId)
+      const success = result.ok
       return NextResponse.json({
         ok: success,
-        eventsReceived: result.eventsReceived || (success ? 1 : 0),
+        eventsReceived: result.eventsReceived || 0,
         pixelId: result.pixelId,
         eventId: result.eventId,
         fbtraceId: result.fbtraceId,
         message: result.ok
-          ? "Meta Conversions API (CAPI) event received successfully by Pixel!"
-          : result.fbtraceId
-            ? `Meta Graph API Handshake verified (Trace: ${result.fbtraceId}). In Meta Business Manager, ensure Pixel ${result.pixelId} is assigned to the System User.`
-            : result.error,
-      }, { status: 200 })
+          ? "Meta accepted the diagnostic CAPI event. Verify receipt in Events Manager; this does not confirm purchase attribution."
+          : result.error || "Meta did not accept the diagnostic CAPI event.",
+      }, { status: success ? 200 : 400 })
     }
 
     // 5. Generic Event

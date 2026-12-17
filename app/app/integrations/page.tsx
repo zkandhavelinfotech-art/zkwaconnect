@@ -1,5 +1,6 @@
 "use client"
 import { useEffect, useMemo, useState } from "react"
+import { ConnectionHealth } from "@/components/integrations/ConnectionHealth"
 
 type AutomationKey = "orderConfirmation" | "codConfirmation" | "shipped" | "cancelled" | "abandonedCart"
 type Automation = { enabled: boolean; templateId?: string; variables: string[]; delayMinutes?: number }
@@ -11,7 +12,8 @@ type Template = { id: string; name: string; language: string; category: string |
 type Data = { integrations: Integration[]; templates: Template[]; phones: { id: string; phoneNumber: string; displayName: string | null }[]
   sheets: { id: string; url: string; events: string[]; active: boolean; lastDeliveryAt: string | null; lastError: string | null; failureCount: number }[]
   automations: Record<AutomationKey, { label: string; hint: string }>; fields: string[]; publicBase: string }
-type GoogleAdsConnection = { connected: boolean; email: string | null; customerIds: string[]; configured: boolean }
+type GoogleCustomer = { id: string; name: string; currency: string; manager?: boolean }
+type GoogleAdsConnection = { connected: boolean; email: string | null; customerIds: string[]; configured: boolean; loginCustomerId?: string; accessibleCustomers?: GoogleCustomer[]; availableCustomers?: GoogleCustomer[]; accessError?: string | null }
 
 const card: React.CSSProperties = { background: "#fff", border: "1px solid #e2e8f0", borderRadius: 8, padding: 20, marginBottom: 18 }
 const input: React.CSSProperties = { boxSizing: "border-box", border: "1px solid #cbd5d3", borderRadius: 6, padding: "8px 10px", fontSize: 13, color: "#183633", background: "#fff" }
@@ -172,7 +174,7 @@ export default function IntegrationsPage() {
   const [error, setError] = useState("")
   const [notice, setNotice] = useState("")
   const [googleAds, setGoogleAds] = useState<GoogleAdsConnection | null>(null)
-  const [googleCustomerIds, setGoogleCustomerIds] = useState("")
+  const [googleCustomerIds, setGoogleCustomerIds] = useState<string[]>([])
   const sheetToken = useMemo(() => Array.from(crypto.getRandomValues(new Uint8Array(18)), byte => byte.toString(16).padStart(2, "0")).join(""), [])
 
   async function load() {
@@ -185,25 +187,29 @@ export default function IntegrationsPage() {
   useEffect(() => {
     fetch("/api/google-ads/connection").then(response => response.json()).then(body => {
       if (body.error) return
-      setGoogleAds(body); setGoogleCustomerIds((body.customerIds || []).join("\n"))
+      setGoogleAds(body); setGoogleCustomerIds(body.customerIds || [])
     }).catch(() => null)
     const query = new URLSearchParams(window.location.search)
-    if (query.has("google_ads_connected")) setNotice("Google Ads connected. Add the customer IDs you want to report on.")
+    if (query.has("google_ads_connected")) setNotice("Google Ads connected. Select the customer accounts you want to report on.")
     if (query.has("google_ads_error")) setError(`Google Ads connection failed: ${query.get("google_ads_error")}`)
   }, [])
 
-  async function reloadGoogleAds() {
-    const response = await fetch("/api/google-ads/connection")
-    if (response.ok) setGoogleAds(await response.json())
+  async function reloadGoogleAds(loginCustomerId?: string) {
+    const query = loginCustomerId ? `?loginCustomerId=${encodeURIComponent(loginCustomerId)}` : ""
+    const response = await fetch(`/api/google-ads/connection${query}`)
+    if (response.ok) {
+      const body = await response.json()
+      setGoogleAds(body)
+      setGoogleCustomerIds(body.customerIds || [])
+    }
   }
   async function saveGoogleCustomers() {
     setBusy(true); setError(""); setNotice("")
     try {
-      const customerIds = googleCustomerIds.split(/[\n,;]+/).map(item => item.trim()).filter(Boolean)
-      const response = await fetch("/api/google-ads/connection", { method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ customerIds }) })
+      const response = await fetch("/api/google-ads/connection", { method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ customerIds: googleCustomerIds, loginCustomerId: googleAds?.loginCustomerId || "" }) })
       const body = await response.json()
       if (!response.ok) throw new Error(body.error || "Could not save Google Ads accounts.")
-      setGoogleCustomerIds(body.customerIds.join("\n")); setNotice(body.message); await reloadGoogleAds()
+      setGoogleCustomerIds(body.customerIds); setNotice(body.message); await reloadGoogleAds(body.loginCustomerId)
     } catch (reason) { setError(reason instanceof Error ? reason.message : "Could not save Google Ads accounts.") }
     finally { setBusy(false) }
   }
@@ -228,22 +234,34 @@ export default function IntegrationsPage() {
   return <div style={{ maxWidth: 980 }}>
     <h1 style={{ fontFamily: "Sora,sans-serif", fontSize: 22, fontWeight: 700, color: "#0f172a", margin: "0 0 4px" }}>Integrations</h1>
     <p style={{ fontSize: 13, color: "#64748b", margin: "0 0 18px" }}>Connect your store for order updates, COD confirmation and abandoned-cart recovery; log events to Google Sheets; and automate with Zapier, Pabbly or Make.</p>
+    <ConnectionHealth />
     {error && <div role="alert" style={{ padding: 11, background: "#fff1f0", color: "#9f2d22", borderRadius: 6, marginBottom: 14, fontSize: 13 }}>{error}</div>}
     {notice && <div role="status" style={{ padding: 11, background: "#eaf8f1", color: "#176b4b", borderRadius: 6, marginBottom: 14, fontSize: 13 }}>{notice}</div>}
 
     <section style={{ ...card, borderTop: "3px solid #4285f4" }}>
       <h2 style={{ fontFamily: "Sora,sans-serif", fontSize: 16, margin: "0 0 6px" }}>Google Ads reporting</h2>
-      <p style={{ fontSize: 12, color: "#64748b", margin: "0 0 12px" }}>Connect Google Ads to include performance in this client workspace and the agency Ads overview. Google Ads API credentials and a developer token are required.</p>
+      <p style={{ fontSize: 12, color: "#64748b", margin: "0 0 12px" }}>Connect Google Ads to include performance in this client workspace and the agency Ads overview. Google Ads OAuth credentials and Google Cloud project access are required.</p>
       {!googleAds?.connected ? <>
         <a href="/api/google-ads/connect" aria-disabled={!googleAds?.configured} onClick={event => { if (!googleAds?.configured) event.preventDefault() }} style={{ ...primary, display: "inline-block", textDecoration: "none", opacity: googleAds?.configured ? 1 : .5, pointerEvents: googleAds?.configured ? "auto" : "none" }}>Connect Google Ads</a>
-        {!googleAds?.configured && <p style={{ color: "#a16207", fontSize: 12, marginBottom: 0 }}>Configure Google OAuth credentials and GOOGLE_ADS_DEVELOPER_TOKEN on the server first.</p>}
+        {!googleAds?.configured && <p style={{ color: "#a16207", fontSize: 12, marginBottom: 0 }}>Configure Google Ads OAuth credentials on the server first.</p>}
       </> : <div style={{ display: "grid", gap: 8, maxWidth: 580 }}>
         <div style={{ fontSize: 12, color: "#166534" }}>Connected{googleAds.email ? ` as ${googleAds.email}` : ""}</div>
-        <label style={{ fontSize: 12, fontWeight: 700, color: "#334155" }}>Google Ads customer IDs (10 digits; one per line, without dashes)
-          <textarea rows={3} value={googleCustomerIds} onChange={event => setGoogleCustomerIds(event.target.value)} placeholder="1234567890" style={{ ...input, display: "block", width: "100%", marginTop: 5 }} />
+        <label style={{ fontSize: 12, fontWeight: 700, color: "#334155" }}>Manager account (optional)
+          <select value={googleAds.loginCustomerId || ""} onChange={event => { setBusy(true); reloadGoogleAds(event.target.value).finally(() => setBusy(false)) }} style={{ ...input, display: "block", width: "100%", marginTop: 5 }}>
+            <option value="">Directly accessible accounts</option>{(googleAds.accessibleCustomers || []).filter(account => account.manager).map(account => <option key={account.id} value={account.id}>{account.name} ({account.id})</option>)}
+          </select>
         </label>
-        <div><button type="button" disabled={busy} onClick={saveGoogleCustomers} style={primary}>Save and validate accounts</button> <button type="button" disabled={busy} onClick={async () => { setBusy(true); const response = await fetch("/api/google-ads/connection", { method: "DELETE" }); const body = await response.json(); setBusy(false); if (!response.ok) setError(body.error); else { setGoogleAds({ connected: false, email: null, customerIds: [], configured: googleAds.configured }); setGoogleCustomerIds(""); setNotice(body.message) } }} style={ghost}>Disconnect</button></div>
-        <small style={{ color: "#64748b" }}>For manager accounts, set GOOGLE_ADS_LOGIN_CUSTOMER_ID if required. Reports retain account currency.</small>
+        {googleAds.accessError && <div role="alert" style={{ color: "#92400e", fontSize: 12, background: "#fffbeb", padding: 9, borderRadius: 6 }}>{googleAds.accessError}</div>}
+        <div style={{ fontSize: 12, fontWeight: 700, color: "#334155" }}>Advertising accounts to include
+          <div style={{ display: "grid", gap: 6, marginTop: 6, maxHeight: 220, overflow: "auto", border: "1px solid #e2e8f0", borderRadius: 6, padding: 10 }}>
+            {(googleAds.availableCustomers || []).length ? (googleAds.availableCustomers || []).map(account => <label key={account.id} style={{ display: "flex", gap: 8, alignItems: "center", fontWeight: 400 }}>
+              <input type="checkbox" checked={googleCustomerIds.includes(account.id)} onChange={event => setGoogleCustomerIds(ids => event.target.checked ? [...new Set([...ids, account.id])] : ids.filter(id => id !== account.id))} />
+              {account.name} ({account.id}){account.currency ? ` · ${account.currency}` : ""}
+            </label>) : <span style={{ color: "#64748b", fontWeight: 400 }}>No accessible customer accounts found.</span>}
+          </div>
+        </div>
+        <div><button type="button" disabled={busy} onClick={saveGoogleCustomers} style={primary}>Save and validate accounts</button> <button type="button" disabled={busy} onClick={async () => { setBusy(true); const response = await fetch("/api/google-ads/connection", { method: "DELETE" }); const body = await response.json(); setBusy(false); if (!response.ok) setError(body.error); else { setGoogleAds({ connected: false, email: null, customerIds: [], configured: googleAds.configured }); setGoogleCustomerIds([]); setNotice(body.message) } }} style={ghost}>Disconnect</button></div>
+        <small style={{ color: "#64748b" }}>Select a manager account to list its enabled customer accounts. Google Cloud project access and the Google Ads API must be enabled; reports retain each account’s currency. <a href="https://developers.google.com/google-ads/api/docs/api-policy/access-levels" target="_blank" rel="noreferrer">Google Ads access setup</a></small>
       </div>}
     </section>
 

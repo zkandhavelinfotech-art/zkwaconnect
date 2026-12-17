@@ -6,6 +6,7 @@ import { emailConfigured, sendEmail } from "@/lib/email"
 import { hashInviteToken, newInviteToken, inviteBase } from "@/lib/team"
 import { fail, sessionUser } from "@/lib/partners/http"
 import { requirePartner } from "@/lib/partners/partners"
+import { accountScopesFitClientScope } from "@/lib/partners/scopes"
 
 export const dynamic = "force-dynamic"
 const roles = ["AGENCY_ADMIN", "CAMPAIGN_MANAGER", "MARKETING_EXECUTIVE", "CLIENT_READ_ONLY"] as const
@@ -48,6 +49,7 @@ export async function POST(request: Request) {
       if (!(await prisma.organization.findFirst({ where: { id: account.organizationId, partnerId: partner.id }, select: { id: true } }))) return NextResponse.json({ error: "An advertising account scope references a client outside this agency." }, { status: 400 })
       if (clientIds && !clientIds.includes(account.organizationId)) return NextResponse.json({ error: "Advertising account access must belong to an assigned client." }, { status: 400 })
     }
+    if (!accountScopesFitClientScope(input.accountScope, clientIds)) return NextResponse.json({ error: "Advertising account access must belong to a client assigned to this member." }, { status: 400 })
     const token = newInviteToken(); const tokenHash = hashInviteToken(token)
     const invitation = await prisma.partnerInvitation.create({ data: { partnerId: partner.id, email: input.email, role: input.role, tokenHash, permissions: input.permissions ?? Prisma.DbNull,
       clientScope: clientIds ?? Prisma.DbNull, accountScope: input.accountScope ?? Prisma.DbNull, expiresAt: new Date(Date.now() + 7 * 86400_000) } })
@@ -78,6 +80,11 @@ export async function PATCH(request: Request) {
       if (count !== new Set(clientIds).size) return NextResponse.json({ error: "One or more selected clients are outside this agency." }, { status: 400 })
     }
     for (const account of input.accountScope || []) if (!(await prisma.organization.findFirst({ where: { id: account.organizationId, partnerId: partner.id }, select: { id: true } }))) return NextResponse.json({ error: "An advertising account scope references a client outside this agency." }, { status: 400 })
+    const effectiveClientIds = input.clientIds !== undefined
+      ? input.clientIds
+      : Array.isArray(member.clientScope) ? member.clientScope.filter((value): value is string => typeof value === "string") : null
+    if (input.accountScope !== undefined && !accountScopesFitClientScope(input.accountScope, effectiveClientIds))
+      return NextResponse.json({ error: "Advertising account access must belong to a client assigned to this member." }, { status: 400 })
     const updated = await prisma.partnerMember.update({ where: { id: member.id }, data: { role: nextRole,
       ...(input.permissions !== undefined ? { permissions: input.permissions ?? Prisma.DbNull } : input.role ? { permissions: Prisma.DbNull } : {}),
       ...(input.clientIds !== undefined ? { clientScope: input.clientIds ?? Prisma.DbNull } : {}),

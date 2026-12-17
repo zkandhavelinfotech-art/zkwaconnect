@@ -412,6 +412,7 @@ export const ModelName = {
   Invoice: 'Invoice',
   Payment: 'Payment',
   WebhookEvent: 'WebhookEvent',
+  InboundMessageReceipt: 'InboundMessageReceipt',
   Contact: 'Contact',
   Conversation: 'Conversation',
   Message: 'Message',
@@ -419,6 +420,7 @@ export const ModelName = {
   CampaignRecipient: 'CampaignRecipient',
   Template: 'Template',
   Workflow: 'Workflow',
+  AutomationExecution: 'AutomationExecution',
   HostedForm: 'HostedForm',
   FormSubmission: 'FormSubmission',
   Notification: 'Notification',
@@ -468,7 +470,7 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
     omit: GlobalOmitOptions
   }
   meta: {
-    modelProps: "user" | "session" | "organization" | "membership" | "oAuthState" | "metaConnection" | "googleAdsConnection" | "waba" | "phoneNumber" | "onboarding" | "plan" | "subscription" | "invoice" | "payment" | "webhookEvent" | "contact" | "conversation" | "message" | "campaign" | "campaignRecipient" | "template" | "workflow" | "hostedForm" | "formSubmission" | "notification" | "auditLog" | "supportTicket" | "quickReply" | "inboxSettings" | "apiKey" | "apiIdempotencyKey" | "webhookEndpoint" | "webhookDelivery" | "adReferral" | "segment" | "platformSetting" | "walletTransaction" | "order" | "integration" | "instagramAccount" | "pushSubscription" | "trackedLink" | "invitation" | "passwordReset" | "authThrottle" | "dataDeletionRequest" | "paymentAccount" | "call" | "partner" | "partnerMember" | "partnerInvitation" | "partnerLedger" | "agencyReportSchedule" | "sitePage" | "propertyListing" | "pageClick"
+    modelProps: "user" | "session" | "organization" | "membership" | "oAuthState" | "metaConnection" | "googleAdsConnection" | "waba" | "phoneNumber" | "onboarding" | "plan" | "subscription" | "invoice" | "payment" | "webhookEvent" | "inboundMessageReceipt" | "contact" | "conversation" | "message" | "campaign" | "campaignRecipient" | "template" | "workflow" | "automationExecution" | "hostedForm" | "formSubmission" | "notification" | "auditLog" | "supportTicket" | "quickReply" | "inboxSettings" | "apiKey" | "apiIdempotencyKey" | "webhookEndpoint" | "webhookDelivery" | "adReferral" | "segment" | "platformSetting" | "walletTransaction" | "order" | "integration" | "instagramAccount" | "pushSubscription" | "trackedLink" | "invitation" | "passwordReset" | "authThrottle" | "dataDeletionRequest" | "paymentAccount" | "call" | "partner" | "partnerMember" | "partnerInvitation" | "partnerLedger" | "agencyReportSchedule" | "sitePage" | "propertyListing" | "pageClick"
     txIsolationLevel: TransactionIsolationLevel
   }
   model: {
@@ -1582,6 +1584,80 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
         }
       }
     }
+    InboundMessageReceipt: {
+      payload: Prisma.$InboundMessageReceiptPayload<ExtArgs>
+      fields: Prisma.InboundMessageReceiptFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.InboundMessageReceiptFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$InboundMessageReceiptPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.InboundMessageReceiptFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$InboundMessageReceiptPayload>
+        }
+        findFirst: {
+          args: Prisma.InboundMessageReceiptFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$InboundMessageReceiptPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.InboundMessageReceiptFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$InboundMessageReceiptPayload>
+        }
+        findMany: {
+          args: Prisma.InboundMessageReceiptFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$InboundMessageReceiptPayload>[]
+        }
+        create: {
+          args: Prisma.InboundMessageReceiptCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$InboundMessageReceiptPayload>
+        }
+        createMany: {
+          args: Prisma.InboundMessageReceiptCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.InboundMessageReceiptCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$InboundMessageReceiptPayload>[]
+        }
+        delete: {
+          args: Prisma.InboundMessageReceiptDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$InboundMessageReceiptPayload>
+        }
+        update: {
+          args: Prisma.InboundMessageReceiptUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$InboundMessageReceiptPayload>
+        }
+        deleteMany: {
+          args: Prisma.InboundMessageReceiptDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.InboundMessageReceiptUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.InboundMessageReceiptUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$InboundMessageReceiptPayload>[]
+        }
+        upsert: {
+          args: Prisma.InboundMessageReceiptUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$InboundMessageReceiptPayload>
+        }
+        aggregate: {
+          args: Prisma.InboundMessageReceiptAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateInboundMessageReceipt>
+        }
+        groupBy: {
+          args: Prisma.InboundMessageReceiptGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.InboundMessageReceiptGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.InboundMessageReceiptCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.InboundMessageReceiptCountAggregateOutputType> | number
+        }
+      }
+    }
     Contact: {
       payload: Prisma.$ContactPayload<ExtArgs>
       fields: Prisma.ContactFieldRefs
@@ -2097,6 +2173,80 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
         count: {
           args: Prisma.WorkflowCountArgs<ExtArgs>
           result: runtime.Types.Utils.Optional<Prisma.WorkflowCountAggregateOutputType> | number
+        }
+      }
+    }
+    AutomationExecution: {
+      payload: Prisma.$AutomationExecutionPayload<ExtArgs>
+      fields: Prisma.AutomationExecutionFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.AutomationExecutionFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AutomationExecutionPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.AutomationExecutionFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AutomationExecutionPayload>
+        }
+        findFirst: {
+          args: Prisma.AutomationExecutionFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AutomationExecutionPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.AutomationExecutionFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AutomationExecutionPayload>
+        }
+        findMany: {
+          args: Prisma.AutomationExecutionFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AutomationExecutionPayload>[]
+        }
+        create: {
+          args: Prisma.AutomationExecutionCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AutomationExecutionPayload>
+        }
+        createMany: {
+          args: Prisma.AutomationExecutionCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.AutomationExecutionCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AutomationExecutionPayload>[]
+        }
+        delete: {
+          args: Prisma.AutomationExecutionDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AutomationExecutionPayload>
+        }
+        update: {
+          args: Prisma.AutomationExecutionUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AutomationExecutionPayload>
+        }
+        deleteMany: {
+          args: Prisma.AutomationExecutionDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.AutomationExecutionUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.AutomationExecutionUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AutomationExecutionPayload>[]
+        }
+        upsert: {
+          args: Prisma.AutomationExecutionUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AutomationExecutionPayload>
+        }
+        aggregate: {
+          args: Prisma.AutomationExecutionAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateAutomationExecution>
+        }
+        groupBy: {
+          args: Prisma.AutomationExecutionGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AutomationExecutionGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.AutomationExecutionCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AutomationExecutionCountAggregateOutputType> | number
         }
       }
     }
@@ -4707,6 +4857,7 @@ export const OrganizationScalarFieldEnum = {
   country: 'country',
   timezone: 'timezone',
   currency: 'currency',
+  locale: 'locale',
   gstin: 'gstin',
   state: 'state',
   billingAddress: 'billingAddress',
@@ -4772,6 +4923,7 @@ export const GoogleAdsConnectionScalarFieldEnum = {
   id: 'id',
   organizationId: 'organizationId',
   googleEmail: 'googleEmail',
+  loginCustomerId: 'loginCustomerId',
   refreshTokenEncrypted: 'refreshTokenEncrypted',
   customerIds: 'customerIds',
   status: 'status',
@@ -4970,6 +5122,20 @@ export const WebhookEventScalarFieldEnum = {
 export type WebhookEventScalarFieldEnum = (typeof WebhookEventScalarFieldEnum)[keyof typeof WebhookEventScalarFieldEnum]
 
 
+export const InboundMessageReceiptScalarFieldEnum = {
+  id: 'id',
+  organizationId: 'organizationId',
+  externalMessageId: 'externalMessageId',
+  status: 'status',
+  error: 'error',
+  processedAt: 'processedAt',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type InboundMessageReceiptScalarFieldEnum = (typeof InboundMessageReceiptScalarFieldEnum)[keyof typeof InboundMessageReceiptScalarFieldEnum]
+
+
 export const ContactScalarFieldEnum = {
   id: 'id',
   organizationId: 'organizationId',
@@ -5124,6 +5290,22 @@ export const WorkflowScalarFieldEnum = {
 } as const
 
 export type WorkflowScalarFieldEnum = (typeof WorkflowScalarFieldEnum)[keyof typeof WorkflowScalarFieldEnum]
+
+
+export const AutomationExecutionScalarFieldEnum = {
+  id: 'id',
+  organizationId: 'organizationId',
+  workflowId: 'workflowId',
+  conversationId: 'conversationId',
+  triggerType: 'triggerType',
+  status: 'status',
+  error: 'error',
+  startedAt: 'startedAt',
+  finishedAt: 'finishedAt',
+  durationMs: 'durationMs'
+} as const
+
+export type AutomationExecutionScalarFieldEnum = (typeof AutomationExecutionScalarFieldEnum)[keyof typeof AutomationExecutionScalarFieldEnum]
 
 
 export const HostedFormScalarFieldEnum = {
@@ -6169,6 +6351,7 @@ export type GlobalOmitConfig = {
   invoice?: Prisma.InvoiceOmit
   payment?: Prisma.PaymentOmit
   webhookEvent?: Prisma.WebhookEventOmit
+  inboundMessageReceipt?: Prisma.InboundMessageReceiptOmit
   contact?: Prisma.ContactOmit
   conversation?: Prisma.ConversationOmit
   message?: Prisma.MessageOmit
@@ -6176,6 +6359,7 @@ export type GlobalOmitConfig = {
   campaignRecipient?: Prisma.CampaignRecipientOmit
   template?: Prisma.TemplateOmit
   workflow?: Prisma.WorkflowOmit
+  automationExecution?: Prisma.AutomationExecutionOmit
   hostedForm?: Prisma.HostedFormOmit
   formSubmission?: Prisma.FormSubmissionOmit
   notification?: Prisma.NotificationOmit

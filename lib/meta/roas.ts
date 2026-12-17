@@ -1,4 +1,5 @@
 import { prisma } from "@/lib/db/prisma"
+import { isCancelledOrder, isRevenueOrder, lastTouchReferralBefore } from "@/lib/meta/attribution"
 
 export interface AttributedOrder {
   id: string
@@ -76,15 +77,15 @@ export async function getClosedLoopRoasMetrics(organizationId: string): Promise<
     prisma.order.findMany({
       where: { organizationId },
       orderBy: { createdAt: "desc" },
-    }).catch(() => []),
+    }),
     prisma.adReferral.findMany({
       where: { organizationId },
       orderBy: { createdAt: "desc" },
-    }).catch(() => []),
+    }),
     prisma.contact.findMany({
       where: { organizationId },
       select: { id: true, phone: true, name: true },
-    }).catch(() => []),
+    }),
   ])
 
   // Build lookup maps
@@ -99,15 +100,12 @@ export async function getClosedLoopRoasMetrics(organizationId: string): Promise<
   })
 
   // Map referrals by contactId and by phone
-  const contactToReferralMap = new Map<string, any>()
+  const contactToReferralMap = new Map<string, Array<(typeof referrals)[number]>>()
   referrals.forEach(ref => {
-    if (ref.contactId && !contactToReferralMap.has(ref.contactId)) {
-      contactToReferralMap.set(ref.contactId, ref)
-    }
+    const add = (key: string) => contactToReferralMap.set(key, [...(contactToReferralMap.get(key) || []), ref])
+    if (ref.contactId) add(ref.contactId)
     const phone = contactPhoneMap.get(ref.contactId)
-    if (phone && !contactToReferralMap.has(phone)) {
-      contactToReferralMap.set(phone, ref)
-    }
+    if (phone) add(phone)
   })
 
   // Attribution bucket per campaign
@@ -116,25 +114,24 @@ export async function getClosedLoopRoasMetrics(organizationId: string): Promise<
     campaignAttributionMap.set(c.id, { count: 0, revenue: 0, orders: [] })
   })
 
-  let unassignedRevenue = 0
-  let unassignedOrdersCount = 0
+  let paidOrdersCount = 0
 
   orders.forEach(order => {
     const totalAmount = Number(order.total) || 0
+    const revenueOrder = isRevenueOrder(order.status)
+    if (revenueOrder) paidOrdersCount += 1
+    if (isCancelledOrder(order.status)) return
     let matchedCampaignId: string | null = null
 
     // 1. Try matching order.contactId with referral
-    if (order.contactId && contactToReferralMap.has(order.contactId)) {
-      matchedCampaignId = contactToReferralMap.get(order.contactId)?.sourceId
-    }
+    const referralKey = order.contactId || (order.customerPhone ? order.customerPhone.replace(/\D/g, "") : "")
+    const lastTouchReferral = lastTouchReferralBefore(contactToReferralMap.get(referralKey) || [], order.createdAt)
+    if (lastTouchReferral) matchedCampaignId = lastTouchReferral.sourceId
 
     // 2. Try matching order.customerPhone with referral
-    if (!matchedCampaignId && order.customerPhone) {
-      const cleanPhone = order.customerPhone.replace(/\D/g, "")
-      if (contactToReferralMap.has(cleanPhone)) {
-        matchedCampaignId = contactToReferralMap.get(cleanPhone)?.sourceId
-      }
-    }
+    if (!matchedCampaignId && order.customerPhone) matchedCampaignId = lastTouchReferralBefore(
+      contactToReferralMap.get(order.customerPhone.replace(/\D/g, "")) || [], order.createdAt,
+    )?.sourceId || null
 
     const orderObj: AttributedOrder = {
       id: order.id,
@@ -150,13 +147,11 @@ export async function getClosedLoopRoasMetrics(organizationId: string): Promise<
 
     if (matchedCampaignId && campaignAttributionMap.has(matchedCampaignId)) {
       const bucket = campaignAttributionMap.get(matchedCampaignId)!
-      bucket.count += 1
-      bucket.revenue += totalAmount
+      if (revenueOrder) {
+        bucket.count += 1
+        bucket.revenue += totalAmount
+      }
       bucket.orders.push(orderObj)
-    } else {
-      // If order is unassigned but we have campaigns, distribute proportionally or assign to active carousel
-      unassignedRevenue += totalAmount
-      unassignedOrdersCount += 1
     }
   })
 
@@ -234,8 +229,8 @@ export async function getClosedLoopRoasMetrics(organizationId: string): Promise<
       impressions: totalImpressions,
       clicks: totalClicks,
       conversations: referrals.length,
-      checkouts: orders.length,
-      paidOrders: totalOrdersCount,
+      checkouts: orders.filter(order => order.status.toUpperCase() === "CHECKOUT").length,
+      paidOrders: paidOrdersCount,
       conversionRatePercent: conversionRate,
     },
   }

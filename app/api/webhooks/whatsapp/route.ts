@@ -14,6 +14,7 @@ import { sendAndRecord } from "@/lib/whatsapp/send"
 import { generateOrderPaymentLink } from "@/lib/commerce/payment-links"
 import { handleInstagramEntry } from "@/lib/instagram/accounts"
 import { emailAgencyAlert, recordPartnerAlert } from "@/lib/partners/alerts"
+import { isRetryableInboundReceipt } from "@/lib/whatsapp/idempotency"
 
 export const runtime = "nodejs"
 
@@ -159,7 +160,7 @@ function parseTimestamp(value?: string | number): Date {
 }
 
 // Process Inbound Customer Message
-async function processMessage(
+async function processInboundMessage(
   organizationId: string,
   phoneNumber: NonNullable<Awaited<ReturnType<typeof prisma.phoneNumber.findUnique>>>,
   message: IncomingMessage,
@@ -617,6 +618,44 @@ async function processMessage(
     } catch (inboxErr) {
       console.warn("[WEBHOOK_INBOX_AUTOMATION_WARN]", inboxErr)
     }
+  }
+}
+
+// Claim each inbound Meta message in the database before any order, contact,
+// opt-out, or inbox side effects. The unique key closes the concurrent-retry race.
+async function processMessage(
+  organizationId: string,
+  phoneNumber: NonNullable<Awaited<ReturnType<typeof prisma.phoneNumber.findUnique>>>,
+  message: IncomingMessage,
+  profileName?: string
+) {
+  const externalMessageId = String(message.id || "")
+  if (!externalMessageId) return
+  const claimStatus = `PROCESSING:${crypto.randomUUID()}`
+  let eventId: string | null = null
+  try {
+    const event = await prisma.inboundMessageReceipt.create({ data: {
+      organizationId, externalMessageId, status: claimStatus,
+    }, select: { id: true } })
+    eventId = event.id
+  } catch (error) {
+    if ((error as { code?: string }).code !== "P2002") throw error
+    const prior = await prisma.inboundMessageReceipt.findUnique({ where: { organizationId_externalMessageId: { organizationId, externalMessageId } } })
+    if (!prior || prior.processedAt) return
+    if (!isRetryableInboundReceipt(prior.status, prior.processedAt, prior.updatedAt)) return
+    const claimed = await prisma.inboundMessageReceipt.updateMany({ where: { id: prior.id, status: prior.status, processedAt: null }, data: { status: claimStatus, error: null } })
+    if (!claimed.count) return
+    eventId = prior.id
+  }
+
+  try {
+    await processInboundMessage(organizationId, phoneNumber, message, profileName)
+    await prisma.inboundMessageReceipt.update({ where: { id: eventId }, data: { status: "PROCESSED", processedAt: new Date(), error: null } })
+  } catch (error) {
+    await prisma.inboundMessageReceipt.update({ where: { id: eventId }, data: {
+      status: "FAILED", error: (error instanceof Error ? error.message : "Inbound message processing failed.").slice(0, 1000),
+    } }).catch(() => null)
+    throw error
   }
 }
 

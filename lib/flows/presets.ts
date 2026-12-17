@@ -612,7 +612,7 @@ export const FLOW_PRESETS:FlowPreset[] = [
         {id:"start",type:"start",x:40,y:200,data:{triggerType:"KEYWORD",keywords:["hi","hello","hey"],match:"EXACT"}},
         {id:"menu",type:"buttons",x:340,y:160,data:{header:"Welcome!",text:"Hi {{name}} 👋 Thanks for reaching out. What would you like to do?",
           footer:"Reply anytime",options:[{id:"p",title:"View pricing"},{id:"s",title:"Talk to sales"},{id:"t",title:"Track order"}]}},
-        {id:"price",type:"message",x:680,y:40,data:{text:"Our plans start at ₹999/month. See all plans: https://example.com/pricing"}},
+        {id:"price",type:"message",x:680,y:40,data:{text:"Thanks for your interest in our plans. Please contact our team to get current pricing and a recommendation for your business."}},
         {id:"sales",type:"handoff",x:680,y:250,data:{note:"Wants to talk to sales."}},
         {id:"order",type:"question",x:680,y:420,data:{text:"Please share your order ID.",attribute:"order_id",validation:"TEXT",errorText:"Please type your order ID."}},
         {id:"orderAck",type:"message",x:1000,y:420,data:{text:"Thanks! We'll update you on order {{order_id}} shortly."}},

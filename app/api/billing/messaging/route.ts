@@ -3,7 +3,7 @@ import { z } from "zod"
 import { prisma } from "@/lib/db/prisma"
 import { errorStatus, requireMember } from "@/lib/auth/member"
 import { createGstInvoice } from "@/lib/billing/invoices"
-import { CATEGORIES, compareCosts, effectiveMode, getMessagingSettings, MODE_INFO, MODES, priceOf, templateUsage } from "@/lib/billing/messaging"
+import { CATEGORIES, compareCosts, effectiveMode, getMessagingSettings, hasReviewedRateCard, MODE_INFO, MODES, priceOf, templateUsage } from "@/lib/billing/messaging"
 
 // The workspace's messaging charges: current option, rates, wallet, ledger and a cost comparison.
 export async function GET() {
@@ -24,6 +24,8 @@ export async function GET() {
     return NextResponse.json({
       mode, modeInfo: MODE_INFO[mode], usesWallet: mode !== "DIRECT", currency: org.currency, balance: Number(org.walletBalance),
       minTopup: settings.minTopup, lowBalanceThreshold: settings.lowBalanceThreshold, ratesNote: settings.ratesNote,
+      rateCardReviewedAt: settings.rateCardReviewedAt, rateCardSource: settings.rateCardSource,
+      rateCardConfigured: hasReviewedRateCard(settings),
       options: visible.map(item => ({ mode: item, ...MODE_INFO[item], prices: prices[item] })),
       usage, comparison: compareCosts(settings, usage, visible),
       transactions: transactions.map(row => ({ ...row, amount: Number(row.amount), balanceAfter: Number(row.balanceAfter) })),

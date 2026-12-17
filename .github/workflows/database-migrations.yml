@@ -1,0 +1,98 @@
+name: Database migrations
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+jobs:
+  postgres-clean-install:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: zkwa_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres -d zkwa_test"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    env:
+      DATABASE_URL: postgresql://postgres:postgres@localhost:5432/zkwa_test?schema=public
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run test:unit
+      - run: npm run typecheck
+      - run: npm run test:release-safety
+      - run: npm run db:validate:schemas
+      - run: node scripts/check-migration-baselines.mjs
+      - run: npm run db:deploy
+      - run: npm run db:deploy
+      - run: npm run test:db:smoke
+      - run: npm run db:status
+      - name: Create PostgreSQL upgrade database
+        run: createdb -h localhost -U postgres zkwa_upgrade
+        env:
+          PGPASSWORD: postgres
+      - name: Create database at previous PostgreSQL schema
+        run: npx prisma db push --schema prisma/baselines/202612170001_schema.prisma --skip-generate
+        env:
+          DATABASE_URL: postgresql://postgres:postgres@localhost:5432/zkwa_upgrade?schema=public
+      - name: Upgrade previous PostgreSQL schema
+        run: npx prisma migrate resolve --applied 202612170001_baseline --schema prisma/schema.prisma && npm run db:deploy && npm run test:db:smoke && npm run db:status
+        env:
+          DATABASE_URL: postgresql://postgres:postgres@localhost:5432/zkwa_upgrade?schema=public
+
+  mysql-clean-install:
+    runs-on: ubuntu-latest
+    services:
+      mysql:
+        image: mysql:8.0
+        env:
+          MYSQL_ROOT_PASSWORD: root
+          MYSQL_DATABASE: zkwa_test
+        ports:
+          - 3306:3306
+        options: >-
+          --health-cmd "mysqladmin ping -h 127.0.0.1 -uroot -proot"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 20
+    env:
+      DATABASE_URL: mysql://root:root@127.0.0.1:3306/zkwa_test
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run test:unit
+      - run: npm run typecheck
+      - run: npm run test:release-safety
+      - run: npm run db:validate:schemas
+      - run: node scripts/check-migration-baselines.mjs
+      - run: npm run db:deploy
+      - run: npm run db:deploy
+      - run: npm run test:db:smoke
+      - run: npm run db:status
+      - name: Create MySQL upgrade database
+        run: echo "CREATE DATABASE IF NOT EXISTS zkwa_upgrade" | npx prisma db execute --stdin --schema prisma/schema.mysql.prisma
+      - name: Create database at previous MySQL schema
+        run: npx prisma db push --schema prisma/baselines/202612170001_schema.mysql.prisma --skip-generate
+        env:
+          DATABASE_URL: mysql://root:root@127.0.0.1:3306/zkwa_upgrade
+      - name: Upgrade previous MySQL schema
+        run: npx prisma migrate resolve --applied 202612170001_baseline --schema prisma/schema.mysql.prisma && npm run db:deploy && npm run test:db:smoke && npm run db:status
+        env:
+          DATABASE_URL: mysql://root:root@127.0.0.1:3306/zkwa_upgrade

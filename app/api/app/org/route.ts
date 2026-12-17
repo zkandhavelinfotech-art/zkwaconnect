@@ -8,7 +8,7 @@ export async function GET() {
   try {
     const { organizationId, role } = await requireMember()
     const [org, state] = await Promise.all([
-      prisma.organization.findUniqueOrThrow({ where: { id: organizationId }, select: { id: true, name: true, slug: true, legalName: true, gstin: true, country: true, timezone: true,
+      prisma.organization.findUniqueOrThrow({ where: { id: organizationId }, select: { id: true, name: true, slug: true, legalName: true, gstin: true, country: true, timezone: true, locale: true,
         currency: true, status: true, walletBalance: true, billingExempt: true, createdAt: true } }),
       planState(organizationId),
     ])

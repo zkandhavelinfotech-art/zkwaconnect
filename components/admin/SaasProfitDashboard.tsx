@@ -210,27 +210,6 @@ export function SaasProfitDashboard() {
         </div>
       )}
 
-      {/* Rate Commission Comparison Card */}
-      <div style={{ background: "rgba(255,255,255,.03)", border: "1px solid rgba(255,255,255,.08)", borderRadius: 10, padding: 16 }}>
-        <div style={{ fontSize: 12, fontWeight: 800, color: "#86efac", marginBottom: 8 }}>
-          ⚡ Meta Cloud API Per-Message Rate &amp; Commission Structure (Per Message):
-        </div>
-        <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(min(100%,190px),1fr))", gap: 10, fontSize: 12 }}>
-          <div style={{ background: "rgba(255,255,255,.04)", padding: "8px 12px", borderRadius: 8 }}>
-            <strong>Marketing:</strong> Client: ₹1.0900 · Meta Base: ₹0.7846 · <span style={{ color: "#86efac", fontWeight: 800 }}>Owner Profit: +₹0.3054</span>
-          </div>
-          <div style={{ background: "rgba(255,255,255,.04)", padding: "8px 12px", borderRadius: 8 }}>
-            <strong>Utility:</strong> Client: ₹0.1450 · Meta Base: ₹0.1150 · <span style={{ color: "#86efac", fontWeight: 800 }}>Owner Profit: +₹0.0300</span>
-          </div>
-          <div style={{ background: "rgba(255,255,255,.04)", padding: "8px 12px", borderRadius: 8 }}>
-            <strong>Authentication:</strong> Client: ₹0.1450 · Meta Base: ₹0.1150 · <span style={{ color: "#86efac", fontWeight: 800 }}>Owner Profit: +₹0.0300</span>
-          </div>
-          <div style={{ background: "rgba(255,255,255,.04)", padding: "8px 12px", borderRadius: 8 }}>
-            <strong>Service:</strong> Client: ₹0.1450 (1st 1k free) · <span style={{ color: "#86efac", fontWeight: 800 }}>Owner Profit: +₹0.0300</span>
-          </div>
-        </div>
-      </div>
-
       {/* Per-Client Profit Breakdown Table */}
       <div style={{ background: "#172235", border: "1px solid rgba(255,255,255,.08)", borderRadius: 10, overflow: "hidden" }}>
         <div style={{ padding: "14px 18px", borderBottom: "1px solid rgba(255,255,255,.08)", display: "flex", justifyContent: "space-between", alignItems: "center" }}>

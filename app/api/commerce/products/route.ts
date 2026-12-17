@@ -17,57 +17,6 @@ async function context(organizationId: string, wabaId?: string | null) {
 const fail = (error: unknown) => NextResponse.json({ error: error instanceof z.ZodError ? error.issues[0]?.message : error instanceof Error ? error.message : "Failed" },
   { status: errorStatus(error) })
 
-const DEFAULT_SMERAM_PRODUCTS = [
-  {
-    id: "prod_sn_ho_101",
-    retailer_id: "SN-HO-101",
-    name: "Smeram Naturals Hair Oil",
-    description: "100% authentic Ayurvedic Herbal Hair Oil made via Sneha Kalka Drava method. Free shipping Pan-India.",
-    price: "349.00",
-    currency: "INR",
-    image_url: "/img/smeram/smeram-hair-oil-official.jpg",
-    url: "https://smeram-naturals.in/product/hair-oil",
-    availability: "in stock",
-    hsn: "33049990",
-  },
-  {
-    id: "prod_sn_jpo_101",
-    retailer_id: "SN-JPO-101",
-    name: "Smeram Naturals – Virali Thailam Ortho Joint Pain Oil",
-    description: "Fast-acting Ayurvedic joint & knee pain relief oil. Free shipping Pan-India.",
-    price: "379.00",
-    currency: "INR",
-    image_url: "/img/smeram/product-virali-thailam.jpg",
-    url: "https://smeram-naturals.in/product/virali-thailam",
-    availability: "in stock",
-    hsn: "33049990",
-  },
-  {
-    id: "prod_sn_fp_101",
-    retailer_id: "SN-FP-101",
-    name: "Smeram Naturals – Ayurgold Face pack",
-    description: "Pure Red Sanders, Wild Turmeric & Sandalwood radiance face pack for healthy glowing skin. Free shipping Pan-India.",
-    price: "349.00",
-    currency: "INR",
-    image_url: "/img/smeram/product-ayurgold-facepack.jpg",
-    url: "https://smeram-naturals.in/product/ayurgold-facepack",
-    availability: "in stock",
-    hsn: "33049990",
-  },
-  {
-    id: "prod_sn_hm_101",
-    retailer_id: "SN-HM-101",
-    name: "Smeram Naturals – Health Mix with Nuts",
-    description: "24 Sprouted grains, millets, pulses and dry nuts for daily family nutrition.",
-    price: "378.00",
-    currency: "INR",
-    image_url: "/img/smeram/product-health-mix.jpg",
-    url: "https://smeram-naturals.in/product/health-mix",
-    availability: "in stock",
-    hsn: "33049990",
-  },
-]
-
 export async function GET(request: Request) {
   try {
     const { organizationId } = await requireMember()

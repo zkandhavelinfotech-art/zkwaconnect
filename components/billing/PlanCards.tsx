@@ -21,6 +21,8 @@ export type CardPlan = {
 
 type Limits = { messages: number | null; users: number | null; numbers: number | null }
 type Action = { label: string; disabled: boolean }
+type MessagePrice = { payToMeta: number; wallet: number }
+type RatePayload = { mode: string; currency: string; ratesNote: string; rateCardReviewedAt: string; rateCardSource: string; rateCardConfigured: boolean; options: { mode: string; prices: Record<"MARKETING" | "UTILITY" | "AUTHENTICATION", MessagePrice> }[] }
 
 const money = (value: number) => `₹${value.toLocaleString("en-IN", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`
 const moneyPlain = (value: number) => `₹${value.toLocaleString("en-IN", { maximumFractionDigits: 0 })}`
@@ -28,120 +30,6 @@ const limit = (value: number | null | undefined, unit: string) =>
   value === null || value === undefined ? `Unlimited ${unit}` : `${value.toLocaleString("en-IN")} ${unit}`
 
 const GROUPS = [...new Set(FEATURE_KEYS.map(key => FEATURES[key].group))]
-
-// AiSensy aligned tier metadata and badges
-const TIER_META: Record<string, {
-  subtitle: string
-  speed: string
-  tags: string
-  attributes: string
-  segments: string
-  lists: string
-  team: string
-  badge?: string
-  valueBadge?: string
-  highlights: string[]
-}> = {
-  free: {
-    subtitle: "WhatsApp API FREE for life",
-    speed: "Standard speed (20 msgs/s)",
-    tags: "Up to 10 Tags",
-    attributes: "Up to 5 Custom Attributes",
-    segments: "Upload unlimited contacts",
-    lists: "5 Contact Lists",
-    team: "1 Agent included",
-    badge: "FREE FOREVER",
-    highlights: [
-      "Free WhatsApp Business API",
-      "Free WhatsApp Blue Tick Application",
-      "Run Meta Ads with 1,000 FREE Ad Credits",
-      "₹50 Free Conversation Credits",
-      "1,000 FREE Service Messages every month",
-      "Click-to-WhatsApp Ads Manager",
-      "Live Chat Dashboard & Template Creator",
-    ],
-  },
-  starter: {
-    subtitle: "Get started fast",
-    speed: "40 messages/second",
-    tags: "Up to 10 Tags",
-    attributes: "Up to 5 Custom Attributes",
-    segments: "2 Segments",
-    lists: "10 Lists",
-    team: "1 Owner + 5 FREE Agents included",
-    badge: "SAVE 33% VS AISENSY",
-    highlights: [
-      "All Free Forever features, plus:",
-      "Messaging speed: 40 messages/sec",
-      "1 Owner + 5 FREE Agents included",
-      "Smart Audience Segregation",
-      "Broadcasting & Retargeting",
-      "Smart Campaign Manager",
-    ],
-  },
-  business: {
-    subtitle: "Growth Marketer",
-    speed: "40 messages/second",
-    tags: "Up to 100 Tags",
-    attributes: "Up to 20 Custom Attributes",
-    segments: "Up to 10 Segments",
-    lists: "Up to 25 Lists",
-    team: "1 Owner + 10 Team members included",
-    badge: "⭐ MOST POPULAR",
-    valueBadge: "FLOWS + API + INSTAGRAM INCLUDED",
-    highlights: [
-      "All Basic features, plus:",
-      "Up to 100 Tags & 20 Custom Attributes",
-      "Up to 10 Audience Segments & 25 Lists",
-      "Campaign Scheduler & Click Tracking",
-      "Campaign Budget & Analytics",
-      "Project APIs & Webhooks",
-      "Instagram DM Inbox",
-      "Unlimited FlowBuilder Included Free (Save ₹30,000/yr)",
-      "Smart Agent Routing & Multi-Agent Live Chat",
-    ],
-  },
-  professional: {
-    subtitle: "Expert Marketer",
-    speed: "250 messages/second (High)",
-    tags: "250 Tags (₹3,000/mo value)",
-    attributes: "50 Attributes (₹3,000/mo value)",
-    segments: "50 Audience Segments",
-    lists: "250 Lists (₹12,500/mo value)",
-    team: "1 Owner + 9 Team members included (₹6,750/mo value)",
-    badge: "+ New",
-    valueBadge: "Features worth ₹43,750 included",
-    highlights: [
-      "All Pro features, plus:",
-      "Priority Support",
-      "Higher Messaging Speed — 250 msgs/sec",
-      "1 Owner + 9 Team members included",
-      "Number Masking (₹5,000/mo value)",
-      "250 Tags & 50 Custom Attributes",
-      "50 Audience Segments & 250 Lists",
-    ],
-  },
-  enterprise: {
-    subtitle: "Everything, no limits",
-    speed: "1,000 messages/second (Highest)",
-    tags: "Unlimited Tags ** (₹7,000/mo value)",
-    attributes: "Unlimited Attributes *** (₹7,000/mo value)",
-    segments: "Custom Segment Limits",
-    lists: "250 Lists (₹12,500/mo value)",
-    team: "Unlimited Team Members * (₹1,50,000/mo value)",
-    badge: "+ New",
-    valueBadge: "Features worth ₹2,00,000 included",
-    highlights: [
-      "All Premium features, plus:",
-      "Unlimited Team Members *",
-      "Highest Messaging Speed — 1,000 msgs/sec",
-      "Unlimited Tags ** & Attributes ***",
-      "Dedicated Account Manager",
-      "Custom Integrations & SLA Support",
-      "SSO & Security Audit Logs",
-    ],
-  },
-}
 
 export function PlanCards({
   plans,
@@ -167,6 +55,20 @@ export function PlanCards({
   const [compare, setCompare] = useState(false)
   const [confirm, setConfirm] = useState<CardPlan | null>(null)
   const [showRates, setShowRates] = useState(false)
+  const [rateData, setRateData] = useState<RatePayload | null>(null)
+  const [rateError, setRateError] = useState("")
+  const [ratesLoading, setRatesLoading] = useState(false)
+
+  useEffect(() => {
+    if (!showRates || rateData || ratesLoading) return
+    setRatesLoading(true)
+    fetch("/api/billing/messaging", { cache: "no-store" }).then(async response => {
+      const body = await response.json()
+      if (!response.ok) throw new Error(body.error || "Could not load message cost estimates.")
+      setRateData(body)
+    }).catch(error => setRateError(error instanceof Error ? error.message : "Could not load message cost estimates."))
+      .finally(() => setRatesLoading(false))
+  }, [showRates, rateData, ratesLoading])
 
   const sorted = [...plans].sort((a, b) => Number(a.monthlyPrice) - Number(b.monthlyPrice))
 
@@ -188,7 +90,7 @@ export function PlanCards({
     }
   }, [plans.length]) // eslint-disable-line react-hooks/exhaustive-deps
 
-  // Price computation matching AiSensy's exact billing discount structure:
+  // Price computation for the selected billing cycle.
   // - Monthly: 100% of monthlyPrice
   // - Quarterly: 3 months with 5% discount
   // - Yearly: December offer charges ten months for a twelve-month term.
@@ -235,7 +137,7 @@ export function PlanCards({
 
   return (
     <div id="plans" style={{ position: "relative" }}>
-      {/* Top Header & AiSensy-Styled Billing Cycle Toggle */}
+      {/* Billing cycle selector */}
       <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", flexWrap: "wrap", gap: 16, marginBottom: 20 }}>
         <div>
           <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
@@ -243,7 +145,7 @@ export function PlanCards({
               Purchase Plan
             </h2>
             <button
-              onClick={() => setShowRates(prev => !prev)}
+              onClick={() => { setShowRates(prev => !prev); setRateError("") }}
               style={{
                 background: showRates ? "#e0f2fe" : "#f1f5f9",
                 border: "1px solid #cbd5e1",
@@ -255,7 +157,7 @@ export function PlanCards({
                 cursor: "pointer",
               }}
             >
-              ℹ️ {showRates ? "Hide per-message rates" : "View per-message rates (AiSensy rates)"}
+              ?? {showRates ? "Hide message cost estimates" : "View message cost estimates"}
             </button>
           </div>
           <p style={{ fontSize: 13, color: "#64748b", margin: "4px 0 0" }}>
@@ -311,34 +213,34 @@ export function PlanCards({
         )}
       </div>
 
-      {/* Per-Message Rates Info Banner (matching aisensy.com/pricing) */}
+      {/* Workspace-specific estimates use the active billing configuration. */}
       {showRates && (
         <div style={{ background: "#f8fafc", border: "1px solid #cbd5e1", borderRadius: 12, padding: "14px 18px", marginBottom: 20 }}>
-          <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 8 }}>
-            <span style={{ fontSize: 13, fontWeight: 800, color: "#0f172a" }}>
-              📊 Meta Per-Message Rates Card (AiSensy Standard Benchmark)
-            </span>
-            <span style={{ fontSize: 11, color: "#16a34a", fontWeight: 700, background: "#dcfce7", padding: "2px 8px", borderRadius: 12 }}>
-              1st 1,000 Service messages every month are FREE
-            </span>
+          <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 8, gap: 8, flexWrap: "wrap" }}>
+            <span style={{ fontSize: 13, fontWeight: 800, color: "#0f172a" }}>Current message cost estimate{rateData ? " ? " + rateData.mode.replaceAll("_", " ") : ""}</span>
+            {rateData && <span style={{ fontSize: 11, color: "#475569" }}>{rateData.rateCardReviewedAt ? "Rate card reviewed " + rateData.rateCardReviewedAt : "Rate card review date not set"}</span>}
           </div>
-          <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(min(100%,150px),1fr))", gap: 10 }}>
-            {[
-              { label: "Marketing", rate: "₹1.09", desc: "Broadcasts, offers & re-engagement" },
-              { label: "Utility", rate: "₹0.145", desc: "Order alerts, OTPs & delivery status" },
-              { label: "Authentication", rate: "₹0.145", desc: "Login codes & verification OTPs" },
-              { label: "Service", rate: "₹0.145", desc: "User-initiated customer support chats" },
-            ].map(item => (
-              <div key={item.label} style={{ background: "#ffffff", border: "1px solid #e2e8f0", borderRadius: 8, padding: 10 }}>
-                <div style={{ fontSize: 11, fontWeight: 700, color: "#64748b" }}>{item.label}</div>
-                <div style={{ fontSize: 18, fontWeight: 800, color: "#075e54", marginTop: 2 }}>{item.rate}</div>
-                <div style={{ fontSize: 10, color: "#94a3b8", marginTop: 2 }}>{item.desc}</div>
-              </div>
-            ))}
-          </div>
+          {ratesLoading && <p style={{ fontSize: 12, color: "#64748b" }}>Loading your configured rates...</p>}
+          {rateError && <p role="alert" style={{ fontSize: 12, color: "#b91c1c" }}>{rateError}</p>}
+          {rateData && !rateData.rateCardConfigured && <p style={{ color: "#92400e", background: "#fffbeb", padding: 12, borderRadius: 8, fontSize: 12 }}>{rateData.ratesNote} Rates will appear after an administrator records the current market rate, source, and review date.</p>}
+          {rateData && rateData.rateCardConfigured && <>
+            <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(min(100%,180px),1fr))", gap: 10 }}>
+              {([["MARKETING", "Marketing"], ["UTILITY", "Utility"], ["AUTHENTICATION", "Authentication"]] as const).map(([key, label]) => {
+                const price = rateData.options.find(option => option.mode === rateData.mode)?.prices[key]
+                return <div key={key} style={{ background: "#fff", border: "1px solid #e2e8f0", borderRadius: 8, padding: 10 }}>
+                  <div style={{ fontSize: 11, fontWeight: 700, color: "#64748b" }}>{label}</div>
+                  <div style={{ fontSize: 12, color: "#0f172a", marginTop: 5 }}>Meta estimate: <strong>{rateData.currency} {(price?.payToMeta || 0).toFixed(4)}</strong></div>
+                  <div style={{ fontSize: 12, color: "#0f172a", marginTop: 3 }}>Wallet charge: <strong>{rateData.currency} {(price?.wallet || 0).toFixed(4)}</strong></div>
+                </div>
+              })}
+            </div>
+            <p style={{ fontSize: 11, color: "#64748b", margin: "10px 0 0" }}>
+              {rateData.rateCardSource ? "Source / market: " + rateData.rateCardSource + ". " : "No rate card source has been recorded. "}
+              {rateData.ratesNote} Estimates follow this workspace&apos;s configured billing mode; Meta&apos;s final bill can vary by current market rates and message eligibility.
+            </p>
+          </>}
         </div>
       )}
-
       {/* Plan Cards Grid */}
       <div
         style={{
@@ -354,16 +256,7 @@ export function PlanCards({
           const isSelected = selectedPlanId === plan.id
           const free = Number(plan.monthlyPrice) === 0
           const state = action(plan)
-          const meta = TIER_META[plan.slug] || {
-            subtitle: plan.description || "WhatsApp API",
-            speed: "40 msgs / second",
-            tags: "Tags & attributes",
-            attributes: "Attributes",
-            segments: "Audience Segments",
-            lists: "Lists",
-            team: "Team seats included",
-            highlights: [],
-          }
+          const includedFeatures = plan.features.slice(0, 6)
           const priceInfo = getPlanPrice(plan, period)
 
           return (
@@ -410,23 +303,6 @@ export function PlanCards({
                   ⭐ MOST POPULAR
                 </span>
               )}
-              {meta.badge && !plan.isPopular && (
-                <span
-                  style={{
-                    position: "absolute",
-                    top: -10,
-                    left: 18,
-                    background: meta.badge === "+ New" ? "#f59e0b" : "#0284c7",
-                    color: "#ffffff",
-                    fontSize: 9,
-                    fontWeight: 800,
-                    borderRadius: 10,
-                    padding: "2px 8px",
-                  }}
-                >
-                  {meta.badge}
-                </span>
-              )}
 
               {/* Card Header & Radio Circle */}
               <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start" }}>
@@ -434,7 +310,7 @@ export function PlanCards({
                   <div style={{ fontSize: 17, fontWeight: 800, color: "#0f172a", textTransform: "uppercase", letterSpacing: "0.02em" }}>
                     {plan.name}
                   </div>
-                  <div style={{ fontSize: 12, color: "#64748b", marginTop: 2 }}>{meta.subtitle}</div>
+                  <div style={{ fontSize: 12, color: "#64748b", marginTop: 2 }}>{plan.description || "WhatsApp Business workspace"}</div>
                 </div>
 
                 {/* Radio selection circle */}
@@ -463,26 +339,7 @@ export function PlanCards({
                 </div>
               </div>
 
-              {/* Value Badge (AiSensy Highlight) */}
-              {meta.valueBadge && (
-                <div
-                  style={{
-                    background: "#ecfdf5",
-                    border: "1px solid #a7f3d0",
-                    color: "#065f46",
-                    fontSize: 10,
-                    fontWeight: 800,
-                    borderRadius: 6,
-                    padding: "4px 8px",
-                    marginTop: 10,
-                    textAlign: "center",
-                  }}
-                >
-                  {meta.valueBadge}
-                </div>
-              )}
-
-              {/* Capacity Specs (Messages, Speed, Tags, Members) */}
+              {/* Plan limits */}
               <div
                 style={{
                   fontSize: 11,
@@ -495,45 +352,22 @@ export function PlanCards({
                   padding: "8px 10px",
                 }}
               >
-                <div>👥 {limit(plan.maxUsers, "Team Seats")} · 📱 {limit(plan.maxPhoneNumbers, "Numbers")}</div>
-                <div>⚡ <strong>Speed:</strong> {meta.speed}</div>
-                <div>🏷️ <strong>Tags:</strong> {meta.tags}</div>
-                <div>🎯 <strong>Audience:</strong> {meta.segments} · {meta.lists}</div>
+                <div>👥 {limit(plan.maxUsers, "Team Seats")}</div>
+                <div>📱 {limit(plan.maxPhoneNumbers, "WhatsApp Numbers")}</div>
+                <div>✉️ {limit(plan.maxMessages, "Messages per month")}</div>
               </div>
 
-              {/* Feature Checklist */}
-              <div style={{ fontSize: 11, fontWeight: 700, color: "#475569", margin: "4px 0" }}>
-                {plan.slug === "starter"
-                  ? "All Free Forever features, plus:"
-                  : plan.slug === "business"
-                  ? "All Basic features, plus:"
-                  : plan.slug === "professional"
-                  ? "All Pro features, plus:"
-                  : plan.slug === "enterprise"
-                  ? "All Premium features, plus:"
-                  : "Includes:"}
-              </div>
+              <div style={{ fontSize: 11, fontWeight: 700, color: "#475569", margin: "4px 0" }}>Included features</div>
 
               <ul style={{ listStyle: "none", padding: 0, margin: 0, flex: 1 }}>
-                {meta.highlights.map(h => (
-                  <li key={h} style={{ fontSize: 12, color: "#334155", padding: "3px 0", display: "flex", gap: 6, alignItems: "flex-start" }}>
+                {includedFeatures.map(key => (
+                  <li key={key} style={{ fontSize: 12, color: "#334155", padding: "3px 0", display: "flex", gap: 6, alignItems: "flex-start" }}>
                     <span style={{ color: "#16a34a", fontWeight: 800 }}>✓</span>
-                    <span>{h}</span>
+                    <span>{FEATURES[key].label}</span>
                   </li>
                 ))}
+                {plan.features.length > includedFeatures.length && <li style={{ fontSize: 12, color: "#64748b", padding: "3px 0" }}>+{plan.features.length - includedFeatures.length} more included features</li>}
               </ul>
-
-              {/* Per-Message Mini Rate Card inside each card */}
-              <div style={{ marginTop: 14, paddingTop: 10, borderTop: "1px solid #f1f5f9", fontSize: 11, color: "#64748b" }}>
-                <div style={{ fontWeight: 700, color: "#0f172a", marginBottom: 3, fontSize: 10, textTransform: "uppercase" }}>
-                  Per-Message Rates:
-                </div>
-                <div style={{ display: "flex", justifyContent: "space-between" }}>
-                  <span>Marketing: <strong>₹1.09</strong></span>
-                  <span>Utility: <strong>₹0.145</strong></span>
-                  <span>Auth: <strong>₹0.145</strong></span>
-                </div>
-              </div>
 
               {/* Action Button inside card */}
               <button
@@ -593,7 +427,7 @@ export function PlanCards({
             cursor: "pointer",
           }}
         >
-          {compare ? "Hide comparison" : "Compare all features"} (ZKWAConnect vs AiSensy parity)
+          {compare ? "Hide comparison" : "Compare plan features"}
         </button>
       </div>
 
@@ -627,30 +461,6 @@ export function PlanCards({
                   ))}
                 </tr>
               ))}
-              <tr style={{ borderTop: "1px solid #f1f5f9" }}>
-                <td style={{ padding: "9px 14px", fontWeight: 700, color: "#334155" }}>Messaging Speed (Throughput)</td>
-                {sorted.map(plan => (
-                  <td key={plan.id} style={{ textAlign: "center", padding: 9, fontWeight: 700, color: "#075e54" }}>
-                    {TIER_META[plan.slug]?.speed || "40 msgs/s"}
-                  </td>
-                ))}
-              </tr>
-              <tr style={{ borderTop: "1px solid #f1f5f9" }}>
-                <td style={{ padding: "9px 14px", fontWeight: 700, color: "#334155" }}>Tags &amp; Attributes</td>
-                {sorted.map(plan => (
-                  <td key={plan.id} style={{ textAlign: "center", padding: 9 }}>
-                    {TIER_META[plan.slug]?.tags || "Included"}
-                  </td>
-                ))}
-              </tr>
-              <tr style={{ borderTop: "1px solid #f1f5f9" }}>
-                <td style={{ padding: "9px 14px", fontWeight: 700, color: "#334155" }}>FlowBuilder Visual Canvas</td>
-                {sorted.map(plan => (
-                  <td key={plan.id} style={{ textAlign: "center", padding: 9, color: ["business", "professional", "enterprise"].includes(plan.slug) ? "#16a34a" : "#64748b", fontWeight: 700 }}>
-                    {["business", "professional", "enterprise"].includes(plan.slug) ? "Unlimited (FREE)" : "Add-on (₹2,500/mo)"}
-                  </td>
-                ))}
-              </tr>
               <tr style={{ borderTop: "1px solid #f1f5f9" }}>
                 <td style={{ padding: "9px 14px", fontWeight: 700, color: "#334155" }}>Developer API &amp; Webhooks</td>
                 {sorted.map(plan => (
@@ -704,7 +514,7 @@ export function PlanCards({
         </div>
       )}
 
-      {/* AiSensy Exact Bottom Sticky Bar */}
+      {/* Checkout summary */}
       <aside
         aria-label="Checkout action bar"
         style={{
@@ -721,11 +531,6 @@ export function PlanCards({
           gap: 8,
         }}
       >
-        {/* Fair Use Policy */}
-        <div style={{ fontSize: 11, color: "#64748b" }}>
-          <strong>Fair Use Policy</strong> &nbsp; *Upto 200 Team Members &nbsp; **Upto 500 Tags &nbsp; ***Upto 100 Attributes
-        </div>
-
         {/* Action Row */}
         <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: 14 }}>
           <div style={{ display: "flex", alignItems: "center", gap: 24, flexWrap: "wrap" }}>
@@ -734,7 +539,7 @@ export function PlanCards({
               <div style={{ fontSize: 15, fontWeight: 800, color: "#0f172a" }}>
                 {activeSelectedPlan?.name || "Pro"} Plan
                 <span style={{ fontSize: 12, fontWeight: 500, color: "#64748b", marginLeft: 6 }}>
-                  ({TIER_META[activeSelectedPlan?.slug || "business"]?.subtitle || "Growth Marketer"})
+                  ({activeSelectedPlan?.description || "WhatsApp Business workspace"})
                 </span>
               </div>
             </div>
@@ -823,7 +628,7 @@ export function PlanCards({
             <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", marginBottom: 6 }}>
               <div>
                 <h2 style={{ fontFamily: "Sora,sans-serif", fontSize: 19, margin: 0, color: "#0f172a" }}>
-                  {confirm.name} Plan ({TIER_META[confirm.slug]?.subtitle || "Growth"})
+                  {confirm.name} Plan ({confirm.description || "WhatsApp Business workspace"})
                 </h2>
                 <div style={{ fontSize: 13, color: "#64748b", marginTop: 2 }}>
                   Billing Cycle: <strong>{period === "QUARTERLY" ? "Quarterly (5% Off)" : period === "ANNUAL" ? (isDecemberAnnualOffer() ? "Yearly (2 Months Free)" : "Yearly") : "Monthly"}</strong>

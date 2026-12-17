@@ -49,6 +49,7 @@ export type OrganizationMinAggregateOutputType = {
   country: string | null
   timezone: string | null
   currency: string | null
+  locale: string | null
   gstin: string | null
   state: string | null
   billingAddress: string | null
@@ -79,6 +80,7 @@ export type OrganizationMaxAggregateOutputType = {
   country: string | null
   timezone: string | null
   currency: string | null
+  locale: string | null
   gstin: string | null
   state: string | null
   billingAddress: string | null
@@ -109,6 +111,7 @@ export type OrganizationCountAggregateOutputType = {
   country: number
   timezone: number
   currency: number
+  locale: number
   gstin: number
   state: number
   billingAddress: number
@@ -151,6 +154,7 @@ export type OrganizationMinAggregateInputType = {
   country?: true
   timezone?: true
   currency?: true
+  locale?: true
   gstin?: true
   state?: true
   billingAddress?: true
@@ -181,6 +185,7 @@ export type OrganizationMaxAggregateInputType = {
   country?: true
   timezone?: true
   currency?: true
+  locale?: true
   gstin?: true
   state?: true
   billingAddress?: true
@@ -211,6 +216,7 @@ export type OrganizationCountAggregateInputType = {
   country?: true
   timezone?: true
   currency?: true
+  locale?: true
   gstin?: true
   state?: true
   billingAddress?: true
@@ -328,6 +334,7 @@ export type OrganizationGroupByOutputType = {
   country: string
   timezone: string
   currency: string
+  locale: string
   gstin: string | null
   state: string | null
   billingAddress: string | null
@@ -381,6 +388,7 @@ export type OrganizationWhereInput = {
   country?: Prisma.StringFilter<"Organization"> | string
   timezone?: Prisma.StringFilter<"Organization"> | string
   currency?: Prisma.StringFilter<"Organization"> | string
+  locale?: Prisma.StringFilter<"Organization"> | string
   gstin?: Prisma.StringNullableFilter<"Organization"> | string | null
   state?: Prisma.StringNullableFilter<"Organization"> | string | null
   billingAddress?: Prisma.StringNullableFilter<"Organization"> | string | null
@@ -415,11 +423,13 @@ export type OrganizationWhereInput = {
   campaigns?: Prisma.CampaignListRelationFilter
   templates?: Prisma.TemplateListRelationFilter
   workflows?: Prisma.WorkflowListRelationFilter
+  automationExecutions?: Prisma.AutomationExecutionListRelationFilter
   forms?: Prisma.HostedFormListRelationFilter
   notifications?: Prisma.NotificationListRelationFilter
   auditLogs?: Prisma.AuditLogListRelationFilter
   supportTickets?: Prisma.SupportTicketListRelationFilter
   webhookEvents?: Prisma.WebhookEventListRelationFilter
+  inboundMessageReceipts?: Prisma.InboundMessageReceiptListRelationFilter
   quickReplies?: Prisma.QuickReplyListRelationFilter
   inboxSettings?: Prisma.XOR<Prisma.InboxSettingsNullableScalarRelationFilter, Prisma.InboxSettingsWhereInput> | null
   apiKeys?: Prisma.ApiKeyListRelationFilter
@@ -449,6 +459,7 @@ export type OrganizationOrderByWithRelationInput = {
   country?: Prisma.SortOrder
   timezone?: Prisma.SortOrder
   currency?: Prisma.SortOrder
+  locale?: Prisma.SortOrder
   gstin?: Prisma.SortOrderInput | Prisma.SortOrder
   state?: Prisma.SortOrderInput | Prisma.SortOrder
   billingAddress?: Prisma.SortOrderInput | Prisma.SortOrder
@@ -483,11 +494,13 @@ export type OrganizationOrderByWithRelationInput = {
   campaigns?: Prisma.CampaignOrderByRelationAggregateInput
   templates?: Prisma.TemplateOrderByRelationAggregateInput
   workflows?: Prisma.WorkflowOrderByRelationAggregateInput
+  automationExecutions?: Prisma.AutomationExecutionOrderByRelationAggregateInput
   forms?: Prisma.HostedFormOrderByRelationAggregateInput
   notifications?: Prisma.NotificationOrderByRelationAggregateInput
   auditLogs?: Prisma.AuditLogOrderByRelationAggregateInput
   supportTickets?: Prisma.SupportTicketOrderByRelationAggregateInput
   webhookEvents?: Prisma.WebhookEventOrderByRelationAggregateInput
+  inboundMessageReceipts?: Prisma.InboundMessageReceiptOrderByRelationAggregateInput
   quickReplies?: Prisma.QuickReplyOrderByRelationAggregateInput
   inboxSettings?: Prisma.InboxSettingsOrderByWithRelationInput
   apiKeys?: Prisma.ApiKeyOrderByRelationAggregateInput
@@ -520,6 +533,7 @@ export type OrganizationWhereUniqueInput = Prisma.AtLeast<{
   country?: Prisma.StringFilter<"Organization"> | string
   timezone?: Prisma.StringFilter<"Organization"> | string
   currency?: Prisma.StringFilter<"Organization"> | string
+  locale?: Prisma.StringFilter<"Organization"> | string
   gstin?: Prisma.StringNullableFilter<"Organization"> | string | null
   state?: Prisma.StringNullableFilter<"Organization"> | string | null
   billingAddress?: Prisma.StringNullableFilter<"Organization"> | string | null
@@ -554,11 +568,13 @@ export type OrganizationWhereUniqueInput = Prisma.AtLeast<{
   campaigns?: Prisma.CampaignListRelationFilter
   templates?: Prisma.TemplateListRelationFilter
   workflows?: Prisma.WorkflowListRelationFilter
+  automationExecutions?: Prisma.AutomationExecutionListRelationFilter
   forms?: Prisma.HostedFormListRelationFilter
   notifications?: Prisma.NotificationListRelationFilter
   auditLogs?: Prisma.AuditLogListRelationFilter
   supportTickets?: Prisma.SupportTicketListRelationFilter
   webhookEvents?: Prisma.WebhookEventListRelationFilter
+  inboundMessageReceipts?: Prisma.InboundMessageReceiptListRelationFilter
   quickReplies?: Prisma.QuickReplyListRelationFilter
   inboxSettings?: Prisma.XOR<Prisma.InboxSettingsNullableScalarRelationFilter, Prisma.InboxSettingsWhereInput> | null
   apiKeys?: Prisma.ApiKeyListRelationFilter
@@ -588,6 +604,7 @@ export type OrganizationOrderByWithAggregationInput = {
   country?: Prisma.SortOrder
   timezone?: Prisma.SortOrder
   currency?: Prisma.SortOrder
+  locale?: Prisma.SortOrder
   gstin?: Prisma.SortOrderInput | Prisma.SortOrder
   state?: Prisma.SortOrderInput | Prisma.SortOrder
   billingAddress?: Prisma.SortOrderInput | Prisma.SortOrder
@@ -626,6 +643,7 @@ export type OrganizationScalarWhereWithAggregatesInput = {
   country?: Prisma.StringWithAggregatesFilter<"Organization"> | string
   timezone?: Prisma.StringWithAggregatesFilter<"Organization"> | string
   currency?: Prisma.StringWithAggregatesFilter<"Organization"> | string
+  locale?: Prisma.StringWithAggregatesFilter<"Organization"> | string
   gstin?: Prisma.StringNullableWithAggregatesFilter<"Organization"> | string | null
   state?: Prisma.StringNullableWithAggregatesFilter<"Organization"> | string | null
   billingAddress?: Prisma.StringNullableWithAggregatesFilter<"Organization"> | string | null
@@ -656,6 +674,7 @@ export type OrganizationCreateInput = {
   country?: string
   timezone?: string
   currency?: string
+  locale?: string
   gstin?: string | null
   state?: string | null
   billingAddress?: string | null
@@ -690,11 +709,13 @@ export type OrganizationCreateInput = {
   campaigns?: Prisma.CampaignCreateNestedManyWithoutOrganizationInput
   templates?: Prisma.TemplateCreateNestedManyWithoutOrganizationInput
   workflows?: Prisma.WorkflowCreateNestedManyWithoutOrganizationInput
+  automationExecutions?: Prisma.AutomationExecutionCreateNestedManyWithoutOrganizationInput
   forms?: Prisma.HostedFormCreateNestedManyWithoutOrganizationInput
   notifications?: Prisma.NotificationCreateNestedManyWithoutOrganizationInput
   auditLogs?: Prisma.AuditLogCreateNestedManyWithoutOrganizationInput
   supportTickets?: Prisma.SupportTicketCreateNestedManyWithoutOrganizationInput
   webhookEvents?: Prisma.WebhookEventCreateNestedManyWithoutOrganizationInput
+  inboundMessageReceipts?: Prisma.InboundMessageReceiptCreateNestedManyWithoutOrganizationInput
   quickReplies?: Prisma.QuickReplyCreateNestedManyWithoutOrganizationInput
   inboxSettings?: Prisma.InboxSettingsCreateNestedOneWithoutOrganizationInput
   apiKeys?: Prisma.ApiKeyCreateNestedManyWithoutOrganizationInput
@@ -724,6 +745,7 @@ export type OrganizationUncheckedCreateInput = {
   country?: string
   timezone?: string
   currency?: string
+  locale?: string
   gstin?: string | null
   state?: string | null
   billingAddress?: string | null
@@ -758,11 +780,13 @@ export type OrganizationUncheckedCreateInput = {
   campaigns?: Prisma.CampaignUncheckedCreateNestedManyWithoutOrganizationInput
   templates?: Prisma.TemplateUncheckedCreateNestedManyWithoutOrganizationInput
   workflows?: Prisma.WorkflowUncheckedCreateNestedManyWithoutOrganizationInput
+  automationExecutions?: Prisma.AutomationExecutionUncheckedCreateNestedManyWithoutOrganizationInput
   forms?: Prisma.HostedFormUncheckedCreateNestedManyWithoutOrganizationInput
   notifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutOrganizationInput
   auditLogs?: Prisma.AuditLogUncheckedCreateNestedManyWithoutOrganizationInput
   supportTickets?: Prisma.SupportTicketUncheckedCreateNestedManyWithoutOrganizationInput
   webhookEvents?: Prisma.WebhookEventUncheckedCreateNestedManyWithoutOrganizationInput
+  inboundMessageReceipts?: Prisma.InboundMessageReceiptUncheckedCreateNestedManyWithoutOrganizationInput
   quickReplies?: Prisma.QuickReplyUncheckedCreateNestedManyWithoutOrganizationInput
   inboxSettings?: Prisma.InboxSettingsUncheckedCreateNestedOneWithoutOrganizationInput
   apiKeys?: Prisma.ApiKeyUncheckedCreateNestedManyWithoutOrganizationInput
@@ -792,6 +816,7 @@ export type OrganizationUpdateInput = {
   country?: Prisma.StringFieldUpdateOperationsInput | string
   timezone?: Prisma.StringFieldUpdateOperationsInput | string
   currency?: Prisma.StringFieldUpdateOperationsInput | string
+  locale?: Prisma.StringFieldUpdateOperationsInput | string
   gstin?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   state?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   billingAddress?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -826,11 +851,13 @@ export type OrganizationUpdateInput = {
   campaigns?: Prisma.CampaignUpdateManyWithoutOrganizationNestedInput
   templates?: Prisma.TemplateUpdateManyWithoutOrganizationNestedInput
   workflows?: Prisma.WorkflowUpdateManyWithoutOrganizationNestedInput
+  automationExecutions?: Prisma.AutomationExecutionUpdateManyWithoutOrganizationNestedInput
   forms?: Prisma.HostedFormUpdateManyWithoutOrganizationNestedInput
   notifications?: Prisma.NotificationUpdateManyWithoutOrganizationNestedInput
   auditLogs?: Prisma.AuditLogUpdateManyWithoutOrganizationNestedInput
   supportTickets?: Prisma.SupportTicketUpdateManyWithoutOrganizationNestedInput
   webhookEvents?: Prisma.WebhookEventUpdateManyWithoutOrganizationNestedInput
+  inboundMessageReceipts?: Prisma.InboundMessageReceiptUpdateManyWithoutOrganizationNestedInput
   quickReplies?: Prisma.QuickReplyUpdateManyWithoutOrganizationNestedInput
   inboxSettings?: Prisma.InboxSettingsUpdateOneWithoutOrganizationNestedInput
   apiKeys?: Prisma.ApiKeyUpdateManyWithoutOrganizationNestedInput
@@ -860,6 +887,7 @@ export type OrganizationUncheckedUpdateInput = {
   country?: Prisma.StringFieldUpdateOperationsInput | string
   timezone?: Prisma.StringFieldUpdateOperationsInput | string
   currency?: Prisma.StringFieldUpdateOperationsInput | string
+  locale?: Prisma.StringFieldUpdateOperationsInput | string
   gstin?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   state?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   billingAddress?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -894,11 +922,13 @@ export type OrganizationUncheckedUpdateInput = {
   campaigns?: Prisma.CampaignUncheckedUpdateManyWithoutOrganizationNestedInput
   templates?: Prisma.TemplateUncheckedUpdateManyWithoutOrganizationNestedInput
   workflows?: Prisma.WorkflowUncheckedUpdateManyWithoutOrganizationNestedInput
+  automationExecutions?: Prisma.AutomationExecutionUncheckedUpdateManyWithoutOrganizationNestedInput
   forms?: Prisma.HostedFormUncheckedUpdateManyWithoutOrganizationNestedInput
   notifications?: Prisma.NotificationUncheckedUpdateManyWithoutOrganizationNestedInput
   auditLogs?: Prisma.AuditLogUncheckedUpdateManyWithoutOrganizationNestedInput
   supportTickets?: Prisma.SupportTicketUncheckedUpdateManyWithoutOrganizationNestedInput
   webhookEvents?: Prisma.WebhookEventUncheckedUpdateManyWithoutOrganizationNestedInput
+  inboundMessageReceipts?: Prisma.InboundMessageReceiptUncheckedUpdateManyWithoutOrganizationNestedInput
   quickReplies?: Prisma.QuickReplyUncheckedUpdateManyWithoutOrganizationNestedInput
   inboxSettings?: Prisma.InboxSettingsUncheckedUpdateOneWithoutOrganizationNestedInput
   apiKeys?: Prisma.ApiKeyUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -928,6 +958,7 @@ export type OrganizationCreateManyInput = {
   country?: string
   timezone?: string
   currency?: string
+  locale?: string
   gstin?: string | null
   state?: string | null
   billingAddress?: string | null
@@ -958,6 +989,7 @@ export type OrganizationUpdateManyMutationInput = {
   country?: Prisma.StringFieldUpdateOperationsInput | string
   timezone?: Prisma.StringFieldUpdateOperationsInput | string
   currency?: Prisma.StringFieldUpdateOperationsInput | string
+  locale?: Prisma.StringFieldUpdateOperationsInput | string
   gstin?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   state?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   billingAddress?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -988,6 +1020,7 @@ export type OrganizationUncheckedUpdateManyInput = {
   country?: Prisma.StringFieldUpdateOperationsInput | string
   timezone?: Prisma.StringFieldUpdateOperationsInput | string
   currency?: Prisma.StringFieldUpdateOperationsInput | string
+  locale?: Prisma.StringFieldUpdateOperationsInput | string
   gstin?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   state?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   billingAddress?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1018,6 +1051,7 @@ export type OrganizationCountOrderByAggregateInput = {
   country?: Prisma.SortOrder
   timezone?: Prisma.SortOrder
   currency?: Prisma.SortOrder
+  locale?: Prisma.SortOrder
   gstin?: Prisma.SortOrder
   state?: Prisma.SortOrder
   billingAddress?: Prisma.SortOrder
@@ -1053,6 +1087,7 @@ export type OrganizationMaxOrderByAggregateInput = {
   country?: Prisma.SortOrder
   timezone?: Prisma.SortOrder
   currency?: Prisma.SortOrder
+  locale?: Prisma.SortOrder
   gstin?: Prisma.SortOrder
   state?: Prisma.SortOrder
   billingAddress?: Prisma.SortOrder
@@ -1083,6 +1118,7 @@ export type OrganizationMinOrderByAggregateInput = {
   country?: Prisma.SortOrder
   timezone?: Prisma.SortOrder
   currency?: Prisma.SortOrder
+  locale?: Prisma.SortOrder
   gstin?: Prisma.SortOrder
   state?: Prisma.SortOrder
   billingAddress?: Prisma.SortOrder
@@ -1281,6 +1317,20 @@ export type OrganizationUpdateOneWithoutWebhookEventsNestedInput = {
   update?: Prisma.XOR<Prisma.XOR<Prisma.OrganizationUpdateToOneWithWhereWithoutWebhookEventsInput, Prisma.OrganizationUpdateWithoutWebhookEventsInput>, Prisma.OrganizationUncheckedUpdateWithoutWebhookEventsInput>
 }
 
+export type OrganizationCreateNestedOneWithoutInboundMessageReceiptsInput = {
+  create?: Prisma.XOR<Prisma.OrganizationCreateWithoutInboundMessageReceiptsInput, Prisma.OrganizationUncheckedCreateWithoutInboundMessageReceiptsInput>
+  connectOrCreate?: Prisma.OrganizationCreateOrConnectWithoutInboundMessageReceiptsInput
+  connect?: Prisma.OrganizationWhereUniqueInput
+}
+
+export type OrganizationUpdateOneRequiredWithoutInboundMessageReceiptsNestedInput = {
+  create?: Prisma.XOR<Prisma.OrganizationCreateWithoutInboundMessageReceiptsInput, Prisma.OrganizationUncheckedCreateWithoutInboundMessageReceiptsInput>
+  connectOrCreate?: Prisma.OrganizationCreateOrConnectWithoutInboundMessageReceiptsInput
+  upsert?: Prisma.OrganizationUpsertWithoutInboundMessageReceiptsInput
+  connect?: Prisma.OrganizationWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.OrganizationUpdateToOneWithWhereWithoutInboundMessageReceiptsInput, Prisma.OrganizationUpdateWithoutInboundMessageReceiptsInput>, Prisma.OrganizationUncheckedUpdateWithoutInboundMessageReceiptsInput>
+}
+
 export type OrganizationCreateNestedOneWithoutContactsInput = {
   create?: Prisma.XOR<Prisma.OrganizationCreateWithoutContactsInput, Prisma.OrganizationUncheckedCreateWithoutContactsInput>
   connectOrCreate?: Prisma.OrganizationCreateOrConnectWithoutContactsInput
@@ -1349,6 +1399,20 @@ export type OrganizationUpdateOneRequiredWithoutWorkflowsNestedInput = {
   upsert?: Prisma.OrganizationUpsertWithoutWorkflowsInput
   connect?: Prisma.OrganizationWhereUniqueInput
   update?: Prisma.XOR<Prisma.XOR<Prisma.OrganizationUpdateToOneWithWhereWithoutWorkflowsInput, Prisma.OrganizationUpdateWithoutWorkflowsInput>, Prisma.OrganizationUncheckedUpdateWithoutWorkflowsInput>
+}
+
+export type OrganizationCreateNestedOneWithoutAutomationExecutionsInput = {
+  create?: Prisma.XOR<Prisma.OrganizationCreateWithoutAutomationExecutionsInput, Prisma.OrganizationUncheckedCreateWithoutAutomationExecutionsInput>
+  connectOrCreate?: Prisma.OrganizationCreateOrConnectWithoutAutomationExecutionsInput
+  connect?: Prisma.OrganizationWhereUniqueInput
+}
+
+export type OrganizationUpdateOneRequiredWithoutAutomationExecutionsNestedInput = {
+  create?: Prisma.XOR<Prisma.OrganizationCreateWithoutAutomationExecutionsInput, Prisma.OrganizationUncheckedCreateWithoutAutomationExecutionsInput>
+  connectOrCreate?: Prisma.OrganizationCreateOrConnectWithoutAutomationExecutionsInput
+  upsert?: Prisma.OrganizationUpsertWithoutAutomationExecutionsInput
+  connect?: Prisma.OrganizationWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.OrganizationUpdateToOneWithWhereWithoutAutomationExecutionsInput, Prisma.OrganizationUpdateWithoutAutomationExecutionsInput>, Prisma.OrganizationUncheckedUpdateWithoutAutomationExecutionsInput>
 }
 
 export type OrganizationCreateNestedOneWithoutFormsInput = {
@@ -1688,6 +1752,7 @@ export type OrganizationCreateWithoutMembershipsInput = {
   country?: string
   timezone?: string
   currency?: string
+  locale?: string
   gstin?: string | null
   state?: string | null
   billingAddress?: string | null
@@ -1721,11 +1786,13 @@ export type OrganizationCreateWithoutMembershipsInput = {
   campaigns?: Prisma.CampaignCreateNestedManyWithoutOrganizationInput
   templates?: Prisma.TemplateCreateNestedManyWithoutOrganizationInput
   workflows?: Prisma.WorkflowCreateNestedManyWithoutOrganizationInput
+  automationExecutions?: Prisma.AutomationExecutionCreateNestedManyWithoutOrganizationInput
   forms?: Prisma.HostedFormCreateNestedManyWithoutOrganizationInput
   notifications?: Prisma.NotificationCreateNestedManyWithoutOrganizationInput
   auditLogs?: Prisma.AuditLogCreateNestedManyWithoutOrganizationInput
   supportTickets?: Prisma.SupportTicketCreateNestedManyWithoutOrganizationInput
   webhookEvents?: Prisma.WebhookEventCreateNestedManyWithoutOrganizationInput
+  inboundMessageReceipts?: Prisma.InboundMessageReceiptCreateNestedManyWithoutOrganizationInput
   quickReplies?: Prisma.QuickReplyCreateNestedManyWithoutOrganizationInput
   inboxSettings?: Prisma.InboxSettingsCreateNestedOneWithoutOrganizationInput
   apiKeys?: Prisma.ApiKeyCreateNestedManyWithoutOrganizationInput
@@ -1755,6 +1822,7 @@ export type OrganizationUncheckedCreateWithoutMembershipsInput = {
   country?: string
   timezone?: string
   currency?: string
+  locale?: string
   gstin?: string | null
   state?: string | null
   billingAddress?: string | null
@@ -1788,11 +1856,13 @@ export type OrganizationUncheckedCreateWithoutMembershipsInput = {
   campaigns?: Prisma.CampaignUncheckedCreateNestedManyWithoutOrganizationInput
   templates?: Prisma.TemplateUncheckedCreateNestedManyWithoutOrganizationInput
   workflows?: Prisma.WorkflowUncheckedCreateNestedManyWithoutOrganizationInput
+  automationExecutions?: Prisma.AutomationExecutionUncheckedCreateNestedManyWithoutOrganizationInput
   forms?: Prisma.HostedFormUncheckedCreateNestedManyWithoutOrganizationInput
   notifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutOrganizationInput
   auditLogs?: Prisma.AuditLogUncheckedCreateNestedManyWithoutOrganizationInput
   supportTickets?: Prisma.SupportTicketUncheckedCreateNestedManyWithoutOrganizationInput
   webhookEvents?: Prisma.WebhookEventUncheckedCreateNestedManyWithoutOrganizationInput
+  inboundMessageReceipts?: Prisma.InboundMessageReceiptUncheckedCreateNestedManyWithoutOrganizationInput
   quickReplies?: Prisma.QuickReplyUncheckedCreateNestedManyWithoutOrganizationInput
   inboxSettings?: Prisma.InboxSettingsUncheckedCreateNestedOneWithoutOrganizationInput
   apiKeys?: Prisma.ApiKeyUncheckedCreateNestedManyWithoutOrganizationInput
@@ -1838,6 +1908,7 @@ export type OrganizationUpdateWithoutMembershipsInput = {
   country?: Prisma.StringFieldUpdateOperationsInput | string
   timezone?: Prisma.StringFieldUpdateOperationsInput | string
   currency?: Prisma.StringFieldUpdateOperationsInput | string
+  locale?: Prisma.StringFieldUpdateOperationsInput | string
   gstin?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   state?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   billingAddress?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1871,11 +1942,13 @@ export type OrganizationUpdateWithoutMembershipsInput = {
   campaigns?: Prisma.CampaignUpdateManyWithoutOrganizationNestedInput
   templates?: Prisma.TemplateUpdateManyWithoutOrganizationNestedInput
   workflows?: Prisma.WorkflowUpdateManyWithoutOrganizationNestedInput
+  automationExecutions?: Prisma.AutomationExecutionUpdateManyWithoutOrganizationNestedInput
   forms?: Prisma.HostedFormUpdateManyWithoutOrganizationNestedInput
   notifications?: Prisma.NotificationUpdateManyWithoutOrganizationNestedInput
   auditLogs?: Prisma.AuditLogUpdateManyWithoutOrganizationNestedInput
   supportTickets?: Prisma.SupportTicketUpdateManyWithoutOrganizationNestedInput
   webhookEvents?: Prisma.WebhookEventUpdateManyWithoutOrganizationNestedInput
+  inboundMessageReceipts?: Prisma.InboundMessageReceiptUpdateManyWithoutOrganizationNestedInput
   quickReplies?: Prisma.QuickReplyUpdateManyWithoutOrganizationNestedInput
   inboxSettings?: Prisma.InboxSettingsUpdateOneWithoutOrganizationNestedInput
   apiKeys?: Prisma.ApiKeyUpdateManyWithoutOrganizationNestedInput
@@ -1905,6 +1978,7 @@ export type OrganizationUncheckedUpdateWithoutMembershipsInput = {
   country?: Prisma.StringFieldUpdateOperationsInput | string
   timezone?: Prisma.StringFieldUpdateOperationsInput | string
   currency?: Prisma.StringFieldUpdateOperationsInput | string
+  locale?: Prisma.StringFieldUpdateOperationsInput | string
   gstin?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   state?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   billingAddress?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1938,11 +2012,13 @@ export type OrganizationUncheckedUpdateWithoutMembershipsInput = {
   campaigns?: Prisma.CampaignUncheckedUpdateManyWithoutOrganizationNestedInput
   templates?: Prisma.TemplateUncheckedUpdateManyWithoutOrganizationNestedInput
   workflows?: Prisma.WorkflowUncheckedUpdateManyWithoutOrganizationNestedInput
+  automationExecutions?: Prisma.AutomationExecutionUncheckedUpdateManyWithoutOrganizationNestedInput
   forms?: Prisma.HostedFormUncheckedUpdateManyWithoutOrganizationNestedInput
   notifications?: Prisma.NotificationUncheckedUpdateManyWithoutOrganizationNestedInput
   auditLogs?: Prisma.AuditLogUncheckedUpdateManyWithoutOrganizationNestedInput
   supportTickets?: Prisma.SupportTicketUncheckedUpdateManyWithoutOrganizationNestedInput
   webhookEvents?: Prisma.WebhookEventUncheckedUpdateManyWithoutOrganizationNestedInput
+  inboundMessageReceipts?: Prisma.InboundMessageReceiptUncheckedUpdateManyWithoutOrganizationNestedInput
   quickReplies?: Prisma.QuickReplyUncheckedUpdateManyWithoutOrganizationNestedInput
   inboxSettings?: Prisma.InboxSettingsUncheckedUpdateOneWithoutOrganizationNestedInput
   apiKeys?: Prisma.ApiKeyUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -1972,6 +2048,7 @@ export type OrganizationCreateWithoutOauthStatesInput = {
   country?: string
   timezone?: string
   currency?: string
+  locale?: string
   gstin?: string | null
   state?: string | null
   billingAddress?: string | null
@@ -2005,11 +2082,13 @@ export type OrganizationCreateWithoutOauthStatesInput = {
   campaigns?: Prisma.CampaignCreateNestedManyWithoutOrganizationInput
   templates?: Prisma.TemplateCreateNestedManyWithoutOrganizationInput
   workflows?: Prisma.WorkflowCreateNestedManyWithoutOrganizationInput
+  automationExecutions?: Prisma.AutomationExecutionCreateNestedManyWithoutOrganizationInput
   forms?: Prisma.HostedFormCreateNestedManyWithoutOrganizationInput
   notifications?: Prisma.NotificationCreateNestedManyWithoutOrganizationInput
   auditLogs?: Prisma.AuditLogCreateNestedManyWithoutOrganizationInput
   supportTickets?: Prisma.SupportTicketCreateNestedManyWithoutOrganizationInput
   webhookEvents?: Prisma.WebhookEventCreateNestedManyWithoutOrganizationInput
+  inboundMessageReceipts?: Prisma.InboundMessageReceiptCreateNestedManyWithoutOrganizationInput
   quickReplies?: Prisma.QuickReplyCreateNestedManyWithoutOrganizationInput
   inboxSettings?: Prisma.InboxSettingsCreateNestedOneWithoutOrganizationInput
   apiKeys?: Prisma.ApiKeyCreateNestedManyWithoutOrganizationInput
@@ -2039,6 +2118,7 @@ export type OrganizationUncheckedCreateWithoutOauthStatesInput = {
   country?: string
   timezone?: string
   currency?: string
+  locale?: string
   gstin?: string | null
   state?: string | null
   billingAddress?: string | null
@@ -2072,11 +2152,13 @@ export type OrganizationUncheckedCreateWithoutOauthStatesInput = {
   campaigns?: Prisma.CampaignUncheckedCreateNestedManyWithoutOrganizationInput
   templates?: Prisma.TemplateUncheckedCreateNestedManyWithoutOrganizationInput
   workflows?: Prisma.WorkflowUncheckedCreateNestedManyWithoutOrganizationInput
+  automationExecutions?: Prisma.AutomationExecutionUncheckedCreateNestedManyWithoutOrganizationInput
   forms?: Prisma.HostedFormUncheckedCreateNestedManyWithoutOrganizationInput
   notifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutOrganizationInput
   auditLogs?: Prisma.AuditLogUncheckedCreateNestedManyWithoutOrganizationInput
   supportTickets?: Prisma.SupportTicketUncheckedCreateNestedManyWithoutOrganizationInput
   webhookEvents?: Prisma.WebhookEventUncheckedCreateNestedManyWithoutOrganizationInput
+  inboundMessageReceipts?: Prisma.InboundMessageReceiptUncheckedCreateNestedManyWithoutOrganizationInput
   quickReplies?: Prisma.QuickReplyUncheckedCreateNestedManyWithoutOrganizationInput
   inboxSettings?: Prisma.InboxSettingsUncheckedCreateNestedOneWithoutOrganizationInput
   apiKeys?: Prisma.ApiKeyUncheckedCreateNestedManyWithoutOrganizationInput
@@ -2122,6 +2204,7 @@ export type OrganizationUpdateWithoutOauthStatesInput = {
   country?: Prisma.StringFieldUpdateOperationsInput | string
   timezone?: Prisma.StringFieldUpdateOperationsInput | string
   currency?: Prisma.StringFieldUpdateOperationsInput | string
+  locale?: Prisma.StringFieldUpdateOperationsInput | string
   gstin?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   state?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   billingAddress?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -2155,11 +2238,13 @@ export type OrganizationUpdateWithoutOauthStatesInput = {
   campaigns?: Prisma.CampaignUpdateManyWithoutOrganizationNestedInput
   templates?: Prisma.TemplateUpdateManyWithoutOrganizationNestedInput
   workflows?: Prisma.WorkflowUpdateManyWithoutOrganizationNestedInput
+  automationExecutions?: Prisma.AutomationExecutionUpdateManyWithoutOrganizationNestedInput
   forms?: Prisma.HostedFormUpdateManyWithoutOrganizationNestedInput
   notifications?: Prisma.NotificationUpdateManyWithoutOrganizationNestedInput
   auditLogs?: Prisma.AuditLogUpdateManyWithoutOrganizationNestedInput
   supportTickets?: Prisma.SupportTicketUpdateManyWithoutOrganizationNestedInput
   webhookEvents?: Prisma.WebhookEventUpdateManyWithoutOrganizationNestedInput
+  inboundMessageReceipts?: Prisma.InboundMessageReceiptUpdateManyWithoutOrganizationNestedInput
   quickReplies?: Prisma.QuickReplyUpdateManyWithoutOrganizationNestedInput
   inboxSettings?: Prisma.InboxSettingsUpdateOneWithoutOrganizationNestedInput
   apiKeys?: Prisma.ApiKeyUpdateManyWithoutOrganizationNestedInput
@@ -2189,6 +2274,7 @@ export type OrganizationUncheckedUpdateWithoutOauthStatesInput = {
   country?: Prisma.StringFieldUpdateOperationsInput | string
   timezone?: Prisma.StringFieldUpdateOperationsInput | string
   currency?: Prisma.StringFieldUpdateOperationsInput | string
+  locale?: Prisma.StringFieldUpdateOperationsInput | string
   gstin?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   state?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   billingAddress?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -2222,11 +2308,13 @@ export type OrganizationUncheckedUpdateWithoutOauthStatesInput = {
   campaigns?: Prisma.CampaignUncheckedUpdateManyWithoutOrganizationNestedInput
   templates?: Prisma.TemplateUncheckedUpdateManyWithoutOrganizationNestedInput
   workflows?: Prisma.WorkflowUncheckedUpdateManyWithoutOrganizationNestedInput
+  automationExecutions?: Prisma.AutomationExecutionUncheckedUpdateManyWithoutOrganizationNestedInput
   forms?: Prisma.HostedFormUncheckedUpdateManyWithoutOrganizationNestedInput
   notifications?: Prisma.NotificationUncheckedUpdateManyWithoutOrganizationNestedInput
   auditLogs?: Prisma.AuditLogUncheckedUpdateManyWithoutOrganizationNestedInput
   supportTickets?: Prisma.SupportTicketUncheckedUpdateManyWithoutOrganizationNestedInput
   webhookEvents?: Prisma.WebhookEventUncheckedUpdateManyWithoutOrganizationNestedInput
+  inboundMessageReceipts?: Prisma.InboundMessageReceiptUncheckedUpdateManyWithoutOrganizationNestedInput
   quickReplies?: Prisma.QuickReplyUncheckedUpdateManyWithoutOrganizationNestedInput
   inboxSettings?: Prisma.InboxSettingsUncheckedUpdateOneWithoutOrganizationNestedInput
   apiKeys?: Prisma.ApiKeyUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -2256,6 +2344,7 @@ export type OrganizationCreateWithoutMetaConnectionsInput = {
   country?: string
   timezone?: string
   currency?: string
+  locale?: string
   gstin?: string | null
   state?: string | null
   billingAddress?: string | null
@@ -2289,11 +2378,13 @@ export type OrganizationCreateWithoutMetaConnectionsInput = {
   campaigns?: Prisma.CampaignCreateNestedManyWithoutOrganizationInput
   templates?: Prisma.TemplateCreateNestedManyWithoutOrganizationInput
   workflows?: Prisma.WorkflowCreateNestedManyWithoutOrganizationInput
+  automationExecutions?: Prisma.AutomationExecutionCreateNestedManyWithoutOrganizationInput
   forms?: Prisma.HostedFormCreateNestedManyWithoutOrganizationInput
   notifications?: Prisma.NotificationCreateNestedManyWithoutOrganizationInput
   auditLogs?: Prisma.AuditLogCreateNestedManyWithoutOrganizationInput
   supportTickets?: Prisma.SupportTicketCreateNestedManyWithoutOrganizationInput
   webhookEvents?: Prisma.WebhookEventCreateNestedManyWithoutOrganizationInput
+  inboundMessageReceipts?: Prisma.InboundMessageReceiptCreateNestedManyWithoutOrganizationInput
   quickReplies?: Prisma.QuickReplyCreateNestedManyWithoutOrganizationInput
   inboxSettings?: Prisma.InboxSettingsCreateNestedOneWithoutOrganizationInput
   apiKeys?: Prisma.ApiKeyCreateNestedManyWithoutOrganizationInput
@@ -2323,6 +2414,7 @@ export type OrganizationUncheckedCreateWithoutMetaConnectionsInput = {
   country?: string
   timezone?: string
   currency?: string
+  locale?: string
   gstin?: string | null
   state?: string | null
   billingAddress?: string | null
@@ -2356,11 +2448,13 @@ export type OrganizationUncheckedCreateWithoutMetaConnectionsInput = {
   campaigns?: Prisma.CampaignUncheckedCreateNestedManyWithoutOrganizationInput
   templates?: Prisma.TemplateUncheckedCreateNestedManyWithoutOrganizationInput
   workflows?: Prisma.WorkflowUncheckedCreateNestedManyWithoutOrganizationInput
+  automationExecutions?: Prisma.AutomationExecutionUncheckedCreateNestedManyWithoutOrganizationInput
   forms?: Prisma.HostedFormUncheckedCreateNestedManyWithoutOrganizationInput
   notifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutOrganizationInput
   auditLogs?: Prisma.AuditLogUncheckedCreateNestedManyWithoutOrganizationInput
   supportTickets?: Prisma.SupportTicketUncheckedCreateNestedManyWithoutOrganizationInput
   webhookEvents?: Prisma.WebhookEventUncheckedCreateNestedManyWithoutOrganizationInput
+  inboundMessageReceipts?: Prisma.InboundMessageReceiptUncheckedCreateNestedManyWithoutOrganizationInput
   quickReplies?: Prisma.QuickReplyUncheckedCreateNestedManyWithoutOrganizationInput
   inboxSettings?: Prisma.InboxSettingsUncheckedCreateNestedOneWithoutOrganizationInput
   apiKeys?: Prisma.ApiKeyUncheckedCreateNestedManyWithoutOrganizationInput
@@ -2406,6 +2500,7 @@ export type OrganizationUpdateWithoutMetaConnectionsInput = {
   country?: Prisma.StringFieldUpdateOperationsInput | string
   timezone?: Prisma.StringFieldUpdateOperationsInput | string
   currency?: Prisma.StringFieldUpdateOperationsInput | string
+  locale?: Prisma.StringFieldUpdateOperationsInput | string
   gstin?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   state?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   billingAddress?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -2439,11 +2534,13 @@ export type OrganizationUpdateWithoutMetaConnectionsInput = {
   campaigns?: Prisma.CampaignUpdateManyWithoutOrganizationNestedInput
   templates?: Prisma.TemplateUpdateManyWithoutOrganizationNestedInput
   workflows?: Prisma.WorkflowUpdateManyWithoutOrganizationNestedInput
+  automationExecutions?: Prisma.AutomationExecutionUpdateManyWithoutOrganizationNestedInput
   forms?: Prisma.HostedFormUpdateManyWithoutOrganizationNestedInput
   notifications?: Prisma.NotificationUpdateManyWithoutOrganizationNestedInput
   auditLogs?: Prisma.AuditLogUpdateManyWithoutOrganizationNestedInput
   supportTickets?: Prisma.SupportTicketUpdateManyWithoutOrganizationNestedInput
   webhookEvents?: Prisma.WebhookEventUpdateManyWithoutOrganizationNestedInput
+  inboundMessageReceipts?: Prisma.InboundMessageReceiptUpdateManyWithoutOrganizationNestedInput
   quickReplies?: Prisma.QuickReplyUpdateManyWithoutOrganizationNestedInput
   inboxSettings?: Prisma.InboxSettingsUpdateOneWithoutOrganizationNestedInput
   apiKeys?: Prisma.ApiKeyUpdateManyWithoutOrganizationNestedInput
@@ -2473,6 +2570,7 @@ export type OrganizationUncheckedUpdateWithoutMetaConnectionsInput = {
   country?: Prisma.StringFieldUpdateOperationsInput | string
   timezone?: Prisma.StringFieldUpdateOperationsInput | string
   currency?: Prisma.StringFieldUpdateOperationsInput | string
+  locale?: Prisma.StringFieldUpdateOperationsInput | string
   gstin?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   state?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   billingAddress?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -2506,11 +2604,13 @@ export type OrganizationUncheckedUpdateWithoutMetaConnectionsInput = {
   campaigns?: Prisma.CampaignUncheckedUpdateManyWithoutOrganizationNestedInput
   templates?: Prisma.TemplateUncheckedUpdateManyWithoutOrganizationNestedInput
   workflows?: Prisma.WorkflowUncheckedUpdateManyWithoutOrganizationNestedInput
+  automationExecutions?: Prisma.AutomationExecutionUncheckedUpdateManyWithoutOrganizationNestedInput
   forms?: Prisma.HostedFormUncheckedUpdateManyWithoutOrganizationNestedInput
   notifications?: Prisma.NotificationUncheckedUpdateManyWithoutOrganizationNestedInput
   auditLogs?: Prisma.AuditLogUncheckedUpdateManyWithoutOrganizationNestedInput
   supportTickets?: Prisma.SupportTicketUncheckedUpdateManyWithoutOrganizationNestedInput
   webhookEvents?: Prisma.WebhookEventUncheckedUpdateManyWithoutOrganizationNestedInput
+  inboundMessageReceipts?: Prisma.InboundMessageReceiptUncheckedUpdateManyWithoutOrganizationNestedInput
   quickReplies?: Prisma.QuickReplyUncheckedUpdateManyWithoutOrganizationNestedInput
   inboxSettings?: Prisma.InboxSettingsUncheckedUpdateOneWithoutOrganizationNestedInput
   apiKeys?: Prisma.ApiKeyUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -2540,6 +2640,7 @@ export type OrganizationCreateWithoutGoogleAdsConnectionInput = {
   country?: string
   timezone?: string
   currency?: string
+  locale?: string
   gstin?: string | null
   state?: string | null
   billingAddress?: string | null
@@ -2573,11 +2674,13 @@ export type OrganizationCreateWithoutGoogleAdsConnectionInput = {
   campaigns?: Prisma.CampaignCreateNestedManyWithoutOrganizationInput
   templates?: Prisma.TemplateCreateNestedManyWithoutOrganizationInput
   workflows?: Prisma.WorkflowCreateNestedManyWithoutOrganizationInput
+  automationExecutions?: Prisma.AutomationExecutionCreateNestedManyWithoutOrganizationInput
   forms?: Prisma.HostedFormCreateNestedManyWithoutOrganizationInput
   notifications?: Prisma.NotificationCreateNestedManyWithoutOrganizationInput
   auditLogs?: Prisma.AuditLogCreateNestedManyWithoutOrganizationInput
   supportTickets?: Prisma.SupportTicketCreateNestedManyWithoutOrganizationInput
   webhookEvents?: Prisma.WebhookEventCreateNestedManyWithoutOrganizationInput
+  inboundMessageReceipts?: Prisma.InboundMessageReceiptCreateNestedManyWithoutOrganizationInput
   quickReplies?: Prisma.QuickReplyCreateNestedManyWithoutOrganizationInput
   inboxSettings?: Prisma.InboxSettingsCreateNestedOneWithoutOrganizationInput
   apiKeys?: Prisma.ApiKeyCreateNestedManyWithoutOrganizationInput
@@ -2607,6 +2710,7 @@ export type OrganizationUncheckedCreateWithoutGoogleAdsConnectionInput = {
   country?: string
   timezone?: string
   currency?: string
+  locale?: string
   gstin?: string | null
   state?: string | null
   billingAddress?: string | null
@@ -2640,11 +2744,13 @@ export type OrganizationUncheckedCreateWithoutGoogleAdsConnectionInput = {
   campaigns?: Prisma.CampaignUncheckedCreateNestedManyWithoutOrganizationInput
   templates?: Prisma.TemplateUncheckedCreateNestedManyWithoutOrganizationInput
   workflows?: Prisma.WorkflowUncheckedCreateNestedManyWithoutOrganizationInput
+  automationExecutions?: Prisma.AutomationExecutionUncheckedCreateNestedManyWithoutOrganizationInput
   forms?: Prisma.HostedFormUncheckedCreateNestedManyWithoutOrganizationInput
   notifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutOrganizationInput
   auditLogs?: Prisma.AuditLogUncheckedCreateNestedManyWithoutOrganizationInput
   supportTickets?: Prisma.SupportTicketUncheckedCreateNestedManyWithoutOrganizationInput
   webhookEvents?: Prisma.WebhookEventUncheckedCreateNestedManyWithoutOrganizationInput
+  inboundMessageReceipts?: Prisma.InboundMessageReceiptUncheckedCreateNestedManyWithoutOrganizationInput
   quickReplies?: Prisma.QuickReplyUncheckedCreateNestedManyWithoutOrganizationInput
   inboxSettings?: Prisma.InboxSettingsUncheckedCreateNestedOneWithoutOrganizationInput
   apiKeys?: Prisma.ApiKeyUncheckedCreateNestedManyWithoutOrganizationInput
@@ -2690,6 +2796,7 @@ export type OrganizationUpdateWithoutGoogleAdsConnectionInput = {
   country?: Prisma.StringFieldUpdateOperationsInput | string
   timezone?: Prisma.StringFieldUpdateOperationsInput | string
   currency?: Prisma.StringFieldUpdateOperationsInput | string
+  locale?: Prisma.StringFieldUpdateOperationsInput | string
   gstin?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   state?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   billingAddress?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -2723,11 +2830,13 @@ export type OrganizationUpdateWithoutGoogleAdsConnectionInput = {
   campaigns?: Prisma.CampaignUpdateManyWithoutOrganizationNestedInput
   templates?: Prisma.TemplateUpdateManyWithoutOrganizationNestedInput
   workflows?: Prisma.WorkflowUpdateManyWithoutOrganizationNestedInput
+  automationExecutions?: Prisma.AutomationExecutionUpdateManyWithoutOrganizationNestedInput
   forms?: Prisma.HostedFormUpdateManyWithoutOrganizationNestedInput
   notifications?: Prisma.NotificationUpdateManyWithoutOrganizationNestedInput
   auditLogs?: Prisma.AuditLogUpdateManyWithoutOrganizationNestedInput
   supportTickets?: Prisma.SupportTicketUpdateManyWithoutOrganizationNestedInput
   webhookEvents?: Prisma.WebhookEventUpdateManyWithoutOrganizationNestedInput
+  inboundMessageReceipts?: Prisma.InboundMessageReceiptUpdateManyWithoutOrganizationNestedInput
   quickReplies?: Prisma.QuickReplyUpdateManyWithoutOrganizationNestedInput
   inboxSettings?: Prisma.InboxSettingsUpdateOneWithoutOrganizationNestedInput
   apiKeys?: Prisma.ApiKeyUpdateManyWithoutOrganizationNestedInput
@@ -2757,6 +2866,7 @@ export type OrganizationUncheckedUpdateWithoutGoogleAdsConnectionInput = {
   country?: Prisma.StringFieldUpdateOperationsInput | string
   timezone?: Prisma.StringFieldUpdateOperationsInput | string
   currency?: Prisma.StringFieldUpdateOperationsInput | string
+  locale?: Prisma.StringFieldUpdateOperationsInput | string
   gstin?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   state?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   billingAddress?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -2790,11 +2900,13 @@ export type OrganizationUncheckedUpdateWithoutGoogleAdsConnectionInput = {
   campaigns?: Prisma.CampaignUncheckedUpdateManyWithoutOrganizationNestedInput
   templates?: Prisma.TemplateUncheckedUpdateManyWithoutOrganizationNestedInput
   workflows?: Prisma.WorkflowUncheckedUpdateManyWithoutOrganizationNestedInput
+  automationExecutions?: Prisma.AutomationExecutionUncheckedUpdateManyWithoutOrganizationNestedInput
   forms?: Prisma.HostedFormUncheckedUpdateManyWithoutOrganizationNestedInput
   notifications?: Prisma.NotificationUncheckedUpdateManyWithoutOrganizationNestedInput
   auditLogs?: Prisma.AuditLogUncheckedUpdateManyWithoutOrganizationNestedInput
   supportTickets?: Prisma.SupportTicketUncheckedUpdateManyWithoutOrganizationNestedInput
   webhookEvents?: Prisma.WebhookEventUncheckedUpdateManyWithoutOrganizationNestedInput
+  inboundMessageReceipts?: Prisma.InboundMessageReceiptUncheckedUpdateManyWithoutOrganizationNestedInput
   quickReplies?: Prisma.QuickReplyUncheckedUpdateManyWithoutOrganizationNestedInput
   inboxSettings?: Prisma.InboxSettingsUncheckedUpdateOneWithoutOrganizationNestedInput
   apiKeys?: Prisma.ApiKeyUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -2824,6 +2936,7 @@ export type OrganizationCreateWithoutWabasInput = {
   country?: string
   timezone?: string
   currency?: string
+  locale?: string
   gstin?: string | null
   state?: string | null
   billingAddress?: string | null
@@ -2857,11 +2970,13 @@ export type OrganizationCreateWithoutWabasInput = {
   campaigns?: Prisma.CampaignCreateNestedManyWithoutOrganizationInput
   templates?: Prisma.TemplateCreateNestedManyWithoutOrganizationInput
   workflows?: Prisma.WorkflowCreateNestedManyWithoutOrganizationInput
+  automationExecutions?: Prisma.AutomationExecutionCreateNestedManyWithoutOrganizationInput
   forms?: Prisma.HostedFormCreateNestedManyWithoutOrganizationInput
   notifications?: Prisma.NotificationCreateNestedManyWithoutOrganizationInput
   auditLogs?: Prisma.AuditLogCreateNestedManyWithoutOrganizationInput
   supportTickets?: Prisma.SupportTicketCreateNestedManyWithoutOrganizationInput
   webhookEvents?: Prisma.WebhookEventCreateNestedManyWithoutOrganizationInput
+  inboundMessageReceipts?: Prisma.InboundMessageReceiptCreateNestedManyWithoutOrganizationInput
   quickReplies?: Prisma.QuickReplyCreateNestedManyWithoutOrganizationInput
   inboxSettings?: Prisma.InboxSettingsCreateNestedOneWithoutOrganizationInput
   apiKeys?: Prisma.ApiKeyCreateNestedManyWithoutOrganizationInput
@@ -2891,6 +3006,7 @@ export type OrganizationUncheckedCreateWithoutWabasInput = {
   country?: string
   timezone?: string
   currency?: string
+  locale?: string
   gstin?: string | null
   state?: string | null
   billingAddress?: string | null
@@ -2924,11 +3040,13 @@ export type OrganizationUncheckedCreateWithoutWabasInput = {
   campaigns?: Prisma.CampaignUncheckedCreateNestedManyWithoutOrganizationInput
   templates?: Prisma.TemplateUncheckedCreateNestedManyWithoutOrganizationInput
   workflows?: Prisma.WorkflowUncheckedCreateNestedManyWithoutOrganizationInput
+  automationExecutions?: Prisma.AutomationExecutionUncheckedCreateNestedManyWithoutOrganizationInput
   forms?: Prisma.HostedFormUncheckedCreateNestedManyWithoutOrganizationInput
   notifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutOrganizationInput
   auditLogs?: Prisma.AuditLogUncheckedCreateNestedManyWithoutOrganizationInput
   supportTickets?: Prisma.SupportTicketUncheckedCreateNestedManyWithoutOrganizationInput
   webhookEvents?: Prisma.WebhookEventUncheckedCreateNestedManyWithoutOrganizationInput
+  inboundMessageReceipts?: Prisma.InboundMessageReceiptUncheckedCreateNestedManyWithoutOrganizationInput
   quickReplies?: Prisma.QuickReplyUncheckedCreateNestedManyWithoutOrganizationInput
   inboxSettings?: Prisma.InboxSettingsUncheckedCreateNestedOneWithoutOrganizationInput
   apiKeys?: Prisma.ApiKeyUncheckedCreateNestedManyWithoutOrganizationInput
@@ -2974,6 +3092,7 @@ export type OrganizationUpdateWithoutWabasInput = {
   country?: Prisma.StringFieldUpdateOperationsInput | string
   timezone?: Prisma.StringFieldUpdateOperationsInput | string
   currency?: Prisma.StringFieldUpdateOperationsInput | string
+  locale?: Prisma.StringFieldUpdateOperationsInput | string
   gstin?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   state?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   billingAddress?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -3007,11 +3126,13 @@ export type OrganizationUpdateWithoutWabasInput = {
   campaigns?: Prisma.CampaignUpdateManyWithoutOrganizationNestedInput
   templates?: Prisma.TemplateUpdateManyWithoutOrganizationNestedInput
   workflows?: Prisma.WorkflowUpdateManyWithoutOrganizationNestedInput
+  automationExecutions?: Prisma.AutomationExecutionUpdateManyWithoutOrganizationNestedInput
   forms?: Prisma.HostedFormUpdateManyWithoutOrganizationNestedInput
   notifications?: Prisma.NotificationUpdateManyWithoutOrganizationNestedInput
   auditLogs?: Prisma.AuditLogUpdateManyWithoutOrganizationNestedInput
   supportTickets?: Prisma.SupportTicketUpdateManyWithoutOrganizationNestedInput
   webhookEvents?: Prisma.WebhookEventUpdateManyWithoutOrganizationNestedInput
+  inboundMessageReceipts?: Prisma.InboundMessageReceiptUpdateManyWithoutOrganizationNestedInput
   quickReplies?: Prisma.QuickReplyUpdateManyWithoutOrganizationNestedInput
   inboxSettings?: Prisma.InboxSettingsUpdateOneWithoutOrganizationNestedInput
   apiKeys?: Prisma.ApiKeyUpdateManyWithoutOrganizationNestedInput
@@ -3041,6 +3162,7 @@ export type OrganizationUncheckedUpdateWithoutWabasInput = {
   country?: Prisma.StringFieldUpdateOperationsInput | string
   timezone?: Prisma.StringFieldUpdateOperationsInput | string
   currency?: Prisma.StringFieldUpdateOperationsInput | string
+  locale?: Prisma.StringFieldUpdateOperationsInput | string
   gstin?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   state?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   billingAddress?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -3074,11 +3196,13 @@ export type OrganizationUncheckedUpdateWithoutWabasInput = {
   campaigns?: Prisma.CampaignUncheckedUpdateManyWithoutOrganizationNestedInput
   templates?: Prisma.TemplateUncheckedUpdateManyWithoutOrganizationNestedInput
   workflows?: Prisma.WorkflowUncheckedUpdateManyWithoutOrganizationNestedInput
+  automationExecutions?: Prisma.AutomationExecutionUncheckedUpdateManyWithoutOrganizationNestedInput
   forms?: Prisma.HostedFormUncheckedUpdateManyWithoutOrganizationNestedInput
   notifications?: Prisma.NotificationUncheckedUpdateManyWithoutOrganizationNestedInput
   auditLogs?: Prisma.AuditLogUncheckedUpdateManyWithoutOrganizationNestedInput
   supportTickets?: Prisma.SupportTicketUncheckedUpdateManyWithoutOrganizationNestedInput
   webhookEvents?: Prisma.WebhookEventUncheckedUpdateManyWithoutOrganizationNestedInput
+  inboundMessageReceipts?: Prisma.InboundMessageReceiptUncheckedUpdateManyWithoutOrganizationNestedInput
   quickReplies?: Prisma.QuickReplyUncheckedUpdateManyWithoutOrganizationNestedInput
   inboxSettings?: Prisma.InboxSettingsUncheckedUpdateOneWithoutOrganizationNestedInput
   apiKeys?: Prisma.ApiKeyUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -3108,6 +3232,7 @@ export type OrganizationCreateWithoutOnboardingInput = {
   country?: string
   timezone?: string
   currency?: string
+  locale?: string
   gstin?: string | null
   state?: string | null
   billingAddress?: string | null
@@ -3141,11 +3266,13 @@ export type OrganizationCreateWithoutOnboardingInput = {
   campaigns?: Prisma.CampaignCreateNestedManyWithoutOrganizationInput
   templates?: Prisma.TemplateCreateNestedManyWithoutOrganizationInput
   workflows?: Prisma.WorkflowCreateNestedManyWithoutOrganizationInput
+  automationExecutions?: Prisma.AutomationExecutionCreateNestedManyWithoutOrganizationInput
   forms?: Prisma.HostedFormCreateNestedManyWithoutOrganizationInput
   notifications?: Prisma.NotificationCreateNestedManyWithoutOrganizationInput
   auditLogs?: Prisma.AuditLogCreateNestedManyWithoutOrganizationInput
   supportTickets?: Prisma.SupportTicketCreateNestedManyWithoutOrganizationInput
   webhookEvents?: Prisma.WebhookEventCreateNestedManyWithoutOrganizationInput
+  inboundMessageReceipts?: Prisma.InboundMessageReceiptCreateNestedManyWithoutOrganizationInput
   quickReplies?: Prisma.QuickReplyCreateNestedManyWithoutOrganizationInput
   inboxSettings?: Prisma.InboxSettingsCreateNestedOneWithoutOrganizationInput
   apiKeys?: Prisma.ApiKeyCreateNestedManyWithoutOrganizationInput
@@ -3175,6 +3302,7 @@ export type OrganizationUncheckedCreateWithoutOnboardingInput = {
   country?: string
   timezone?: string
   currency?: string
+  locale?: string
   gstin?: string | null
   state?: string | null
   billingAddress?: string | null
@@ -3208,11 +3336,13 @@ export type OrganizationUncheckedCreateWithoutOnboardingInput = {
   campaigns?: Prisma.CampaignUncheckedCreateNestedManyWithoutOrganizationInput
   templates?: Prisma.TemplateUncheckedCreateNestedManyWithoutOrganizationInput
   workflows?: Prisma.WorkflowUncheckedCreateNestedManyWithoutOrganizationInput
+  automationExecutions?: Prisma.AutomationExecutionUncheckedCreateNestedManyWithoutOrganizationInput
   forms?: Prisma.HostedFormUncheckedCreateNestedManyWithoutOrganizationInput
   notifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutOrganizationInput
   auditLogs?: Prisma.AuditLogUncheckedCreateNestedManyWithoutOrganizationInput
   supportTickets?: Prisma.SupportTicketUncheckedCreateNestedManyWithoutOrganizationInput
   webhookEvents?: Prisma.WebhookEventUncheckedCreateNestedManyWithoutOrganizationInput
+  inboundMessageReceipts?: Prisma.InboundMessageReceiptUncheckedCreateNestedManyWithoutOrganizationInput
   quickReplies?: Prisma.QuickReplyUncheckedCreateNestedManyWithoutOrganizationInput
   inboxSettings?: Prisma.InboxSettingsUncheckedCreateNestedOneWithoutOrganizationInput
   apiKeys?: Prisma.ApiKeyUncheckedCreateNestedManyWithoutOrganizationInput
@@ -3258,6 +3388,7 @@ export type OrganizationUpdateWithoutOnboardingInput = {
   country?: Prisma.StringFieldUpdateOperationsInput | string
   timezone?: Prisma.StringFieldUpdateOperationsInput | string
   currency?: Prisma.StringFieldUpdateOperationsInput | string
+  locale?: Prisma.StringFieldUpdateOperationsInput | string
   gstin?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   state?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   billingAddress?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -3291,11 +3422,13 @@ export type OrganizationUpdateWithoutOnboardingInput = {
   campaigns?: Prisma.CampaignUpdateManyWithoutOrganizationNestedInput
   templates?: Prisma.TemplateUpdateManyWithoutOrganizationNestedInput
   workflows?: Prisma.WorkflowUpdateManyWithoutOrganizationNestedInput
+  automationExecutions?: Prisma.AutomationExecutionUpdateManyWithoutOrganizationNestedInput
   forms?: Prisma.HostedFormUpdateManyWithoutOrganizationNestedInput
   notifications?: Prisma.NotificationUpdateManyWithoutOrganizationNestedInput
   auditLogs?: Prisma.AuditLogUpdateManyWithoutOrganizationNestedInput
   supportTickets?: Prisma.SupportTicketUpdateManyWithoutOrganizationNestedInput
   webhookEvents?: Prisma.WebhookEventUpdateManyWithoutOrganizationNestedInput
+  inboundMessageReceipts?: Prisma.InboundMessageReceiptUpdateManyWithoutOrganizationNestedInput
   quickReplies?: Prisma.QuickReplyUpdateManyWithoutOrganizationNestedInput
   inboxSettings?: Prisma.InboxSettingsUpdateOneWithoutOrganizationNestedInput
   apiKeys?: Prisma.ApiKeyUpdateManyWithoutOrganizationNestedInput
@@ -3325,6 +3458,7 @@ export type OrganizationUncheckedUpdateWithoutOnboardingInput = {
   country?: Prisma.StringFieldUpdateOperationsInput | string
   timezone?: Prisma.StringFieldUpdateOperationsInput | string
   currency?: Prisma.StringFieldUpdateOperationsInput | string
+  locale?: Prisma.StringFieldUpdateOperationsInput | string
   gstin?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   state?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   billingAddress?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -3358,11 +3492,13 @@ export type OrganizationUncheckedUpdateWithoutOnboardingInput = {
   campaigns?: Prisma.CampaignUncheckedUpdateManyWithoutOrganizationNestedInput
   templates?: Prisma.TemplateUncheckedUpdateManyWithoutOrganizationNestedInput
   workflows?: Prisma.WorkflowUncheckedUpdateManyWithoutOrganizationNestedInput
+  automationExecutions?: Prisma.AutomationExecutionUncheckedUpdateManyWithoutOrganizationNestedInput
   forms?: Prisma.HostedFormUncheckedUpdateManyWithoutOrganizationNestedInput
   notifications?: Prisma.NotificationUncheckedUpdateManyWithoutOrganizationNestedInput
   auditLogs?: Prisma.AuditLogUncheckedUpdateManyWithoutOrganizationNestedInput
   supportTickets?: Prisma.SupportTicketUncheckedUpdateManyWithoutOrganizationNestedInput
   webhookEvents?: Prisma.WebhookEventUncheckedUpdateManyWithoutOrganizationNestedInput
+  inboundMessageReceipts?: Prisma.InboundMessageReceiptUncheckedUpdateManyWithoutOrganizationNestedInput
   quickReplies?: Prisma.QuickReplyUncheckedUpdateManyWithoutOrganizationNestedInput
   inboxSettings?: Prisma.InboxSettingsUncheckedUpdateOneWithoutOrganizationNestedInput
   apiKeys?: Prisma.ApiKeyUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -3392,6 +3528,7 @@ export type OrganizationCreateWithoutSubscriptionsInput = {
   country?: string
   timezone?: string
   currency?: string
+  locale?: string
   gstin?: string | null
   state?: string | null
   billingAddress?: string | null
@@ -3425,11 +3562,13 @@ export type OrganizationCreateWithoutSubscriptionsInput = {
   campaigns?: Prisma.CampaignCreateNestedManyWithoutOrganizationInput
   templates?: Prisma.TemplateCreateNestedManyWithoutOrganizationInput
   workflows?: Prisma.WorkflowCreateNestedManyWithoutOrganizationInput
+  automationExecutions?: Prisma.AutomationExecutionCreateNestedManyWithoutOrganizationInput
   forms?: Prisma.HostedFormCreateNestedManyWithoutOrganizationInput
   notifications?: Prisma.NotificationCreateNestedManyWithoutOrganizationInput
   auditLogs?: Prisma.AuditLogCreateNestedManyWithoutOrganizationInput
   supportTickets?: Prisma.SupportTicketCreateNestedManyWithoutOrganizationInput
   webhookEvents?: Prisma.WebhookEventCreateNestedManyWithoutOrganizationInput
+  inboundMessageReceipts?: Prisma.InboundMessageReceiptCreateNestedManyWithoutOrganizationInput
   quickReplies?: Prisma.QuickReplyCreateNestedManyWithoutOrganizationInput
   inboxSettings?: Prisma.InboxSettingsCreateNestedOneWithoutOrganizationInput
   apiKeys?: Prisma.ApiKeyCreateNestedManyWithoutOrganizationInput
@@ -3459,6 +3598,7 @@ export type OrganizationUncheckedCreateWithoutSubscriptionsInput = {
   country?: string
   timezone?: string
   currency?: string
+  locale?: string
   gstin?: string | null
   state?: string | null
   billingAddress?: string | null
@@ -3492,11 +3632,13 @@ export type OrganizationUncheckedCreateWithoutSubscriptionsInput = {
   campaigns?: Prisma.CampaignUncheckedCreateNestedManyWithoutOrganizationInput
   templates?: Prisma.TemplateUncheckedCreateNestedManyWithoutOrganizationInput
   workflows?: Prisma.WorkflowUncheckedCreateNestedManyWithoutOrganizationInput
+  automationExecutions?: Prisma.AutomationExecutionUncheckedCreateNestedManyWithoutOrganizationInput
   forms?: Prisma.HostedFormUncheckedCreateNestedManyWithoutOrganizationInput
   notifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutOrganizationInput
   auditLogs?: Prisma.AuditLogUncheckedCreateNestedManyWithoutOrganizationInput
   supportTickets?: Prisma.SupportTicketUncheckedCreateNestedManyWithoutOrganizationInput
   webhookEvents?: Prisma.WebhookEventUncheckedCreateNestedManyWithoutOrganizationInput
+  inboundMessageReceipts?: Prisma.InboundMessageReceiptUncheckedCreateNestedManyWithoutOrganizationInput
   quickReplies?: Prisma.QuickReplyUncheckedCreateNestedManyWithoutOrganizationInput
   inboxSettings?: Prisma.InboxSettingsUncheckedCreateNestedOneWithoutOrganizationInput
   apiKeys?: Prisma.ApiKeyUncheckedCreateNestedManyWithoutOrganizationInput
@@ -3542,6 +3684,7 @@ export type OrganizationUpdateWithoutSubscriptionsInput = {
   country?: Prisma.StringFieldUpdateOperationsInput | string
   timezone?: Prisma.StringFieldUpdateOperationsInput | string
   currency?: Prisma.StringFieldUpdateOperationsInput | string
+  locale?: Prisma.StringFieldUpdateOperationsInput | string
   gstin?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   state?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   billingAddress?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -3575,11 +3718,13 @@ export type OrganizationUpdateWithoutSubscriptionsInput = {
   campaigns?: Prisma.CampaignUpdateManyWithoutOrganizationNestedInput
   templates?: Prisma.TemplateUpdateManyWithoutOrganizationNestedInput
   workflows?: Prisma.WorkflowUpdateManyWithoutOrganizationNestedInput
+  automationExecutions?: Prisma.AutomationExecutionUpdateManyWithoutOrganizationNestedInput
   forms?: Prisma.HostedFormUpdateManyWithoutOrganizationNestedInput
   notifications?: Prisma.NotificationUpdateManyWithoutOrganizationNestedInput
   auditLogs?: Prisma.AuditLogUpdateManyWithoutOrganizationNestedInput
   supportTickets?: Prisma.SupportTicketUpdateManyWithoutOrganizationNestedInput
   webhookEvents?: Prisma.WebhookEventUpdateManyWithoutOrganizationNestedInput
+  inboundMessageReceipts?: Prisma.InboundMessageReceiptUpdateManyWithoutOrganizationNestedInput
   quickReplies?: Prisma.QuickReplyUpdateManyWithoutOrganizationNestedInput
   inboxSettings?: Prisma.InboxSettingsUpdateOneWithoutOrganizationNestedInput
   apiKeys?: Prisma.ApiKeyUpdateManyWithoutOrganizationNestedInput
@@ -3609,6 +3754,7 @@ export type OrganizationUncheckedUpdateWithoutSubscriptionsInput = {
   country?: Prisma.StringFieldUpdateOperationsInput | string
   timezone?: Prisma.StringFieldUpdateOperationsInput | string
   currency?: Prisma.StringFieldUpdateOperationsInput | string
+  locale?: Prisma.StringFieldUpdateOperationsInput | string
   gstin?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   state?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   billingAddress?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -3642,11 +3788,13 @@ export type OrganizationUncheckedUpdateWithoutSubscriptionsInput = {
   campaigns?: Prisma.CampaignUncheckedUpdateManyWithoutOrganizationNestedInput
   templates?: Prisma.TemplateUncheckedUpdateManyWithoutOrganizationNestedInput
   workflows?: Prisma.WorkflowUncheckedUpdateManyWithoutOrganizationNestedInput
+  automationExecutions?: Prisma.AutomationExecutionUncheckedUpdateManyWithoutOrganizationNestedInput
   forms?: Prisma.HostedFormUncheckedUpdateManyWithoutOrganizationNestedInput
   notifications?: Prisma.NotificationUncheckedUpdateManyWithoutOrganizationNestedInput
   auditLogs?: Prisma.AuditLogUncheckedUpdateManyWithoutOrganizationNestedInput
   supportTickets?: Prisma.SupportTicketUncheckedUpdateManyWithoutOrganizationNestedInput
   webhookEvents?: Prisma.WebhookEventUncheckedUpdateManyWithoutOrganizationNestedInput
+  inboundMessageReceipts?: Prisma.InboundMessageReceiptUncheckedUpdateManyWithoutOrganizationNestedInput
   quickReplies?: Prisma.QuickReplyUncheckedUpdateManyWithoutOrganizationNestedInput
   inboxSettings?: Prisma.InboxSettingsUncheckedUpdateOneWithoutOrganizationNestedInput
   apiKeys?: Prisma.ApiKeyUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -3676,6 +3824,7 @@ export type OrganizationCreateWithoutInvoicesInput = {
   country?: string
   timezone?: string
   currency?: string
+  locale?: string
   gstin?: string | null
   state?: string | null
   billingAddress?: string | null
@@ -3709,11 +3858,13 @@ export type OrganizationCreateWithoutInvoicesInput = {
   campaigns?: Prisma.CampaignCreateNestedManyWithoutOrganizationInput
   templates?: Prisma.TemplateCreateNestedManyWithoutOrganizationInput
   workflows?: Prisma.WorkflowCreateNestedManyWithoutOrganizationInput
+  automationExecutions?: Prisma.AutomationExecutionCreateNestedManyWithoutOrganizationInput
   forms?: Prisma.HostedFormCreateNestedManyWithoutOrganizationInput
   notifications?: Prisma.NotificationCreateNestedManyWithoutOrganizationInput
   auditLogs?: Prisma.AuditLogCreateNestedManyWithoutOrganizationInput
   supportTickets?: Prisma.SupportTicketCreateNestedManyWithoutOrganizationInput
   webhookEvents?: Prisma.WebhookEventCreateNestedManyWithoutOrganizationInput
+  inboundMessageReceipts?: Prisma.InboundMessageReceiptCreateNestedManyWithoutOrganizationInput
   quickReplies?: Prisma.QuickReplyCreateNestedManyWithoutOrganizationInput
   inboxSettings?: Prisma.InboxSettingsCreateNestedOneWithoutOrganizationInput
   apiKeys?: Prisma.ApiKeyCreateNestedManyWithoutOrganizationInput
@@ -3743,6 +3894,7 @@ export type OrganizationUncheckedCreateWithoutInvoicesInput = {
   country?: string
   timezone?: string
   currency?: string
+  locale?: string
   gstin?: string | null
   state?: string | null
   billingAddress?: string | null
@@ -3776,11 +3928,13 @@ export type OrganizationUncheckedCreateWithoutInvoicesInput = {
   campaigns?: Prisma.CampaignUncheckedCreateNestedManyWithoutOrganizationInput
   templates?: Prisma.TemplateUncheckedCreateNestedManyWithoutOrganizationInput
   workflows?: Prisma.WorkflowUncheckedCreateNestedManyWithoutOrganizationInput
+  automationExecutions?: Prisma.AutomationExecutionUncheckedCreateNestedManyWithoutOrganizationInput
   forms?: Prisma.HostedFormUncheckedCreateNestedManyWithoutOrganizationInput
   notifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutOrganizationInput
   auditLogs?: Prisma.AuditLogUncheckedCreateNestedManyWithoutOrganizationInput
   supportTickets?: Prisma.SupportTicketUncheckedCreateNestedManyWithoutOrganizationInput
   webhookEvents?: Prisma.WebhookEventUncheckedCreateNestedManyWithoutOrganizationInput
+  inboundMessageReceipts?: Prisma.InboundMessageReceiptUncheckedCreateNestedManyWithoutOrganizationInput
   quickReplies?: Prisma.QuickReplyUncheckedCreateNestedManyWithoutOrganizationInput
   inboxSettings?: Prisma.InboxSettingsUncheckedCreateNestedOneWithoutOrganizationInput
   apiKeys?: Prisma.ApiKeyUncheckedCreateNestedManyWithoutOrganizationInput
@@ -3826,6 +3980,7 @@ export type OrganizationUpdateWithoutInvoicesInput = {
   country?: Prisma.StringFieldUpdateOperationsInput | string
   timezone?: Prisma.StringFieldUpdateOperationsInput | string
   currency?: Prisma.StringFieldUpdateOperationsInput | string
+  locale?: Prisma.StringFieldUpdateOperationsInput | string
   gstin?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   state?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   billingAddress?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -3859,11 +4014,13 @@ export type OrganizationUpdateWithoutInvoicesInput = {
   campaigns?: Prisma.CampaignUpdateManyWithoutOrganizationNestedInput
   templates?: Prisma.TemplateUpdateManyWithoutOrganizationNestedInput
   workflows?: Prisma.WorkflowUpdateManyWithoutOrganizationNestedInput
+  automationExecutions?: Prisma.AutomationExecutionUpdateManyWithoutOrganizationNestedInput
   forms?: Prisma.HostedFormUpdateManyWithoutOrganizationNestedInput
   notifications?: Prisma.NotificationUpdateManyWithoutOrganizationNestedInput
   auditLogs?: Prisma.AuditLogUpdateManyWithoutOrganizationNestedInput
   supportTickets?: Prisma.SupportTicketUpdateManyWithoutOrganizationNestedInput
   webhookEvents?: Prisma.WebhookEventUpdateManyWithoutOrganizationNestedInput
+  inboundMessageReceipts?: Prisma.InboundMessageReceiptUpdateManyWithoutOrganizationNestedInput
   quickReplies?: Prisma.QuickReplyUpdateManyWithoutOrganizationNestedInput
   inboxSettings?: Prisma.InboxSettingsUpdateOneWithoutOrganizationNestedInput
   apiKeys?: Prisma.ApiKeyUpdateManyWithoutOrganizationNestedInput
@@ -3893,6 +4050,7 @@ export type OrganizationUncheckedUpdateWithoutInvoicesInput = {
   country?: Prisma.StringFieldUpdateOperationsInput | string
   timezone?: Prisma.StringFieldUpdateOperationsInput | string
   currency?: Prisma.StringFieldUpdateOperationsInput | string
+  locale?: Prisma.StringFieldUpdateOperationsInput | string
   gstin?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   state?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   billingAddress?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -3926,11 +4084,13 @@ export type OrganizationUncheckedUpdateWithoutInvoicesInput = {
   campaigns?: Prisma.CampaignUncheckedUpdateManyWithoutOrganizationNestedInput
   templates?: Prisma.TemplateUncheckedUpdateManyWithoutOrganizationNestedInput
   workflows?: Prisma.WorkflowUncheckedUpdateManyWithoutOrganizationNestedInput
+  automationExecutions?: Prisma.AutomationExecutionUncheckedUpdateManyWithoutOrganizationNestedInput
   forms?: Prisma.HostedFormUncheckedUpdateManyWithoutOrganizationNestedInput
   notifications?: Prisma.NotificationUncheckedUpdateManyWithoutOrganizationNestedInput
   auditLogs?: Prisma.AuditLogUncheckedUpdateManyWithoutOrganizationNestedInput
   supportTickets?: Prisma.SupportTicketUncheckedUpdateManyWithoutOrganizationNestedInput
   webhookEvents?: Prisma.WebhookEventUncheckedUpdateManyWithoutOrganizationNestedInput
+  inboundMessageReceipts?: Prisma.InboundMessageReceiptUncheckedUpdateManyWithoutOrganizationNestedInput
   quickReplies?: Prisma.QuickReplyUncheckedUpdateManyWithoutOrganizationNestedInput
   inboxSettings?: Prisma.InboxSettingsUncheckedUpdateOneWithoutOrganizationNestedInput
   apiKeys?: Prisma.ApiKeyUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -3960,6 +4120,7 @@ export type OrganizationCreateWithoutPaymentsInput = {
   country?: string
   timezone?: string
   currency?: string
+  locale?: string
   gstin?: string | null
   state?: string | null
   billingAddress?: string | null
@@ -3993,11 +4154,13 @@ export type OrganizationCreateWithoutPaymentsInput = {
   campaigns?: Prisma.CampaignCreateNestedManyWithoutOrganizationInput
   templates?: Prisma.TemplateCreateNestedManyWithoutOrganizationInput
   workflows?: Prisma.WorkflowCreateNestedManyWithoutOrganizationInput
+  automationExecutions?: Prisma.AutomationExecutionCreateNestedManyWithoutOrganizationInput
   forms?: Prisma.HostedFormCreateNestedManyWithoutOrganizationInput
   notifications?: Prisma.NotificationCreateNestedManyWithoutOrganizationInput
   auditLogs?: Prisma.AuditLogCreateNestedManyWithoutOrganizationInput
   supportTickets?: Prisma.SupportTicketCreateNestedManyWithoutOrganizationInput
   webhookEvents?: Prisma.WebhookEventCreateNestedManyWithoutOrganizationInput
+  inboundMessageReceipts?: Prisma.InboundMessageReceiptCreateNestedManyWithoutOrganizationInput
   quickReplies?: Prisma.QuickReplyCreateNestedManyWithoutOrganizationInput
   inboxSettings?: Prisma.InboxSettingsCreateNestedOneWithoutOrganizationInput
   apiKeys?: Prisma.ApiKeyCreateNestedManyWithoutOrganizationInput
@@ -4027,6 +4190,7 @@ export type OrganizationUncheckedCreateWithoutPaymentsInput = {
   country?: string
   timezone?: string
   currency?: string
+  locale?: string
   gstin?: string | null
   state?: string | null
   billingAddress?: string | null
@@ -4060,11 +4224,13 @@ export type OrganizationUncheckedCreateWithoutPaymentsInput = {
   campaigns?: Prisma.CampaignUncheckedCreateNestedManyWithoutOrganizationInput
   templates?: Prisma.TemplateUncheckedCreateNestedManyWithoutOrganizationInput
   workflows?: Prisma.WorkflowUncheckedCreateNestedManyWithoutOrganizationInput
+  automationExecutions?: Prisma.AutomationExecutionUncheckedCreateNestedManyWithoutOrganizationInput
   forms?: Prisma.HostedFormUncheckedCreateNestedManyWithoutOrganizationInput
   notifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutOrganizationInput
   auditLogs?: Prisma.AuditLogUncheckedCreateNestedManyWithoutOrganizationInput
   supportTickets?: Prisma.SupportTicketUncheckedCreateNestedManyWithoutOrganizationInput
   webhookEvents?: Prisma.WebhookEventUncheckedCreateNestedManyWithoutOrganizationInput
+  inboundMessageReceipts?: Prisma.InboundMessageReceiptUncheckedCreateNestedManyWithoutOrganizationInput
   quickReplies?: Prisma.QuickReplyUncheckedCreateNestedManyWithoutOrganizationInput
   inboxSettings?: Prisma.InboxSettingsUncheckedCreateNestedOneWithoutOrganizationInput
   apiKeys?: Prisma.ApiKeyUncheckedCreateNestedManyWithoutOrganizationInput
@@ -4110,6 +4276,7 @@ export type OrganizationUpdateWithoutPaymentsInput = {
   country?: Prisma.StringFieldUpdateOperationsInput | string
   timezone?: Prisma.StringFieldUpdateOperationsInput | string
   currency?: Prisma.StringFieldUpdateOperationsInput | string
+  locale?: Prisma.StringFieldUpdateOperationsInput | string
   gstin?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   state?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   billingAddress?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -4143,11 +4310,13 @@ export type OrganizationUpdateWithoutPaymentsInput = {
   campaigns?: Prisma.CampaignUpdateManyWithoutOrganizationNestedInput
   templates?: Prisma.TemplateUpdateManyWithoutOrganizationNestedInput
   workflows?: Prisma.WorkflowUpdateManyWithoutOrganizationNestedInput
+  automationExecutions?: Prisma.AutomationExecutionUpdateManyWithoutOrganizationNestedInput
   forms?: Prisma.HostedFormUpdateManyWithoutOrganizationNestedInput
   notifications?: Prisma.NotificationUpdateManyWithoutOrganizationNestedInput
   auditLogs?: Prisma.AuditLogUpdateManyWithoutOrganizationNestedInput
   supportTickets?: Prisma.SupportTicketUpdateManyWithoutOrganizationNestedInput
   webhookEvents?: Prisma.WebhookEventUpdateManyWithoutOrganizationNestedInput
+  inboundMessageReceipts?: Prisma.InboundMessageReceiptUpdateManyWithoutOrganizationNestedInput
   quickReplies?: Prisma.QuickReplyUpdateManyWithoutOrganizationNestedInput
   inboxSettings?: Prisma.InboxSettingsUpdateOneWithoutOrganizationNestedInput
   apiKeys?: Prisma.ApiKeyUpdateManyWithoutOrganizationNestedInput
@@ -4177,6 +4346,7 @@ export type OrganizationUncheckedUpdateWithoutPaymentsInput = {
   country?: Prisma.StringFieldUpdateOperationsInput | string
   timezone?: Prisma.StringFieldUpdateOperationsInput | string
   currency?: Prisma.StringFieldUpdateOperationsInput | string
+  locale?: Prisma.StringFieldUpdateOperationsInput | string
   gstin?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   state?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   billingAddress?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -4210,11 +4380,13 @@ export type OrganizationUncheckedUpdateWithoutPaymentsInput = {
   campaigns?: Prisma.CampaignUncheckedUpdateManyWithoutOrganizationNestedInput
   templates?: Prisma.TemplateUncheckedUpdateManyWithoutOrganizationNestedInput
   workflows?: Prisma.WorkflowUncheckedUpdateManyWithoutOrganizationNestedInput
+  automationExecutions?: Prisma.AutomationExecutionUncheckedUpdateManyWithoutOrganizationNestedInput
   forms?: Prisma.HostedFormUncheckedUpdateManyWithoutOrganizationNestedInput
   notifications?: Prisma.NotificationUncheckedUpdateManyWithoutOrganizationNestedInput
   auditLogs?: Prisma.AuditLogUncheckedUpdateManyWithoutOrganizationNestedInput
   supportTickets?: Prisma.SupportTicketUncheckedUpdateManyWithoutOrganizationNestedInput
   webhookEvents?: Prisma.WebhookEventUncheckedUpdateManyWithoutOrganizationNestedInput
+  inboundMessageReceipts?: Prisma.InboundMessageReceiptUncheckedUpdateManyWithoutOrganizationNestedInput
   quickReplies?: Prisma.QuickReplyUncheckedUpdateManyWithoutOrganizationNestedInput
   inboxSettings?: Prisma.InboxSettingsUncheckedUpdateOneWithoutOrganizationNestedInput
   apiKeys?: Prisma.ApiKeyUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -4244,6 +4416,7 @@ export type OrganizationCreateWithoutWebhookEventsInput = {
   country?: string
   timezone?: string
   currency?: string
+  locale?: string
   gstin?: string | null
   state?: string | null
   billingAddress?: string | null
@@ -4278,10 +4451,12 @@ export type OrganizationCreateWithoutWebhookEventsInput = {
   campaigns?: Prisma.CampaignCreateNestedManyWithoutOrganizationInput
   templates?: Prisma.TemplateCreateNestedManyWithoutOrganizationInput
   workflows?: Prisma.WorkflowCreateNestedManyWithoutOrganizationInput
+  automationExecutions?: Prisma.AutomationExecutionCreateNestedManyWithoutOrganizationInput
   forms?: Prisma.HostedFormCreateNestedManyWithoutOrganizationInput
   notifications?: Prisma.NotificationCreateNestedManyWithoutOrganizationInput
   auditLogs?: Prisma.AuditLogCreateNestedManyWithoutOrganizationInput
   supportTickets?: Prisma.SupportTicketCreateNestedManyWithoutOrganizationInput
+  inboundMessageReceipts?: Prisma.InboundMessageReceiptCreateNestedManyWithoutOrganizationInput
   quickReplies?: Prisma.QuickReplyCreateNestedManyWithoutOrganizationInput
   inboxSettings?: Prisma.InboxSettingsCreateNestedOneWithoutOrganizationInput
   apiKeys?: Prisma.ApiKeyCreateNestedManyWithoutOrganizationInput
@@ -4311,6 +4486,7 @@ export type OrganizationUncheckedCreateWithoutWebhookEventsInput = {
   country?: string
   timezone?: string
   currency?: string
+  locale?: string
   gstin?: string | null
   state?: string | null
   billingAddress?: string | null
@@ -4345,10 +4521,12 @@ export type OrganizationUncheckedCreateWithoutWebhookEventsInput = {
   campaigns?: Prisma.CampaignUncheckedCreateNestedManyWithoutOrganizationInput
   templates?: Prisma.TemplateUncheckedCreateNestedManyWithoutOrganizationInput
   workflows?: Prisma.WorkflowUncheckedCreateNestedManyWithoutOrganizationInput
+  automationExecutions?: Prisma.AutomationExecutionUncheckedCreateNestedManyWithoutOrganizationInput
   forms?: Prisma.HostedFormUncheckedCreateNestedManyWithoutOrganizationInput
   notifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutOrganizationInput
   auditLogs?: Prisma.AuditLogUncheckedCreateNestedManyWithoutOrganizationInput
   supportTickets?: Prisma.SupportTicketUncheckedCreateNestedManyWithoutOrganizationInput
+  inboundMessageReceipts?: Prisma.InboundMessageReceiptUncheckedCreateNestedManyWithoutOrganizationInput
   quickReplies?: Prisma.QuickReplyUncheckedCreateNestedManyWithoutOrganizationInput
   inboxSettings?: Prisma.InboxSettingsUncheckedCreateNestedOneWithoutOrganizationInput
   apiKeys?: Prisma.ApiKeyUncheckedCreateNestedManyWithoutOrganizationInput
@@ -4394,6 +4572,7 @@ export type OrganizationUpdateWithoutWebhookEventsInput = {
   country?: Prisma.StringFieldUpdateOperationsInput | string
   timezone?: Prisma.StringFieldUpdateOperationsInput | string
   currency?: Prisma.StringFieldUpdateOperationsInput | string
+  locale?: Prisma.StringFieldUpdateOperationsInput | string
   gstin?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   state?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   billingAddress?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -4428,10 +4607,12 @@ export type OrganizationUpdateWithoutWebhookEventsInput = {
   campaigns?: Prisma.CampaignUpdateManyWithoutOrganizationNestedInput
   templates?: Prisma.TemplateUpdateManyWithoutOrganizationNestedInput
   workflows?: Prisma.WorkflowUpdateManyWithoutOrganizationNestedInput
+  automationExecutions?: Prisma.AutomationExecutionUpdateManyWithoutOrganizationNestedInput
   forms?: Prisma.HostedFormUpdateManyWithoutOrganizationNestedInput
   notifications?: Prisma.NotificationUpdateManyWithoutOrganizationNestedInput
   auditLogs?: Prisma.AuditLogUpdateManyWithoutOrganizationNestedInput
   supportTickets?: Prisma.SupportTicketUpdateManyWithoutOrganizationNestedInput
+  inboundMessageReceipts?: Prisma.InboundMessageReceiptUpdateManyWithoutOrganizationNestedInput
   quickReplies?: Prisma.QuickReplyUpdateManyWithoutOrganizationNestedInput
   inboxSettings?: Prisma.InboxSettingsUpdateOneWithoutOrganizationNestedInput
   apiKeys?: Prisma.ApiKeyUpdateManyWithoutOrganizationNestedInput
@@ -4461,6 +4642,7 @@ export type OrganizationUncheckedUpdateWithoutWebhookEventsInput = {
   country?: Prisma.StringFieldUpdateOperationsInput | string
   timezone?: Prisma.StringFieldUpdateOperationsInput | string
   currency?: Prisma.StringFieldUpdateOperationsInput | string
+  locale?: Prisma.StringFieldUpdateOperationsInput | string
   gstin?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   state?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   billingAddress?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -4495,10 +4677,308 @@ export type OrganizationUncheckedUpdateWithoutWebhookEventsInput = {
   campaigns?: Prisma.CampaignUncheckedUpdateManyWithoutOrganizationNestedInput
   templates?: Prisma.TemplateUncheckedUpdateManyWithoutOrganizationNestedInput
   workflows?: Prisma.WorkflowUncheckedUpdateManyWithoutOrganizationNestedInput
+  automationExecutions?: Prisma.AutomationExecutionUncheckedUpdateManyWithoutOrganizationNestedInput
   forms?: Prisma.HostedFormUncheckedUpdateManyWithoutOrganizationNestedInput
   notifications?: Prisma.NotificationUncheckedUpdateManyWithoutOrganizationNestedInput
   auditLogs?: Prisma.AuditLogUncheckedUpdateManyWithoutOrganizationNestedInput
   supportTickets?: Prisma.SupportTicketUncheckedUpdateManyWithoutOrganizationNestedInput
+  inboundMessageReceipts?: Prisma.InboundMessageReceiptUncheckedUpdateManyWithoutOrganizationNestedInput
+  quickReplies?: Prisma.QuickReplyUncheckedUpdateManyWithoutOrganizationNestedInput
+  inboxSettings?: Prisma.InboxSettingsUncheckedUpdateOneWithoutOrganizationNestedInput
+  apiKeys?: Prisma.ApiKeyUncheckedUpdateManyWithoutOrganizationNestedInput
+  apiIdempotencyKeys?: Prisma.ApiIdempotencyKeyUncheckedUpdateManyWithoutOrganizationNestedInput
+  webhookEndpoints?: Prisma.WebhookEndpointUncheckedUpdateManyWithoutOrganizationNestedInput
+  adReferrals?: Prisma.AdReferralUncheckedUpdateManyWithoutOrganizationNestedInput
+  segments?: Prisma.SegmentUncheckedUpdateManyWithoutOrganizationNestedInput
+  walletTransactions?: Prisma.WalletTransactionUncheckedUpdateManyWithoutOrganizationNestedInput
+  orders?: Prisma.OrderUncheckedUpdateManyWithoutOrganizationNestedInput
+  integrations?: Prisma.IntegrationUncheckedUpdateManyWithoutOrganizationNestedInput
+  trackedLinks?: Prisma.TrackedLinkUncheckedUpdateManyWithoutOrganizationNestedInput
+  invitations?: Prisma.InvitationUncheckedUpdateManyWithoutOrganizationNestedInput
+  instagramAccounts?: Prisma.InstagramAccountUncheckedUpdateManyWithoutOrganizationNestedInput
+  propertyListings?: Prisma.PropertyListingUncheckedUpdateManyWithoutOrganizationNestedInput
+}
+
+export type OrganizationCreateWithoutInboundMessageReceiptsInput = {
+  id?: string
+  name: string
+  slug: string
+  legalName?: string | null
+  businessType?: string | null
+  industry?: string | null
+  website?: string | null
+  email?: string | null
+  phone?: string | null
+  country?: string
+  timezone?: string
+  currency?: string
+  locale?: string
+  gstin?: string | null
+  state?: string | null
+  billingAddress?: string | null
+  billingCity?: string | null
+  billingPostalCode?: string | null
+  billingStateCode?: string | null
+  walletBalance?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  agencyMonthlyBudget?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  billingExempt?: boolean
+  partnerId?: string | null
+  messagingBillingMode?: string | null
+  lowBalanceAlertAt?: Date | string | null
+  status?: $Enums.OrganizationStatus
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  paymentAccounts?: Prisma.PaymentAccountCreateNestedManyWithoutOrganizationInput
+  calls?: Prisma.CallCreateNestedManyWithoutOrganizationInput
+  sitePages?: Prisma.SitePageCreateNestedManyWithoutOrganizationInput
+  pageClicks?: Prisma.PageClickCreateNestedManyWithoutOrganizationInput
+  partnerAccount?: Prisma.PartnerCreateNestedOneWithoutOrganizationInput
+  memberships?: Prisma.MembershipCreateNestedManyWithoutOrganizationInput
+  oauthStates?: Prisma.OAuthStateCreateNestedManyWithoutOrganizationInput
+  metaConnections?: Prisma.MetaConnectionCreateNestedManyWithoutOrganizationInput
+  googleAdsConnection?: Prisma.GoogleAdsConnectionCreateNestedOneWithoutOrganizationInput
+  wabas?: Prisma.WabaCreateNestedManyWithoutOrganizationInput
+  onboarding?: Prisma.OnboardingCreateNestedOneWithoutOrganizationInput
+  subscriptions?: Prisma.SubscriptionCreateNestedManyWithoutOrganizationInput
+  payments?: Prisma.PaymentCreateNestedManyWithoutOrganizationInput
+  invoices?: Prisma.InvoiceCreateNestedManyWithoutOrganizationInput
+  contacts?: Prisma.ContactCreateNestedManyWithoutOrganizationInput
+  conversations?: Prisma.ConversationCreateNestedManyWithoutOrganizationInput
+  campaigns?: Prisma.CampaignCreateNestedManyWithoutOrganizationInput
+  templates?: Prisma.TemplateCreateNestedManyWithoutOrganizationInput
+  workflows?: Prisma.WorkflowCreateNestedManyWithoutOrganizationInput
+  automationExecutions?: Prisma.AutomationExecutionCreateNestedManyWithoutOrganizationInput
+  forms?: Prisma.HostedFormCreateNestedManyWithoutOrganizationInput
+  notifications?: Prisma.NotificationCreateNestedManyWithoutOrganizationInput
+  auditLogs?: Prisma.AuditLogCreateNestedManyWithoutOrganizationInput
+  supportTickets?: Prisma.SupportTicketCreateNestedManyWithoutOrganizationInput
+  webhookEvents?: Prisma.WebhookEventCreateNestedManyWithoutOrganizationInput
+  quickReplies?: Prisma.QuickReplyCreateNestedManyWithoutOrganizationInput
+  inboxSettings?: Prisma.InboxSettingsCreateNestedOneWithoutOrganizationInput
+  apiKeys?: Prisma.ApiKeyCreateNestedManyWithoutOrganizationInput
+  apiIdempotencyKeys?: Prisma.ApiIdempotencyKeyCreateNestedManyWithoutOrganizationInput
+  webhookEndpoints?: Prisma.WebhookEndpointCreateNestedManyWithoutOrganizationInput
+  adReferrals?: Prisma.AdReferralCreateNestedManyWithoutOrganizationInput
+  segments?: Prisma.SegmentCreateNestedManyWithoutOrganizationInput
+  walletTransactions?: Prisma.WalletTransactionCreateNestedManyWithoutOrganizationInput
+  orders?: Prisma.OrderCreateNestedManyWithoutOrganizationInput
+  integrations?: Prisma.IntegrationCreateNestedManyWithoutOrganizationInput
+  trackedLinks?: Prisma.TrackedLinkCreateNestedManyWithoutOrganizationInput
+  invitations?: Prisma.InvitationCreateNestedManyWithoutOrganizationInput
+  instagramAccounts?: Prisma.InstagramAccountCreateNestedManyWithoutOrganizationInput
+  propertyListings?: Prisma.PropertyListingCreateNestedManyWithoutOrganizationInput
+}
+
+export type OrganizationUncheckedCreateWithoutInboundMessageReceiptsInput = {
+  id?: string
+  name: string
+  slug: string
+  legalName?: string | null
+  businessType?: string | null
+  industry?: string | null
+  website?: string | null
+  email?: string | null
+  phone?: string | null
+  country?: string
+  timezone?: string
+  currency?: string
+  locale?: string
+  gstin?: string | null
+  state?: string | null
+  billingAddress?: string | null
+  billingCity?: string | null
+  billingPostalCode?: string | null
+  billingStateCode?: string | null
+  walletBalance?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  agencyMonthlyBudget?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  billingExempt?: boolean
+  partnerId?: string | null
+  messagingBillingMode?: string | null
+  lowBalanceAlertAt?: Date | string | null
+  status?: $Enums.OrganizationStatus
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  paymentAccounts?: Prisma.PaymentAccountUncheckedCreateNestedManyWithoutOrganizationInput
+  calls?: Prisma.CallUncheckedCreateNestedManyWithoutOrganizationInput
+  sitePages?: Prisma.SitePageUncheckedCreateNestedManyWithoutOrganizationInput
+  pageClicks?: Prisma.PageClickUncheckedCreateNestedManyWithoutOrganizationInput
+  partnerAccount?: Prisma.PartnerUncheckedCreateNestedOneWithoutOrganizationInput
+  memberships?: Prisma.MembershipUncheckedCreateNestedManyWithoutOrganizationInput
+  oauthStates?: Prisma.OAuthStateUncheckedCreateNestedManyWithoutOrganizationInput
+  metaConnections?: Prisma.MetaConnectionUncheckedCreateNestedManyWithoutOrganizationInput
+  googleAdsConnection?: Prisma.GoogleAdsConnectionUncheckedCreateNestedOneWithoutOrganizationInput
+  wabas?: Prisma.WabaUncheckedCreateNestedManyWithoutOrganizationInput
+  onboarding?: Prisma.OnboardingUncheckedCreateNestedOneWithoutOrganizationInput
+  subscriptions?: Prisma.SubscriptionUncheckedCreateNestedManyWithoutOrganizationInput
+  payments?: Prisma.PaymentUncheckedCreateNestedManyWithoutOrganizationInput
+  invoices?: Prisma.InvoiceUncheckedCreateNestedManyWithoutOrganizationInput
+  contacts?: Prisma.ContactUncheckedCreateNestedManyWithoutOrganizationInput
+  conversations?: Prisma.ConversationUncheckedCreateNestedManyWithoutOrganizationInput
+  campaigns?: Prisma.CampaignUncheckedCreateNestedManyWithoutOrganizationInput
+  templates?: Prisma.TemplateUncheckedCreateNestedManyWithoutOrganizationInput
+  workflows?: Prisma.WorkflowUncheckedCreateNestedManyWithoutOrganizationInput
+  automationExecutions?: Prisma.AutomationExecutionUncheckedCreateNestedManyWithoutOrganizationInput
+  forms?: Prisma.HostedFormUncheckedCreateNestedManyWithoutOrganizationInput
+  notifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutOrganizationInput
+  auditLogs?: Prisma.AuditLogUncheckedCreateNestedManyWithoutOrganizationInput
+  supportTickets?: Prisma.SupportTicketUncheckedCreateNestedManyWithoutOrganizationInput
+  webhookEvents?: Prisma.WebhookEventUncheckedCreateNestedManyWithoutOrganizationInput
+  quickReplies?: Prisma.QuickReplyUncheckedCreateNestedManyWithoutOrganizationInput
+  inboxSettings?: Prisma.InboxSettingsUncheckedCreateNestedOneWithoutOrganizationInput
+  apiKeys?: Prisma.ApiKeyUncheckedCreateNestedManyWithoutOrganizationInput
+  apiIdempotencyKeys?: Prisma.ApiIdempotencyKeyUncheckedCreateNestedManyWithoutOrganizationInput
+  webhookEndpoints?: Prisma.WebhookEndpointUncheckedCreateNestedManyWithoutOrganizationInput
+  adReferrals?: Prisma.AdReferralUncheckedCreateNestedManyWithoutOrganizationInput
+  segments?: Prisma.SegmentUncheckedCreateNestedManyWithoutOrganizationInput
+  walletTransactions?: Prisma.WalletTransactionUncheckedCreateNestedManyWithoutOrganizationInput
+  orders?: Prisma.OrderUncheckedCreateNestedManyWithoutOrganizationInput
+  integrations?: Prisma.IntegrationUncheckedCreateNestedManyWithoutOrganizationInput
+  trackedLinks?: Prisma.TrackedLinkUncheckedCreateNestedManyWithoutOrganizationInput
+  invitations?: Prisma.InvitationUncheckedCreateNestedManyWithoutOrganizationInput
+  instagramAccounts?: Prisma.InstagramAccountUncheckedCreateNestedManyWithoutOrganizationInput
+  propertyListings?: Prisma.PropertyListingUncheckedCreateNestedManyWithoutOrganizationInput
+}
+
+export type OrganizationCreateOrConnectWithoutInboundMessageReceiptsInput = {
+  where: Prisma.OrganizationWhereUniqueInput
+  create: Prisma.XOR<Prisma.OrganizationCreateWithoutInboundMessageReceiptsInput, Prisma.OrganizationUncheckedCreateWithoutInboundMessageReceiptsInput>
+}
+
+export type OrganizationUpsertWithoutInboundMessageReceiptsInput = {
+  update: Prisma.XOR<Prisma.OrganizationUpdateWithoutInboundMessageReceiptsInput, Prisma.OrganizationUncheckedUpdateWithoutInboundMessageReceiptsInput>
+  create: Prisma.XOR<Prisma.OrganizationCreateWithoutInboundMessageReceiptsInput, Prisma.OrganizationUncheckedCreateWithoutInboundMessageReceiptsInput>
+  where?: Prisma.OrganizationWhereInput
+}
+
+export type OrganizationUpdateToOneWithWhereWithoutInboundMessageReceiptsInput = {
+  where?: Prisma.OrganizationWhereInput
+  data: Prisma.XOR<Prisma.OrganizationUpdateWithoutInboundMessageReceiptsInput, Prisma.OrganizationUncheckedUpdateWithoutInboundMessageReceiptsInput>
+}
+
+export type OrganizationUpdateWithoutInboundMessageReceiptsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  slug?: Prisma.StringFieldUpdateOperationsInput | string
+  legalName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  businessType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  industry?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  website?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  country?: Prisma.StringFieldUpdateOperationsInput | string
+  timezone?: Prisma.StringFieldUpdateOperationsInput | string
+  currency?: Prisma.StringFieldUpdateOperationsInput | string
+  locale?: Prisma.StringFieldUpdateOperationsInput | string
+  gstin?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  state?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  billingAddress?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  billingCity?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  billingPostalCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  billingStateCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  walletBalance?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  agencyMonthlyBudget?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  billingExempt?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  partnerId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  messagingBillingMode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  lowBalanceAlertAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  status?: Prisma.EnumOrganizationStatusFieldUpdateOperationsInput | $Enums.OrganizationStatus
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  paymentAccounts?: Prisma.PaymentAccountUpdateManyWithoutOrganizationNestedInput
+  calls?: Prisma.CallUpdateManyWithoutOrganizationNestedInput
+  sitePages?: Prisma.SitePageUpdateManyWithoutOrganizationNestedInput
+  pageClicks?: Prisma.PageClickUpdateManyWithoutOrganizationNestedInput
+  partnerAccount?: Prisma.PartnerUpdateOneWithoutOrganizationNestedInput
+  memberships?: Prisma.MembershipUpdateManyWithoutOrganizationNestedInput
+  oauthStates?: Prisma.OAuthStateUpdateManyWithoutOrganizationNestedInput
+  metaConnections?: Prisma.MetaConnectionUpdateManyWithoutOrganizationNestedInput
+  googleAdsConnection?: Prisma.GoogleAdsConnectionUpdateOneWithoutOrganizationNestedInput
+  wabas?: Prisma.WabaUpdateManyWithoutOrganizationNestedInput
+  onboarding?: Prisma.OnboardingUpdateOneWithoutOrganizationNestedInput
+  subscriptions?: Prisma.SubscriptionUpdateManyWithoutOrganizationNestedInput
+  payments?: Prisma.PaymentUpdateManyWithoutOrganizationNestedInput
+  invoices?: Prisma.InvoiceUpdateManyWithoutOrganizationNestedInput
+  contacts?: Prisma.ContactUpdateManyWithoutOrganizationNestedInput
+  conversations?: Prisma.ConversationUpdateManyWithoutOrganizationNestedInput
+  campaigns?: Prisma.CampaignUpdateManyWithoutOrganizationNestedInput
+  templates?: Prisma.TemplateUpdateManyWithoutOrganizationNestedInput
+  workflows?: Prisma.WorkflowUpdateManyWithoutOrganizationNestedInput
+  automationExecutions?: Prisma.AutomationExecutionUpdateManyWithoutOrganizationNestedInput
+  forms?: Prisma.HostedFormUpdateManyWithoutOrganizationNestedInput
+  notifications?: Prisma.NotificationUpdateManyWithoutOrganizationNestedInput
+  auditLogs?: Prisma.AuditLogUpdateManyWithoutOrganizationNestedInput
+  supportTickets?: Prisma.SupportTicketUpdateManyWithoutOrganizationNestedInput
+  webhookEvents?: Prisma.WebhookEventUpdateManyWithoutOrganizationNestedInput
+  quickReplies?: Prisma.QuickReplyUpdateManyWithoutOrganizationNestedInput
+  inboxSettings?: Prisma.InboxSettingsUpdateOneWithoutOrganizationNestedInput
+  apiKeys?: Prisma.ApiKeyUpdateManyWithoutOrganizationNestedInput
+  apiIdempotencyKeys?: Prisma.ApiIdempotencyKeyUpdateManyWithoutOrganizationNestedInput
+  webhookEndpoints?: Prisma.WebhookEndpointUpdateManyWithoutOrganizationNestedInput
+  adReferrals?: Prisma.AdReferralUpdateManyWithoutOrganizationNestedInput
+  segments?: Prisma.SegmentUpdateManyWithoutOrganizationNestedInput
+  walletTransactions?: Prisma.WalletTransactionUpdateManyWithoutOrganizationNestedInput
+  orders?: Prisma.OrderUpdateManyWithoutOrganizationNestedInput
+  integrations?: Prisma.IntegrationUpdateManyWithoutOrganizationNestedInput
+  trackedLinks?: Prisma.TrackedLinkUpdateManyWithoutOrganizationNestedInput
+  invitations?: Prisma.InvitationUpdateManyWithoutOrganizationNestedInput
+  instagramAccounts?: Prisma.InstagramAccountUpdateManyWithoutOrganizationNestedInput
+  propertyListings?: Prisma.PropertyListingUpdateManyWithoutOrganizationNestedInput
+}
+
+export type OrganizationUncheckedUpdateWithoutInboundMessageReceiptsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  slug?: Prisma.StringFieldUpdateOperationsInput | string
+  legalName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  businessType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  industry?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  website?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  country?: Prisma.StringFieldUpdateOperationsInput | string
+  timezone?: Prisma.StringFieldUpdateOperationsInput | string
+  currency?: Prisma.StringFieldUpdateOperationsInput | string
+  locale?: Prisma.StringFieldUpdateOperationsInput | string
+  gstin?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  state?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  billingAddress?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  billingCity?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  billingPostalCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  billingStateCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  walletBalance?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  agencyMonthlyBudget?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  billingExempt?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  partnerId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  messagingBillingMode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  lowBalanceAlertAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  status?: Prisma.EnumOrganizationStatusFieldUpdateOperationsInput | $Enums.OrganizationStatus
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  paymentAccounts?: Prisma.PaymentAccountUncheckedUpdateManyWithoutOrganizationNestedInput
+  calls?: Prisma.CallUncheckedUpdateManyWithoutOrganizationNestedInput
+  sitePages?: Prisma.SitePageUncheckedUpdateManyWithoutOrganizationNestedInput
+  pageClicks?: Prisma.PageClickUncheckedUpdateManyWithoutOrganizationNestedInput
+  partnerAccount?: Prisma.PartnerUncheckedUpdateOneWithoutOrganizationNestedInput
+  memberships?: Prisma.MembershipUncheckedUpdateManyWithoutOrganizationNestedInput
+  oauthStates?: Prisma.OAuthStateUncheckedUpdateManyWithoutOrganizationNestedInput
+  metaConnections?: Prisma.MetaConnectionUncheckedUpdateManyWithoutOrganizationNestedInput
+  googleAdsConnection?: Prisma.GoogleAdsConnectionUncheckedUpdateOneWithoutOrganizationNestedInput
+  wabas?: Prisma.WabaUncheckedUpdateManyWithoutOrganizationNestedInput
+  onboarding?: Prisma.OnboardingUncheckedUpdateOneWithoutOrganizationNestedInput
+  subscriptions?: Prisma.SubscriptionUncheckedUpdateManyWithoutOrganizationNestedInput
+  payments?: Prisma.PaymentUncheckedUpdateManyWithoutOrganizationNestedInput
+  invoices?: Prisma.InvoiceUncheckedUpdateManyWithoutOrganizationNestedInput
+  contacts?: Prisma.ContactUncheckedUpdateManyWithoutOrganizationNestedInput
+  conversations?: Prisma.ConversationUncheckedUpdateManyWithoutOrganizationNestedInput
+  campaigns?: Prisma.CampaignUncheckedUpdateManyWithoutOrganizationNestedInput
+  templates?: Prisma.TemplateUncheckedUpdateManyWithoutOrganizationNestedInput
+  workflows?: Prisma.WorkflowUncheckedUpdateManyWithoutOrganizationNestedInput
+  automationExecutions?: Prisma.AutomationExecutionUncheckedUpdateManyWithoutOrganizationNestedInput
+  forms?: Prisma.HostedFormUncheckedUpdateManyWithoutOrganizationNestedInput
+  notifications?: Prisma.NotificationUncheckedUpdateManyWithoutOrganizationNestedInput
+  auditLogs?: Prisma.AuditLogUncheckedUpdateManyWithoutOrganizationNestedInput
+  supportTickets?: Prisma.SupportTicketUncheckedUpdateManyWithoutOrganizationNestedInput
+  webhookEvents?: Prisma.WebhookEventUncheckedUpdateManyWithoutOrganizationNestedInput
   quickReplies?: Prisma.QuickReplyUncheckedUpdateManyWithoutOrganizationNestedInput
   inboxSettings?: Prisma.InboxSettingsUncheckedUpdateOneWithoutOrganizationNestedInput
   apiKeys?: Prisma.ApiKeyUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -4528,6 +5008,7 @@ export type OrganizationCreateWithoutContactsInput = {
   country?: string
   timezone?: string
   currency?: string
+  locale?: string
   gstin?: string | null
   state?: string | null
   billingAddress?: string | null
@@ -4561,11 +5042,13 @@ export type OrganizationCreateWithoutContactsInput = {
   campaigns?: Prisma.CampaignCreateNestedManyWithoutOrganizationInput
   templates?: Prisma.TemplateCreateNestedManyWithoutOrganizationInput
   workflows?: Prisma.WorkflowCreateNestedManyWithoutOrganizationInput
+  automationExecutions?: Prisma.AutomationExecutionCreateNestedManyWithoutOrganizationInput
   forms?: Prisma.HostedFormCreateNestedManyWithoutOrganizationInput
   notifications?: Prisma.NotificationCreateNestedManyWithoutOrganizationInput
   auditLogs?: Prisma.AuditLogCreateNestedManyWithoutOrganizationInput
   supportTickets?: Prisma.SupportTicketCreateNestedManyWithoutOrganizationInput
   webhookEvents?: Prisma.WebhookEventCreateNestedManyWithoutOrganizationInput
+  inboundMessageReceipts?: Prisma.InboundMessageReceiptCreateNestedManyWithoutOrganizationInput
   quickReplies?: Prisma.QuickReplyCreateNestedManyWithoutOrganizationInput
   inboxSettings?: Prisma.InboxSettingsCreateNestedOneWithoutOrganizationInput
   apiKeys?: Prisma.ApiKeyCreateNestedManyWithoutOrganizationInput
@@ -4595,6 +5078,7 @@ export type OrganizationUncheckedCreateWithoutContactsInput = {
   country?: string
   timezone?: string
   currency?: string
+  locale?: string
   gstin?: string | null
   state?: string | null
   billingAddress?: string | null
@@ -4628,11 +5112,13 @@ export type OrganizationUncheckedCreateWithoutContactsInput = {
   campaigns?: Prisma.CampaignUncheckedCreateNestedManyWithoutOrganizationInput
   templates?: Prisma.TemplateUncheckedCreateNestedManyWithoutOrganizationInput
   workflows?: Prisma.WorkflowUncheckedCreateNestedManyWithoutOrganizationInput
+  automationExecutions?: Prisma.AutomationExecutionUncheckedCreateNestedManyWithoutOrganizationInput
   forms?: Prisma.HostedFormUncheckedCreateNestedManyWithoutOrganizationInput
   notifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutOrganizationInput
   auditLogs?: Prisma.AuditLogUncheckedCreateNestedManyWithoutOrganizationInput
   supportTickets?: Prisma.SupportTicketUncheckedCreateNestedManyWithoutOrganizationInput
   webhookEvents?: Prisma.WebhookEventUncheckedCreateNestedManyWithoutOrganizationInput
+  inboundMessageReceipts?: Prisma.InboundMessageReceiptUncheckedCreateNestedManyWithoutOrganizationInput
   quickReplies?: Prisma.QuickReplyUncheckedCreateNestedManyWithoutOrganizationInput
   inboxSettings?: Prisma.InboxSettingsUncheckedCreateNestedOneWithoutOrganizationInput
   apiKeys?: Prisma.ApiKeyUncheckedCreateNestedManyWithoutOrganizationInput
@@ -4678,6 +5164,7 @@ export type OrganizationUpdateWithoutContactsInput = {
   country?: Prisma.StringFieldUpdateOperationsInput | string
   timezone?: Prisma.StringFieldUpdateOperationsInput | string
   currency?: Prisma.StringFieldUpdateOperationsInput | string
+  locale?: Prisma.StringFieldUpdateOperationsInput | string
   gstin?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   state?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   billingAddress?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -4711,11 +5198,13 @@ export type OrganizationUpdateWithoutContactsInput = {
   campaigns?: Prisma.CampaignUpdateManyWithoutOrganizationNestedInput
   templates?: Prisma.TemplateUpdateManyWithoutOrganizationNestedInput
   workflows?: Prisma.WorkflowUpdateManyWithoutOrganizationNestedInput
+  automationExecutions?: Prisma.AutomationExecutionUpdateManyWithoutOrganizationNestedInput
   forms?: Prisma.HostedFormUpdateManyWithoutOrganizationNestedInput
   notifications?: Prisma.NotificationUpdateManyWithoutOrganizationNestedInput
   auditLogs?: Prisma.AuditLogUpdateManyWithoutOrganizationNestedInput
   supportTickets?: Prisma.SupportTicketUpdateManyWithoutOrganizationNestedInput
   webhookEvents?: Prisma.WebhookEventUpdateManyWithoutOrganizationNestedInput
+  inboundMessageReceipts?: Prisma.InboundMessageReceiptUpdateManyWithoutOrganizationNestedInput
   quickReplies?: Prisma.QuickReplyUpdateManyWithoutOrganizationNestedInput
   inboxSettings?: Prisma.InboxSettingsUpdateOneWithoutOrganizationNestedInput
   apiKeys?: Prisma.ApiKeyUpdateManyWithoutOrganizationNestedInput
@@ -4745,6 +5234,7 @@ export type OrganizationUncheckedUpdateWithoutContactsInput = {
   country?: Prisma.StringFieldUpdateOperationsInput | string
   timezone?: Prisma.StringFieldUpdateOperationsInput | string
   currency?: Prisma.StringFieldUpdateOperationsInput | string
+  locale?: Prisma.StringFieldUpdateOperationsInput | string
   gstin?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   state?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   billingAddress?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -4778,11 +5268,13 @@ export type OrganizationUncheckedUpdateWithoutContactsInput = {
   campaigns?: Prisma.CampaignUncheckedUpdateManyWithoutOrganizationNestedInput
   templates?: Prisma.TemplateUncheckedUpdateManyWithoutOrganizationNestedInput
   workflows?: Prisma.WorkflowUncheckedUpdateManyWithoutOrganizationNestedInput
+  automationExecutions?: Prisma.AutomationExecutionUncheckedUpdateManyWithoutOrganizationNestedInput
   forms?: Prisma.HostedFormUncheckedUpdateManyWithoutOrganizationNestedInput
   notifications?: Prisma.NotificationUncheckedUpdateManyWithoutOrganizationNestedInput
   auditLogs?: Prisma.AuditLogUncheckedUpdateManyWithoutOrganizationNestedInput
   supportTickets?: Prisma.SupportTicketUncheckedUpdateManyWithoutOrganizationNestedInput
   webhookEvents?: Prisma.WebhookEventUncheckedUpdateManyWithoutOrganizationNestedInput
+  inboundMessageReceipts?: Prisma.InboundMessageReceiptUncheckedUpdateManyWithoutOrganizationNestedInput
   quickReplies?: Prisma.QuickReplyUncheckedUpdateManyWithoutOrganizationNestedInput
   inboxSettings?: Prisma.InboxSettingsUncheckedUpdateOneWithoutOrganizationNestedInput
   apiKeys?: Prisma.ApiKeyUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -4812,6 +5304,7 @@ export type OrganizationCreateWithoutConversationsInput = {
   country?: string
   timezone?: string
   currency?: string
+  locale?: string
   gstin?: string | null
   state?: string | null
   billingAddress?: string | null
@@ -4845,11 +5338,13 @@ export type OrganizationCreateWithoutConversationsInput = {
   campaigns?: Prisma.CampaignCreateNestedManyWithoutOrganizationInput
   templates?: Prisma.TemplateCreateNestedManyWithoutOrganizationInput
   workflows?: Prisma.WorkflowCreateNestedManyWithoutOrganizationInput
+  automationExecutions?: Prisma.AutomationExecutionCreateNestedManyWithoutOrganizationInput
   forms?: Prisma.HostedFormCreateNestedManyWithoutOrganizationInput
   notifications?: Prisma.NotificationCreateNestedManyWithoutOrganizationInput
   auditLogs?: Prisma.AuditLogCreateNestedManyWithoutOrganizationInput
   supportTickets?: Prisma.SupportTicketCreateNestedManyWithoutOrganizationInput
   webhookEvents?: Prisma.WebhookEventCreateNestedManyWithoutOrganizationInput
+  inboundMessageReceipts?: Prisma.InboundMessageReceiptCreateNestedManyWithoutOrganizationInput
   quickReplies?: Prisma.QuickReplyCreateNestedManyWithoutOrganizationInput
   inboxSettings?: Prisma.InboxSettingsCreateNestedOneWithoutOrganizationInput
   apiKeys?: Prisma.ApiKeyCreateNestedManyWithoutOrganizationInput
@@ -4879,6 +5374,7 @@ export type OrganizationUncheckedCreateWithoutConversationsInput = {
   country?: string
   timezone?: string
   currency?: string
+  locale?: string
   gstin?: string | null
   state?: string | null
   billingAddress?: string | null
@@ -4912,11 +5408,13 @@ export type OrganizationUncheckedCreateWithoutConversationsInput = {
   campaigns?: Prisma.CampaignUncheckedCreateNestedManyWithoutOrganizationInput
   templates?: Prisma.TemplateUncheckedCreateNestedManyWithoutOrganizationInput
   workflows?: Prisma.WorkflowUncheckedCreateNestedManyWithoutOrganizationInput
+  automationExecutions?: Prisma.AutomationExecutionUncheckedCreateNestedManyWithoutOrganizationInput
   forms?: Prisma.HostedFormUncheckedCreateNestedManyWithoutOrganizationInput
   notifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutOrganizationInput
   auditLogs?: Prisma.AuditLogUncheckedCreateNestedManyWithoutOrganizationInput
   supportTickets?: Prisma.SupportTicketUncheckedCreateNestedManyWithoutOrganizationInput
   webhookEvents?: Prisma.WebhookEventUncheckedCreateNestedManyWithoutOrganizationInput
+  inboundMessageReceipts?: Prisma.InboundMessageReceiptUncheckedCreateNestedManyWithoutOrganizationInput
   quickReplies?: Prisma.QuickReplyUncheckedCreateNestedManyWithoutOrganizationInput
   inboxSettings?: Prisma.InboxSettingsUncheckedCreateNestedOneWithoutOrganizationInput
   apiKeys?: Prisma.ApiKeyUncheckedCreateNestedManyWithoutOrganizationInput
@@ -4962,6 +5460,7 @@ export type OrganizationUpdateWithoutConversationsInput = {
   country?: Prisma.StringFieldUpdateOperationsInput | string
   timezone?: Prisma.StringFieldUpdateOperationsInput | string
   currency?: Prisma.StringFieldUpdateOperationsInput | string
+  locale?: Prisma.StringFieldUpdateOperationsInput | string
   gstin?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   state?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   billingAddress?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -4995,11 +5494,13 @@ export type OrganizationUpdateWithoutConversationsInput = {
   campaigns?: Prisma.CampaignUpdateManyWithoutOrganizationNestedInput
   templates?: Prisma.TemplateUpdateManyWithoutOrganizationNestedInput
   workflows?: Prisma.WorkflowUpdateManyWithoutOrganizationNestedInput
+  automationExecutions?: Prisma.AutomationExecutionUpdateManyWithoutOrganizationNestedInput
   forms?: Prisma.HostedFormUpdateManyWithoutOrganizationNestedInput
   notifications?: Prisma.NotificationUpdateManyWithoutOrganizationNestedInput
   auditLogs?: Prisma.AuditLogUpdateManyWithoutOrganizationNestedInput
   supportTickets?: Prisma.SupportTicketUpdateManyWithoutOrganizationNestedInput
   webhookEvents?: Prisma.WebhookEventUpdateManyWithoutOrganizationNestedInput
+  inboundMessageReceipts?: Prisma.InboundMessageReceiptUpdateManyWithoutOrganizationNestedInput
   quickReplies?: Prisma.QuickReplyUpdateManyWithoutOrganizationNestedInput
   inboxSettings?: Prisma.InboxSettingsUpdateOneWithoutOrganizationNestedInput
   apiKeys?: Prisma.ApiKeyUpdateManyWithoutOrganizationNestedInput
@@ -5029,6 +5530,7 @@ export type OrganizationUncheckedUpdateWithoutConversationsInput = {
   country?: Prisma.StringFieldUpdateOperationsInput | string
   timezone?: Prisma.StringFieldUpdateOperationsInput | string
   currency?: Prisma.StringFieldUpdateOperationsInput | string
+  locale?: Prisma.StringFieldUpdateOperationsInput | string
   gstin?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   state?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   billingAddress?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -5062,11 +5564,13 @@ export type OrganizationUncheckedUpdateWithoutConversationsInput = {
   campaigns?: Prisma.CampaignUncheckedUpdateManyWithoutOrganizationNestedInput
   templates?: Prisma.TemplateUncheckedUpdateManyWithoutOrganizationNestedInput
   workflows?: Prisma.WorkflowUncheckedUpdateManyWithoutOrganizationNestedInput
+  automationExecutions?: Prisma.AutomationExecutionUncheckedUpdateManyWithoutOrganizationNestedInput
   forms?: Prisma.HostedFormUncheckedUpdateManyWithoutOrganizationNestedInput
   notifications?: Prisma.NotificationUncheckedUpdateManyWithoutOrganizationNestedInput
   auditLogs?: Prisma.AuditLogUncheckedUpdateManyWithoutOrganizationNestedInput
   supportTickets?: Prisma.SupportTicketUncheckedUpdateManyWithoutOrganizationNestedInput
   webhookEvents?: Prisma.WebhookEventUncheckedUpdateManyWithoutOrganizationNestedInput
+  inboundMessageReceipts?: Prisma.InboundMessageReceiptUncheckedUpdateManyWithoutOrganizationNestedInput
   quickReplies?: Prisma.QuickReplyUncheckedUpdateManyWithoutOrganizationNestedInput
   inboxSettings?: Prisma.InboxSettingsUncheckedUpdateOneWithoutOrganizationNestedInput
   apiKeys?: Prisma.ApiKeyUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -5096,6 +5600,7 @@ export type OrganizationCreateWithoutCampaignsInput = {
   country?: string
   timezone?: string
   currency?: string
+  locale?: string
   gstin?: string | null
   state?: string | null
   billingAddress?: string | null
@@ -5129,11 +5634,13 @@ export type OrganizationCreateWithoutCampaignsInput = {
   conversations?: Prisma.ConversationCreateNestedManyWithoutOrganizationInput
   templates?: Prisma.TemplateCreateNestedManyWithoutOrganizationInput
   workflows?: Prisma.WorkflowCreateNestedManyWithoutOrganizationInput
+  automationExecutions?: Prisma.AutomationExecutionCreateNestedManyWithoutOrganizationInput
   forms?: Prisma.HostedFormCreateNestedManyWithoutOrganizationInput
   notifications?: Prisma.NotificationCreateNestedManyWithoutOrganizationInput
   auditLogs?: Prisma.AuditLogCreateNestedManyWithoutOrganizationInput
   supportTickets?: Prisma.SupportTicketCreateNestedManyWithoutOrganizationInput
   webhookEvents?: Prisma.WebhookEventCreateNestedManyWithoutOrganizationInput
+  inboundMessageReceipts?: Prisma.InboundMessageReceiptCreateNestedManyWithoutOrganizationInput
   quickReplies?: Prisma.QuickReplyCreateNestedManyWithoutOrganizationInput
   inboxSettings?: Prisma.InboxSettingsCreateNestedOneWithoutOrganizationInput
   apiKeys?: Prisma.ApiKeyCreateNestedManyWithoutOrganizationInput
@@ -5163,6 +5670,7 @@ export type OrganizationUncheckedCreateWithoutCampaignsInput = {
   country?: string
   timezone?: string
   currency?: string
+  locale?: string
   gstin?: string | null
   state?: string | null
   billingAddress?: string | null
@@ -5196,11 +5704,13 @@ export type OrganizationUncheckedCreateWithoutCampaignsInput = {
   conversations?: Prisma.ConversationUncheckedCreateNestedManyWithoutOrganizationInput
   templates?: Prisma.TemplateUncheckedCreateNestedManyWithoutOrganizationInput
   workflows?: Prisma.WorkflowUncheckedCreateNestedManyWithoutOrganizationInput
+  automationExecutions?: Prisma.AutomationExecutionUncheckedCreateNestedManyWithoutOrganizationInput
   forms?: Prisma.HostedFormUncheckedCreateNestedManyWithoutOrganizationInput
   notifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutOrganizationInput
   auditLogs?: Prisma.AuditLogUncheckedCreateNestedManyWithoutOrganizationInput
   supportTickets?: Prisma.SupportTicketUncheckedCreateNestedManyWithoutOrganizationInput
   webhookEvents?: Prisma.WebhookEventUncheckedCreateNestedManyWithoutOrganizationInput
+  inboundMessageReceipts?: Prisma.InboundMessageReceiptUncheckedCreateNestedManyWithoutOrganizationInput
   quickReplies?: Prisma.QuickReplyUncheckedCreateNestedManyWithoutOrganizationInput
   inboxSettings?: Prisma.InboxSettingsUncheckedCreateNestedOneWithoutOrganizationInput
   apiKeys?: Prisma.ApiKeyUncheckedCreateNestedManyWithoutOrganizationInput
@@ -5246,6 +5756,7 @@ export type OrganizationUpdateWithoutCampaignsInput = {
   country?: Prisma.StringFieldUpdateOperationsInput | string
   timezone?: Prisma.StringFieldUpdateOperationsInput | string
   currency?: Prisma.StringFieldUpdateOperationsInput | string
+  locale?: Prisma.StringFieldUpdateOperationsInput | string
   gstin?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   state?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   billingAddress?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -5279,11 +5790,13 @@ export type OrganizationUpdateWithoutCampaignsInput = {
   conversations?: Prisma.ConversationUpdateManyWithoutOrganizationNestedInput
   templates?: Prisma.TemplateUpdateManyWithoutOrganizationNestedInput
   workflows?: Prisma.WorkflowUpdateManyWithoutOrganizationNestedInput
+  automationExecutions?: Prisma.AutomationExecutionUpdateManyWithoutOrganizationNestedInput
   forms?: Prisma.HostedFormUpdateManyWithoutOrganizationNestedInput
   notifications?: Prisma.NotificationUpdateManyWithoutOrganizationNestedInput
   auditLogs?: Prisma.AuditLogUpdateManyWithoutOrganizationNestedInput
   supportTickets?: Prisma.SupportTicketUpdateManyWithoutOrganizationNestedInput
   webhookEvents?: Prisma.WebhookEventUpdateManyWithoutOrganizationNestedInput
+  inboundMessageReceipts?: Prisma.InboundMessageReceiptUpdateManyWithoutOrganizationNestedInput
   quickReplies?: Prisma.QuickReplyUpdateManyWithoutOrganizationNestedInput
   inboxSettings?: Prisma.InboxSettingsUpdateOneWithoutOrganizationNestedInput
   apiKeys?: Prisma.ApiKeyUpdateManyWithoutOrganizationNestedInput
@@ -5313,6 +5826,7 @@ export type OrganizationUncheckedUpdateWithoutCampaignsInput = {
   country?: Prisma.StringFieldUpdateOperationsInput | string
   timezone?: Prisma.StringFieldUpdateOperationsInput | string
   currency?: Prisma.StringFieldUpdateOperationsInput | string
+  locale?: Prisma.StringFieldUpdateOperationsInput | string
   gstin?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   state?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   billingAddress?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -5346,11 +5860,13 @@ export type OrganizationUncheckedUpdateWithoutCampaignsInput = {
   conversations?: Prisma.ConversationUncheckedUpdateManyWithoutOrganizationNestedInput
   templates?: Prisma.TemplateUncheckedUpdateManyWithoutOrganizationNestedInput
   workflows?: Prisma.WorkflowUncheckedUpdateManyWithoutOrganizationNestedInput
+  automationExecutions?: Prisma.AutomationExecutionUncheckedUpdateManyWithoutOrganizationNestedInput
   forms?: Prisma.HostedFormUncheckedUpdateManyWithoutOrganizationNestedInput
   notifications?: Prisma.NotificationUncheckedUpdateManyWithoutOrganizationNestedInput
   auditLogs?: Prisma.AuditLogUncheckedUpdateManyWithoutOrganizationNestedInput
   supportTickets?: Prisma.SupportTicketUncheckedUpdateManyWithoutOrganizationNestedInput
   webhookEvents?: Prisma.WebhookEventUncheckedUpdateManyWithoutOrganizationNestedInput
+  inboundMessageReceipts?: Prisma.InboundMessageReceiptUncheckedUpdateManyWithoutOrganizationNestedInput
   quickReplies?: Prisma.QuickReplyUncheckedUpdateManyWithoutOrganizationNestedInput
   inboxSettings?: Prisma.InboxSettingsUncheckedUpdateOneWithoutOrganizationNestedInput
   apiKeys?: Prisma.ApiKeyUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -5380,6 +5896,7 @@ export type OrganizationCreateWithoutTemplatesInput = {
   country?: string
   timezone?: string
   currency?: string
+  locale?: string
   gstin?: string | null
   state?: string | null
   billingAddress?: string | null
@@ -5413,11 +5930,13 @@ export type OrganizationCreateWithoutTemplatesInput = {
   conversations?: Prisma.ConversationCreateNestedManyWithoutOrganizationInput
   campaigns?: Prisma.CampaignCreateNestedManyWithoutOrganizationInput
   workflows?: Prisma.WorkflowCreateNestedManyWithoutOrganizationInput
+  automationExecutions?: Prisma.AutomationExecutionCreateNestedManyWithoutOrganizationInput
   forms?: Prisma.HostedFormCreateNestedManyWithoutOrganizationInput
   notifications?: Prisma.NotificationCreateNestedManyWithoutOrganizationInput
   auditLogs?: Prisma.AuditLogCreateNestedManyWithoutOrganizationInput
   supportTickets?: Prisma.SupportTicketCreateNestedManyWithoutOrganizationInput
   webhookEvents?: Prisma.WebhookEventCreateNestedManyWithoutOrganizationInput
+  inboundMessageReceipts?: Prisma.InboundMessageReceiptCreateNestedManyWithoutOrganizationInput
   quickReplies?: Prisma.QuickReplyCreateNestedManyWithoutOrganizationInput
   inboxSettings?: Prisma.InboxSettingsCreateNestedOneWithoutOrganizationInput
   apiKeys?: Prisma.ApiKeyCreateNestedManyWithoutOrganizationInput
@@ -5447,6 +5966,7 @@ export type OrganizationUncheckedCreateWithoutTemplatesInput = {
   country?: string
   timezone?: string
   currency?: string
+  locale?: string
   gstin?: string | null
   state?: string | null
   billingAddress?: string | null
@@ -5480,11 +6000,13 @@ export type OrganizationUncheckedCreateWithoutTemplatesInput = {
   conversations?: Prisma.ConversationUncheckedCreateNestedManyWithoutOrganizationInput
   campaigns?: Prisma.CampaignUncheckedCreateNestedManyWithoutOrganizationInput
   workflows?: Prisma.WorkflowUncheckedCreateNestedManyWithoutOrganizationInput
+  automationExecutions?: Prisma.AutomationExecutionUncheckedCreateNestedManyWithoutOrganizationInput
   forms?: Prisma.HostedFormUncheckedCreateNestedManyWithoutOrganizationInput
   notifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutOrganizationInput
   auditLogs?: Prisma.AuditLogUncheckedCreateNestedManyWithoutOrganizationInput
   supportTickets?: Prisma.SupportTicketUncheckedCreateNestedManyWithoutOrganizationInput
   webhookEvents?: Prisma.WebhookEventUncheckedCreateNestedManyWithoutOrganizationInput
+  inboundMessageReceipts?: Prisma.InboundMessageReceiptUncheckedCreateNestedManyWithoutOrganizationInput
   quickReplies?: Prisma.QuickReplyUncheckedCreateNestedManyWithoutOrganizationInput
   inboxSettings?: Prisma.InboxSettingsUncheckedCreateNestedOneWithoutOrganizationInput
   apiKeys?: Prisma.ApiKeyUncheckedCreateNestedManyWithoutOrganizationInput
@@ -5530,6 +6052,7 @@ export type OrganizationUpdateWithoutTemplatesInput = {
   country?: Prisma.StringFieldUpdateOperationsInput | string
   timezone?: Prisma.StringFieldUpdateOperationsInput | string
   currency?: Prisma.StringFieldUpdateOperationsInput | string
+  locale?: Prisma.StringFieldUpdateOperationsInput | string
   gstin?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   state?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   billingAddress?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -5563,11 +6086,13 @@ export type OrganizationUpdateWithoutTemplatesInput = {
   conversations?: Prisma.ConversationUpdateManyWithoutOrganizationNestedInput
   campaigns?: Prisma.CampaignUpdateManyWithoutOrganizationNestedInput
   workflows?: Prisma.WorkflowUpdateManyWithoutOrganizationNestedInput
+  automationExecutions?: Prisma.AutomationExecutionUpdateManyWithoutOrganizationNestedInput
   forms?: Prisma.HostedFormUpdateManyWithoutOrganizationNestedInput
   notifications?: Prisma.NotificationUpdateManyWithoutOrganizationNestedInput
   auditLogs?: Prisma.AuditLogUpdateManyWithoutOrganizationNestedInput
   supportTickets?: Prisma.SupportTicketUpdateManyWithoutOrganizationNestedInput
   webhookEvents?: Prisma.WebhookEventUpdateManyWithoutOrganizationNestedInput
+  inboundMessageReceipts?: Prisma.InboundMessageReceiptUpdateManyWithoutOrganizationNestedInput
   quickReplies?: Prisma.QuickReplyUpdateManyWithoutOrganizationNestedInput
   inboxSettings?: Prisma.InboxSettingsUpdateOneWithoutOrganizationNestedInput
   apiKeys?: Prisma.ApiKeyUpdateManyWithoutOrganizationNestedInput
@@ -5597,6 +6122,7 @@ export type OrganizationUncheckedUpdateWithoutTemplatesInput = {
   country?: Prisma.StringFieldUpdateOperationsInput | string
   timezone?: Prisma.StringFieldUpdateOperationsInput | string
   currency?: Prisma.StringFieldUpdateOperationsInput | string
+  locale?: Prisma.StringFieldUpdateOperationsInput | string
   gstin?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   state?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   billingAddress?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -5630,11 +6156,13 @@ export type OrganizationUncheckedUpdateWithoutTemplatesInput = {
   conversations?: Prisma.ConversationUncheckedUpdateManyWithoutOrganizationNestedInput
   campaigns?: Prisma.CampaignUncheckedUpdateManyWithoutOrganizationNestedInput
   workflows?: Prisma.WorkflowUncheckedUpdateManyWithoutOrganizationNestedInput
+  automationExecutions?: Prisma.AutomationExecutionUncheckedUpdateManyWithoutOrganizationNestedInput
   forms?: Prisma.HostedFormUncheckedUpdateManyWithoutOrganizationNestedInput
   notifications?: Prisma.NotificationUncheckedUpdateManyWithoutOrganizationNestedInput
   auditLogs?: Prisma.AuditLogUncheckedUpdateManyWithoutOrganizationNestedInput
   supportTickets?: Prisma.SupportTicketUncheckedUpdateManyWithoutOrganizationNestedInput
   webhookEvents?: Prisma.WebhookEventUncheckedUpdateManyWithoutOrganizationNestedInput
+  inboundMessageReceipts?: Prisma.InboundMessageReceiptUncheckedUpdateManyWithoutOrganizationNestedInput
   quickReplies?: Prisma.QuickReplyUncheckedUpdateManyWithoutOrganizationNestedInput
   inboxSettings?: Prisma.InboxSettingsUncheckedUpdateOneWithoutOrganizationNestedInput
   apiKeys?: Prisma.ApiKeyUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -5664,6 +6192,7 @@ export type OrganizationCreateWithoutWorkflowsInput = {
   country?: string
   timezone?: string
   currency?: string
+  locale?: string
   gstin?: string | null
   state?: string | null
   billingAddress?: string | null
@@ -5697,11 +6226,13 @@ export type OrganizationCreateWithoutWorkflowsInput = {
   conversations?: Prisma.ConversationCreateNestedManyWithoutOrganizationInput
   campaigns?: Prisma.CampaignCreateNestedManyWithoutOrganizationInput
   templates?: Prisma.TemplateCreateNestedManyWithoutOrganizationInput
+  automationExecutions?: Prisma.AutomationExecutionCreateNestedManyWithoutOrganizationInput
   forms?: Prisma.HostedFormCreateNestedManyWithoutOrganizationInput
   notifications?: Prisma.NotificationCreateNestedManyWithoutOrganizationInput
   auditLogs?: Prisma.AuditLogCreateNestedManyWithoutOrganizationInput
   supportTickets?: Prisma.SupportTicketCreateNestedManyWithoutOrganizationInput
   webhookEvents?: Prisma.WebhookEventCreateNestedManyWithoutOrganizationInput
+  inboundMessageReceipts?: Prisma.InboundMessageReceiptCreateNestedManyWithoutOrganizationInput
   quickReplies?: Prisma.QuickReplyCreateNestedManyWithoutOrganizationInput
   inboxSettings?: Prisma.InboxSettingsCreateNestedOneWithoutOrganizationInput
   apiKeys?: Prisma.ApiKeyCreateNestedManyWithoutOrganizationInput
@@ -5731,6 +6262,7 @@ export type OrganizationUncheckedCreateWithoutWorkflowsInput = {
   country?: string
   timezone?: string
   currency?: string
+  locale?: string
   gstin?: string | null
   state?: string | null
   billingAddress?: string | null
@@ -5764,11 +6296,13 @@ export type OrganizationUncheckedCreateWithoutWorkflowsInput = {
   conversations?: Prisma.ConversationUncheckedCreateNestedManyWithoutOrganizationInput
   campaigns?: Prisma.CampaignUncheckedCreateNestedManyWithoutOrganizationInput
   templates?: Prisma.TemplateUncheckedCreateNestedManyWithoutOrganizationInput
+  automationExecutions?: Prisma.AutomationExecutionUncheckedCreateNestedManyWithoutOrganizationInput
   forms?: Prisma.HostedFormUncheckedCreateNestedManyWithoutOrganizationInput
   notifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutOrganizationInput
   auditLogs?: Prisma.AuditLogUncheckedCreateNestedManyWithoutOrganizationInput
   supportTickets?: Prisma.SupportTicketUncheckedCreateNestedManyWithoutOrganizationInput
   webhookEvents?: Prisma.WebhookEventUncheckedCreateNestedManyWithoutOrganizationInput
+  inboundMessageReceipts?: Prisma.InboundMessageReceiptUncheckedCreateNestedManyWithoutOrganizationInput
   quickReplies?: Prisma.QuickReplyUncheckedCreateNestedManyWithoutOrganizationInput
   inboxSettings?: Prisma.InboxSettingsUncheckedCreateNestedOneWithoutOrganizationInput
   apiKeys?: Prisma.ApiKeyUncheckedCreateNestedManyWithoutOrganizationInput
@@ -5814,6 +6348,7 @@ export type OrganizationUpdateWithoutWorkflowsInput = {
   country?: Prisma.StringFieldUpdateOperationsInput | string
   timezone?: Prisma.StringFieldUpdateOperationsInput | string
   currency?: Prisma.StringFieldUpdateOperationsInput | string
+  locale?: Prisma.StringFieldUpdateOperationsInput | string
   gstin?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   state?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   billingAddress?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -5847,11 +6382,13 @@ export type OrganizationUpdateWithoutWorkflowsInput = {
   conversations?: Prisma.ConversationUpdateManyWithoutOrganizationNestedInput
   campaigns?: Prisma.CampaignUpdateManyWithoutOrganizationNestedInput
   templates?: Prisma.TemplateUpdateManyWithoutOrganizationNestedInput
+  automationExecutions?: Prisma.AutomationExecutionUpdateManyWithoutOrganizationNestedInput
   forms?: Prisma.HostedFormUpdateManyWithoutOrganizationNestedInput
   notifications?: Prisma.NotificationUpdateManyWithoutOrganizationNestedInput
   auditLogs?: Prisma.AuditLogUpdateManyWithoutOrganizationNestedInput
   supportTickets?: Prisma.SupportTicketUpdateManyWithoutOrganizationNestedInput
   webhookEvents?: Prisma.WebhookEventUpdateManyWithoutOrganizationNestedInput
+  inboundMessageReceipts?: Prisma.InboundMessageReceiptUpdateManyWithoutOrganizationNestedInput
   quickReplies?: Prisma.QuickReplyUpdateManyWithoutOrganizationNestedInput
   inboxSettings?: Prisma.InboxSettingsUpdateOneWithoutOrganizationNestedInput
   apiKeys?: Prisma.ApiKeyUpdateManyWithoutOrganizationNestedInput
@@ -5881,6 +6418,7 @@ export type OrganizationUncheckedUpdateWithoutWorkflowsInput = {
   country?: Prisma.StringFieldUpdateOperationsInput | string
   timezone?: Prisma.StringFieldUpdateOperationsInput | string
   currency?: Prisma.StringFieldUpdateOperationsInput | string
+  locale?: Prisma.StringFieldUpdateOperationsInput | string
   gstin?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   state?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   billingAddress?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -5914,11 +6452,13 @@ export type OrganizationUncheckedUpdateWithoutWorkflowsInput = {
   conversations?: Prisma.ConversationUncheckedUpdateManyWithoutOrganizationNestedInput
   campaigns?: Prisma.CampaignUncheckedUpdateManyWithoutOrganizationNestedInput
   templates?: Prisma.TemplateUncheckedUpdateManyWithoutOrganizationNestedInput
+  automationExecutions?: Prisma.AutomationExecutionUncheckedUpdateManyWithoutOrganizationNestedInput
   forms?: Prisma.HostedFormUncheckedUpdateManyWithoutOrganizationNestedInput
   notifications?: Prisma.NotificationUncheckedUpdateManyWithoutOrganizationNestedInput
   auditLogs?: Prisma.AuditLogUncheckedUpdateManyWithoutOrganizationNestedInput
   supportTickets?: Prisma.SupportTicketUncheckedUpdateManyWithoutOrganizationNestedInput
   webhookEvents?: Prisma.WebhookEventUncheckedUpdateManyWithoutOrganizationNestedInput
+  inboundMessageReceipts?: Prisma.InboundMessageReceiptUncheckedUpdateManyWithoutOrganizationNestedInput
   quickReplies?: Prisma.QuickReplyUncheckedUpdateManyWithoutOrganizationNestedInput
   inboxSettings?: Prisma.InboxSettingsUncheckedUpdateOneWithoutOrganizationNestedInput
   apiKeys?: Prisma.ApiKeyUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -5935,7 +6475,7 @@ export type OrganizationUncheckedUpdateWithoutWorkflowsInput = {
   propertyListings?: Prisma.PropertyListingUncheckedUpdateManyWithoutOrganizationNestedInput
 }
 
-export type OrganizationCreateWithoutFormsInput = {
+export type OrganizationCreateWithoutAutomationExecutionsInput = {
   id?: string
   name: string
   slug: string
@@ -5948,6 +6488,7 @@ export type OrganizationCreateWithoutFormsInput = {
   country?: string
   timezone?: string
   currency?: string
+  locale?: string
   gstin?: string | null
   state?: string | null
   billingAddress?: string | null
@@ -5982,10 +6523,12 @@ export type OrganizationCreateWithoutFormsInput = {
   campaigns?: Prisma.CampaignCreateNestedManyWithoutOrganizationInput
   templates?: Prisma.TemplateCreateNestedManyWithoutOrganizationInput
   workflows?: Prisma.WorkflowCreateNestedManyWithoutOrganizationInput
+  forms?: Prisma.HostedFormCreateNestedManyWithoutOrganizationInput
   notifications?: Prisma.NotificationCreateNestedManyWithoutOrganizationInput
   auditLogs?: Prisma.AuditLogCreateNestedManyWithoutOrganizationInput
   supportTickets?: Prisma.SupportTicketCreateNestedManyWithoutOrganizationInput
   webhookEvents?: Prisma.WebhookEventCreateNestedManyWithoutOrganizationInput
+  inboundMessageReceipts?: Prisma.InboundMessageReceiptCreateNestedManyWithoutOrganizationInput
   quickReplies?: Prisma.QuickReplyCreateNestedManyWithoutOrganizationInput
   inboxSettings?: Prisma.InboxSettingsCreateNestedOneWithoutOrganizationInput
   apiKeys?: Prisma.ApiKeyCreateNestedManyWithoutOrganizationInput
@@ -6002,7 +6545,7 @@ export type OrganizationCreateWithoutFormsInput = {
   propertyListings?: Prisma.PropertyListingCreateNestedManyWithoutOrganizationInput
 }
 
-export type OrganizationUncheckedCreateWithoutFormsInput = {
+export type OrganizationUncheckedCreateWithoutAutomationExecutionsInput = {
   id?: string
   name: string
   slug: string
@@ -6015,6 +6558,7 @@ export type OrganizationUncheckedCreateWithoutFormsInput = {
   country?: string
   timezone?: string
   currency?: string
+  locale?: string
   gstin?: string | null
   state?: string | null
   billingAddress?: string | null
@@ -6049,10 +6593,308 @@ export type OrganizationUncheckedCreateWithoutFormsInput = {
   campaigns?: Prisma.CampaignUncheckedCreateNestedManyWithoutOrganizationInput
   templates?: Prisma.TemplateUncheckedCreateNestedManyWithoutOrganizationInput
   workflows?: Prisma.WorkflowUncheckedCreateNestedManyWithoutOrganizationInput
+  forms?: Prisma.HostedFormUncheckedCreateNestedManyWithoutOrganizationInput
   notifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutOrganizationInput
   auditLogs?: Prisma.AuditLogUncheckedCreateNestedManyWithoutOrganizationInput
   supportTickets?: Prisma.SupportTicketUncheckedCreateNestedManyWithoutOrganizationInput
   webhookEvents?: Prisma.WebhookEventUncheckedCreateNestedManyWithoutOrganizationInput
+  inboundMessageReceipts?: Prisma.InboundMessageReceiptUncheckedCreateNestedManyWithoutOrganizationInput
+  quickReplies?: Prisma.QuickReplyUncheckedCreateNestedManyWithoutOrganizationInput
+  inboxSettings?: Prisma.InboxSettingsUncheckedCreateNestedOneWithoutOrganizationInput
+  apiKeys?: Prisma.ApiKeyUncheckedCreateNestedManyWithoutOrganizationInput
+  apiIdempotencyKeys?: Prisma.ApiIdempotencyKeyUncheckedCreateNestedManyWithoutOrganizationInput
+  webhookEndpoints?: Prisma.WebhookEndpointUncheckedCreateNestedManyWithoutOrganizationInput
+  adReferrals?: Prisma.AdReferralUncheckedCreateNestedManyWithoutOrganizationInput
+  segments?: Prisma.SegmentUncheckedCreateNestedManyWithoutOrganizationInput
+  walletTransactions?: Prisma.WalletTransactionUncheckedCreateNestedManyWithoutOrganizationInput
+  orders?: Prisma.OrderUncheckedCreateNestedManyWithoutOrganizationInput
+  integrations?: Prisma.IntegrationUncheckedCreateNestedManyWithoutOrganizationInput
+  trackedLinks?: Prisma.TrackedLinkUncheckedCreateNestedManyWithoutOrganizationInput
+  invitations?: Prisma.InvitationUncheckedCreateNestedManyWithoutOrganizationInput
+  instagramAccounts?: Prisma.InstagramAccountUncheckedCreateNestedManyWithoutOrganizationInput
+  propertyListings?: Prisma.PropertyListingUncheckedCreateNestedManyWithoutOrganizationInput
+}
+
+export type OrganizationCreateOrConnectWithoutAutomationExecutionsInput = {
+  where: Prisma.OrganizationWhereUniqueInput
+  create: Prisma.XOR<Prisma.OrganizationCreateWithoutAutomationExecutionsInput, Prisma.OrganizationUncheckedCreateWithoutAutomationExecutionsInput>
+}
+
+export type OrganizationUpsertWithoutAutomationExecutionsInput = {
+  update: Prisma.XOR<Prisma.OrganizationUpdateWithoutAutomationExecutionsInput, Prisma.OrganizationUncheckedUpdateWithoutAutomationExecutionsInput>
+  create: Prisma.XOR<Prisma.OrganizationCreateWithoutAutomationExecutionsInput, Prisma.OrganizationUncheckedCreateWithoutAutomationExecutionsInput>
+  where?: Prisma.OrganizationWhereInput
+}
+
+export type OrganizationUpdateToOneWithWhereWithoutAutomationExecutionsInput = {
+  where?: Prisma.OrganizationWhereInput
+  data: Prisma.XOR<Prisma.OrganizationUpdateWithoutAutomationExecutionsInput, Prisma.OrganizationUncheckedUpdateWithoutAutomationExecutionsInput>
+}
+
+export type OrganizationUpdateWithoutAutomationExecutionsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  slug?: Prisma.StringFieldUpdateOperationsInput | string
+  legalName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  businessType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  industry?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  website?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  country?: Prisma.StringFieldUpdateOperationsInput | string
+  timezone?: Prisma.StringFieldUpdateOperationsInput | string
+  currency?: Prisma.StringFieldUpdateOperationsInput | string
+  locale?: Prisma.StringFieldUpdateOperationsInput | string
+  gstin?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  state?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  billingAddress?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  billingCity?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  billingPostalCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  billingStateCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  walletBalance?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  agencyMonthlyBudget?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  billingExempt?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  partnerId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  messagingBillingMode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  lowBalanceAlertAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  status?: Prisma.EnumOrganizationStatusFieldUpdateOperationsInput | $Enums.OrganizationStatus
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  paymentAccounts?: Prisma.PaymentAccountUpdateManyWithoutOrganizationNestedInput
+  calls?: Prisma.CallUpdateManyWithoutOrganizationNestedInput
+  sitePages?: Prisma.SitePageUpdateManyWithoutOrganizationNestedInput
+  pageClicks?: Prisma.PageClickUpdateManyWithoutOrganizationNestedInput
+  partnerAccount?: Prisma.PartnerUpdateOneWithoutOrganizationNestedInput
+  memberships?: Prisma.MembershipUpdateManyWithoutOrganizationNestedInput
+  oauthStates?: Prisma.OAuthStateUpdateManyWithoutOrganizationNestedInput
+  metaConnections?: Prisma.MetaConnectionUpdateManyWithoutOrganizationNestedInput
+  googleAdsConnection?: Prisma.GoogleAdsConnectionUpdateOneWithoutOrganizationNestedInput
+  wabas?: Prisma.WabaUpdateManyWithoutOrganizationNestedInput
+  onboarding?: Prisma.OnboardingUpdateOneWithoutOrganizationNestedInput
+  subscriptions?: Prisma.SubscriptionUpdateManyWithoutOrganizationNestedInput
+  payments?: Prisma.PaymentUpdateManyWithoutOrganizationNestedInput
+  invoices?: Prisma.InvoiceUpdateManyWithoutOrganizationNestedInput
+  contacts?: Prisma.ContactUpdateManyWithoutOrganizationNestedInput
+  conversations?: Prisma.ConversationUpdateManyWithoutOrganizationNestedInput
+  campaigns?: Prisma.CampaignUpdateManyWithoutOrganizationNestedInput
+  templates?: Prisma.TemplateUpdateManyWithoutOrganizationNestedInput
+  workflows?: Prisma.WorkflowUpdateManyWithoutOrganizationNestedInput
+  forms?: Prisma.HostedFormUpdateManyWithoutOrganizationNestedInput
+  notifications?: Prisma.NotificationUpdateManyWithoutOrganizationNestedInput
+  auditLogs?: Prisma.AuditLogUpdateManyWithoutOrganizationNestedInput
+  supportTickets?: Prisma.SupportTicketUpdateManyWithoutOrganizationNestedInput
+  webhookEvents?: Prisma.WebhookEventUpdateManyWithoutOrganizationNestedInput
+  inboundMessageReceipts?: Prisma.InboundMessageReceiptUpdateManyWithoutOrganizationNestedInput
+  quickReplies?: Prisma.QuickReplyUpdateManyWithoutOrganizationNestedInput
+  inboxSettings?: Prisma.InboxSettingsUpdateOneWithoutOrganizationNestedInput
+  apiKeys?: Prisma.ApiKeyUpdateManyWithoutOrganizationNestedInput
+  apiIdempotencyKeys?: Prisma.ApiIdempotencyKeyUpdateManyWithoutOrganizationNestedInput
+  webhookEndpoints?: Prisma.WebhookEndpointUpdateManyWithoutOrganizationNestedInput
+  adReferrals?: Prisma.AdReferralUpdateManyWithoutOrganizationNestedInput
+  segments?: Prisma.SegmentUpdateManyWithoutOrganizationNestedInput
+  walletTransactions?: Prisma.WalletTransactionUpdateManyWithoutOrganizationNestedInput
+  orders?: Prisma.OrderUpdateManyWithoutOrganizationNestedInput
+  integrations?: Prisma.IntegrationUpdateManyWithoutOrganizationNestedInput
+  trackedLinks?: Prisma.TrackedLinkUpdateManyWithoutOrganizationNestedInput
+  invitations?: Prisma.InvitationUpdateManyWithoutOrganizationNestedInput
+  instagramAccounts?: Prisma.InstagramAccountUpdateManyWithoutOrganizationNestedInput
+  propertyListings?: Prisma.PropertyListingUpdateManyWithoutOrganizationNestedInput
+}
+
+export type OrganizationUncheckedUpdateWithoutAutomationExecutionsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  slug?: Prisma.StringFieldUpdateOperationsInput | string
+  legalName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  businessType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  industry?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  website?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  country?: Prisma.StringFieldUpdateOperationsInput | string
+  timezone?: Prisma.StringFieldUpdateOperationsInput | string
+  currency?: Prisma.StringFieldUpdateOperationsInput | string
+  locale?: Prisma.StringFieldUpdateOperationsInput | string
+  gstin?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  state?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  billingAddress?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  billingCity?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  billingPostalCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  billingStateCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  walletBalance?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  agencyMonthlyBudget?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  billingExempt?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  partnerId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  messagingBillingMode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  lowBalanceAlertAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  status?: Prisma.EnumOrganizationStatusFieldUpdateOperationsInput | $Enums.OrganizationStatus
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  paymentAccounts?: Prisma.PaymentAccountUncheckedUpdateManyWithoutOrganizationNestedInput
+  calls?: Prisma.CallUncheckedUpdateManyWithoutOrganizationNestedInput
+  sitePages?: Prisma.SitePageUncheckedUpdateManyWithoutOrganizationNestedInput
+  pageClicks?: Prisma.PageClickUncheckedUpdateManyWithoutOrganizationNestedInput
+  partnerAccount?: Prisma.PartnerUncheckedUpdateOneWithoutOrganizationNestedInput
+  memberships?: Prisma.MembershipUncheckedUpdateManyWithoutOrganizationNestedInput
+  oauthStates?: Prisma.OAuthStateUncheckedUpdateManyWithoutOrganizationNestedInput
+  metaConnections?: Prisma.MetaConnectionUncheckedUpdateManyWithoutOrganizationNestedInput
+  googleAdsConnection?: Prisma.GoogleAdsConnectionUncheckedUpdateOneWithoutOrganizationNestedInput
+  wabas?: Prisma.WabaUncheckedUpdateManyWithoutOrganizationNestedInput
+  onboarding?: Prisma.OnboardingUncheckedUpdateOneWithoutOrganizationNestedInput
+  subscriptions?: Prisma.SubscriptionUncheckedUpdateManyWithoutOrganizationNestedInput
+  payments?: Prisma.PaymentUncheckedUpdateManyWithoutOrganizationNestedInput
+  invoices?: Prisma.InvoiceUncheckedUpdateManyWithoutOrganizationNestedInput
+  contacts?: Prisma.ContactUncheckedUpdateManyWithoutOrganizationNestedInput
+  conversations?: Prisma.ConversationUncheckedUpdateManyWithoutOrganizationNestedInput
+  campaigns?: Prisma.CampaignUncheckedUpdateManyWithoutOrganizationNestedInput
+  templates?: Prisma.TemplateUncheckedUpdateManyWithoutOrganizationNestedInput
+  workflows?: Prisma.WorkflowUncheckedUpdateManyWithoutOrganizationNestedInput
+  forms?: Prisma.HostedFormUncheckedUpdateManyWithoutOrganizationNestedInput
+  notifications?: Prisma.NotificationUncheckedUpdateManyWithoutOrganizationNestedInput
+  auditLogs?: Prisma.AuditLogUncheckedUpdateManyWithoutOrganizationNestedInput
+  supportTickets?: Prisma.SupportTicketUncheckedUpdateManyWithoutOrganizationNestedInput
+  webhookEvents?: Prisma.WebhookEventUncheckedUpdateManyWithoutOrganizationNestedInput
+  inboundMessageReceipts?: Prisma.InboundMessageReceiptUncheckedUpdateManyWithoutOrganizationNestedInput
+  quickReplies?: Prisma.QuickReplyUncheckedUpdateManyWithoutOrganizationNestedInput
+  inboxSettings?: Prisma.InboxSettingsUncheckedUpdateOneWithoutOrganizationNestedInput
+  apiKeys?: Prisma.ApiKeyUncheckedUpdateManyWithoutOrganizationNestedInput
+  apiIdempotencyKeys?: Prisma.ApiIdempotencyKeyUncheckedUpdateManyWithoutOrganizationNestedInput
+  webhookEndpoints?: Prisma.WebhookEndpointUncheckedUpdateManyWithoutOrganizationNestedInput
+  adReferrals?: Prisma.AdReferralUncheckedUpdateManyWithoutOrganizationNestedInput
+  segments?: Prisma.SegmentUncheckedUpdateManyWithoutOrganizationNestedInput
+  walletTransactions?: Prisma.WalletTransactionUncheckedUpdateManyWithoutOrganizationNestedInput
+  orders?: Prisma.OrderUncheckedUpdateManyWithoutOrganizationNestedInput
+  integrations?: Prisma.IntegrationUncheckedUpdateManyWithoutOrganizationNestedInput
+  trackedLinks?: Prisma.TrackedLinkUncheckedUpdateManyWithoutOrganizationNestedInput
+  invitations?: Prisma.InvitationUncheckedUpdateManyWithoutOrganizationNestedInput
+  instagramAccounts?: Prisma.InstagramAccountUncheckedUpdateManyWithoutOrganizationNestedInput
+  propertyListings?: Prisma.PropertyListingUncheckedUpdateManyWithoutOrganizationNestedInput
+}
+
+export type OrganizationCreateWithoutFormsInput = {
+  id?: string
+  name: string
+  slug: string
+  legalName?: string | null
+  businessType?: string | null
+  industry?: string | null
+  website?: string | null
+  email?: string | null
+  phone?: string | null
+  country?: string
+  timezone?: string
+  currency?: string
+  locale?: string
+  gstin?: string | null
+  state?: string | null
+  billingAddress?: string | null
+  billingCity?: string | null
+  billingPostalCode?: string | null
+  billingStateCode?: string | null
+  walletBalance?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  agencyMonthlyBudget?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  billingExempt?: boolean
+  partnerId?: string | null
+  messagingBillingMode?: string | null
+  lowBalanceAlertAt?: Date | string | null
+  status?: $Enums.OrganizationStatus
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  paymentAccounts?: Prisma.PaymentAccountCreateNestedManyWithoutOrganizationInput
+  calls?: Prisma.CallCreateNestedManyWithoutOrganizationInput
+  sitePages?: Prisma.SitePageCreateNestedManyWithoutOrganizationInput
+  pageClicks?: Prisma.PageClickCreateNestedManyWithoutOrganizationInput
+  partnerAccount?: Prisma.PartnerCreateNestedOneWithoutOrganizationInput
+  memberships?: Prisma.MembershipCreateNestedManyWithoutOrganizationInput
+  oauthStates?: Prisma.OAuthStateCreateNestedManyWithoutOrganizationInput
+  metaConnections?: Prisma.MetaConnectionCreateNestedManyWithoutOrganizationInput
+  googleAdsConnection?: Prisma.GoogleAdsConnectionCreateNestedOneWithoutOrganizationInput
+  wabas?: Prisma.WabaCreateNestedManyWithoutOrganizationInput
+  onboarding?: Prisma.OnboardingCreateNestedOneWithoutOrganizationInput
+  subscriptions?: Prisma.SubscriptionCreateNestedManyWithoutOrganizationInput
+  payments?: Prisma.PaymentCreateNestedManyWithoutOrganizationInput
+  invoices?: Prisma.InvoiceCreateNestedManyWithoutOrganizationInput
+  contacts?: Prisma.ContactCreateNestedManyWithoutOrganizationInput
+  conversations?: Prisma.ConversationCreateNestedManyWithoutOrganizationInput
+  campaigns?: Prisma.CampaignCreateNestedManyWithoutOrganizationInput
+  templates?: Prisma.TemplateCreateNestedManyWithoutOrganizationInput
+  workflows?: Prisma.WorkflowCreateNestedManyWithoutOrganizationInput
+  automationExecutions?: Prisma.AutomationExecutionCreateNestedManyWithoutOrganizationInput
+  notifications?: Prisma.NotificationCreateNestedManyWithoutOrganizationInput
+  auditLogs?: Prisma.AuditLogCreateNestedManyWithoutOrganizationInput
+  supportTickets?: Prisma.SupportTicketCreateNestedManyWithoutOrganizationInput
+  webhookEvents?: Prisma.WebhookEventCreateNestedManyWithoutOrganizationInput
+  inboundMessageReceipts?: Prisma.InboundMessageReceiptCreateNestedManyWithoutOrganizationInput
+  quickReplies?: Prisma.QuickReplyCreateNestedManyWithoutOrganizationInput
+  inboxSettings?: Prisma.InboxSettingsCreateNestedOneWithoutOrganizationInput
+  apiKeys?: Prisma.ApiKeyCreateNestedManyWithoutOrganizationInput
+  apiIdempotencyKeys?: Prisma.ApiIdempotencyKeyCreateNestedManyWithoutOrganizationInput
+  webhookEndpoints?: Prisma.WebhookEndpointCreateNestedManyWithoutOrganizationInput
+  adReferrals?: Prisma.AdReferralCreateNestedManyWithoutOrganizationInput
+  segments?: Prisma.SegmentCreateNestedManyWithoutOrganizationInput
+  walletTransactions?: Prisma.WalletTransactionCreateNestedManyWithoutOrganizationInput
+  orders?: Prisma.OrderCreateNestedManyWithoutOrganizationInput
+  integrations?: Prisma.IntegrationCreateNestedManyWithoutOrganizationInput
+  trackedLinks?: Prisma.TrackedLinkCreateNestedManyWithoutOrganizationInput
+  invitations?: Prisma.InvitationCreateNestedManyWithoutOrganizationInput
+  instagramAccounts?: Prisma.InstagramAccountCreateNestedManyWithoutOrganizationInput
+  propertyListings?: Prisma.PropertyListingCreateNestedManyWithoutOrganizationInput
+}
+
+export type OrganizationUncheckedCreateWithoutFormsInput = {
+  id?: string
+  name: string
+  slug: string
+  legalName?: string | null
+  businessType?: string | null
+  industry?: string | null
+  website?: string | null
+  email?: string | null
+  phone?: string | null
+  country?: string
+  timezone?: string
+  currency?: string
+  locale?: string
+  gstin?: string | null
+  state?: string | null
+  billingAddress?: string | null
+  billingCity?: string | null
+  billingPostalCode?: string | null
+  billingStateCode?: string | null
+  walletBalance?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  agencyMonthlyBudget?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  billingExempt?: boolean
+  partnerId?: string | null
+  messagingBillingMode?: string | null
+  lowBalanceAlertAt?: Date | string | null
+  status?: $Enums.OrganizationStatus
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  paymentAccounts?: Prisma.PaymentAccountUncheckedCreateNestedManyWithoutOrganizationInput
+  calls?: Prisma.CallUncheckedCreateNestedManyWithoutOrganizationInput
+  sitePages?: Prisma.SitePageUncheckedCreateNestedManyWithoutOrganizationInput
+  pageClicks?: Prisma.PageClickUncheckedCreateNestedManyWithoutOrganizationInput
+  partnerAccount?: Prisma.PartnerUncheckedCreateNestedOneWithoutOrganizationInput
+  memberships?: Prisma.MembershipUncheckedCreateNestedManyWithoutOrganizationInput
+  oauthStates?: Prisma.OAuthStateUncheckedCreateNestedManyWithoutOrganizationInput
+  metaConnections?: Prisma.MetaConnectionUncheckedCreateNestedManyWithoutOrganizationInput
+  googleAdsConnection?: Prisma.GoogleAdsConnectionUncheckedCreateNestedOneWithoutOrganizationInput
+  wabas?: Prisma.WabaUncheckedCreateNestedManyWithoutOrganizationInput
+  onboarding?: Prisma.OnboardingUncheckedCreateNestedOneWithoutOrganizationInput
+  subscriptions?: Prisma.SubscriptionUncheckedCreateNestedManyWithoutOrganizationInput
+  payments?: Prisma.PaymentUncheckedCreateNestedManyWithoutOrganizationInput
+  invoices?: Prisma.InvoiceUncheckedCreateNestedManyWithoutOrganizationInput
+  contacts?: Prisma.ContactUncheckedCreateNestedManyWithoutOrganizationInput
+  conversations?: Prisma.ConversationUncheckedCreateNestedManyWithoutOrganizationInput
+  campaigns?: Prisma.CampaignUncheckedCreateNestedManyWithoutOrganizationInput
+  templates?: Prisma.TemplateUncheckedCreateNestedManyWithoutOrganizationInput
+  workflows?: Prisma.WorkflowUncheckedCreateNestedManyWithoutOrganizationInput
+  automationExecutions?: Prisma.AutomationExecutionUncheckedCreateNestedManyWithoutOrganizationInput
+  notifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutOrganizationInput
+  auditLogs?: Prisma.AuditLogUncheckedCreateNestedManyWithoutOrganizationInput
+  supportTickets?: Prisma.SupportTicketUncheckedCreateNestedManyWithoutOrganizationInput
+  webhookEvents?: Prisma.WebhookEventUncheckedCreateNestedManyWithoutOrganizationInput
+  inboundMessageReceipts?: Prisma.InboundMessageReceiptUncheckedCreateNestedManyWithoutOrganizationInput
   quickReplies?: Prisma.QuickReplyUncheckedCreateNestedManyWithoutOrganizationInput
   inboxSettings?: Prisma.InboxSettingsUncheckedCreateNestedOneWithoutOrganizationInput
   apiKeys?: Prisma.ApiKeyUncheckedCreateNestedManyWithoutOrganizationInput
@@ -6098,6 +6940,7 @@ export type OrganizationUpdateWithoutFormsInput = {
   country?: Prisma.StringFieldUpdateOperationsInput | string
   timezone?: Prisma.StringFieldUpdateOperationsInput | string
   currency?: Prisma.StringFieldUpdateOperationsInput | string
+  locale?: Prisma.StringFieldUpdateOperationsInput | string
   gstin?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   state?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   billingAddress?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -6132,10 +6975,12 @@ export type OrganizationUpdateWithoutFormsInput = {
   campaigns?: Prisma.CampaignUpdateManyWithoutOrganizationNestedInput
   templates?: Prisma.TemplateUpdateManyWithoutOrganizationNestedInput
   workflows?: Prisma.WorkflowUpdateManyWithoutOrganizationNestedInput
+  automationExecutions?: Prisma.AutomationExecutionUpdateManyWithoutOrganizationNestedInput
   notifications?: Prisma.NotificationUpdateManyWithoutOrganizationNestedInput
   auditLogs?: Prisma.AuditLogUpdateManyWithoutOrganizationNestedInput
   supportTickets?: Prisma.SupportTicketUpdateManyWithoutOrganizationNestedInput
   webhookEvents?: Prisma.WebhookEventUpdateManyWithoutOrganizationNestedInput
+  inboundMessageReceipts?: Prisma.InboundMessageReceiptUpdateManyWithoutOrganizationNestedInput
   quickReplies?: Prisma.QuickReplyUpdateManyWithoutOrganizationNestedInput
   inboxSettings?: Prisma.InboxSettingsUpdateOneWithoutOrganizationNestedInput
   apiKeys?: Prisma.ApiKeyUpdateManyWithoutOrganizationNestedInput
@@ -6165,6 +7010,7 @@ export type OrganizationUncheckedUpdateWithoutFormsInput = {
   country?: Prisma.StringFieldUpdateOperationsInput | string
   timezone?: Prisma.StringFieldUpdateOperationsInput | string
   currency?: Prisma.StringFieldUpdateOperationsInput | string
+  locale?: Prisma.StringFieldUpdateOperationsInput | string
   gstin?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   state?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   billingAddress?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -6199,10 +7045,12 @@ export type OrganizationUncheckedUpdateWithoutFormsInput = {
   campaigns?: Prisma.CampaignUncheckedUpdateManyWithoutOrganizationNestedInput
   templates?: Prisma.TemplateUncheckedUpdateManyWithoutOrganizationNestedInput
   workflows?: Prisma.WorkflowUncheckedUpdateManyWithoutOrganizationNestedInput
+  automationExecutions?: Prisma.AutomationExecutionUncheckedUpdateManyWithoutOrganizationNestedInput
   notifications?: Prisma.NotificationUncheckedUpdateManyWithoutOrganizationNestedInput
   auditLogs?: Prisma.AuditLogUncheckedUpdateManyWithoutOrganizationNestedInput
   supportTickets?: Prisma.SupportTicketUncheckedUpdateManyWithoutOrganizationNestedInput
   webhookEvents?: Prisma.WebhookEventUncheckedUpdateManyWithoutOrganizationNestedInput
+  inboundMessageReceipts?: Prisma.InboundMessageReceiptUncheckedUpdateManyWithoutOrganizationNestedInput
   quickReplies?: Prisma.QuickReplyUncheckedUpdateManyWithoutOrganizationNestedInput
   inboxSettings?: Prisma.InboxSettingsUncheckedUpdateOneWithoutOrganizationNestedInput
   apiKeys?: Prisma.ApiKeyUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -6232,6 +7080,7 @@ export type OrganizationCreateWithoutNotificationsInput = {
   country?: string
   timezone?: string
   currency?: string
+  locale?: string
   gstin?: string | null
   state?: string | null
   billingAddress?: string | null
@@ -6266,10 +7115,12 @@ export type OrganizationCreateWithoutNotificationsInput = {
   campaigns?: Prisma.CampaignCreateNestedManyWithoutOrganizationInput
   templates?: Prisma.TemplateCreateNestedManyWithoutOrganizationInput
   workflows?: Prisma.WorkflowCreateNestedManyWithoutOrganizationInput
+  automationExecutions?: Prisma.AutomationExecutionCreateNestedManyWithoutOrganizationInput
   forms?: Prisma.HostedFormCreateNestedManyWithoutOrganizationInput
   auditLogs?: Prisma.AuditLogCreateNestedManyWithoutOrganizationInput
   supportTickets?: Prisma.SupportTicketCreateNestedManyWithoutOrganizationInput
   webhookEvents?: Prisma.WebhookEventCreateNestedManyWithoutOrganizationInput
+  inboundMessageReceipts?: Prisma.InboundMessageReceiptCreateNestedManyWithoutOrganizationInput
   quickReplies?: Prisma.QuickReplyCreateNestedManyWithoutOrganizationInput
   inboxSettings?: Prisma.InboxSettingsCreateNestedOneWithoutOrganizationInput
   apiKeys?: Prisma.ApiKeyCreateNestedManyWithoutOrganizationInput
@@ -6299,6 +7150,7 @@ export type OrganizationUncheckedCreateWithoutNotificationsInput = {
   country?: string
   timezone?: string
   currency?: string
+  locale?: string
   gstin?: string | null
   state?: string | null
   billingAddress?: string | null
@@ -6333,10 +7185,12 @@ export type OrganizationUncheckedCreateWithoutNotificationsInput = {
   campaigns?: Prisma.CampaignUncheckedCreateNestedManyWithoutOrganizationInput
   templates?: Prisma.TemplateUncheckedCreateNestedManyWithoutOrganizationInput
   workflows?: Prisma.WorkflowUncheckedCreateNestedManyWithoutOrganizationInput
+  automationExecutions?: Prisma.AutomationExecutionUncheckedCreateNestedManyWithoutOrganizationInput
   forms?: Prisma.HostedFormUncheckedCreateNestedManyWithoutOrganizationInput
   auditLogs?: Prisma.AuditLogUncheckedCreateNestedManyWithoutOrganizationInput
   supportTickets?: Prisma.SupportTicketUncheckedCreateNestedManyWithoutOrganizationInput
   webhookEvents?: Prisma.WebhookEventUncheckedCreateNestedManyWithoutOrganizationInput
+  inboundMessageReceipts?: Prisma.InboundMessageReceiptUncheckedCreateNestedManyWithoutOrganizationInput
   quickReplies?: Prisma.QuickReplyUncheckedCreateNestedManyWithoutOrganizationInput
   inboxSettings?: Prisma.InboxSettingsUncheckedCreateNestedOneWithoutOrganizationInput
   apiKeys?: Prisma.ApiKeyUncheckedCreateNestedManyWithoutOrganizationInput
@@ -6382,6 +7236,7 @@ export type OrganizationUpdateWithoutNotificationsInput = {
   country?: Prisma.StringFieldUpdateOperationsInput | string
   timezone?: Prisma.StringFieldUpdateOperationsInput | string
   currency?: Prisma.StringFieldUpdateOperationsInput | string
+  locale?: Prisma.StringFieldUpdateOperationsInput | string
   gstin?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   state?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   billingAddress?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -6416,10 +7271,12 @@ export type OrganizationUpdateWithoutNotificationsInput = {
   campaigns?: Prisma.CampaignUpdateManyWithoutOrganizationNestedInput
   templates?: Prisma.TemplateUpdateManyWithoutOrganizationNestedInput
   workflows?: Prisma.WorkflowUpdateManyWithoutOrganizationNestedInput
+  automationExecutions?: Prisma.AutomationExecutionUpdateManyWithoutOrganizationNestedInput
   forms?: Prisma.HostedFormUpdateManyWithoutOrganizationNestedInput
   auditLogs?: Prisma.AuditLogUpdateManyWithoutOrganizationNestedInput
   supportTickets?: Prisma.SupportTicketUpdateManyWithoutOrganizationNestedInput
   webhookEvents?: Prisma.WebhookEventUpdateManyWithoutOrganizationNestedInput
+  inboundMessageReceipts?: Prisma.InboundMessageReceiptUpdateManyWithoutOrganizationNestedInput
   quickReplies?: Prisma.QuickReplyUpdateManyWithoutOrganizationNestedInput
   inboxSettings?: Prisma.InboxSettingsUpdateOneWithoutOrganizationNestedInput
   apiKeys?: Prisma.ApiKeyUpdateManyWithoutOrganizationNestedInput
@@ -6449,6 +7306,7 @@ export type OrganizationUncheckedUpdateWithoutNotificationsInput = {
   country?: Prisma.StringFieldUpdateOperationsInput | string
   timezone?: Prisma.StringFieldUpdateOperationsInput | string
   currency?: Prisma.StringFieldUpdateOperationsInput | string
+  locale?: Prisma.StringFieldUpdateOperationsInput | string
   gstin?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   state?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   billingAddress?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -6483,10 +7341,12 @@ export type OrganizationUncheckedUpdateWithoutNotificationsInput = {
   campaigns?: Prisma.CampaignUncheckedUpdateManyWithoutOrganizationNestedInput
   templates?: Prisma.TemplateUncheckedUpdateManyWithoutOrganizationNestedInput
   workflows?: Prisma.WorkflowUncheckedUpdateManyWithoutOrganizationNestedInput
+  automationExecutions?: Prisma.AutomationExecutionUncheckedUpdateManyWithoutOrganizationNestedInput
   forms?: Prisma.HostedFormUncheckedUpdateManyWithoutOrganizationNestedInput
   auditLogs?: Prisma.AuditLogUncheckedUpdateManyWithoutOrganizationNestedInput
   supportTickets?: Prisma.SupportTicketUncheckedUpdateManyWithoutOrganizationNestedInput
   webhookEvents?: Prisma.WebhookEventUncheckedUpdateManyWithoutOrganizationNestedInput
+  inboundMessageReceipts?: Prisma.InboundMessageReceiptUncheckedUpdateManyWithoutOrganizationNestedInput
   quickReplies?: Prisma.QuickReplyUncheckedUpdateManyWithoutOrganizationNestedInput
   inboxSettings?: Prisma.InboxSettingsUncheckedUpdateOneWithoutOrganizationNestedInput
   apiKeys?: Prisma.ApiKeyUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -6516,6 +7376,7 @@ export type OrganizationCreateWithoutAuditLogsInput = {
   country?: string
   timezone?: string
   currency?: string
+  locale?: string
   gstin?: string | null
   state?: string | null
   billingAddress?: string | null
@@ -6550,10 +7411,12 @@ export type OrganizationCreateWithoutAuditLogsInput = {
   campaigns?: Prisma.CampaignCreateNestedManyWithoutOrganizationInput
   templates?: Prisma.TemplateCreateNestedManyWithoutOrganizationInput
   workflows?: Prisma.WorkflowCreateNestedManyWithoutOrganizationInput
+  automationExecutions?: Prisma.AutomationExecutionCreateNestedManyWithoutOrganizationInput
   forms?: Prisma.HostedFormCreateNestedManyWithoutOrganizationInput
   notifications?: Prisma.NotificationCreateNestedManyWithoutOrganizationInput
   supportTickets?: Prisma.SupportTicketCreateNestedManyWithoutOrganizationInput
   webhookEvents?: Prisma.WebhookEventCreateNestedManyWithoutOrganizationInput
+  inboundMessageReceipts?: Prisma.InboundMessageReceiptCreateNestedManyWithoutOrganizationInput
   quickReplies?: Prisma.QuickReplyCreateNestedManyWithoutOrganizationInput
   inboxSettings?: Prisma.InboxSettingsCreateNestedOneWithoutOrganizationInput
   apiKeys?: Prisma.ApiKeyCreateNestedManyWithoutOrganizationInput
@@ -6583,6 +7446,7 @@ export type OrganizationUncheckedCreateWithoutAuditLogsInput = {
   country?: string
   timezone?: string
   currency?: string
+  locale?: string
   gstin?: string | null
   state?: string | null
   billingAddress?: string | null
@@ -6617,10 +7481,12 @@ export type OrganizationUncheckedCreateWithoutAuditLogsInput = {
   campaigns?: Prisma.CampaignUncheckedCreateNestedManyWithoutOrganizationInput
   templates?: Prisma.TemplateUncheckedCreateNestedManyWithoutOrganizationInput
   workflows?: Prisma.WorkflowUncheckedCreateNestedManyWithoutOrganizationInput
+  automationExecutions?: Prisma.AutomationExecutionUncheckedCreateNestedManyWithoutOrganizationInput
   forms?: Prisma.HostedFormUncheckedCreateNestedManyWithoutOrganizationInput
   notifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutOrganizationInput
   supportTickets?: Prisma.SupportTicketUncheckedCreateNestedManyWithoutOrganizationInput
   webhookEvents?: Prisma.WebhookEventUncheckedCreateNestedManyWithoutOrganizationInput
+  inboundMessageReceipts?: Prisma.InboundMessageReceiptUncheckedCreateNestedManyWithoutOrganizationInput
   quickReplies?: Prisma.QuickReplyUncheckedCreateNestedManyWithoutOrganizationInput
   inboxSettings?: Prisma.InboxSettingsUncheckedCreateNestedOneWithoutOrganizationInput
   apiKeys?: Prisma.ApiKeyUncheckedCreateNestedManyWithoutOrganizationInput
@@ -6666,6 +7532,7 @@ export type OrganizationUpdateWithoutAuditLogsInput = {
   country?: Prisma.StringFieldUpdateOperationsInput | string
   timezone?: Prisma.StringFieldUpdateOperationsInput | string
   currency?: Prisma.StringFieldUpdateOperationsInput | string
+  locale?: Prisma.StringFieldUpdateOperationsInput | string
   gstin?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   state?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   billingAddress?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -6700,10 +7567,12 @@ export type OrganizationUpdateWithoutAuditLogsInput = {
   campaigns?: Prisma.CampaignUpdateManyWithoutOrganizationNestedInput
   templates?: Prisma.TemplateUpdateManyWithoutOrganizationNestedInput
   workflows?: Prisma.WorkflowUpdateManyWithoutOrganizationNestedInput
+  automationExecutions?: Prisma.AutomationExecutionUpdateManyWithoutOrganizationNestedInput
   forms?: Prisma.HostedFormUpdateManyWithoutOrganizationNestedInput
   notifications?: Prisma.NotificationUpdateManyWithoutOrganizationNestedInput
   supportTickets?: Prisma.SupportTicketUpdateManyWithoutOrganizationNestedInput
   webhookEvents?: Prisma.WebhookEventUpdateManyWithoutOrganizationNestedInput
+  inboundMessageReceipts?: Prisma.InboundMessageReceiptUpdateManyWithoutOrganizationNestedInput
   quickReplies?: Prisma.QuickReplyUpdateManyWithoutOrganizationNestedInput
   inboxSettings?: Prisma.InboxSettingsUpdateOneWithoutOrganizationNestedInput
   apiKeys?: Prisma.ApiKeyUpdateManyWithoutOrganizationNestedInput
@@ -6733,6 +7602,7 @@ export type OrganizationUncheckedUpdateWithoutAuditLogsInput = {
   country?: Prisma.StringFieldUpdateOperationsInput | string
   timezone?: Prisma.StringFieldUpdateOperationsInput | string
   currency?: Prisma.StringFieldUpdateOperationsInput | string
+  locale?: Prisma.StringFieldUpdateOperationsInput | string
   gstin?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   state?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   billingAddress?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -6767,10 +7637,12 @@ export type OrganizationUncheckedUpdateWithoutAuditLogsInput = {
   campaigns?: Prisma.CampaignUncheckedUpdateManyWithoutOrganizationNestedInput
   templates?: Prisma.TemplateUncheckedUpdateManyWithoutOrganizationNestedInput
   workflows?: Prisma.WorkflowUncheckedUpdateManyWithoutOrganizationNestedInput
+  automationExecutions?: Prisma.AutomationExecutionUncheckedUpdateManyWithoutOrganizationNestedInput
   forms?: Prisma.HostedFormUncheckedUpdateManyWithoutOrganizationNestedInput
   notifications?: Prisma.NotificationUncheckedUpdateManyWithoutOrganizationNestedInput
   supportTickets?: Prisma.SupportTicketUncheckedUpdateManyWithoutOrganizationNestedInput
   webhookEvents?: Prisma.WebhookEventUncheckedUpdateManyWithoutOrganizationNestedInput
+  inboundMessageReceipts?: Prisma.InboundMessageReceiptUncheckedUpdateManyWithoutOrganizationNestedInput
   quickReplies?: Prisma.QuickReplyUncheckedUpdateManyWithoutOrganizationNestedInput
   inboxSettings?: Prisma.InboxSettingsUncheckedUpdateOneWithoutOrganizationNestedInput
   apiKeys?: Prisma.ApiKeyUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -6800,6 +7672,7 @@ export type OrganizationCreateWithoutSupportTicketsInput = {
   country?: string
   timezone?: string
   currency?: string
+  locale?: string
   gstin?: string | null
   state?: string | null
   billingAddress?: string | null
@@ -6834,10 +7707,12 @@ export type OrganizationCreateWithoutSupportTicketsInput = {
   campaigns?: Prisma.CampaignCreateNestedManyWithoutOrganizationInput
   templates?: Prisma.TemplateCreateNestedManyWithoutOrganizationInput
   workflows?: Prisma.WorkflowCreateNestedManyWithoutOrganizationInput
+  automationExecutions?: Prisma.AutomationExecutionCreateNestedManyWithoutOrganizationInput
   forms?: Prisma.HostedFormCreateNestedManyWithoutOrganizationInput
   notifications?: Prisma.NotificationCreateNestedManyWithoutOrganizationInput
   auditLogs?: Prisma.AuditLogCreateNestedManyWithoutOrganizationInput
   webhookEvents?: Prisma.WebhookEventCreateNestedManyWithoutOrganizationInput
+  inboundMessageReceipts?: Prisma.InboundMessageReceiptCreateNestedManyWithoutOrganizationInput
   quickReplies?: Prisma.QuickReplyCreateNestedManyWithoutOrganizationInput
   inboxSettings?: Prisma.InboxSettingsCreateNestedOneWithoutOrganizationInput
   apiKeys?: Prisma.ApiKeyCreateNestedManyWithoutOrganizationInput
@@ -6867,6 +7742,7 @@ export type OrganizationUncheckedCreateWithoutSupportTicketsInput = {
   country?: string
   timezone?: string
   currency?: string
+  locale?: string
   gstin?: string | null
   state?: string | null
   billingAddress?: string | null
@@ -6901,10 +7777,12 @@ export type OrganizationUncheckedCreateWithoutSupportTicketsInput = {
   campaigns?: Prisma.CampaignUncheckedCreateNestedManyWithoutOrganizationInput
   templates?: Prisma.TemplateUncheckedCreateNestedManyWithoutOrganizationInput
   workflows?: Prisma.WorkflowUncheckedCreateNestedManyWithoutOrganizationInput
+  automationExecutions?: Prisma.AutomationExecutionUncheckedCreateNestedManyWithoutOrganizationInput
   forms?: Prisma.HostedFormUncheckedCreateNestedManyWithoutOrganizationInput
   notifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutOrganizationInput
   auditLogs?: Prisma.AuditLogUncheckedCreateNestedManyWithoutOrganizationInput
   webhookEvents?: Prisma.WebhookEventUncheckedCreateNestedManyWithoutOrganizationInput
+  inboundMessageReceipts?: Prisma.InboundMessageReceiptUncheckedCreateNestedManyWithoutOrganizationInput
   quickReplies?: Prisma.QuickReplyUncheckedCreateNestedManyWithoutOrganizationInput
   inboxSettings?: Prisma.InboxSettingsUncheckedCreateNestedOneWithoutOrganizationInput
   apiKeys?: Prisma.ApiKeyUncheckedCreateNestedManyWithoutOrganizationInput
@@ -6950,6 +7828,7 @@ export type OrganizationUpdateWithoutSupportTicketsInput = {
   country?: Prisma.StringFieldUpdateOperationsInput | string
   timezone?: Prisma.StringFieldUpdateOperationsInput | string
   currency?: Prisma.StringFieldUpdateOperationsInput | string
+  locale?: Prisma.StringFieldUpdateOperationsInput | string
   gstin?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   state?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   billingAddress?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -6984,10 +7863,12 @@ export type OrganizationUpdateWithoutSupportTicketsInput = {
   campaigns?: Prisma.CampaignUpdateManyWithoutOrganizationNestedInput
   templates?: Prisma.TemplateUpdateManyWithoutOrganizationNestedInput
   workflows?: Prisma.WorkflowUpdateManyWithoutOrganizationNestedInput
+  automationExecutions?: Prisma.AutomationExecutionUpdateManyWithoutOrganizationNestedInput
   forms?: Prisma.HostedFormUpdateManyWithoutOrganizationNestedInput
   notifications?: Prisma.NotificationUpdateManyWithoutOrganizationNestedInput
   auditLogs?: Prisma.AuditLogUpdateManyWithoutOrganizationNestedInput
   webhookEvents?: Prisma.WebhookEventUpdateManyWithoutOrganizationNestedInput
+  inboundMessageReceipts?: Prisma.InboundMessageReceiptUpdateManyWithoutOrganizationNestedInput
   quickReplies?: Prisma.QuickReplyUpdateManyWithoutOrganizationNestedInput
   inboxSettings?: Prisma.InboxSettingsUpdateOneWithoutOrganizationNestedInput
   apiKeys?: Prisma.ApiKeyUpdateManyWithoutOrganizationNestedInput
@@ -7017,6 +7898,7 @@ export type OrganizationUncheckedUpdateWithoutSupportTicketsInput = {
   country?: Prisma.StringFieldUpdateOperationsInput | string
   timezone?: Prisma.StringFieldUpdateOperationsInput | string
   currency?: Prisma.StringFieldUpdateOperationsInput | string
+  locale?: Prisma.StringFieldUpdateOperationsInput | string
   gstin?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   state?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   billingAddress?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -7051,10 +7933,12 @@ export type OrganizationUncheckedUpdateWithoutSupportTicketsInput = {
   campaigns?: Prisma.CampaignUncheckedUpdateManyWithoutOrganizationNestedInput
   templates?: Prisma.TemplateUncheckedUpdateManyWithoutOrganizationNestedInput
   workflows?: Prisma.WorkflowUncheckedUpdateManyWithoutOrganizationNestedInput
+  automationExecutions?: Prisma.AutomationExecutionUncheckedUpdateManyWithoutOrganizationNestedInput
   forms?: Prisma.HostedFormUncheckedUpdateManyWithoutOrganizationNestedInput
   notifications?: Prisma.NotificationUncheckedUpdateManyWithoutOrganizationNestedInput
   auditLogs?: Prisma.AuditLogUncheckedUpdateManyWithoutOrganizationNestedInput
   webhookEvents?: Prisma.WebhookEventUncheckedUpdateManyWithoutOrganizationNestedInput
+  inboundMessageReceipts?: Prisma.InboundMessageReceiptUncheckedUpdateManyWithoutOrganizationNestedInput
   quickReplies?: Prisma.QuickReplyUncheckedUpdateManyWithoutOrganizationNestedInput
   inboxSettings?: Prisma.InboxSettingsUncheckedUpdateOneWithoutOrganizationNestedInput
   apiKeys?: Prisma.ApiKeyUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -7084,6 +7968,7 @@ export type OrganizationCreateWithoutQuickRepliesInput = {
   country?: string
   timezone?: string
   currency?: string
+  locale?: string
   gstin?: string | null
   state?: string | null
   billingAddress?: string | null
@@ -7118,11 +8003,13 @@ export type OrganizationCreateWithoutQuickRepliesInput = {
   campaigns?: Prisma.CampaignCreateNestedManyWithoutOrganizationInput
   templates?: Prisma.TemplateCreateNestedManyWithoutOrganizationInput
   workflows?: Prisma.WorkflowCreateNestedManyWithoutOrganizationInput
+  automationExecutions?: Prisma.AutomationExecutionCreateNestedManyWithoutOrganizationInput
   forms?: Prisma.HostedFormCreateNestedManyWithoutOrganizationInput
   notifications?: Prisma.NotificationCreateNestedManyWithoutOrganizationInput
   auditLogs?: Prisma.AuditLogCreateNestedManyWithoutOrganizationInput
   supportTickets?: Prisma.SupportTicketCreateNestedManyWithoutOrganizationInput
   webhookEvents?: Prisma.WebhookEventCreateNestedManyWithoutOrganizationInput
+  inboundMessageReceipts?: Prisma.InboundMessageReceiptCreateNestedManyWithoutOrganizationInput
   inboxSettings?: Prisma.InboxSettingsCreateNestedOneWithoutOrganizationInput
   apiKeys?: Prisma.ApiKeyCreateNestedManyWithoutOrganizationInput
   apiIdempotencyKeys?: Prisma.ApiIdempotencyKeyCreateNestedManyWithoutOrganizationInput
@@ -7151,6 +8038,7 @@ export type OrganizationUncheckedCreateWithoutQuickRepliesInput = {
   country?: string
   timezone?: string
   currency?: string
+  locale?: string
   gstin?: string | null
   state?: string | null
   billingAddress?: string | null
@@ -7185,11 +8073,13 @@ export type OrganizationUncheckedCreateWithoutQuickRepliesInput = {
   campaigns?: Prisma.CampaignUncheckedCreateNestedManyWithoutOrganizationInput
   templates?: Prisma.TemplateUncheckedCreateNestedManyWithoutOrganizationInput
   workflows?: Prisma.WorkflowUncheckedCreateNestedManyWithoutOrganizationInput
+  automationExecutions?: Prisma.AutomationExecutionUncheckedCreateNestedManyWithoutOrganizationInput
   forms?: Prisma.HostedFormUncheckedCreateNestedManyWithoutOrganizationInput
   notifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutOrganizationInput
   auditLogs?: Prisma.AuditLogUncheckedCreateNestedManyWithoutOrganizationInput
   supportTickets?: Prisma.SupportTicketUncheckedCreateNestedManyWithoutOrganizationInput
   webhookEvents?: Prisma.WebhookEventUncheckedCreateNestedManyWithoutOrganizationInput
+  inboundMessageReceipts?: Prisma.InboundMessageReceiptUncheckedCreateNestedManyWithoutOrganizationInput
   inboxSettings?: Prisma.InboxSettingsUncheckedCreateNestedOneWithoutOrganizationInput
   apiKeys?: Prisma.ApiKeyUncheckedCreateNestedManyWithoutOrganizationInput
   apiIdempotencyKeys?: Prisma.ApiIdempotencyKeyUncheckedCreateNestedManyWithoutOrganizationInput
@@ -7234,6 +8124,7 @@ export type OrganizationUpdateWithoutQuickRepliesInput = {
   country?: Prisma.StringFieldUpdateOperationsInput | string
   timezone?: Prisma.StringFieldUpdateOperationsInput | string
   currency?: Prisma.StringFieldUpdateOperationsInput | string
+  locale?: Prisma.StringFieldUpdateOperationsInput | string
   gstin?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   state?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   billingAddress?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -7268,11 +8159,13 @@ export type OrganizationUpdateWithoutQuickRepliesInput = {
   campaigns?: Prisma.CampaignUpdateManyWithoutOrganizationNestedInput
   templates?: Prisma.TemplateUpdateManyWithoutOrganizationNestedInput
   workflows?: Prisma.WorkflowUpdateManyWithoutOrganizationNestedInput
+  automationExecutions?: Prisma.AutomationExecutionUpdateManyWithoutOrganizationNestedInput
   forms?: Prisma.HostedFormUpdateManyWithoutOrganizationNestedInput
   notifications?: Prisma.NotificationUpdateManyWithoutOrganizationNestedInput
   auditLogs?: Prisma.AuditLogUpdateManyWithoutOrganizationNestedInput
   supportTickets?: Prisma.SupportTicketUpdateManyWithoutOrganizationNestedInput
   webhookEvents?: Prisma.WebhookEventUpdateManyWithoutOrganizationNestedInput
+  inboundMessageReceipts?: Prisma.InboundMessageReceiptUpdateManyWithoutOrganizationNestedInput
   inboxSettings?: Prisma.InboxSettingsUpdateOneWithoutOrganizationNestedInput
   apiKeys?: Prisma.ApiKeyUpdateManyWithoutOrganizationNestedInput
   apiIdempotencyKeys?: Prisma.ApiIdempotencyKeyUpdateManyWithoutOrganizationNestedInput
@@ -7301,6 +8194,7 @@ export type OrganizationUncheckedUpdateWithoutQuickRepliesInput = {
   country?: Prisma.StringFieldUpdateOperationsInput | string
   timezone?: Prisma.StringFieldUpdateOperationsInput | string
   currency?: Prisma.StringFieldUpdateOperationsInput | string
+  locale?: Prisma.StringFieldUpdateOperationsInput | string
   gstin?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   state?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   billingAddress?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -7335,11 +8229,13 @@ export type OrganizationUncheckedUpdateWithoutQuickRepliesInput = {
   campaigns?: Prisma.CampaignUncheckedUpdateManyWithoutOrganizationNestedInput
   templates?: Prisma.TemplateUncheckedUpdateManyWithoutOrganizationNestedInput
   workflows?: Prisma.WorkflowUncheckedUpdateManyWithoutOrganizationNestedInput
+  automationExecutions?: Prisma.AutomationExecutionUncheckedUpdateManyWithoutOrganizationNestedInput
   forms?: Prisma.HostedFormUncheckedUpdateManyWithoutOrganizationNestedInput
   notifications?: Prisma.NotificationUncheckedUpdateManyWithoutOrganizationNestedInput
   auditLogs?: Prisma.AuditLogUncheckedUpdateManyWithoutOrganizationNestedInput
   supportTickets?: Prisma.SupportTicketUncheckedUpdateManyWithoutOrganizationNestedInput
   webhookEvents?: Prisma.WebhookEventUncheckedUpdateManyWithoutOrganizationNestedInput
+  inboundMessageReceipts?: Prisma.InboundMessageReceiptUncheckedUpdateManyWithoutOrganizationNestedInput
   inboxSettings?: Prisma.InboxSettingsUncheckedUpdateOneWithoutOrganizationNestedInput
   apiKeys?: Prisma.ApiKeyUncheckedUpdateManyWithoutOrganizationNestedInput
   apiIdempotencyKeys?: Prisma.ApiIdempotencyKeyUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -7368,6 +8264,7 @@ export type OrganizationCreateWithoutInboxSettingsInput = {
   country?: string
   timezone?: string
   currency?: string
+  locale?: string
   gstin?: string | null
   state?: string | null
   billingAddress?: string | null
@@ -7402,11 +8299,13 @@ export type OrganizationCreateWithoutInboxSettingsInput = {
   campaigns?: Prisma.CampaignCreateNestedManyWithoutOrganizationInput
   templates?: Prisma.TemplateCreateNestedManyWithoutOrganizationInput
   workflows?: Prisma.WorkflowCreateNestedManyWithoutOrganizationInput
+  automationExecutions?: Prisma.AutomationExecutionCreateNestedManyWithoutOrganizationInput
   forms?: Prisma.HostedFormCreateNestedManyWithoutOrganizationInput
   notifications?: Prisma.NotificationCreateNestedManyWithoutOrganizationInput
   auditLogs?: Prisma.AuditLogCreateNestedManyWithoutOrganizationInput
   supportTickets?: Prisma.SupportTicketCreateNestedManyWithoutOrganizationInput
   webhookEvents?: Prisma.WebhookEventCreateNestedManyWithoutOrganizationInput
+  inboundMessageReceipts?: Prisma.InboundMessageReceiptCreateNestedManyWithoutOrganizationInput
   quickReplies?: Prisma.QuickReplyCreateNestedManyWithoutOrganizationInput
   apiKeys?: Prisma.ApiKeyCreateNestedManyWithoutOrganizationInput
   apiIdempotencyKeys?: Prisma.ApiIdempotencyKeyCreateNestedManyWithoutOrganizationInput
@@ -7435,6 +8334,7 @@ export type OrganizationUncheckedCreateWithoutInboxSettingsInput = {
   country?: string
   timezone?: string
   currency?: string
+  locale?: string
   gstin?: string | null
   state?: string | null
   billingAddress?: string | null
@@ -7469,11 +8369,13 @@ export type OrganizationUncheckedCreateWithoutInboxSettingsInput = {
   campaigns?: Prisma.CampaignUncheckedCreateNestedManyWithoutOrganizationInput
   templates?: Prisma.TemplateUncheckedCreateNestedManyWithoutOrganizationInput
   workflows?: Prisma.WorkflowUncheckedCreateNestedManyWithoutOrganizationInput
+  automationExecutions?: Prisma.AutomationExecutionUncheckedCreateNestedManyWithoutOrganizationInput
   forms?: Prisma.HostedFormUncheckedCreateNestedManyWithoutOrganizationInput
   notifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutOrganizationInput
   auditLogs?: Prisma.AuditLogUncheckedCreateNestedManyWithoutOrganizationInput
   supportTickets?: Prisma.SupportTicketUncheckedCreateNestedManyWithoutOrganizationInput
   webhookEvents?: Prisma.WebhookEventUncheckedCreateNestedManyWithoutOrganizationInput
+  inboundMessageReceipts?: Prisma.InboundMessageReceiptUncheckedCreateNestedManyWithoutOrganizationInput
   quickReplies?: Prisma.QuickReplyUncheckedCreateNestedManyWithoutOrganizationInput
   apiKeys?: Prisma.ApiKeyUncheckedCreateNestedManyWithoutOrganizationInput
   apiIdempotencyKeys?: Prisma.ApiIdempotencyKeyUncheckedCreateNestedManyWithoutOrganizationInput
@@ -7518,6 +8420,7 @@ export type OrganizationUpdateWithoutInboxSettingsInput = {
   country?: Prisma.StringFieldUpdateOperationsInput | string
   timezone?: Prisma.StringFieldUpdateOperationsInput | string
   currency?: Prisma.StringFieldUpdateOperationsInput | string
+  locale?: Prisma.StringFieldUpdateOperationsInput | string
   gstin?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   state?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   billingAddress?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -7552,11 +8455,13 @@ export type OrganizationUpdateWithoutInboxSettingsInput = {
   campaigns?: Prisma.CampaignUpdateManyWithoutOrganizationNestedInput
   templates?: Prisma.TemplateUpdateManyWithoutOrganizationNestedInput
   workflows?: Prisma.WorkflowUpdateManyWithoutOrganizationNestedInput
+  automationExecutions?: Prisma.AutomationExecutionUpdateManyWithoutOrganizationNestedInput
   forms?: Prisma.HostedFormUpdateManyWithoutOrganizationNestedInput
   notifications?: Prisma.NotificationUpdateManyWithoutOrganizationNestedInput
   auditLogs?: Prisma.AuditLogUpdateManyWithoutOrganizationNestedInput
   supportTickets?: Prisma.SupportTicketUpdateManyWithoutOrganizationNestedInput
   webhookEvents?: Prisma.WebhookEventUpdateManyWithoutOrganizationNestedInput
+  inboundMessageReceipts?: Prisma.InboundMessageReceiptUpdateManyWithoutOrganizationNestedInput
   quickReplies?: Prisma.QuickReplyUpdateManyWithoutOrganizationNestedInput
   apiKeys?: Prisma.ApiKeyUpdateManyWithoutOrganizationNestedInput
   apiIdempotencyKeys?: Prisma.ApiIdempotencyKeyUpdateManyWithoutOrganizationNestedInput
@@ -7585,6 +8490,7 @@ export type OrganizationUncheckedUpdateWithoutInboxSettingsInput = {
   country?: Prisma.StringFieldUpdateOperationsInput | string
   timezone?: Prisma.StringFieldUpdateOperationsInput | string
   currency?: Prisma.StringFieldUpdateOperationsInput | string
+  locale?: Prisma.StringFieldUpdateOperationsInput | string
   gstin?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   state?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   billingAddress?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -7619,11 +8525,13 @@ export type OrganizationUncheckedUpdateWithoutInboxSettingsInput = {
   campaigns?: Prisma.CampaignUncheckedUpdateManyWithoutOrganizationNestedInput
   templates?: Prisma.TemplateUncheckedUpdateManyWithoutOrganizationNestedInput
   workflows?: Prisma.WorkflowUncheckedUpdateManyWithoutOrganizationNestedInput
+  automationExecutions?: Prisma.AutomationExecutionUncheckedUpdateManyWithoutOrganizationNestedInput
   forms?: Prisma.HostedFormUncheckedUpdateManyWithoutOrganizationNestedInput
   notifications?: Prisma.NotificationUncheckedUpdateManyWithoutOrganizationNestedInput
   auditLogs?: Prisma.AuditLogUncheckedUpdateManyWithoutOrganizationNestedInput
   supportTickets?: Prisma.SupportTicketUncheckedUpdateManyWithoutOrganizationNestedInput
   webhookEvents?: Prisma.WebhookEventUncheckedUpdateManyWithoutOrganizationNestedInput
+  inboundMessageReceipts?: Prisma.InboundMessageReceiptUncheckedUpdateManyWithoutOrganizationNestedInput
   quickReplies?: Prisma.QuickReplyUncheckedUpdateManyWithoutOrganizationNestedInput
   apiKeys?: Prisma.ApiKeyUncheckedUpdateManyWithoutOrganizationNestedInput
   apiIdempotencyKeys?: Prisma.ApiIdempotencyKeyUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -7652,6 +8560,7 @@ export type OrganizationCreateWithoutApiKeysInput = {
   country?: string
   timezone?: string
   currency?: string
+  locale?: string
   gstin?: string | null
   state?: string | null
   billingAddress?: string | null
@@ -7686,11 +8595,13 @@ export type OrganizationCreateWithoutApiKeysInput = {
   campaigns?: Prisma.CampaignCreateNestedManyWithoutOrganizationInput
   templates?: Prisma.TemplateCreateNestedManyWithoutOrganizationInput
   workflows?: Prisma.WorkflowCreateNestedManyWithoutOrganizationInput
+  automationExecutions?: Prisma.AutomationExecutionCreateNestedManyWithoutOrganizationInput
   forms?: Prisma.HostedFormCreateNestedManyWithoutOrganizationInput
   notifications?: Prisma.NotificationCreateNestedManyWithoutOrganizationInput
   auditLogs?: Prisma.AuditLogCreateNestedManyWithoutOrganizationInput
   supportTickets?: Prisma.SupportTicketCreateNestedManyWithoutOrganizationInput
   webhookEvents?: Prisma.WebhookEventCreateNestedManyWithoutOrganizationInput
+  inboundMessageReceipts?: Prisma.InboundMessageReceiptCreateNestedManyWithoutOrganizationInput
   quickReplies?: Prisma.QuickReplyCreateNestedManyWithoutOrganizationInput
   inboxSettings?: Prisma.InboxSettingsCreateNestedOneWithoutOrganizationInput
   apiIdempotencyKeys?: Prisma.ApiIdempotencyKeyCreateNestedManyWithoutOrganizationInput
@@ -7719,6 +8630,7 @@ export type OrganizationUncheckedCreateWithoutApiKeysInput = {
   country?: string
   timezone?: string
   currency?: string
+  locale?: string
   gstin?: string | null
   state?: string | null
   billingAddress?: string | null
@@ -7753,11 +8665,13 @@ export type OrganizationUncheckedCreateWithoutApiKeysInput = {
   campaigns?: Prisma.CampaignUncheckedCreateNestedManyWithoutOrganizationInput
   templates?: Prisma.TemplateUncheckedCreateNestedManyWithoutOrganizationInput
   workflows?: Prisma.WorkflowUncheckedCreateNestedManyWithoutOrganizationInput
+  automationExecutions?: Prisma.AutomationExecutionUncheckedCreateNestedManyWithoutOrganizationInput
   forms?: Prisma.HostedFormUncheckedCreateNestedManyWithoutOrganizationInput
   notifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutOrganizationInput
   auditLogs?: Prisma.AuditLogUncheckedCreateNestedManyWithoutOrganizationInput
   supportTickets?: Prisma.SupportTicketUncheckedCreateNestedManyWithoutOrganizationInput
   webhookEvents?: Prisma.WebhookEventUncheckedCreateNestedManyWithoutOrganizationInput
+  inboundMessageReceipts?: Prisma.InboundMessageReceiptUncheckedCreateNestedManyWithoutOrganizationInput
   quickReplies?: Prisma.QuickReplyUncheckedCreateNestedManyWithoutOrganizationInput
   inboxSettings?: Prisma.InboxSettingsUncheckedCreateNestedOneWithoutOrganizationInput
   apiIdempotencyKeys?: Prisma.ApiIdempotencyKeyUncheckedCreateNestedManyWithoutOrganizationInput
@@ -7802,6 +8716,7 @@ export type OrganizationUpdateWithoutApiKeysInput = {
   country?: Prisma.StringFieldUpdateOperationsInput | string
   timezone?: Prisma.StringFieldUpdateOperationsInput | string
   currency?: Prisma.StringFieldUpdateOperationsInput | string
+  locale?: Prisma.StringFieldUpdateOperationsInput | string
   gstin?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   state?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   billingAddress?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -7836,11 +8751,13 @@ export type OrganizationUpdateWithoutApiKeysInput = {
   campaigns?: Prisma.CampaignUpdateManyWithoutOrganizationNestedInput
   templates?: Prisma.TemplateUpdateManyWithoutOrganizationNestedInput
   workflows?: Prisma.WorkflowUpdateManyWithoutOrganizationNestedInput
+  automationExecutions?: Prisma.AutomationExecutionUpdateManyWithoutOrganizationNestedInput
   forms?: Prisma.HostedFormUpdateManyWithoutOrganizationNestedInput
   notifications?: Prisma.NotificationUpdateManyWithoutOrganizationNestedInput
   auditLogs?: Prisma.AuditLogUpdateManyWithoutOrganizationNestedInput
   supportTickets?: Prisma.SupportTicketUpdateManyWithoutOrganizationNestedInput
   webhookEvents?: Prisma.WebhookEventUpdateManyWithoutOrganizationNestedInput
+  inboundMessageReceipts?: Prisma.InboundMessageReceiptUpdateManyWithoutOrganizationNestedInput
   quickReplies?: Prisma.QuickReplyUpdateManyWithoutOrganizationNestedInput
   inboxSettings?: Prisma.InboxSettingsUpdateOneWithoutOrganizationNestedInput
   apiIdempotencyKeys?: Prisma.ApiIdempotencyKeyUpdateManyWithoutOrganizationNestedInput
@@ -7869,6 +8786,7 @@ export type OrganizationUncheckedUpdateWithoutApiKeysInput = {
   country?: Prisma.StringFieldUpdateOperationsInput | string
   timezone?: Prisma.StringFieldUpdateOperationsInput | string
   currency?: Prisma.StringFieldUpdateOperationsInput | string
+  locale?: Prisma.StringFieldUpdateOperationsInput | string
   gstin?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   state?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   billingAddress?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -7903,11 +8821,13 @@ export type OrganizationUncheckedUpdateWithoutApiKeysInput = {
   campaigns?: Prisma.CampaignUncheckedUpdateManyWithoutOrganizationNestedInput
   templates?: Prisma.TemplateUncheckedUpdateManyWithoutOrganizationNestedInput
   workflows?: Prisma.WorkflowUncheckedUpdateManyWithoutOrganizationNestedInput
+  automationExecutions?: Prisma.AutomationExecutionUncheckedUpdateManyWithoutOrganizationNestedInput
   forms?: Prisma.HostedFormUncheckedUpdateManyWithoutOrganizationNestedInput
   notifications?: Prisma.NotificationUncheckedUpdateManyWithoutOrganizationNestedInput
   auditLogs?: Prisma.AuditLogUncheckedUpdateManyWithoutOrganizationNestedInput
   supportTickets?: Prisma.SupportTicketUncheckedUpdateManyWithoutOrganizationNestedInput
   webhookEvents?: Prisma.WebhookEventUncheckedUpdateManyWithoutOrganizationNestedInput
+  inboundMessageReceipts?: Prisma.InboundMessageReceiptUncheckedUpdateManyWithoutOrganizationNestedInput
   quickReplies?: Prisma.QuickReplyUncheckedUpdateManyWithoutOrganizationNestedInput
   inboxSettings?: Prisma.InboxSettingsUncheckedUpdateOneWithoutOrganizationNestedInput
   apiIdempotencyKeys?: Prisma.ApiIdempotencyKeyUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -7936,6 +8856,7 @@ export type OrganizationCreateWithoutApiIdempotencyKeysInput = {
   country?: string
   timezone?: string
   currency?: string
+  locale?: string
   gstin?: string | null
   state?: string | null
   billingAddress?: string | null
@@ -7970,11 +8891,13 @@ export type OrganizationCreateWithoutApiIdempotencyKeysInput = {
   campaigns?: Prisma.CampaignCreateNestedManyWithoutOrganizationInput
   templates?: Prisma.TemplateCreateNestedManyWithoutOrganizationInput
   workflows?: Prisma.WorkflowCreateNestedManyWithoutOrganizationInput
+  automationExecutions?: Prisma.AutomationExecutionCreateNestedManyWithoutOrganizationInput
   forms?: Prisma.HostedFormCreateNestedManyWithoutOrganizationInput
   notifications?: Prisma.NotificationCreateNestedManyWithoutOrganizationInput
   auditLogs?: Prisma.AuditLogCreateNestedManyWithoutOrganizationInput
   supportTickets?: Prisma.SupportTicketCreateNestedManyWithoutOrganizationInput
   webhookEvents?: Prisma.WebhookEventCreateNestedManyWithoutOrganizationInput
+  inboundMessageReceipts?: Prisma.InboundMessageReceiptCreateNestedManyWithoutOrganizationInput
   quickReplies?: Prisma.QuickReplyCreateNestedManyWithoutOrganizationInput
   inboxSettings?: Prisma.InboxSettingsCreateNestedOneWithoutOrganizationInput
   apiKeys?: Prisma.ApiKeyCreateNestedManyWithoutOrganizationInput
@@ -8003,6 +8926,7 @@ export type OrganizationUncheckedCreateWithoutApiIdempotencyKeysInput = {
   country?: string
   timezone?: string
   currency?: string
+  locale?: string
   gstin?: string | null
   state?: string | null
   billingAddress?: string | null
@@ -8037,11 +8961,13 @@ export type OrganizationUncheckedCreateWithoutApiIdempotencyKeysInput = {
   campaigns?: Prisma.CampaignUncheckedCreateNestedManyWithoutOrganizationInput
   templates?: Prisma.TemplateUncheckedCreateNestedManyWithoutOrganizationInput
   workflows?: Prisma.WorkflowUncheckedCreateNestedManyWithoutOrganizationInput
+  automationExecutions?: Prisma.AutomationExecutionUncheckedCreateNestedManyWithoutOrganizationInput
   forms?: Prisma.HostedFormUncheckedCreateNestedManyWithoutOrganizationInput
   notifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutOrganizationInput
   auditLogs?: Prisma.AuditLogUncheckedCreateNestedManyWithoutOrganizationInput
   supportTickets?: Prisma.SupportTicketUncheckedCreateNestedManyWithoutOrganizationInput
   webhookEvents?: Prisma.WebhookEventUncheckedCreateNestedManyWithoutOrganizationInput
+  inboundMessageReceipts?: Prisma.InboundMessageReceiptUncheckedCreateNestedManyWithoutOrganizationInput
   quickReplies?: Prisma.QuickReplyUncheckedCreateNestedManyWithoutOrganizationInput
   inboxSettings?: Prisma.InboxSettingsUncheckedCreateNestedOneWithoutOrganizationInput
   apiKeys?: Prisma.ApiKeyUncheckedCreateNestedManyWithoutOrganizationInput
@@ -8086,6 +9012,7 @@ export type OrganizationUpdateWithoutApiIdempotencyKeysInput = {
   country?: Prisma.StringFieldUpdateOperationsInput | string
   timezone?: Prisma.StringFieldUpdateOperationsInput | string
   currency?: Prisma.StringFieldUpdateOperationsInput | string
+  locale?: Prisma.StringFieldUpdateOperationsInput | string
   gstin?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   state?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   billingAddress?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -8120,11 +9047,13 @@ export type OrganizationUpdateWithoutApiIdempotencyKeysInput = {
   campaigns?: Prisma.CampaignUpdateManyWithoutOrganizationNestedInput
   templates?: Prisma.TemplateUpdateManyWithoutOrganizationNestedInput
   workflows?: Prisma.WorkflowUpdateManyWithoutOrganizationNestedInput
+  automationExecutions?: Prisma.AutomationExecutionUpdateManyWithoutOrganizationNestedInput
   forms?: Prisma.HostedFormUpdateManyWithoutOrganizationNestedInput
   notifications?: Prisma.NotificationUpdateManyWithoutOrganizationNestedInput
   auditLogs?: Prisma.AuditLogUpdateManyWithoutOrganizationNestedInput
   supportTickets?: Prisma.SupportTicketUpdateManyWithoutOrganizationNestedInput
   webhookEvents?: Prisma.WebhookEventUpdateManyWithoutOrganizationNestedInput
+  inboundMessageReceipts?: Prisma.InboundMessageReceiptUpdateManyWithoutOrganizationNestedInput
   quickReplies?: Prisma.QuickReplyUpdateManyWithoutOrganizationNestedInput
   inboxSettings?: Prisma.InboxSettingsUpdateOneWithoutOrganizationNestedInput
   apiKeys?: Prisma.ApiKeyUpdateManyWithoutOrganizationNestedInput
@@ -8153,6 +9082,7 @@ export type OrganizationUncheckedUpdateWithoutApiIdempotencyKeysInput = {
   country?: Prisma.StringFieldUpdateOperationsInput | string
   timezone?: Prisma.StringFieldUpdateOperationsInput | string
   currency?: Prisma.StringFieldUpdateOperationsInput | string
+  locale?: Prisma.StringFieldUpdateOperationsInput | string
   gstin?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   state?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   billingAddress?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -8187,11 +9117,13 @@ export type OrganizationUncheckedUpdateWithoutApiIdempotencyKeysInput = {
   campaigns?: Prisma.CampaignUncheckedUpdateManyWithoutOrganizationNestedInput
   templates?: Prisma.TemplateUncheckedUpdateManyWithoutOrganizationNestedInput
   workflows?: Prisma.WorkflowUncheckedUpdateManyWithoutOrganizationNestedInput
+  automationExecutions?: Prisma.AutomationExecutionUncheckedUpdateManyWithoutOrganizationNestedInput
   forms?: Prisma.HostedFormUncheckedUpdateManyWithoutOrganizationNestedInput
   notifications?: Prisma.NotificationUncheckedUpdateManyWithoutOrganizationNestedInput
   auditLogs?: Prisma.AuditLogUncheckedUpdateManyWithoutOrganizationNestedInput
   supportTickets?: Prisma.SupportTicketUncheckedUpdateManyWithoutOrganizationNestedInput
   webhookEvents?: Prisma.WebhookEventUncheckedUpdateManyWithoutOrganizationNestedInput
+  inboundMessageReceipts?: Prisma.InboundMessageReceiptUncheckedUpdateManyWithoutOrganizationNestedInput
   quickReplies?: Prisma.QuickReplyUncheckedUpdateManyWithoutOrganizationNestedInput
   inboxSettings?: Prisma.InboxSettingsUncheckedUpdateOneWithoutOrganizationNestedInput
   apiKeys?: Prisma.ApiKeyUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -8220,6 +9152,7 @@ export type OrganizationCreateWithoutWebhookEndpointsInput = {
   country?: string
   timezone?: string
   currency?: string
+  locale?: string
   gstin?: string | null
   state?: string | null
   billingAddress?: string | null
@@ -8254,11 +9187,13 @@ export type OrganizationCreateWithoutWebhookEndpointsInput = {
   campaigns?: Prisma.CampaignCreateNestedManyWithoutOrganizationInput
   templates?: Prisma.TemplateCreateNestedManyWithoutOrganizationInput
   workflows?: Prisma.WorkflowCreateNestedManyWithoutOrganizationInput
+  automationExecutions?: Prisma.AutomationExecutionCreateNestedManyWithoutOrganizationInput
   forms?: Prisma.HostedFormCreateNestedManyWithoutOrganizationInput
   notifications?: Prisma.NotificationCreateNestedManyWithoutOrganizationInput
   auditLogs?: Prisma.AuditLogCreateNestedManyWithoutOrganizationInput
   supportTickets?: Prisma.SupportTicketCreateNestedManyWithoutOrganizationInput
   webhookEvents?: Prisma.WebhookEventCreateNestedManyWithoutOrganizationInput
+  inboundMessageReceipts?: Prisma.InboundMessageReceiptCreateNestedManyWithoutOrganizationInput
   quickReplies?: Prisma.QuickReplyCreateNestedManyWithoutOrganizationInput
   inboxSettings?: Prisma.InboxSettingsCreateNestedOneWithoutOrganizationInput
   apiKeys?: Prisma.ApiKeyCreateNestedManyWithoutOrganizationInput
@@ -8287,6 +9222,7 @@ export type OrganizationUncheckedCreateWithoutWebhookEndpointsInput = {
   country?: string
   timezone?: string
   currency?: string
+  locale?: string
   gstin?: string | null
   state?: string | null
   billingAddress?: string | null
@@ -8321,11 +9257,13 @@ export type OrganizationUncheckedCreateWithoutWebhookEndpointsInput = {
   campaigns?: Prisma.CampaignUncheckedCreateNestedManyWithoutOrganizationInput
   templates?: Prisma.TemplateUncheckedCreateNestedManyWithoutOrganizationInput
   workflows?: Prisma.WorkflowUncheckedCreateNestedManyWithoutOrganizationInput
+  automationExecutions?: Prisma.AutomationExecutionUncheckedCreateNestedManyWithoutOrganizationInput
   forms?: Prisma.HostedFormUncheckedCreateNestedManyWithoutOrganizationInput
   notifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutOrganizationInput
   auditLogs?: Prisma.AuditLogUncheckedCreateNestedManyWithoutOrganizationInput
   supportTickets?: Prisma.SupportTicketUncheckedCreateNestedManyWithoutOrganizationInput
   webhookEvents?: Prisma.WebhookEventUncheckedCreateNestedManyWithoutOrganizationInput
+  inboundMessageReceipts?: Prisma.InboundMessageReceiptUncheckedCreateNestedManyWithoutOrganizationInput
   quickReplies?: Prisma.QuickReplyUncheckedCreateNestedManyWithoutOrganizationInput
   inboxSettings?: Prisma.InboxSettingsUncheckedCreateNestedOneWithoutOrganizationInput
   apiKeys?: Prisma.ApiKeyUncheckedCreateNestedManyWithoutOrganizationInput
@@ -8370,6 +9308,7 @@ export type OrganizationUpdateWithoutWebhookEndpointsInput = {
   country?: Prisma.StringFieldUpdateOperationsInput | string
   timezone?: Prisma.StringFieldUpdateOperationsInput | string
   currency?: Prisma.StringFieldUpdateOperationsInput | string
+  locale?: Prisma.StringFieldUpdateOperationsInput | string
   gstin?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   state?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   billingAddress?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -8404,11 +9343,13 @@ export type OrganizationUpdateWithoutWebhookEndpointsInput = {
   campaigns?: Prisma.CampaignUpdateManyWithoutOrganizationNestedInput
   templates?: Prisma.TemplateUpdateManyWithoutOrganizationNestedInput
   workflows?: Prisma.WorkflowUpdateManyWithoutOrganizationNestedInput
+  automationExecutions?: Prisma.AutomationExecutionUpdateManyWithoutOrganizationNestedInput
   forms?: Prisma.HostedFormUpdateManyWithoutOrganizationNestedInput
   notifications?: Prisma.NotificationUpdateManyWithoutOrganizationNestedInput
   auditLogs?: Prisma.AuditLogUpdateManyWithoutOrganizationNestedInput
   supportTickets?: Prisma.SupportTicketUpdateManyWithoutOrganizationNestedInput
   webhookEvents?: Prisma.WebhookEventUpdateManyWithoutOrganizationNestedInput
+  inboundMessageReceipts?: Prisma.InboundMessageReceiptUpdateManyWithoutOrganizationNestedInput
   quickReplies?: Prisma.QuickReplyUpdateManyWithoutOrganizationNestedInput
   inboxSettings?: Prisma.InboxSettingsUpdateOneWithoutOrganizationNestedInput
   apiKeys?: Prisma.ApiKeyUpdateManyWithoutOrganizationNestedInput
@@ -8437,6 +9378,7 @@ export type OrganizationUncheckedUpdateWithoutWebhookEndpointsInput = {
   country?: Prisma.StringFieldUpdateOperationsInput | string
   timezone?: Prisma.StringFieldUpdateOperationsInput | string
   currency?: Prisma.StringFieldUpdateOperationsInput | string
+  locale?: Prisma.StringFieldUpdateOperationsInput | string
   gstin?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   state?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   billingAddress?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -8471,11 +9413,13 @@ export type OrganizationUncheckedUpdateWithoutWebhookEndpointsInput = {
   campaigns?: Prisma.CampaignUncheckedUpdateManyWithoutOrganizationNestedInput
   templates?: Prisma.TemplateUncheckedUpdateManyWithoutOrganizationNestedInput
   workflows?: Prisma.WorkflowUncheckedUpdateManyWithoutOrganizationNestedInput
+  automationExecutions?: Prisma.AutomationExecutionUncheckedUpdateManyWithoutOrganizationNestedInput
   forms?: Prisma.HostedFormUncheckedUpdateManyWithoutOrganizationNestedInput
   notifications?: Prisma.NotificationUncheckedUpdateManyWithoutOrganizationNestedInput
   auditLogs?: Prisma.AuditLogUncheckedUpdateManyWithoutOrganizationNestedInput
   supportTickets?: Prisma.SupportTicketUncheckedUpdateManyWithoutOrganizationNestedInput
   webhookEvents?: Prisma.WebhookEventUncheckedUpdateManyWithoutOrganizationNestedInput
+  inboundMessageReceipts?: Prisma.InboundMessageReceiptUncheckedUpdateManyWithoutOrganizationNestedInput
   quickReplies?: Prisma.QuickReplyUncheckedUpdateManyWithoutOrganizationNestedInput
   inboxSettings?: Prisma.InboxSettingsUncheckedUpdateOneWithoutOrganizationNestedInput
   apiKeys?: Prisma.ApiKeyUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -8504,6 +9448,7 @@ export type OrganizationCreateWithoutAdReferralsInput = {
   country?: string
   timezone?: string
   currency?: string
+  locale?: string
   gstin?: string | null
   state?: string | null
   billingAddress?: string | null
@@ -8538,11 +9483,13 @@ export type OrganizationCreateWithoutAdReferralsInput = {
   campaigns?: Prisma.CampaignCreateNestedManyWithoutOrganizationInput
   templates?: Prisma.TemplateCreateNestedManyWithoutOrganizationInput
   workflows?: Prisma.WorkflowCreateNestedManyWithoutOrganizationInput
+  automationExecutions?: Prisma.AutomationExecutionCreateNestedManyWithoutOrganizationInput
   forms?: Prisma.HostedFormCreateNestedManyWithoutOrganizationInput
   notifications?: Prisma.NotificationCreateNestedManyWithoutOrganizationInput
   auditLogs?: Prisma.AuditLogCreateNestedManyWithoutOrganizationInput
   supportTickets?: Prisma.SupportTicketCreateNestedManyWithoutOrganizationInput
   webhookEvents?: Prisma.WebhookEventCreateNestedManyWithoutOrganizationInput
+  inboundMessageReceipts?: Prisma.InboundMessageReceiptCreateNestedManyWithoutOrganizationInput
   quickReplies?: Prisma.QuickReplyCreateNestedManyWithoutOrganizationInput
   inboxSettings?: Prisma.InboxSettingsCreateNestedOneWithoutOrganizationInput
   apiKeys?: Prisma.ApiKeyCreateNestedManyWithoutOrganizationInput
@@ -8571,6 +9518,7 @@ export type OrganizationUncheckedCreateWithoutAdReferralsInput = {
   country?: string
   timezone?: string
   currency?: string
+  locale?: string
   gstin?: string | null
   state?: string | null
   billingAddress?: string | null
@@ -8605,11 +9553,13 @@ export type OrganizationUncheckedCreateWithoutAdReferralsInput = {
   campaigns?: Prisma.CampaignUncheckedCreateNestedManyWithoutOrganizationInput
   templates?: Prisma.TemplateUncheckedCreateNestedManyWithoutOrganizationInput
   workflows?: Prisma.WorkflowUncheckedCreateNestedManyWithoutOrganizationInput
+  automationExecutions?: Prisma.AutomationExecutionUncheckedCreateNestedManyWithoutOrganizationInput
   forms?: Prisma.HostedFormUncheckedCreateNestedManyWithoutOrganizationInput
   notifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutOrganizationInput
   auditLogs?: Prisma.AuditLogUncheckedCreateNestedManyWithoutOrganizationInput
   supportTickets?: Prisma.SupportTicketUncheckedCreateNestedManyWithoutOrganizationInput
   webhookEvents?: Prisma.WebhookEventUncheckedCreateNestedManyWithoutOrganizationInput
+  inboundMessageReceipts?: Prisma.InboundMessageReceiptUncheckedCreateNestedManyWithoutOrganizationInput
   quickReplies?: Prisma.QuickReplyUncheckedCreateNestedManyWithoutOrganizationInput
   inboxSettings?: Prisma.InboxSettingsUncheckedCreateNestedOneWithoutOrganizationInput
   apiKeys?: Prisma.ApiKeyUncheckedCreateNestedManyWithoutOrganizationInput
@@ -8654,6 +9604,7 @@ export type OrganizationUpdateWithoutAdReferralsInput = {
   country?: Prisma.StringFieldUpdateOperationsInput | string
   timezone?: Prisma.StringFieldUpdateOperationsInput | string
   currency?: Prisma.StringFieldUpdateOperationsInput | string
+  locale?: Prisma.StringFieldUpdateOperationsInput | string
   gstin?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   state?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   billingAddress?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -8688,11 +9639,13 @@ export type OrganizationUpdateWithoutAdReferralsInput = {
   campaigns?: Prisma.CampaignUpdateManyWithoutOrganizationNestedInput
   templates?: Prisma.TemplateUpdateManyWithoutOrganizationNestedInput
   workflows?: Prisma.WorkflowUpdateManyWithoutOrganizationNestedInput
+  automationExecutions?: Prisma.AutomationExecutionUpdateManyWithoutOrganizationNestedInput
   forms?: Prisma.HostedFormUpdateManyWithoutOrganizationNestedInput
   notifications?: Prisma.NotificationUpdateManyWithoutOrganizationNestedInput
   auditLogs?: Prisma.AuditLogUpdateManyWithoutOrganizationNestedInput
   supportTickets?: Prisma.SupportTicketUpdateManyWithoutOrganizationNestedInput
   webhookEvents?: Prisma.WebhookEventUpdateManyWithoutOrganizationNestedInput
+  inboundMessageReceipts?: Prisma.InboundMessageReceiptUpdateManyWithoutOrganizationNestedInput
   quickReplies?: Prisma.QuickReplyUpdateManyWithoutOrganizationNestedInput
   inboxSettings?: Prisma.InboxSettingsUpdateOneWithoutOrganizationNestedInput
   apiKeys?: Prisma.ApiKeyUpdateManyWithoutOrganizationNestedInput
@@ -8721,6 +9674,7 @@ export type OrganizationUncheckedUpdateWithoutAdReferralsInput = {
   country?: Prisma.StringFieldUpdateOperationsInput | string
   timezone?: Prisma.StringFieldUpdateOperationsInput | string
   currency?: Prisma.StringFieldUpdateOperationsInput | string
+  locale?: Prisma.StringFieldUpdateOperationsInput | string
   gstin?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   state?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   billingAddress?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -8755,11 +9709,13 @@ export type OrganizationUncheckedUpdateWithoutAdReferralsInput = {
   campaigns?: Prisma.CampaignUncheckedUpdateManyWithoutOrganizationNestedInput
   templates?: Prisma.TemplateUncheckedUpdateManyWithoutOrganizationNestedInput
   workflows?: Prisma.WorkflowUncheckedUpdateManyWithoutOrganizationNestedInput
+  automationExecutions?: Prisma.AutomationExecutionUncheckedUpdateManyWithoutOrganizationNestedInput
   forms?: Prisma.HostedFormUncheckedUpdateManyWithoutOrganizationNestedInput
   notifications?: Prisma.NotificationUncheckedUpdateManyWithoutOrganizationNestedInput
   auditLogs?: Prisma.AuditLogUncheckedUpdateManyWithoutOrganizationNestedInput
   supportTickets?: Prisma.SupportTicketUncheckedUpdateManyWithoutOrganizationNestedInput
   webhookEvents?: Prisma.WebhookEventUncheckedUpdateManyWithoutOrganizationNestedInput
+  inboundMessageReceipts?: Prisma.InboundMessageReceiptUncheckedUpdateManyWithoutOrganizationNestedInput
   quickReplies?: Prisma.QuickReplyUncheckedUpdateManyWithoutOrganizationNestedInput
   inboxSettings?: Prisma.InboxSettingsUncheckedUpdateOneWithoutOrganizationNestedInput
   apiKeys?: Prisma.ApiKeyUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -8788,6 +9744,7 @@ export type OrganizationCreateWithoutSegmentsInput = {
   country?: string
   timezone?: string
   currency?: string
+  locale?: string
   gstin?: string | null
   state?: string | null
   billingAddress?: string | null
@@ -8822,11 +9779,13 @@ export type OrganizationCreateWithoutSegmentsInput = {
   campaigns?: Prisma.CampaignCreateNestedManyWithoutOrganizationInput
   templates?: Prisma.TemplateCreateNestedManyWithoutOrganizationInput
   workflows?: Prisma.WorkflowCreateNestedManyWithoutOrganizationInput
+  automationExecutions?: Prisma.AutomationExecutionCreateNestedManyWithoutOrganizationInput
   forms?: Prisma.HostedFormCreateNestedManyWithoutOrganizationInput
   notifications?: Prisma.NotificationCreateNestedManyWithoutOrganizationInput
   auditLogs?: Prisma.AuditLogCreateNestedManyWithoutOrganizationInput
   supportTickets?: Prisma.SupportTicketCreateNestedManyWithoutOrganizationInput
   webhookEvents?: Prisma.WebhookEventCreateNestedManyWithoutOrganizationInput
+  inboundMessageReceipts?: Prisma.InboundMessageReceiptCreateNestedManyWithoutOrganizationInput
   quickReplies?: Prisma.QuickReplyCreateNestedManyWithoutOrganizationInput
   inboxSettings?: Prisma.InboxSettingsCreateNestedOneWithoutOrganizationInput
   apiKeys?: Prisma.ApiKeyCreateNestedManyWithoutOrganizationInput
@@ -8855,6 +9814,7 @@ export type OrganizationUncheckedCreateWithoutSegmentsInput = {
   country?: string
   timezone?: string
   currency?: string
+  locale?: string
   gstin?: string | null
   state?: string | null
   billingAddress?: string | null
@@ -8889,11 +9849,13 @@ export type OrganizationUncheckedCreateWithoutSegmentsInput = {
   campaigns?: Prisma.CampaignUncheckedCreateNestedManyWithoutOrganizationInput
   templates?: Prisma.TemplateUncheckedCreateNestedManyWithoutOrganizationInput
   workflows?: Prisma.WorkflowUncheckedCreateNestedManyWithoutOrganizationInput
+  automationExecutions?: Prisma.AutomationExecutionUncheckedCreateNestedManyWithoutOrganizationInput
   forms?: Prisma.HostedFormUncheckedCreateNestedManyWithoutOrganizationInput
   notifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutOrganizationInput
   auditLogs?: Prisma.AuditLogUncheckedCreateNestedManyWithoutOrganizationInput
   supportTickets?: Prisma.SupportTicketUncheckedCreateNestedManyWithoutOrganizationInput
   webhookEvents?: Prisma.WebhookEventUncheckedCreateNestedManyWithoutOrganizationInput
+  inboundMessageReceipts?: Prisma.InboundMessageReceiptUncheckedCreateNestedManyWithoutOrganizationInput
   quickReplies?: Prisma.QuickReplyUncheckedCreateNestedManyWithoutOrganizationInput
   inboxSettings?: Prisma.InboxSettingsUncheckedCreateNestedOneWithoutOrganizationInput
   apiKeys?: Prisma.ApiKeyUncheckedCreateNestedManyWithoutOrganizationInput
@@ -8938,6 +9900,7 @@ export type OrganizationUpdateWithoutSegmentsInput = {
   country?: Prisma.StringFieldUpdateOperationsInput | string
   timezone?: Prisma.StringFieldUpdateOperationsInput | string
   currency?: Prisma.StringFieldUpdateOperationsInput | string
+  locale?: Prisma.StringFieldUpdateOperationsInput | string
   gstin?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   state?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   billingAddress?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -8972,11 +9935,13 @@ export type OrganizationUpdateWithoutSegmentsInput = {
   campaigns?: Prisma.CampaignUpdateManyWithoutOrganizationNestedInput
   templates?: Prisma.TemplateUpdateManyWithoutOrganizationNestedInput
   workflows?: Prisma.WorkflowUpdateManyWithoutOrganizationNestedInput
+  automationExecutions?: Prisma.AutomationExecutionUpdateManyWithoutOrganizationNestedInput
   forms?: Prisma.HostedFormUpdateManyWithoutOrganizationNestedInput
   notifications?: Prisma.NotificationUpdateManyWithoutOrganizationNestedInput
   auditLogs?: Prisma.AuditLogUpdateManyWithoutOrganizationNestedInput
   supportTickets?: Prisma.SupportTicketUpdateManyWithoutOrganizationNestedInput
   webhookEvents?: Prisma.WebhookEventUpdateManyWithoutOrganizationNestedInput
+  inboundMessageReceipts?: Prisma.InboundMessageReceiptUpdateManyWithoutOrganizationNestedInput
   quickReplies?: Prisma.QuickReplyUpdateManyWithoutOrganizationNestedInput
   inboxSettings?: Prisma.InboxSettingsUpdateOneWithoutOrganizationNestedInput
   apiKeys?: Prisma.ApiKeyUpdateManyWithoutOrganizationNestedInput
@@ -9005,6 +9970,7 @@ export type OrganizationUncheckedUpdateWithoutSegmentsInput = {
   country?: Prisma.StringFieldUpdateOperationsInput | string
   timezone?: Prisma.StringFieldUpdateOperationsInput | string
   currency?: Prisma.StringFieldUpdateOperationsInput | string
+  locale?: Prisma.StringFieldUpdateOperationsInput | string
   gstin?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   state?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   billingAddress?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -9039,11 +10005,13 @@ export type OrganizationUncheckedUpdateWithoutSegmentsInput = {
   campaigns?: Prisma.CampaignUncheckedUpdateManyWithoutOrganizationNestedInput
   templates?: Prisma.TemplateUncheckedUpdateManyWithoutOrganizationNestedInput
   workflows?: Prisma.WorkflowUncheckedUpdateManyWithoutOrganizationNestedInput
+  automationExecutions?: Prisma.AutomationExecutionUncheckedUpdateManyWithoutOrganizationNestedInput
   forms?: Prisma.HostedFormUncheckedUpdateManyWithoutOrganizationNestedInput
   notifications?: Prisma.NotificationUncheckedUpdateManyWithoutOrganizationNestedInput
   auditLogs?: Prisma.AuditLogUncheckedUpdateManyWithoutOrganizationNestedInput
   supportTickets?: Prisma.SupportTicketUncheckedUpdateManyWithoutOrganizationNestedInput
   webhookEvents?: Prisma.WebhookEventUncheckedUpdateManyWithoutOrganizationNestedInput
+  inboundMessageReceipts?: Prisma.InboundMessageReceiptUncheckedUpdateManyWithoutOrganizationNestedInput
   quickReplies?: Prisma.QuickReplyUncheckedUpdateManyWithoutOrganizationNestedInput
   inboxSettings?: Prisma.InboxSettingsUncheckedUpdateOneWithoutOrganizationNestedInput
   apiKeys?: Prisma.ApiKeyUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -9072,6 +10040,7 @@ export type OrganizationCreateWithoutWalletTransactionsInput = {
   country?: string
   timezone?: string
   currency?: string
+  locale?: string
   gstin?: string | null
   state?: string | null
   billingAddress?: string | null
@@ -9106,11 +10075,13 @@ export type OrganizationCreateWithoutWalletTransactionsInput = {
   campaigns?: Prisma.CampaignCreateNestedManyWithoutOrganizationInput
   templates?: Prisma.TemplateCreateNestedManyWithoutOrganizationInput
   workflows?: Prisma.WorkflowCreateNestedManyWithoutOrganizationInput
+  automationExecutions?: Prisma.AutomationExecutionCreateNestedManyWithoutOrganizationInput
   forms?: Prisma.HostedFormCreateNestedManyWithoutOrganizationInput
   notifications?: Prisma.NotificationCreateNestedManyWithoutOrganizationInput
   auditLogs?: Prisma.AuditLogCreateNestedManyWithoutOrganizationInput
   supportTickets?: Prisma.SupportTicketCreateNestedManyWithoutOrganizationInput
   webhookEvents?: Prisma.WebhookEventCreateNestedManyWithoutOrganizationInput
+  inboundMessageReceipts?: Prisma.InboundMessageReceiptCreateNestedManyWithoutOrganizationInput
   quickReplies?: Prisma.QuickReplyCreateNestedManyWithoutOrganizationInput
   inboxSettings?: Prisma.InboxSettingsCreateNestedOneWithoutOrganizationInput
   apiKeys?: Prisma.ApiKeyCreateNestedManyWithoutOrganizationInput
@@ -9139,6 +10110,7 @@ export type OrganizationUncheckedCreateWithoutWalletTransactionsInput = {
   country?: string
   timezone?: string
   currency?: string
+  locale?: string
   gstin?: string | null
   state?: string | null
   billingAddress?: string | null
@@ -9173,11 +10145,13 @@ export type OrganizationUncheckedCreateWithoutWalletTransactionsInput = {
   campaigns?: Prisma.CampaignUncheckedCreateNestedManyWithoutOrganizationInput
   templates?: Prisma.TemplateUncheckedCreateNestedManyWithoutOrganizationInput
   workflows?: Prisma.WorkflowUncheckedCreateNestedManyWithoutOrganizationInput
+  automationExecutions?: Prisma.AutomationExecutionUncheckedCreateNestedManyWithoutOrganizationInput
   forms?: Prisma.HostedFormUncheckedCreateNestedManyWithoutOrganizationInput
   notifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutOrganizationInput
   auditLogs?: Prisma.AuditLogUncheckedCreateNestedManyWithoutOrganizationInput
   supportTickets?: Prisma.SupportTicketUncheckedCreateNestedManyWithoutOrganizationInput
   webhookEvents?: Prisma.WebhookEventUncheckedCreateNestedManyWithoutOrganizationInput
+  inboundMessageReceipts?: Prisma.InboundMessageReceiptUncheckedCreateNestedManyWithoutOrganizationInput
   quickReplies?: Prisma.QuickReplyUncheckedCreateNestedManyWithoutOrganizationInput
   inboxSettings?: Prisma.InboxSettingsUncheckedCreateNestedOneWithoutOrganizationInput
   apiKeys?: Prisma.ApiKeyUncheckedCreateNestedManyWithoutOrganizationInput
@@ -9222,6 +10196,7 @@ export type OrganizationUpdateWithoutWalletTransactionsInput = {
   country?: Prisma.StringFieldUpdateOperationsInput | string
   timezone?: Prisma.StringFieldUpdateOperationsInput | string
   currency?: Prisma.StringFieldUpdateOperationsInput | string
+  locale?: Prisma.StringFieldUpdateOperationsInput | string
   gstin?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   state?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   billingAddress?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -9256,11 +10231,13 @@ export type OrganizationUpdateWithoutWalletTransactionsInput = {
   campaigns?: Prisma.CampaignUpdateManyWithoutOrganizationNestedInput
   templates?: Prisma.TemplateUpdateManyWithoutOrganizationNestedInput
   workflows?: Prisma.WorkflowUpdateManyWithoutOrganizationNestedInput
+  automationExecutions?: Prisma.AutomationExecutionUpdateManyWithoutOrganizationNestedInput
   forms?: Prisma.HostedFormUpdateManyWithoutOrganizationNestedInput
   notifications?: Prisma.NotificationUpdateManyWithoutOrganizationNestedInput
   auditLogs?: Prisma.AuditLogUpdateManyWithoutOrganizationNestedInput
   supportTickets?: Prisma.SupportTicketUpdateManyWithoutOrganizationNestedInput
   webhookEvents?: Prisma.WebhookEventUpdateManyWithoutOrganizationNestedInput
+  inboundMessageReceipts?: Prisma.InboundMessageReceiptUpdateManyWithoutOrganizationNestedInput
   quickReplies?: Prisma.QuickReplyUpdateManyWithoutOrganizationNestedInput
   inboxSettings?: Prisma.InboxSettingsUpdateOneWithoutOrganizationNestedInput
   apiKeys?: Prisma.ApiKeyUpdateManyWithoutOrganizationNestedInput
@@ -9289,6 +10266,7 @@ export type OrganizationUncheckedUpdateWithoutWalletTransactionsInput = {
   country?: Prisma.StringFieldUpdateOperationsInput | string
   timezone?: Prisma.StringFieldUpdateOperationsInput | string
   currency?: Prisma.StringFieldUpdateOperationsInput | string
+  locale?: Prisma.StringFieldUpdateOperationsInput | string
   gstin?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   state?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   billingAddress?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -9323,11 +10301,13 @@ export type OrganizationUncheckedUpdateWithoutWalletTransactionsInput = {
   campaigns?: Prisma.CampaignUncheckedUpdateManyWithoutOrganizationNestedInput
   templates?: Prisma.TemplateUncheckedUpdateManyWithoutOrganizationNestedInput
   workflows?: Prisma.WorkflowUncheckedUpdateManyWithoutOrganizationNestedInput
+  automationExecutions?: Prisma.AutomationExecutionUncheckedUpdateManyWithoutOrganizationNestedInput
   forms?: Prisma.HostedFormUncheckedUpdateManyWithoutOrganizationNestedInput
   notifications?: Prisma.NotificationUncheckedUpdateManyWithoutOrganizationNestedInput
   auditLogs?: Prisma.AuditLogUncheckedUpdateManyWithoutOrganizationNestedInput
   supportTickets?: Prisma.SupportTicketUncheckedUpdateManyWithoutOrganizationNestedInput
   webhookEvents?: Prisma.WebhookEventUncheckedUpdateManyWithoutOrganizationNestedInput
+  inboundMessageReceipts?: Prisma.InboundMessageReceiptUncheckedUpdateManyWithoutOrganizationNestedInput
   quickReplies?: Prisma.QuickReplyUncheckedUpdateManyWithoutOrganizationNestedInput
   inboxSettings?: Prisma.InboxSettingsUncheckedUpdateOneWithoutOrganizationNestedInput
   apiKeys?: Prisma.ApiKeyUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -9356,6 +10336,7 @@ export type OrganizationCreateWithoutOrdersInput = {
   country?: string
   timezone?: string
   currency?: string
+  locale?: string
   gstin?: string | null
   state?: string | null
   billingAddress?: string | null
@@ -9390,11 +10371,13 @@ export type OrganizationCreateWithoutOrdersInput = {
   campaigns?: Prisma.CampaignCreateNestedManyWithoutOrganizationInput
   templates?: Prisma.TemplateCreateNestedManyWithoutOrganizationInput
   workflows?: Prisma.WorkflowCreateNestedManyWithoutOrganizationInput
+  automationExecutions?: Prisma.AutomationExecutionCreateNestedManyWithoutOrganizationInput
   forms?: Prisma.HostedFormCreateNestedManyWithoutOrganizationInput
   notifications?: Prisma.NotificationCreateNestedManyWithoutOrganizationInput
   auditLogs?: Prisma.AuditLogCreateNestedManyWithoutOrganizationInput
   supportTickets?: Prisma.SupportTicketCreateNestedManyWithoutOrganizationInput
   webhookEvents?: Prisma.WebhookEventCreateNestedManyWithoutOrganizationInput
+  inboundMessageReceipts?: Prisma.InboundMessageReceiptCreateNestedManyWithoutOrganizationInput
   quickReplies?: Prisma.QuickReplyCreateNestedManyWithoutOrganizationInput
   inboxSettings?: Prisma.InboxSettingsCreateNestedOneWithoutOrganizationInput
   apiKeys?: Prisma.ApiKeyCreateNestedManyWithoutOrganizationInput
@@ -9423,6 +10406,7 @@ export type OrganizationUncheckedCreateWithoutOrdersInput = {
   country?: string
   timezone?: string
   currency?: string
+  locale?: string
   gstin?: string | null
   state?: string | null
   billingAddress?: string | null
@@ -9457,11 +10441,13 @@ export type OrganizationUncheckedCreateWithoutOrdersInput = {
   campaigns?: Prisma.CampaignUncheckedCreateNestedManyWithoutOrganizationInput
   templates?: Prisma.TemplateUncheckedCreateNestedManyWithoutOrganizationInput
   workflows?: Prisma.WorkflowUncheckedCreateNestedManyWithoutOrganizationInput
+  automationExecutions?: Prisma.AutomationExecutionUncheckedCreateNestedManyWithoutOrganizationInput
   forms?: Prisma.HostedFormUncheckedCreateNestedManyWithoutOrganizationInput
   notifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutOrganizationInput
   auditLogs?: Prisma.AuditLogUncheckedCreateNestedManyWithoutOrganizationInput
   supportTickets?: Prisma.SupportTicketUncheckedCreateNestedManyWithoutOrganizationInput
   webhookEvents?: Prisma.WebhookEventUncheckedCreateNestedManyWithoutOrganizationInput
+  inboundMessageReceipts?: Prisma.InboundMessageReceiptUncheckedCreateNestedManyWithoutOrganizationInput
   quickReplies?: Prisma.QuickReplyUncheckedCreateNestedManyWithoutOrganizationInput
   inboxSettings?: Prisma.InboxSettingsUncheckedCreateNestedOneWithoutOrganizationInput
   apiKeys?: Prisma.ApiKeyUncheckedCreateNestedManyWithoutOrganizationInput
@@ -9506,6 +10492,7 @@ export type OrganizationUpdateWithoutOrdersInput = {
   country?: Prisma.StringFieldUpdateOperationsInput | string
   timezone?: Prisma.StringFieldUpdateOperationsInput | string
   currency?: Prisma.StringFieldUpdateOperationsInput | string
+  locale?: Prisma.StringFieldUpdateOperationsInput | string
   gstin?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   state?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   billingAddress?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -9540,11 +10527,13 @@ export type OrganizationUpdateWithoutOrdersInput = {
   campaigns?: Prisma.CampaignUpdateManyWithoutOrganizationNestedInput
   templates?: Prisma.TemplateUpdateManyWithoutOrganizationNestedInput
   workflows?: Prisma.WorkflowUpdateManyWithoutOrganizationNestedInput
+  automationExecutions?: Prisma.AutomationExecutionUpdateManyWithoutOrganizationNestedInput
   forms?: Prisma.HostedFormUpdateManyWithoutOrganizationNestedInput
   notifications?: Prisma.NotificationUpdateManyWithoutOrganizationNestedInput
   auditLogs?: Prisma.AuditLogUpdateManyWithoutOrganizationNestedInput
   supportTickets?: Prisma.SupportTicketUpdateManyWithoutOrganizationNestedInput
   webhookEvents?: Prisma.WebhookEventUpdateManyWithoutOrganizationNestedInput
+  inboundMessageReceipts?: Prisma.InboundMessageReceiptUpdateManyWithoutOrganizationNestedInput
   quickReplies?: Prisma.QuickReplyUpdateManyWithoutOrganizationNestedInput
   inboxSettings?: Prisma.InboxSettingsUpdateOneWithoutOrganizationNestedInput
   apiKeys?: Prisma.ApiKeyUpdateManyWithoutOrganizationNestedInput
@@ -9573,6 +10562,7 @@ export type OrganizationUncheckedUpdateWithoutOrdersInput = {
   country?: Prisma.StringFieldUpdateOperationsInput | string
   timezone?: Prisma.StringFieldUpdateOperationsInput | string
   currency?: Prisma.StringFieldUpdateOperationsInput | string
+  locale?: Prisma.StringFieldUpdateOperationsInput | string
   gstin?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   state?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   billingAddress?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -9607,11 +10597,13 @@ export type OrganizationUncheckedUpdateWithoutOrdersInput = {
   campaigns?: Prisma.CampaignUncheckedUpdateManyWithoutOrganizationNestedInput
   templates?: Prisma.TemplateUncheckedUpdateManyWithoutOrganizationNestedInput
   workflows?: Prisma.WorkflowUncheckedUpdateManyWithoutOrganizationNestedInput
+  automationExecutions?: Prisma.AutomationExecutionUncheckedUpdateManyWithoutOrganizationNestedInput
   forms?: Prisma.HostedFormUncheckedUpdateManyWithoutOrganizationNestedInput
   notifications?: Prisma.NotificationUncheckedUpdateManyWithoutOrganizationNestedInput
   auditLogs?: Prisma.AuditLogUncheckedUpdateManyWithoutOrganizationNestedInput
   supportTickets?: Prisma.SupportTicketUncheckedUpdateManyWithoutOrganizationNestedInput
   webhookEvents?: Prisma.WebhookEventUncheckedUpdateManyWithoutOrganizationNestedInput
+  inboundMessageReceipts?: Prisma.InboundMessageReceiptUncheckedUpdateManyWithoutOrganizationNestedInput
   quickReplies?: Prisma.QuickReplyUncheckedUpdateManyWithoutOrganizationNestedInput
   inboxSettings?: Prisma.InboxSettingsUncheckedUpdateOneWithoutOrganizationNestedInput
   apiKeys?: Prisma.ApiKeyUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -9640,6 +10632,7 @@ export type OrganizationCreateWithoutIntegrationsInput = {
   country?: string
   timezone?: string
   currency?: string
+  locale?: string
   gstin?: string | null
   state?: string | null
   billingAddress?: string | null
@@ -9674,11 +10667,13 @@ export type OrganizationCreateWithoutIntegrationsInput = {
   campaigns?: Prisma.CampaignCreateNestedManyWithoutOrganizationInput
   templates?: Prisma.TemplateCreateNestedManyWithoutOrganizationInput
   workflows?: Prisma.WorkflowCreateNestedManyWithoutOrganizationInput
+  automationExecutions?: Prisma.AutomationExecutionCreateNestedManyWithoutOrganizationInput
   forms?: Prisma.HostedFormCreateNestedManyWithoutOrganizationInput
   notifications?: Prisma.NotificationCreateNestedManyWithoutOrganizationInput
   auditLogs?: Prisma.AuditLogCreateNestedManyWithoutOrganizationInput
   supportTickets?: Prisma.SupportTicketCreateNestedManyWithoutOrganizationInput
   webhookEvents?: Prisma.WebhookEventCreateNestedManyWithoutOrganizationInput
+  inboundMessageReceipts?: Prisma.InboundMessageReceiptCreateNestedManyWithoutOrganizationInput
   quickReplies?: Prisma.QuickReplyCreateNestedManyWithoutOrganizationInput
   inboxSettings?: Prisma.InboxSettingsCreateNestedOneWithoutOrganizationInput
   apiKeys?: Prisma.ApiKeyCreateNestedManyWithoutOrganizationInput
@@ -9707,6 +10702,7 @@ export type OrganizationUncheckedCreateWithoutIntegrationsInput = {
   country?: string
   timezone?: string
   currency?: string
+  locale?: string
   gstin?: string | null
   state?: string | null
   billingAddress?: string | null
@@ -9741,11 +10737,13 @@ export type OrganizationUncheckedCreateWithoutIntegrationsInput = {
   campaigns?: Prisma.CampaignUncheckedCreateNestedManyWithoutOrganizationInput
   templates?: Prisma.TemplateUncheckedCreateNestedManyWithoutOrganizationInput
   workflows?: Prisma.WorkflowUncheckedCreateNestedManyWithoutOrganizationInput
+  automationExecutions?: Prisma.AutomationExecutionUncheckedCreateNestedManyWithoutOrganizationInput
   forms?: Prisma.HostedFormUncheckedCreateNestedManyWithoutOrganizationInput
   notifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutOrganizationInput
   auditLogs?: Prisma.AuditLogUncheckedCreateNestedManyWithoutOrganizationInput
   supportTickets?: Prisma.SupportTicketUncheckedCreateNestedManyWithoutOrganizationInput
   webhookEvents?: Prisma.WebhookEventUncheckedCreateNestedManyWithoutOrganizationInput
+  inboundMessageReceipts?: Prisma.InboundMessageReceiptUncheckedCreateNestedManyWithoutOrganizationInput
   quickReplies?: Prisma.QuickReplyUncheckedCreateNestedManyWithoutOrganizationInput
   inboxSettings?: Prisma.InboxSettingsUncheckedCreateNestedOneWithoutOrganizationInput
   apiKeys?: Prisma.ApiKeyUncheckedCreateNestedManyWithoutOrganizationInput
@@ -9790,6 +10788,7 @@ export type OrganizationUpdateWithoutIntegrationsInput = {
   country?: Prisma.StringFieldUpdateOperationsInput | string
   timezone?: Prisma.StringFieldUpdateOperationsInput | string
   currency?: Prisma.StringFieldUpdateOperationsInput | string
+  locale?: Prisma.StringFieldUpdateOperationsInput | string
   gstin?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   state?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   billingAddress?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -9824,11 +10823,13 @@ export type OrganizationUpdateWithoutIntegrationsInput = {
   campaigns?: Prisma.CampaignUpdateManyWithoutOrganizationNestedInput
   templates?: Prisma.TemplateUpdateManyWithoutOrganizationNestedInput
   workflows?: Prisma.WorkflowUpdateManyWithoutOrganizationNestedInput
+  automationExecutions?: Prisma.AutomationExecutionUpdateManyWithoutOrganizationNestedInput
   forms?: Prisma.HostedFormUpdateManyWithoutOrganizationNestedInput
   notifications?: Prisma.NotificationUpdateManyWithoutOrganizationNestedInput
   auditLogs?: Prisma.AuditLogUpdateManyWithoutOrganizationNestedInput
   supportTickets?: Prisma.SupportTicketUpdateManyWithoutOrganizationNestedInput
   webhookEvents?: Prisma.WebhookEventUpdateManyWithoutOrganizationNestedInput
+  inboundMessageReceipts?: Prisma.InboundMessageReceiptUpdateManyWithoutOrganizationNestedInput
   quickReplies?: Prisma.QuickReplyUpdateManyWithoutOrganizationNestedInput
   inboxSettings?: Prisma.InboxSettingsUpdateOneWithoutOrganizationNestedInput
   apiKeys?: Prisma.ApiKeyUpdateManyWithoutOrganizationNestedInput
@@ -9857,6 +10858,7 @@ export type OrganizationUncheckedUpdateWithoutIntegrationsInput = {
   country?: Prisma.StringFieldUpdateOperationsInput | string
   timezone?: Prisma.StringFieldUpdateOperationsInput | string
   currency?: Prisma.StringFieldUpdateOperationsInput | string
+  locale?: Prisma.StringFieldUpdateOperationsInput | string
   gstin?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   state?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   billingAddress?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -9891,11 +10893,13 @@ export type OrganizationUncheckedUpdateWithoutIntegrationsInput = {
   campaigns?: Prisma.CampaignUncheckedUpdateManyWithoutOrganizationNestedInput
   templates?: Prisma.TemplateUncheckedUpdateManyWithoutOrganizationNestedInput
   workflows?: Prisma.WorkflowUncheckedUpdateManyWithoutOrganizationNestedInput
+  automationExecutions?: Prisma.AutomationExecutionUncheckedUpdateManyWithoutOrganizationNestedInput
   forms?: Prisma.HostedFormUncheckedUpdateManyWithoutOrganizationNestedInput
   notifications?: Prisma.NotificationUncheckedUpdateManyWithoutOrganizationNestedInput
   auditLogs?: Prisma.AuditLogUncheckedUpdateManyWithoutOrganizationNestedInput
   supportTickets?: Prisma.SupportTicketUncheckedUpdateManyWithoutOrganizationNestedInput
   webhookEvents?: Prisma.WebhookEventUncheckedUpdateManyWithoutOrganizationNestedInput
+  inboundMessageReceipts?: Prisma.InboundMessageReceiptUncheckedUpdateManyWithoutOrganizationNestedInput
   quickReplies?: Prisma.QuickReplyUncheckedUpdateManyWithoutOrganizationNestedInput
   inboxSettings?: Prisma.InboxSettingsUncheckedUpdateOneWithoutOrganizationNestedInput
   apiKeys?: Prisma.ApiKeyUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -9924,6 +10928,7 @@ export type OrganizationCreateWithoutInstagramAccountsInput = {
   country?: string
   timezone?: string
   currency?: string
+  locale?: string
   gstin?: string | null
   state?: string | null
   billingAddress?: string | null
@@ -9958,11 +10963,13 @@ export type OrganizationCreateWithoutInstagramAccountsInput = {
   campaigns?: Prisma.CampaignCreateNestedManyWithoutOrganizationInput
   templates?: Prisma.TemplateCreateNestedManyWithoutOrganizationInput
   workflows?: Prisma.WorkflowCreateNestedManyWithoutOrganizationInput
+  automationExecutions?: Prisma.AutomationExecutionCreateNestedManyWithoutOrganizationInput
   forms?: Prisma.HostedFormCreateNestedManyWithoutOrganizationInput
   notifications?: Prisma.NotificationCreateNestedManyWithoutOrganizationInput
   auditLogs?: Prisma.AuditLogCreateNestedManyWithoutOrganizationInput
   supportTickets?: Prisma.SupportTicketCreateNestedManyWithoutOrganizationInput
   webhookEvents?: Prisma.WebhookEventCreateNestedManyWithoutOrganizationInput
+  inboundMessageReceipts?: Prisma.InboundMessageReceiptCreateNestedManyWithoutOrganizationInput
   quickReplies?: Prisma.QuickReplyCreateNestedManyWithoutOrganizationInput
   inboxSettings?: Prisma.InboxSettingsCreateNestedOneWithoutOrganizationInput
   apiKeys?: Prisma.ApiKeyCreateNestedManyWithoutOrganizationInput
@@ -9991,6 +10998,7 @@ export type OrganizationUncheckedCreateWithoutInstagramAccountsInput = {
   country?: string
   timezone?: string
   currency?: string
+  locale?: string
   gstin?: string | null
   state?: string | null
   billingAddress?: string | null
@@ -10025,11 +11033,13 @@ export type OrganizationUncheckedCreateWithoutInstagramAccountsInput = {
   campaigns?: Prisma.CampaignUncheckedCreateNestedManyWithoutOrganizationInput
   templates?: Prisma.TemplateUncheckedCreateNestedManyWithoutOrganizationInput
   workflows?: Prisma.WorkflowUncheckedCreateNestedManyWithoutOrganizationInput
+  automationExecutions?: Prisma.AutomationExecutionUncheckedCreateNestedManyWithoutOrganizationInput
   forms?: Prisma.HostedFormUncheckedCreateNestedManyWithoutOrganizationInput
   notifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutOrganizationInput
   auditLogs?: Prisma.AuditLogUncheckedCreateNestedManyWithoutOrganizationInput
   supportTickets?: Prisma.SupportTicketUncheckedCreateNestedManyWithoutOrganizationInput
   webhookEvents?: Prisma.WebhookEventUncheckedCreateNestedManyWithoutOrganizationInput
+  inboundMessageReceipts?: Prisma.InboundMessageReceiptUncheckedCreateNestedManyWithoutOrganizationInput
   quickReplies?: Prisma.QuickReplyUncheckedCreateNestedManyWithoutOrganizationInput
   inboxSettings?: Prisma.InboxSettingsUncheckedCreateNestedOneWithoutOrganizationInput
   apiKeys?: Prisma.ApiKeyUncheckedCreateNestedManyWithoutOrganizationInput
@@ -10074,6 +11084,7 @@ export type OrganizationUpdateWithoutInstagramAccountsInput = {
   country?: Prisma.StringFieldUpdateOperationsInput | string
   timezone?: Prisma.StringFieldUpdateOperationsInput | string
   currency?: Prisma.StringFieldUpdateOperationsInput | string
+  locale?: Prisma.StringFieldUpdateOperationsInput | string
   gstin?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   state?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   billingAddress?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -10108,11 +11119,13 @@ export type OrganizationUpdateWithoutInstagramAccountsInput = {
   campaigns?: Prisma.CampaignUpdateManyWithoutOrganizationNestedInput
   templates?: Prisma.TemplateUpdateManyWithoutOrganizationNestedInput
   workflows?: Prisma.WorkflowUpdateManyWithoutOrganizationNestedInput
+  automationExecutions?: Prisma.AutomationExecutionUpdateManyWithoutOrganizationNestedInput
   forms?: Prisma.HostedFormUpdateManyWithoutOrganizationNestedInput
   notifications?: Prisma.NotificationUpdateManyWithoutOrganizationNestedInput
   auditLogs?: Prisma.AuditLogUpdateManyWithoutOrganizationNestedInput
   supportTickets?: Prisma.SupportTicketUpdateManyWithoutOrganizationNestedInput
   webhookEvents?: Prisma.WebhookEventUpdateManyWithoutOrganizationNestedInput
+  inboundMessageReceipts?: Prisma.InboundMessageReceiptUpdateManyWithoutOrganizationNestedInput
   quickReplies?: Prisma.QuickReplyUpdateManyWithoutOrganizationNestedInput
   inboxSettings?: Prisma.InboxSettingsUpdateOneWithoutOrganizationNestedInput
   apiKeys?: Prisma.ApiKeyUpdateManyWithoutOrganizationNestedInput
@@ -10141,6 +11154,7 @@ export type OrganizationUncheckedUpdateWithoutInstagramAccountsInput = {
   country?: Prisma.StringFieldUpdateOperationsInput | string
   timezone?: Prisma.StringFieldUpdateOperationsInput | string
   currency?: Prisma.StringFieldUpdateOperationsInput | string
+  locale?: Prisma.StringFieldUpdateOperationsInput | string
   gstin?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   state?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   billingAddress?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -10175,11 +11189,13 @@ export type OrganizationUncheckedUpdateWithoutInstagramAccountsInput = {
   campaigns?: Prisma.CampaignUncheckedUpdateManyWithoutOrganizationNestedInput
   templates?: Prisma.TemplateUncheckedUpdateManyWithoutOrganizationNestedInput
   workflows?: Prisma.WorkflowUncheckedUpdateManyWithoutOrganizationNestedInput
+  automationExecutions?: Prisma.AutomationExecutionUncheckedUpdateManyWithoutOrganizationNestedInput
   forms?: Prisma.HostedFormUncheckedUpdateManyWithoutOrganizationNestedInput
   notifications?: Prisma.NotificationUncheckedUpdateManyWithoutOrganizationNestedInput
   auditLogs?: Prisma.AuditLogUncheckedUpdateManyWithoutOrganizationNestedInput
   supportTickets?: Prisma.SupportTicketUncheckedUpdateManyWithoutOrganizationNestedInput
   webhookEvents?: Prisma.WebhookEventUncheckedUpdateManyWithoutOrganizationNestedInput
+  inboundMessageReceipts?: Prisma.InboundMessageReceiptUncheckedUpdateManyWithoutOrganizationNestedInput
   quickReplies?: Prisma.QuickReplyUncheckedUpdateManyWithoutOrganizationNestedInput
   inboxSettings?: Prisma.InboxSettingsUncheckedUpdateOneWithoutOrganizationNestedInput
   apiKeys?: Prisma.ApiKeyUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -10208,6 +11224,7 @@ export type OrganizationCreateWithoutTrackedLinksInput = {
   country?: string
   timezone?: string
   currency?: string
+  locale?: string
   gstin?: string | null
   state?: string | null
   billingAddress?: string | null
@@ -10242,11 +11259,13 @@ export type OrganizationCreateWithoutTrackedLinksInput = {
   campaigns?: Prisma.CampaignCreateNestedManyWithoutOrganizationInput
   templates?: Prisma.TemplateCreateNestedManyWithoutOrganizationInput
   workflows?: Prisma.WorkflowCreateNestedManyWithoutOrganizationInput
+  automationExecutions?: Prisma.AutomationExecutionCreateNestedManyWithoutOrganizationInput
   forms?: Prisma.HostedFormCreateNestedManyWithoutOrganizationInput
   notifications?: Prisma.NotificationCreateNestedManyWithoutOrganizationInput
   auditLogs?: Prisma.AuditLogCreateNestedManyWithoutOrganizationInput
   supportTickets?: Prisma.SupportTicketCreateNestedManyWithoutOrganizationInput
   webhookEvents?: Prisma.WebhookEventCreateNestedManyWithoutOrganizationInput
+  inboundMessageReceipts?: Prisma.InboundMessageReceiptCreateNestedManyWithoutOrganizationInput
   quickReplies?: Prisma.QuickReplyCreateNestedManyWithoutOrganizationInput
   inboxSettings?: Prisma.InboxSettingsCreateNestedOneWithoutOrganizationInput
   apiKeys?: Prisma.ApiKeyCreateNestedManyWithoutOrganizationInput
@@ -10275,6 +11294,7 @@ export type OrganizationUncheckedCreateWithoutTrackedLinksInput = {
   country?: string
   timezone?: string
   currency?: string
+  locale?: string
   gstin?: string | null
   state?: string | null
   billingAddress?: string | null
@@ -10309,11 +11329,13 @@ export type OrganizationUncheckedCreateWithoutTrackedLinksInput = {
   campaigns?: Prisma.CampaignUncheckedCreateNestedManyWithoutOrganizationInput
   templates?: Prisma.TemplateUncheckedCreateNestedManyWithoutOrganizationInput
   workflows?: Prisma.WorkflowUncheckedCreateNestedManyWithoutOrganizationInput
+  automationExecutions?: Prisma.AutomationExecutionUncheckedCreateNestedManyWithoutOrganizationInput
   forms?: Prisma.HostedFormUncheckedCreateNestedManyWithoutOrganizationInput
   notifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutOrganizationInput
   auditLogs?: Prisma.AuditLogUncheckedCreateNestedManyWithoutOrganizationInput
   supportTickets?: Prisma.SupportTicketUncheckedCreateNestedManyWithoutOrganizationInput
   webhookEvents?: Prisma.WebhookEventUncheckedCreateNestedManyWithoutOrganizationInput
+  inboundMessageReceipts?: Prisma.InboundMessageReceiptUncheckedCreateNestedManyWithoutOrganizationInput
   quickReplies?: Prisma.QuickReplyUncheckedCreateNestedManyWithoutOrganizationInput
   inboxSettings?: Prisma.InboxSettingsUncheckedCreateNestedOneWithoutOrganizationInput
   apiKeys?: Prisma.ApiKeyUncheckedCreateNestedManyWithoutOrganizationInput
@@ -10358,6 +11380,7 @@ export type OrganizationUpdateWithoutTrackedLinksInput = {
   country?: Prisma.StringFieldUpdateOperationsInput | string
   timezone?: Prisma.StringFieldUpdateOperationsInput | string
   currency?: Prisma.StringFieldUpdateOperationsInput | string
+  locale?: Prisma.StringFieldUpdateOperationsInput | string
   gstin?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   state?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   billingAddress?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -10392,11 +11415,13 @@ export type OrganizationUpdateWithoutTrackedLinksInput = {
   campaigns?: Prisma.CampaignUpdateManyWithoutOrganizationNestedInput
   templates?: Prisma.TemplateUpdateManyWithoutOrganizationNestedInput
   workflows?: Prisma.WorkflowUpdateManyWithoutOrganizationNestedInput
+  automationExecutions?: Prisma.AutomationExecutionUpdateManyWithoutOrganizationNestedInput
   forms?: Prisma.HostedFormUpdateManyWithoutOrganizationNestedInput
   notifications?: Prisma.NotificationUpdateManyWithoutOrganizationNestedInput
   auditLogs?: Prisma.AuditLogUpdateManyWithoutOrganizationNestedInput
   supportTickets?: Prisma.SupportTicketUpdateManyWithoutOrganizationNestedInput
   webhookEvents?: Prisma.WebhookEventUpdateManyWithoutOrganizationNestedInput
+  inboundMessageReceipts?: Prisma.InboundMessageReceiptUpdateManyWithoutOrganizationNestedInput
   quickReplies?: Prisma.QuickReplyUpdateManyWithoutOrganizationNestedInput
   inboxSettings?: Prisma.InboxSettingsUpdateOneWithoutOrganizationNestedInput
   apiKeys?: Prisma.ApiKeyUpdateManyWithoutOrganizationNestedInput
@@ -10425,6 +11450,7 @@ export type OrganizationUncheckedUpdateWithoutTrackedLinksInput = {
   country?: Prisma.StringFieldUpdateOperationsInput | string
   timezone?: Prisma.StringFieldUpdateOperationsInput | string
   currency?: Prisma.StringFieldUpdateOperationsInput | string
+  locale?: Prisma.StringFieldUpdateOperationsInput | string
   gstin?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   state?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   billingAddress?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -10459,11 +11485,13 @@ export type OrganizationUncheckedUpdateWithoutTrackedLinksInput = {
   campaigns?: Prisma.CampaignUncheckedUpdateManyWithoutOrganizationNestedInput
   templates?: Prisma.TemplateUncheckedUpdateManyWithoutOrganizationNestedInput
   workflows?: Prisma.WorkflowUncheckedUpdateManyWithoutOrganizationNestedInput
+  automationExecutions?: Prisma.AutomationExecutionUncheckedUpdateManyWithoutOrganizationNestedInput
   forms?: Prisma.HostedFormUncheckedUpdateManyWithoutOrganizationNestedInput
   notifications?: Prisma.NotificationUncheckedUpdateManyWithoutOrganizationNestedInput
   auditLogs?: Prisma.AuditLogUncheckedUpdateManyWithoutOrganizationNestedInput
   supportTickets?: Prisma.SupportTicketUncheckedUpdateManyWithoutOrganizationNestedInput
   webhookEvents?: Prisma.WebhookEventUncheckedUpdateManyWithoutOrganizationNestedInput
+  inboundMessageReceipts?: Prisma.InboundMessageReceiptUncheckedUpdateManyWithoutOrganizationNestedInput
   quickReplies?: Prisma.QuickReplyUncheckedUpdateManyWithoutOrganizationNestedInput
   inboxSettings?: Prisma.InboxSettingsUncheckedUpdateOneWithoutOrganizationNestedInput
   apiKeys?: Prisma.ApiKeyUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -10492,6 +11520,7 @@ export type OrganizationCreateWithoutInvitationsInput = {
   country?: string
   timezone?: string
   currency?: string
+  locale?: string
   gstin?: string | null
   state?: string | null
   billingAddress?: string | null
@@ -10526,11 +11555,13 @@ export type OrganizationCreateWithoutInvitationsInput = {
   campaigns?: Prisma.CampaignCreateNestedManyWithoutOrganizationInput
   templates?: Prisma.TemplateCreateNestedManyWithoutOrganizationInput
   workflows?: Prisma.WorkflowCreateNestedManyWithoutOrganizationInput
+  automationExecutions?: Prisma.AutomationExecutionCreateNestedManyWithoutOrganizationInput
   forms?: Prisma.HostedFormCreateNestedManyWithoutOrganizationInput
   notifications?: Prisma.NotificationCreateNestedManyWithoutOrganizationInput
   auditLogs?: Prisma.AuditLogCreateNestedManyWithoutOrganizationInput
   supportTickets?: Prisma.SupportTicketCreateNestedManyWithoutOrganizationInput
   webhookEvents?: Prisma.WebhookEventCreateNestedManyWithoutOrganizationInput
+  inboundMessageReceipts?: Prisma.InboundMessageReceiptCreateNestedManyWithoutOrganizationInput
   quickReplies?: Prisma.QuickReplyCreateNestedManyWithoutOrganizationInput
   inboxSettings?: Prisma.InboxSettingsCreateNestedOneWithoutOrganizationInput
   apiKeys?: Prisma.ApiKeyCreateNestedManyWithoutOrganizationInput
@@ -10559,6 +11590,7 @@ export type OrganizationUncheckedCreateWithoutInvitationsInput = {
   country?: string
   timezone?: string
   currency?: string
+  locale?: string
   gstin?: string | null
   state?: string | null
   billingAddress?: string | null
@@ -10593,11 +11625,13 @@ export type OrganizationUncheckedCreateWithoutInvitationsInput = {
   campaigns?: Prisma.CampaignUncheckedCreateNestedManyWithoutOrganizationInput
   templates?: Prisma.TemplateUncheckedCreateNestedManyWithoutOrganizationInput
   workflows?: Prisma.WorkflowUncheckedCreateNestedManyWithoutOrganizationInput
+  automationExecutions?: Prisma.AutomationExecutionUncheckedCreateNestedManyWithoutOrganizationInput
   forms?: Prisma.HostedFormUncheckedCreateNestedManyWithoutOrganizationInput
   notifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutOrganizationInput
   auditLogs?: Prisma.AuditLogUncheckedCreateNestedManyWithoutOrganizationInput
   supportTickets?: Prisma.SupportTicketUncheckedCreateNestedManyWithoutOrganizationInput
   webhookEvents?: Prisma.WebhookEventUncheckedCreateNestedManyWithoutOrganizationInput
+  inboundMessageReceipts?: Prisma.InboundMessageReceiptUncheckedCreateNestedManyWithoutOrganizationInput
   quickReplies?: Prisma.QuickReplyUncheckedCreateNestedManyWithoutOrganizationInput
   inboxSettings?: Prisma.InboxSettingsUncheckedCreateNestedOneWithoutOrganizationInput
   apiKeys?: Prisma.ApiKeyUncheckedCreateNestedManyWithoutOrganizationInput
@@ -10642,6 +11676,7 @@ export type OrganizationUpdateWithoutInvitationsInput = {
   country?: Prisma.StringFieldUpdateOperationsInput | string
   timezone?: Prisma.StringFieldUpdateOperationsInput | string
   currency?: Prisma.StringFieldUpdateOperationsInput | string
+  locale?: Prisma.StringFieldUpdateOperationsInput | string
   gstin?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   state?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   billingAddress?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -10676,11 +11711,13 @@ export type OrganizationUpdateWithoutInvitationsInput = {
   campaigns?: Prisma.CampaignUpdateManyWithoutOrganizationNestedInput
   templates?: Prisma.TemplateUpdateManyWithoutOrganizationNestedInput
   workflows?: Prisma.WorkflowUpdateManyWithoutOrganizationNestedInput
+  automationExecutions?: Prisma.AutomationExecutionUpdateManyWithoutOrganizationNestedInput
   forms?: Prisma.HostedFormUpdateManyWithoutOrganizationNestedInput
   notifications?: Prisma.NotificationUpdateManyWithoutOrganizationNestedInput
   auditLogs?: Prisma.AuditLogUpdateManyWithoutOrganizationNestedInput
   supportTickets?: Prisma.SupportTicketUpdateManyWithoutOrganizationNestedInput
   webhookEvents?: Prisma.WebhookEventUpdateManyWithoutOrganizationNestedInput
+  inboundMessageReceipts?: Prisma.InboundMessageReceiptUpdateManyWithoutOrganizationNestedInput
   quickReplies?: Prisma.QuickReplyUpdateManyWithoutOrganizationNestedInput
   inboxSettings?: Prisma.InboxSettingsUpdateOneWithoutOrganizationNestedInput
   apiKeys?: Prisma.ApiKeyUpdateManyWithoutOrganizationNestedInput
@@ -10709,6 +11746,7 @@ export type OrganizationUncheckedUpdateWithoutInvitationsInput = {
   country?: Prisma.StringFieldUpdateOperationsInput | string
   timezone?: Prisma.StringFieldUpdateOperationsInput | string
   currency?: Prisma.StringFieldUpdateOperationsInput | string
+  locale?: Prisma.StringFieldUpdateOperationsInput | string
   gstin?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   state?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   billingAddress?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -10743,11 +11781,13 @@ export type OrganizationUncheckedUpdateWithoutInvitationsInput = {
   campaigns?: Prisma.CampaignUncheckedUpdateManyWithoutOrganizationNestedInput
   templates?: Prisma.TemplateUncheckedUpdateManyWithoutOrganizationNestedInput
   workflows?: Prisma.WorkflowUncheckedUpdateManyWithoutOrganizationNestedInput
+  automationExecutions?: Prisma.AutomationExecutionUncheckedUpdateManyWithoutOrganizationNestedInput
   forms?: Prisma.HostedFormUncheckedUpdateManyWithoutOrganizationNestedInput
   notifications?: Prisma.NotificationUncheckedUpdateManyWithoutOrganizationNestedInput
   auditLogs?: Prisma.AuditLogUncheckedUpdateManyWithoutOrganizationNestedInput
   supportTickets?: Prisma.SupportTicketUncheckedUpdateManyWithoutOrganizationNestedInput
   webhookEvents?: Prisma.WebhookEventUncheckedUpdateManyWithoutOrganizationNestedInput
+  inboundMessageReceipts?: Prisma.InboundMessageReceiptUncheckedUpdateManyWithoutOrganizationNestedInput
   quickReplies?: Prisma.QuickReplyUncheckedUpdateManyWithoutOrganizationNestedInput
   inboxSettings?: Prisma.InboxSettingsUncheckedUpdateOneWithoutOrganizationNestedInput
   apiKeys?: Prisma.ApiKeyUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -10776,6 +11816,7 @@ export type OrganizationCreateWithoutPaymentAccountsInput = {
   country?: string
   timezone?: string
   currency?: string
+  locale?: string
   gstin?: string | null
   state?: string | null
   billingAddress?: string | null
@@ -10809,11 +11850,13 @@ export type OrganizationCreateWithoutPaymentAccountsInput = {
   campaigns?: Prisma.CampaignCreateNestedManyWithoutOrganizationInput
   templates?: Prisma.TemplateCreateNestedManyWithoutOrganizationInput
   workflows?: Prisma.WorkflowCreateNestedManyWithoutOrganizationInput
+  automationExecutions?: Prisma.AutomationExecutionCreateNestedManyWithoutOrganizationInput
   forms?: Prisma.HostedFormCreateNestedManyWithoutOrganizationInput
   notifications?: Prisma.NotificationCreateNestedManyWithoutOrganizationInput
   auditLogs?: Prisma.AuditLogCreateNestedManyWithoutOrganizationInput
   supportTickets?: Prisma.SupportTicketCreateNestedManyWithoutOrganizationInput
   webhookEvents?: Prisma.WebhookEventCreateNestedManyWithoutOrganizationInput
+  inboundMessageReceipts?: Prisma.InboundMessageReceiptCreateNestedManyWithoutOrganizationInput
   quickReplies?: Prisma.QuickReplyCreateNestedManyWithoutOrganizationInput
   inboxSettings?: Prisma.InboxSettingsCreateNestedOneWithoutOrganizationInput
   apiKeys?: Prisma.ApiKeyCreateNestedManyWithoutOrganizationInput
@@ -10843,6 +11886,7 @@ export type OrganizationUncheckedCreateWithoutPaymentAccountsInput = {
   country?: string
   timezone?: string
   currency?: string
+  locale?: string
   gstin?: string | null
   state?: string | null
   billingAddress?: string | null
@@ -10876,11 +11920,13 @@ export type OrganizationUncheckedCreateWithoutPaymentAccountsInput = {
   campaigns?: Prisma.CampaignUncheckedCreateNestedManyWithoutOrganizationInput
   templates?: Prisma.TemplateUncheckedCreateNestedManyWithoutOrganizationInput
   workflows?: Prisma.WorkflowUncheckedCreateNestedManyWithoutOrganizationInput
+  automationExecutions?: Prisma.AutomationExecutionUncheckedCreateNestedManyWithoutOrganizationInput
   forms?: Prisma.HostedFormUncheckedCreateNestedManyWithoutOrganizationInput
   notifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutOrganizationInput
   auditLogs?: Prisma.AuditLogUncheckedCreateNestedManyWithoutOrganizationInput
   supportTickets?: Prisma.SupportTicketUncheckedCreateNestedManyWithoutOrganizationInput
   webhookEvents?: Prisma.WebhookEventUncheckedCreateNestedManyWithoutOrganizationInput
+  inboundMessageReceipts?: Prisma.InboundMessageReceiptUncheckedCreateNestedManyWithoutOrganizationInput
   quickReplies?: Prisma.QuickReplyUncheckedCreateNestedManyWithoutOrganizationInput
   inboxSettings?: Prisma.InboxSettingsUncheckedCreateNestedOneWithoutOrganizationInput
   apiKeys?: Prisma.ApiKeyUncheckedCreateNestedManyWithoutOrganizationInput
@@ -10926,6 +11972,7 @@ export type OrganizationUpdateWithoutPaymentAccountsInput = {
   country?: Prisma.StringFieldUpdateOperationsInput | string
   timezone?: Prisma.StringFieldUpdateOperationsInput | string
   currency?: Prisma.StringFieldUpdateOperationsInput | string
+  locale?: Prisma.StringFieldUpdateOperationsInput | string
   gstin?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   state?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   billingAddress?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -10959,11 +12006,13 @@ export type OrganizationUpdateWithoutPaymentAccountsInput = {
   campaigns?: Prisma.CampaignUpdateManyWithoutOrganizationNestedInput
   templates?: Prisma.TemplateUpdateManyWithoutOrganizationNestedInput
   workflows?: Prisma.WorkflowUpdateManyWithoutOrganizationNestedInput
+  automationExecutions?: Prisma.AutomationExecutionUpdateManyWithoutOrganizationNestedInput
   forms?: Prisma.HostedFormUpdateManyWithoutOrganizationNestedInput
   notifications?: Prisma.NotificationUpdateManyWithoutOrganizationNestedInput
   auditLogs?: Prisma.AuditLogUpdateManyWithoutOrganizationNestedInput
   supportTickets?: Prisma.SupportTicketUpdateManyWithoutOrganizationNestedInput
   webhookEvents?: Prisma.WebhookEventUpdateManyWithoutOrganizationNestedInput
+  inboundMessageReceipts?: Prisma.InboundMessageReceiptUpdateManyWithoutOrganizationNestedInput
   quickReplies?: Prisma.QuickReplyUpdateManyWithoutOrganizationNestedInput
   inboxSettings?: Prisma.InboxSettingsUpdateOneWithoutOrganizationNestedInput
   apiKeys?: Prisma.ApiKeyUpdateManyWithoutOrganizationNestedInput
@@ -10993,6 +12042,7 @@ export type OrganizationUncheckedUpdateWithoutPaymentAccountsInput = {
   country?: Prisma.StringFieldUpdateOperationsInput | string
   timezone?: Prisma.StringFieldUpdateOperationsInput | string
   currency?: Prisma.StringFieldUpdateOperationsInput | string
+  locale?: Prisma.StringFieldUpdateOperationsInput | string
   gstin?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   state?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   billingAddress?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -11026,11 +12076,13 @@ export type OrganizationUncheckedUpdateWithoutPaymentAccountsInput = {
   campaigns?: Prisma.CampaignUncheckedUpdateManyWithoutOrganizationNestedInput
   templates?: Prisma.TemplateUncheckedUpdateManyWithoutOrganizationNestedInput
   workflows?: Prisma.WorkflowUncheckedUpdateManyWithoutOrganizationNestedInput
+  automationExecutions?: Prisma.AutomationExecutionUncheckedUpdateManyWithoutOrganizationNestedInput
   forms?: Prisma.HostedFormUncheckedUpdateManyWithoutOrganizationNestedInput
   notifications?: Prisma.NotificationUncheckedUpdateManyWithoutOrganizationNestedInput
   auditLogs?: Prisma.AuditLogUncheckedUpdateManyWithoutOrganizationNestedInput
   supportTickets?: Prisma.SupportTicketUncheckedUpdateManyWithoutOrganizationNestedInput
   webhookEvents?: Prisma.WebhookEventUncheckedUpdateManyWithoutOrganizationNestedInput
+  inboundMessageReceipts?: Prisma.InboundMessageReceiptUncheckedUpdateManyWithoutOrganizationNestedInput
   quickReplies?: Prisma.QuickReplyUncheckedUpdateManyWithoutOrganizationNestedInput
   inboxSettings?: Prisma.InboxSettingsUncheckedUpdateOneWithoutOrganizationNestedInput
   apiKeys?: Prisma.ApiKeyUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -11060,6 +12112,7 @@ export type OrganizationCreateWithoutCallsInput = {
   country?: string
   timezone?: string
   currency?: string
+  locale?: string
   gstin?: string | null
   state?: string | null
   billingAddress?: string | null
@@ -11093,11 +12146,13 @@ export type OrganizationCreateWithoutCallsInput = {
   campaigns?: Prisma.CampaignCreateNestedManyWithoutOrganizationInput
   templates?: Prisma.TemplateCreateNestedManyWithoutOrganizationInput
   workflows?: Prisma.WorkflowCreateNestedManyWithoutOrganizationInput
+  automationExecutions?: Prisma.AutomationExecutionCreateNestedManyWithoutOrganizationInput
   forms?: Prisma.HostedFormCreateNestedManyWithoutOrganizationInput
   notifications?: Prisma.NotificationCreateNestedManyWithoutOrganizationInput
   auditLogs?: Prisma.AuditLogCreateNestedManyWithoutOrganizationInput
   supportTickets?: Prisma.SupportTicketCreateNestedManyWithoutOrganizationInput
   webhookEvents?: Prisma.WebhookEventCreateNestedManyWithoutOrganizationInput
+  inboundMessageReceipts?: Prisma.InboundMessageReceiptCreateNestedManyWithoutOrganizationInput
   quickReplies?: Prisma.QuickReplyCreateNestedManyWithoutOrganizationInput
   inboxSettings?: Prisma.InboxSettingsCreateNestedOneWithoutOrganizationInput
   apiKeys?: Prisma.ApiKeyCreateNestedManyWithoutOrganizationInput
@@ -11127,6 +12182,7 @@ export type OrganizationUncheckedCreateWithoutCallsInput = {
   country?: string
   timezone?: string
   currency?: string
+  locale?: string
   gstin?: string | null
   state?: string | null
   billingAddress?: string | null
@@ -11160,11 +12216,13 @@ export type OrganizationUncheckedCreateWithoutCallsInput = {
   campaigns?: Prisma.CampaignUncheckedCreateNestedManyWithoutOrganizationInput
   templates?: Prisma.TemplateUncheckedCreateNestedManyWithoutOrganizationInput
   workflows?: Prisma.WorkflowUncheckedCreateNestedManyWithoutOrganizationInput
+  automationExecutions?: Prisma.AutomationExecutionUncheckedCreateNestedManyWithoutOrganizationInput
   forms?: Prisma.HostedFormUncheckedCreateNestedManyWithoutOrganizationInput
   notifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutOrganizationInput
   auditLogs?: Prisma.AuditLogUncheckedCreateNestedManyWithoutOrganizationInput
   supportTickets?: Prisma.SupportTicketUncheckedCreateNestedManyWithoutOrganizationInput
   webhookEvents?: Prisma.WebhookEventUncheckedCreateNestedManyWithoutOrganizationInput
+  inboundMessageReceipts?: Prisma.InboundMessageReceiptUncheckedCreateNestedManyWithoutOrganizationInput
   quickReplies?: Prisma.QuickReplyUncheckedCreateNestedManyWithoutOrganizationInput
   inboxSettings?: Prisma.InboxSettingsUncheckedCreateNestedOneWithoutOrganizationInput
   apiKeys?: Prisma.ApiKeyUncheckedCreateNestedManyWithoutOrganizationInput
@@ -11210,6 +12268,7 @@ export type OrganizationUpdateWithoutCallsInput = {
   country?: Prisma.StringFieldUpdateOperationsInput | string
   timezone?: Prisma.StringFieldUpdateOperationsInput | string
   currency?: Prisma.StringFieldUpdateOperationsInput | string
+  locale?: Prisma.StringFieldUpdateOperationsInput | string
   gstin?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   state?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   billingAddress?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -11243,11 +12302,13 @@ export type OrganizationUpdateWithoutCallsInput = {
   campaigns?: Prisma.CampaignUpdateManyWithoutOrganizationNestedInput
   templates?: Prisma.TemplateUpdateManyWithoutOrganizationNestedInput
   workflows?: Prisma.WorkflowUpdateManyWithoutOrganizationNestedInput
+  automationExecutions?: Prisma.AutomationExecutionUpdateManyWithoutOrganizationNestedInput
   forms?: Prisma.HostedFormUpdateManyWithoutOrganizationNestedInput
   notifications?: Prisma.NotificationUpdateManyWithoutOrganizationNestedInput
   auditLogs?: Prisma.AuditLogUpdateManyWithoutOrganizationNestedInput
   supportTickets?: Prisma.SupportTicketUpdateManyWithoutOrganizationNestedInput
   webhookEvents?: Prisma.WebhookEventUpdateManyWithoutOrganizationNestedInput
+  inboundMessageReceipts?: Prisma.InboundMessageReceiptUpdateManyWithoutOrganizationNestedInput
   quickReplies?: Prisma.QuickReplyUpdateManyWithoutOrganizationNestedInput
   inboxSettings?: Prisma.InboxSettingsUpdateOneWithoutOrganizationNestedInput
   apiKeys?: Prisma.ApiKeyUpdateManyWithoutOrganizationNestedInput
@@ -11277,6 +12338,7 @@ export type OrganizationUncheckedUpdateWithoutCallsInput = {
   country?: Prisma.StringFieldUpdateOperationsInput | string
   timezone?: Prisma.StringFieldUpdateOperationsInput | string
   currency?: Prisma.StringFieldUpdateOperationsInput | string
+  locale?: Prisma.StringFieldUpdateOperationsInput | string
   gstin?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   state?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   billingAddress?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -11310,11 +12372,13 @@ export type OrganizationUncheckedUpdateWithoutCallsInput = {
   campaigns?: Prisma.CampaignUncheckedUpdateManyWithoutOrganizationNestedInput
   templates?: Prisma.TemplateUncheckedUpdateManyWithoutOrganizationNestedInput
   workflows?: Prisma.WorkflowUncheckedUpdateManyWithoutOrganizationNestedInput
+  automationExecutions?: Prisma.AutomationExecutionUncheckedUpdateManyWithoutOrganizationNestedInput
   forms?: Prisma.HostedFormUncheckedUpdateManyWithoutOrganizationNestedInput
   notifications?: Prisma.NotificationUncheckedUpdateManyWithoutOrganizationNestedInput
   auditLogs?: Prisma.AuditLogUncheckedUpdateManyWithoutOrganizationNestedInput
   supportTickets?: Prisma.SupportTicketUncheckedUpdateManyWithoutOrganizationNestedInput
   webhookEvents?: Prisma.WebhookEventUncheckedUpdateManyWithoutOrganizationNestedInput
+  inboundMessageReceipts?: Prisma.InboundMessageReceiptUncheckedUpdateManyWithoutOrganizationNestedInput
   quickReplies?: Prisma.QuickReplyUncheckedUpdateManyWithoutOrganizationNestedInput
   inboxSettings?: Prisma.InboxSettingsUncheckedUpdateOneWithoutOrganizationNestedInput
   apiKeys?: Prisma.ApiKeyUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -11344,6 +12408,7 @@ export type OrganizationCreateWithoutPartnerAccountInput = {
   country?: string
   timezone?: string
   currency?: string
+  locale?: string
   gstin?: string | null
   state?: string | null
   billingAddress?: string | null
@@ -11377,11 +12442,13 @@ export type OrganizationCreateWithoutPartnerAccountInput = {
   campaigns?: Prisma.CampaignCreateNestedManyWithoutOrganizationInput
   templates?: Prisma.TemplateCreateNestedManyWithoutOrganizationInput
   workflows?: Prisma.WorkflowCreateNestedManyWithoutOrganizationInput
+  automationExecutions?: Prisma.AutomationExecutionCreateNestedManyWithoutOrganizationInput
   forms?: Prisma.HostedFormCreateNestedManyWithoutOrganizationInput
   notifications?: Prisma.NotificationCreateNestedManyWithoutOrganizationInput
   auditLogs?: Prisma.AuditLogCreateNestedManyWithoutOrganizationInput
   supportTickets?: Prisma.SupportTicketCreateNestedManyWithoutOrganizationInput
   webhookEvents?: Prisma.WebhookEventCreateNestedManyWithoutOrganizationInput
+  inboundMessageReceipts?: Prisma.InboundMessageReceiptCreateNestedManyWithoutOrganizationInput
   quickReplies?: Prisma.QuickReplyCreateNestedManyWithoutOrganizationInput
   inboxSettings?: Prisma.InboxSettingsCreateNestedOneWithoutOrganizationInput
   apiKeys?: Prisma.ApiKeyCreateNestedManyWithoutOrganizationInput
@@ -11411,6 +12478,7 @@ export type OrganizationUncheckedCreateWithoutPartnerAccountInput = {
   country?: string
   timezone?: string
   currency?: string
+  locale?: string
   gstin?: string | null
   state?: string | null
   billingAddress?: string | null
@@ -11444,11 +12512,13 @@ export type OrganizationUncheckedCreateWithoutPartnerAccountInput = {
   campaigns?: Prisma.CampaignUncheckedCreateNestedManyWithoutOrganizationInput
   templates?: Prisma.TemplateUncheckedCreateNestedManyWithoutOrganizationInput
   workflows?: Prisma.WorkflowUncheckedCreateNestedManyWithoutOrganizationInput
+  automationExecutions?: Prisma.AutomationExecutionUncheckedCreateNestedManyWithoutOrganizationInput
   forms?: Prisma.HostedFormUncheckedCreateNestedManyWithoutOrganizationInput
   notifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutOrganizationInput
   auditLogs?: Prisma.AuditLogUncheckedCreateNestedManyWithoutOrganizationInput
   supportTickets?: Prisma.SupportTicketUncheckedCreateNestedManyWithoutOrganizationInput
   webhookEvents?: Prisma.WebhookEventUncheckedCreateNestedManyWithoutOrganizationInput
+  inboundMessageReceipts?: Prisma.InboundMessageReceiptUncheckedCreateNestedManyWithoutOrganizationInput
   quickReplies?: Prisma.QuickReplyUncheckedCreateNestedManyWithoutOrganizationInput
   inboxSettings?: Prisma.InboxSettingsUncheckedCreateNestedOneWithoutOrganizationInput
   apiKeys?: Prisma.ApiKeyUncheckedCreateNestedManyWithoutOrganizationInput
@@ -11494,6 +12564,7 @@ export type OrganizationUpdateWithoutPartnerAccountInput = {
   country?: Prisma.StringFieldUpdateOperationsInput | string
   timezone?: Prisma.StringFieldUpdateOperationsInput | string
   currency?: Prisma.StringFieldUpdateOperationsInput | string
+  locale?: Prisma.StringFieldUpdateOperationsInput | string
   gstin?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   state?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   billingAddress?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -11527,11 +12598,13 @@ export type OrganizationUpdateWithoutPartnerAccountInput = {
   campaigns?: Prisma.CampaignUpdateManyWithoutOrganizationNestedInput
   templates?: Prisma.TemplateUpdateManyWithoutOrganizationNestedInput
   workflows?: Prisma.WorkflowUpdateManyWithoutOrganizationNestedInput
+  automationExecutions?: Prisma.AutomationExecutionUpdateManyWithoutOrganizationNestedInput
   forms?: Prisma.HostedFormUpdateManyWithoutOrganizationNestedInput
   notifications?: Prisma.NotificationUpdateManyWithoutOrganizationNestedInput
   auditLogs?: Prisma.AuditLogUpdateManyWithoutOrganizationNestedInput
   supportTickets?: Prisma.SupportTicketUpdateManyWithoutOrganizationNestedInput
   webhookEvents?: Prisma.WebhookEventUpdateManyWithoutOrganizationNestedInput
+  inboundMessageReceipts?: Prisma.InboundMessageReceiptUpdateManyWithoutOrganizationNestedInput
   quickReplies?: Prisma.QuickReplyUpdateManyWithoutOrganizationNestedInput
   inboxSettings?: Prisma.InboxSettingsUpdateOneWithoutOrganizationNestedInput
   apiKeys?: Prisma.ApiKeyUpdateManyWithoutOrganizationNestedInput
@@ -11561,6 +12634,7 @@ export type OrganizationUncheckedUpdateWithoutPartnerAccountInput = {
   country?: Prisma.StringFieldUpdateOperationsInput | string
   timezone?: Prisma.StringFieldUpdateOperationsInput | string
   currency?: Prisma.StringFieldUpdateOperationsInput | string
+  locale?: Prisma.StringFieldUpdateOperationsInput | string
   gstin?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   state?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   billingAddress?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -11594,11 +12668,13 @@ export type OrganizationUncheckedUpdateWithoutPartnerAccountInput = {
   campaigns?: Prisma.CampaignUncheckedUpdateManyWithoutOrganizationNestedInput
   templates?: Prisma.TemplateUncheckedUpdateManyWithoutOrganizationNestedInput
   workflows?: Prisma.WorkflowUncheckedUpdateManyWithoutOrganizationNestedInput
+  automationExecutions?: Prisma.AutomationExecutionUncheckedUpdateManyWithoutOrganizationNestedInput
   forms?: Prisma.HostedFormUncheckedUpdateManyWithoutOrganizationNestedInput
   notifications?: Prisma.NotificationUncheckedUpdateManyWithoutOrganizationNestedInput
   auditLogs?: Prisma.AuditLogUncheckedUpdateManyWithoutOrganizationNestedInput
   supportTickets?: Prisma.SupportTicketUncheckedUpdateManyWithoutOrganizationNestedInput
   webhookEvents?: Prisma.WebhookEventUncheckedUpdateManyWithoutOrganizationNestedInput
+  inboundMessageReceipts?: Prisma.InboundMessageReceiptUncheckedUpdateManyWithoutOrganizationNestedInput
   quickReplies?: Prisma.QuickReplyUncheckedUpdateManyWithoutOrganizationNestedInput
   inboxSettings?: Prisma.InboxSettingsUncheckedUpdateOneWithoutOrganizationNestedInput
   apiKeys?: Prisma.ApiKeyUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -11628,6 +12704,7 @@ export type OrganizationCreateWithoutSitePagesInput = {
   country?: string
   timezone?: string
   currency?: string
+  locale?: string
   gstin?: string | null
   state?: string | null
   billingAddress?: string | null
@@ -11661,11 +12738,13 @@ export type OrganizationCreateWithoutSitePagesInput = {
   campaigns?: Prisma.CampaignCreateNestedManyWithoutOrganizationInput
   templates?: Prisma.TemplateCreateNestedManyWithoutOrganizationInput
   workflows?: Prisma.WorkflowCreateNestedManyWithoutOrganizationInput
+  automationExecutions?: Prisma.AutomationExecutionCreateNestedManyWithoutOrganizationInput
   forms?: Prisma.HostedFormCreateNestedManyWithoutOrganizationInput
   notifications?: Prisma.NotificationCreateNestedManyWithoutOrganizationInput
   auditLogs?: Prisma.AuditLogCreateNestedManyWithoutOrganizationInput
   supportTickets?: Prisma.SupportTicketCreateNestedManyWithoutOrganizationInput
   webhookEvents?: Prisma.WebhookEventCreateNestedManyWithoutOrganizationInput
+  inboundMessageReceipts?: Prisma.InboundMessageReceiptCreateNestedManyWithoutOrganizationInput
   quickReplies?: Prisma.QuickReplyCreateNestedManyWithoutOrganizationInput
   inboxSettings?: Prisma.InboxSettingsCreateNestedOneWithoutOrganizationInput
   apiKeys?: Prisma.ApiKeyCreateNestedManyWithoutOrganizationInput
@@ -11695,6 +12774,7 @@ export type OrganizationUncheckedCreateWithoutSitePagesInput = {
   country?: string
   timezone?: string
   currency?: string
+  locale?: string
   gstin?: string | null
   state?: string | null
   billingAddress?: string | null
@@ -11728,11 +12808,13 @@ export type OrganizationUncheckedCreateWithoutSitePagesInput = {
   campaigns?: Prisma.CampaignUncheckedCreateNestedManyWithoutOrganizationInput
   templates?: Prisma.TemplateUncheckedCreateNestedManyWithoutOrganizationInput
   workflows?: Prisma.WorkflowUncheckedCreateNestedManyWithoutOrganizationInput
+  automationExecutions?: Prisma.AutomationExecutionUncheckedCreateNestedManyWithoutOrganizationInput
   forms?: Prisma.HostedFormUncheckedCreateNestedManyWithoutOrganizationInput
   notifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutOrganizationInput
   auditLogs?: Prisma.AuditLogUncheckedCreateNestedManyWithoutOrganizationInput
   supportTickets?: Prisma.SupportTicketUncheckedCreateNestedManyWithoutOrganizationInput
   webhookEvents?: Prisma.WebhookEventUncheckedCreateNestedManyWithoutOrganizationInput
+  inboundMessageReceipts?: Prisma.InboundMessageReceiptUncheckedCreateNestedManyWithoutOrganizationInput
   quickReplies?: Prisma.QuickReplyUncheckedCreateNestedManyWithoutOrganizationInput
   inboxSettings?: Prisma.InboxSettingsUncheckedCreateNestedOneWithoutOrganizationInput
   apiKeys?: Prisma.ApiKeyUncheckedCreateNestedManyWithoutOrganizationInput
@@ -11778,6 +12860,7 @@ export type OrganizationUpdateWithoutSitePagesInput = {
   country?: Prisma.StringFieldUpdateOperationsInput | string
   timezone?: Prisma.StringFieldUpdateOperationsInput | string
   currency?: Prisma.StringFieldUpdateOperationsInput | string
+  locale?: Prisma.StringFieldUpdateOperationsInput | string
   gstin?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   state?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   billingAddress?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -11811,11 +12894,13 @@ export type OrganizationUpdateWithoutSitePagesInput = {
   campaigns?: Prisma.CampaignUpdateManyWithoutOrganizationNestedInput
   templates?: Prisma.TemplateUpdateManyWithoutOrganizationNestedInput
   workflows?: Prisma.WorkflowUpdateManyWithoutOrganizationNestedInput
+  automationExecutions?: Prisma.AutomationExecutionUpdateManyWithoutOrganizationNestedInput
   forms?: Prisma.HostedFormUpdateManyWithoutOrganizationNestedInput
   notifications?: Prisma.NotificationUpdateManyWithoutOrganizationNestedInput
   auditLogs?: Prisma.AuditLogUpdateManyWithoutOrganizationNestedInput
   supportTickets?: Prisma.SupportTicketUpdateManyWithoutOrganizationNestedInput
   webhookEvents?: Prisma.WebhookEventUpdateManyWithoutOrganizationNestedInput
+  inboundMessageReceipts?: Prisma.InboundMessageReceiptUpdateManyWithoutOrganizationNestedInput
   quickReplies?: Prisma.QuickReplyUpdateManyWithoutOrganizationNestedInput
   inboxSettings?: Prisma.InboxSettingsUpdateOneWithoutOrganizationNestedInput
   apiKeys?: Prisma.ApiKeyUpdateManyWithoutOrganizationNestedInput
@@ -11845,6 +12930,7 @@ export type OrganizationUncheckedUpdateWithoutSitePagesInput = {
   country?: Prisma.StringFieldUpdateOperationsInput | string
   timezone?: Prisma.StringFieldUpdateOperationsInput | string
   currency?: Prisma.StringFieldUpdateOperationsInput | string
+  locale?: Prisma.StringFieldUpdateOperationsInput | string
   gstin?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   state?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   billingAddress?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -11878,11 +12964,13 @@ export type OrganizationUncheckedUpdateWithoutSitePagesInput = {
   campaigns?: Prisma.CampaignUncheckedUpdateManyWithoutOrganizationNestedInput
   templates?: Prisma.TemplateUncheckedUpdateManyWithoutOrganizationNestedInput
   workflows?: Prisma.WorkflowUncheckedUpdateManyWithoutOrganizationNestedInput
+  automationExecutions?: Prisma.AutomationExecutionUncheckedUpdateManyWithoutOrganizationNestedInput
   forms?: Prisma.HostedFormUncheckedUpdateManyWithoutOrganizationNestedInput
   notifications?: Prisma.NotificationUncheckedUpdateManyWithoutOrganizationNestedInput
   auditLogs?: Prisma.AuditLogUncheckedUpdateManyWithoutOrganizationNestedInput
   supportTickets?: Prisma.SupportTicketUncheckedUpdateManyWithoutOrganizationNestedInput
   webhookEvents?: Prisma.WebhookEventUncheckedUpdateManyWithoutOrganizationNestedInput
+  inboundMessageReceipts?: Prisma.InboundMessageReceiptUncheckedUpdateManyWithoutOrganizationNestedInput
   quickReplies?: Prisma.QuickReplyUncheckedUpdateManyWithoutOrganizationNestedInput
   inboxSettings?: Prisma.InboxSettingsUncheckedUpdateOneWithoutOrganizationNestedInput
   apiKeys?: Prisma.ApiKeyUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -11912,6 +13000,7 @@ export type OrganizationCreateWithoutPropertyListingsInput = {
   country?: string
   timezone?: string
   currency?: string
+  locale?: string
   gstin?: string | null
   state?: string | null
   billingAddress?: string | null
@@ -11946,11 +13035,13 @@ export type OrganizationCreateWithoutPropertyListingsInput = {
   campaigns?: Prisma.CampaignCreateNestedManyWithoutOrganizationInput
   templates?: Prisma.TemplateCreateNestedManyWithoutOrganizationInput
   workflows?: Prisma.WorkflowCreateNestedManyWithoutOrganizationInput
+  automationExecutions?: Prisma.AutomationExecutionCreateNestedManyWithoutOrganizationInput
   forms?: Prisma.HostedFormCreateNestedManyWithoutOrganizationInput
   notifications?: Prisma.NotificationCreateNestedManyWithoutOrganizationInput
   auditLogs?: Prisma.AuditLogCreateNestedManyWithoutOrganizationInput
   supportTickets?: Prisma.SupportTicketCreateNestedManyWithoutOrganizationInput
   webhookEvents?: Prisma.WebhookEventCreateNestedManyWithoutOrganizationInput
+  inboundMessageReceipts?: Prisma.InboundMessageReceiptCreateNestedManyWithoutOrganizationInput
   quickReplies?: Prisma.QuickReplyCreateNestedManyWithoutOrganizationInput
   inboxSettings?: Prisma.InboxSettingsCreateNestedOneWithoutOrganizationInput
   apiKeys?: Prisma.ApiKeyCreateNestedManyWithoutOrganizationInput
@@ -11979,6 +13070,7 @@ export type OrganizationUncheckedCreateWithoutPropertyListingsInput = {
   country?: string
   timezone?: string
   currency?: string
+  locale?: string
   gstin?: string | null
   state?: string | null
   billingAddress?: string | null
@@ -12013,11 +13105,13 @@ export type OrganizationUncheckedCreateWithoutPropertyListingsInput = {
   campaigns?: Prisma.CampaignUncheckedCreateNestedManyWithoutOrganizationInput
   templates?: Prisma.TemplateUncheckedCreateNestedManyWithoutOrganizationInput
   workflows?: Prisma.WorkflowUncheckedCreateNestedManyWithoutOrganizationInput
+  automationExecutions?: Prisma.AutomationExecutionUncheckedCreateNestedManyWithoutOrganizationInput
   forms?: Prisma.HostedFormUncheckedCreateNestedManyWithoutOrganizationInput
   notifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutOrganizationInput
   auditLogs?: Prisma.AuditLogUncheckedCreateNestedManyWithoutOrganizationInput
   supportTickets?: Prisma.SupportTicketUncheckedCreateNestedManyWithoutOrganizationInput
   webhookEvents?: Prisma.WebhookEventUncheckedCreateNestedManyWithoutOrganizationInput
+  inboundMessageReceipts?: Prisma.InboundMessageReceiptUncheckedCreateNestedManyWithoutOrganizationInput
   quickReplies?: Prisma.QuickReplyUncheckedCreateNestedManyWithoutOrganizationInput
   inboxSettings?: Prisma.InboxSettingsUncheckedCreateNestedOneWithoutOrganizationInput
   apiKeys?: Prisma.ApiKeyUncheckedCreateNestedManyWithoutOrganizationInput
@@ -12062,6 +13156,7 @@ export type OrganizationUpdateWithoutPropertyListingsInput = {
   country?: Prisma.StringFieldUpdateOperationsInput | string
   timezone?: Prisma.StringFieldUpdateOperationsInput | string
   currency?: Prisma.StringFieldUpdateOperationsInput | string
+  locale?: Prisma.StringFieldUpdateOperationsInput | string
   gstin?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   state?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   billingAddress?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -12096,11 +13191,13 @@ export type OrganizationUpdateWithoutPropertyListingsInput = {
   campaigns?: Prisma.CampaignUpdateManyWithoutOrganizationNestedInput
   templates?: Prisma.TemplateUpdateManyWithoutOrganizationNestedInput
   workflows?: Prisma.WorkflowUpdateManyWithoutOrganizationNestedInput
+  automationExecutions?: Prisma.AutomationExecutionUpdateManyWithoutOrganizationNestedInput
   forms?: Prisma.HostedFormUpdateManyWithoutOrganizationNestedInput
   notifications?: Prisma.NotificationUpdateManyWithoutOrganizationNestedInput
   auditLogs?: Prisma.AuditLogUpdateManyWithoutOrganizationNestedInput
   supportTickets?: Prisma.SupportTicketUpdateManyWithoutOrganizationNestedInput
   webhookEvents?: Prisma.WebhookEventUpdateManyWithoutOrganizationNestedInput
+  inboundMessageReceipts?: Prisma.InboundMessageReceiptUpdateManyWithoutOrganizationNestedInput
   quickReplies?: Prisma.QuickReplyUpdateManyWithoutOrganizationNestedInput
   inboxSettings?: Prisma.InboxSettingsUpdateOneWithoutOrganizationNestedInput
   apiKeys?: Prisma.ApiKeyUpdateManyWithoutOrganizationNestedInput
@@ -12129,6 +13226,7 @@ export type OrganizationUncheckedUpdateWithoutPropertyListingsInput = {
   country?: Prisma.StringFieldUpdateOperationsInput | string
   timezone?: Prisma.StringFieldUpdateOperationsInput | string
   currency?: Prisma.StringFieldUpdateOperationsInput | string
+  locale?: Prisma.StringFieldUpdateOperationsInput | string
   gstin?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   state?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   billingAddress?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -12163,11 +13261,13 @@ export type OrganizationUncheckedUpdateWithoutPropertyListingsInput = {
   campaigns?: Prisma.CampaignUncheckedUpdateManyWithoutOrganizationNestedInput
   templates?: Prisma.TemplateUncheckedUpdateManyWithoutOrganizationNestedInput
   workflows?: Prisma.WorkflowUncheckedUpdateManyWithoutOrganizationNestedInput
+  automationExecutions?: Prisma.AutomationExecutionUncheckedUpdateManyWithoutOrganizationNestedInput
   forms?: Prisma.HostedFormUncheckedUpdateManyWithoutOrganizationNestedInput
   notifications?: Prisma.NotificationUncheckedUpdateManyWithoutOrganizationNestedInput
   auditLogs?: Prisma.AuditLogUncheckedUpdateManyWithoutOrganizationNestedInput
   supportTickets?: Prisma.SupportTicketUncheckedUpdateManyWithoutOrganizationNestedInput
   webhookEvents?: Prisma.WebhookEventUncheckedUpdateManyWithoutOrganizationNestedInput
+  inboundMessageReceipts?: Prisma.InboundMessageReceiptUncheckedUpdateManyWithoutOrganizationNestedInput
   quickReplies?: Prisma.QuickReplyUncheckedUpdateManyWithoutOrganizationNestedInput
   inboxSettings?: Prisma.InboxSettingsUncheckedUpdateOneWithoutOrganizationNestedInput
   apiKeys?: Prisma.ApiKeyUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -12196,6 +13296,7 @@ export type OrganizationCreateWithoutPageClicksInput = {
   country?: string
   timezone?: string
   currency?: string
+  locale?: string
   gstin?: string | null
   state?: string | null
   billingAddress?: string | null
@@ -12229,11 +13330,13 @@ export type OrganizationCreateWithoutPageClicksInput = {
   campaigns?: Prisma.CampaignCreateNestedManyWithoutOrganizationInput
   templates?: Prisma.TemplateCreateNestedManyWithoutOrganizationInput
   workflows?: Prisma.WorkflowCreateNestedManyWithoutOrganizationInput
+  automationExecutions?: Prisma.AutomationExecutionCreateNestedManyWithoutOrganizationInput
   forms?: Prisma.HostedFormCreateNestedManyWithoutOrganizationInput
   notifications?: Prisma.NotificationCreateNestedManyWithoutOrganizationInput
   auditLogs?: Prisma.AuditLogCreateNestedManyWithoutOrganizationInput
   supportTickets?: Prisma.SupportTicketCreateNestedManyWithoutOrganizationInput
   webhookEvents?: Prisma.WebhookEventCreateNestedManyWithoutOrganizationInput
+  inboundMessageReceipts?: Prisma.InboundMessageReceiptCreateNestedManyWithoutOrganizationInput
   quickReplies?: Prisma.QuickReplyCreateNestedManyWithoutOrganizationInput
   inboxSettings?: Prisma.InboxSettingsCreateNestedOneWithoutOrganizationInput
   apiKeys?: Prisma.ApiKeyCreateNestedManyWithoutOrganizationInput
@@ -12263,6 +13366,7 @@ export type OrganizationUncheckedCreateWithoutPageClicksInput = {
   country?: string
   timezone?: string
   currency?: string
+  locale?: string
   gstin?: string | null
   state?: string | null
   billingAddress?: string | null
@@ -12296,11 +13400,13 @@ export type OrganizationUncheckedCreateWithoutPageClicksInput = {
   campaigns?: Prisma.CampaignUncheckedCreateNestedManyWithoutOrganizationInput
   templates?: Prisma.TemplateUncheckedCreateNestedManyWithoutOrganizationInput
   workflows?: Prisma.WorkflowUncheckedCreateNestedManyWithoutOrganizationInput
+  automationExecutions?: Prisma.AutomationExecutionUncheckedCreateNestedManyWithoutOrganizationInput
   forms?: Prisma.HostedFormUncheckedCreateNestedManyWithoutOrganizationInput
   notifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutOrganizationInput
   auditLogs?: Prisma.AuditLogUncheckedCreateNestedManyWithoutOrganizationInput
   supportTickets?: Prisma.SupportTicketUncheckedCreateNestedManyWithoutOrganizationInput
   webhookEvents?: Prisma.WebhookEventUncheckedCreateNestedManyWithoutOrganizationInput
+  inboundMessageReceipts?: Prisma.InboundMessageReceiptUncheckedCreateNestedManyWithoutOrganizationInput
   quickReplies?: Prisma.QuickReplyUncheckedCreateNestedManyWithoutOrganizationInput
   inboxSettings?: Prisma.InboxSettingsUncheckedCreateNestedOneWithoutOrganizationInput
   apiKeys?: Prisma.ApiKeyUncheckedCreateNestedManyWithoutOrganizationInput
@@ -12346,6 +13452,7 @@ export type OrganizationUpdateWithoutPageClicksInput = {
   country?: Prisma.StringFieldUpdateOperationsInput | string
   timezone?: Prisma.StringFieldUpdateOperationsInput | string
   currency?: Prisma.StringFieldUpdateOperationsInput | string
+  locale?: Prisma.StringFieldUpdateOperationsInput | string
   gstin?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   state?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   billingAddress?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -12379,11 +13486,13 @@ export type OrganizationUpdateWithoutPageClicksInput = {
   campaigns?: Prisma.CampaignUpdateManyWithoutOrganizationNestedInput
   templates?: Prisma.TemplateUpdateManyWithoutOrganizationNestedInput
   workflows?: Prisma.WorkflowUpdateManyWithoutOrganizationNestedInput
+  automationExecutions?: Prisma.AutomationExecutionUpdateManyWithoutOrganizationNestedInput
   forms?: Prisma.HostedFormUpdateManyWithoutOrganizationNestedInput
   notifications?: Prisma.NotificationUpdateManyWithoutOrganizationNestedInput
   auditLogs?: Prisma.AuditLogUpdateManyWithoutOrganizationNestedInput
   supportTickets?: Prisma.SupportTicketUpdateManyWithoutOrganizationNestedInput
   webhookEvents?: Prisma.WebhookEventUpdateManyWithoutOrganizationNestedInput
+  inboundMessageReceipts?: Prisma.InboundMessageReceiptUpdateManyWithoutOrganizationNestedInput
   quickReplies?: Prisma.QuickReplyUpdateManyWithoutOrganizationNestedInput
   inboxSettings?: Prisma.InboxSettingsUpdateOneWithoutOrganizationNestedInput
   apiKeys?: Prisma.ApiKeyUpdateManyWithoutOrganizationNestedInput
@@ -12413,6 +13522,7 @@ export type OrganizationUncheckedUpdateWithoutPageClicksInput = {
   country?: Prisma.StringFieldUpdateOperationsInput | string
   timezone?: Prisma.StringFieldUpdateOperationsInput | string
   currency?: Prisma.StringFieldUpdateOperationsInput | string
+  locale?: Prisma.StringFieldUpdateOperationsInput | string
   gstin?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   state?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   billingAddress?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -12446,11 +13556,13 @@ export type OrganizationUncheckedUpdateWithoutPageClicksInput = {
   campaigns?: Prisma.CampaignUncheckedUpdateManyWithoutOrganizationNestedInput
   templates?: Prisma.TemplateUncheckedUpdateManyWithoutOrganizationNestedInput
   workflows?: Prisma.WorkflowUncheckedUpdateManyWithoutOrganizationNestedInput
+  automationExecutions?: Prisma.AutomationExecutionUncheckedUpdateManyWithoutOrganizationNestedInput
   forms?: Prisma.HostedFormUncheckedUpdateManyWithoutOrganizationNestedInput
   notifications?: Prisma.NotificationUncheckedUpdateManyWithoutOrganizationNestedInput
   auditLogs?: Prisma.AuditLogUncheckedUpdateManyWithoutOrganizationNestedInput
   supportTickets?: Prisma.SupportTicketUncheckedUpdateManyWithoutOrganizationNestedInput
   webhookEvents?: Prisma.WebhookEventUncheckedUpdateManyWithoutOrganizationNestedInput
+  inboundMessageReceipts?: Prisma.InboundMessageReceiptUncheckedUpdateManyWithoutOrganizationNestedInput
   quickReplies?: Prisma.QuickReplyUncheckedUpdateManyWithoutOrganizationNestedInput
   inboxSettings?: Prisma.InboxSettingsUncheckedUpdateOneWithoutOrganizationNestedInput
   apiKeys?: Prisma.ApiKeyUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -12489,11 +13601,13 @@ export type OrganizationCountOutputType = {
   campaigns: number
   templates: number
   workflows: number
+  automationExecutions: number
   forms: number
   notifications: number
   auditLogs: number
   supportTickets: number
   webhookEvents: number
+  inboundMessageReceipts: number
   quickReplies: number
   apiKeys: number
   apiIdempotencyKeys: number
@@ -12526,11 +13640,13 @@ export type OrganizationCountOutputTypeSelect<ExtArgs extends runtime.Types.Exte
   campaigns?: boolean | OrganizationCountOutputTypeCountCampaignsArgs
   templates?: boolean | OrganizationCountOutputTypeCountTemplatesArgs
   workflows?: boolean | OrganizationCountOutputTypeCountWorkflowsArgs
+  automationExecutions?: boolean | OrganizationCountOutputTypeCountAutomationExecutionsArgs
   forms?: boolean | OrganizationCountOutputTypeCountFormsArgs
   notifications?: boolean | OrganizationCountOutputTypeCountNotificationsArgs
   auditLogs?: boolean | OrganizationCountOutputTypeCountAuditLogsArgs
   supportTickets?: boolean | OrganizationCountOutputTypeCountSupportTicketsArgs
   webhookEvents?: boolean | OrganizationCountOutputTypeCountWebhookEventsArgs
+  inboundMessageReceipts?: boolean | OrganizationCountOutputTypeCountInboundMessageReceiptsArgs
   quickReplies?: boolean | OrganizationCountOutputTypeCountQuickRepliesArgs
   apiKeys?: boolean | OrganizationCountOutputTypeCountApiKeysArgs
   apiIdempotencyKeys?: boolean | OrganizationCountOutputTypeCountApiIdempotencyKeysArgs
@@ -12671,6 +13787,13 @@ export type OrganizationCountOutputTypeCountWorkflowsArgs<ExtArgs extends runtim
 /**
  * OrganizationCountOutputType without action
  */
+export type OrganizationCountOutputTypeCountAutomationExecutionsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.AutomationExecutionWhereInput
+}
+
+/**
+ * OrganizationCountOutputType without action
+ */
 export type OrganizationCountOutputTypeCountFormsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   where?: Prisma.HostedFormWhereInput
 }
@@ -12701,6 +13824,13 @@ export type OrganizationCountOutputTypeCountSupportTicketsArgs<ExtArgs extends r
  */
 export type OrganizationCountOutputTypeCountWebhookEventsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   where?: Prisma.WebhookEventWhereInput
+}
+
+/**
+ * OrganizationCountOutputType without action
+ */
+export type OrganizationCountOutputTypeCountInboundMessageReceiptsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.InboundMessageReceiptWhereInput
 }
 
 /**
@@ -12808,6 +13938,7 @@ export type OrganizationSelect<ExtArgs extends runtime.Types.Extensions.Internal
   country?: boolean
   timezone?: boolean
   currency?: boolean
+  locale?: boolean
   gstin?: boolean
   state?: boolean
   billingAddress?: boolean
@@ -12842,11 +13973,13 @@ export type OrganizationSelect<ExtArgs extends runtime.Types.Extensions.Internal
   campaigns?: boolean | Prisma.Organization$campaignsArgs<ExtArgs>
   templates?: boolean | Prisma.Organization$templatesArgs<ExtArgs>
   workflows?: boolean | Prisma.Organization$workflowsArgs<ExtArgs>
+  automationExecutions?: boolean | Prisma.Organization$automationExecutionsArgs<ExtArgs>
   forms?: boolean | Prisma.Organization$formsArgs<ExtArgs>
   notifications?: boolean | Prisma.Organization$notificationsArgs<ExtArgs>
   auditLogs?: boolean | Prisma.Organization$auditLogsArgs<ExtArgs>
   supportTickets?: boolean | Prisma.Organization$supportTicketsArgs<ExtArgs>
   webhookEvents?: boolean | Prisma.Organization$webhookEventsArgs<ExtArgs>
+  inboundMessageReceipts?: boolean | Prisma.Organization$inboundMessageReceiptsArgs<ExtArgs>
   quickReplies?: boolean | Prisma.Organization$quickRepliesArgs<ExtArgs>
   inboxSettings?: boolean | Prisma.Organization$inboxSettingsArgs<ExtArgs>
   apiKeys?: boolean | Prisma.Organization$apiKeysArgs<ExtArgs>
@@ -12877,6 +14010,7 @@ export type OrganizationSelectCreateManyAndReturn<ExtArgs extends runtime.Types.
   country?: boolean
   timezone?: boolean
   currency?: boolean
+  locale?: boolean
   gstin?: boolean
   state?: boolean
   billingAddress?: boolean
@@ -12907,6 +14041,7 @@ export type OrganizationSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.
   country?: boolean
   timezone?: boolean
   currency?: boolean
+  locale?: boolean
   gstin?: boolean
   state?: boolean
   billingAddress?: boolean
@@ -12937,6 +14072,7 @@ export type OrganizationSelectScalar = {
   country?: boolean
   timezone?: boolean
   currency?: boolean
+  locale?: boolean
   gstin?: boolean
   state?: boolean
   billingAddress?: boolean
@@ -12954,7 +14090,7 @@ export type OrganizationSelectScalar = {
   updatedAt?: boolean
 }
 
-export type OrganizationOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "name" | "slug" | "legalName" | "businessType" | "industry" | "website" | "email" | "phone" | "country" | "timezone" | "currency" | "gstin" | "state" | "billingAddress" | "billingCity" | "billingPostalCode" | "billingStateCode" | "walletBalance" | "agencyMonthlyBudget" | "billingExempt" | "partnerId" | "messagingBillingMode" | "lowBalanceAlertAt" | "status" | "createdAt" | "updatedAt", ExtArgs["result"]["organization"]>
+export type OrganizationOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "name" | "slug" | "legalName" | "businessType" | "industry" | "website" | "email" | "phone" | "country" | "timezone" | "currency" | "locale" | "gstin" | "state" | "billingAddress" | "billingCity" | "billingPostalCode" | "billingStateCode" | "walletBalance" | "agencyMonthlyBudget" | "billingExempt" | "partnerId" | "messagingBillingMode" | "lowBalanceAlertAt" | "status" | "createdAt" | "updatedAt", ExtArgs["result"]["organization"]>
 export type OrganizationInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   paymentAccounts?: boolean | Prisma.Organization$paymentAccountsArgs<ExtArgs>
   calls?: boolean | Prisma.Organization$callsArgs<ExtArgs>
@@ -12975,11 +14111,13 @@ export type OrganizationInclude<ExtArgs extends runtime.Types.Extensions.Interna
   campaigns?: boolean | Prisma.Organization$campaignsArgs<ExtArgs>
   templates?: boolean | Prisma.Organization$templatesArgs<ExtArgs>
   workflows?: boolean | Prisma.Organization$workflowsArgs<ExtArgs>
+  automationExecutions?: boolean | Prisma.Organization$automationExecutionsArgs<ExtArgs>
   forms?: boolean | Prisma.Organization$formsArgs<ExtArgs>
   notifications?: boolean | Prisma.Organization$notificationsArgs<ExtArgs>
   auditLogs?: boolean | Prisma.Organization$auditLogsArgs<ExtArgs>
   supportTickets?: boolean | Prisma.Organization$supportTicketsArgs<ExtArgs>
   webhookEvents?: boolean | Prisma.Organization$webhookEventsArgs<ExtArgs>
+  inboundMessageReceipts?: boolean | Prisma.Organization$inboundMessageReceiptsArgs<ExtArgs>
   quickReplies?: boolean | Prisma.Organization$quickRepliesArgs<ExtArgs>
   inboxSettings?: boolean | Prisma.Organization$inboxSettingsArgs<ExtArgs>
   apiKeys?: boolean | Prisma.Organization$apiKeysArgs<ExtArgs>
@@ -13021,11 +14159,13 @@ export type $OrganizationPayload<ExtArgs extends runtime.Types.Extensions.Intern
     campaigns: Prisma.$CampaignPayload<ExtArgs>[]
     templates: Prisma.$TemplatePayload<ExtArgs>[]
     workflows: Prisma.$WorkflowPayload<ExtArgs>[]
+    automationExecutions: Prisma.$AutomationExecutionPayload<ExtArgs>[]
     forms: Prisma.$HostedFormPayload<ExtArgs>[]
     notifications: Prisma.$NotificationPayload<ExtArgs>[]
     auditLogs: Prisma.$AuditLogPayload<ExtArgs>[]
     supportTickets: Prisma.$SupportTicketPayload<ExtArgs>[]
     webhookEvents: Prisma.$WebhookEventPayload<ExtArgs>[]
+    inboundMessageReceipts: Prisma.$InboundMessageReceiptPayload<ExtArgs>[]
     quickReplies: Prisma.$QuickReplyPayload<ExtArgs>[]
     inboxSettings: Prisma.$InboxSettingsPayload<ExtArgs> | null
     apiKeys: Prisma.$ApiKeyPayload<ExtArgs>[]
@@ -13054,6 +14194,7 @@ export type $OrganizationPayload<ExtArgs extends runtime.Types.Extensions.Intern
     country: string
     timezone: string
     currency: string
+    locale: string
     gstin: string | null
     state: string | null
     billingAddress: string | null
@@ -13482,11 +14623,13 @@ export interface Prisma__OrganizationClient<T, Null = never, ExtArgs extends run
   campaigns<T extends Prisma.Organization$campaignsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Organization$campaignsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$CampaignPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   templates<T extends Prisma.Organization$templatesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Organization$templatesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$TemplatePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   workflows<T extends Prisma.Organization$workflowsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Organization$workflowsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$WorkflowPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  automationExecutions<T extends Prisma.Organization$automationExecutionsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Organization$automationExecutionsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$AutomationExecutionPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   forms<T extends Prisma.Organization$formsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Organization$formsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$HostedFormPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   notifications<T extends Prisma.Organization$notificationsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Organization$notificationsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$NotificationPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   auditLogs<T extends Prisma.Organization$auditLogsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Organization$auditLogsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$AuditLogPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   supportTickets<T extends Prisma.Organization$supportTicketsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Organization$supportTicketsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$SupportTicketPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   webhookEvents<T extends Prisma.Organization$webhookEventsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Organization$webhookEventsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$WebhookEventPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  inboundMessageReceipts<T extends Prisma.Organization$inboundMessageReceiptsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Organization$inboundMessageReceiptsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$InboundMessageReceiptPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   quickReplies<T extends Prisma.Organization$quickRepliesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Organization$quickRepliesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$QuickReplyPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   inboxSettings<T extends Prisma.Organization$inboxSettingsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Organization$inboxSettingsArgs<ExtArgs>>): Prisma.Prisma__InboxSettingsClient<runtime.Types.Result.GetResult<Prisma.$InboxSettingsPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
   apiKeys<T extends Prisma.Organization$apiKeysArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Organization$apiKeysArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$ApiKeyPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
@@ -13542,6 +14685,7 @@ export interface OrganizationFieldRefs {
   readonly country: Prisma.FieldRef<"Organization", 'String'>
   readonly timezone: Prisma.FieldRef<"Organization", 'String'>
   readonly currency: Prisma.FieldRef<"Organization", 'String'>
+  readonly locale: Prisma.FieldRef<"Organization", 'String'>
   readonly gstin: Prisma.FieldRef<"Organization", 'String'>
   readonly state: Prisma.FieldRef<"Organization", 'String'>
   readonly billingAddress: Prisma.FieldRef<"Organization", 'String'>
@@ -14391,6 +15535,30 @@ export type Organization$workflowsArgs<ExtArgs extends runtime.Types.Extensions.
 }
 
 /**
+ * Organization.automationExecutions
+ */
+export type Organization$automationExecutionsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the AutomationExecution
+   */
+  select?: Prisma.AutomationExecutionSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the AutomationExecution
+   */
+  omit?: Prisma.AutomationExecutionOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.AutomationExecutionInclude<ExtArgs> | null
+  where?: Prisma.AutomationExecutionWhereInput
+  orderBy?: Prisma.AutomationExecutionOrderByWithRelationInput | Prisma.AutomationExecutionOrderByWithRelationInput[]
+  cursor?: Prisma.AutomationExecutionWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.AutomationExecutionScalarFieldEnum | Prisma.AutomationExecutionScalarFieldEnum[]
+}
+
+/**
  * Organization.forms
  */
 export type Organization$formsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -14508,6 +15676,30 @@ export type Organization$webhookEventsArgs<ExtArgs extends runtime.Types.Extensi
   take?: number
   skip?: number
   distinct?: Prisma.WebhookEventScalarFieldEnum | Prisma.WebhookEventScalarFieldEnum[]
+}
+
+/**
+ * Organization.inboundMessageReceipts
+ */
+export type Organization$inboundMessageReceiptsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the InboundMessageReceipt
+   */
+  select?: Prisma.InboundMessageReceiptSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the InboundMessageReceipt
+   */
+  omit?: Prisma.InboundMessageReceiptOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.InboundMessageReceiptInclude<ExtArgs> | null
+  where?: Prisma.InboundMessageReceiptWhereInput
+  orderBy?: Prisma.InboundMessageReceiptOrderByWithRelationInput | Prisma.InboundMessageReceiptOrderByWithRelationInput[]
+  cursor?: Prisma.InboundMessageReceiptWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.InboundMessageReceiptScalarFieldEnum | Prisma.InboundMessageReceiptScalarFieldEnum[]
 }
 
 /**

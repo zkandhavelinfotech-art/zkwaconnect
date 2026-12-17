@@ -29,6 +29,15 @@ async function lastInboundAt(conversationId: string) {
   return message ? (message.sentAt || message.createdAt) : null
 }
 
+async function latestResponseMetric(conversationId: string) {
+  const inbound = await prisma.message.findFirst({ where:{ conversationId, direction:"INBOUND" }, orderBy:{ createdAt:"desc" }, select:{ createdAt:true, sentAt:true } })
+  if (!inbound) return { inboundAt:null, responseAt:null, waitingMs:null }
+  const inboundAt = inbound.sentAt || inbound.createdAt
+  const reply = await prisma.message.findFirst({ where:{ conversationId, direction:"OUTBOUND", createdAt:{ gt:inbound.createdAt } }, orderBy:{ createdAt:"asc" }, select:{ createdAt:true, sentAt:true } })
+  const responseAt = reply ? (reply.sentAt || reply.createdAt) : null
+  return { inboundAt, responseAt, waitingMs:responseAt ? Math.max(0, responseAt.getTime() - inboundAt.getTime()) : Math.max(0, Date.now() - inboundAt.getTime()) }
+}
+
 const MEDIA_TYPES = ["IMAGE", "VIDEO", "AUDIO", "DOCUMENT", "STICKER"]
 
 function mediaInfo(type: string, mediaUrl: string | null, metadata: Prisma.JsonValue) {
@@ -49,6 +58,7 @@ export async function GET(request: Request) {
     const conversationId = url.searchParams.get("conversationId")
 
     if (conversationId) {
+      const refreshOnly = url.searchParams.get("refresh") === "1"
       let conversation = await prisma.conversation.findFirst({
         where:{ id:conversationId, organizationId },
         include:{
@@ -85,15 +95,16 @@ export async function GET(request: Request) {
       }
 
       if (conversation.unreadCount) await prisma.conversation.update({ where:{ id:conversation.id }, data:{ unreadCount:0 } })
-      const [inboundAt, templates, quickReplies, adReferral] = await Promise.all([
+      const [inboundAt, responseMetric, templates, quickReplies, adReferral] = await Promise.all([
         lastInboundAt(conversation.id),
-        prisma.template.findMany({
+        latestResponseMetric(conversation.id),
+        refreshOnly ? Promise.resolve([]) : prisma.template.findMany({
           where: { organizationId, status: { in: ["APPROVED", "approved"] } },
           select: { id: true, name: true, language: true, content: true, components: true, mediaAssets: true },
           orderBy: { name: "asc" },
         }),
-        prisma.quickReply.findMany({ where: { organizationId }, select: { id: true, shortcut: true, content: true }, orderBy: { shortcut: "asc" } }),
-        prisma.adReferral.findFirst({
+        refreshOnly ? Promise.resolve([]) : prisma.quickReply.findMany({ where: { organizationId }, select: { id: true, shortcut: true, content: true }, orderBy: { shortcut: "asc" } }),
+        refreshOnly ? Promise.resolve(null) : prisma.adReferral.findFirst({
           where: { conversationId: conversation.id },
           orderBy: { createdAt: "desc" },
           select: { sourceType: true, sourceId: true, sourceUrl: true, headline: true, body: true, createdAt: true },
@@ -118,7 +129,8 @@ export async function GET(request: Request) {
       return NextResponse.json({
         conversation:{ ...conversation, messages },
         windowOpen: Boolean(windowEndsAt && windowEndsAt > new Date()),
-        windowEndsAt, templates, quickReplies: activeQuickReplies, adReferral,
+        windowEndsAt, responseMetric,
+        ...(!refreshOnly ? { templates, quickReplies:activeQuickReplies, adReferral } : {}),
       })
     }
 
@@ -126,6 +138,7 @@ export async function GET(request: Request) {
     const query = (url.searchParams.get("q") || "").trim()
     const mine = url.searchParams.get("mine") === "1"
     const phoneNumberId = url.searchParams.get("phoneNumberId")
+    const bootstrap = url.searchParams.get("bootstrap") !== "0"
     const isAfterHours = status === "AFTER_HOURS"
     const where: Prisma.ConversationWhereInput = {
       organizationId,
@@ -154,13 +167,13 @@ export async function GET(request: Request) {
         },
       }),
       prisma.conversation.groupBy({ by:["status"], where:{ organizationId, ...(phoneNumberId && phoneNumberId !== "ALL" ? { phoneNumberId } : {}) }, _count:{ _all:true } }),
-      prisma.membership.findMany({ where:{ organizationId, status:"ACTIVE" }, select:{ user:{ select:{ id:true, name:true } } } }),
-      prisma.phoneNumber.findMany({ where:{ waba:{ organizationId } }, select:{ id:true, phoneNumber:true, displayName:true, status:true }, orderBy:{ createdAt:"asc" } }),
-      prisma.template.findMany({
+      bootstrap ? prisma.membership.findMany({ where:{ organizationId, status:"ACTIVE" }, select:{ user:{ select:{ id:true, name:true } } } }) : Promise.resolve([]),
+      bootstrap ? prisma.phoneNumber.findMany({ where:{ waba:{ organizationId } }, select:{ id:true, phoneNumber:true, displayName:true, status:true }, orderBy:{ createdAt:"asc" } }) : Promise.resolve([]),
+      bootstrap ? prisma.template.findMany({
         where: { organizationId, status: { in: ["APPROVED", "approved"] } },
         select: { id: true, name: true, language: true, content: true, components: true, mediaAssets: true },
         orderBy: { name: "asc" },
-      }),
+      }) : Promise.resolve([]),
       prisma.conversation.count({
         where: { organizationId, awayMessageAt: { not: null }, status: "OPEN" }
       }).catch(() => 0),
@@ -170,9 +183,7 @@ export async function GET(request: Request) {
     return NextResponse.json({
       conversations,
       counts:countMap,
-      members:members.map(item => item.user),
-      phoneNumbers,
-      templates,
+      ...(bootstrap ? { members:members.map(item => item.user), phoneNumbers, templates } : {}),
       me:member.userId,
     })
   } catch (error) {

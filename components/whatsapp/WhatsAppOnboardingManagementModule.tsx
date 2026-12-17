@@ -65,7 +65,10 @@ type HubTab = "overview" | "profile" | "pin" | "test" | "greentick" | "migration
 
 export function WhatsAppOnboardingManagementModule() {
   const [data, setData] = useState<OnboardingState | null>(null)
-  const [activeTab, setActiveTab] = useState<HubTab>("overview")
+  const [activeTab, setActiveTab] = useState<HubTab>(() => {
+    if (typeof window !== "undefined" && new URLSearchParams(window.location.search).get("whatsappTest") === "1") return "test"
+    return "overview"
+  })
   const [showMigrationWizard, setShowMigrationWizard] = useState(false)
   const [loading, setLoading] = useState(true)
   const [busy, setBusy] = useState(false)

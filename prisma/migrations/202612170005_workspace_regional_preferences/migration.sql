@@ -1,0 +1,1 @@
+ALTER TABLE "organizations" ADD COLUMN "locale" VARCHAR(20) NOT NULL DEFAULT 'en-IN';

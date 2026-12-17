@@ -60,13 +60,14 @@ export async function buildPartnerAdReport(partnerId: string, filters: AdReportF
     }
     if (platform === "ALL" || platform === "GOOGLE") {
       try {
-        const connection = await prisma.googleAdsConnection.findUnique({ where: { organizationId: client.id }, select: { status: true, customerIds: true } })
+        const connection = await prisma.googleAdsConnection.findUnique({ where: { organizationId: client.id }, select: { status: true, customerIds: true, loginCustomerId: true } })
         const ids = connection?.status === "CONNECTED" && Array.isArray(connection.customerIds) ? connection.customerIds.filter((id): id is string => typeof id === "string") : []
-        const accessToken = ids.length ? (await refreshGoogleAdsToken(client.id)).accessToken : null
+        const googleConnection = ids.length ? await refreshGoogleAdsToken(client.id) : null
+        const accessToken = googleConnection?.accessToken || null
         for (const id of ids.filter(id => accountAllowed(client.id, "GOOGLE", id))) {
           try {
             const query = `SELECT segments.date, campaign.id, campaign.name, customer.currency_code, metrics.cost_micros, metrics.impressions, metrics.clicks, metrics.conversions, metrics.conversions_value FROM campaign WHERE segments.date BETWEEN '${from}' AND '${to}' AND campaign.status != 'REMOVED'`
-            const batches = await googleAdsRequest<GoogleBatch<any>>(accessToken!, id, query)
+            const batches = await googleAdsRequest<GoogleBatch<any>>(accessToken!, id, query, googleConnection?.loginCustomerId)
             for (const row of (batches || []).flatMap(batch => batch.results || [])) {
               const metric = row.metrics || {}, value = Number(metric.conversionsValue || 0)
               rows.push({ date: row.segments?.date || from, platform: "GOOGLE", clientId: client.id, clientName: client.name, accountId: id, accountName: id,

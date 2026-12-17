@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server"
 import { prisma } from "@/lib/db/prisma"
 import { FEATURE_KEYS, FEATURES, featuresOf } from "@/lib/billing/features"
-import { effectiveMode, getMessagingSettings, priceOf } from "@/lib/billing/messaging"
+import { effectiveMode, getMessagingSettings, hasReviewedRateCard, priceOf } from "@/lib/billing/messaging"
 import { getBillingSettings } from "@/lib/billing/settings"
 import { annualPriceFor, isDecemberAnnualOffer } from "@/lib/billing/pricing"
 
@@ -26,7 +26,7 @@ export async function GET() {
       limits: { users: plan.maxUsers, numbers: plan.maxPhoneNumbers, messages: plan.maxMessages }, features: featuresOf(plan) })),
     features: FEATURE_KEYS.map(key => ({ key, ...FEATURES[key] })),
     // What a message costs under the platform's default charging option (Meta's rate for "pay Meta directly").
-    messageRates: { mode, marketing: priceOf(settings, mode, "MARKETING"), utility: priceOf(settings, mode, "UTILITY"), authentication: priceOf(settings, mode, "AUTHENTICATION"),
-      currency: settings.currency },
+    messageRates: hasReviewedRateCard(settings) ? { mode, marketing: priceOf(settings, mode, "MARKETING"), utility: priceOf(settings, mode, "UTILITY"), authentication: priceOf(settings, mode, "AUTHENTICATION"),
+      currency: settings.currency, reviewedAt: settings.rateCardReviewedAt, source: settings.rateCardSource } : null,
   }, { headers: { "Cache-Control": "no-store" } })
 }

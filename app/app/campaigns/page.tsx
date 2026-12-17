@@ -3,6 +3,7 @@ import { useEffect, useState } from "react"
 
 type Phone = { id:string; phoneNumber:string; displayName:string|null; wabaId:string }
 type Template = { id:string; name:string; language:string; status:string; content:string|null; components?:any }
+type CostQuote = { category:string; mode:string; currency:string; currencyMatches:boolean; pricingReady:boolean; rateCardReviewedAt:string|null; rateCardSource:string|null; totalMessages:number; serviceWindowFreeMessages:number; billableMessages:number; estimatedMetaCost:number|null; estimatedZkwaFee:number|null; estimatedWalletDebit:number|null; remainingPlanMessages:number|null; planLimitExceeded:boolean; metaAllowanceNote:string }
 type Campaign = {
   id:string; name:string; status:string; audienceType:string; totalCount:number; sentCount:number;
   deliveredCount:number; readCount:number; failedCount:number; createdAt:string; scheduledAt?:string|null;
@@ -43,6 +44,8 @@ export default function CampaignsPage() {
   const [labels,setLabels]=useState<string[]>([])
   const [sendPacing,setSendPacing]=useState("AUTO")
   const [estimate,setEstimate]=useState<number|null>(null)
+  const [costQuote,setCostQuote]=useState<CostQuote|null>(null)
+  const [quoteError,setQuoteError]=useState("")
   const [saving,setSaving]=useState(false)
 
   // Edit state
@@ -54,6 +57,8 @@ export default function CampaignsPage() {
   const [editLabels, setEditLabels] = useState<string[]>([])
   const [editParameters, setEditParameters] = useState<Record<string, string>>({})
   const [editEstimate, setEditEstimate] = useState<number | null>(null)
+  const [editCostQuote, setEditCostQuote] = useState<CostQuote|null>(null)
+  const [editQuoteError, setEditQuoteError] = useState("")
   const [updating, setUpdating] = useState(false)
   const [deletingId, setDeletingId] = useState<string | null>(null)
 
@@ -119,22 +124,28 @@ export default function CampaignsPage() {
   useEffect(()=>{
     let active=true
     setEstimate(null)
+    setCostQuote(null); setQuoteError("")
     const query=new URLSearchParams({estimate:"1",labels:audienceType==="TAGS"?labels.join(","):""})
+    if (templateId) query.set("templateId", templateId)
+    if (phoneNumberId) query.set("phoneNumberId", phoneNumberId)
     if(audienceType==="TAGS"&&!labels.length){setEstimate(0);return}
-    fetch(`/api/campaigns?${query.toString()}`).then(response=>response.json()).then(body=>{if(active&&typeof body.count==="number")setEstimate(body.count)}).catch(()=>{})
+    fetch(`/api/campaigns?${query.toString()}`).then(response=>response.json()).then(body=>{if(active&&typeof body.count==="number"){setEstimate(body.count);setCostQuote(body.quote||null);setQuoteError(body.quoteError||"")}}).catch(()=>{})
     return ()=>{active=false}
-  },[audienceType,labels,refresh])
+  },[audienceType,labels,templateId,phoneNumberId,refresh])
 
   // Live estimate for Edit form
   useEffect(() => {
     if (!editingCampaign) return
     let active = true
     setEditEstimate(null)
+    setEditCostQuote(null); setEditQuoteError("")
     const query = new URLSearchParams({ estimate: "1", labels: editAudienceType === "TAGS" ? editLabels.join(",") : "" })
+    if (editTemplateId) query.set("templateId", editTemplateId)
+    if (editPhoneNumberId) query.set("phoneNumberId", editPhoneNumberId)
     if (editAudienceType === "TAGS" && !editLabels.length) { setEditEstimate(0); return }
-    fetch(`/api/campaigns?${query.toString()}`).then(r => r.json()).then(b => { if (active && typeof b.count === "number") setEditEstimate(b.count) }).catch(() => {})
+    fetch(`/api/campaigns?${query.toString()}`).then(r => r.json()).then(b => { if (active && typeof b.count === "number") { setEditEstimate(b.count); setEditCostQuote(b.quote||null); setEditQuoteError(b.quoteError||"") } }).catch(() => {})
     return () => { active = false }
-  }, [editingCampaign, editAudienceType, editLabels])
+  }, [editingCampaign, editAudienceType, editLabels, editTemplateId, editPhoneNumberId])
 
   const selectedTemplate = templates.find(template => template.id === templateId)
   const templateVariables = [...new Set([...(selectedTemplate?.content || "").matchAll(/\{\{(\d+)\}\}/g)].map(match => match[1]))]
@@ -492,6 +503,21 @@ export default function CampaignsPage() {
                   </span>
                 )}
               </div>
+              {(costQuote || quoteError) && <div style={{ marginTop: 8, padding: 12, background: "#f8fafc", border: "1px solid #cbd5e1", borderRadius: 8, fontSize: 12, color: "#334155" }}>
+                <strong>Estimated message charges · {costQuote?.category || "Template"} · {costQuote?.mode || "Billing mode"}</strong>
+                {costQuote ? <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(170px,1fr))", gap: 6, marginTop: 8 }}>
+                  <span>Estimated Meta cost: {costQuote.estimatedMetaCost == null ? "Unavailable" : `${costQuote.currency} ${costQuote.estimatedMetaCost.toFixed(2)}`}</span>
+                  <span>ZKWAConnect fee: {costQuote.estimatedZkwaFee == null ? "Unavailable" : `${costQuote.currency} ${costQuote.estimatedZkwaFee.toFixed(2)}`}</span>
+                  <span>Wallet debit: {costQuote.estimatedWalletDebit == null ? "Unavailable" : `${costQuote.currency} ${costQuote.estimatedWalletDebit.toFixed(2)}`}</span>
+                  <span>Utility service-window free: {costQuote.serviceWindowFreeMessages}</span>
+                  <span>Plan messages remaining: {costQuote.remainingPlanMessages == null ? "Unlimited" : costQuote.remainingPlanMessages}</span>
+                </div> : null}
+                {quoteError && <p style={{ color: "#b45309", margin: "8px 0 0" }}>{quoteError}</p>}
+                {costQuote && (!costQuote.currencyMatches || !costQuote.pricingReady || costQuote.planLimitExceeded) && <p style={{ color: "#b91c1c", margin: "8px 0 0", fontWeight: 700 }}>
+                  {costQuote.planLimitExceeded ? "This audience exceeds the remaining plan message limit." : costQuote.mode === "DIRECT" ? "The Meta cost estimate is unavailable until the rate card is reviewed in the matching currency. Meta still bills your connected account directly." : !costQuote.currencyMatches ? "Workspace and rate-card currencies do not match. Wallet billing is blocked until corrected." : "Current reviewed Meta rate card is missing. Wallet billing is blocked until rates and their source are reviewed."}
+                </p>}
+                <p style={{ color: "#64748b", margin: "8px 0 0" }}>Estimate only. Meta account-level free allowances are not included. {costQuote?.metaAllowanceNote}</p>
+              </div>}
 
               {/* Template variables & Live Preview */}
               {selectedTemplate && (
@@ -718,6 +744,19 @@ export default function CampaignsPage() {
               🎯 <strong>Updated Audience Reach:</strong>{" "}
               {editEstimate === null ? "Calculating…" : `${editEstimate.toLocaleString()} contacts`}
             </div>
+            {(editCostQuote || editQuoteError) && <div style={{ marginTop: 8, padding: 12, background: "#f8fafc", border: "1px solid #cbd5e1", borderRadius: 8, fontSize: 12, color: "#334155" }}>
+              <strong>Estimated message charges · {editCostQuote?.category || "Template"} · {editCostQuote?.mode || "Billing mode"}</strong>
+              {editCostQuote && <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(170px,1fr))", gap: 6, marginTop: 8 }}>
+                <span>Estimated Meta cost: {editCostQuote.estimatedMetaCost == null ? "Unavailable" : `${editCostQuote.currency} ${editCostQuote.estimatedMetaCost.toFixed(2)}`}</span>
+                <span>ZKWAConnect fee: {editCostQuote.estimatedZkwaFee == null ? "Unavailable" : `${editCostQuote.currency} ${editCostQuote.estimatedZkwaFee.toFixed(2)}`}</span>
+                <span>Wallet debit: {editCostQuote.estimatedWalletDebit == null ? "Unavailable" : `${editCostQuote.currency} ${editCostQuote.estimatedWalletDebit.toFixed(2)}`}</span>
+                <span>Utility service-window free: {editCostQuote.serviceWindowFreeMessages}</span>
+                <span>Plan messages remaining: {editCostQuote.remainingPlanMessages == null ? "Unlimited" : editCostQuote.remainingPlanMessages}</span>
+              </div>}
+              {editQuoteError && <p style={{ color: "#b45309", margin: "8px 0 0" }}>{editQuoteError}</p>}
+              {editCostQuote && (!editCostQuote.currencyMatches || !editCostQuote.pricingReady || editCostQuote.planLimitExceeded) && <p style={{ color: "#b91c1c", margin: "8px 0 0", fontWeight: 700 }}>{editCostQuote.planLimitExceeded ? "This audience exceeds the remaining plan message limit." : editCostQuote.mode === "DIRECT" ? "The Meta cost estimate is unavailable until the rate card is reviewed in the matching currency. Meta still bills your connected account directly." : !editCostQuote.currencyMatches ? "Workspace and rate-card currencies do not match. Wallet billing is blocked until corrected." : "Current reviewed Meta rate card is missing. Wallet billing is blocked until rates and their source are reviewed."}</p>}
+              <p style={{ color: "#64748b", margin: "8px 0 0" }}>Estimate only. Meta account-level free allowances are not included. {editCostQuote?.metaAllowanceNote}</p>
+            </div>}
 
             {/* Template variables & WhatsApp preview */}
             {editSelectedTemplate && (

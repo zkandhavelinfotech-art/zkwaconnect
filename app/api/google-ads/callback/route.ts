@@ -28,12 +28,12 @@ export async function GET(request: NextRequest) {
   try {
     const body = new URLSearchParams({ code, client_id: clientId, client_secret: clientSecret,
       redirect_uri: process.env.GOOGLE_ADS_OAUTH_REDIRECT_URI?.trim() || `${requestOrigin(request)}/api/google-ads/callback`, grant_type: "authorization_code" })
-    const exchange = await fetch("https://oauth2.googleapis.com/token", { method: "POST", headers: { "Content-Type": "application/x-www-form-urlencoded" }, body, cache: "no-store" })
+    const exchange = await fetch("https://oauth2.googleapis.com/token", { method: "POST", headers: { "Content-Type": "application/x-www-form-urlencoded" }, body, cache: "no-store", signal: AbortSignal.timeout(15_000) })
     const tokens = await exchange.json() as { access_token?: string; refresh_token?: string; error?: string }
     if (!exchange.ok || !tokens.access_token) return done(request, tokens.error || "token_exchange_failed")
     let email: string | null = null
     try {
-      const profile = await fetch("https://www.googleapis.com/oauth2/v3/userinfo", { headers: { Authorization: `Bearer ${tokens.access_token}` }, cache: "no-store" })
+      const profile = await fetch("https://www.googleapis.com/oauth2/v3/userinfo", { headers: { Authorization: `Bearer ${tokens.access_token}` }, cache: "no-store", signal: AbortSignal.timeout(10_000) })
       if (profile.ok) email = ((await profile.json()) as { email?: string }).email || null
     } catch { /* optional profile label */ }
     if (!tokens.refresh_token) {

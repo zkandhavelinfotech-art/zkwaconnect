@@ -194,8 +194,12 @@ type AdsData = {
     totalOrders: number
     blendedRoas: string
     currency: string
-    capiLiveSync: boolean
-    lastEventSentAt?: string
+    capiReady: boolean
+    pixelId: string | null
+    successfulCapiEvents: number
+    failedCapiEvents: number
+    ctwaAttributedEvents: number
+    lastEventSentAt: string | null
   }
   icebreakerAnalytics?: Record<string, number>
 }
@@ -690,7 +694,7 @@ export default function MetaAdsPage() {
       if (!res.ok) throw new Error(body.error || "Failed to trigger CAPI test event.")
       setCapiTestResult({
         ok: true,
-        message: body.message || "Meta CAPI test event received by Pixel 1439741722551615! ctwa_clid attribution verified.",
+        message: body.message || "Meta accepted the test event. Confirm it in Events Manager; this check does not verify purchase attribution.",
         fbtraceId: body.fbtraceId
       })
     } catch (e) {
@@ -945,10 +949,10 @@ export default function MetaAdsPage() {
               <div style={{ background: "#f0fdf4", border: "1.5px solid #00a884", borderRadius: 8, padding: "14px 16px" }}>
                 <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 6 }}>
                   <span style={{ fontSize: 11, fontWeight: 800, textTransform: "uppercase", color: "#065f46" }}>Conversions API (CAPI)</span>
-                  <span style={{ fontSize: 10, background: "#dcfce7", color: "#15803d", padding: "1px 6px", borderRadius: 4, fontWeight: 800 }}>⚡ LIVE ENGINE</span>
+                  <span style={{ fontSize: 10, background: data?.closedLoopSummary?.capiReady ? "#dcfce7" : "#fef3c7", color: data?.closedLoopSummary?.capiReady ? "#15803d" : "#92400e", padding: "1px 6px", borderRadius: 4, fontWeight: 800 }}>{data?.closedLoopSummary?.capiReady ? "CONFIGURED" : "SETUP REQUIRED"}</span>
                 </div>
                 <div style={{ fontFamily: "Sora,sans-serif", fontSize: 18, fontWeight: 800, color: "#064e3b" }}>
-                  Pixel 1439741722551615
+                  {data?.closedLoopSummary?.pixelId ? `Pixel ${data.closedLoopSummary.pixelId}` : "No Pixel configured"}
                 </div>
                 <div style={{ fontSize: 11, color: "#047857", marginTop: 4, display: "flex", alignItems: "center", justifyContent: "space-between", flexWrap: "wrap", gap: 6 }}>
                   <span>Closed-Loop WhatsApp ➔ Meta Attribution</span>
@@ -1023,7 +1027,7 @@ export default function MetaAdsPage() {
                 </span>
               </div>
               <p style={{ margin: "5px 0 0", fontSize: 12, color: "#d1fae5", maxWidth: 650, lineHeight: 1.5 }}>
-                Closed-loop tracking correlates Facebook/Instagram ad clicks with completed WhatsApp Commerce orders. When sales occur, server-side <code>Purchase</code> events are sent directly to Meta Pixel <code>1439741722551615</code> to train Meta AI algorithms on real buyers.
+                Closed-loop reporting matches Click-to-WhatsApp referrals with paid or fulfilled commerce orders. Purchase events are sent only when a workspace Pixel and Meta access token are configured.
               </p>
             </div>
 
@@ -2662,11 +2666,11 @@ export default function MetaAdsPage() {
                       </div>
 
                       <div style={{ background: "#fff", border: "1px solid #cbd5e1", borderRadius: 8, padding: 12, textAlign: "center" }}>
-                        <div style={{ fontSize: 10, fontWeight: 700, color: "#64748b" }}>CAPI MATCH RATE</div>
+                        <div style={{ fontSize: 10, fontWeight: 700, color: "#64748b" }}>CTWA ATTRIBUTED EVENTS</div>
                         <div style={{ fontSize: 20, fontWeight: 800, color: "#0284c7", marginTop: 4 }}>
-                          100%
+                          {data?.closedLoopSummary?.ctwaAttributedEvents ?? 0}
                         </div>
-                        <div style={{ fontSize: 9.5, color: "#0284c7", marginTop: 2 }}>Pixel 1439741722551615</div>
+                        <div style={{ fontSize: 9.5, color: "#0284c7", marginTop: 2 }}>Recent successful Purchase events with CTWA click ID</div>
                       </div>
                     </div>
                   </div>

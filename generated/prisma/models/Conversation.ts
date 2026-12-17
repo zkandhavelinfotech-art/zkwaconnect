@@ -289,6 +289,7 @@ export type ConversationWhereInput = {
   instagramAccount?: Prisma.XOR<Prisma.InstagramAccountNullableScalarRelationFilter, Prisma.InstagramAccountWhereInput> | null
   contact?: Prisma.XOR<Prisma.ContactScalarRelationFilter, Prisma.ContactWhereInput>
   messages?: Prisma.MessageListRelationFilter
+  automationExecutions?: Prisma.AutomationExecutionListRelationFilter
   assignedUser?: Prisma.XOR<Prisma.UserNullableScalarRelationFilter, Prisma.UserWhereInput> | null
 }
 
@@ -312,6 +313,7 @@ export type ConversationOrderByWithRelationInput = {
   instagramAccount?: Prisma.InstagramAccountOrderByWithRelationInput
   contact?: Prisma.ContactOrderByWithRelationInput
   messages?: Prisma.MessageOrderByRelationAggregateInput
+  automationExecutions?: Prisma.AutomationExecutionOrderByRelationAggregateInput
   assignedUser?: Prisma.UserOrderByWithRelationInput
 }
 
@@ -338,6 +340,7 @@ export type ConversationWhereUniqueInput = Prisma.AtLeast<{
   instagramAccount?: Prisma.XOR<Prisma.InstagramAccountNullableScalarRelationFilter, Prisma.InstagramAccountWhereInput> | null
   contact?: Prisma.XOR<Prisma.ContactScalarRelationFilter, Prisma.ContactWhereInput>
   messages?: Prisma.MessageListRelationFilter
+  automationExecutions?: Prisma.AutomationExecutionListRelationFilter
   assignedUser?: Prisma.XOR<Prisma.UserNullableScalarRelationFilter, Prisma.UserWhereInput> | null
 }, "id">
 
@@ -398,6 +401,7 @@ export type ConversationCreateInput = {
   instagramAccount?: Prisma.InstagramAccountCreateNestedOneWithoutConversationsInput
   contact: Prisma.ContactCreateNestedOneWithoutConversationsInput
   messages?: Prisma.MessageCreateNestedManyWithoutConversationInput
+  automationExecutions?: Prisma.AutomationExecutionCreateNestedManyWithoutConversationInput
   assignedUser?: Prisma.UserCreateNestedOneWithoutAssignedConversationsInput
 }
 
@@ -417,6 +421,7 @@ export type ConversationUncheckedCreateInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   messages?: Prisma.MessageUncheckedCreateNestedManyWithoutConversationInput
+  automationExecutions?: Prisma.AutomationExecutionUncheckedCreateNestedManyWithoutConversationInput
 }
 
 export type ConversationUpdateInput = {
@@ -434,6 +439,7 @@ export type ConversationUpdateInput = {
   instagramAccount?: Prisma.InstagramAccountUpdateOneWithoutConversationsNestedInput
   contact?: Prisma.ContactUpdateOneRequiredWithoutConversationsNestedInput
   messages?: Prisma.MessageUpdateManyWithoutConversationNestedInput
+  automationExecutions?: Prisma.AutomationExecutionUpdateManyWithoutConversationNestedInput
   assignedUser?: Prisma.UserUpdateOneWithoutAssignedConversationsNestedInput
 }
 
@@ -453,6 +459,7 @@ export type ConversationUncheckedUpdateInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   messages?: Prisma.MessageUncheckedUpdateManyWithoutConversationNestedInput
+  automationExecutions?: Prisma.AutomationExecutionUncheckedUpdateManyWithoutConversationNestedInput
 }
 
 export type ConversationCreateManyInput = {
@@ -763,6 +770,20 @@ export type ConversationUpdateOneRequiredWithoutMessagesNestedInput = {
   update?: Prisma.XOR<Prisma.XOR<Prisma.ConversationUpdateToOneWithWhereWithoutMessagesInput, Prisma.ConversationUpdateWithoutMessagesInput>, Prisma.ConversationUncheckedUpdateWithoutMessagesInput>
 }
 
+export type ConversationCreateNestedOneWithoutAutomationExecutionsInput = {
+  create?: Prisma.XOR<Prisma.ConversationCreateWithoutAutomationExecutionsInput, Prisma.ConversationUncheckedCreateWithoutAutomationExecutionsInput>
+  connectOrCreate?: Prisma.ConversationCreateOrConnectWithoutAutomationExecutionsInput
+  connect?: Prisma.ConversationWhereUniqueInput
+}
+
+export type ConversationUpdateOneRequiredWithoutAutomationExecutionsNestedInput = {
+  create?: Prisma.XOR<Prisma.ConversationCreateWithoutAutomationExecutionsInput, Prisma.ConversationUncheckedCreateWithoutAutomationExecutionsInput>
+  connectOrCreate?: Prisma.ConversationCreateOrConnectWithoutAutomationExecutionsInput
+  upsert?: Prisma.ConversationUpsertWithoutAutomationExecutionsInput
+  connect?: Prisma.ConversationWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.ConversationUpdateToOneWithWhereWithoutAutomationExecutionsInput, Prisma.ConversationUpdateWithoutAutomationExecutionsInput>, Prisma.ConversationUncheckedUpdateWithoutAutomationExecutionsInput>
+}
+
 export type ConversationCreateNestedManyWithoutInstagramAccountInput = {
   create?: Prisma.XOR<Prisma.ConversationCreateWithoutInstagramAccountInput, Prisma.ConversationUncheckedCreateWithoutInstagramAccountInput> | Prisma.ConversationCreateWithoutInstagramAccountInput[] | Prisma.ConversationUncheckedCreateWithoutInstagramAccountInput[]
   connectOrCreate?: Prisma.ConversationCreateOrConnectWithoutInstagramAccountInput | Prisma.ConversationCreateOrConnectWithoutInstagramAccountInput[]
@@ -820,6 +841,7 @@ export type ConversationCreateWithoutAssignedUserInput = {
   instagramAccount?: Prisma.InstagramAccountCreateNestedOneWithoutConversationsInput
   contact: Prisma.ContactCreateNestedOneWithoutConversationsInput
   messages?: Prisma.MessageCreateNestedManyWithoutConversationInput
+  automationExecutions?: Prisma.AutomationExecutionCreateNestedManyWithoutConversationInput
 }
 
 export type ConversationUncheckedCreateWithoutAssignedUserInput = {
@@ -837,6 +859,7 @@ export type ConversationUncheckedCreateWithoutAssignedUserInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   messages?: Prisma.MessageUncheckedCreateNestedManyWithoutConversationInput
+  automationExecutions?: Prisma.AutomationExecutionUncheckedCreateNestedManyWithoutConversationInput
 }
 
 export type ConversationCreateOrConnectWithoutAssignedUserInput = {
@@ -899,6 +922,7 @@ export type ConversationCreateWithoutOrganizationInput = {
   instagramAccount?: Prisma.InstagramAccountCreateNestedOneWithoutConversationsInput
   contact: Prisma.ContactCreateNestedOneWithoutConversationsInput
   messages?: Prisma.MessageCreateNestedManyWithoutConversationInput
+  automationExecutions?: Prisma.AutomationExecutionCreateNestedManyWithoutConversationInput
   assignedUser?: Prisma.UserCreateNestedOneWithoutAssignedConversationsInput
 }
 
@@ -917,6 +941,7 @@ export type ConversationUncheckedCreateWithoutOrganizationInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   messages?: Prisma.MessageUncheckedCreateNestedManyWithoutConversationInput
+  automationExecutions?: Prisma.AutomationExecutionUncheckedCreateNestedManyWithoutConversationInput
 }
 
 export type ConversationCreateOrConnectWithoutOrganizationInput = {
@@ -959,6 +984,7 @@ export type ConversationCreateWithoutPhoneNumberInput = {
   instagramAccount?: Prisma.InstagramAccountCreateNestedOneWithoutConversationsInput
   contact: Prisma.ContactCreateNestedOneWithoutConversationsInput
   messages?: Prisma.MessageCreateNestedManyWithoutConversationInput
+  automationExecutions?: Prisma.AutomationExecutionCreateNestedManyWithoutConversationInput
   assignedUser?: Prisma.UserCreateNestedOneWithoutAssignedConversationsInput
 }
 
@@ -977,6 +1003,7 @@ export type ConversationUncheckedCreateWithoutPhoneNumberInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   messages?: Prisma.MessageUncheckedCreateNestedManyWithoutConversationInput
+  automationExecutions?: Prisma.AutomationExecutionUncheckedCreateNestedManyWithoutConversationInput
 }
 
 export type ConversationCreateOrConnectWithoutPhoneNumberInput = {
@@ -1019,6 +1046,7 @@ export type ConversationCreateWithoutContactInput = {
   phoneNumber?: Prisma.PhoneNumberCreateNestedOneWithoutConversationsInput
   instagramAccount?: Prisma.InstagramAccountCreateNestedOneWithoutConversationsInput
   messages?: Prisma.MessageCreateNestedManyWithoutConversationInput
+  automationExecutions?: Prisma.AutomationExecutionCreateNestedManyWithoutConversationInput
   assignedUser?: Prisma.UserCreateNestedOneWithoutAssignedConversationsInput
 }
 
@@ -1037,6 +1065,7 @@ export type ConversationUncheckedCreateWithoutContactInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   messages?: Prisma.MessageUncheckedCreateNestedManyWithoutConversationInput
+  automationExecutions?: Prisma.AutomationExecutionUncheckedCreateNestedManyWithoutConversationInput
 }
 
 export type ConversationCreateOrConnectWithoutContactInput = {
@@ -1079,6 +1108,7 @@ export type ConversationCreateWithoutMessagesInput = {
   phoneNumber?: Prisma.PhoneNumberCreateNestedOneWithoutConversationsInput
   instagramAccount?: Prisma.InstagramAccountCreateNestedOneWithoutConversationsInput
   contact: Prisma.ContactCreateNestedOneWithoutConversationsInput
+  automationExecutions?: Prisma.AutomationExecutionCreateNestedManyWithoutConversationInput
   assignedUser?: Prisma.UserCreateNestedOneWithoutAssignedConversationsInput
 }
 
@@ -1097,6 +1127,7 @@ export type ConversationUncheckedCreateWithoutMessagesInput = {
   awayMessageAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  automationExecutions?: Prisma.AutomationExecutionUncheckedCreateNestedManyWithoutConversationInput
 }
 
 export type ConversationCreateOrConnectWithoutMessagesInput = {
@@ -1129,6 +1160,7 @@ export type ConversationUpdateWithoutMessagesInput = {
   phoneNumber?: Prisma.PhoneNumberUpdateOneWithoutConversationsNestedInput
   instagramAccount?: Prisma.InstagramAccountUpdateOneWithoutConversationsNestedInput
   contact?: Prisma.ContactUpdateOneRequiredWithoutConversationsNestedInput
+  automationExecutions?: Prisma.AutomationExecutionUpdateManyWithoutConversationNestedInput
   assignedUser?: Prisma.UserUpdateOneWithoutAssignedConversationsNestedInput
 }
 
@@ -1147,6 +1179,95 @@ export type ConversationUncheckedUpdateWithoutMessagesInput = {
   awayMessageAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  automationExecutions?: Prisma.AutomationExecutionUncheckedUpdateManyWithoutConversationNestedInput
+}
+
+export type ConversationCreateWithoutAutomationExecutionsInput = {
+  id?: string
+  channel?: string
+  status?: string
+  lastMessageAt?: Date | string | null
+  unreadCount?: number
+  flowState?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  awayMessageAt?: Date | string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  organization: Prisma.OrganizationCreateNestedOneWithoutConversationsInput
+  phoneNumber?: Prisma.PhoneNumberCreateNestedOneWithoutConversationsInput
+  instagramAccount?: Prisma.InstagramAccountCreateNestedOneWithoutConversationsInput
+  contact: Prisma.ContactCreateNestedOneWithoutConversationsInput
+  messages?: Prisma.MessageCreateNestedManyWithoutConversationInput
+  assignedUser?: Prisma.UserCreateNestedOneWithoutAssignedConversationsInput
+}
+
+export type ConversationUncheckedCreateWithoutAutomationExecutionsInput = {
+  id?: string
+  organizationId: string
+  channel?: string
+  phoneNumberId?: string | null
+  instagramAccountId?: string | null
+  contactId: string
+  status?: string
+  assignedUserId?: string | null
+  lastMessageAt?: Date | string | null
+  unreadCount?: number
+  flowState?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  awayMessageAt?: Date | string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  messages?: Prisma.MessageUncheckedCreateNestedManyWithoutConversationInput
+}
+
+export type ConversationCreateOrConnectWithoutAutomationExecutionsInput = {
+  where: Prisma.ConversationWhereUniqueInput
+  create: Prisma.XOR<Prisma.ConversationCreateWithoutAutomationExecutionsInput, Prisma.ConversationUncheckedCreateWithoutAutomationExecutionsInput>
+}
+
+export type ConversationUpsertWithoutAutomationExecutionsInput = {
+  update: Prisma.XOR<Prisma.ConversationUpdateWithoutAutomationExecutionsInput, Prisma.ConversationUncheckedUpdateWithoutAutomationExecutionsInput>
+  create: Prisma.XOR<Prisma.ConversationCreateWithoutAutomationExecutionsInput, Prisma.ConversationUncheckedCreateWithoutAutomationExecutionsInput>
+  where?: Prisma.ConversationWhereInput
+}
+
+export type ConversationUpdateToOneWithWhereWithoutAutomationExecutionsInput = {
+  where?: Prisma.ConversationWhereInput
+  data: Prisma.XOR<Prisma.ConversationUpdateWithoutAutomationExecutionsInput, Prisma.ConversationUncheckedUpdateWithoutAutomationExecutionsInput>
+}
+
+export type ConversationUpdateWithoutAutomationExecutionsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  channel?: Prisma.StringFieldUpdateOperationsInput | string
+  status?: Prisma.StringFieldUpdateOperationsInput | string
+  lastMessageAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  unreadCount?: Prisma.IntFieldUpdateOperationsInput | number
+  flowState?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  awayMessageAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  organization?: Prisma.OrganizationUpdateOneRequiredWithoutConversationsNestedInput
+  phoneNumber?: Prisma.PhoneNumberUpdateOneWithoutConversationsNestedInput
+  instagramAccount?: Prisma.InstagramAccountUpdateOneWithoutConversationsNestedInput
+  contact?: Prisma.ContactUpdateOneRequiredWithoutConversationsNestedInput
+  messages?: Prisma.MessageUpdateManyWithoutConversationNestedInput
+  assignedUser?: Prisma.UserUpdateOneWithoutAssignedConversationsNestedInput
+}
+
+export type ConversationUncheckedUpdateWithoutAutomationExecutionsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  organizationId?: Prisma.StringFieldUpdateOperationsInput | string
+  channel?: Prisma.StringFieldUpdateOperationsInput | string
+  phoneNumberId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  instagramAccountId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  contactId?: Prisma.StringFieldUpdateOperationsInput | string
+  status?: Prisma.StringFieldUpdateOperationsInput | string
+  assignedUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  lastMessageAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  unreadCount?: Prisma.IntFieldUpdateOperationsInput | number
+  flowState?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  awayMessageAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  messages?: Prisma.MessageUncheckedUpdateManyWithoutConversationNestedInput
 }
 
 export type ConversationCreateWithoutInstagramAccountInput = {
@@ -1163,6 +1284,7 @@ export type ConversationCreateWithoutInstagramAccountInput = {
   phoneNumber?: Prisma.PhoneNumberCreateNestedOneWithoutConversationsInput
   contact: Prisma.ContactCreateNestedOneWithoutConversationsInput
   messages?: Prisma.MessageCreateNestedManyWithoutConversationInput
+  automationExecutions?: Prisma.AutomationExecutionCreateNestedManyWithoutConversationInput
   assignedUser?: Prisma.UserCreateNestedOneWithoutAssignedConversationsInput
 }
 
@@ -1181,6 +1303,7 @@ export type ConversationUncheckedCreateWithoutInstagramAccountInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   messages?: Prisma.MessageUncheckedCreateNestedManyWithoutConversationInput
+  automationExecutions?: Prisma.AutomationExecutionUncheckedCreateNestedManyWithoutConversationInput
 }
 
 export type ConversationCreateOrConnectWithoutInstagramAccountInput = {
@@ -1240,6 +1363,7 @@ export type ConversationUpdateWithoutAssignedUserInput = {
   instagramAccount?: Prisma.InstagramAccountUpdateOneWithoutConversationsNestedInput
   contact?: Prisma.ContactUpdateOneRequiredWithoutConversationsNestedInput
   messages?: Prisma.MessageUpdateManyWithoutConversationNestedInput
+  automationExecutions?: Prisma.AutomationExecutionUpdateManyWithoutConversationNestedInput
 }
 
 export type ConversationUncheckedUpdateWithoutAssignedUserInput = {
@@ -1257,6 +1381,7 @@ export type ConversationUncheckedUpdateWithoutAssignedUserInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   messages?: Prisma.MessageUncheckedUpdateManyWithoutConversationNestedInput
+  automationExecutions?: Prisma.AutomationExecutionUncheckedUpdateManyWithoutConversationNestedInput
 }
 
 export type ConversationUncheckedUpdateManyWithoutAssignedUserInput = {
@@ -1305,6 +1430,7 @@ export type ConversationUpdateWithoutOrganizationInput = {
   instagramAccount?: Prisma.InstagramAccountUpdateOneWithoutConversationsNestedInput
   contact?: Prisma.ContactUpdateOneRequiredWithoutConversationsNestedInput
   messages?: Prisma.MessageUpdateManyWithoutConversationNestedInput
+  automationExecutions?: Prisma.AutomationExecutionUpdateManyWithoutConversationNestedInput
   assignedUser?: Prisma.UserUpdateOneWithoutAssignedConversationsNestedInput
 }
 
@@ -1323,6 +1449,7 @@ export type ConversationUncheckedUpdateWithoutOrganizationInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   messages?: Prisma.MessageUncheckedUpdateManyWithoutConversationNestedInput
+  automationExecutions?: Prisma.AutomationExecutionUncheckedUpdateManyWithoutConversationNestedInput
 }
 
 export type ConversationUncheckedUpdateManyWithoutOrganizationInput = {
@@ -1371,6 +1498,7 @@ export type ConversationUpdateWithoutPhoneNumberInput = {
   instagramAccount?: Prisma.InstagramAccountUpdateOneWithoutConversationsNestedInput
   contact?: Prisma.ContactUpdateOneRequiredWithoutConversationsNestedInput
   messages?: Prisma.MessageUpdateManyWithoutConversationNestedInput
+  automationExecutions?: Prisma.AutomationExecutionUpdateManyWithoutConversationNestedInput
   assignedUser?: Prisma.UserUpdateOneWithoutAssignedConversationsNestedInput
 }
 
@@ -1389,6 +1517,7 @@ export type ConversationUncheckedUpdateWithoutPhoneNumberInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   messages?: Prisma.MessageUncheckedUpdateManyWithoutConversationNestedInput
+  automationExecutions?: Prisma.AutomationExecutionUncheckedUpdateManyWithoutConversationNestedInput
 }
 
 export type ConversationUncheckedUpdateManyWithoutPhoneNumberInput = {
@@ -1437,6 +1566,7 @@ export type ConversationUpdateWithoutContactInput = {
   phoneNumber?: Prisma.PhoneNumberUpdateOneWithoutConversationsNestedInput
   instagramAccount?: Prisma.InstagramAccountUpdateOneWithoutConversationsNestedInput
   messages?: Prisma.MessageUpdateManyWithoutConversationNestedInput
+  automationExecutions?: Prisma.AutomationExecutionUpdateManyWithoutConversationNestedInput
   assignedUser?: Prisma.UserUpdateOneWithoutAssignedConversationsNestedInput
 }
 
@@ -1455,6 +1585,7 @@ export type ConversationUncheckedUpdateWithoutContactInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   messages?: Prisma.MessageUncheckedUpdateManyWithoutConversationNestedInput
+  automationExecutions?: Prisma.AutomationExecutionUncheckedUpdateManyWithoutConversationNestedInput
 }
 
 export type ConversationUncheckedUpdateManyWithoutContactInput = {
@@ -1503,6 +1634,7 @@ export type ConversationUpdateWithoutInstagramAccountInput = {
   phoneNumber?: Prisma.PhoneNumberUpdateOneWithoutConversationsNestedInput
   contact?: Prisma.ContactUpdateOneRequiredWithoutConversationsNestedInput
   messages?: Prisma.MessageUpdateManyWithoutConversationNestedInput
+  automationExecutions?: Prisma.AutomationExecutionUpdateManyWithoutConversationNestedInput
   assignedUser?: Prisma.UserUpdateOneWithoutAssignedConversationsNestedInput
 }
 
@@ -1521,6 +1653,7 @@ export type ConversationUncheckedUpdateWithoutInstagramAccountInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   messages?: Prisma.MessageUncheckedUpdateManyWithoutConversationNestedInput
+  automationExecutions?: Prisma.AutomationExecutionUncheckedUpdateManyWithoutConversationNestedInput
 }
 
 export type ConversationUncheckedUpdateManyWithoutInstagramAccountInput = {
@@ -1546,10 +1679,12 @@ export type ConversationUncheckedUpdateManyWithoutInstagramAccountInput = {
 
 export type ConversationCountOutputType = {
   messages: number
+  automationExecutions: number
 }
 
 export type ConversationCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   messages?: boolean | ConversationCountOutputTypeCountMessagesArgs
+  automationExecutions?: boolean | ConversationCountOutputTypeCountAutomationExecutionsArgs
 }
 
 /**
@@ -1567,6 +1702,13 @@ export type ConversationCountOutputTypeDefaultArgs<ExtArgs extends runtime.Types
  */
 export type ConversationCountOutputTypeCountMessagesArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   where?: Prisma.MessageWhereInput
+}
+
+/**
+ * ConversationCountOutputType without action
+ */
+export type ConversationCountOutputTypeCountAutomationExecutionsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.AutomationExecutionWhereInput
 }
 
 
@@ -1590,6 +1732,7 @@ export type ConversationSelect<ExtArgs extends runtime.Types.Extensions.Internal
   instagramAccount?: boolean | Prisma.Conversation$instagramAccountArgs<ExtArgs>
   contact?: boolean | Prisma.ContactDefaultArgs<ExtArgs>
   messages?: boolean | Prisma.Conversation$messagesArgs<ExtArgs>
+  automationExecutions?: boolean | Prisma.Conversation$automationExecutionsArgs<ExtArgs>
   assignedUser?: boolean | Prisma.Conversation$assignedUserArgs<ExtArgs>
   _count?: boolean | Prisma.ConversationCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["conversation"]>
@@ -1662,6 +1805,7 @@ export type ConversationInclude<ExtArgs extends runtime.Types.Extensions.Interna
   instagramAccount?: boolean | Prisma.Conversation$instagramAccountArgs<ExtArgs>
   contact?: boolean | Prisma.ContactDefaultArgs<ExtArgs>
   messages?: boolean | Prisma.Conversation$messagesArgs<ExtArgs>
+  automationExecutions?: boolean | Prisma.Conversation$automationExecutionsArgs<ExtArgs>
   assignedUser?: boolean | Prisma.Conversation$assignedUserArgs<ExtArgs>
   _count?: boolean | Prisma.ConversationCountOutputTypeDefaultArgs<ExtArgs>
 }
@@ -1688,6 +1832,7 @@ export type $ConversationPayload<ExtArgs extends runtime.Types.Extensions.Intern
     instagramAccount: Prisma.$InstagramAccountPayload<ExtArgs> | null
     contact: Prisma.$ContactPayload<ExtArgs>
     messages: Prisma.$MessagePayload<ExtArgs>[]
+    automationExecutions: Prisma.$AutomationExecutionPayload<ExtArgs>[]
     assignedUser: Prisma.$UserPayload<ExtArgs> | null
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
@@ -2104,6 +2249,7 @@ export interface Prisma__ConversationClient<T, Null = never, ExtArgs extends run
   instagramAccount<T extends Prisma.Conversation$instagramAccountArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Conversation$instagramAccountArgs<ExtArgs>>): Prisma.Prisma__InstagramAccountClient<runtime.Types.Result.GetResult<Prisma.$InstagramAccountPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
   contact<T extends Prisma.ContactDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.ContactDefaultArgs<ExtArgs>>): Prisma.Prisma__ContactClient<runtime.Types.Result.GetResult<Prisma.$ContactPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
   messages<T extends Prisma.Conversation$messagesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Conversation$messagesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$MessagePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  automationExecutions<T extends Prisma.Conversation$automationExecutionsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Conversation$automationExecutionsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$AutomationExecutionPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   assignedUser<T extends Prisma.Conversation$assignedUserArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Conversation$assignedUserArgs<ExtArgs>>): Prisma.Prisma__UserClient<runtime.Types.Result.GetResult<Prisma.$UserPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
@@ -2608,6 +2754,30 @@ export type Conversation$messagesArgs<ExtArgs extends runtime.Types.Extensions.I
   take?: number
   skip?: number
   distinct?: Prisma.MessageScalarFieldEnum | Prisma.MessageScalarFieldEnum[]
+}
+
+/**
+ * Conversation.automationExecutions
+ */
+export type Conversation$automationExecutionsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the AutomationExecution
+   */
+  select?: Prisma.AutomationExecutionSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the AutomationExecution
+   */
+  omit?: Prisma.AutomationExecutionOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.AutomationExecutionInclude<ExtArgs> | null
+  where?: Prisma.AutomationExecutionWhereInput
+  orderBy?: Prisma.AutomationExecutionOrderByWithRelationInput | Prisma.AutomationExecutionOrderByWithRelationInput[]
+  cursor?: Prisma.AutomationExecutionWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.AutomationExecutionScalarFieldEnum | Prisma.AutomationExecutionScalarFieldEnum[]
 }
 
 /**

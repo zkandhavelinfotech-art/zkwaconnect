@@ -4,6 +4,8 @@ import { addInterval } from "@/lib/billing/activate"
 import { assertAgencyClientAvailable, forgetPlanCache } from "@/lib/billing/limits"
 import { createWorkspace } from "@/lib/workspaces"
 import { INVITE_DAYS, hashInviteToken, newInviteToken } from "@/lib/team"
+import { partnerAccountAllowed, partnerClientScope } from "./scopes"
+export { partnerAccountAllowed, partnerClientScope } from "./scopes"
 
 // Partner programme. A partner (agency / reseller) owns client workspaces and earns from them in one of two ways,
 // set per partner by the super admin:
@@ -38,18 +40,6 @@ export async function requirePartner(userId: string, options: { active?: boolean
     if (!granted.includes(options.permission)) throw Object.assign(new Error("Your agency role does not allow this action."), { status: 403 })
   }
   return partner
-}
-
-export function partnerClientScope(partner: { clientScope?: unknown }, partnerId: string, requestedId?: string | null) {
-  const assigned = Array.isArray(partner.clientScope) ? partner.clientScope.filter((value): value is string => typeof value === "string") : null
-  if (requestedId && assigned && !assigned.includes(requestedId)) throw Object.assign(new Error("You do not have access to this client."), { status: 403 })
-  return { partnerId, ...(requestedId ? { id: requestedId } : {}), ...(assigned ? { id: { in: requestedId ? [requestedId] : assigned } } : {}) }
-}
-
-export function partnerAccountAllowed(partner: { accountScope?: unknown }, organizationId: string, platform: string, accountId: string) {
-  if (!Array.isArray(partner.accountScope)) return true
-  const scopes = partner.accountScope.filter((value): value is { organizationId: string; platform: string; accountId: string } => Boolean(value && typeof value === "object" && "organizationId" in value && "platform" in value && "accountId" in value))
-  return scopes.some(scope => scope.organizationId === organizationId && scope.platform.toUpperCase() === platform.toUpperCase() && scope.accountId === accountId)
 }
 
 const RESERVED = new Set(["app", "www", "api", "admin", "mail", "partner", "partners", "static", "cdn", "help", "support", "status"])

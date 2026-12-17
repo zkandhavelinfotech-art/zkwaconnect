@@ -28,6 +28,7 @@ export type GoogleAdsConnectionMinAggregateOutputType = {
   id: string | null
   organizationId: string | null
   googleEmail: string | null
+  loginCustomerId: string | null
   refreshTokenEncrypted: string | null
   status: string | null
   connectedAt: Date | null
@@ -38,6 +39,7 @@ export type GoogleAdsConnectionMaxAggregateOutputType = {
   id: string | null
   organizationId: string | null
   googleEmail: string | null
+  loginCustomerId: string | null
   refreshTokenEncrypted: string | null
   status: string | null
   connectedAt: Date | null
@@ -48,6 +50,7 @@ export type GoogleAdsConnectionCountAggregateOutputType = {
   id: number
   organizationId: number
   googleEmail: number
+  loginCustomerId: number
   refreshTokenEncrypted: number
   customerIds: number
   status: number
@@ -61,6 +64,7 @@ export type GoogleAdsConnectionMinAggregateInputType = {
   id?: true
   organizationId?: true
   googleEmail?: true
+  loginCustomerId?: true
   refreshTokenEncrypted?: true
   status?: true
   connectedAt?: true
@@ -71,6 +75,7 @@ export type GoogleAdsConnectionMaxAggregateInputType = {
   id?: true
   organizationId?: true
   googleEmail?: true
+  loginCustomerId?: true
   refreshTokenEncrypted?: true
   status?: true
   connectedAt?: true
@@ -81,6 +86,7 @@ export type GoogleAdsConnectionCountAggregateInputType = {
   id?: true
   organizationId?: true
   googleEmail?: true
+  loginCustomerId?: true
   refreshTokenEncrypted?: true
   customerIds?: true
   status?: true
@@ -165,6 +171,7 @@ export type GoogleAdsConnectionGroupByOutputType = {
   id: string
   organizationId: string
   googleEmail: string | null
+  loginCustomerId: string | null
   refreshTokenEncrypted: string
   customerIds: runtime.JsonValue
   status: string
@@ -197,6 +204,7 @@ export type GoogleAdsConnectionWhereInput = {
   id?: Prisma.StringFilter<"GoogleAdsConnection"> | string
   organizationId?: Prisma.StringFilter<"GoogleAdsConnection"> | string
   googleEmail?: Prisma.StringNullableFilter<"GoogleAdsConnection"> | string | null
+  loginCustomerId?: Prisma.StringNullableFilter<"GoogleAdsConnection"> | string | null
   refreshTokenEncrypted?: Prisma.StringFilter<"GoogleAdsConnection"> | string
   customerIds?: Prisma.JsonFilter<"GoogleAdsConnection">
   status?: Prisma.StringFilter<"GoogleAdsConnection"> | string
@@ -209,6 +217,7 @@ export type GoogleAdsConnectionOrderByWithRelationInput = {
   id?: Prisma.SortOrder
   organizationId?: Prisma.SortOrder
   googleEmail?: Prisma.SortOrderInput | Prisma.SortOrder
+  loginCustomerId?: Prisma.SortOrderInput | Prisma.SortOrder
   refreshTokenEncrypted?: Prisma.SortOrder
   customerIds?: Prisma.SortOrder
   status?: Prisma.SortOrder
@@ -224,6 +233,7 @@ export type GoogleAdsConnectionWhereUniqueInput = Prisma.AtLeast<{
   OR?: Prisma.GoogleAdsConnectionWhereInput[]
   NOT?: Prisma.GoogleAdsConnectionWhereInput | Prisma.GoogleAdsConnectionWhereInput[]
   googleEmail?: Prisma.StringNullableFilter<"GoogleAdsConnection"> | string | null
+  loginCustomerId?: Prisma.StringNullableFilter<"GoogleAdsConnection"> | string | null
   refreshTokenEncrypted?: Prisma.StringFilter<"GoogleAdsConnection"> | string
   customerIds?: Prisma.JsonFilter<"GoogleAdsConnection">
   status?: Prisma.StringFilter<"GoogleAdsConnection"> | string
@@ -236,6 +246,7 @@ export type GoogleAdsConnectionOrderByWithAggregationInput = {
   id?: Prisma.SortOrder
   organizationId?: Prisma.SortOrder
   googleEmail?: Prisma.SortOrderInput | Prisma.SortOrder
+  loginCustomerId?: Prisma.SortOrderInput | Prisma.SortOrder
   refreshTokenEncrypted?: Prisma.SortOrder
   customerIds?: Prisma.SortOrder
   status?: Prisma.SortOrder
@@ -253,6 +264,7 @@ export type GoogleAdsConnectionScalarWhereWithAggregatesInput = {
   id?: Prisma.StringWithAggregatesFilter<"GoogleAdsConnection"> | string
   organizationId?: Prisma.StringWithAggregatesFilter<"GoogleAdsConnection"> | string
   googleEmail?: Prisma.StringNullableWithAggregatesFilter<"GoogleAdsConnection"> | string | null
+  loginCustomerId?: Prisma.StringNullableWithAggregatesFilter<"GoogleAdsConnection"> | string | null
   refreshTokenEncrypted?: Prisma.StringWithAggregatesFilter<"GoogleAdsConnection"> | string
   customerIds?: Prisma.JsonWithAggregatesFilter<"GoogleAdsConnection">
   status?: Prisma.StringWithAggregatesFilter<"GoogleAdsConnection"> | string
@@ -263,6 +275,7 @@ export type GoogleAdsConnectionScalarWhereWithAggregatesInput = {
 export type GoogleAdsConnectionCreateInput = {
   id?: string
   googleEmail?: string | null
+  loginCustomerId?: string | null
   refreshTokenEncrypted: string
   customerIds: Prisma.JsonNullValueInput | runtime.InputJsonValue
   status?: string
@@ -275,6 +288,7 @@ export type GoogleAdsConnectionUncheckedCreateInput = {
   id?: string
   organizationId: string
   googleEmail?: string | null
+  loginCustomerId?: string | null
   refreshTokenEncrypted: string
   customerIds: Prisma.JsonNullValueInput | runtime.InputJsonValue
   status?: string
@@ -285,6 +299,7 @@ export type GoogleAdsConnectionUncheckedCreateInput = {
 export type GoogleAdsConnectionUpdateInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   googleEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  loginCustomerId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   refreshTokenEncrypted?: Prisma.StringFieldUpdateOperationsInput | string
   customerIds?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   status?: Prisma.StringFieldUpdateOperationsInput | string
@@ -297,6 +312,7 @@ export type GoogleAdsConnectionUncheckedUpdateInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   organizationId?: Prisma.StringFieldUpdateOperationsInput | string
   googleEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  loginCustomerId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   refreshTokenEncrypted?: Prisma.StringFieldUpdateOperationsInput | string
   customerIds?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   status?: Prisma.StringFieldUpdateOperationsInput | string
@@ -308,6 +324,7 @@ export type GoogleAdsConnectionCreateManyInput = {
   id?: string
   organizationId: string
   googleEmail?: string | null
+  loginCustomerId?: string | null
   refreshTokenEncrypted: string
   customerIds: Prisma.JsonNullValueInput | runtime.InputJsonValue
   status?: string
@@ -318,6 +335,7 @@ export type GoogleAdsConnectionCreateManyInput = {
 export type GoogleAdsConnectionUpdateManyMutationInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   googleEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  loginCustomerId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   refreshTokenEncrypted?: Prisma.StringFieldUpdateOperationsInput | string
   customerIds?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   status?: Prisma.StringFieldUpdateOperationsInput | string
@@ -329,6 +347,7 @@ export type GoogleAdsConnectionUncheckedUpdateManyInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   organizationId?: Prisma.StringFieldUpdateOperationsInput | string
   googleEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  loginCustomerId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   refreshTokenEncrypted?: Prisma.StringFieldUpdateOperationsInput | string
   customerIds?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   status?: Prisma.StringFieldUpdateOperationsInput | string
@@ -345,6 +364,7 @@ export type GoogleAdsConnectionCountOrderByAggregateInput = {
   id?: Prisma.SortOrder
   organizationId?: Prisma.SortOrder
   googleEmail?: Prisma.SortOrder
+  loginCustomerId?: Prisma.SortOrder
   refreshTokenEncrypted?: Prisma.SortOrder
   customerIds?: Prisma.SortOrder
   status?: Prisma.SortOrder
@@ -356,6 +376,7 @@ export type GoogleAdsConnectionMaxOrderByAggregateInput = {
   id?: Prisma.SortOrder
   organizationId?: Prisma.SortOrder
   googleEmail?: Prisma.SortOrder
+  loginCustomerId?: Prisma.SortOrder
   refreshTokenEncrypted?: Prisma.SortOrder
   status?: Prisma.SortOrder
   connectedAt?: Prisma.SortOrder
@@ -366,6 +387,7 @@ export type GoogleAdsConnectionMinOrderByAggregateInput = {
   id?: Prisma.SortOrder
   organizationId?: Prisma.SortOrder
   googleEmail?: Prisma.SortOrder
+  loginCustomerId?: Prisma.SortOrder
   refreshTokenEncrypted?: Prisma.SortOrder
   status?: Prisma.SortOrder
   connectedAt?: Prisma.SortOrder
@@ -407,6 +429,7 @@ export type GoogleAdsConnectionUncheckedUpdateOneWithoutOrganizationNestedInput 
 export type GoogleAdsConnectionCreateWithoutOrganizationInput = {
   id?: string
   googleEmail?: string | null
+  loginCustomerId?: string | null
   refreshTokenEncrypted: string
   customerIds: Prisma.JsonNullValueInput | runtime.InputJsonValue
   status?: string
@@ -417,6 +440,7 @@ export type GoogleAdsConnectionCreateWithoutOrganizationInput = {
 export type GoogleAdsConnectionUncheckedCreateWithoutOrganizationInput = {
   id?: string
   googleEmail?: string | null
+  loginCustomerId?: string | null
   refreshTokenEncrypted: string
   customerIds: Prisma.JsonNullValueInput | runtime.InputJsonValue
   status?: string
@@ -443,6 +467,7 @@ export type GoogleAdsConnectionUpdateToOneWithWhereWithoutOrganizationInput = {
 export type GoogleAdsConnectionUpdateWithoutOrganizationInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   googleEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  loginCustomerId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   refreshTokenEncrypted?: Prisma.StringFieldUpdateOperationsInput | string
   customerIds?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   status?: Prisma.StringFieldUpdateOperationsInput | string
@@ -453,6 +478,7 @@ export type GoogleAdsConnectionUpdateWithoutOrganizationInput = {
 export type GoogleAdsConnectionUncheckedUpdateWithoutOrganizationInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   googleEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  loginCustomerId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   refreshTokenEncrypted?: Prisma.StringFieldUpdateOperationsInput | string
   customerIds?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   status?: Prisma.StringFieldUpdateOperationsInput | string
@@ -466,6 +492,7 @@ export type GoogleAdsConnectionSelect<ExtArgs extends runtime.Types.Extensions.I
   id?: boolean
   organizationId?: boolean
   googleEmail?: boolean
+  loginCustomerId?: boolean
   refreshTokenEncrypted?: boolean
   customerIds?: boolean
   status?: boolean
@@ -478,6 +505,7 @@ export type GoogleAdsConnectionSelectCreateManyAndReturn<ExtArgs extends runtime
   id?: boolean
   organizationId?: boolean
   googleEmail?: boolean
+  loginCustomerId?: boolean
   refreshTokenEncrypted?: boolean
   customerIds?: boolean
   status?: boolean
@@ -490,6 +518,7 @@ export type GoogleAdsConnectionSelectUpdateManyAndReturn<ExtArgs extends runtime
   id?: boolean
   organizationId?: boolean
   googleEmail?: boolean
+  loginCustomerId?: boolean
   refreshTokenEncrypted?: boolean
   customerIds?: boolean
   status?: boolean
@@ -502,6 +531,7 @@ export type GoogleAdsConnectionSelectScalar = {
   id?: boolean
   organizationId?: boolean
   googleEmail?: boolean
+  loginCustomerId?: boolean
   refreshTokenEncrypted?: boolean
   customerIds?: boolean
   status?: boolean
@@ -509,7 +539,7 @@ export type GoogleAdsConnectionSelectScalar = {
   updatedAt?: boolean
 }
 
-export type GoogleAdsConnectionOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "organizationId" | "googleEmail" | "refreshTokenEncrypted" | "customerIds" | "status" | "connectedAt" | "updatedAt", ExtArgs["result"]["googleAdsConnection"]>
+export type GoogleAdsConnectionOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "organizationId" | "googleEmail" | "loginCustomerId" | "refreshTokenEncrypted" | "customerIds" | "status" | "connectedAt" | "updatedAt", ExtArgs["result"]["googleAdsConnection"]>
 export type GoogleAdsConnectionInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   organization?: boolean | Prisma.OrganizationDefaultArgs<ExtArgs>
 }
@@ -529,6 +559,7 @@ export type $GoogleAdsConnectionPayload<ExtArgs extends runtime.Types.Extensions
     id: string
     organizationId: string
     googleEmail: string | null
+    loginCustomerId: string | null
     refreshTokenEncrypted: string
     customerIds: runtime.JsonValue
     status: string
@@ -961,6 +992,7 @@ export interface GoogleAdsConnectionFieldRefs {
   readonly id: Prisma.FieldRef<"GoogleAdsConnection", 'String'>
   readonly organizationId: Prisma.FieldRef<"GoogleAdsConnection", 'String'>
   readonly googleEmail: Prisma.FieldRef<"GoogleAdsConnection", 'String'>
+  readonly loginCustomerId: Prisma.FieldRef<"GoogleAdsConnection", 'String'>
   readonly refreshTokenEncrypted: Prisma.FieldRef<"GoogleAdsConnection", 'String'>
   readonly customerIds: Prisma.FieldRef<"GoogleAdsConnection", 'Json'>
   readonly status: Prisma.FieldRef<"GoogleAdsConnection", 'String'>

@@ -309,6 +309,33 @@ class FlowRun {
   }
 
   async run(workflow: WorkflowRow, flow: FlowGraph, fromNodeId: string | undefined, lastReply: string, hops = 0): Promise<void> {
+    const startedAt = new Date()
+    const triggerType = this.ctx.welcome ? "WELCOME" : this.ctx.order ? "ORDER" : this.ctx.referral?.sourceType === "ad" ? "AD" : this.ctx.replyId ? "REPLY" : "MESSAGE"
+    const execution = await prisma.automationExecution.create({ data: {
+      organizationId: this.ctx.organizationId, workflowId: workflow.id, conversationId: this.ctx.conversationId,
+      triggerType, status: "RUNNING", startedAt,
+    } }).catch(error => { console.warn("[flows] could not record execution start", error); return null })
+    try {
+      await this.runSteps(workflow, flow, fromNodeId, lastReply, hops)
+      const state = await prisma.conversation.findFirst({ where: { id: this.ctx.conversationId, organizationId: this.ctx.organizationId }, select: { flowState: true } })
+      const stateRecord = record(state?.flowState)
+      const waiting = stateRecord.workflowId === workflow.id
+      const finishedAt = new Date()
+      if (execution) await prisma.automationExecution.update({ where: { id: execution.id }, data: {
+        status: waiting ? "WAITING" : "COMPLETED", finishedAt, durationMs: Math.max(0, finishedAt.getTime() - startedAt.getTime()),
+      } }).catch(error => console.warn("[flows] could not complete execution record", error))
+    } catch (error) {
+      const finishedAt = new Date()
+      const message = (error instanceof Error ? error.message : "Automation failed").replace(/(access[_ -]?token|refresh[_ -]?token|client[_ -]?secret|password)\s*[:=]?\s*[^\s,;]+/gi, "$1=[redacted]").slice(0, 500)
+      if (execution) await prisma.automationExecution.update({ where: { id: execution.id }, data: {
+        status: "FAILED", error: message, finishedAt, durationMs: Math.max(0, finishedAt.getTime() - startedAt.getTime()),
+      } }).catch(updateError => console.warn("[flows] could not save execution failure", updateError))
+      await this.notifyHandoff(workflow, `automation failed and needs review: ${message}`).catch(handoffError => console.warn("[flows] failure handoff could not be sent", handoffError))
+      throw error
+    }
+  }
+
+  private async runSteps(workflow: WorkflowRow, flow: FlowGraph, fromNodeId: string | undefined, lastReply: string, hops = 0): Promise<void> {
     const nodes = new Map(flow.nodes.map(node => [node.id, node]))
     const next = (node: FlowNode, handle: string) => flow.edges.find(edge => edge.from === node.id && edge.handle === handle)?.to
     let current = fromNodeId
@@ -545,28 +572,7 @@ export async function handleInboundMessage(ctx: InboundContext): Promise<boolean
     await runner.setState(null)
   }
 
-  if (!trigger) {
-    const rawLower = (ctx.text || "").toLowerCase().trim()
-    if (
-      rawLower.includes("other product") ||
-      rawLower === "other products" ||
-      rawLower.includes("catalog") ||
-      rawLower.includes("smeram-naturals.in") ||
-      rawLower.includes("visit our site") ||
-      rawLower.includes("site for shopping") ||
-      rawLower.includes("all product")
-    ) {
-      const catalogMsg = `🌿 *Smeram Naturals — Authentic Ayurvedic Product Catalog* 🛍️\n\nExplore our 100% natural, chemical-free wellness products:\n\n1️⃣ *Smeram Naturals Hair Oil (100ml)* — ₹349\n✨ Traditional Sneha Kalka Drava method. Stops hair fall & stimulates dense regrowth.\n👉 https://smeram-naturals.in/product/hair-oil\n\n2️⃣ *Smeram Naturals – Virali Thailam Ortho Joint Pain Oil (100ml)* — ₹379\n✨ Ancient herbal pain relief formulation for joints, back & muscles.\n👉 https://smeram-naturals.in/product/virali-thailam\n\n3️⃣ *Smeram Naturals – Ayurgold Face pack (100g)* — ₹349\n✨ Red Sanders, Wild Turmeric & Sandalwood for radiant, clear skin.\n👉 https://smeram-naturals.in/product/ayurgold-facepack\n\n4️⃣ *Smeram Naturals – Health Mix with Nuts (500g)* — ₹378\n✨ 24 Sprouted grains, millets & nuts for complete daily nutrition.\n👉 https://smeram-naturals.in/product/health-mix\n\n5️⃣ *Complete Ayurvedic Care Combo (4-in-1)* — ₹1,299 (Save ₹156)\n✨ Hair Oil + Virali Thailam + Face pack + Health Mix bundle.\n👉 https://smeram-naturals.in/product/ayurvedic-combo\n\n🛒 *Visit our official online store for shopping & deals:*\n👉 https://smeram-naturals.in/collections/all`
-
-      await runner.sendInteractiveIcebreakers(
-        "🌿 Smeram Naturals Catalog",
-        catalogMsg,
-        ["💰 Today's Offers", "📦 Track My Order", "🌿 Free Scalp Advice"]
-      )
-      return true
-    }
-    return false
-  }
+  if (!trigger) return false
   const flow = parseFlow(trigger.flow)
   if (!flow) { await runner.runLegacyRule(trigger); return true }
   const start = flow.nodes.find(node => node.type === "start")

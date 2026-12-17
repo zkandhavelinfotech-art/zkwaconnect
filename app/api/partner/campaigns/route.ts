@@ -79,14 +79,15 @@ export async function GET(request: Request) {
       }
       if (filterPlatform === "ALL" || filterPlatform === "GOOGLE") {
         try {
-          const connection = await prisma.googleAdsConnection.findUnique({ where: { organizationId: client.id }, select: { status: true, customerIds: true } })
+          const connection = await prisma.googleAdsConnection.findUnique({ where: { organizationId: client.id }, select: { status: true, customerIds: true, loginCustomerId: true } })
           const customerIds = connection?.status === "CONNECTED" && Array.isArray(connection.customerIds) ? connection.customerIds.filter((id): id is string => typeof id === "string" && partnerAccountAllowed(partner, client.id, "GOOGLE", id)) : []
-          const accessToken = customerIds.length ? (await refreshGoogleAdsToken(client.id)).accessToken : null
+          const refreshed = customerIds.length ? await refreshGoogleAdsToken(client.id) : null
+          const accessToken = refreshed?.accessToken || null
           for (const customerId of customerIds) {
             try {
               const [catalogue, stats] = await Promise.all([
-                googleAdsRequest<GoogleBatch<GoogleCampaign>>(accessToken!, customerId, "SELECT campaign.id, campaign.name, campaign.status, campaign.advertising_channel_type, campaign.start_date, campaign.end_date, campaign.campaign_budget, campaign_budget.amount_micros, customer.currency_code FROM campaign WHERE campaign.status != 'REMOVED'"),
-                googleAdsRequest<GoogleBatch<GoogleMetric>>(accessToken!, customerId, `SELECT campaign.id, metrics.impressions, metrics.clicks, metrics.cost_micros, metrics.conversions, metrics.conversions_value FROM campaign WHERE segments.date DURING ${metricPeriods[preset]}`),
+                googleAdsRequest<GoogleBatch<GoogleCampaign>>(accessToken!, customerId, "SELECT campaign.id, campaign.name, campaign.status, campaign.advertising_channel_type, campaign.start_date, campaign.end_date, campaign.campaign_budget, campaign_budget.amount_micros, customer.currency_code FROM campaign WHERE campaign.status != 'REMOVED'", connection?.loginCustomerId),
+                googleAdsRequest<GoogleBatch<GoogleMetric>>(accessToken!, customerId, `SELECT campaign.id, metrics.impressions, metrics.clicks, metrics.cost_micros, metrics.conversions, metrics.conversions_value FROM campaign WHERE segments.date DURING ${metricPeriods[preset]}`, connection?.loginCustomerId),
               ])
               const metrics = new Map((stats || []).flatMap(batch => batch.results || []).map(row => [String(row.campaign?.id), row.metrics || {}]))
               for (const row of (catalogue || []).flatMap(batch => batch.results || [])) {
@@ -128,15 +129,15 @@ export async function POST(request: Request) {
     if (!partnerAccountAllowed(partner, input.clientId, input.platform, input.accountId)) return NextResponse.json({ error: "You do not have access to this advertising account." }, { status: 403 })
     const status = input.action === "pause" ? "PAUSED" : input.action === "resume" ? (input.platform === "META" ? "ACTIVE" : "ENABLED") : null
     if (input.platform === "GOOGLE") {
-      const { accessToken, customerIds } = await refreshGoogleAdsToken(client.id)
+      const { accessToken, customerIds, loginCustomerId } = await refreshGoogleAdsToken(client.id)
       const customerId = input.accountId.replace(/\D/g, "")
       if (!customerIds.includes(customerId)) return NextResponse.json({ error: "That Google Ads account is not assigned to this client." }, { status: 403 })
       const resourceName = `customers/${customerId}/campaigns/${input.campaignId}`
       if (input.action === "delete") {
-        await googleAdsMutate(accessToken, customerId, [{ campaignOperation: { remove: resourceName } }])
+        await googleAdsMutate(accessToken, customerId, [{ campaignOperation: { remove: resourceName } }], loginCustomerId)
       } else if (input.action === "duplicate") {
         const rows = await googleAdsRequest<GoogleBatch<GoogleCampaign>>(accessToken, customerId,
-          `SELECT campaign.id, campaign.name, campaign.advertising_channel_type, campaign.start_date, campaign.end_date, campaign_budget.amount_micros FROM campaign WHERE campaign.id = ${input.campaignId}`)
+          `SELECT campaign.id, campaign.name, campaign.advertising_channel_type, campaign.start_date, campaign.end_date, campaign_budget.amount_micros FROM campaign WHERE campaign.id = ${input.campaignId}`, loginCustomerId)
         const source = rows.flatMap(batch => batch.results || []).find(row => row.campaign?.id === input.campaignId)
         if (!source?.campaign || source.campaign.advertisingChannelType !== "SEARCH") throw new Error("Central duplication currently supports Google Search campaigns. Duplicate other campaign types in Google Ads.")
         const tempBudget = `customers/${customerId}/campaignBudgets/-1`
@@ -145,7 +146,7 @@ export async function POST(request: Request) {
           { campaignOperation: { create: { name: `${source.campaign.name} (Copy)`, advertisingChannelType: "SEARCH", status: "PAUSED", campaignBudget: tempBudget,
             manualCpc: { enhancedCpcEnabled: false }, networkSettings: { targetGoogleSearch: true, targetSearchNetwork: true, targetContentNetwork: false, targetPartnerSearchNetwork: false },
             containsEuPoliticalAdvertising: "DOES_NOT_CONTAIN_EU_POLITICAL_ADVERTISING", ...(source.campaign.startDate ? { startDate: source.campaign.startDate } : {}), ...(source.campaign.endDate ? { endDate: source.campaign.endDate } : {}) } } },
-        ])
+        ], loginCustomerId)
         return NextResponse.json({ ok: true, message: "Paused Search campaign copied. Add its ad groups and ads before enabling it." })
       } else if (input.action === "pause" || input.action === "resume" || input.name || input.startDate || input.endDate) {
         const update: Record<string, string> = { resourceName }
@@ -154,15 +155,15 @@ export async function POST(request: Request) {
         if (input.startDate) update.startDate = input.startDate.slice(0, 10).replaceAll("-", "")
         if (input.endDate) update.endDate = input.endDate.slice(0, 10).replaceAll("-", "")
         const updateMask = [status ? "status" : "", input.name ? "name" : "", input.startDate ? "start_date" : "", input.endDate ? "end_date" : ""].filter(Boolean).join(",")
-        await googleAdsMutate(accessToken, customerId, [{ campaignOperation: { update, updateMask } }])
+        await googleAdsMutate(accessToken, customerId, [{ campaignOperation: { update, updateMask } }], loginCustomerId)
       }
       if (input.dailyBudget !== undefined) {
-        const rows = await googleAdsRequest<GoogleBatch<GoogleCampaign>>(accessToken, customerId, `SELECT campaign.id, campaign.campaign_budget, campaign_budget.explicitly_shared FROM campaign WHERE campaign.id = ${input.campaignId}`)
+        const rows = await googleAdsRequest<GoogleBatch<GoogleCampaign>>(accessToken, customerId, `SELECT campaign.id, campaign.campaign_budget, campaign_budget.explicitly_shared FROM campaign WHERE campaign.id = ${input.campaignId}`, loginCustomerId)
         const campaignRow = rows.flatMap(batch => batch.results || []).find(row => row.campaign?.id === input.campaignId)
         const budgetResource = campaignRow?.campaign?.campaignBudget
         if (!budgetResource) throw new Error("Could not find this campaign's budget.")
         if (campaignRow?.campaignBudget?.explicitlyShared) throw new Error("This campaign uses a shared Google Ads budget. Edit that shared budget in Google Ads to avoid changing spend for other campaigns.")
-        await googleAdsMutate(accessToken, customerId, [{ campaignBudgetOperation: { update: { resourceName: budgetResource, amountMicros: String(Math.round(input.dailyBudget * 1_000_000)) }, updateMask: "amount_micros" } }])
+        await googleAdsMutate(accessToken, customerId, [{ campaignBudgetOperation: { update: { resourceName: budgetResource, amountMicros: String(Math.round(input.dailyBudget * 1_000_000)) }, updateMask: "amount_micros" } }], loginCustomerId)
       }
     } else {
       const token = await getMetaAccessToken(client.id)
@@ -206,7 +207,7 @@ export async function PUT(request: Request) {
     if (!client) return NextResponse.json({ error: "Client not found." }, { status: 404 })
     partnerClientScope(partner, partner.id, input.clientId)
     if (!partnerAccountAllowed(partner, input.clientId, "GOOGLE", input.customerId.replace(/\D/g, ""))) return NextResponse.json({ error: "You do not have access to this advertising account." }, { status: 403 })
-    const { accessToken, customerIds } = await refreshGoogleAdsToken(client.id)
+    const { accessToken, customerIds, loginCustomerId } = await refreshGoogleAdsToken(client.id)
     const id = input.customerId.replace(/\D/g, "")
     if (!customerIds.includes(id)) return NextResponse.json({ error: "That Google Ads customer is not assigned to this client." }, { status: 403 })
     const tempBudget = `customers/${id}/campaignBudgets/-1`
@@ -217,7 +218,7 @@ export async function PUT(request: Request) {
       { campaignOperation: { create: { name: input.name, advertisingChannelType: "SEARCH", status: "PAUSED", campaignBudget: tempBudget,
         manualCpc: { enhancedCpcEnabled: false }, networkSettings: { targetGoogleSearch: true, targetSearchNetwork: true, targetContentNetwork: false, targetPartnerSearchNetwork: false },
         containsEuPoliticalAdvertising: "DOES_NOT_CONTAIN_EU_POLITICAL_ADVERTISING", ...(startDate ? { startDate } : {}), ...(endDate ? { endDate } : {}) } } },
-    ])
+    ], loginCustomerId)
     await prisma.auditLog.create({ data: { organizationId: partner.organizationId, userId: user.id, actorType: "USER", action: "PARTNER_CAMPAIGN_CREATED", resource: "Campaign", metadata: { clientId: input.clientId, platform: "GOOGLE", accountId: id, name: input.name } } })
     return NextResponse.json({ ok: true, message: "Paused Google Search campaign created. Add an ad group and ads before enabling it." }, { status: 201 })
   } catch (error) { return fail(error) }

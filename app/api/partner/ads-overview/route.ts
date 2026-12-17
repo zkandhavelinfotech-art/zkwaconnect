@@ -66,14 +66,14 @@ export async function GET(request: Request) {
         }
       } catch { metrics.warnings.push("Could not connect to Meta reporting"); void recordPartnerAlert({ organizationId: client.id, type: "AD_ACCOUNT_CONNECTION_META", category: "account_connection", title: "Meta Ads connection needs attention", message: `${client.name}: Meta Ads reporting could not connect. Reconnect the advertising account.` }).catch(() => null) }
       try {
-        const google = await prisma.googleAdsConnection.findUnique({ where: { organizationId: client.id }, select: { status: true, customerIds: true } })
+        const google = await prisma.googleAdsConnection.findUnique({ where: { organizationId: client.id }, select: { status: true, customerIds: true, loginCustomerId: true } })
         const allCustomerIds = google?.status === "CONNECTED" && Array.isArray(google.customerIds) ? google.customerIds.filter((id): id is string => typeof id === "string") : []
         const customerIds = allCustomerIds.filter(id => partnerAccountAllowed(partner, client.id, "GOOGLE", id))
         if (!allCustomerIds.length) void recordPartnerAlert({ organizationId: client.id, type: "AD_ACCOUNT_CONNECTION_GOOGLE", category: "account_connection", title: "Google Ads connection needs attention", message: `${client.name}: no authorized Google Ads accounts are available for this client.` }).catch(() => null)
         const accessToken = customerIds.length ? (await refreshGoogleAdsToken(client.id)).accessToken : null
         for (const id of customerIds) {
           try {
-            const item = await getGoogleAdsInsight(client.id, id, datePreset, accessToken || undefined)
+            const item = await getGoogleAdsInsight(client.id, id, datePreset, accessToken || undefined, google?.loginCustomerId)
             const c = currencies[item.currency] ||= { spend: 0, clicks: 0, conversions: 0, conversionValue: 0, conversionValueAvailable: false }
             c.spend += item.spend; c.clicks += item.clicks; c.conversions += item.conversions; c.conversionValue += item.conversionValue; c.conversionValueAvailable ||= item.conversionValueAvailable
             metrics.spend += item.spend; metrics.impressions += item.impressions; metrics.clicks += item.clicks; metrics.conversions += item.conversions

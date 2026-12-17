@@ -155,6 +155,7 @@ model Organization {
   country              String             @default("IN")
   timezone             String             @default("Asia/Kolkata")
   currency             String             @default("INR")
+  locale               String             @default("en-IN") @db.VarChar(20)
   gstin                String?
   state                String?
   billingAddress       String?
@@ -194,11 +195,13 @@ model Organization {
   campaigns          Campaign[]
   templates          Template[]
   workflows          Workflow[]
+  automationExecutions AutomationExecution[]
   forms              HostedForm[]
   notifications      Notification[]
   auditLogs          AuditLog[]
   supportTickets     SupportTicket[]
   webhookEvents      WebhookEvent[]
+  inboundMessageReceipts InboundMessageReceipt[]
   quickReplies       QuickReply[]
   inboxSettings      InboxSettings?
   apiKeys            ApiKey[]
@@ -267,6 +270,7 @@ model GoogleAdsConnection {
   id                   String       @id @default(cuid())
   organizationId       String       @unique
   googleEmail          String?
+  loginCustomerId      String?      @db.VarChar(10)
   refreshTokenEncrypted String      @db.Text
   customerIds          Json
   status               String       @default("CONNECTED")
@@ -488,6 +492,22 @@ model WebhookEvent {
   @@map("webhook_events")
 }
 
+model InboundMessageReceipt {
+  id                String       @id @default(cuid())
+  organizationId    String
+  externalMessageId String
+  status            String       @default("PROCESSING")
+  error             String?      @db.Text
+  processedAt       DateTime?
+  createdAt         DateTime     @default(now())
+  updatedAt         DateTime     @updatedAt
+  organization      Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+
+  @@unique([organizationId, externalMessageId])
+  @@index([status, createdAt])
+  @@map("inbound_message_receipts")
+}
+
 model Contact {
   id                  String              @id @default(cuid())
   organizationId      String
@@ -540,6 +560,7 @@ model Conversation {
   instagramAccount   InstagramAccount? @relation(fields: [instagramAccountId], references: [id], onDelete: SetNull)
   contact            Contact           @relation(fields: [contactId], references: [id])
   messages           Message[]
+  automationExecutions AutomationExecution[]
   assignedUser       User?             @relation(fields: [assignedUserId], references: [id], onDelete: SetNull)
 
   @@index([organizationId, status])
@@ -679,9 +700,31 @@ model Workflow {
   createdAt      DateTime     @default(now())
   updatedAt      DateTime     @updatedAt
   organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  executions     AutomationExecution[]
 
   @@index([organizationId, status, priority])
   @@map("workflows")
+}
+
+model AutomationExecution {
+  id             String       @id @default(cuid())
+  organizationId String       @db.VarChar(191)
+  workflowId     String       @db.VarChar(191)
+  conversationId String       @db.VarChar(191)
+  triggerType    String       @db.VarChar(32)
+  status         String       @default("RUNNING") @db.VarChar(24)
+  error          String?      @db.Text
+  startedAt      DateTime     @default(now()) @db.Timestamp(3)
+  finishedAt     DateTime?    @db.Timestamp(3)
+  durationMs     Int?
+  organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  workflow       Workflow     @relation(fields: [workflowId], references: [id], onDelete: Cascade)
+  conversation   Conversation @relation(fields: [conversationId], references: [id], onDelete: Cascade)
+
+  @@index([organizationId, startedAt])
+  @@index([workflowId, startedAt])
+  @@index([conversationId, startedAt])
+  @@map("automation_executions")
 }
 
 model HostedForm {

@@ -3,10 +3,13 @@ import { z } from "zod"
 import { Prisma } from "@/generated/prisma/client"
 import { prisma }        from "@/lib/db/prisma"
 import { getSession }    from "@/lib/auth/session"
-import { getMetaAccessToken } from "@/lib/onboarding/context"
-import { metaGraph } from "@/lib/meta/graph"
-import { audienceWhere } from "@/lib/campaigns/audience"
+import { audienceWhere, materializeRecipients } from "@/lib/campaigns/audience"
+import { syncCampaignCounts } from "@/lib/campaigns/worker"
+import { mappingProblems, readMapping, templateVariableNumbers } from "@/lib/campaigns/variables"
 import { countContactTags } from "@/lib/contacts/tags"
+import { effectiveMode, getMessagingSettings, normalizeCategory } from "@/lib/billing/messaging"
+import { priceOf, walletRateCardReady } from "@/lib/billing/messaging-pricing"
+import { planState } from "@/lib/billing/limits"
 
 export const maxDuration=60
 
@@ -25,10 +28,45 @@ export async function GET(req: Request) {
     if (url.searchParams.has("estimate")) {
       const audienceType = url.searchParams.get("audienceType") || (url.searchParams.get("labels") ? "TAGS" : "ALL")
       const labels = (url.searchParams.get("labels") || "").split(",").map(label => label.trim()).filter(Boolean)
-      const count = await prisma.contact.count({
-        where: await audienceWhere(organizationId, audienceType, labels)
-      })
-      return NextResponse.json({ count })
+      const recipientWhere = await audienceWhere(organizationId, audienceType, labels)
+      const count = await prisma.contact.count({ where: recipientWhere })
+      const templateId = url.searchParams.get("templateId")
+      const phoneNumberId = url.searchParams.get("phoneNumberId")
+      if (!templateId || !phoneNumberId) return NextResponse.json({ count, quote: null })
+      if (count > 500) return NextResponse.json({ count, quote: null, quoteError: "Campaign launches are capped at 500 contacts. Narrow the audience before estimating costs." })
+      const [template, organization, settings, state] = await Promise.all([
+        prisma.template.findFirst({ where: { id: templateId, organizationId }, select: { category: true } }),
+        prisma.organization.findUniqueOrThrow({ where: { id: organizationId }, select: { currency: true, messagingBillingMode: true, billingExempt: true } }),
+        getMessagingSettings(), planState(organizationId),
+      ])
+      if (!template) return NextResponse.json({ count, quote: null, quoteError: "Choose a template in this workspace to estimate message costs." })
+      const category = normalizeCategory(template.category)
+      const recipients = await prisma.contact.findMany({ where: recipientWhere, take: 500, select: { id: true } })
+      let serviceWindowFreeMessages = 0
+      if (category === "UTILITY" && recipients.length) {
+        const recentInbound = await prisma.conversation.findMany({
+          where: { organizationId, phoneNumberId, contactId: { in: recipients.map(row => row.id) }, messages: { some: { direction: "INBOUND", createdAt: { gte: new Date(Date.now() - 24 * 60 * 60 * 1000) } } } },
+          select: { contactId: true }, distinct: ["contactId"],
+        })
+        serviceWindowFreeMessages = recentInbound.length
+      }
+      const billableMessages = Math.max(0, count - serviceWindowFreeMessages)
+      const mode = organization.billingExempt ? "DIRECT" : effectiveMode(settings, organization.messagingBillingMode)
+      const rateCardReviewed = Boolean(settings.rateCardReviewedAt && settings.rateCardSource.trim())
+      const pricingReady = billableMessages === 0 || (rateCardReviewed && walletRateCardReady(settings, mode, category))
+      const currencyMatches = organization.currency.toUpperCase() === settings.currency.toUpperCase()
+      const unit = priceOf(settings, mode, category)
+      const estimatedMetaCost = pricingReady && currencyMatches ? settings.metaRates[category] * billableMessages : null
+      const estimatedWalletDebit = pricingReady && currencyMatches ? unit.wallet * billableMessages : null
+      const estimatedZkwaFee = estimatedWalletDebit == null ? null : mode === "RESELLER"
+        ? Math.max(0, estimatedWalletDebit - (settings.metaRates[category] * billableMessages))
+        : estimatedWalletDebit
+      const remainingPlanMessages = state.limits.messages == null ? null : Math.max(0, state.limits.messages - state.usage.messages)
+      return NextResponse.json({ count, quote: { category, mode, currency: organization.currency, currencyMatches, pricingReady,
+        rateCardReviewedAt: settings.rateCardReviewedAt || null, rateCardSource: settings.rateCardSource || null,
+        totalMessages: count, serviceWindowFreeMessages, billableMessages, estimatedMetaCost, estimatedZkwaFee,
+        estimatedWalletDebit, remainingPlanMessages, planLimitExceeded: remainingPlanMessages != null && count > remainingPlanMessages,
+        metaAllowanceNote: "Account-level Meta free allowances are not deducted because availability is not exposed reliably by the connected account. Eligible utility messages inside an open 24-hour service window are estimated as free." } })
     }
     const [campaigns, phoneNumbers, templates, audienceTags] = await Promise.all([
       prisma.campaign.findMany({
@@ -122,67 +160,24 @@ export async function PATCH(req: Request) {
         return NextResponse.json({error:"Only draft or paused campaigns can launch."},{status:409})
       const labels=Array.isArray(campaign.audienceLabels)?campaign.audienceLabels.filter((label):label is string=>typeof label==="string"):[]
       const where=await audienceWhere(organizationId,campaign.audienceType,labels,campaign.segmentId)
-      const recipients=await prisma.contact.findMany({where,select:{id:true,phone:true,name:true},take:501})
-      if(recipients.length===0)return NextResponse.json({error:"No opted-in contacts match this campaign audience."},{status:400})
-      if(recipients.length>500)return NextResponse.json({error:"This launch is limited to 500 recipients. Narrow the audience with contact labels."},{status:400})
-      const accessToken=await getMetaAccessToken(organizationId)
-      if(!accessToken)return NextResponse.json({error:"Connect Meta before launching a campaign."},{status:409})
-      const content=campaign.template.content||""
-      const placeholderNumbers=[...new Set([...content.matchAll(/\{\{(\d+)\}\}/g)].map(match=>match[1]))]
-        .sort((a,b)=>Number(a)-Number(b))
-      const variables=campaign.templateParameters&&typeof campaign.templateParameters==="object"&&!Array.isArray(campaign.templateParameters)
-        ?campaign.templateParameters as Record<string,unknown>:{}
-      const missing=placeholderNumbers.filter(number=>typeof variables[number]!=="string"||!String(variables[number]).trim())
-      if(missing.length)return NextResponse.json({error:`Fill template variable(s): ${missing.join(", ")}.`},{status:400})
+      const audienceCount=await prisma.contact.count({where})
+      if(audienceCount===0)return NextResponse.json({error:"No opted-in contacts match this campaign audience."},{status:400})
+      if(audienceCount>500)return NextResponse.json({error:"This launch is limited to 500 recipients. Narrow the audience with contact labels."},{status:400})
+      const numbers=templateVariableNumbers(campaign.template.content)
+      const mapping=readMapping(campaign.variableMapping,campaign.templateParameters)
+      const problems=mappingProblems(numbers,mapping)
+      if(problems.length)return NextResponse.json({error:problems[0]},{status:400})
 
-      await prisma.campaign.update({where:{id},data:{status:"RUNNING",startedAt:new Date(),totalCount:recipients.length,
-        sentCount:0,deliveredCount:0,readCount:0,failedCount:0}})
-      let sentCount=0
-      let failedCount=0
-      for(let offset=0;offset<recipients.length;offset+=5){
-        const batch=recipients.slice(offset,offset+5)
-        const outcomes=await Promise.all(batch.map(async contact=>{
-          const cleanPhone=contact.phone.replace(/^\+/,"")
-          try{
-            let conversation=await prisma.conversation.findFirst({where:{organizationId,phoneNumberId:campaign.phoneNumberId,
-              contactId:contact.id,status:"OPEN"}})
-            if(!conversation)conversation=await prisma.conversation.create({data:{organizationId,phoneNumberId:campaign.phoneNumberId,
-              contactId:contact.id,status:"OPEN"}})
-            const components=placeholderNumbers.length?[{type:"body",parameters:placeholderNumbers.map(number=>({type:"text",text:String(variables[number])}))}]:undefined
-            const result=await metaGraph<{messages?:{id:string}[]}>(`${campaign.phoneNumber.phoneNumberId}/messages`,accessToken,{
-              method:"POST",headers:{"Content-Type":"application/json"},
-              body:JSON.stringify({messaging_product:"whatsapp",recipient_type:"individual",to:contact.phone,type:"template",
-                template:{name:campaign.template!.name,language:{code:campaign.template!.language},...(components?{components}:{})}}),
-            })
-            const externalId=result.messages?.[0]?.id||null
-            await prisma.campaignRecipient.upsert({
-              where:{campaignId_phone:{campaignId:id,phone:cleanPhone}},
-              create:{campaignId:id,organizationId,contactId:contact.id,phone:cleanPhone,name:contact.name,status:"SENT",
-                attempts:1,externalMessageId:externalId,sentAt:new Date()},
-              update:{status:"SENT",attempts:{increment:1},externalMessageId:externalId,sentAt:new Date(),errorMessage:null,failedAt:null},
-            })
-            await prisma.message.create({data:{conversationId:conversation.id,externalMessageId:externalId,
-              direction:"OUTBOUND",type:"TEMPLATE",content:campaign.template!.content||campaign.template!.name,status:"SENT",
-              sentAt:new Date(),metadata:{campaignId:id,templateId:campaign.templateId}}})
-            await prisma.conversation.update({where:{id:conversation.id},data:{lastMessageAt:new Date()}})
-            return true
-          }catch(sendError){
-            const errMsg=sendError instanceof Error?sendError.message.slice(0,400):"Send failed"
-            await prisma.campaignRecipient.upsert({
-              where:{campaignId_phone:{campaignId:id,phone:cleanPhone}},
-              create:{campaignId:id,organizationId,contactId:contact.id,phone:cleanPhone,name:contact.name,status:"FAILED",
-                attempts:1,errorMessage:errMsg,failedAt:new Date()},
-              update:{status:"FAILED",attempts:{increment:1},errorMessage:errMsg,failedAt:new Date()},
-            }).catch(()=>null)
-            return false
-          }
-        }))
-        sentCount+=outcomes.filter(Boolean).length
-        failedCount+=outcomes.length-outcomes.filter(Boolean).length
-        await prisma.campaign.update({where:{id},data:{sentCount,failedCount}})
-      }
-      const updated=await prisma.campaign.update({where:{id},data:{status:"COMPLETED",completedAt:new Date()}})
-      return NextResponse.json({campaign:updated,message:`Campaign finished: ${sentCount} accepted by Meta, ${failedCount} failed.`})
+      // Queue recipients first; only the shared worker may deliver. It atomically claims
+      // each row, enforces billing/quota, retries definitive provider rejections, and keeps
+      // already-sent recipients from being duplicated when a paused campaign resumes.
+      await materializeRecipients(id)
+      const queued=await prisma.campaignRecipient.count({where:{campaignId:id,status:"QUEUED"}})
+      if(!queued)return NextResponse.json({error:"No queued recipients remain. Review the campaign report or create a new campaign to target these contacts again."},{status:409})
+      await prisma.campaign.update({where:{id},data:{status:"RUNNING",startedAt:campaign.startedAt||new Date(),completedAt:null,pausedReason:null}})
+      await syncCampaignCounts(id)
+      const updated=await prisma.campaign.findUniqueOrThrow({where:{id}})
+      return NextResponse.json({campaign:updated,message:`Campaign queued for ${queued} recipient(s). Delivery status will update as the worker processes the queue.`})
     }
 
     const newStatus: Record<string,string> = {

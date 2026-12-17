@@ -2,6 +2,7 @@ import { isMysqlDatabase, prisma } from "@/lib/db/prisma"
 import { FEATURE_KEYS, featuresOf, type FeatureKey } from "./features"
 import { freePlan, lockedError } from "./plans"
 import { expireLapsedSubscriptions } from "./activate"
+import { exceedsMessageQuota } from "./quota"
 
 // Plan enforcement: an active (trial or paid) plan is needed to send messages, and the plan's
 // monthly message, team-member and WhatsApp-number limits apply. null limit = unlimited.
@@ -106,7 +107,7 @@ export async function assertCanSend(organizationId: string, count = 1) {
     ? "This workspace has no active plan, so messages can't be sent. Choose a plan under Billing."
     : `Your ${state.planName || ""} plan ${state.status === "TRIAL" ? "trial ended" : "expired"}${state.endsAt ? ` on ${state.endsAt.toLocaleDateString("en-IN")}` : ""}. Renew under Billing to keep sending messages.`, "expired")
   const limit = state.limits.messages
-  if (limit !== null && state.usage.messages + entry.extra + count > limit)
+  if (limit !== null && exceedsMessageQuota(limit, state.usage.messages, entry.extra, count))
     throw new PlanLimitError(`You've used this month's ${limit.toLocaleString("en-IN")} messages on the ${state.planName} plan. Upgrade under Billing to send more.`, "messages")
   entry.extra += count
 }
