@@ -298,7 +298,7 @@ export default function BillingPage() {
       {notice && <div role="status" style={{padding:12,background:"#eaf8f1",color:"#176b4b",borderRadius:6,marginBottom:14,fontSize:13}}>{notice}</div>}
 
       <section style={{display:"grid",gridTemplateColumns:"repeat(auto-fit,minmax(min(100%,240px),1fr))",gap:12,marginBottom:18}}>
-        <article style={{...card,padding:18}}>
+        <article id="subscription" style={{...card,padding:18}}>
           <div style={{fontSize:11,color:"#64748b",fontWeight:700,textTransform:"uppercase"}}>Current plan</div>
           <div style={{display:"flex",alignItems:"center",gap:8,marginTop:8,flexWrap:"wrap"}}>
             <span style={{fontFamily:"Sora,sans-serif",fontSize:20,fontWeight:700,color:"#0f172a"}}>{data?.usage?.internal ? "Internal" : data?.usage?.onFree ? data.usage.planName : subscription?.plan.name || "No plan"}</span>
@@ -408,7 +408,7 @@ export default function BillingPage() {
       {profileComplete && profileSection}
 
 
-      <section style={{...card,overflow:"hidden",marginBottom:18}}>
+      <section id="invoices" style={{...card,overflow:"hidden",marginBottom:18}}>
         <div style={{padding:"15px 18px",borderBottom:"1px solid #e8efee"}}>
           <h2 style={{fontFamily:"Sora,sans-serif",fontSize:15,margin:0,color:"#102a2a"}}>Invoices</h2>
         </div>

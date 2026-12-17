@@ -402,7 +402,7 @@ export default function ContactsPage() {
       <div style={{display:"grid",gridTemplateColumns:"240px minmax(0,1fr)",gap:14,alignItems:"start"}} className="zk-contacts-layout">
         <style>{`@media(max-width:960px){.zk-contacts-layout{grid-template-columns:1fr!important}}`}</style>
         {/* Left Folders / Contact List Sidebar */}
-        <aside style={{background:"#fff",border:"1px solid #e2e8f0",borderRadius:12,padding:12}}>
+        <aside id="tags" style={{background:"#fff",border:"1px solid #e2e8f0",borderRadius:12,padding:12}}>
           <div style={{display:"flex",alignItems:"center",justifyContent:"space-between",marginBottom:10,paddingBottom:8,borderBottom:"1px solid #f1f5f9"}}>
             <strong style={{fontFamily:"Sora,sans-serif",fontSize:13.5,color:"#0f172a"}}>Contact List</strong>
             <a href="/app/contacts/segments" title="Create segment / folder" style={{width:26,height:26,borderRadius:6,background:"#075e54",color:"#fff",display:"grid",placeItems:"center",fontSize:16,fontWeight:700,textDecoration:"none"}}>+</a>

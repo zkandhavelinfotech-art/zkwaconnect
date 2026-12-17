@@ -782,7 +782,7 @@ export default function InboxSettingsPage() {
         </section>
 
         {/* 3. QUICK REPLIES */}
-        <section style={card}>
+        <section id="quick-replies" style={card}>
           <h2 style={h2}>⚡ Team Quick Replies</h2>
           <p style={hint}>
             In the inbox, type <strong>/</strong> and the shortcut (e.g. <code>/price</code>) to insert a canned response. <code>{"{{name}}"}</code> dynamically inserts the customer&apos;s name.

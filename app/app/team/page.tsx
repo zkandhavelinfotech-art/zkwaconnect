@@ -116,7 +116,7 @@ export default function TeamPage() {
       </div>}
     </section>}
 
-    <section style={{ ...card, padding: 0, overflow: "hidden" }}>
+    <section id="team-members" style={{ ...card, padding: 0, overflow: "hidden" }}>
       <div style={{ overflowX: "auto" }}><table style={{ width: "100%", minWidth: 760, borderCollapse: "collapse", fontSize: 13, textAlign: "left" }}>
         <thead style={{ background: "#f7faf9", color: "#647b77", fontSize: 12 }}><tr>{["Member", "Role", "Open chats", "Last sign-in", ""].map(text => <th key={text} style={{ padding: 11, fontWeight: 600 }}>{text}</th>)}</tr></thead>
         <tbody>
@@ -142,7 +142,7 @@ export default function TeamPage() {
       </table></div>
     </section>
 
-    <section style={card}>
+    <section id="role-permissions" style={card}>
       <h2 style={{ fontFamily: "Sora,sans-serif", fontSize: 16, margin: "0 0 4px" }}>Role &amp; Permission Matrix</h2>
       <p style={{ fontSize: 12, color: "#64748b", margin: "0 0 12px" }}>Every role below is enforced server-side on API endpoints and UI routes.</p>
       <div style={{ overflowX: "auto" }}>

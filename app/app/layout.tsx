@@ -15,6 +15,7 @@ import { atLeast, PAGE_MIN_ROLE } from "@/lib/auth/permissions"
 import { featureForPage, type FeatureKey, type PlanSummary } from "@/lib/billing/features"
 import { LockedFeature } from "@/components/billing/LockedFeature"
 import { WorkspaceCreatorModal } from "@/components/workspaces/WorkspaceCreatorModal"
+import { SettingsMenu } from "@/components/SettingsMenu"
 
 type NavItem = { href: string; icon: string; label: string }
 type NavGroup = { id: string; icon: string; label: string; items: NavItem[] }
@@ -69,7 +70,14 @@ const NAV: NavGroup[] = [
       { href: "/app/team", icon: "👥", label: "Team" },
       { href: "/app/meta-account", icon: "🔗", label: "Channel status" },
       { href: "/app/settings", icon: "⚙️", label: "Settings" },
-      { href: "/app/billing", icon: "💳", label: "Billing" },
+      { href: "/app/contacts", icon: "👤", label: "Contact Settings" },
+      { href: "/app/inbox/settings", icon: "🎧", label: "Agent Settings" },
+      { href: "/app/team#role-permissions", icon: "🔑", label: "Role Permissions" },
+      { href: "/app/team#team-members", icon: "👥", label: "Manage Teams" },
+      { href: "/app/contacts#tags", icon: "🏷️", label: "Manage Tags" },
+      { href: "/app/billing#invoices", icon: "🧾", label: "Invoices" },
+      { href: "/app/billing#subscription", icon: "💳", label: "Manage Subscription" },
+      { href: "/app/inbox/settings#quick-replies", icon: "⚡", label: "Quick Replies" },
       { href: "/app/green-tick", icon: "✔️", label: "Green tick" },
       { href: "/app/developers", icon: "🧩", label: "Developers" },
       { href: "/partner", icon: "🤝", label: "Partner programme" },
@@ -224,7 +232,7 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
         .zk-rail-btn.has-active{color:#fff}
         .zk-rail-btn.has-active .zk-rail-icon{background:#25D366;box-shadow:0 4px 12px rgba(37,211,102,.4)}
         .zk-flyout{position:fixed;left:92px;z-index:70;min-width:210px;background:#fff;border-radius:12px;padding:8px;
-          box-shadow:0 12px 32px rgba(11,20,26,.25);border:1px solid #e2e8f0}
+          max-height:calc(100vh - 24px);overflow-y:auto;box-shadow:0 12px 32px rgba(11,20,26,.25);border:1px solid #e2e8f0}
         .zk-flyout a{display:flex;align-items:center;gap:10px;padding:9px 12px;border-radius:8px;color:#0f172a;text-decoration:none;font-size:13px}
         .zk-flyout a:hover{background:#f0f2f5}
         .zk-flyout a.active{background:#dcf8c6;color:#054640;font-weight:700}
@@ -564,10 +572,11 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
               display: "inline-flex", alignItems: "center", gap: 6, background: "#25D366", color: "#053d36", fontSize: 13, fontWeight: 700,
               textDecoration: "none", borderRadius: 8, padding: "7px 14px", whiteSpace: "nowrap"
             }}>💎 {me?.access?.status === "TRIAL" ? "Upgrade" : "Explore Plans"}</a>}
-            {me && <NotificationBell />}
+            <NotificationBell />
+            <SettingsMenu />
             {me?.access?.features.includes("calling") && <CallManager />}
             <InstallButton />
-            {me && <ProfileMenu name={me.user.name} email={me.user.email} workspace={workspace} />}
+            <ProfileMenu name={me?.user.name || "Account"} email={me?.user.email || ""} workspace={me ? workspace : undefined} />
           </div>
         </header>
         <main className="zk-content">

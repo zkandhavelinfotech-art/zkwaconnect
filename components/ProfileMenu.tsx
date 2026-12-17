@@ -3,7 +3,7 @@ import { useEffect, useRef, useState } from "react"
 import { useRouter } from "next/navigation"
 
 // Avatar button with My profile / All projects / Sign out, used in the app top bar and on the Projects page.
-export function ProfileMenu({ name, email, workspace }: { name: string; email: string; workspace?: string }) {
+export function ProfileMenu({ name = "Account", email = "", workspace }: { name?: string; email?: string; workspace?: string }) {
   const router = useRouter()
   const [open, setOpen] = useState(false)
   const ref = useRef<HTMLDivElement>(null)
@@ -25,7 +25,7 @@ export function ProfileMenu({ name, email, workspace }: { name: string; email: s
       boxShadow: "0 12px 32px rgba(11,20,26,.22)", border: "1px solid #e2e8f0", padding: 6, zIndex: 80 }}>
       <div style={{ padding: "10px 14px 12px", borderBottom: "1px solid #f1f5f9", marginBottom: 4 }}>
         <div style={{ fontSize: 14, fontWeight: 700, color: "#0f172a", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{name}</div>
-        <div style={{ fontSize: 12, color: "#64748b", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{email}</div>
+        {email && <div style={{ fontSize: 12, color: "#64748b", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{email}</div>}
         {workspace && <div style={{ fontSize: 11, color: "#075e54", marginTop: 4 }}>Project: <strong>{workspace}</strong></div>}
       </div>
       <a role="menuitem" href="/app/profile" style={item} onMouseOver={e => (e.currentTarget.style.background = "#f0f2f5")} onMouseOut={e => (e.currentTarget.style.background = "none")}>👤 My profile</a>
