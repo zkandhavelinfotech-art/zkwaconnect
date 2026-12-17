@@ -66,6 +66,8 @@ jobs:
       - run: npm ci --no-audit --no-fund
       - name: Validate PostgreSQL/MySQL schema parity
         run: npm run db:validate:schemas
+        env:
+          DATABASE_URL: postgresql://build:build@localhost:5432/build
       - run: npx prisma generate
         env:
           DATABASE_URL: postgresql://build:build@localhost:5432/build
