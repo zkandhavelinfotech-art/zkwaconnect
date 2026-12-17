@@ -5015,6 +5015,7 @@ export const PlanScalarFieldEnum = {
   maxMessages: 'maxMessages',
   maxClients: 'maxClients',
   maxAdAccounts: 'maxAdAccounts',
+  maxWorkflows: 'maxWorkflows',
   features: 'features',
   isPopular: 'isPopular',
   status: 'status',

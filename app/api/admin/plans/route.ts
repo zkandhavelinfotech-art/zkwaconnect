@@ -4,6 +4,7 @@ import { prisma } from "@/lib/db/prisma"
 import { getSession } from "@/lib/auth/session"
 import { DEFAULT_PLAN_FEATURES, FEATURE_KEYS, FEATURES, featuresOf, toFeatureJson, type FeatureKey } from "@/lib/billing/features"
 import { forgetPlans } from "@/lib/billing/plans"
+import { ensureCommercialPlans } from "@/lib/billing/ensure-commercial-plans"
 
 async function superAdmin() {
   const session = await getSession()
@@ -15,6 +16,7 @@ const fail = (error: unknown) => NextResponse.json({ error: error instanceof z.Z
 export async function GET() {
   try {
     await superAdmin()
+    await ensureCommercialPlans()
     // Provision this optional gateway plan once; it stays unavailable until a super admin enables it.
     await prisma.plan.upsert({ where: { slug: "twilio" }, update: {}, create: {
       name: "Twilio", slug: "twilio", description: "WhatsApp Business API plan for businesses using Twilio connectivity.",
@@ -25,7 +27,7 @@ export async function GET() {
     const plans = await prisma.plan.findMany({ orderBy: { monthlyPrice: "asc" }, include: { _count: { select: { subscriptions: { where: { status: { in: ["TRIAL", "ACTIVE"] } } } } } } })
     return NextResponse.json({ features: FEATURE_KEYS.map(key => ({ key, ...FEATURES[key] })),
       plans: plans.map(plan => ({ id: plan.id, slug: plan.slug, name: plan.name, description: plan.description, monthlyPrice: Number(plan.monthlyPrice),
-        annualPrice: plan.annualPrice === null ? null : Number(plan.annualPrice), maxUsers: plan.maxUsers, maxPhoneNumbers: plan.maxPhoneNumbers, maxMessages: plan.maxMessages, maxClients: plan.maxClients, maxAdAccounts: plan.maxAdAccounts,
+        annualPrice: plan.annualPrice === null ? null : Number(plan.annualPrice), maxUsers: plan.maxUsers, maxPhoneNumbers: plan.maxPhoneNumbers, maxMessages: plan.maxMessages, maxClients: plan.maxClients, maxAdAccounts: plan.maxAdAccounts, maxWorkflows: plan.maxWorkflows,
         isPopular: plan.isPopular, status: plan.status, features: featuresOf(plan), workspaces: plan._count.subscriptions })) })
   } catch (error) { return fail(error) }
 }
@@ -35,6 +37,7 @@ const schema = z.object({
   id: z.string().min(1), name: z.string().trim().min(2).max(40), description: z.string().trim().max(200).nullable(),
   monthlyPrice: z.number().min(0).max(10_000_000), annualPrice: z.number().min(0).max(100_000_000).nullable(),
   maxUsers: limit, maxPhoneNumbers: limit, maxMessages: limit, maxClients: limit, maxAdAccounts: limit, isPopular: z.boolean(), status: z.boolean(),
+  maxWorkflows: limit,
   features: z.array(z.enum(FEATURE_KEYS as [FeatureKey, ...FeatureKey[]])),
 }).superRefine((input, ctx) => {
   if (input.annualPrice !== null && Math.abs(input.annualPrice - input.monthlyPrice * 10) > 0.01) {
@@ -52,7 +55,7 @@ export async function PUT(request: Request) {
     await prisma.$transaction([
       ...(input.isPopular ? [prisma.plan.updateMany({ where: { id: { not: plan.id } }, data: { isPopular: false } })] : []),
       prisma.plan.update({ where: { id: plan.id }, data: { name: input.name, description: input.description, monthlyPrice: input.monthlyPrice, annualPrice: input.annualPrice,
-        maxUsers: input.maxUsers, maxPhoneNumbers: input.maxPhoneNumbers, maxMessages: input.maxMessages, maxClients: input.maxClients, maxAdAccounts: input.maxAdAccounts, isPopular: input.isPopular, status: input.status,
+        maxUsers: input.maxUsers, maxPhoneNumbers: input.maxPhoneNumbers, maxMessages: input.maxMessages, maxClients: input.maxClients, maxAdAccounts: input.maxAdAccounts, maxWorkflows: input.maxWorkflows, isPopular: input.isPopular, status: input.status,
         features: toFeatureJson(input.features) } }),
     ])
     forgetPlans()

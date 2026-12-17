@@ -12,6 +12,7 @@ const thirdUpgrade = "202612170004_automation_executions"
 const fourthUpgrade = "202612170005_workspace_regional_preferences"
 const fifthUpgrade = "202612170006_agency_account_limits"
 const sixthUpgrade = "202612170007_integration_sync_and_safe_automation_retry"
+const seventhUpgrade = "202612170008_basic_starter_pricing"
 const failures = []
 for (const history of histories) {
   const lock = path.join(history.directory, "migration_lock.toml")
@@ -40,6 +41,9 @@ for (const history of histories) {
   const integrationSql = fs.existsSync(integrationUpgrade) ? fs.readFileSync(integrationUpgrade, "utf8") : ""
   for (const field of ["lastSuccessfulSyncAt", "retrySafe"])
     if (!integrationSql.includes(field)) failures.push(`${integrationUpgrade} must add ${field}`)
+  const pricingUpgrade = path.join(history.directory, seventhUpgrade, "migration.sql")
+  if (!fs.existsSync(pricingUpgrade) || !fs.readFileSync(pricingUpgrade, "utf8").includes("maxWorkflows"))
+    failures.push(`${pricingUpgrade} must add the workflow/chatbot plan limit`)
   if (!fs.existsSync(history.schema)) failures.push(`${history.schema} is missing`)
   if (!fs.existsSync(history.baselineSchema)) failures.push(`${history.baselineSchema} is missing`)
   else {

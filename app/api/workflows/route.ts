@@ -4,6 +4,7 @@ import { Prisma } from "@/generated/prisma/client"
 import { getSession } from "@/lib/auth/session"
 import { prisma } from "@/lib/db/prisma"
 import { validateFlow, type FlowGraph } from "@/lib/flows/types"
+import { assertWorkflowAvailable } from "@/lib/billing/limits"
 
 async function getOrganizationId() {
   const session = await getSession()
@@ -67,6 +68,7 @@ export async function POST(request:Request) {
     const organizationId=await getOrganizationId()
     if(!organizationId)return NextResponse.json({error:"Unauthorized"},{status:401})
     const {flow:rawFlow,...input}=createSchema.parse(await request.json())
+    await assertWorkflowAvailable(organizationId)
     if(rawFlow!==undefined){
       const flow=parseFlow(rawFlow)
       const workflow=await prisma.workflow.create({data:{organizationId,name:input.name,priority:input.priority,status:"PAUSED",
@@ -79,7 +81,7 @@ export async function POST(request:Request) {
     const workflow=await prisma.workflow.create({data:{...input,organizationId,status:"PAUSED"}})
     return NextResponse.json({workflow,message:"Rule saved paused. Enable it when ready."},{status:201})
   }catch(error){
-    return NextResponse.json({error:error instanceof Error?error.message:"Could not save workflow."},{status:400})
+    return NextResponse.json({error:error instanceof Error?error.message:"Could not save workflow."},{status:(error as {status?:number}).status||400})
   }
 }
 
@@ -115,6 +117,7 @@ export async function PATCH(request:Request) {
       return NextResponse.json({ok:true})
     }
     if(action==="duplicate"){
+      await assertWorkflowAvailable(organizationId)
       const {id:_id,createdAt:_created,updatedAt:_updated,flow,...rest}=workflow
       const copy=await prisma.workflow.create({data:{...rest,name:`${workflow.name} (copy)`.slice(0,80),status:"PAUSED",
         flow:flow===null?Prisma.JsonNull:flow as Prisma.InputJsonValue}})
@@ -127,6 +130,6 @@ export async function PATCH(request:Request) {
     const updated=await prisma.workflow.update({where:{id:workflow.id},data:{status:action==="enable"?"ACTIVE":"PAUSED"}})
     return NextResponse.json({workflow:updated})
   }catch(error){
-    return NextResponse.json({error:error instanceof Error?error.message:"Could not update workflow."},{status:400})
+    return NextResponse.json({error:error instanceof Error?error.message:"Could not update workflow."},{status:(error as {status?:number}).status||400})
   }
 }

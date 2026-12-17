@@ -15,11 +15,12 @@ export type CardPlan = {
   maxUsers?: number | null
   maxPhoneNumbers?: number | null
   maxMessages?: number | null
+  maxWorkflows?: number | null
   features: FeatureKey[]
   isPopular?: boolean
 }
 
-type Limits = { messages: number | null; users: number | null; numbers: number | null }
+type Limits = { messages: number | null; users: number | null; numbers: number | null; workflows: number | null }
 type Action = { label: string; disabled: boolean }
 type MessagePrice = { payToMeta: number; wallet: number }
 type RatePayload = { mode: string; currency: string; ratesNote: string; rateCardReviewedAt: string; rateCardSource: string; rateCardConfigured: boolean; options: { mode: string; prices: Record<"MARKETING" | "UTILITY" | "AUTHENTICATION", MessagePrice> }[] }
@@ -355,6 +356,7 @@ export function PlanCards({
                 <div>👥 {limit(plan.maxUsers, "Team Seats")}</div>
                 <div>📱 {limit(plan.maxPhoneNumbers, "WhatsApp Numbers")}</div>
                 <div>✉️ {limit(plan.maxMessages, "Messages per month")}</div>
+                <div>🤖 {limit(plan.maxWorkflows, "Chatbots")}</div>
               </div>
 
               <div style={{ fontSize: 11, fontWeight: 700, color: "#475569", margin: "4px 0" }}>Included features</div>
@@ -451,6 +453,7 @@ export function PlanCards({
                 ["Team members", "maxUsers", "users"],
                 ["WhatsApp numbers", "maxPhoneNumbers", "numbers"],
                 ["Messages / month", "maxMessages", "messages"],
+                ["Chatbots / workflows", "maxWorkflows", "workflows"],
               ] as const).map(([label, key]) => (
                 <tr key={key} style={{ borderTop: "1px solid #f1f5f9" }}>
                   <td style={{ padding: "9px 14px", fontWeight: 700, color: "#334155" }}>{label}</td>

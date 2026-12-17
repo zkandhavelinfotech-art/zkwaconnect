@@ -9,7 +9,7 @@ import { exceedsMessageQuota } from "./quota"
 
 export class PlanLimitError extends Error {
   readonly status = 402
-  constructor(message: string, readonly reason: "expired" | "messages" | "users" | "numbers" | "clients" | "adAccounts") {
+  constructor(message: string, readonly reason: "expired" | "messages" | "users" | "numbers" | "clients" | "adAccounts" | "workflows") {
     super(message)
     this.name = "PlanLimitError"
   }
@@ -20,18 +20,19 @@ const startOfMonth = () => { const now = new Date(); return new Date(now.getFull
 export async function planState(organizationId: string) {
   const org = await prisma.organization.findUnique({ where: { id: organizationId }, select: { billingExempt: true } })
   if (org?.billingExempt) {
-    const [users, invites, numbers, connectedAccounts, partner] = await Promise.all([
+    const [users, invites, numbers, connectedAccounts, workflows, partner] = await Promise.all([
       prisma.membership.count({ where: { organizationId, status: "ACTIVE" } }),
       prisma.invitation.count({ where: { organizationId, acceptedAt: null, revokedAt: null, expiresAt: { gt: new Date() } } }),
       prisma.phoneNumber.count({ where: { status: "CONNECTED", waba: { organizationId } } }),
       connectedAdAccounts(organizationId),
+      prisma.workflow.count({ where: { organizationId } }),
       prisma.partner.findUnique({ where: { organizationId }, select: { id: true } }),
     ])
     const clients = partner ? await prisma.organization.count({ where: { partnerId: partner.id } }) : 0
     return {
       active: true, onFree: false, internal: true, features: [...FEATURE_KEYS], status: "INTERNAL", planName: "Internal", planSlug: null as string | null,
-      endsAt: null as Date | null, limits: { messages: null as number | null, users: null as number | null, numbers: null as number | null, clients: null as number | null, adAccounts: null as number | null },
-      usage: { messages: await messagesSince(organizationId, startOfMonth()), users, invites, numbers, clients, adAccounts: connectedAccounts }, periodStart: startOfMonth()
+      endsAt: null as Date | null, limits: { messages: null as number | null, users: null as number | null, numbers: null as number | null, clients: null as number | null, adAccounts: null as number | null, workflows: null as number | null },
+      usage: { messages: await messagesSince(organizationId, startOfMonth()), users, invites, numbers, clients, adAccounts: connectedAccounts, workflows }, periodStart: startOfMonth()
     }
   }
   await expireLapsedSubscriptions(organizationId)
@@ -43,12 +44,13 @@ export async function planState(organizationId: string) {
   const planRow = paidOrTrial ? subscription!.plan : free
   // Messages are counted per calendar month (resets on the 1st).
   const since = startOfMonth()
-  const [messages, users, invites, numbers, adAccounts, partner] = await Promise.all([
+  const [messages, users, invites, numbers, adAccounts, workflows, partner] = await Promise.all([
     messagesSince(organizationId, since),
     prisma.membership.count({ where: { organizationId, status: "ACTIVE" } }),
     prisma.invitation.count({ where: { organizationId, acceptedAt: null, revokedAt: null, expiresAt: { gt: new Date() } } }),
     prisma.phoneNumber.count({ where: { status: "CONNECTED", waba: { organizationId } } }),
     connectedAdAccounts(organizationId),
+    prisma.workflow.count({ where: { organizationId } }),
     prisma.partner.findUnique({ where: { organizationId }, select: { id: true } }),
   ])
   const clients = partner ? await prisma.organization.count({ where: { partnerId: partner.id } }) : 0
@@ -56,9 +58,9 @@ export async function planState(organizationId: string) {
     active, onFree: !paidOrTrial && Boolean(free), internal: false, features: paidOrTrial ? featuresOf(subscription!.plan) : free?.features || [],
     status: subscription?.status || "NONE", planName: planRow?.name || subscription?.plan.name || null, planSlug: planRow?.slug || null,
     endsAt: subscription?.status === "TRIAL" ? subscription.trialEndsAt || subscription.currentPeriodEnd : subscription?.currentPeriodEnd || null,
-    limits: planRow ? { messages: planRow.maxMessages ?? null, users: planRow.maxUsers ?? null, numbers: planRow.maxPhoneNumbers ?? null, clients: planRow.maxClients ?? null, adAccounts: planRow.maxAdAccounts ?? null }
-      : { messages: subscription?.plan.maxMessages ?? null, users: subscription?.plan.maxUsers ?? null, numbers: subscription?.plan.maxPhoneNumbers ?? null, clients: subscription?.plan.maxClients ?? null, adAccounts: subscription?.plan.maxAdAccounts ?? null },
-    usage: { messages, users, invites, numbers, clients, adAccounts }, periodStart: since,
+    limits: planRow ? { messages: planRow.maxMessages ?? null, users: planRow.maxUsers ?? null, numbers: planRow.maxPhoneNumbers ?? null, clients: planRow.maxClients ?? null, adAccounts: planRow.maxAdAccounts ?? null, workflows: planRow.maxWorkflows ?? null }
+      : { messages: subscription?.plan.maxMessages ?? null, users: subscription?.plan.maxUsers ?? null, numbers: subscription?.plan.maxPhoneNumbers ?? null, clients: subscription?.plan.maxClients ?? null, adAccounts: subscription?.plan.maxAdAccounts ?? null, workflows: subscription?.plan.maxWorkflows ?? null },
+    usage: { messages, users, invites, numbers, clients, adAccounts, workflows }, periodStart: since,
   }
 }
 
@@ -149,4 +151,12 @@ export async function assertAdAccountTotal(organizationId: string, targetCount: 
   const state = await planState(organizationId)
   const limit = state.limits.adAccounts
   if (limit !== null && targetCount > limit) throw new PlanLimitError(`Your ${state.planName || "current"} plan allows ${limit} connected advertising account${limit === 1 ? "" : "s"}. Disconnect an account or upgrade.`, "adAccounts")
+}
+
+export async function assertWorkflowAvailable(organizationId: string) {
+  const state = await planState(organizationId)
+  if (!state.features.includes("flows")) throw await lockedError("flows")
+  const limit = state.limits.workflows
+  if (limit !== null && state.usage.workflows >= limit)
+    throw new PlanLimitError(`Your ${state.planName || "current"} plan allows ${limit} chatbot${limit === 1 ? "" : "s"}. Upgrade to add more.`, "workflows")
 }

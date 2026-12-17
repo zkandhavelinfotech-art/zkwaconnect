@@ -3,7 +3,7 @@ import { useEffect, useState } from "react"
 
 type Feature = { key: string; label: string; group: string; description: string }
 type Plan = { id: string; slug: string; name: string; description: string | null; monthlyPrice: number; annualPrice: number | null; maxUsers: number | null
-  maxPhoneNumbers: number | null; maxMessages: number | null; maxClients: number | null; maxAdAccounts: number | null; isPopular: boolean; status: boolean; features: string[]; workspaces: number }
+  maxPhoneNumbers: number | null; maxMessages: number | null; maxClients: number | null; maxAdAccounts: number | null; maxWorkflows: number | null; isPopular: boolean; status: boolean; features: string[]; workspaces: number }
 
 const bg = "#0f172a", muted = "rgba(255,255,255,.5)"
 const panel: React.CSSProperties = { background: "#172235", border: "1px solid rgba(255,255,255,.08)", borderRadius: 8, padding: 18, marginBottom: 16 }
@@ -130,18 +130,18 @@ export default function AdminPlansPage() {
         <input type="checkbox" checked={payOptions.showTwilioGatewayAddon} onChange={event => { setPayOptions({ ...payOptions, showTwilioGatewayAddon: event.target.checked }); void setShowTwilioGatewayAddon(event.target.checked) }} />
         Show the ₹999 Twilio Global Gateway add-on on public pricing
       </label>
-      <p style={{ fontSize: 11, color: muted, margin: "5px 0 0 24px" }}>Off by default. The separate ₹1,499/month Twilio subscription plan is controlled by its “Offered to customers” setting in the plan list.</p>
+      <p style={{ fontSize: 11, color: muted, margin: "5px 0 0 24px" }}>This controls only the Twilio add-on. The public Starter plan at ₹1,499 is a separate Meta Ads plan.</p>
       {payOptions.autopay && <p style={{ fontSize: 12, color: muted, margin: "8px 0 0" }}>Razorpay Dashboard → Webhooks → <code>{payOptions.webhook}</code> with events subscription.charged, subscription.halted, subscription.cancelled, subscription.completed and payment_link.paid (secret = RAZORPAY_WEBHOOK_SECRET). Subscriptions must be enabled on your Razorpay account.</p>}
     </section>}
 
     {!editing ? <section style={{ ...panel, padding: 0, overflowX: "auto" }}>
-      <table style={{ width: "100%", minWidth: 940, borderCollapse: "collapse", fontSize: 13, textAlign: "left" }}>
-        <thead style={{ color: muted, fontSize: 12 }}><tr>{["Plan", "Price / month", "Users", "Numbers", "Messages / mo", "Clients", "Ad accounts", "Features", "Workspaces", ""].map(text => <th key={text} style={{ padding: "10px 14px", fontWeight: 600 }}>{text}</th>)}</tr></thead>
+      <table style={{ width: "100%", minWidth: 1040, borderCollapse: "collapse", fontSize: 13, textAlign: "left" }}>
+        <thead style={{ color: muted, fontSize: 12 }}><tr>{["Plan", "Price / month", "Users", "Numbers", "Messages / mo", "Chatbots", "Clients", "Ad accounts", "Features", "Workspaces", ""].map(text => <th key={text} style={{ padding: "10px 14px", fontWeight: 600 }}>{text}</th>)}</tr></thead>
         <tbody>{plans.map(plan => <tr key={plan.id} style={{ borderTop: "1px solid rgba(255,255,255,.07)", opacity: plan.status ? 1 : .5 }}>
           <td style={{ padding: "10px 14px", fontWeight: 700 }}>{plan.name}{plan.isPopular ? " ⭐" : ""}{!plan.status && <span style={{ color: "#fca5a5", fontWeight: 400 }}> (hidden)</span>}<div style={{ fontSize: 11, color: muted }}>{plan.slug}</div></td>
           <td style={{ padding: "10px 14px" }}>₹{plan.monthlyPrice.toLocaleString("en-IN")}</td>
           <td style={{ padding: "10px 14px" }}>{plan.maxUsers ?? "∞"}</td><td style={{ padding: "10px 14px" }}>{plan.maxPhoneNumbers ?? "∞"}</td>
-          <td style={{ padding: "10px 14px" }}>{plan.maxMessages?.toLocaleString("en-IN") ?? "∞"}</td><td style={{ padding: "10px 14px" }}>{plan.maxClients ?? "∞"}</td><td style={{ padding: "10px 14px" }}>{plan.maxAdAccounts ?? "∞"}</td><td style={{ padding: "10px 14px" }}>{plan.features.length} / {features.length}</td>
+          <td style={{ padding: "10px 14px" }}>{plan.maxMessages?.toLocaleString("en-IN") ?? "∞"}</td><td style={{ padding: "10px 14px" }}>{plan.maxWorkflows ?? "∞"}</td><td style={{ padding: "10px 14px" }}>{plan.maxClients ?? "∞"}</td><td style={{ padding: "10px 14px" }}>{plan.maxAdAccounts ?? "∞"}</td><td style={{ padding: "10px 14px" }}>{plan.features.length} / {features.length}</td>
           <td style={{ padding: "10px 14px" }}>{plan.workspaces}</td>
           <td style={{ padding: "10px 14px" }}><button onClick={() => setEditing(plan)} style={{ ...btn, padding: "6px 12px" }}>Edit</button></td>
         </tr>)}</tbody>
@@ -156,6 +156,7 @@ export default function AdminPlansPage() {
         <label style={{ fontSize: 12, color: muted }}>Users (blank = unlimited)<input type="number" min={0} value={editing.maxUsers ?? ""} onChange={event => set({ maxUsers: num(event.target.value) })} style={input} /></label>
         <label style={{ fontSize: 12, color: muted }}>WhatsApp numbers<input type="number" min={0} value={editing.maxPhoneNumbers ?? ""} onChange={event => set({ maxPhoneNumbers: num(event.target.value) })} style={input} /></label>
         <label style={{ fontSize: 12, color: muted }}>Messages / month<input type="number" min={0} value={editing.maxMessages ?? ""} onChange={event => set({ maxMessages: num(event.target.value) })} style={input} /></label>
+        <label style={{ fontSize: 12, color: muted }}>Chatbots / workflows (blank = unlimited)<input type="number" min={0} value={editing.maxWorkflows ?? ""} onChange={event => set({ maxWorkflows: num(event.target.value) })} style={input} /></label>
         <label style={{ fontSize: 12, color: muted }}>Agency clients (blank = unlimited)<input type="number" min={0} value={editing.maxClients ?? ""} onChange={event => set({ maxClients: num(event.target.value) })} style={input} /></label>
         <label style={{ fontSize: 12, color: muted }}>Connected ad accounts (blank = unlimited)<input type="number" min={0} value={editing.maxAdAccounts ?? ""} onChange={event => set({ maxAdAccounts: num(event.target.value) })} style={input} /></label>
       </div>

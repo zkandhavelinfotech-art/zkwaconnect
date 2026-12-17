@@ -9,6 +9,7 @@ import { stateByCode, stateByName } from "@/lib/billing/states"
 import { addInterval, expireLapsedSubscriptions, intervalLabel } from "@/lib/billing/activate"
 import { autopayAvailable } from "@/lib/billing/autopay"
 import { annualPriceFor, isDecemberAnnualOffer } from "@/lib/billing/pricing"
+import { ensureCommercialPlans } from "@/lib/billing/ensure-commercial-plans"
 
 // Client of a wholesale partner: the partner buys and renews the plan, so the client can't buy here.
 async function managedBy(partnerId: string | null) {
@@ -28,6 +29,7 @@ export async function GET() {
   try {
     const organization = await getOrganization()
     if (!organization) return NextResponse.json({ error: "Unauthorized" }, { status: 401 })
+    await ensureCommercialPlans()
 
     await expireLapsedSubscriptions(organization.id)
     const [subscription, pending, scheduled, invoices, payments, plans] = await Promise.all([

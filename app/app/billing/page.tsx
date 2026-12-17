@@ -19,7 +19,7 @@ type BillingProfile = {
 }
 type Interval = "MONTHLY" | "QUARTERLY" | "ANNUAL"
 type Plan = { id: string; slug: string; name: string; description?: string | null; monthlyPrice: number | string; annualPrice?: number | string | null
-  maxUsers?: number | null; maxPhoneNumbers?: number | null; maxMessages?: number | null; features: FeatureKey[]; isPopular?: boolean }
+  maxUsers?: number | null; maxPhoneNumbers?: number | null; maxMessages?: number | null; maxWorkflows?: number | null; features: FeatureKey[]; isPopular?: boolean }
 type Invoice = { id: string; invoiceNumber: string; description?: string | null; amount: number | string; tax: number | string; total: number | string
   status: string; issuedAt: string; dueAt?: string | null; paidAt?: string | null }
 type Payment = { id: string; invoiceId?: string | null; amount: number | string; method: string; status: string; transactionId?: string | null
@@ -36,7 +36,7 @@ type BillingData = {
   autopay?: boolean
   managedBy?: { name: string; supportEmail: string | null; supportPhone: string | null } | null
   usage?: { active: boolean; onFree: boolean; internal?: boolean; planName: string | null; planSlug: string | null; features: FeatureKey[]
-    limits: { messages: number | null; users: number | null; numbers: number | null }; usage: { messages: number; users: number; invites: number; numbers: number } }
+    limits: { messages: number | null; users: number | null; numbers: number | null; workflows: number | null }; usage: { messages: number; users: number; invites: number; numbers: number; workflows: number } }
 }
 
 const emptyProfile: BillingProfile = {

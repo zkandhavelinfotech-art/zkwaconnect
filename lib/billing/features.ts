@@ -44,14 +44,15 @@ export type FeatureKey = keyof typeof FEATURES
 export const FEATURE_KEYS = Object.keys(FEATURES) as FeatureKey[]
 
 const ESSENTIALS: FeatureKey[] = ["whatsappApi", "inbox", "templates", "contacts", "unlimitedContacts", "quickReplies", "linkWidget", "greenTick", "pages", "freeServiceConversations", "adCredits"]
-const STARTER: FeatureKey[] = [...ESSENTIALS, "broadcasts", "segments", "smartAudience", "speed40"]
+const BASIC: FeatureKey[] = [...ESSENTIALS, "broadcasts", "flows"]
+const STARTER: FeatureKey[] = [...ESSENTIALS, "broadcasts", "segments", "smartAudience", "speed40", "ads"]
 const BUSINESS: FeatureKey[] = [...STARTER, "flows", "forms", "inboxAutomation", "smartRouting", "clickTracking", "campaignBudget", "analytics", "commerce", "ads", "api", "instagram"]
 const PROFESSIONAL: FeatureKey[] = [...BUSINESS, "integrations", "calling", "numberMasking", "speed250", "prioritySupport"]
 const ENTERPRISE: FeatureKey[] = [...PROFESSIONAL, "whiteLabel", "agencyManagement", "dedicatedManager", "speed1000", "auditLogs", "onboardingSetup"]
 
 // Starting split (approved 2026-10-20). Super admins can change it per plan afterwards.
 export const DEFAULT_PLAN_FEATURES: Record<string, FeatureKey[]> = {
-  free: ESSENTIALS, starter: STARTER, business: BUSINESS, professional: PROFESSIONAL, enterprise: ENTERPRISE,
+  free: ESSENTIALS, basic: BASIC, starter: STARTER, business: BUSINESS, professional: PROFESSIONAL, enterprise: ENTERPRISE,
 }
 
 // Plan.features is stored as { key: true }. Older plans used inbox/analytics/campaigns/automation/api/whiteLabel flags.

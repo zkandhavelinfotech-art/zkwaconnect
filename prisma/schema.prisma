@@ -369,6 +369,7 @@ model Plan {
   maxMessages     Int?
   maxClients      Int?
   maxAdAccounts   Int?
+  maxWorkflows    Int?
   features        Json?
   // Shown with a "Most popular" badge on plan cards
   isPopular       Boolean        @default(false)
