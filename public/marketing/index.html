@@ -721,7 +721,7 @@ footer{background:var(--navy);border-top:1px solid var(--border);padding:40px 6%
       </button>
     </div>
 
-    <div class="price-grid">
+    <div class="price-grid" id="public-price-grid">
       <!-- Free -->
       <div class="pc" data-free-sales style="display:none">
         <div class="pc-name">Free Forever</div>
@@ -874,7 +874,7 @@ footer{background:var(--navy);border-top:1px solid var(--border);padding:40px 6%
     <h3 style="font-family:'Sora',sans-serif;font-size:22px;font-weight:800;margin-top:48px">Same features. <span style="color:var(--green)">Lower price than AiSensy.</span></h3>
     <div class="pcmp">
       <div class="pcmp-row"><div>Monthly price</div><div style="color:var(--green)">ZKWAConnect</div><div>AiSensy</div><div>You save</div></div>
-      <div class="pcmp-row"><div>Entry plan</div><div class="pcmp-ours">₹999 <small>Starter</small></div><div class="pcmp-them">₹1,500 <small>Basic</small></div><div class="pcmp-save">₹501/mo</div></div>
+      <div class="pcmp-row"><div>Entry plan</div><div class="pcmp-ours">₹999 <small>Basic</small></div><div class="pcmp-them">₹1,500 <small>Basic</small></div><div class="pcmp-save">₹501/mo</div></div>
       <div class="pcmp-row"><div>Growth plan</div><div class="pcmp-ours">₹2,499 <small>Business</small></div><div class="pcmp-them">₹3,200 <small>Pro</small></div><div class="pcmp-save">₹701/mo</div></div>
       <div class="pcmp-row"><div>No-code chatbot flow builder</div><div class="pcmp-ours">Included</div><div class="pcmp-them">+₹2,500/mo add-on</div><div class="pcmp-save">₹2,500/mo</div></div>
       <div class="pcmp-row"><div>Growth plan + chatbot flows</div><div class="pcmp-ours">₹2,499</div><div class="pcmp-them">₹5,700</div><div class="pcmp-save">56% less</div></div>
@@ -1244,11 +1244,52 @@ if (/^\d{8,15}$/.test(supportNumber)) {
 let pricingPlans = []
 let annualOfferActive = false
 const money = value => Number(value || 0).toLocaleString('en-IN')
+const escapeHtml = value => String(value ?? '').replace(/[&<>"']/g, char => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[char]))
+
+function renderPublicPlanCards(data) {
+  const grid = document.getElementById('public-price-grid')
+  if (!grid) return
+  const labels = new Map((data.features || []).map(feature => [feature.key, feature.label]))
+  const plans = [...pricingPlans].sort((a, b) => Number(a.monthlyPrice) - Number(b.monthlyPrice))
+  const card = (plan, free = false) => {
+    const limits = plan.limits || {}
+    const limitLabel = (value, unit) => value == null ? `Unlimited ${unit}` : `${money(value)} ${unit}`
+    const included = (plan.features || []).slice(0, 7).map(key => {
+      const label = key === 'flows' ? 'Chatbot flow builder' : labels.get(key) || key
+      return `<div class="pf"><span class="pf-check">✓</span>${escapeHtml(label)}</div>`
+    }).join('')
+    const monthly = Number(plan.monthlyPrice || 0)
+    const annual = Number(plan.annualPrice || monthly * (annualOfferActive ? 10 : 12))
+    const price = free ? '0' : money(monthly)
+    const note = free ? 'No card required' : 'Billed monthly'
+    const rates = data.messageRates
+    const rateMarkup = rates ? `<div class="msg-rates"><div class="mr-title">Per-message rates · ${escapeHtml(rates.source || 'current rate card')}</div><div class="mr-row"><span>Marketing</span><span>${escapeHtml(rates.currency)} ${Number(rates.marketing || 0).toFixed(2)}</span></div><div class="mr-row"><span>Utility</span><span>${escapeHtml(rates.currency)} ${Number(rates.utility || 0).toFixed(2)}</span></div><div class="mr-row"><span>Authentication</span><span>${escapeHtml(rates.currency)} ${Number(rates.authentication || 0).toFixed(2)}</span></div></div>` : ''
+    return `<article class="pc${plan.popular ? ' hot' : ''}" data-plan-slug="${escapeHtml(plan.slug)}" data-monthly="${monthly}" data-annual="${annual}">
+      ${plan.popular ? '<div class="hot-tag">★ Most Popular</div>' : ''}
+      <div class="pc-name">${escapeHtml(plan.name)}</div>
+      <div class="pc-price"><sup>₹</sup>${price}<span class="pc-per">${free ? '/forever' : '/mo'}</span></div>
+      <div class="pc-billing-note">${note}</div><div class="pc-divider"></div>
+      <div class="pc-features">
+        <div class="pf"><span class="pf-check">✓</span>${escapeHtml(limitLabel(limits.users, 'users'))}</div>
+        <div class="pf"><span class="pf-check">✓</span>${escapeHtml(limitLabel(limits.numbers, 'WhatsApp numbers'))}</div>
+        <div class="pf"><span class="pf-check">✓</span>${escapeHtml(limitLabel(limits.messages, 'messages/month'))}</div>
+        <div class="pf"><span class="pf-check">✓</span>${escapeHtml(limitLabel(limits.chatbots, 'chatbot flows'))}</div>
+        ${included}
+      </div>
+      <a class="pc-btn ${plan.popular ? 'solid' : 'ghost'}" href="/register?plan=${encodeURIComponent(plan.slug)}" style="text-decoration:none;display:block;text-align:center">${free ? 'Start for FREE' : 'Start free trial'}</a>
+      ${rateMarkup}</article>`
+  }
+  const freePlan = plans.find(plan => plan.slug === 'free')
+  const publicPlans = plans.filter(plan => plan.slug !== 'free')
+  grid.innerHTML = `${data.showFreePlan && freePlan ? card(freePlan, true) : ''}${publicPlans.map(plan => card(plan)).join('')}`
+}
 
 async function loadPublicPricing() {
+  const grid = document.getElementById('public-price-grid')
+  if (grid) grid.innerHTML = '<p style="grid-column:1/-1;text-align:center;color:rgba(255,255,255,.7)">Loading current plans…</p>'
   try {
     const response = await fetch('/api/public/plans', {cache:'no-store'})
-    if (!response.ok) return
+    if (!response.ok) throw new Error(`Plan service returned ${response.status}`)
     const data = await response.json()
     pricingPlans = Array.isArray(data.plans) ? data.plans : []
     const showFree = data.showFreePlan === true
@@ -1257,6 +1298,7 @@ async function loadPublicPricing() {
     const twilioAddonCard = document.querySelector('[data-public-twilio-addon]')
     if (twilioAddonCard) twilioAddonCard.style.display = showTwilioGatewayAddon ? '' : 'none'
     annualOfferActive = decemberOffer
+    renderPublicPlanCards(data)
     const twilioPlan = pricingPlans.find(plan => plan.slug === 'twilio')
     const twilioCard = document.querySelector('[data-plan-slug="twilio"]')
     if (twilioCard) twilioCard.style.display = twilioPlan ? '' : 'none'
@@ -1269,10 +1311,12 @@ async function loadPublicPricing() {
     document.getElementById('annual-comparison-copy').textContent = decemberOffer ? 'Pay for 10 months, get 12' : 'Annual plan pricing'
     document.getElementById('annual-comparison-offer').textContent = decemberOffer ? 'December offer · 2 months free' : 'Annual billing'
     document.getElementById('trial-period-note').textContent = `${data.trialDays || 7}-day free trial`
-    document.querySelectorAll('.price-grid .pc:not([data-free-sales]) .pc-btn').forEach(el => { if (el.textContent.toLowerCase().includes('free')) el.textContent = 'Start free trial' })
     setMonthly(document.getElementById('monthly-btn').classList.contains('on'))
     if (decemberOffer) scheduleHolidayOffer()
-  } catch (error) { console.warn('Could not load current public plan pricing.', error) }
+  } catch (error) {
+    console.warn('Could not load current public plan pricing.', error)
+    if (grid) grid.innerHTML = '<p role="alert" style="grid-column:1/-1;text-align:center;color:#fecaca">Pricing plans could not be loaded. Please refresh or contact sales.</p>'
+  }
 }
 
 function updatePlanPrice(slug, priceId, noteId, isMonthly) {
@@ -1289,11 +1333,17 @@ function updatePlanPrice(slug, priceId, noteId, isMonthly) {
 function setMonthly(isMonthly) {
   document.getElementById('monthly-btn').classList.toggle('on', isMonthly)
   document.getElementById('yearly-btn').classList.toggle('on', !isMonthly)
-  updatePlanPrice('starter', 'starter-price', 'starter-billing-note', isMonthly)
-  updatePlanPrice('business', 'business-price', 'business-billing-note', isMonthly)
-  updatePlanPrice('professional', 'pro-price', 'professional-billing-note', isMonthly)
-  updatePlanPrice('enterprise', 'enterprise-price', 'enterprise-billing-note', isMonthly)
-  updatePlanPrice('twilio', 'twilio-price', 'twilio-billing-note', isMonthly)
+  document.querySelectorAll('#public-price-grid [data-plan-slug]').forEach(card => {
+    const plan = pricingPlans.find(item => item.slug === card.dataset.planSlug)
+    if (!plan || Number(plan.monthlyPrice) === 0) return
+    const monthly = Number(plan.monthlyPrice || 0)
+    const annual = Number(plan.annualPrice || monthly * (annualOfferActive ? 10 : 12))
+    const shown = isMonthly ? monthly : Math.round(annual / 12)
+    const price = card.querySelector('.pc-price')
+    const note = card.querySelector('.pc-billing-note')
+    if (price) price.innerHTML = `<sup>₹</sup>${money(shown)}<span class="pc-per">/mo</span>`
+    if (note) note.textContent = isMonthly ? 'Billed monthly' : `₹${money(annual)} billed yearly${annualOfferActive ? ' · 2 months free' : ''}`
+  })
 }
 
 function closeHolidayOffer() {

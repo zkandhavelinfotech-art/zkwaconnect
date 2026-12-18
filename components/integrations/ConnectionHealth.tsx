@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useState } from "react"
 
 type Status = "connected" | "attention" | "disconnected" | "not_configured"
-type Item = { status: Status; detail: string; checkedAt: string }
+type Item = { status: Status; detail: string; checkedAt: string; lastSuccessfulSyncAt: string | null }
 type Result = { checkedAt: string; connections: { meta: Item; whatsapp: Item; googleAds: Item } }
 
 const labels: Record<Status, string> = { connected: "Connected", attention: "Needs attention", disconnected: "Not connected", not_configured: "Not configured" }
@@ -43,6 +43,9 @@ export function ConnectionHealth() {
         return <article key={name} style={{ border: `1px solid ${color.border}`, borderRadius: 8, padding: 12, background: color.background }}>
           <div style={{ display: "flex", justifyContent: "space-between", gap: 8, alignItems: "center" }}><strong style={{ fontSize: 13, color: "#0f172a" }}>{name}</strong><span style={{ fontSize: 10, fontWeight: 800, color: color.color }}>{labels[item.status]}</span></div>
           <p style={{ fontSize: 11, lineHeight: 1.5, color: "#475569", margin: "7px 0 0", overflowWrap: "anywhere" }}>{item.detail}</p>
+          <p style={{ fontSize: 10, color: "#64748b", margin: "7px 0 0" }}>
+            Last successful sync: {item.lastSuccessfulSyncAt ? new Date(item.lastSuccessfulSyncAt).toLocaleString() : "Not recorded"}
+          </p>
         </article>
       })}
     </div>}

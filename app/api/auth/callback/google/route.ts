@@ -16,6 +16,24 @@ interface GoogleTokens {
   refresh_token?: string
 }
 
+function tokenExchangeMessage(code: string | undefined, description: string | undefined) {
+  switch (code) {
+    case "invalid_client":
+      return "Google rejected this OAuth client. Confirm GOOGLE_CLIENT_ID and GOOGLE_CLIENT_SECRET belong to the same Web application client, then restart the app."
+    case "redirect_uri_mismatch":
+      return "Google rejected the callback URL. Register the exact callback URL shown in the address bar under the OAuth client's Authorized redirect URIs."
+    case "invalid_grant":
+      return "Google rejected this sign-in code. It may have expired or already been used; start Google sign-in again. If it repeats, check that the start and callback URLs match exactly."
+    case "unauthorized_client":
+      return "This Google OAuth client is not allowed to use this sign-in flow. Check the client type and Google Auth Platform configuration."
+    case "invalid_request":
+      return "Google rejected the sign-in request. Check the OAuth callback URL and Web application client configuration."
+    default:
+      console.error("[Google OAuth] Token exchange failed with provider error:", (description || code || "unknown").slice(0, 300))
+      return "Google could not complete sign-in. Start again; if it repeats, check the OAuth Web client credentials and registered callback URL."
+  }
+}
+
 interface GoogleUserInfo {
   sub: string
   email: string
@@ -116,9 +134,17 @@ export async function GET(request: NextRequest) {
 
     if (!tokenRes.ok) {
       const errText = await tokenRes.text()
-      console.error("[Google OAuth] Token exchange failed:", errText)
+      let providerError: { error?: string; error_description?: string } = {}
+      try { providerError = JSON.parse(errText) as typeof providerError } catch { /* Google normally returns JSON */ }
+      console.error("[Google OAuth] Token exchange failed:", {
+        error: providerError.error || "unknown",
+        description: (providerError.error_description || "").slice(0, 300),
+        redirectUri,
+        clientIdConfigured: Boolean(clientId),
+        clientSecretConfigured: Boolean(clientSecret),
+      })
       return NextResponse.redirect(
-        new URL(`/login?error=${encodeURIComponent("Failed to exchange Google OAuth code. Please check credentials.")}`, appOrigin)
+        new URL(`/login?error=${encodeURIComponent(tokenExchangeMessage(providerError.error, providerError.error_description))}`, appOrigin)
       )
     }
 

@@ -56,7 +56,7 @@ function cookieOptions(request: NextRequest) {
 
 function authorization(request: NextRequest, returnTo: string, mode: "login" | "signup") {
   const clientId = process.env.GOOGLE_CLIENT_ID || process.env.NEXT_PUBLIC_GOOGLE_CLIENT_ID
-  if (!clientId) return null
+  if (!clientId || !process.env.GOOGLE_CLIENT_SECRET) return null
   const redirectUri = googleRedirectUri(requestOrigin(request))
   const state = Buffer.from(JSON.stringify({ nonce: crypto.randomBytes(16).toString("hex"), returnTo, mode })).toString("base64url")
   const url = new URL("https://accounts.google.com/o/oauth2/v2/auth")

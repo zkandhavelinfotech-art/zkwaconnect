@@ -18,11 +18,9 @@ export async function refreshGoogleAdsToken(organizationId: string) {
 }
 
 function adsHeaders(accessToken: string, loginCustomerId?: string | null) {
-  const developerToken = process.env.GOOGLE_ADS_DEVELOPER_TOKEN
   const headers = new Headers({ Authorization: `Bearer ${accessToken}`, "Content-Type": "application/json" })
-  // Google Ads developer tokens were sunset in September 2026. Keep sending an
-  // optional legacy value for older projects, but don't make it a prerequisite.
-  if (developerToken) headers.set("developer-token", developerToken)
+  // Google moved API access levels to the OAuth client project's Cloud project;
+  // developer-token headers are deprecated and should no longer be sent.
   const configuredLoginId = loginCustomerId === undefined ? process.env.GOOGLE_ADS_LOGIN_CUSTOMER_ID || "" : loginCustomerId || ""
   const loginId = customerId(configuredLoginId)
   if (loginId) headers.set("login-customer-id", loginId)
