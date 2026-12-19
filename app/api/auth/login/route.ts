@@ -5,6 +5,7 @@ import { verifyPassword } from "@/lib/auth/password"
 import { createSession, setActiveWorkspace }  from "@/lib/auth/session"
 import { LIMITS, ThrottleError, assertNotLocked, clearThrottle, clientIp, recordFailure } from "@/lib/auth/throttle"
 import { verifySecondFactor } from "@/lib/auth/totp"
+import { recordWorkspaceLogin } from "@/lib/product/growth-tracking"
 
 const schema = z.object({
   email:    z.string().email(),
@@ -48,6 +49,7 @@ export async function POST(req: Request) {
     await clearThrottle(account)
     await createSession(user.id)
     await prisma.user.update({ where: { id: user.id }, data: { lastLoginAt: new Date() } })
+    await recordWorkspaceLogin(user.id).catch(error => console.warn("[growth] Could not record workspace login", error))
 
     if (adminLogin)
       return NextResponse.json({ ok: true, redirect: "/admin/dashboard" })

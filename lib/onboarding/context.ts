@@ -20,7 +20,7 @@ export async function getMetaAccessToken(organizationId: string) {
 }
 
 // Selects the token connected to the exact Business Portfolio that owns a WABA.
-// Falls back to the latest active organization token if portfolio ID is unassigned or migrated.
+// A WABA with an assigned portfolio must never silently use a different portfolio's token.
 export async function getMetaAccessTokenForWaba(organizationId: string, wabaId: string) {
   const waba = await prisma.waba.findFirst({ where: { organizationId, wabaId }, select: { metaBusinessId: true } })
   if (!waba) return null
@@ -37,6 +37,7 @@ export async function getMetaAccessTokenForWaba(organizationId: string, wabaId: 
       orderBy: { updatedAt: "desc" },
       select: { accessTokenEncrypted: true },
     })
+    if (!connection?.accessTokenEncrypted) return null
   }
 
   if (!connection?.accessTokenEncrypted) {

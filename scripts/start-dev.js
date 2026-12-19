@@ -6,10 +6,9 @@
  * it seamlessly hands over to production server.js instead of crashing with EACCES.
  */
 
-const isProduction =
-  process.env.NODE_ENV === "production" ||
-  Boolean(process.env.PORT && process.env.PORT !== "3002") ||
-  Boolean(process.env.DYNO || process.env.KUBERNETES_SERVICE_HOST || process.env.WEBSITE_SITE_NAME)
+const { resolveAppProfile, devEnvFile } = require("./app-profile")
+const appProfile = resolveAppProfile("development")
+const isProduction = appProfile === "production"
 
 if (isProduction) {
   console.log("==================================================================")
@@ -18,6 +17,10 @@ if (isProduction) {
   console.log("==================================================================")
   require("../server.js")
 } else {
+  // Use one profile for the local process, Next.js and the Admin env editor.
+  require("dotenv").config({ path: devEnvFile(), override: false })
+  process.env.APP_ENV = "development"
+  process.env.NODE_ENV = "development"
   const { spawn, execSync } = require("node:child_process")
   const path = require("node:path")
   const fs = require("node:fs")

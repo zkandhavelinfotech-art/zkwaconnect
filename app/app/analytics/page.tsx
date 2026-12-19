@@ -10,7 +10,7 @@ type Data = {
   contactSources:{source:string;count:number}[]
   agents:{id:string;name:string;messages:number;replies:number;medianSeconds:number|null;open:number}[]
   campaigns:{id:string;name:string;status:string;startedAt:string;template:{name:string}|null;stats?:Stats}[]
-  ads:{sourceId:string|null;headline:string|null;sourceType:string;leads:number}[]
+  ads:{sourceId:string|null;headline:string|null;sourceType:string;conversations:number;contacts:number;qualifiedLeads:number}[]
 }
 
 const card:React.CSSProperties = {background:"#fff",border:"1px solid #e2e8f0",borderRadius:8,padding:18}
@@ -162,11 +162,11 @@ export default function AnalyticsPage() {
               <span key={item.source} style={{fontSize:11,background:"#f1f5f9",borderRadius:12,padding:"3px 9px",color:"#475569"}}>{item.source.toLowerCase().replace(/_/g," ")} · {num(item.count)}</span>)}</div>}
           </section>
           <section style={card}>
-            <h2 style={h2}>Leads from Click-to-WhatsApp ads</h2>
-            {data.ads.length?<table style={{width:"100%",borderCollapse:"collapse",fontSize:12}}><tbody>{data.ads.map(ad=><tr key={`${ad.sourceId}-${ad.headline}`} style={{borderTop:"1px solid #edf1f0"}}>
-              <td style={{padding:"7px 4px"}}>{ad.sourceType==="ad"?"📣":"📌"} {ad.headline||"(no headline)"}<div style={{fontSize:10,color:"#94a3b8"}}>{ad.sourceId?`ID ${ad.sourceId}`:""}</div></td>
-              <td style={{padding:"7px 4px",textAlign:"right",fontWeight:800}}>{num(ad.leads)}</td></tr>)}</tbody></table>
-              :<p style={{fontSize:12,color:"#94a3b8",margin:0}}>No chats from ads in this period. Chats started from your Click-to-WhatsApp ads show up here.</p>}
+            <div style={{display:"flex",justifyContent:"space-between",alignItems:"center",gap:8,marginBottom:8}}><h2 style={{...h2,margin:0}}>Meta Click-to-WhatsApp outcomes</h2><a href="/app/ads" style={{fontSize:11,color:"#075e54",fontWeight:700}}>Meta campaign manager →</a></div>
+            {data.ads.length?<><p style={{fontSize:10,color:"#64748b",margin:"0 0 8px"}}>Counts use WhatsApp referral data. Qualified leads are contacts explicitly tagged “qualified”; click and chat alone do not count as qualified.</p><div style={{overflowX:"auto"}}><table style={{width:"100%",borderCollapse:"collapse",fontSize:11,textAlign:"left"}}><thead><tr>{["Ad / creative","Conversations","Contacts","Qualified leads"].map(label=><th key={label} style={{padding:"6px 4px",color:"#64748b"}}>{label}</th>)}</tr></thead><tbody>{data.ads.map(ad=><tr key={`${ad.sourceId}-${ad.headline}`} style={{borderTop:"1px solid #edf1f0"}}>
+              <td style={{padding:"7px 4px",minWidth:100}}>{ad.sourceType==="ad"?"📣":"📌"} {ad.headline||"(no headline)"}<div style={{fontSize:10,color:"#94a3b8"}}>{ad.sourceId?`Ad ID ${ad.sourceId}`:"Ad ID unavailable"}</div></td>
+              <td style={{padding:"7px 4px",fontWeight:800}}>{num(ad.conversations)}</td><td style={{padding:"7px 4px"}}>{num(ad.contacts)}</td><td style={{padding:"7px 4px"}}>{num(ad.qualifiedLeads)}</td></tr>)}</tbody></table></div></>
+              :<p style={{fontSize:12,color:"#94a3b8",margin:0}}>No Click-to-WhatsApp referrals were received in this period. Verify the WhatsApp webhook and use a live CTWA ad to generate referral data.</p>}
           </section>
         </div>
 

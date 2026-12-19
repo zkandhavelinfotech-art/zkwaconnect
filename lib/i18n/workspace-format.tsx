@@ -11,11 +11,22 @@ export function WorkspaceFormatProvider({ value, children }: { value: WorkspaceF
 
 export function useWorkspaceFormat() {
   const { locale, timezone, currency } = useContext(WorkspaceFormatContext)
+  const number = (value: number, options?: Intl.NumberFormatOptions) => {
+    try { return new Intl.NumberFormat(locale, options).format(value) }
+    catch { return new Intl.NumberFormat("en-IN", options).format(value) }
+  }
+  const money = (value: number, currencyOverride?: string) => {
+    const selectedCurrency = currencyOverride || currency
+    try { return new Intl.NumberFormat(locale, { style: "currency", currency: selectedCurrency, maximumFractionDigits: 2 }).format(value) }
+    catch { return `${selectedCurrency} ${number(value, { maximumFractionDigits: 2 })}` }
+  }
+  const date = (value: Date | string | number, options?: Intl.DateTimeFormatOptions) => {
+    try { return new Intl.DateTimeFormat(locale, { timeZone: timezone, ...options }).format(new Date(value)) }
+    catch { return new Intl.DateTimeFormat("en-IN", { timeZone: "UTC", ...options }).format(new Date(value)) }
+  }
   return {
     locale, timezone, currency,
-    number: (value: number, options?: Intl.NumberFormatOptions) => new Intl.NumberFormat(locale, options).format(value),
-    money: (value: number, currencyOverride?: string) => new Intl.NumberFormat(locale, { style: "currency", currency: currencyOverride || currency, maximumFractionDigits: 2 }).format(value),
-    date: (value: Date | string | number, options?: Intl.DateTimeFormatOptions) => new Intl.DateTimeFormat(locale, { timeZone: timezone, ...options }).format(new Date(value)),
-    dateTime: (value: Date | string | number, options?: Intl.DateTimeFormatOptions) => new Intl.DateTimeFormat(locale, { timeZone: timezone, dateStyle: "medium", timeStyle: "short", ...options }).format(new Date(value)),
+    number, money, date,
+    dateTime: (value: Date | string | number, options?: Intl.DateTimeFormatOptions) => date(value, { dateStyle: "medium", timeStyle: "short", ...options }),
   }
 }

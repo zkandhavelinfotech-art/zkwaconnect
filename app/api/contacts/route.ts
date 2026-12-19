@@ -219,6 +219,13 @@ export async function PATCH(request: Request) {
       return prisma.contact.update({ where:{ id:contact.id }, data:{ tags } })
     }))
 
+    if (action === "addTag" && tag.trim().toLowerCase() === "qualified") {
+      const newlyQualified = contacts.filter(contact => !(Array.isArray(contact.tags) ? contact.tags : []).some(value => typeof value === "string" && value.trim().toLowerCase() === "qualified"))
+      const actorId = (await getSession())?.user.id || null
+      if (newlyQualified.length) await prisma.auditLog.createMany({ data: newlyQualified.map(contact => ({ organizationId, userId: actorId,
+        actorType: "USER", action: "QUALIFIED_LEAD_TAGGED", resource: "Contact", resourceId: contact.id })) })
+    }
+
     // Meta Conversions API (CAPI): Fire Lead event when a high-intent or customer tag is applied
     if (action === "addTag" && tag && /lead|qualified|buyer|customer|vip|order|sale/i.test(tag)) {
       for (const contact of contacts) {

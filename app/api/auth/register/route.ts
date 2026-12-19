@@ -60,6 +60,18 @@ export async function POST(request: Request) {
     const input = requestSchema.parse(await request.json())
     if (input.companyFax) return NextResponse.json({ ok: true })
     const email = input.email.toLowerCase()
+    const acquisition: Record<string, string> = {}
+    try {
+      const referer = request.headers.get("referer")
+      if (referer) {
+        const url = new URL(referer)
+        for (const key of ["utm_source", "utm_medium", "utm_campaign", "utm_content", "utm_term"]) {
+          const value = url.searchParams.get(key)?.trim().slice(0, 120)
+          if (value) acquisition[key] = value
+        }
+        acquisition.landingPath = url.pathname.slice(0, 200)
+      }
+    } catch { /* Ignore malformed referrers; registration must remain available. */ }
     const ip = await clientIp()
     await verifyTurnstile(input.turnstileToken, ip)
     const signupEmail = LIMITS.signupEmail(email), signupIp = LIMITS.signupIp(ip)
@@ -112,7 +124,7 @@ export async function POST(request: Request) {
           businessType: input.businessType, industry: input.industry, email, phone: input.phone, wabaIntent: input.wabaIntent,
           currentProvider: input.currentProvider || "", migrationPhone: input.migrationPhone || "", issueType: input.issueType || "",
           expectedVolume: input.expectedVolume || "UNDER_1K", message: input.message || "", termsAcceptedAt: new Date().toISOString(),
-          termsVersion: TERMS_VERSION, privacyVersion: PRIVACY_VERSION },
+          termsVersion: TERMS_VERSION, privacyVersion: PRIVACY_VERSION, acquisition },
       } })
       return { user, workspace }
     })

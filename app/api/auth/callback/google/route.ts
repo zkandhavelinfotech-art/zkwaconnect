@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server"
 import { prisma } from "@/lib/db/prisma"
 import { createSession, setActiveWorkspace } from "@/lib/auth/session"
+import { recordWorkspaceLogin } from "@/lib/product/growth-tracking"
 import { googleAppOrigin, googleRedirectUri } from "@/lib/auth/google-oauth"
 import { requestOrigin } from "@/lib/auth/request-origin"
 import { createWorkspace } from "@/lib/workspaces"
@@ -293,6 +294,7 @@ export async function GET(request: NextRequest) {
     // 5. Establish Session and Active Workspace Cookie
     await createSession(user.id)
     await setActiveWorkspace(targetOrgId)
+    await recordWorkspaceLogin(user.id).catch(error => console.warn("[growth] Could not record workspace login", error))
     await prisma.user.update({
       where: { id: user.id },
       data: { lastLoginAt: new Date() },

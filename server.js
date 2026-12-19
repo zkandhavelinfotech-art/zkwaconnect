@@ -7,6 +7,7 @@ const { loadEnvConfig } = require("@next/env")
 const dotenv = require("dotenv")
 
 // Always a production server
+process.env.APP_ENV = "production"
 process.env.NODE_ENV = "production"
 // GoDaddy production credentials are maintained in `.env.live`. Node/Next do
 // not load that filename by default; hosting-panel variables still take

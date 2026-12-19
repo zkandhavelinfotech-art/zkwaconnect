@@ -33,7 +33,8 @@ async function latestResponseMetric(conversationId: string) {
   const inbound = await prisma.message.findFirst({ where:{ conversationId, direction:"INBOUND" }, orderBy:{ createdAt:"desc" }, select:{ createdAt:true, sentAt:true } })
   if (!inbound) return { inboundAt:null, responseAt:null, waitingMs:null }
   const inboundAt = inbound.sentAt || inbound.createdAt
-  const reply = await prisma.message.findFirst({ where:{ conversationId, direction:"OUTBOUND", createdAt:{ gt:inbound.createdAt } }, orderBy:{ createdAt:"asc" }, select:{ createdAt:true, sentAt:true } })
+  // Measure human first response, not an automated workflow/template send.
+  const reply = await prisma.message.findFirst({ where:{ conversationId, direction:"OUTBOUND", senderUserId:{ not:null }, createdAt:{ gt:inbound.createdAt } }, orderBy:{ createdAt:"asc" }, select:{ createdAt:true, sentAt:true } })
   const responseAt = reply ? (reply.sentAt || reply.createdAt) : null
   return { inboundAt, responseAt, waitingMs:responseAt ? Math.max(0, responseAt.getTime() - inboundAt.getTime()) : Math.max(0, Date.now() - inboundAt.getTime()) }
 }
@@ -178,10 +179,23 @@ export async function GET(request: Request) {
         where: { organizationId, awayMessageAt: { not: null }, status: "OPEN" }
       }).catch(() => 0),
     ])
+    const conversationIds = conversations.map(item => item.id)
+    const [lastInboundByConversation, lastHumanReplyByConversation] = conversationIds.length ? await Promise.all([
+      prisma.message.groupBy({ by:["conversationId"], where:{ conversationId:{ in:conversationIds }, direction:"INBOUND" }, _max:{ createdAt:true } }),
+      prisma.message.groupBy({ by:["conversationId"], where:{ conversationId:{ in:conversationIds }, direction:"OUTBOUND", senderUserId:{ not:null } }, _max:{ createdAt:true } }),
+    ]) : [[], []]
+    const humanReplyAt = new Map(lastHumanReplyByConversation.map(item => [item.conversationId, item._max.createdAt]))
+    const latestInboundAt = new Map(lastInboundByConversation.map(item => [item.conversationId, item._max.createdAt]))
+    const withResponseState = conversations.map(item => {
+      const inboundAt = latestInboundAt.get(item.id) || null
+      const responseAt = humanReplyAt.get(item.id) || null
+      const awaitingAgent = Boolean(inboundAt && (!responseAt || inboundAt > responseAt))
+      return { ...item, responseState:{ awaitingAgent, waitingMs:awaitingAgent ? Math.max(0, Date.now() - inboundAt!.getTime()) : null } }
+    })
     const countMap: Record<string, number> = Object.fromEntries(counts.map(item => [item.status, item._count._all]))
     countMap.AFTER_HOURS = afterHoursCount
     return NextResponse.json({
-      conversations,
+      conversations:withResponseState,
       counts:countMap,
       ...(bootstrap ? { members:members.map(item => item.user), phoneNumbers, templates } : {}),
       me:member.userId,

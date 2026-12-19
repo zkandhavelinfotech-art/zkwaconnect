@@ -41,6 +41,8 @@ Keep development and production Meta app IDs, app secrets, Embedded Signup confi
 
 Every host also needs the **runtime variables** from `.env.example` (DATABASE_URL, SESSION_SECRET, ENCRYPTION_KEY, APP_URL, META_*, UPI/GST, …) set **on the host itself** (Railway Variables, Vercel Environment Variables, or a `.env` file in the cPanel app folder). Use the same `ENCRYPTION_KEY` everywhere — it decrypts stored Meta tokens.
 
+`APP_ENV` selects the startup profile when using `npm start`: set `APP_ENV=development` in local `.env` to use local settings and Next dev mode; set `APP_ENV=production` in the hosting environment to load `.env.live` and run production. If unset, `npm start` defaults to production; `npm run dev` defaults to development. Direct host launches of `server.js` always enforce `NODE_ENV=production` and `.env.live`.
+
 ## Railway
 
 1. Create a project → **Deploy from GitHub repo is not needed** (the workflow uploads the code) → add an empty service, plus **Postgres** (or use Neon).

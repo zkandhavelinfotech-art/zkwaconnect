@@ -1,6 +1,6 @@
 import { prisma } from "@/lib/db/prisma"
 import { encryptMetaToken } from "@/lib/meta/token"
-import { graphVersion, metaGraph } from "@/lib/meta/graph"
+import { graphVersion, metaGraph, MetaApiError } from "@/lib/meta/graph"
 import { resolveWorkspaceBusinessId } from "@/lib/meta/workspace-assets"
 
 // Exchanges a Facebook Login authorization code for an access token. redirectUri is required for the
@@ -15,8 +15,10 @@ export async function exchangeCode(code: string, redirectUri?: string) {
   if (redirectUri) url.searchParams.set("redirect_uri", redirectUri)
   url.searchParams.set("code", code)
   const response = await fetch(url, { cache: "no-store" })
-  const body = await response.json() as { access_token?: string; expires_in?: number; error?: { message?: string } }
-  if (!response.ok || !body.access_token) throw new Error(body.error?.message || "Could not exchange Meta authorization code")
+  const body = await response.json() as { access_token?: string; expires_in?: number; error?: { message?: string; error_user_msg?: string; code?: number; error_subcode?: number; fbtrace_id?: string } }
+  if (!response.ok || !body.access_token) throw new MetaApiError(body.error?.error_user_msg || body.error?.message || "Could not exchange Meta authorization code",
+    typeof body.error?.code === "number" ? body.error.code : null, response.status, undefined,
+    typeof body.error?.error_subcode === "number" ? body.error.error_subcode : null, undefined, body.error?.fbtrace_id)
   return { accessToken: body.access_token, expiresIn: body.expires_in }
 }
 
@@ -27,8 +29,10 @@ export async function exchangeForLongLived(accessToken: string) {
   url.searchParams.set("client_secret", process.env.META_APP_SECRET || "")
   url.searchParams.set("fb_exchange_token", accessToken)
   const response = await fetch(url, { cache: "no-store" })
-  const body = await response.json() as { access_token?: string; expires_in?: number; error?: { message?: string } }
-  if (!response.ok || !body.access_token) throw new Error(body.error?.message || "Could not obtain a long-lived Meta token")
+  const body = await response.json() as { access_token?: string; expires_in?: number; error?: { message?: string; error_user_msg?: string; code?: number; error_subcode?: number; fbtrace_id?: string } }
+  if (!response.ok || !body.access_token) throw new MetaApiError(body.error?.error_user_msg || body.error?.message || "Could not obtain a long-lived Meta token",
+    typeof body.error?.code === "number" ? body.error.code : null, response.status, undefined,
+    typeof body.error?.error_subcode === "number" ? body.error.error_subcode : null, undefined, body.error?.fbtrace_id)
   return { accessToken: body.access_token, expiresIn: body.expires_in }
 }
 

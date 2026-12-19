@@ -115,7 +115,7 @@ export function WabaStep({ onDone, onBack }: { onDone: (redirect: string) => voi
 
   return <div>
       {error && <Notice>{error}</Notice>}
-      {metaErrors.map(item => <Notice key={item} tone="warning">Couldn&apos;t list accounts for {item}</Notice>)}
+      {metaErrors.map((item, index) => <Notice key={`${index}-${item}`} tone="warning">{item}</Notice>)}
       {warning ? <>
         <Notice tone="warning">{warning.message}</Notice>
         <button onClick={() => onDone(warning.redirect)} style={primaryButton}>Continue →</button>

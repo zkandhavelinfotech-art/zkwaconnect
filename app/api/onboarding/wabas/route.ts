@@ -6,6 +6,7 @@ import { metaGraph } from "@/lib/meta/graph"
 import { subscribeWaba } from "@/lib/meta/waba"
 import { activateWaba } from "@/lib/onboarding/activate-waba"
 import { resolveWorkspaceBusinessId, workspaceBusinessId } from "@/lib/meta/workspace-assets"
+import { diagnoseMetaAssetFailure } from "@/lib/meta/setup-diagnostics"
 
 export const runtime = "nodejs"
 
@@ -15,7 +16,7 @@ type Phone = { id: string; display_phone_number: string; verified_name?: string;
 type Edge<T> = { data: T[] }
 
 function message(error: unknown) {
-  return error instanceof Error ? error.message : "Meta request failed"
+  return diagnoseMetaAssetFailure(error)
 }
 
 // Lists every WhatsApp Business Account the connected Meta user can reach, grouped by business portfolio.

@@ -37,8 +37,8 @@ export async function GET(request: Request) {
       prisma.conversation.groupBy({ by: ["status"], where: { organizationId }, _count: { _all: true } }),
       prisma.campaign.findMany({ where: { organizationId, startedAt: { gte: since } }, orderBy: { startedAt: "desc" }, take: 10,
         select: { id: true, name: true, status: true, startedAt: true, template: { select: { name: true } } } }),
-      prisma.adReferral.groupBy({ by: ["sourceId", "headline", "sourceType"], where: { organizationId, createdAt: { gte: since } }, _count: { _all: true },
-        orderBy: { _count: { id: "desc" } }, take: 10 }),
+      prisma.adReferral.findMany({ where: { organizationId, createdAt: { gte: since } }, orderBy: { createdAt: "desc" }, take: 10000,
+        select: { sourceId: true, headline: true, sourceType: true, contactId: true, conversationId: true, contact: { select: { tags: true } } } }),
     ])
     const formatDay = dayFormatter(timezone)
     const messageDays = new Map<string, { day: string; inbound: number; outbound: number }>()
@@ -118,6 +118,21 @@ export async function GET(request: Request) {
     const nameOf = (id: string) => members.find(member => member.user.id === id)?.user.name || users.find(user => user.id === id)?.name || "Former member"
     const count = (...keys: string[]) => [...statuses].filter(([key]) => keys.includes(key)).reduce((sum, [, value]) => sum + value, 0)
     const outbound = [...statuses.values()].reduce((sum, value) => sum + value, 0)
+    // Report CTWA outcomes at the ad ID granularity provided in the webhook referral.
+    // Qualified means a workspace contact has an explicit "qualified" tag; we do not
+    // infer qualification from a click or conversation.
+    const adsById = new Map<string, { sourceId: string | null; headline: string | null; sourceType: string; conversations: Set<string>; contacts: Set<string>; qualifiedContacts: Set<string> }>()
+    for (const referral of ads) {
+      const key = referral.sourceId || `unknown:${referral.headline || referral.sourceType}`
+      const row = adsById.get(key) || { sourceId: referral.sourceId, headline: referral.headline, sourceType: referral.sourceType,
+        conversations: new Set<string>(), contacts: new Set<string>(), qualifiedContacts: new Set<string>() }
+      if (referral.conversationId) row.conversations.add(referral.conversationId)
+      row.contacts.add(referral.contactId)
+      const tags = Array.isArray(referral.contact.tags) ? referral.contact.tags : []
+      if (tags.some(tag => typeof tag === "string" && tag.trim().toLowerCase() === "qualified")) row.qualifiedContacts.add(referral.contactId)
+      if (!row.headline && referral.headline) row.headline = referral.headline
+      adsById.set(key, row)
+    }
     return NextResponse.json({
       days, timezone,
       series: { messages: [...messageDays.values()].sort((a, b) => a.day.localeCompare(b.day)),
@@ -134,7 +149,9 @@ export async function GET(request: Request) {
         replies: responseByAgent.get(id)?.length || 0, medianSeconds: percentile(responseByAgent.get(id) || []),
         open: openByAgent.find(row => row.assignedUserId === id)?._count._all || 0 })).sort((a, b) => b.messages - a.messages),
       campaigns: campaigns.map(campaign => ({ ...campaign, stats: stats.get(campaign.id) })),
-      ads: ads.map(row => ({ sourceId: row.sourceId, headline: row.headline, sourceType: row.sourceType, leads: row._count._all })),
+      ads: [...adsById.values()].map(row => ({ sourceId: row.sourceId, headline: row.headline, sourceType: row.sourceType,
+        conversations: row.conversations.size, contacts: row.contacts.size, qualifiedLeads: row.qualifiedContacts.size }))
+        .sort((a, b) => b.conversations - a.conversations).slice(0, 10),
       truncated: messages.length === 100000 || conversations.length === 100000 || recentContacts.length === 100000,
     })
   } catch (error) {

@@ -108,11 +108,12 @@ function formatEnvValue(value: string): string {
 }
 
 export function resolveEnvFilePath(): string {
-  // Keep the local app from editing live credentials. GoDaddy's `server.js`
-  // sets NODE_ENV=production, so its .env.live remains the production source.
-  const candidates = process.env.NODE_ENV === "production"
+  // Use the explicit profile selector; keep NODE_ENV as a fallback when a
+  // hosting provider invokes server.js directly.
+  const isProduction = process.env.APP_ENV === "production" || (!process.env.APP_ENV && process.env.NODE_ENV === "production")
+  const candidates = isProduction
     ? [".env.live", ".env.production.local", ".env.production", ".env.local", ".env"]
-    : [".env.local", ".env", ".env.development.local"]
+    : [".env.development.local", ".env.local", ".env"]
   for (const name of candidates) {
     const candidate = path.join(process.cwd(), name)
     if (fs.existsSync(candidate)) return candidate

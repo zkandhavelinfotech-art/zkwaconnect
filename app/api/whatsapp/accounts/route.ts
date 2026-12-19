@@ -1,9 +1,9 @@
 import { NextRequest, NextResponse } from "next/server"
 import { z } from "zod"
 import { prisma } from "@/lib/db/prisma"
-import { getOnboardingOrganizationId, getMetaAccessToken } from "@/lib/onboarding/context"
+import { getOnboardingOrganizationId, getMetaAccessToken, getMetaAccessTokenForWaba } from "@/lib/onboarding/context"
 import { metaGraph } from "@/lib/meta/graph"
-import { subscribeWaba, assignWabaPartner } from "@/lib/meta/waba"
+import { subscribeWaba, assignWabaPartner, isWabaSubscribed } from "@/lib/meta/waba"
 
 export const runtime = "nodejs"
 
@@ -61,32 +61,96 @@ export async function GET() {
 
     // Retrieve latest WebhookEvent to evaluate heartbeat health
     const latestWebhook = await prisma.webhookEvent.findFirst({
-      where: { organizationId },
+      where: { organizationId, wabaId: activeWaba?.wabaId || "" },
       orderBy: { createdAt: "desc" },
       select: { createdAt: true, eventType: true },
     })
+    const webhookEvents24h = activeWaba
+      ? await prisma.webhookEvent.count({
+          where: { organizationId, wabaId: activeWaba.wabaId, createdAt: { gte: new Date(Date.now() - 24 * 60 * 60 * 1000) } },
+        })
+      : 0
 
     const now = Date.now()
     const lastEventTime = latestWebhook ? new Date(latestWebhook.createdAt).getTime() : 0
     const hoursSinceLastEvent = lastEventTime ? (now - lastEventTime) / (1000 * 60 * 60) : null
 
-    let webhookHealth = "Inactive"
-    if (isConnected) {
-      if (latestWebhook && hoursSinceLastEvent !== null && hoursSinceLastEvent < 24) {
-        webhookHealth = "Active (Live Heartbeat < 24h)"
-      } else if (latestWebhook) {
-        webhookHealth = "Dormant (Subscribed, Idle)"
-      } else {
-        webhookHealth = "Subscribed (Listening)"
+    // A local WABA/phone row is not proof that Meta authorization or this app's
+    // WABA subscription is currently working. Verify the credentials and assets.
+    let metaAuthorization: "Verified" | "Not connected" | "Invalid" = "Not connected"
+    let metaAuthorizationDetail = "Connect Meta to verify account access."
+    try {
+      const token = await getMetaAccessToken(organizationId)
+      if (token) {
+        await metaGraph<{ id: string }>("me?fields=id", token, { signal: AbortSignal.timeout(12_000) })
+        metaAuthorization = "Verified"
+        metaAuthorizationDetail = "Meta accepted the saved authorization."
       }
+    } catch (error) {
+      metaAuthorization = "Invalid"
+      metaAuthorizationDetail = error instanceof Error ? error.message : "Meta authorization check failed."
     }
 
+    const connectedWabas = org.wabas.filter(waba => waba.status === "CONNECTED")
+    const wabaChecks = await Promise.all(connectedWabas.map(async waba => {
+      try {
+        const token = await getMetaAccessTokenForWaba(organizationId, waba.wabaId)
+        if (!token) return { wabaId: waba.wabaId, access: false, phoneVerified: false, phoneRegistered: false, subscribed: false }
+        const connectedPhone = waba.phoneNumbers.find(phone => phone.status === "CONNECTED")
+        const [liveAccount, subscription, livePhone] = await Promise.all([
+          metaGraph<{ id: string }>(`${waba.wabaId}?fields=id`, token, { signal: AbortSignal.timeout(12_000) }),
+          isWabaSubscribed(waba.wabaId, token),
+          connectedPhone
+            ? metaGraph<{ id: string; code_verification_status?: string; status?: string }>(`${connectedPhone.phoneNumberId}?fields=id,code_verification_status,status`, token, { signal: AbortSignal.timeout(12_000) })
+            : Promise.resolve(null),
+        ])
+        return {
+          wabaId: waba.wabaId,
+          access: liveAccount.id === waba.wabaId && Boolean(connectedPhone && livePhone?.id === connectedPhone.phoneNumberId),
+          phoneVerified: livePhone?.code_verification_status === "VERIFIED",
+          phoneRegistered: livePhone?.status === "CONNECTED",
+          subscribed: subscription.subscribed,
+        }
+      } catch {
+        return { wabaId: waba.wabaId, access: false, phoneVerified: false, phoneRegistered: false, subscribed: false }
+      }
+    }))
+    const primaryWabaCheck = activeWaba ? wabaChecks.find(check => check.wabaId === activeWaba.wabaId) : null
+    const metaAssetAccessVerified = Boolean(primaryWabaCheck?.access)
+    const phoneVerificationVerified = Boolean(primaryWabaCheck?.phoneVerified)
+    const phoneRegistrationVerified = Boolean(primaryWabaCheck?.phoneRegistered)
+    const webhookSubscribed = Boolean(primaryWabaCheck?.subscribed)
+    const wabaAccessDetail = metaAssetAccessVerified
+      ? "Meta accepted access to this WhatsApp Business Account."
+      : metaAuthorization !== "Verified"
+        ? metaAuthorizationDetail
+        : activeWaba?.metaBusinessId
+          ? `No verified Meta connection grants access to Business Portfolio ${activeWaba.metaBusinessId}. Connect the Facebook account that owns this portfolio.`
+          : "The WhatsApp account has no linked Business Portfolio. Select or connect the portfolio that owns it."
+
+    let webhookHealth = "Not verified"
+    if (!isConnected) webhookHealth = "Inactive — WhatsApp number is not connected"
+    else if (!metaAssetAccessVerified) webhookHealth = "Unverified — Meta access to this WABA is unavailable"
+    else if (!webhookSubscribed) webhookHealth = "Not subscribed — this app is not listed on the WABA"
+    else if (webhookEvents24h > 0 && latestWebhook && hoursSinceLastEvent !== null && hoursSinceLastEvent < 24)
+      webhookHealth = `Receiving ${webhookEvents24h} event(s) in the last 24 hours; last event ${latestWebhook.eventType}`
+    else if (latestWebhook) webhookHealth = "Subscribed — no webhook event received in the last 24 hours"
+    else webhookHealth = "Subscribed — awaiting the first webhook event"
+
     const health = {
-      apiConnection: isConnected ? "Active" : activeWaba ? "Partial" : "Inactive",
+      apiConnection: metaAssetAccessVerified ? "Verified" : isConnected ? "Unverified — local connection only" : activeWaba ? "Partial" : "Inactive",
+      metaAuthorization,
+      metaAuthorizationDetail,
+      metaAssetAccessVerified,
+      wabaAccessDetail,
+      webhookSubscribed,
+      webhookDeliveryVerified: Boolean(webhookSubscribed && webhookEvents24h > 0 && latestWebhook && hoursSinceLastEvent !== null && hoursSinceLastEvent < 24),
       webhook: webhookHealth,
       lastWebhookEventAt: latestWebhook?.createdAt || null,
       lastWebhookEventType: latestWebhook?.eventType || null,
-      numberRegistration: activePhone?.status === "CONNECTED" ? "Complete" : "Pending",
+      numberRegistration: phoneRegistrationVerified ? "Registered in Meta" : activePhone?.status === "CONNECTED" ? "Not verified with Meta" : "Pending",
+      phoneVerificationVerified,
+      phoneRegistrationVerified,
       qualityRating: activePhone?.qualityRating || "UNKNOWN",
       messagingLimit: activePhone?.messagingLimit || "TIER_250",
       callingEnabled: Boolean(activePhone?.callingEnabled),
@@ -137,8 +201,8 @@ export async function GET() {
       metaAssets: {
         wabaCount: org.wabas.length,
         phonesCount: org.wabas.reduce((acc, w) => acc + w.phoneNumbers.length, 0),
-        instagramAccountsCount: org.instagramAccounts?.length || 0,
-        hasPagesConnected: (org.instagramAccounts?.length || 0) > 0 || Boolean(latestMetaConn?.businessManagerId),
+        instagramAccountsCount: org.instagramAccounts?.filter(account => account.status === "CONNECTED").length || 0,
+        hasPagesConnected: Boolean(org.instagramAccounts?.some(account => account.status === "CONNECTED")),
       },
       onboarding: org.onboarding || null,
     })

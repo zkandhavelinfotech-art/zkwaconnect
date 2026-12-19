@@ -43,7 +43,21 @@ export async function GET() {
       conversation:{ organizationId } } })
 
     const warnings:string[] = []
-    if (!accessToken && wabas.length) warnings.push("Meta is not connected, so live details could not be loaded. Reconnect Meta from setup.")
+    let metaAuthorization: "verified" | "not_connected" | "invalid" = "not_connected"
+    let metaAuthorizationError: string | null = null
+    if (accessToken) {
+      try {
+        await metaGraph<{ id:string }>("me?fields=id", accessToken, { signal:AbortSignal.timeout(12_000) })
+        metaAuthorization = "verified"
+      } catch (error) {
+        metaAuthorization = "invalid"
+        metaAuthorizationError = message(error)
+      }
+    }
+    if (metaAuthorization === "not_connected" && wabas.length)
+      warnings.push("No active Meta connection is saved for this workspace. Connect the Facebook account that owns this Business Portfolio.")
+    if (metaAuthorization === "invalid")
+      warnings.push(`The saved Meta connection could not be verified: ${metaAuthorizationError}. Reconnect Meta using the account that owns this Business Portfolio.`)
 
     const accounts = await Promise.all(wabas.map(async waba => {
       // For disconnected / inactive accounts, skip calling Meta Graph API to prevent noisy 400 errors
@@ -78,7 +92,9 @@ export async function GET() {
       }
 
       const wabaAccessToken = await getMetaAccessTokenForWaba(organizationId, waba.wabaId)
-      if (!wabaAccessToken) warnings.push(`No Meta connection matches the Business Portfolio for ${waba.name}. Reconnect this exact customer account.`)
+      if (!wabaAccessToken) warnings.push(waba.metaBusinessId
+        ? `No active Meta connection is assigned to Business Portfolio ${waba.metaBusinessId} for ${waba.name}. Connect that portfolio to this workspace.`
+        : `No Meta connection is available for ${waba.name}. Connect the Business Portfolio that owns this WhatsApp account.`)
       const live = wabaAccessToken ? await Promise.all([
         metaGraph<{ name?:string; status?:string; account_review_status?:string; currency?:string; timezone_id?:string }>(
           `${waba.wabaId}?fields=name,status,account_review_status,currency,timezone_id`, wabaAccessToken).catch(error => {
@@ -134,7 +150,8 @@ export async function GET() {
     }))
 
     return NextResponse.json({
-      metaConnected:Boolean(accessToken), accounts, warnings, canEdit:["OWNER","ADMIN","MANAGER"].includes(member.role), canManageConnection:member.platformAdmin,
+      metaConnected:metaAuthorization === "verified", metaAuthorization, metaAuthorizationError, accounts, warnings,
+      canEdit:["OWNER","ADMIN","MANAGER"].includes(member.role), canManageConnection:member.platformAdmin,
       webhook:{ lastEventAt:lastEvent?.createdAt || null, lastEventType:lastEvent?.eventType || null, events24h },
       plan:subscription ? { name:subscription.plan.name, status:subscription.status, monthlyPrice:subscription.plan.monthlyPrice,
         maxMessages:subscription.plan.maxMessages, maxPhoneNumbers:subscription.plan.maxPhoneNumbers, maxUsers:subscription.plan.maxUsers,

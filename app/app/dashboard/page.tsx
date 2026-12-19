@@ -2,6 +2,7 @@
 import { useEffect, useMemo, useState } from "react"
 import QRCode from "qrcode"
 import { FEATURES, type FeatureKey } from "@/lib/billing/features"
+import { useWorkspaceFormat } from "@/lib/i18n/workspace-format"
 
 type Stats = { openConversations: number; unread: number; contacts: number; optedIn: number; runningCampaigns: number; messagesSent: number; activeFlows: number
   whatsapp: { phoneNumber: string; displayName: string | null } | null }
@@ -17,11 +18,8 @@ const smallBtn: React.CSSProperties = { border: "1px solid #075e54", color: "#07
   cursor: "pointer", textDecoration: "none", whiteSpace: "nowrap" }
 const input: React.CSSProperties = { width: "100%", boxSizing: "border-box", border: "1.5px solid #e2e8f0", borderRadius: 8, padding: "8px 10px", fontSize: 13, fontFamily: "inherit" }
 
-function money(amount: number, currency: string) {
-  try { return new Intl.NumberFormat("en-IN", { style: "currency", currency: currency || "INR" }).format(amount) } catch { return `₹ ${amount.toFixed(2)}` }
-}
-
 export default function DashboardPage() {
+  const format = useWorkspaceFormat()
   const [stats, setStats] = useState<Stats | null>(null)
   const [me, setMe] = useState<Me | null>(null)
   useEffect(() => {
@@ -31,7 +29,7 @@ export default function DashboardPage() {
 
   const cards = [
     { label: "Open conversations", value: stats?.openConversations, sub: stats?.unread ? `${stats.unread} unread` : "All caught up", icon: "💬", color: "#075E54", href: "/app/inbox" },
-    { label: "Contacts", value: stats?.contacts, sub: stats ? `${stats.optedIn.toLocaleString()} opted in` : "", icon: "👥", color: "#1d4ed8", href: "/app/contacts" },
+    { label: "Contacts", value: stats?.contacts, sub: stats ? `${format.number(stats.optedIn)} opted in` : "", icon: "👥", color: "#1d4ed8", href: "/app/contacts" },
     { label: "Running campaigns", value: stats?.runningCampaigns, sub: "Broadcasts in progress", icon: "📣", color: "#7c3aed", href: "/app/campaigns" },
     { label: "Messages sent", value: stats?.messagesSent, sub: "Last 30 days", icon: "📤", color: "#d97706", href: "/app/analytics" },
   ]
@@ -116,7 +114,7 @@ export default function DashboardPage() {
               <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 10 }}>
                 <span style={{ fontSize: 11, fontWeight: 700, color: "#64748b", textTransform: "uppercase", letterSpacing: ".05em" }}>{item.label}</span>
                 <span style={{ fontSize: 18 }}>{item.icon}</span></div>
-              <div style={{ fontFamily: "Sora,sans-serif", fontSize: 28, fontWeight: 800, color: item.color }}>{item.value === undefined ? "…" : item.value.toLocaleString()}</div>
+              <div style={{ fontFamily: "Sora,sans-serif", fontSize: 28, fontWeight: 800, color: item.color }}>{item.value === undefined ? "…" : format.number(item.value)}</div>
               <div style={{ fontSize: 12, color: "#64748b", marginTop: 4 }}>{item.sub}</div>
             </a>)}
           </div>
@@ -140,7 +138,7 @@ export default function DashboardPage() {
           <div style={card}>
             <div style={{ fontSize: 14, color: "#334155" }}>Wallet balance</div>
             <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 10, marginTop: 6, flexWrap: "wrap" }}>
-              <span style={{ fontSize: 24, fontWeight: 600 }}>{me ? money(me.workspace.walletBalance, me.workspace.currency) : "…"}</span>
+              <span style={{ fontSize: 24, fontWeight: 600 }}>{me ? format.money(me.workspace.walletBalance, me.workspace.currency) : "…"}</span>
               <a href="/app/billing#messaging" style={smallBtn}>Top up / compare costs</a>
             </div>
           </div>
@@ -150,11 +148,11 @@ export default function DashboardPage() {
             <div style={{ display: "flex", justifyContent: "space-between", alignItems: "baseline", gap: 10, margin: "6px 0 16px", flexWrap: "wrap" }}>
               <span style={{ fontSize: 18, fontWeight: 600 }}>{me?.access?.internal ? "INTERNAL" : me?.access?.onFree ? "FREE" : me?.plan ? me.plan.name.toUpperCase() : "FREE"}{" "}
                 <span style={{ fontSize: 12, fontWeight: 400, color: "#64748b" }}>({me?.access?.internal ? "all features" : me?.access?.onFree ? "forever" : me?.plan?.status === "TRIAL" ? "trial" : me?.plan ? me.plan.interval : "forever"})</span></span>
-              {!me?.access?.onFree && !me?.access?.internal && me?.plan?.renewsOn && <span style={{ fontSize: 12, color: "#475569" }}>{me.plan.status === "TRIAL" ? "trial ends" : "renews on"} {new Date(me.plan.renewsOn).toLocaleDateString("en-GB", { day: "2-digit", month: "2-digit", year: "2-digit" })}</span>}
+              {!me?.access?.onFree && !me?.access?.internal && me?.plan?.renewsOn && <span style={{ fontSize: 12, color: "#475569" }}>{me.plan.status === "TRIAL" ? "trial ends" : "renews on"} {format.date(me.plan.renewsOn, { day: "2-digit", month: "2-digit", year: "numeric" })}</span>}
             </div>
             {me?.access && <>
               {me.access.messagesLimit !== null && <div style={{ fontSize: 12, color: "#475569", marginBottom: 10 }}>
-                <div style={{ display: "flex", justifyContent: "space-between" }}><span>Messages this month</span><strong>{me.access.messagesUsed.toLocaleString("en-IN")} / {me.access.messagesLimit.toLocaleString("en-IN")}</strong></div>
+                <div style={{ display: "flex", justifyContent: "space-between" }}><span>Messages this month</span><strong>{format.number(me.access.messagesUsed)} / {format.number(me.access.messagesLimit)}</strong></div>
                 <div style={{ height: 5, background: "#e9efed", borderRadius: 3, marginTop: 4 }}><div style={{ height: "100%", borderRadius: 3, background: "#25d366",
                   width: `${Math.min(100, Math.round(me.access.messagesUsed / me.access.messagesLimit * 100))}%` }} /></div></div>}
               <div style={{ fontSize: 12, fontWeight: 700, color: "#334155", marginBottom: 4 }}>Included in your plan</div>

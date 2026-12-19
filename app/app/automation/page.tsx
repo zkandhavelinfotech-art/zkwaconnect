@@ -474,6 +474,9 @@ export default function AutomationPage() {
 
       <section style={{marginBottom:18}}>
         <div style={{fontSize:11,fontWeight:700,textTransform:"uppercase",color:"#71817e",marginBottom:8}}>Start from a ready-made flow</div>
+        <div style={{background:"#f0fdfa",border:"1px solid #99f6e4",borderRadius:8,padding:"10px 12px",fontSize:11,color:"#115e59",lineHeight:1.55,marginBottom:10}}>
+          <strong>For appointment requests, order updates and new leads:</strong> choose a recipe, review its questions and handoff, then save it paused and test with Preview before enabling. Recipes collect and route requests; they do not check calendar availability, query an order system or schedule future reminders. Connect those systems for live data. For messages outside WhatsApp’s 24-hour service window, use a Meta-approved utility template; get separate opt-in before marketing messages.
+        </div>
         <div style={{display:"grid",gridTemplateColumns:"repeat(auto-fit,minmax(min(100%,240px),1fr))",gap:12}}>
           {FLOW_PRESETS.map(preset=><Link key={preset.id} href={`/app/automation/flows/new?preset=${preset.id}`}
             style={{display:"block",textDecoration:"none",background:"#fff",border:"1px solid #e2e8f0",borderRadius:8,padding:16}}>

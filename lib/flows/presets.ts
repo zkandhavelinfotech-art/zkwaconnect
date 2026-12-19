@@ -675,4 +675,65 @@ export const FLOW_PRESETS:FlowPreset[] = [
       ],
     },
   },
+  {
+    id:"smb-appointment-request",name:"Appointment request & team handoff",icon:"📅",
+    description:"Collect the service, preferred date and time, then route the request to a teammate to confirm availability.",
+    flow:{
+      nodes:[
+        {id:"start",type:"start",x:40,y:180,data:{triggerType:"KEYWORD",keywords:["appointment","book","booking","schedule"],match:"CONTAINS"}},
+        {id:"service",type:"question",x:330,y:160,data:{text:"What service would you like to book?",attribute:"appointment_service",validation:"TEXT",errorText:"Please tell us which service you need."}},
+        {id:"date",type:"question",x:650,y:160,data:{text:"What date would you prefer? Our team will confirm availability.",attribute:"appointment_date",validation:"TEXT",errorText:"Please send your preferred date."}},
+        {id:"time",type:"question",x:970,y:160,data:{text:"What time works best for you?",attribute:"appointment_time",validation:"TEXT",errorText:"Please send your preferred time."}},
+        {id:"confirm",type:"message",x:1290,y:120,data:{text:"Thanks {{name}}. We received your {{appointment_service}} request for {{appointment_date}} at {{appointment_time}}. A team member will confirm availability here."}},
+        {id:"handoff",type:"handoff",x:1610,y:120,data:{note:"Please check this appointment request and confirm service availability and timing with the customer."}},
+      ],
+      edges:[
+        {id:"e1",from:"start",handle:"next",to:"service"},
+        {id:"e2",from:"service",handle:"next",to:"date"},
+        {id:"e3",from:"date",handle:"next",to:"time"},
+        {id:"e4",from:"time",handle:"next",to:"confirm"},
+        {id:"e5",from:"confirm",handle:"next",to:"handoff"},
+      ],
+    },
+  },
+  {
+    id:"smb-order-status",name:"Order status request",icon:"📦",
+    description:"Capture an order reference, acknowledge the request without inventing delivery data, and hand it to your team.",
+    flow:{
+      nodes:[
+        {id:"start",type:"start",x:40,y:180,data:{triggerType:"KEYWORD",keywords:["order status","track order","order update","where is my order"],match:"CONTAINS"}},
+        {id:"order",type:"question",x:360,y:160,data:{text:"Please share your order number so our team can check its latest status.",attribute:"order_reference",validation:"TEXT",errorText:"Please enter the order number from your confirmation."}},
+        {id:"ack",type:"message",x:700,y:160,data:{text:"Thanks {{name}}. We have your request for order {{order_reference}}. Our team will check the current status and reply here."}},
+        {id:"handoff",type:"handoff",x:1040,y:160,data:{note:"Check the order system for the customer's order reference and send an accurate status update."}},
+      ],
+      edges:[
+        {id:"e1",from:"start",handle:"next",to:"order"},
+        {id:"e2",from:"order",handle:"next",to:"ack"},
+        {id:"e3",from:"ack",handle:"next",to:"handoff"},
+      ],
+    },
+  },
+  {
+    id:"smb-new-lead",name:"New enquiry & lead follow-up",icon:"🎯",
+    description:"Collect a short description and urgency, tag the lead, and assign a teammate for a personal follow-up.",
+    flow:{
+      nodes:[
+        {id:"start",type:"start",x:40,y:180,data:{triggerType:"KEYWORD",keywords:["enquiry","quote","pricing","interested","call me"],match:"CONTAINS"}},
+        {id:"need",type:"question",x:350,y:160,data:{text:"What product or service are you interested in?",attribute:"lead_requirement",validation:"TEXT",errorText:"Please briefly describe what you need."}},
+        {id:"urgency",type:"buttons",x:680,y:130,data:{text:"When would you like to discuss this?",options:[{id:"soon",title:"Today / tomorrow"},{id:"week",title:"This week"},{id:"later",title:"Just exploring"}]}},
+        {id:"hot",type:"tag",x:1010,y:20,data:{addTags:["smb-new-lead","smb-priority-lead"],removeTags:[]}},
+        {id:"warm",type:"tag",x:1010,y:230,data:{addTags:["smb-new-lead"],removeTags:[]}},
+        {id:"handoff",type:"handoff",x:1340,y:120,data:{note:"Review this new enquiry, check the customer's stated requirement and urgency, then assign a salesperson to follow up."}},
+      ],
+      edges:[
+        {id:"e1",from:"start",handle:"next",to:"need"},
+        {id:"e2",from:"need",handle:"next",to:"urgency"},
+        {id:"e3",from:"urgency",handle:"opt:soon",to:"hot"},
+        {id:"e4",from:"urgency",handle:"opt:week",to:"warm"},
+        {id:"e5",from:"urgency",handle:"opt:later",to:"warm"},
+        {id:"e6",from:"hot",handle:"next",to:"handoff"},
+        {id:"e7",from:"warm",handle:"next",to:"handoff"},
+      ],
+    },
+  },
 ]

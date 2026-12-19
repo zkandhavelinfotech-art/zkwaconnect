@@ -1,5 +1,6 @@
 "use client"
 import { useEffect, useMemo, useState } from "react"
+import { useWorkspaceFormat } from "@/lib/i18n/workspace-format"
 
 type Contact = {
   id:string; name:string|null; phone:string; email:string|null; source:string|null; tags:unknown; metadata:unknown; optedIn:boolean; createdAt:string
@@ -64,6 +65,7 @@ function toImportRows(text:string):ImportRow[]{
 }
 
 export default function ContactsPage() {
+  const format = useWorkspaceFormat()
   const [contacts,setContacts] = useState<Contact[]>([])
   const [tags,setTags] = useState<TagCount[]>([])
   const [total,setTotal] = useState(0)
@@ -501,7 +503,7 @@ export default function ContactsPage() {
                   <span style={{display:"inline-block",background:contact.optedIn?"#dcfce7":"#fee2e2",color:contact.optedIn?"#15803d":"#b91c1c",borderRadius:6,padding:"2px 8px",fontSize:10.5,fontWeight:700}}>
                     {contact.optedIn?"Opted-In":"Opted-Out"}
                   </span>
-                  <div style={{fontSize:11,color:"#64748b",marginTop:4}}>{new Date(contact.createdAt).toLocaleString("en-IN",{dateStyle:"medium",timeStyle:"short"})}</div>
+                  <div style={{fontSize:11,color:"#64748b",marginTop:4}}>{format.dateTime(contact.createdAt)}</div>
                 </td>
                 <td style={{padding:13}}>
                   <div style={{fontWeight:700,color:"#1d4ed8"}}>+{contact.phone}</div>
@@ -517,7 +519,7 @@ export default function ContactsPage() {
                   <span style={{display:"inline-block",background:windowActive?"#dcfce7":"#fee2e2",color:windowActive?"#15803d":"#b91c1c",borderRadius:6,padding:"2px 8px",fontSize:10.5,fontWeight:700}}>
                     {windowActive?"Active":"Inactive"}
                   </span>
-                  <div style={{fontSize:11,color:"#64748b",marginTop:4}}>{lastActive?lastActive.toLocaleString("en-IN",{dateStyle:"medium",timeStyle:"short"}):"No recent activity"}</div>
+                  <div style={{fontSize:11,color:"#64748b",marginTop:4}}>{lastActive?format.dateTime(lastActive):"No recent activity"}</div>
                 </td>
                 <td style={{padding:13}}><div style={{display:"flex",gap:4,flexWrap:"wrap",maxWidth:180}}>
                   {tagsOf(contact).map(item=><span key={item} style={{background:"#eef2ff",color:"#4338ca",borderRadius:10,padding:"2px 7px",fontSize:10}}>{item}</span>)}

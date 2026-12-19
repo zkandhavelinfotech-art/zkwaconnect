@@ -5,6 +5,7 @@ import { metaRedirectUri } from "@/lib/meta/graph"
 import { exchangeCode, exchangeForLongLived, saveMetaConnection } from "@/lib/meta/connection"
 import { popupResult } from "@/lib/meta/popup"
 import { requestOrigin, requestUrl } from "@/lib/auth/request-origin"
+import { diagnoseMetaOAuthFailure } from "@/lib/meta/setup-diagnostics"
 
 export const runtime = "nodejs"
 
@@ -32,8 +33,12 @@ export async function GET(request: NextRequest) {
   const { searchParams } = request.nextUrl
   const code = searchParams.get("code")
   const state = searchParams.get("state")
-  if (searchParams.has("error") || !code || !state)
-    return returnToSetup(request, "oauth_denied", searchParams.get("error_description") || searchParams.get("error_reason"))
+  if (searchParams.has("error") || !code || !state) {
+    const diagnostic = diagnoseMetaOAuthFailure([
+      searchParams.get("error"), searchParams.get("error_description"), searchParams.get("error_reason"),
+    ].filter(Boolean).join(" "))
+    return returnToSetup(request, diagnostic.code, diagnostic.message)
+  }
   if (request.cookies.get("meta_oauth_state")?.value !== state)
     return returnToSetup(request, "oauth_state_invalid")
 
@@ -55,6 +60,7 @@ export async function GET(request: NextRequest) {
     await saveMetaConnection(storedState.organizationId, { accessToken: longLived.accessToken, expiresIn: longLived.expiresIn ?? 5_184_000 })
     return returnToSetup(request)
   } catch (error) {
-    return returnToSetup(request, "oauth_exchange_failed", error instanceof Error ? error.message : null)
+    const diagnostic = diagnoseMetaOAuthFailure(error)
+    return returnToSetup(request, diagnostic.code, `${diagnostic.message}${diagnostic.referenceId ? ` (Meta reference: ${diagnostic.referenceId})` : ""}`)
   }
 }

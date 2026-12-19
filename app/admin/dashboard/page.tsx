@@ -352,6 +352,8 @@ export default function AdminDashboard() {
               cursor:"pointer",background:tab === key ? "#0e8b71" : "transparent",
               color:tab === key ? "#fff" : "rgba(255,255,255,.58)"}}>{label}</button>
         ))}
+        <a href="/admin/growth" style={{whiteSpace:"nowrap",borderRadius:5,padding:"9px 13px",fontSize:12,fontWeight:700,
+          textDecoration:"none",color:"rgba(255,255,255,.58)"}}>Growth metrics</a>
       </nav>
       <main style={{maxWidth:1440,margin:"0 auto",padding:"32px clamp(18px,4vw,48px)"}}>
         <div style={{display:"flex",alignItems:"flex-end",justifyContent:"space-between",gap:16,

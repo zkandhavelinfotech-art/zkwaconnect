@@ -7,7 +7,7 @@
     "tunnel": "npx cloudflared tunnel --url http://localhost:3002",
     "postinstall": "node scripts/postinstall.mjs",
     "build": "node scripts/clean-next-build.mjs && prisma generate && next build",
-    "start": "node server.js",
+    "start": "node scripts/start-app.js",
     "lint": "next lint",
     "typecheck": "tsc --noEmit",
     "test:release-safety": "node scripts/release-safety-check.mjs",

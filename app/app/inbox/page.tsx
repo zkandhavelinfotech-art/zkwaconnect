@@ -3,10 +3,12 @@ import { useCallback, useEffect, useRef, useState } from "react"
 import { ProductPicker } from "@/components/inbox/ProductPicker"
 import { InteractiveMessageComposer } from "@/components/inbox/InteractiveMessageComposer"
 import { SendPaymentLinkModal } from "@/components/commerce/SendPaymentLinkModal"
+import { useWorkspaceFormat } from "@/lib/i18n/workspace-format"
 
 type Status = "OPEN"|"PENDING"|"RESOLVED"|"AFTER_HOURS"
 type ListItem = {
   id:string; status:Status; unreadCount:number; lastMessageAt:string|null; channel?:string; instagramAccount?:{username:string}|null
+  responseState?:{awaitingAgent:boolean;waitingMs:number|null}
   contact:{id:string;name:string|null;phone:string;tags?:unknown}
   phoneNumber?:{id:string;phoneNumber:string;displayName:string|null}|null
   assignedUser:{id:string;name:string}|null
@@ -63,6 +65,14 @@ function shortTime(value:string|null){
   if(date.toDateString()===now.toDateString())return date.toLocaleTimeString([], {hour:"numeric",minute:"2-digit"})
   return date.toLocaleDateString([], {day:"numeric",month:"short"})
 }
+function waitingLabel(ms:number|null){
+  if(ms===null)return "Awaiting reply"
+  const minutes=Math.floor(ms/60_000)
+  if(minutes<1)return "Awaiting reply · now"
+  if(minutes<60)return `Awaiting reply · ${minutes}m`
+  const hours=Math.floor(minutes/60)
+  return `Awaiting reply · ${hours}h${minutes%60?` ${minutes%60}m`:""}`
+}
 function ticks(status:string|null){
   switch(status){
     case "READ": return <span style={{color:"#53bdeb"}}>✓✓</span>
@@ -74,15 +84,20 @@ function ticks(status:string|null){
 }
 
 export default function InboxPage() {
+  const format = useWorkspaceFormat()
   const [status,setStatus] = useState<Status|"ALL">("OPEN")
   const [mine,setMine] = useState(false)
   const [within24h,setWithin24h] = useState(false)
+  const [awaitingReplyOnly,setAwaitingReplyOnly] = useState(false)
   const [drawerOpen,setDrawerOpen] = useState<{custom:boolean;general:boolean;payment:boolean}>({custom:true,general:true,payment:false})
   const [businessHours,setBusinessHours] = useState<{openNow:boolean;summary:string;nextOpenTime:string}|null>(null)
   const [selectedPhoneId,setSelectedPhoneId] = useState<string>("ALL")
   const [phoneNumbers,setPhoneNumbers] = useState<{id:string;phoneNumber:string;displayName:string|null;status?:string}[]>([])
   const [availableTemplates,setAvailableTemplates] = useState<{id:string;name:string;language:string;content:string|null;components?:any;mediaAssets?:any}[]>([])
   const [newChatOpen,setNewChatOpen] = useState(false)
+  const [contactPickerQuery,setContactPickerQuery] = useState("")
+  const [contactPickerResults,setContactPickerResults] = useState<{id:string;name:string|null;phone:string;optedIn:boolean}[]>([])
+  const [contactPickerLoading,setContactPickerLoading] = useState(false)
   const [newChatPhone,setNewChatPhone] = useState("")
   const [newChatName,setNewChatName] = useState("")
   const [newChatPhoneId,setNewChatPhoneId] = useState("")
@@ -153,6 +168,23 @@ export default function InboxPage() {
   },[])
 
   useEffect(()=>{const timer = setTimeout(()=>setQuery(search.trim()),300);return ()=>clearTimeout(timer)},[search])
+  useEffect(()=>{
+    if(!newChatOpen)return
+    let active=true
+    const timer=setTimeout(()=>{
+      setContactPickerLoading(true)
+      const params=new URLSearchParams({q:contactPickerQuery.trim(),page:"1"})
+      fetch(`/api/contacts?${params.toString()}`,{cache:"no-store"})
+        .then(async response=>{
+          const body=await response.json()
+          if(!response.ok)throw new Error(body.error||"Could not search contacts.")
+          if(active)setContactPickerResults(body.contacts||[])
+        })
+        .catch(()=>{if(active)setContactPickerResults([])})
+        .finally(()=>{if(active)setContactPickerLoading(false)})
+    },250)
+    return ()=>{active=false;clearTimeout(timer)}
+  },[newChatOpen,contactPickerQuery])
   useEffect(()=>{ const id = new URLSearchParams(window.location.search).get("c"); if(id){ setStatus("ALL"); setSelectedId(id) } },[])
   useEffect(()=>{
     fetch("/api/inbox/settings")
@@ -320,9 +352,14 @@ export default function InboxPage() {
   const attributes = metadata.attributes&&typeof metadata.attributes==="object"?Object.entries(metadata.attributes as Record<string,unknown>):[]
   const hoursLeft = detail?.windowEndsAt?Math.max(0,Math.round((new Date(detail.windowEndsAt).getTime()-Date.now())/3_600_000)):0
   const lastMsgAt = conversation?.messages?.length ? (conversation.messages[conversation.messages.length - 1].sentAt || conversation.messages[conversation.messages.length - 1].createdAt) : null
-  const visibleList = within24h
+  const visibleList = [...(within24h
     ? list.filter(item => item.lastMessageAt && (Date.now() - new Date(item.lastMessageAt).getTime()) < 86_400_000)
-    : list
+    : list)].filter(item=>!awaitingReplyOnly||item.responseState?.awaitingAgent).sort((a,b)=>{
+      const waitingA=a.responseState?.awaitingAgent?1:0, waitingB=b.responseState?.awaitingAgent?1:0
+      if(waitingA!==waitingB)return waitingB-waitingA
+      if(waitingA&&waitingB)return (b.responseState?.waitingMs||0)-(a.responseState?.waitingMs||0)
+      return new Date(b.lastMessageAt||0).getTime()-new Date(a.lastMessageAt||0).getTime()
+    })
 
   async function handleCreateNewChat(e: React.FormEvent) {
     e.preventDefault()
@@ -434,6 +471,11 @@ export default function InboxPage() {
             <label style={{display:"flex",alignItems:"center",gap:5,fontSize:11,color:"#64748b"}}>
               <input type="checkbox" checked={mine} onChange={event=>setMine(event.target.checked)}/> Assigned to me
             </label>
+            <button type="button" aria-pressed={awaitingReplyOnly} onClick={()=>setAwaitingReplyOnly(value=>!value)}
+              style={{border:`1px solid ${awaitingReplyOnly?"#d97706":"#fde68a"}`,background:awaitingReplyOnly?"#d97706":"#fffbeb",
+                color:awaitingReplyOnly?"#fff":"#92400e",borderRadius:6,padding:"3px 8px",fontSize:10.5,fontWeight:700,cursor:"pointer"}}>
+              ◷ Awaiting human reply{awaitingReplyOnly?` (${visibleList.length})`:""}
+            </button>
             <button type="button" onClick={()=>setWithin24h(v=>!v)}
               style={{border:`1px solid ${within24h?"#1d4ed8":"#bfdbfe"}`,background:within24h?"#1d4ed8":"#eff6ff",
                 color:within24h?"#fff":"#1d4ed8",borderRadius:6,padding:"3px 8px",fontSize:10.5,fontWeight:700,cursor:"pointer"}}>
@@ -470,11 +512,12 @@ export default function InboxPage() {
                     <span style={{fontSize:9,fontWeight:700,background:"#fef3c7",color:"#92400e",border:"1px solid #fde68a",borderRadius:4,padding:"1px 5px"}}>🌙 After Hours</span>
                   )}
                   {item.assignedUser&&<span style={{fontSize:10,color:"#94a3b8"}}>👤 {item.assignedUser.name}</span>}
+                  {item.responseState?.awaitingAgent&&<span role="status" title="A customer message arrived after the last human reply" style={{fontSize:9,fontWeight:800,color:"#92400e",background:"#fef3c7",border:"1px solid #fde68a",borderRadius:5,padding:"2px 5px"}}>◷ {waitingLabel(item.responseState.waitingMs)}</span>}
                 </div>
               </span>
             </button>):
             <div style={{padding:20,fontSize:12,color:"#64748b",lineHeight:1.6}}>
-              {within24h?"No conversations active within the last 24 hours.":search?"No conversations match your search.":`No ${status==="ALL"?"":status==="AFTER_HOURS"?"after-hours queued ":status.toLowerCase()+" "}conversations. New WhatsApp messages appear here automatically.`}</div>}
+              {awaitingReplyOnly?"No conversations are currently waiting for a human reply.":within24h?"No conversations active within the last 24 hours.":search?"No conversations match your search.":`No ${status==="ALL"?"":status==="AFTER_HOURS"?"after-hours queued ":status.toLowerCase()+" "}conversations. New WhatsApp messages appear here automatically.`}</div>}
         </div>
       </div>
 
@@ -594,11 +637,11 @@ export default function InboxPage() {
                 fontSize:13,color:"#422006",whiteSpace:"pre-wrap",overflowWrap:"anywhere"}}>
                 <div style={{fontSize:10,fontWeight:700,color:"#a16207",marginBottom:2}}>📝 Internal note{message.senderUser?` · ${message.senderUser.name}`:""} · only your team sees this</div>
                 {message.content}
-                <div style={{fontSize:10,color:"#a16207",textAlign:"right",marginTop:2}}>{new Date(at).toLocaleTimeString([], {hour:"numeric",minute:"2-digit"})}</div>
+                <div style={{fontSize:10,color:"#a16207",textAlign:"right",marginTop:2}}>{format.date(at, {hour:"numeric",minute:"2-digit"})}</div>
               </div>
               return <div key={message.id} style={{display:"contents"}}>
                 {newDay&&<div style={{alignSelf:"center",background:"#fff",color:"#54656f",fontSize:11,borderRadius:6,padding:"3px 10px",margin:"6px 0",boxShadow:"0 1px 1px rgba(0,0,0,.06)"}}>
-                  {new Date(at).toLocaleDateString([], {weekday:"short",day:"numeric",month:"short",year:"numeric"})}</div>}
+                  {format.date(at, {weekday:"short",day:"numeric",month:"short",year:"numeric"})}</div>}
                 <div style={{alignSelf:outbound?"flex-end":"flex-start",maxWidth:"72%"}}>
                   <div style={{background:outbound?"#d9fdd3":"#fff",borderRadius:outbound?"10px 10px 2px 10px":"10px 10px 10px 2px",padding:"7px 10px",
                     fontSize:13,color:"#111b21",whiteSpace:"pre-wrap",overflowWrap:"anywhere",boxShadow:"0 1px 1px rgba(0,0,0,.08)"}}>
@@ -607,7 +650,7 @@ export default function InboxPage() {
                     {media}
                     {message.content||(!media&&<em style={{color:"#54656f"}}>{TYPE_LABEL[message.type]||message.type.toLowerCase()}</em>)}
                     <div style={{fontSize:10,color:"#667781",textAlign:"right",marginTop:2,display:"flex",alignItems:"center",justifyContent:"flex-end",gap:6,flexWrap:"wrap"}}>
-                      <span>{new Date(at).toLocaleTimeString([], {hour:"numeric",minute:"2-digit"})}</span>
+                      <span>{format.date(at, {hour:"numeric",minute:"2-digit"})}</span>
                       {outbound&&(
                         <span>
                           {message.status==="FAILED"?(
@@ -1103,6 +1146,36 @@ export default function InboxPage() {
                   ))}
                 </select>
                 <div style={{fontSize:10,color:"#94a3b8",marginTop:3}}>Customer will see messages coming from this phone number.</div>
+              </div>
+
+              <div style={{marginBottom:12}}>
+                <label style={{display:"block",fontSize:11,fontWeight:700,color:"#475569",marginBottom:4}}>
+                  Choose an existing contact
+                </label>
+                <input
+                  value={contactPickerQuery}
+                  onChange={e=>setContactPickerQuery(e.target.value)}
+                  placeholder="Search contacts by name or phone"
+                  style={{width:"100%",boxSizing:"border-box",border:"1px solid #cbd5e1",borderRadius:8,padding:"9px 11px",fontSize:13}}
+                />
+                <div style={{maxHeight:132,overflowY:"auto",border:"1px solid #e2e8f0",borderRadius:8,marginTop:5}}>
+                  {contactPickerLoading ? (
+                    <div style={{padding:9,fontSize:11,color:"#64748b"}}>Searching contacts…</div>
+                  ) : contactPickerResults.length ? contactPickerResults.map(contact=>(
+                    <button
+                      key={contact.id}
+                      type="button"
+                      onClick={()=>{setNewChatPhone(contact.phone);setNewChatName(contact.name||"")}}
+                      style={{display:"block",width:"100%",textAlign:"left",border:0,borderBottom:"1px solid #f1f5f9",background:newChatPhone===contact.phone?"#ecfdf5":"#fff",padding:"8px 10px",cursor:"pointer"}}
+                    >
+                      <span style={{display:"block",fontSize:12,fontWeight:700,color:"#0f172a"}}>{contact.name||"Unnamed contact"}</span>
+                      <span style={{fontSize:11,color:"#64748b"}}>+{contact.phone} · {contact.optedIn?"Opted in":"No recorded opt-in"}</span>
+                    </button>
+                  )) : (
+                    <div style={{padding:9,fontSize:11,color:"#64748b"}}>{contactPickerQuery?"No matching contacts found.":"No contacts found. You can enter a number below."}</div>
+                  )}
+                </div>
+                <div style={{fontSize:10,color:"#64748b",marginTop:4}}>Selecting a contact fills in the recipient below. Only contact records in this workspace are shown.</div>
               </div>
 
               <div style={{marginBottom:12}}>

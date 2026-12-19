@@ -7,6 +7,13 @@ import { scopesForCapabilities } from "@/lib/meta/scopes"
 
 const oauthErrors: Record<string, string> = {
   meta_config_missing: "Facebook login isn't set up on this server yet.",
+  meta_app_unavailable: "Meta reports that this app is unavailable to customer accounts. The ZKWAConnect team must activate it and complete Meta access requirements.",
+  meta_permission_unavailable: "Meta did not grant the requested WhatsApp access. Confirm the app permissions and retry after granting them.",
+  meta_redirect_mismatch: "Meta rejected the callback URL. The app administrator must register this exact environment callback in Meta.",
+  meta_credentials_rejected: "Meta rejected the app credentials. The administrator must check that the app ID and secret belong together.",
+  meta_temporarily_unavailable: "Meta is temporarily limiting or unable to complete this request. Wait a few minutes and retry.",
+  meta_token_expired: "Your Meta authorization expired. Reconnect Facebook and grant WhatsApp access again.",
+  meta_connection_failed: "Meta could not complete the connection. Check Business Portfolio and WhatsApp asset access, then retry.",
   oauth_denied: "Facebook login was cancelled or permission was declined.",
   oauth_state_invalid: "The Facebook response didn't match this browser session. Please try again.",
   oauth_state_expired: "The Facebook login took too long and expired. Please try again.",

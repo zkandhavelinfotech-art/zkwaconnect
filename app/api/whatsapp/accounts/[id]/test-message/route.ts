@@ -57,6 +57,26 @@ export async function POST(
       return NextResponse.json({ error: "No active Meta authorization token found." }, { status: 400 })
     }
 
+    let dbTpl: Awaited<ReturnType<typeof prisma.template.findFirst>> = null
+    if (input.mode === "template") {
+      if (!input.templateName?.trim()) {
+        return NextResponse.json({ error: "Enter an approved template name before sending." }, { status: 400 })
+      }
+      dbTpl = await prisma.template.findFirst({
+        where: {
+          organizationId,
+          wabaId: phone.wabaId,
+          name: input.templateName.trim(),
+          status: { in: ["APPROVED", "approved"] },
+        },
+      })
+      if (!dbTpl) {
+        return NextResponse.json({
+          error: "This template is not synced as approved for the selected WhatsApp Business Account. Sync templates or verify the exact approved template name and language in Meta WhatsApp Manager.",
+        }, { status: 400 })
+      }
+    }
+
     // Clean recipient phone number (remove spaces, dashes, leading plus)
     const cleanedRecipient = input.recipientPhone.replace(/[\s\-\(\)\+]/g, "")
     if (!/^[1-9]\d{7,14}$/.test(cleanedRecipient)) {
@@ -83,12 +103,6 @@ export async function POST(
     if (input.mode === "template" && input.templateName) {
       // 24h Guard: Send approved template message to initiate / re-engage contact
       // Look up template in DB to get exact approved language (e.g. 'en' vs 'en_US')
-      const dbTpl = await prisma.template.findFirst({
-        where: {
-          name: input.templateName,
-          organizationId,
-        },
-      })
       const resolvedLanguage = dbTpl?.language || (input.templateLanguage && input.templateLanguage !== "en_US" ? input.templateLanguage : "en")
 
       // Build template components dynamically (header, body, buttons)
