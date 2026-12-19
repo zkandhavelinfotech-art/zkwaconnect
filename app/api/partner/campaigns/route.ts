@@ -8,6 +8,7 @@ import { partnerAccountAllowed, partnerClientScope, requirePartner } from "@/lib
 import { sessionUser, fail } from "@/lib/partners/http"
 import { prisma } from "@/lib/db/prisma"
 import { recordPartnerAlert } from "@/lib/partners/alerts"
+import { approvalMatchesAction, type CampaignApproval } from "@/lib/partners/campaign-approvals"
 
 export const runtime = "nodejs"
 export const dynamic = "force-dynamic"
@@ -117,7 +118,7 @@ export async function GET(request: Request) {
 }
 
 const actionSchema = z.object({ clientId: z.string().min(1), platform: z.enum(["META", "GOOGLE"]), accountId: z.string().min(1), campaignId: z.string().min(1),
-  action: z.enum(["pause", "resume", "update", "duplicate", "delete"]), name: z.string().trim().min(2).max(128).optional(), dailyBudget: z.number().positive().max(10_000_000).optional(), startDate: z.string().optional(), endDate: z.string().optional() })
+  action: z.enum(["pause", "resume", "update", "duplicate", "delete"]), approvalId: z.string().optional(), name: z.string().trim().min(2).max(128).optional(), dailyBudget: z.number().positive().max(10_000_000).optional(), startDate: z.string().optional(), endDate: z.string().optional() })
 
 export async function POST(request: Request) {
   try {
@@ -127,6 +128,20 @@ export async function POST(request: Request) {
     if (!client) return NextResponse.json({ error: "Client not found." }, { status: 404 })
     partnerClientScope(partner, partner.id, input.clientId)
     if (!partnerAccountAllowed(partner, input.clientId, input.platform, input.accountId)) return NextResponse.json({ error: "You do not have access to this advertising account." }, { status: 403 })
+    if (["pause", "resume", "update", "delete"].includes(input.action)) {
+      if (!input.approvalId) return NextResponse.json({ error: "Request client approval before applying campaign changes." }, { status: 409 })
+      const key = `partner_campaign_approval_${partner.id}_${input.approvalId}`
+      const row = await prisma.platformSetting.findUnique({ where: { key } })
+      const approval = row?.value && typeof row.value === "object" && !Array.isArray(row.value) ? row.value as unknown as CampaignApproval : null
+      const changes = { ...(input.name ? { name: input.name } : {}), ...(input.dailyBudget !== undefined ? { dailyBudget: input.dailyBudget } : {}),
+        ...(input.startDate ? { startDate: input.startDate } : {}), ...(input.endDate ? { endDate: input.endDate } : {}) }
+      if (!row || !approvalMatchesAction(approval, { partnerId: partner.id, clientId: input.clientId, platform: input.platform, accountId: input.accountId,
+        campaignId: input.campaignId, action: input.action, changes }) || Date.now() - Date.parse(approval!.requestedAt) > 24 * 60 * 60_000)
+        return NextResponse.json({ error: "A matching, approved client action is required. Request approval again if it has expired." }, { status: 409 })
+      const consumed = { ...approval!, status: "CONSUMED" as const, consumedAt: new Date().toISOString() }
+      const updated = await prisma.platformSetting.updateMany({ where: { key, updatedAt: row.updatedAt }, data: { value: consumed as any } })
+      if (updated.count !== 1) return NextResponse.json({ error: "This approval was used by another request. Request approval again if the campaign is still unchanged." }, { status: 409 })
+    }
     const status = input.action === "pause" ? "PAUSED" : input.action === "resume" ? (input.platform === "META" ? "ACTIVE" : "ENABLED") : null
     if (input.platform === "GOOGLE") {
       const { accessToken, customerIds, loginCustomerId } = await refreshGoogleAdsToken(client.id)
@@ -202,7 +217,13 @@ export async function POST(request: Request) {
 export async function PUT(request: Request) {
   try {
     const user = await sessionUser(); const partner = await requirePartner(user.id, { active: true, permission: "campaigns.manage" })
-    const input = z.object({ clientId: z.string().min(1), customerId: z.string().regex(/^(?:\d{3}-\d{3}-\d{4}|\d{10})$/), name: z.string().trim().min(3).max(128), dailyBudget: z.number().positive().max(10_000_000), startDate: z.string().optional(), endDate: z.string().optional() }).parse(await request.json())
+    const input = z.object({ clientId: z.string().min(1), customerId: z.string().regex(/^(?:\d{3}-\d{3}-\d{4}|\d{10})$/), name: z.string().trim().min(3).max(128),
+      adGroupName: z.string().trim().min(3).max(128), finalUrl: z.string().url().max(2048), dailyBudget: z.number().positive().max(10_000_000),
+      headlines: z.array(z.string().trim().min(1).max(30)).min(3).max(15), descriptions: z.array(z.string().trim().min(1).max(90)).min(2).max(4),
+      keywords: z.array(z.string().trim().min(1).max(80)).min(1).max(100), startDate: z.string().optional(), endDate: z.string().optional() }).parse(await request.json())
+    if(new Set(input.headlines.map(value=>value.toLocaleLowerCase())).size!==input.headlines.length||new Set(input.descriptions.map(value=>value.toLocaleLowerCase())).size!==input.descriptions.length)
+      return NextResponse.json({error:"Google requires unique headline and description assets."},{status:400})
+    if(input.startDate&&input.endDate&&input.endDate<input.startDate)return NextResponse.json({error:"End date must be on or after the start date."},{status:400})
     const client = await prisma.organization.findFirst({ where: { id: input.clientId, partnerId: partner.id }, select: { id: true } })
     if (!client) return NextResponse.json({ error: "Client not found." }, { status: 404 })
     partnerClientScope(partner, partner.id, input.clientId)
@@ -211,15 +232,22 @@ export async function PUT(request: Request) {
     const id = input.customerId.replace(/\D/g, "")
     if (!customerIds.includes(id)) return NextResponse.json({ error: "That Google Ads customer is not assigned to this client." }, { status: 403 })
     const tempBudget = `customers/${id}/campaignBudgets/-1`
+    const tempCampaign = `customers/${id}/campaigns/-2`
+    const tempAdGroup = `customers/${id}/adGroups/-3`
     const startDate = input.startDate?.slice(0, 10).replaceAll("-", "")
     const endDate = input.endDate?.slice(0, 10).replaceAll("-", "")
-    await googleAdsMutate(accessToken, id, [
+    const operations: any[] = [
       { campaignBudgetOperation: { create: { resourceName: tempBudget, name: `${input.name} budget`, amountMicros: String(Math.round(input.dailyBudget * 1_000_000)), explicitlyShared: false } } },
-      { campaignOperation: { create: { name: input.name, advertisingChannelType: "SEARCH", status: "PAUSED", campaignBudget: tempBudget,
+      { campaignOperation: { create: { resourceName: tempCampaign, name: input.name, advertisingChannelType: "SEARCH", status: "PAUSED", campaignBudget: tempBudget,
         manualCpc: { enhancedCpcEnabled: false }, networkSettings: { targetGoogleSearch: true, targetSearchNetwork: true, targetContentNetwork: false, targetPartnerSearchNetwork: false },
         containsEuPoliticalAdvertising: "DOES_NOT_CONTAIN_EU_POLITICAL_ADVERTISING", ...(startDate ? { startDate } : {}), ...(endDate ? { endDate } : {}) } } },
-    ], loginCustomerId)
+      { adGroupOperation: { create: { resourceName: tempAdGroup, name: input.adGroupName, campaign: tempCampaign, status: "PAUSED", type: "SEARCH_STANDARD", cpcBidMicros: "1000000" } } },
+      ...input.keywords.map(text=>({adGroupCriterionOperation:{create:{adGroup:tempAdGroup,status:"PAUSED",keyword:{text,matchType:"BROAD"}}}})),
+      { adGroupAdOperation: { create: { adGroup: tempAdGroup, status: "PAUSED", ad: { finalUrls: [input.finalUrl], responsiveSearchAd: {
+        headlines: input.headlines.map(text=>({text})), descriptions: input.descriptions.map(text=>({text})) } } } } },
+    ]
+    await googleAdsMutate(accessToken, id, operations, loginCustomerId)
     await prisma.auditLog.create({ data: { organizationId: partner.organizationId, userId: user.id, actorType: "USER", action: "PARTNER_CAMPAIGN_CREATED", resource: "Campaign", metadata: { clientId: input.clientId, platform: "GOOGLE", accountId: id, name: input.name } } })
-    return NextResponse.json({ ok: true, message: "Paused Google Search campaign created. Add an ad group and ads before enabling it." }, { status: 201 })
+    return NextResponse.json({ ok: true, message: "Paused Google Search campaign, ad group, keyword targets and responsive search ad created. Review the ad and policy status in Google Ads before activation." }, { status: 201 })
   } catch (error) { return fail(error) }
 }

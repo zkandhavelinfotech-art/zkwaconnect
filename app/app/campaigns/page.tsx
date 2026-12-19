@@ -23,6 +23,7 @@ const STATUS_STYLE: Record<string, { bg: string; border: string; color: string; 
   STARTING: { bg: "#f0fdf4", border: "#86efac", color: "#166534", label: "Starting…" },
   COMPLETED: { bg: "#ecfdf5", border: "#a7f3d0", color: "#065f46", label: "Completed" },
   PAUSED: { bg: "#fffbeb", border: "#fde68a", color: "#b45309", label: "Paused" },
+  PENDING_APPROVAL: { bg: "#fff7ed", border: "#fed7aa", color: "#9a3412", label: "Awaiting approval" },
   FAILED: { bg: "#fef2f2", border: "#fecaca", color: "#991b1b", label: "Failed" },
   CANCELLED: { bg: "#f8fafc", border: "#e2e8f0", color: "#64748b", label: "Cancelled" },
 }
@@ -32,6 +33,8 @@ export default function CampaignsPage() {
   const [phones,setPhones]=useState<Phone[]>([])
   const [templates,setTemplates]=useState<Template[]>([])
   const [audienceTags,setAudienceTags]=useState<{tag:string;count:number}[]>([])
+  const [requiresBroadcastApproval,setRequiresBroadcastApproval]=useState(false)
+  const [canApproveBroadcasts,setCanApproveBroadcasts]=useState(false)
   const [throttleReports, setThrottleReports] = useState<any[]>([])
   
   // Create state
@@ -107,6 +110,8 @@ export default function CampaignsPage() {
           setPhones(body.phoneNumbers||[])
           setTemplates(body.templates||[])
           setAudienceTags(body.audienceTags||[])
+          setRequiresBroadcastApproval(Boolean(body.requiresBroadcastApproval))
+          setCanApproveBroadcasts(Boolean(body.canApproveBroadcasts))
           if(body.phoneNumbers?.length && !phoneNumberId) setPhoneNumberId(body.phoneNumbers[0].id)
         }
       })
@@ -264,11 +269,12 @@ export default function CampaignsPage() {
     }
   }
 
-  async function launchCampaign(id:string){
-    if(!window.confirm("Send this approved template to the campaign's opted-in audience?"))return
+  async function launchCampaign(id:string, approve=false){
+    if(!approve&&!window.confirm(requiresBroadcastApproval ? "Submit this broadcast for approval? It will not send until a different workspace owner or admin approves it." : "Send this approved template to the campaign's opted-in audience?"))return
+    if(approve&&!window.confirm("Approve and queue this WhatsApp broadcast for delivery?"))return
     setLaunchingId(id);setError("");setNotice("")
     try{
-      const response=await fetch("/api/campaigns",{method:"PATCH",headers:{"Content-Type":"application/json"},body:JSON.stringify({id,action:"launch"})})
+      const response=await fetch("/api/campaigns",{method:"PATCH",headers:{"Content-Type":"application/json"},body:JSON.stringify({id,action:approve?"approve_launch":"launch"})})
       const data=await response.json()
       if(!response.ok)throw new Error(data.error||"Campaign could not be launched.")
       setNotice(data.message);setRefresh(value=>value+1)
@@ -957,11 +963,11 @@ export default function CampaignsPage() {
                             </button>
                           )}
 
-                          {campaign.status === "DRAFT" && (
+                          {(campaign.status === "DRAFT" || (requiresBroadcastApproval && ["PAUSED", "PENDING_APPROVAL"].includes(campaign.status) && (campaign.status !== "PENDING_APPROVAL" || canApproveBroadcasts))) && (
                             <button
                               type="button"
                               disabled={Boolean(launchingId)}
-                              onClick={() => launchCampaign(campaign.id)}
+                              onClick={() => launchCampaign(campaign.id, campaign.status === "PENDING_APPROVAL" && canApproveBroadcasts)}
                               style={{
                                 border: 0,
                                 borderRadius: 6,
@@ -977,7 +983,7 @@ export default function CampaignsPage() {
                               }}
                             >
                               <span>🚀</span>
-                              <span>{launchingId === campaign.id ? "Sending…" : "Launch"}</span>
+                              <span>{launchingId === campaign.id ? (campaign.status === "PENDING_APPROVAL" && canApproveBroadcasts ? "Approving…" : "Submitting…") : campaign.status === "PENDING_APPROVAL" ? (canApproveBroadcasts ? "Approve & send" : "Approval pending") : requiresBroadcastApproval ? "Request approval" : "Launch"}</span>
                             </button>
                           )}
 

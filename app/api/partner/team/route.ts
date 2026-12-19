@@ -10,9 +10,9 @@ import { accountScopesFitClientScope } from "@/lib/partners/scopes"
 
 export const dynamic = "force-dynamic"
 const roles = ["AGENCY_ADMIN", "CAMPAIGN_MANAGER", "MARKETING_EXECUTIVE", "CLIENT_READ_ONLY"] as const
-const permissionCatalog = ["team.manage", "clients.manage", "campaigns.manage", "campaigns.read", "reports.read", "alerts.manage", "audit.read"] as const
+const permissionCatalog = ["team.manage", "clients.manage", "campaigns.manage", "campaigns.approve", "campaigns.read", "reports.read", "alerts.manage", "audit.read"] as const
 const roleCapabilities: Record<(typeof roles)[number], string[]> = {
-  AGENCY_ADMIN: [...permissionCatalog], CAMPAIGN_MANAGER: ["campaigns.manage", "campaigns.read", "reports.read", "audit.read"],
+  AGENCY_ADMIN: [...permissionCatalog], CAMPAIGN_MANAGER: ["campaigns.manage", "campaigns.approve", "campaigns.read", "reports.read", "audit.read"],
   MARKETING_EXECUTIVE: ["campaigns.read", "reports.read"], CLIENT_READ_ONLY: ["campaigns.read", "reports.read"],
 }
 const scope = z.object({ clientIds: z.array(z.string()).max(500).nullable().optional(), accountScope: z.array(z.object({ organizationId: z.string(), platform: z.enum(["META", "GOOGLE"]), accountId: z.string() })).max(1000).nullable().optional() })

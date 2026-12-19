@@ -22,10 +22,10 @@ export async function partnerForUser(userId: string) {
 }
 
 const rolePermissions: Record<string, string[]> = {
-  OWNER: ["team.manage", "settings.manage", "clients.manage", "campaigns.manage", "campaigns.read", "reports.read", "alerts.manage", "audit.read"],
-  AGENCY_OWNER: ["team.manage", "settings.manage", "clients.manage", "campaigns.manage", "campaigns.read", "reports.read", "alerts.manage", "audit.read"],
-  AGENCY_ADMIN: ["team.manage", "clients.manage", "campaigns.manage", "campaigns.read", "reports.read", "alerts.manage", "audit.read"],
-  CAMPAIGN_MANAGER: ["campaigns.manage", "campaigns.read", "reports.read", "audit.read"],
+  OWNER: ["team.manage", "settings.manage", "clients.manage", "campaigns.manage", "campaigns.approve", "campaigns.read", "reports.read", "alerts.manage", "audit.read"],
+  AGENCY_OWNER: ["team.manage", "settings.manage", "clients.manage", "campaigns.manage", "campaigns.approve", "campaigns.read", "reports.read", "alerts.manage", "audit.read"],
+  AGENCY_ADMIN: ["team.manage", "clients.manage", "campaigns.manage", "campaigns.approve", "campaigns.read", "reports.read", "alerts.manage", "audit.read"],
+  CAMPAIGN_MANAGER: ["campaigns.manage", "campaigns.approve", "campaigns.read", "reports.read", "audit.read"],
   MARKETING_EXECUTIVE: ["campaigns.read", "reports.read"],
   CLIENT_READ_ONLY: ["campaigns.read", "reports.read"],
 }

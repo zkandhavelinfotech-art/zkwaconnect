@@ -17,12 +17,13 @@ async function getOrg() {
   const session = await getSession()
   const m = session?.user.memberships.find(m => m.status === "ACTIVE")
   if (!m) throw new Error("Unauthorized")
-  return { organizationId: m.organizationId, role: m.role }
+  const organization = await prisma.organization.findUnique({ where: { id: m.organizationId }, select: { partnerId: true } })
+  return { organizationId: m.organizationId, role: m.role, userId: session!.user.id, agencyClient: Boolean(organization?.partnerId) }
 }
 
 export async function GET(req: Request) {
   try {
-    const { organizationId } = await getOrg()
+    const { organizationId, role, agencyClient } = await getOrg()
     const url    = new URL(req.url)
     const status = url.searchParams.get("status")
     if (url.searchParams.has("estimate")) {
@@ -84,7 +85,8 @@ export async function GET(req: Request) {
       prisma.template.findMany({ where: { organizationId }, orderBy: { updatedAt:"desc" } }),
       countContactTags(organizationId, true),
     ])
-    return NextResponse.json({ campaigns, phoneNumbers, templates, audienceTags })
+    return NextResponse.json({ campaigns, phoneNumbers, templates, audienceTags, requiresBroadcastApproval: agencyClient,
+      canApproveBroadcasts: ["OWNER", "ADMIN"].includes(role.toUpperCase()) })
   } catch (e) {
     return NextResponse.json({ error: e instanceof Error ? e.message : "Unauthorized" }, { status: 401 })
   }
@@ -101,7 +103,7 @@ const createSchema = z.object({
 
 export async function POST(req: Request) {
   try {
-    const { organizationId } = await getOrg()
+    const { organizationId, userId } = await getOrg()
     const input = createSchema.parse(await req.json())
     if (input.audienceType === "TAGS" && input.audienceLabels.length === 0)
       return NextResponse.json({ error: "Choose at least one contact label." }, { status: 400 })
@@ -148,15 +150,41 @@ export async function POST(req: Request) {
 
 export async function PATCH(req: Request) {
   try {
-    const { organizationId } = await getOrg()
+    const { organizationId, role, userId, agencyClient } = await getOrg()
     const { id, action }     = await req.json() as { id:string; action:string }
     const campaign = await prisma.campaign.findFirst({ where: { id, organizationId },include:{template:true,phoneNumber:true} })
     if (!campaign) return NextResponse.json({ error: "Not found" }, { status: 404 })
 
-    if(action==="launch"){
+    if(action==="launch" && agencyClient){
+      if(campaign.status!=="DRAFT"&&campaign.status!=="PAUSED"&&campaign.status!=="PENDING_APPROVAL")
+        return NextResponse.json({error:"Only draft or paused broadcasts can be submitted for approval."},{status:409})
+      const key=`wa_broadcast_approval_${organizationId}_${id}`
+      const existing=await prisma.platformSetting.findUnique({where:{key}})
+      const approval={campaignId:id,organizationId,requestedBy:userId,requestedAt:new Date().toISOString(),expiresAt:new Date(Date.now()+24*60*60_000).toISOString(),status:"PENDING"}
+      await prisma.platformSetting.upsert({where:{key},create:{key,value:approval},update:{value:approval}})
+      const updated=await prisma.campaign.update({where:{id},data:{status:"PENDING_APPROVAL",pausedReason:"Awaiting approval from a different workspace owner or admin."}})
+      await prisma.auditLog.create({data:{organizationId,userId,actorType:"USER",action:"WHATSAPP_BROADCAST_APPROVAL_REQUESTED",resource:"Campaign",resourceId:id,metadata:{previousApproval:existing?.updatedAt?.toISOString()||null}}})
+      return NextResponse.json({campaign:updated,message:"Broadcast submitted for approval. An owner or admin must approve it before any messages are queued."})
+    }
+
+    const isApprovalSend=action==="approve_launch"
+    let approvalRow: Awaited<ReturnType<typeof prisma.platformSetting.findUnique>> = null
+    let approvalValue: Record<string,unknown> | null = null
+    if(isApprovalSend){
+      if(!agencyClient||!(["OWNER","ADMIN"].includes(role.toUpperCase())))return NextResponse.json({error:"Only a workspace owner or admin can approve a broadcast."},{status:403})
+      const key=`wa_broadcast_approval_${organizationId}_${id}`
+      approvalRow=await prisma.platformSetting.findUnique({where:{key}})
+      approvalValue=approvalRow?.value&&typeof approvalRow.value==="object"&&!Array.isArray(approvalRow.value)?approvalRow.value as Record<string,unknown>:null
+      if(!approvalRow||!approvalValue||approvalValue.status!=="PENDING"||approvalValue.campaignId!==id||approvalValue.organizationId!==organizationId||Date.parse(String(approvalValue.expiresAt||""))<Date.now())
+        return NextResponse.json({error:"There is no valid pending approval for this broadcast. Submit it again."},{status:409})
+      if(approvalValue.requestedBy===userId)return NextResponse.json({error:"A different owner or admin must approve this broadcast."},{status:403})
+    }
+
+    if(action==="launch"||isApprovalSend){
+      if(isApprovalSend&&campaign.status!=="PENDING_APPROVAL")return NextResponse.json({error:"This broadcast is no longer awaiting approval."},{status:409})
       if(!campaign.template||campaign.template.status!=="APPROVED")
         return NextResponse.json({error:"Campaign requires an approved WhatsApp template."},{status:400})
-      if(campaign.status!=="DRAFT"&&campaign.status!=="PAUSED")
+      if(isApprovalSend ? campaign.status!=="PENDING_APPROVAL" : campaign.status!=="DRAFT"&&campaign.status!=="PAUSED")
         return NextResponse.json({error:"Only draft or paused campaigns can launch."},{status:409})
       const labels=Array.isArray(campaign.audienceLabels)?campaign.audienceLabels.filter((label):label is string=>typeof label==="string"):[]
       const where=await audienceWhere(organizationId,campaign.audienceType,labels,campaign.segmentId)
@@ -168,6 +196,12 @@ export async function PATCH(req: Request) {
       const problems=mappingProblems(numbers,mapping)
       if(problems.length)return NextResponse.json({error:problems[0]},{status:400})
 
+      if(isApprovalSend && approvalRow && approvalValue){
+        const key=`wa_broadcast_approval_${organizationId}_${id}`
+        const claimed=await prisma.platformSetting.updateMany({where:{key,updatedAt:approvalRow.updatedAt},data:{value:{...approvalValue,status:"PROCESSING",approvedBy:userId,approvedAt:new Date().toISOString()} as Prisma.InputJsonValue}})
+        if(claimed.count!==1)return NextResponse.json({error:"Another approver is already processing this broadcast."},{status:409})
+      }
+
       // Queue recipients first; only the shared worker may deliver. It atomically claims
       // each row, enforces billing/quota, retries definitive provider rejections, and keeps
       // already-sent recipients from being duplicated when a paused campaign resumes.
@@ -175,6 +209,13 @@ export async function PATCH(req: Request) {
       const queued=await prisma.campaignRecipient.count({where:{campaignId:id,status:"QUEUED"}})
       if(!queued)return NextResponse.json({error:"No queued recipients remain. Review the campaign report or create a new campaign to target these contacts again."},{status:409})
       await prisma.campaign.update({where:{id},data:{status:"RUNNING",startedAt:campaign.startedAt||new Date(),completedAt:null,pausedReason:null}})
+      if(isApprovalSend){
+        const key=`wa_broadcast_approval_${organizationId}_${id}`
+        const row=await prisma.platformSetting.findUnique({where:{key}})
+        const approval=row?.value&&typeof row.value==="object"&&!Array.isArray(row.value)?row.value as Record<string,unknown>:null
+        if(row&&approval?.status==="PROCESSING")await prisma.platformSetting.updateMany({where:{key,updatedAt:row.updatedAt},data:{value:{...approval,status:"CONSUMED",consumedAt:new Date().toISOString()} as Prisma.InputJsonValue}})
+        await prisma.auditLog.create({data:{organizationId,userId,actorType:"USER",action:"WHATSAPP_BROADCAST_APPROVED_AND_QUEUED",resource:"Campaign",resourceId:id}})
+      }
       await syncCampaignCounts(id)
       const updated=await prisma.campaign.findUniqueOrThrow({where:{id}})
       return NextResponse.json({campaign:updated,message:`Campaign queued for ${queued} recipient(s). Delivery status will update as the worker processes the queue.`})

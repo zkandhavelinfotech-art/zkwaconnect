@@ -101,6 +101,13 @@ export default function RegisterPage() {
   const [serverErrors, setServerErrors] = useState<Record<string, string>>({})
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState("")
+  const [step, setStep] = useState(0)
+  const registrationSteps = [
+    { title: "Your details", description: "Who will own this workspace?", fields: ["name", "email", "phone"] },
+    { title: "Business profile", description: "Tell us about your business.", fields: ["businessName", "legalName", "businessType", "industry", "country", "state", "billingAddress", "billingCity", "billingPostalCode"] },
+    { title: "WhatsApp setup", description: "Choose how you want to connect WhatsApp.", fields: ["currentProvider", "migrationPhone", "issueType", "issueDetails"] },
+    { title: "Secure your account", description: "Choose Google sign-in or create a password.", fields: ["password", "confirmPassword", "acceptTerms"] },
+  ]
 
   useEffect(() => {
     const params = new URLSearchParams(window.location.search)
@@ -266,6 +273,20 @@ export default function RegisterPage() {
 
   const termsState = fieldState("acceptTerms")
 
+  function continueToNextStep() {
+    const stepFields = registrationSteps[step].fields
+    const { errors } = validateRegistrationForm(form, "password")
+    const stepErrors = Object.fromEntries(Object.entries(errors).filter(([key]) => stepFields.includes(key)))
+    setTouched(current => ({ ...current, ...Object.fromEntries(stepFields.map(key => [key, true])) }))
+    if (Object.keys(stepErrors).length) {
+      applyValidationFailure(stepErrors)
+      return
+    }
+    setError("")
+    setStep(current => Math.min(current + 1, registrationSteps.length - 1))
+    window.scrollTo({ top: 0, behavior: "smooth" })
+  }
+
   return (
     <main style={{ minHeight: "100vh", background: brandBackground(brand), padding: "28px 18px", fontFamily: "DM Sans,sans-serif" }}>
       <div style={{ maxWidth: 1100, margin: "0 auto" }}>
@@ -292,8 +313,8 @@ export default function RegisterPage() {
             <div style={{ display: "grid", gap: 12, marginTop: 26, fontSize: 13 }}>
               {["Owner and business details", "Choose your WABA requirement", "Create credentials or verify with Google", "Connect Meta and complete setup"].map((text, index) => (
                 <div key={text} style={{ display: "flex", alignItems: "center", gap: 11 }}>
-                  <span style={{ width: 26, height: 26, borderRadius: "50%", background: index === 0 ? "#25D366" : "rgba(255,255,255,.1)", color: index === 0 ? "#053d36" : "#fff", display: "grid", placeItems: "center", fontWeight: 900, fontSize: 11 }}>
-                    {index + 1}
+                  <span style={{ width: 26, height: 26, borderRadius: "50%", background: index <= step ? "#25D366" : "rgba(255,255,255,.1)", color: index <= step ? "#053d36" : "#fff", display: "grid", placeItems: "center", fontWeight: 900, fontSize: 11, transition: "background .2s ease" }}>
+                    {index < step ? "✓" : index + 1}
                   </span>
                   {text}
                 </div>
@@ -315,7 +336,20 @@ export default function RegisterPage() {
               </div>
             )}
 
+            <div className="registration-progress" aria-label={`Step ${step + 1} of ${registrationSteps.length}`}>
+              {registrationSteps.map((item, index) => (
+                <div key={item.title} className={`registration-progress-step ${index <= step ? "is-active" : ""}`}>
+                  <span>{index < step ? "✓" : index + 1}</span><small>{item.title}</small>
+                </div>
+              ))}
+            </div>
+            <div key={step} className="registration-step-panel">
+              <div className="registration-step-heading">
+                <div><span>STEP {step + 1} OF {registrationSteps.length}</span><h3>{registrationSteps[step].title}</h3><p>{registrationSteps[step].description}</p></div>
+                <span className="registration-step-count">{Math.round(((step + 1) / registrationSteps.length) * 100)}%</span>
+              </div>
             <form onSubmit={submit} noValidate style={{ display: "grid", gap: 15 }}>
+              {step === 0 && <>
               <SectionTitle number="1" title="Business owner" />
               <div style={grid}>
                 <Field label="Owner name" name="name" state={fieldState("name")}>
@@ -366,6 +400,9 @@ export default function RegisterPage() {
                 </Field>
               </div>
 
+              </>}
+
+              {step === 1 && <>
               <SectionTitle number="2" title="Business details" />
               <div style={grid}>
                 <Field label="Brand / trading name" name="businessName" state={fieldState("businessName")}>
@@ -480,6 +517,9 @@ export default function RegisterPage() {
                 </Field>
               </div>
 
+              </>}
+
+              {step === 2 && <>
               <SectionTitle number="3" title="What do you need for your WABA?" />
               <div style={{ display: "grid", gap: 9 }}>
                 <Choice
@@ -580,6 +620,9 @@ export default function RegisterPage() {
                 </div>
               )}
 
+              </>}
+
+              {step === 3 && <>
               <SectionTitle number="4" title="Owner login" />
               <button
                 type="button"
@@ -695,15 +738,41 @@ export default function RegisterPage() {
                 </div>
               )}
               <button
+                type="submit"
                 disabled={loading}
                 style={{ border: 0, borderRadius: 10, padding: 13, background: "#075e54", color: "#fff", fontFamily: "Sora,sans-serif", fontSize: 14, fontWeight: 800, cursor: "pointer", opacity: loading ? .7 : 1 }}
               >
                 {loading ? "Creating workspace…" : "Create login and continue to WABA setup →"}
               </button>
+              </>}
+              <div className="registration-step-actions">
+                {step > 0 && <button type="button" className="registration-back" onClick={() => { setError(""); setStep(current => Math.max(0, current - 1)); window.scrollTo({ top: 0, behavior: "smooth" }) }}>← Back</button>}
+                {step < registrationSteps.length - 1 && <button type="button" className="registration-next" onClick={continueToNextStep}>Continue <span aria-hidden="true">→</span></button>}
+              </div>
             </form>
+            </div>
           </section>
         </div>
-        <style jsx>{`@media(max-width:760px){.registration-layout{grid-template-columns:1fr!important}.registration-layout>section:first-child{position:static!important}}`}</style>
+        <style jsx>{`
+          @keyframes registrationEnter{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}
+          .registration-step-panel{animation:registrationEnter .32s ease both}
+          .registration-progress{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:0 0 22px}
+          .registration-progress-step{position:relative;display:flex;align-items:center;gap:8px;color:#94a3b8;font-size:11px;font-weight:800}
+          .registration-progress-step:before{content:"";position:absolute;top:13px;left:30px;right:-5px;height:2px;background:#e2e8f0;z-index:0}
+          .registration-progress-step:last-child:before{display:none}
+          .registration-progress-step span{z-index:1;display:grid;place-items:center;width:27px;height:27px;border:2px solid #cbd5e1;border-radius:50%;background:#fff;font-size:11px}
+          .registration-progress-step.is-active{color:#075e54}.registration-progress-step.is-active span{border-color:#25D366;background:#25D366;color:#064e3b}
+          .registration-progress-step small{line-height:1.2}
+          .registration-step-heading{display:flex;justify-content:space-between;align-items:center;margin:0 0 18px;padding:15px 16px;border:1px solid #d9eee5;border-radius:13px;background:linear-gradient(120deg,#f0fdf4,#f8fffb)}
+          .registration-step-heading span:first-child{font-size:9px;font-weight:900;letter-spacing:.12em;color:#15803d}
+          .registration-step-heading h3{margin:4px 0 2px;font:700 18px Sora,sans-serif;color:#0f172a}.registration-step-heading p{margin:0;font-size:12px;color:#64748b}
+          .registration-step-count{font-size:12px;font-weight:900;color:#075e54}
+          .registration-step-actions{display:flex;justify-content:space-between;gap:10px;margin-top:6px}
+          .registration-back,.registration-next{border-radius:10px;padding:12px 17px;font-size:13px;font-weight:800;cursor:pointer}
+          .registration-back{border:1px solid #cbd5e1;background:#fff;color:#334155}.registration-next{margin-left:auto;border:0;background:#075e54;color:#fff;box-shadow:0 7px 16px #075e5426;transition:transform .18s,box-shadow .18s}.registration-next:hover{transform:translateY(-1px);box-shadow:0 10px 20px #075e5435}
+          @media(max-width:760px){.registration-layout{grid-template-columns:1fr!important}.registration-layout>section:first-child{position:static!important}.registration-progress-step{justify-content:center}.registration-progress-step small{display:none}.registration-progress-step:before{left:calc(50% + 17px);right:calc(-50% + 17px)}}
+          @media(prefers-reduced-motion:reduce){.registration-step-panel{animation:none}.registration-next{transition:none}}
+        `}</style>
       </div>
     </main>
   )

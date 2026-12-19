@@ -240,7 +240,7 @@ export default function IntegrationsPage() {
 
     <section style={{ ...card, borderTop: "3px solid #4285f4" }}>
       <h2 style={{ fontFamily: "Sora,sans-serif", fontSize: 16, margin: "0 0 6px" }}>Google Ads reporting</h2>
-      <p style={{ fontSize: 12, color: "#64748b", margin: "0 0 12px" }}>Connect Google Ads to include performance in this client workspace and the agency Ads overview. Google Ads OAuth credentials and Google Cloud project access are required.</p>
+      <p style={{ fontSize: 12, color: "#64748b", margin: "0 0 12px" }}>Connect Google Ads to include performance in this client workspace and the agency Ads overview. Google Ads OAuth credentials and Google Cloud project access are required. Google Ads currently supports reporting here; campaign operations are limited to the documented paused Search campaign workflow in the agency console. Full Google ad-group, creative and ad management is not available yet.</p>
       {!googleAds?.connected ? <>
         <a href="/api/google-ads/connect" aria-disabled={!googleAds?.configured} onClick={event => { if (!googleAds?.configured) event.preventDefault() }} style={{ ...primary, display: "inline-block", textDecoration: "none", opacity: googleAds?.configured ? 1 : .5, pointerEvents: googleAds?.configured ? "auto" : "none" }}>Connect Google Ads</a>
         {!googleAds?.configured && <p style={{ color: "#a16207", fontSize: 12, marginBottom: 0 }}>Configure Google Ads OAuth credentials on the server first.</p>}
