@@ -101,15 +101,32 @@ export default function RegisterPage() {
   const [serverErrors, setServerErrors] = useState<Record<string, string>>({})
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState("")
+  const [draftReady, setDraftReady] = useState(false)
+  const [trialInfo, setTrialInfo] = useState<{ days: number; plan: string } | null>(null)
   const [step, setStep] = useState(0)
   const registrationSteps = [
     { title: "Your details", description: "Who will own this workspace?", fields: ["name", "email", "phone"] },
-    { title: "Business profile", description: "Tell us about your business.", fields: ["businessName", "legalName", "businessType", "industry", "country", "state", "billingAddress", "billingCity", "billingPostalCode"] },
-    { title: "WhatsApp setup", description: "Choose how you want to connect WhatsApp.", fields: ["currentProvider", "migrationPhone", "issueType", "issueDetails"] },
-    { title: "Secure your account", description: "Choose Google sign-in or create a password.", fields: ["password", "confirmPassword", "acceptTerms"] },
+    { title: "Business profile", description: "Tell us what your business does.", fields: ["businessName", "legalName", "businessType", "industry"] },
+    { title: "Business location", description: "Add your billing and regional details.", fields: ["country", "state", "billingAddress", "billingCity", "billingPostalCode"] },
+    { title: "WhatsApp setup", description: "Choose how you want to connect WhatsApp.", fields: ["hasMetaPortfolio", "currentProvider", "migrationPhone", "issueType", "issueDetails"] },
+    { title: "Secure your account", description: "Choose Google sign-in or create a password.", fields: ["password", "confirmPassword", "expectedVolume", "message", "acceptTerms"] },
   ]
 
   useEffect(() => {
+    try {
+      const saved = window.sessionStorage.getItem("zk_registration_draft_v1")
+      if (saved) {
+        const draft = JSON.parse(saved) as { form?: Partial<typeof initialForm>; step?: number }
+        if (draft.form && typeof draft.form === "object") setForm(current => ({ ...current, ...draft.form, password: "", confirmPassword: "", turnstileToken: "", companyFax: "" }))
+        if (Number.isInteger(draft.step)) setStep(Math.max(0, Math.min(Number(draft.step), 4)))
+      }
+    } catch { /* ignore an unavailable or malformed tab-local draft */ }
+    setDraftReady(true)
+    fetch("/api/public/plans", { cache: "no-store" }).then(response => response.ok ? response.json() : null).then(body => {
+      const plan = body?.trialPlan
+      if (Number.isFinite(body?.trialDays)) setTrialInfo({ days: body.trialDays, plan: plan?.name || "WhatsApp workspace" })
+    }).catch(() => null)
+
     const params = new URLSearchParams(window.location.search)
     const message = params.get("error")
     if (message) setError(message)
@@ -136,6 +153,12 @@ export default function RegisterPage() {
     }
     if (intent === "support") setForm(current => ({ ...current, wabaIntent: "ISSUE_HELP" }))
   }, [])
+
+  useEffect(() => {
+    if (!draftReady) return
+    const { password: _password, confirmPassword: _confirm, turnstileToken: _turnstile, companyFax: _fax, acceptTerms: _terms, ...safeForm } = form
+    try { window.sessionStorage.setItem("zk_registration_draft_v1", JSON.stringify({ form: safeForm, step })) } catch { /* storage is optional */ }
+  }, [form, step, draftReady])
 
   const validation = validateRegistrationForm(form, submittedMode || "password")
 
@@ -223,6 +246,7 @@ export default function RegisterPage() {
         }
         throw new Error(body.error || "Could not create your workspace.")
       }
+      window.sessionStorage.removeItem("zk_registration_draft_v1")
       window.location.assign(body.devVerificationUrl || body.redirect || "/onboarding")
     } catch (reason) {
       setError(reason instanceof Error ? reason.message : "Could not create your workspace.")
@@ -311,15 +335,18 @@ export default function RegisterPage() {
               Create your owner login, register the business, and choose whether to create, select, migrate or troubleshoot a WhatsApp Business Account.
             </p>
             <div style={{ display: "grid", gap: 12, marginTop: 26, fontSize: 13 }}>
-              {["Owner and business details", "Choose your WABA requirement", "Create credentials or verify with Google", "Connect Meta and complete setup"].map((text, index) => (
-                <div key={text} style={{ display: "flex", alignItems: "center", gap: 11 }}>
+              {registrationSteps.map((item, index) => (
+                <div key={item.title} style={{ display: "flex", alignItems: "center", gap: 11 }}>
                   <span style={{ width: 26, height: 26, borderRadius: "50%", background: index <= step ? "#25D366" : "rgba(255,255,255,.1)", color: index <= step ? "#053d36" : "#fff", display: "grid", placeItems: "center", fontWeight: 900, fontSize: 11, transition: "background .2s ease" }}>
                     {index < step ? "✓" : index + 1}
                   </span>
-                  {text}
+                  {item.title}
                 </div>
               ))}
             </div>
+            {trialInfo && <div style={{ marginTop: 20, padding: "12px 14px", borderRadius: 12, background: "rgba(37,211,102,.12)", border: "1px solid rgba(134,239,172,.28)", color: "#dcfce7", fontSize: 12, lineHeight: 1.5 }}>
+              <strong>{trialInfo.days}-day {trialInfo.plan} trial</strong><br />No plan charge during your trial. Meta message charges may still apply.
+            </div>}
           </section>
 
           <section style={{ background: "#fff", borderRadius: 20, padding: "clamp(22px,4vw,34px)", boxShadow: "0 24px 64px rgba(0,0,0,.25)" }}>
@@ -466,6 +493,10 @@ export default function RegisterPage() {
                   />
                 </Field>
               </div>
+              </>}
+
+              {step === 2 && <>
+              <SectionTitle number="3" title="Business location" />
               <div style={grid}>
                 <Field label="Country" name="country" state={fieldState("country")}>
                   <select
@@ -519,8 +550,8 @@ export default function RegisterPage() {
 
               </>}
 
-              {step === 2 && <>
-              <SectionTitle number="3" title="What do you need for your WABA?" />
+              {step === 3 && <>
+              <SectionTitle number="4" title="What do you need for your WABA?" />
               <div style={{ display: "grid", gap: 9 }}>
                 <Choice
                   checked={form.wabaIntent === "CREATE_OR_SELECT"}
@@ -622,8 +653,8 @@ export default function RegisterPage() {
 
               </>}
 
-              {step === 3 && <>
-              <SectionTitle number="4" title="Owner login" />
+              {step === 4 && <>
+              <SectionTitle number="5" title="Owner login" />
               <button
                 type="button"
                 disabled={loading}
@@ -756,7 +787,7 @@ export default function RegisterPage() {
         <style jsx>{`
           @keyframes registrationEnter{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}
           .registration-step-panel{animation:registrationEnter .32s ease both}
-          .registration-progress{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:0 0 22px}
+          .registration-progress{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;margin:0 0 22px}
           .registration-progress-step{position:relative;display:flex;align-items:center;gap:8px;color:#94a3b8;font-size:11px;font-weight:800}
           .registration-progress-step:before{content:"";position:absolute;top:13px;left:30px;right:-5px;height:2px;background:#e2e8f0;z-index:0}
           .registration-progress-step:last-child:before{display:none}

@@ -17,11 +17,13 @@ export async function GET() {
     getBillingSettings(),
   ])
   const plans = billingSettings.showFreePlan ? allPlans : allPlans.filter(plan => plan.slug !== "free")
+  const trialPlan = allPlans.find(plan => plan.slug === "business") || allPlans.find(plan => plan.slug === "starter") || null
   const mode = effectiveMode(settings, null)
   return NextResponse.json({
     showFreePlan: billingSettings.showFreePlan,
     showTwilioGatewayAddon: billingSettings.showTwilioGatewayAddon,
     trialDays: billingSettings.trialDays,
+    trialPlan: trialPlan ? { slug: trialPlan.slug, name: trialPlan.name } : null,
     annualOffer: { active: isDecemberAnnualOffer(), freeMonths: isDecemberAnnualOffer() ? 2 : 0 },
     plans: plans.map(plan => ({ slug: plan.slug, name: plan.name, description: plan.description, monthlyPrice: Number(plan.monthlyPrice),
       annualPrice: annualPriceFor(Number(plan.monthlyPrice)), popular: plan.isPopular,

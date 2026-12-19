@@ -20,7 +20,7 @@ const STATUSES = ["OPEN", "PENDING", "RESOLVED"] as const
 async function getMember() {
   const session = await getSession()
   const membership = session?.user.memberships.find(item => item.status === "ACTIVE")
-  return membership ? { organizationId: membership.organizationId, userId: session!.user.id } : null
+  return membership ? { organizationId: membership.organizationId, userId: session!.user.id, name: session!.user.name, email: session!.user.email } : null
 }
 
 async function lastInboundAt(conversationId: string) {
@@ -323,8 +323,20 @@ export async function POST(request: Request) {
     if (!conversation) return NextResponse.json({ error:"Conversation not found." }, { status:404 })
     // Internal notes are only visible to the team, never sent to WhatsApp.
     if ("note" in input) {
-      await prisma.message.create({ data:{ conversationId:conversation.id, direction:"NOTE", type:"NOTE", content:input.note,
-        senderUserId:member.userId, status:"NOTE", sentAt:new Date() } })
+      const mentionedEmails = [...new Set([...input.note.matchAll(/@([A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,})/gi)].map(match => match[1].toLowerCase()))]
+      const activeMembers = mentionedEmails.length ? await prisma.membership.findMany({
+        where: { organizationId, status: "ACTIVE" },
+        select: { userId: true, user: { select: { email: true, name: true } } },
+      }) : []
+      const mentionedMembers = activeMembers.filter(item => mentionedEmails.includes(item.user.email.toLowerCase()))
+      const notifyMembers = mentionedMembers.filter(item => item.userId !== member.userId)
+      const note = await prisma.message.create({ data:{ conversationId:conversation.id, direction:"NOTE", type:"NOTE", content:input.note,
+        senderUserId:member.userId, status:"NOTE", sentAt:new Date(), metadata: { mentionedUserIds: notifyMembers.map(item => item.userId) } } })
+      if (notifyMembers.length) await prisma.notification.createMany({ data: notifyMembers.map(item => ({
+        organizationId, userId: item.userId, type: "INBOX_MENTION", title: "You were mentioned in an inbox note",
+        message: `${member.name || member.email} mentioned you in a conversation note${conversation.contact?.name ? ` about ${conversation.contact.name}` : ""}.`,
+        metadata: { conversationId: conversation.id, messageId: note.id, mentionedBy: member.userId },
+      })) })
       return NextResponse.json({ ok:true }, { status:201 })
     }
     if (conversation.channel === "INSTAGRAM") {

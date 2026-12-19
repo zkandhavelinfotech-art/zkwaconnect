@@ -21,11 +21,12 @@ The background worker (broadcasts, chatbot delays, cart and plan reminders) runs
 1. **Business verification**: Meta Business Suite → Security Centre. Use the legal name, address and documents that match the website and GSTIN.
 2. **Meta app**: Business type, with the WhatsApp and Facebook Login for Business products, owned by the verified portfolio.
 3. **Settings → Basic**: Privacy `/privacy`, Terms `/terms`, Data deletion callback `/api/meta/data-deletion`, icon and category. Then switch to **Live**.
-4. **Tech Provider**: needed so customers can connect their own numbers through Embedded Signup.
-5. **App Review, advanced access**: `whatsapp_business_management`, `whatsapp_business_messaging` and `business_management`. Add `ads_management`, `pages_show_list` and `instagram_manage_messages` only if you sell Ads or Instagram. Each permission needs a screen recording of ZKWAConnect using it.
-6. **Embedded Signup configuration**: its ID goes in `NEXT_PUBLIC_META_CONFIG_ID`.
-7. **Webhook**: `https://<domain>/api/webhooks/whatsapp`, verify token = `META_VERIFY_TOKEN`. Subscribe to `messages`, `message_template_status_update` and, for WhatsApp Calling, `calls`.
-8. **Your own number**: connect the company number in ZKWAConnect and add a payment method in WhatsApp Manager. Create an **Authentication** template (e.g. `zk_login_code`, with a "Copy code" button) and select it under Go-live → WhatsApp verification codes.
+4. **Tech Provider**: complete Tech Provider access verification for customers to connect their own businesses. Tech Provider verification, App Review, and Advanced Access are distinct gates; completing one does not grant the others.
+5. **WhatsApp access first**: request/review `whatsapp_business_management` and `whatsapp_business_messaging` (and `business_management` where required). Ask for Ads and Instagram permissions only when a customer enables those features.
+6. **Embedded Signup configuration**: create a WhatsApp-only configuration for this exact Meta app and set its ID in `NEXT_PUBLIC_META_CONFIG_ID`. Keep separate IDs for dev and production. If it is absent, the product supports connecting an existing WABA via scoped OAuth; it does not offer new-business Embedded Signup.
+7. **Customer access test**: complete login, portfolio selection, and WABA selection using a customer Facebook account that is not an app role. Then record the tested app ID in `META_APP_CUSTOMER_OAUTH_TESTED_ID`. This operator record does not verify app activation or access with Meta; only a live customer-account test does.
+8. **Webhook**: `https://<domain>/api/webhooks/whatsapp`, verify token = `META_VERIFY_TOKEN`. Subscribe to `messages`, `message_template_status_update` and, for WhatsApp Calling, `calls`.
+9. **Your own number**: connect the company number in ZKWAConnect and add a payment method in WhatsApp Manager. Create an **Authentication** template (e.g. `zk_login_code`, with a "Copy code" button) and select it under Go-live → WhatsApp verification codes.
 
 ## 3. Media storage
 
@@ -60,6 +61,6 @@ Public brand images belong under `public/workspaces/<workspace-slug>/images/` an
 
 - [ ] Every Go-live check is ✅. ⚠️ items are optional.
 - [ ] Test email, storage and a WhatsApp code from the checklist page.
-- [ ] Sign up as a new customer, connect a test number, send a template, then reset your password.
+- [ ] Sign up as a new customer, connect a test number, sync an approved template, complete a test send through delivery, confirm an inbound webhook event, then reset your password.
 - [ ] Set up daily database backups (Railway → Postgres → Backups) and an uptime monitor on `/api/health`.
 - [ ] Have the legal pages reviewed by your CA or lawyer. They are a starting point, not legal advice.

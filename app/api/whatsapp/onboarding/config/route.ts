@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from "next/server"
 import { metaLoginConfig } from "@/lib/meta/config"
-import { META_SCOPES } from "@/lib/meta/scopes"
+import { scopesForCapabilities } from "@/lib/meta/scopes"
 import { requestOrigin } from "@/lib/auth/request-origin"
 import { metaRedirectUri } from "@/lib/meta/graph"
 
@@ -13,15 +13,17 @@ export async function GET(request: NextRequest) {
   // The browser SDK must use the same app whose secret is used by the server
   // to exchange the authorization code. Treat META_APP_ID as canonical.
   const appId = process.env.META_APP_ID || process.env.NEXT_PUBLIC_META_APP_ID || ""
-  const configId = process.env.NEXT_PUBLIC_META_CONFIG_ID || process.env.META_CONFIG_ID || ""
+  const configId = process.env.NEXT_PUBLIC_META_CONFIG_ID || ""
   const graphVersion = process.env.META_GRAPH_API_VERSION || "v25.0"
   const agencyId = process.env.META_AGENCY_BUSINESS_ID || ""
   const redirectUri = metaRedirectUri(requestOrigin(request))
 
   return NextResponse.json({
     ok: true,
-    ready: config.ready,
-    missing: config.missing,
+    // This endpoint also supports the actual customer OAuth test; Meta
+    // validates app status and permission access during login.
+    ready: config.credentialsReady && config.embeddedSignupReady,
+    missing: [...config.missing, ...(!config.embeddedSignupReady ? ["valid WhatsApp Embedded Signup configuration ID"] : [])],
     appId,
     configId,
     graphVersion,
@@ -30,7 +32,7 @@ export async function GET(request: NextRequest) {
     techProviderName: "Zkandhavel Infotech Private Limited",
     agencyBusinessId: agencyId,
     redirectUri,
-    scopes: META_SCOPES.map(s => s.scope),
+    scopes: scopesForCapabilities(["whatsapp"]).map(s => s.scope),
     features: {
       zeroCopyPartnerAssignment: true,
       automaticPhoneRegistration: true,

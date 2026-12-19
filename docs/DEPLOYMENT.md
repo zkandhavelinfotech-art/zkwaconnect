@@ -35,7 +35,9 @@ Use **one production database** for all hosts you run in parallel. PostgreSQL an
 |---|---|
 | `NEXT_PUBLIC_APP_URL` | `https://watsapp.zkwaconnect.in` |
 | `NEXT_PUBLIC_META_APP_ID` | your Meta app ID |
-| `NEXT_PUBLIC_META_CONFIG_ID` | Embedded Signup configuration ID |
+| `NEXT_PUBLIC_META_CONFIG_ID` | WhatsApp-only Embedded Signup configuration ID created for this same environment's Meta app |
+
+Keep development and production Meta app IDs, app secrets, Embedded Signup configuration IDs, and callback URLs paired within their own environments. Set `META_APP_CUSTOMER_OAUTH_TESTED_ID` to the environment's app ID only after an operator has successfully completed WhatsApp OAuth and selected a portfolio/WABA using an account that is not an app role. This is an operator-recorded test, not a programmatic check of Meta app activation or Advanced Access. Without the Embedded Signup configuration ID, customers can connect an existing WABA through scoped OAuth, but new-business Embedded Signup is unavailable.
 
 Every host also needs the **runtime variables** from `.env.example` (DATABASE_URL, SESSION_SECRET, ENCRYPTION_KEY, APP_URL, META_*, UPI/GST, …) set **on the host itself** (Railway Variables, Vercel Environment Variables, or a `.env` file in the cPanel app folder). Use the same `ENCRYPTION_KEY` everywhere — it decrypts stored Meta tokens.
 

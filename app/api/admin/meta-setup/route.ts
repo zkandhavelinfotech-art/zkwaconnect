@@ -97,6 +97,17 @@ export async function GET(request: NextRequest) {
     }
   }
 
+  const customerOAuthTested = Boolean(appIdOk && env.META_APP_CUSTOMER_OAUTH_TESTED_ID === appId)
+  add({
+    id: "customer_oauth_test",
+    step: 2,
+    title: "Customer OAuth access test",
+    status: customerOAuthTested ? "pass" : "fail",
+    detail: customerOAuthTested
+      ? "A Super Admin recorded a successful end-to-end WhatsApp OAuth test with an account that is not a role on this app. This is an operator attestation, not a Meta API status check."
+      : "Not verified. Meta app status, Tech Provider access and Advanced Access cannot be confirmed by credentials alone. Test with a non-app-role customer account before enabling customer login.",
+  })
+
   const publicId = env.NEXT_PUBLIC_META_APP_ID || ""
   add({
     id: "public_app_id",
@@ -144,10 +155,10 @@ export async function GET(request: NextRequest) {
     id: "config_id",
     step: 2,
     title: "NEXT_PUBLIC_META_CONFIG_ID (Embedded Signup)",
-    status: /^\d{5,25}$/.test(configId) ? "pass" : "info",
-    detail: /^\d{5,25}$/.test(configId)
-      ? `Embedded Signup is enabled with configuration ${configId}.`
-      : "Optional. Add the Facebook Login for Business configuration ID to offer Meta's Embedded Signup popup to new businesses.",
+    status: /^\d{5,25}$/.test(configId) && !PLACEHOLDER.test(configId) ? "pass" : "fail",
+    detail: /^\d{5,25}$/.test(configId) && !PLACEHOLDER.test(configId)
+      ? `Configuration ${configId} is set. Confirm in Meta that it is a WhatsApp-only Embedded Signup configuration for this app.`
+      : "Required for self-serve Embedded Signup. Without a valid WhatsApp configuration ID, new WABA signup is unavailable; do not use broad OAuth as a substitute.",
   })
 
   // Step 3: login redirect
@@ -420,6 +431,8 @@ export async function GET(request: NextRequest) {
       configId: /^\d{5,25}$/.test(env.NEXT_PUBLIC_META_CONFIG_ID || "") ? env.NEXT_PUBLIC_META_CONFIG_ID : "",
       graphVersion: version(),
       appSecretSet: Boolean(appSecret && !PLACEHOLDER.test(appSecret)),
+      customerOAuthTestedId: env.META_APP_CUSTOMER_OAUTH_TESTED_ID || "",
+      environment: process.env.NODE_ENV === "production" ? "production" : "development",
       encryptionKeySet: encryptionKey.length >= 32 && !PLACEHOLDER.test(encryptionKey),
       canWriteEnv: canWriteEnvFile(),
     },
@@ -575,6 +588,7 @@ export async function POST(request: NextRequest) {
     // 6. Default Fallback: Save .env Credentials (existing saveSchema)
     const saveSchema = z.object({
       appId: z.string().trim().regex(/^\d{10,20}$/, "App ID is the numeric ID from App settings → Basic."),
+      customerOAuthTested: z.boolean().default(false),
       appSecret: z.string().trim().regex(/^[a-f0-9]{32}$/i, "App secret is 32 letters and numbers from App settings → Basic.").optional().or(z.literal("")),
       verifyToken: z.string().trim().regex(/^[\w.~-]{8,100}$/, "Verify token: 8–100 letters, numbers, dot, dash or underscore.").optional().or(z.literal("")),
       generateVerifyToken: z.boolean().default(false),
@@ -614,6 +628,7 @@ export async function POST(request: NextRequest) {
       META_APP_SECRET: appSecret,
       META_VERIFY_TOKEN: verifyToken,
       META_GRAPH_API_VERSION: input.graphVersion,
+      META_APP_CUSTOMER_OAUTH_TESTED_ID: input.customerOAuthTested ? input.appId : "",
     }
     if (input.configId !== undefined) values.NEXT_PUBLIC_META_CONFIG_ID = input.configId
     const encryptionKey = env.ENCRYPTION_KEY || ""
@@ -656,7 +671,7 @@ export async function POST(request: NextRequest) {
       backup: written.backup,
       generatedVerifyToken: !input.verifyToken && verifyToken !== currentVerify,
       generatedEncryptionKey: generatedKey,
-      message: `Saved credentials for “${appName}” to .env. Dev server reloads automatically.`,
+      message: `Saved credentials for “${appName}” to the active ${env.NODE_ENV === "production" ? "production" : "development"} environment file. ${input.customerOAuthTested ? "A successful non-app-role customer OAuth test was recorded for this App ID." : "Meta login remains blocked until a non-app-role customer OAuth test succeeds."} Restart the app if your host overrides environment variables.`,
     })
   } catch (error) {
     const message = error instanceof z.ZodError ? error.issues[0]?.message : error instanceof Error ? error.message : "Could not process request."

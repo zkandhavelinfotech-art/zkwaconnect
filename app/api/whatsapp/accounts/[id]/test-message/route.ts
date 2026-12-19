@@ -59,6 +59,24 @@ export async function POST(
 
     // Clean recipient phone number (remove spaces, dashes, leading plus)
     const cleanedRecipient = input.recipientPhone.replace(/[\s\-\(\)\+]/g, "")
+    if (!/^[1-9]\d{7,14}$/.test(cleanedRecipient)) {
+      return NextResponse.json({ error: "Enter a valid WhatsApp number with country code, such as +919876543210." }, { status: 400 })
+    }
+    const displayRecipient = `+${cleanedRecipient}`
+    const contact = await prisma.contact.upsert({
+      where: { organizationId_phone: { organizationId, phone: cleanedRecipient } },
+      create: { organizationId, phone: cleanedRecipient, name: "WhatsApp setup test", source: "SETUP_TEST", optedIn: false,
+        metadata: { setupTestOnly: true } },
+      update: {},
+    })
+    const conversation = await prisma.conversation.create({
+      data: { organizationId, channel: "WHATSAPP", phoneNumberId: phone.id, contactId: contact.id, status: "OPEN" },
+    })
+    const testMessage = await prisma.message.create({ data: {
+      conversationId: conversation.id, direction: "OUTBOUND", type: input.mode === "template" ? "template" : "text",
+      content: input.mode === "template" ? `Template: ${input.templateName || ""}` : input.messageText,
+      status: "PENDING", metadata: { setupTest: true, recipientPhone: displayRecipient },
+    } })
 
     let metaPayload: any
 
@@ -173,6 +191,10 @@ export async function POST(
       )
 
       const messageId = response?.messages?.[0]?.id || `test_${Date.now()}`
+      await prisma.message.update({ where: { id: testMessage.id }, data: {
+        externalMessageId: messageId, status: "SENT", sentAt: new Date(),
+        metadata: { setupTest: true, recipientPhone: displayRecipient, mode: input.mode, templateName: input.templateName || null },
+      } })
 
       return NextResponse.json({
         ok: true,
@@ -188,6 +210,10 @@ export async function POST(
       })
     } catch (metaErr: any) {
       const errMsg = metaErr.message || ""
+      const resolution = resolveMetaError(metaErr)
+      await prisma.message.update({ where: { id: testMessage.id }, data: {
+        status: "FAILED", metadata: { setupTest: true, recipientPhone: displayRecipient, failure: resolution.message },
+      } }).catch(() => null)
       const isWindowExpired =
         errMsg.includes("131047") ||
         errMsg.toLowerCase().includes("re-engagement") ||
@@ -206,7 +232,6 @@ export async function POST(
         )
       }
 
-      const resolution = resolveMetaError(metaErr)
       return NextResponse.json(
         {
           ok: false,

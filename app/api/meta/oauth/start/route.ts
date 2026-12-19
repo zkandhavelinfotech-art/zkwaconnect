@@ -20,7 +20,10 @@ export async function GET(request: NextRequest) {
 
   const requested = request.nextUrl.searchParams.get("returnTo") || ""
   const returnTo = (requested.startsWith("/onboarding") || requested.startsWith("/app")) && !requested.startsWith("//") ? requested.split("?")[0] : ""
-  if (!metaLoginConfig().ready)
+  // Permit a real OAuth attempt with configured credentials: a successful
+  // non-role customer test is what the operator records after this flow.
+  // The checklist remains unverified until that test succeeds and is recorded.
+  if (!metaLoginConfig().credentialsReady)
     return popup ? popupResult(origin, { ok: false, error: "meta_config_missing" }, returnTo || "/onboarding/meta-connect")
       : NextResponse.redirect(requestUrl(request, `${returnTo || "/onboarding/meta-connect"}?error=meta_config_missing`))
   const appId = process.env.META_APP_ID!
@@ -40,13 +43,11 @@ export async function GET(request: NextRequest) {
   oauthUrl.searchParams.set("state", state)
   oauthUrl.searchParams.set("response_type", "code")
 
-  const configId = request.nextUrl.searchParams.get("config_id") || process.env.META_BUSINESS_LOGIN_CONFIG_ID || process.env.META_CONFIG_ID || ""
-  if (/^\d{5,25}$/.test(configId)) {
-    oauthUrl.searchParams.set("config_id", configId)
-  } else {
-    oauthUrl.searchParams.set("scope", scopesForCapabilities(capabilities).map(item => item.scope).join(","))
-    oauthUrl.searchParams.set("auth_type", "rerequest")
-  }
+  // Capability OAuth uses explicit scopes so one connection flow cannot silently
+  // inherit a broader shared Login for Business configuration. Embedded Signup
+  // uses its separate WhatsApp-only config_id through the Meta SDK.
+  oauthUrl.searchParams.set("scope", scopesForCapabilities(capabilities).map(item => item.scope).join(","))
+  oauthUrl.searchParams.set("auth_type", "rerequest")
   // Facebook's compact dialog for login in a popup window.
   if (popup) oauthUrl.searchParams.set("display", "popup")
   const response = NextResponse.redirect(oauthUrl)

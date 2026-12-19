@@ -33,6 +33,27 @@ function dbEngine(): "mysql" | "postgresql" | "other" {
   return "other"
 }
 
+type GoogleClientProbe = "accepted" | "rejected" | "restricted" | "unknown" | "missing"
+
+// A deliberately invalid authorization code verifies client authentication
+// without granting user access. It cannot verify Console redirect registration.
+async function probeGoogleClientPair(clientId: string, clientSecret: string, redirectUri: string): Promise<GoogleClientProbe> {
+  if (!clientId || !clientSecret) return "missing"
+  try {
+    const response = await fetch("https://oauth2.googleapis.com/token", {
+      method: "POST", headers: { "Content-Type": "application/x-www-form-urlencoded" },
+      body: new URLSearchParams({ client_id: clientId, client_secret: clientSecret, code: "zkwaconnect-readiness-probe-invalid-code",
+        redirect_uri: redirectUri || "https://invalid.example/api/auth/callback/google", grant_type: "authorization_code" }),
+      cache: "no-store", signal: AbortSignal.timeout(7000),
+    })
+    const body = await response.json().catch(() => ({})) as { error?: string }
+    if (body.error === "invalid_client" || body.error === "deleted_client") return "rejected"
+    if (body.error === "invalid_grant") return "accepted"
+    if (body.error === "org_internal") return "restricted"
+    return "unknown"
+  } catch { return "unknown" }
+}
+
 export async function runDeploymentChecklist(options?: { probeLiveRoutes?: boolean }): Promise<DeploymentChecklistResult> {
   const engine = dbEngine()
   const appUrl = (process.env.APP_URL || process.env.NEXT_PUBLIC_APP_URL || "").trim().replace(/\/+$/, "")
@@ -121,17 +142,19 @@ export async function runDeploymentChecklist(options?: { probeLiveRoutes?: boole
   ].filter(Boolean)
 
   // 3. Configure Google OAuth redirect URI
-  const googleClientOk = isRealValue(process.env.GOOGLE_CLIENT_ID) && isRealValue(process.env.GOOGLE_CLIENT_SECRET)
+  const googleClientId = (process.env.GOOGLE_CLIENT_ID || process.env.NEXT_PUBLIC_GOOGLE_CLIENT_ID || "").trim()
+  const googleClientSecret = (process.env.GOOGLE_CLIENT_SECRET || "").trim()
+  const googleClientOk = /\.apps\.googleusercontent\.com$/.test(googleClientId) && isRealValue(googleClientId) && isRealValue(googleClientSecret)
   const googleRedirect = (process.env.GOOGLE_OAUTH_REDIRECT_URI || "").trim().replace(/^["']|["']$/g, "")
   const googleRedirectOk = /^https:\/\//i.test(googleRedirect) && !/localhost|127\.0\.0\.1/i.test(googleRedirect) && googleRedirect.endsWith("/api/auth/callback/google")
-  const googleOk = googleClientOk && googleRedirectOk
+  const googleClientProbe = await probeGoogleClientPair(googleClientId, googleClientSecret, googleRedirect)
+  const googleOk = googleClientOk && googleRedirectOk && googleClientProbe === "accepted"
 
   // 4. Configure Meta Embedded Signup configuration IDs
   const metaLogin = metaLoginConfig()
   const metaBizOk = /^\d{5,30}$/.test((process.env.META_AGENCY_BUSINESS_ID || "").trim())
   const metaConfigId = (process.env.NEXT_PUBLIC_META_CONFIG_ID || "").trim()
-  const metaLoginConfigId = (process.env.META_BUSINESS_LOGIN_CONFIG_ID || "").trim()
-  const metaSignupOk = metaLogin.ready && metaBizOk && /^\d{6,25}$/.test(metaConfigId)
+  const metaSignupOk = metaLogin.ready && metaBizOk && metaLogin.embeddedSignupReady
 
   // 5. Configure Meta webhook callback and verify token
   const webhookTokenOk = isRealValue(process.env.META_VERIFY_TOKEN) && (process.env.META_VERIFY_TOKEN || "").trim().length >= 8
@@ -197,24 +220,32 @@ export async function runDeploymentChecklist(options?: { probeLiveRoutes?: boole
       description: "Add this exact HTTPS callback under Google Cloud → APIs & Services → Credentials → OAuth 2.0 Client → Authorized redirect URIs. Publishing/verifying the consent screen does not register redirect URIs.",
       ok: googleOk,
       detail: googleOk
-        ? `Callback to register exactly: ${googleRedirect}`
+        ? `Google accepted this environment's client ID/secret pair. Complete a live sign-in with this callback: ${googleRedirect}`
         : !googleClientOk
-        ? "Missing GOOGLE_CLIENT_ID or GOOGLE_CLIENT_SECRET"
-        : `GOOGLE_OAUTH_REDIRECT_URI must use your HTTPS production domain (current: ${googleRedirect || "unset"})`,
+        ? "Missing or malformed GOOGLE_CLIENT_ID / GOOGLE_CLIENT_SECRET"
+        : !googleRedirectOk
+        ? `GOOGLE_OAUTH_REDIRECT_URI must use this environment's HTTPS callback ending in /api/auth/callback/google (current: ${googleRedirect || "unset"})`
+        : googleClientProbe === "rejected"
+        ? "Google rejected this environment's client ID/secret pair. Use the ID and secret from the same active Web application client, then restart Node.js."
+        : googleClientProbe === "restricted"
+        ? "Google accepted the client pair but the OAuth project restricts access to an organization. Check audience and test-user settings."
+        : googleClientProbe === "unknown"
+        ? "Google client-pair probe could not complete. Check server network access and current OAuth client settings."
+        : "Google OAuth client-pair status could not be verified. Check network access and OAuth client settings.",
       actionLabel: "Open Google Settings",
     },
     {
       id: "meta_embedded_signup",
       number: 4,
       title: "Configure Meta Embedded Signup configuration IDs",
-      description: "Verify META_APP_ID, META_APP_SECRET, META_AGENCY_BUSINESS_ID, NEXT_PUBLIC_META_CONFIG_ID, and META_BUSINESS_LOGIN_CONFIG_ID.",
+      description: "Verify Meta credentials, a successful non-app-role customer OAuth test, the Tech Provider portfolio, and a WhatsApp-only Embedded Signup configuration.",
       ok: metaSignupOk,
       detail: metaSignupOk
-        ? `App ${process.env.META_APP_ID} · Config ${metaConfigId}${metaLoginConfigId ? ` · Login Config ${metaLoginConfigId}` : ""}`
+        ? `App ${process.env.META_APP_ID} · WhatsApp Embedded Signup config ${metaConfigId}; customer OAuth access was operator-recorded.`
         : [
             ...metaLogin.missing,
             !metaBizOk && "META_AGENCY_BUSINESS_ID",
-            !/^\d{6,25}$/.test(metaConfigId) && "NEXT_PUBLIC_META_CONFIG_ID",
+            !metaLogin.embeddedSignupReady && "NEXT_PUBLIC_META_CONFIG_ID (real WhatsApp-only config)",
           ].filter(Boolean).join(", ") || "Incomplete Meta config",
       actionLabel: "Meta App Setup",
       actionHref: "/admin/meta-setup",

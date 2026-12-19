@@ -3,7 +3,7 @@ import { useCallback, useEffect, useRef, useState } from "react"
 import { Notice, primaryButton, secondaryButton } from "@/components/onboarding/OnboardingShell"
 import { EmbeddedSignupButton, type EmbeddedSignupConfig } from "@/components/onboarding/EmbeddedSignupButton"
 import { MetaBusinessPortfolioPicker } from "@/components/meta/MetaBusinessPortfolioPicker"
-import { META_SCOPES } from "@/lib/meta/scopes"
+import { scopesForCapabilities } from "@/lib/meta/scopes"
 
 const oauthErrors: Record<string, string> = {
   meta_config_missing: "Facebook login isn't set up on this server yet.",
@@ -42,7 +42,7 @@ export type SetupStatus = {
     coexistenceStatus?: string | null
     coexistenceCheckedAt?: string | null
   }
-  metaLogin: { ready: boolean; missing: string[] }
+  metaLogin: { ready: boolean; credentialsReady: boolean; customerOAuthTested: boolean; embeddedSignupReady: boolean; embeddedSignupConfigId: string; appId: string; missing: string[] }
   embeddedSignup: EmbeddedSignupConfig | null
   coexistence?: { requested: boolean; status: string | null; syncStatus: string; configReady: boolean } | null
   metaConnected: boolean
@@ -53,6 +53,13 @@ export type SetupStatus = {
   completedAt: string | null
   waba: { name: string; wabaId: string } | null
   phone: { phoneNumber: string } | null
+  goLive: {
+    approvedTemplateCount: number
+    webhookSubscribed: boolean
+    webhookAppName: string | null
+    lastWebhookEvent: { eventType: string; receivedAt: string; status: string } | null
+    testMessage: { status: string; sentAt: string; deliveredAt: string | null } | null
+  }
 }
 
 export function useSetupStatus() {
@@ -83,6 +90,7 @@ export function MetaConnectStep({ status, reload, returnTo, onDone, showAccount 
   status: SetupStatus | null; reload: () => Promise<void>; returnTo?: string
   onDone: (redirect: string) => void; showAccount?: boolean
 }) {
+  const requestedPermissions = scopesForCapabilities(["whatsapp"])
   const [error, setError] = useState("")
   const [notice, setNotice] = useState("")
   const [disconnecting, setDisconnecting] = useState(false)
@@ -130,9 +138,12 @@ export function MetaConnectStep({ status, reload, returnTo, onDone, showAccount 
   }
 
   if (!status) return <p style={{ fontSize: 13, color: "#64748b" }}>Checking your Meta connection…</p>
-  const ready = status.metaLogin.ready
+  // Credentials allow a live test before the operator records customer access.
+  const ready = status.metaLogin.credentialsReady
   const canManage = ["OWNER", "ADMIN"].includes(status.account.role)
-  const oauthParams = new URLSearchParams({ capability: "whatsapp,instagram,pages,ads" })
+  // Ask for the WhatsApp bundle at signup. Ads and Instagram have their own
+  // connection controls and request their additional scopes when enabled.
+  const oauthParams = new URLSearchParams({ capability: "whatsapp" })
   if (returnTo) oauthParams.set("returnTo", returnTo)
   const oauthHref = `/api/meta/oauth/start?${oauthParams.toString()}`
 
@@ -160,11 +171,13 @@ export function MetaConnectStep({ status, reload, returnTo, onDone, showAccount 
     {error && <Notice>{error}</Notice>}
     {notice && <Notice tone="success">{notice}</Notice>}
     {status.metaError && <Notice tone="warning">{status.metaError}</Notice>}
-    {!ready && <Notice tone="warning">
-      <strong>Facebook login isn&apos;t set up on this server yet.</strong>{" "}
+    {!status.metaLogin.ready && <Notice tone="warning">
+      <strong>{status.metaLogin.credentialsReady && !status.metaLogin.customerOAuthTested ? "Customer access to this Meta app has not been verified." : "Facebook login is not configured on this server yet."}</strong>{" "}
       {status.account.isPlatformAdmin
-        ? <>Missing or placeholder: {status.metaLogin.missing.join(", ")}. <a href="/admin/meta-setup" style={{ color: "#b45309", fontWeight: 700 }}>Open Meta app setup →</a></>
-        : <>The ZKWAConnect team needs to finish connecting the Meta app. Please contact support and try again later.</>}
+        ? <>{status.metaLogin.credentialsReady && !status.metaLogin.customerOAuthTested
+            ? "Try WhatsApp login with a customer account that is not an app role. If Meta reports the app is inactive or access is unavailable, resolve app status, Tech Provider verification and Advanced Access in Meta first. Record the test in Super Admin Meta App Setup after it succeeds."
+            : `Missing or placeholder: ${status.metaLogin.missing.join(", ")}.`} <a href="/admin/meta-setup" style={{ color: "#b45309", fontWeight: 700 }}>Open Meta app setup →</a></>
+        : <>{status.metaLogin.credentialsReady ? "The app is configured but customer access is unverified. You may attempt login; Meta determines whether this account is allowed." : "Meta login is not configured yet. Please try again later."}</>}
     </Notice>}
 
     {status.metaConnected && status.meta ? (
@@ -190,6 +203,7 @@ export function MetaConnectStep({ status, reload, returnTo, onDone, showAccount 
     ) : (
       <div style={{ display: "grid", gap: 14, gridTemplateColumns: status.embeddedSignup ? "repeat(auto-fit,minmax(min(100%,260px),1fr))" : "1fr", marginBottom: 20 }}>
         {status.coexistence?.requested && <Notice tone="success"><strong>Business App Coexistence requested.</strong> Keep the WhatsApp Business App active. Meta will show eligibility and supported sync options in the coexistence signup flow.</Notice>}
+        {!status.embeddedSignup && ready && <Notice tone="warning"><strong>New-business Embedded Signup is not configured in this environment.</strong> You may connect an existing WhatsApp Business Account, but self-serve creation of a new WABA is unavailable until Super Admin configures a real WhatsApp Embedded Signup ID.</Notice>}
         {status.embeddedSignup && <div style={{ border: "2px solid #25D366", borderRadius: 12, padding: 18, background: "#f0fdf4" }}>
           <div style={{ fontSize: 11, fontWeight: 800, color: "#15803d", textTransform: "uppercase", letterSpacing: ".06em", marginBottom: 6 }}>{status.coexistence?.requested ? "Official Business App coexistence" : "Recommended for new businesses"}</div>
           <div style={{ fontFamily: "Sora,sans-serif", fontSize: 16, fontWeight: 700, marginBottom: 6 }}>{status.coexistence?.requested ? "Continue with Meta Coexistence" : "Embedded Signup"}</div>
@@ -205,7 +219,7 @@ export function MetaConnectStep({ status, reload, returnTo, onDone, showAccount 
           <div style={{ display: "flex", alignItems: "center", gap: 10, marginBottom: 6 }}>
             <span style={{ width: 34, height: 34, borderRadius: 9, background: "linear-gradient(145deg,#128C7E,#075E54)", display: "grid", placeItems: "center",
               fontFamily: "Arial", fontWeight: 900, fontSize: 13, flexShrink: 0 }}><span><span style={{ color: "#fff" }}>Z</span><span style={{ color: "#25D366" }}>K</span></span></span>
-            <div style={{ fontFamily: "Sora,sans-serif", fontSize: 17, fontWeight: 700 }}>Log in to connect your Meta business</div>
+            <div style={{ fontFamily: "Sora,sans-serif", fontSize: 17, fontWeight: 700 }}>Log in to connect an existing Meta business</div>
           </div>
           <p style={{ fontSize: 12, color: "#64748b", lineHeight: 1.6, margin: "0 0 18px" }}>
             Use the account that manages your Meta Business Suite. Facebook opens in a popup — ZKWAConnect never sees your password.</p>
@@ -229,15 +243,16 @@ export function MetaConnectStep({ status, reload, returnTo, onDone, showAccount 
     )}
 
     <details style={{ borderTop: "1px solid #e2e8f0", paddingTop: 14 }}>
-      <summary style={{ fontSize: 11, fontWeight: 700, color: "#64748b", textTransform: "uppercase", letterSpacing: ".06em", cursor: "pointer" }}>Permissions requested ({META_SCOPES.length})</summary>
+      <summary style={{ fontSize: 11, fontWeight: 700, color: "#64748b", textTransform: "uppercase", letterSpacing: ".06em", cursor: "pointer" }}>WhatsApp permissions requested ({requestedPermissions.length})</summary>
       <div style={{ display: "grid", gap: 8, marginTop: 10 }}>
-        {META_SCOPES.map(item => <div key={item.scope} style={{ display: "flex", alignItems: "center", gap: 10, fontSize: 13, color: "#334155" }}>
+        {requestedPermissions.map(item => <div key={item.scope} style={{ display: "flex", alignItems: "center", gap: 10, fontSize: 13, color: "#334155" }}>
           <span aria-hidden="true" style={{ color: "#25D366", fontWeight: 800 }}>✓</span>
           <span style={{ flex: 1 }}>{permissionLabels[item.scope] || item.purpose}</span>
           <code style={{ fontSize: 10, background: item.scope.startsWith("whatsapp") ? "#dcfce7" : "#dbeafe", color: item.scope.startsWith("whatsapp") ? "#075E54" : "#1d4ed8",
             borderRadius: 20, padding: "2px 8px" }}>{item.scope}</code>
         </div>)}
       </div>
+      <p style={{ fontSize: 11, color: "#64748b", lineHeight: 1.5, margin: "10px 0 0" }}>Advertising and Instagram permissions are not requested here. Connect those capabilities separately when you choose to use them.</p>
     </details>
   </div>
 }

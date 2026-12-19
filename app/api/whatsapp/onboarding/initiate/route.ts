@@ -37,11 +37,12 @@ export async function POST(request: Request) {
 
     // Pre-flight readiness checks
     const readiness = {
-      platformReady: platformConfig.ready,
+      platformReady: platformConfig.credentialsReady,
       platformMissing: platformConfig.missing,
+      embeddedSignupReady: platformConfig.embeddedSignupReady,
       // Keep the browser preflight consistent with the server-side OAuth app.
       appId: process.env.META_APP_ID || process.env.NEXT_PUBLIC_META_APP_ID || "",
-      configId: process.env.NEXT_PUBLIC_META_CONFIG_ID || process.env.META_CONFIG_ID || "",
+      configId: process.env.NEXT_PUBLIC_META_CONFIG_ID || "",
       graphVersion: process.env.META_GRAPH_API_VERSION || "v25.0",
       organization: {
         id: org.id,
@@ -69,15 +70,21 @@ export async function POST(request: Request) {
         },
         {
           id: "portfolio_admin",
-          title: "Meta Business Portfolio Full Control",
-          description: "The Facebook user must be an Admin of the corporate Meta Business Portfolio.",
-          passed: true,
+          title: "Meta Business Portfolio access",
+          description: "The signed-in Facebook user must have access to the intended portfolio and WABA. Meta will show the assets available to select during authorization.",
+          passed: Boolean(existingWaba),
         },
         {
           id: "meta_platform",
-          title: "ZKWAConnect Tech Provider Integration",
-          description: "Official Meta Embedded Signup v4 with automated asset delegation.",
-          passed: platformConfig.ready,
+          title: "Verified WhatsApp integration",
+          description: "Server credentials and a successful non-app-role customer login test are required. Meta Tech Provider verification and Advanced Access remain separate Meta console requirements.",
+          passed: platformConfig.credentialsReady,
+        },
+        {
+          id: "embedded_signup_config",
+          title: "WhatsApp Embedded Signup configuration",
+          description: "A real WhatsApp-only configuration ID is required for self-serve new WABA signup; a numeric format check does not prove it is correctly configured in Meta.",
+          passed: platformConfig.embeddedSignupReady,
         },
       ],
     }
@@ -87,9 +94,11 @@ export async function POST(request: Request) {
       sessionId,
       status: readiness.currentStatus === "CONNECTED" ? "CONNECTED" : "INITIATED",
       readiness,
-      message: readiness.platformReady
-        ? "Onboarding initialized. Ready for Embedded Signup v4."
-        : "Platform setup incomplete. Configure Meta App ID & Secret.",
+      message: readiness.platformReady && readiness.embeddedSignupReady
+        ? "Onboarding initialized. Meta will validate customer permissions and asset access during login."
+        : !readiness.platformReady
+        ? "Meta customer access has not been verified. Complete a successful non-app-role OAuth test before enabling customer login."
+        : "WhatsApp Embedded Signup is unavailable until Super Admin sets a real WhatsApp configuration ID. Existing WABAs may be connected through scoped OAuth.",
     })
   } catch (error: any) {
     console.error("[WHATSAPP_ONBOARDING_INITIATE_ERROR]", error)

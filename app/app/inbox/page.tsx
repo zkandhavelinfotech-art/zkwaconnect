@@ -939,7 +939,7 @@ export default function InboxPage() {
                     style={{border:"1px solid #e2e8f0",background:"#fff",borderRadius:10,padding:"9px 11px",fontSize:15,cursor:"pointer"}}>📎</button>
                 </>}
                 <textarea aria-label={mode==="note"?"Internal note":"Message"} rows={1} value={text} onChange={event=>setText(event.target.value)}
-                  placeholder={mode==="note"?"Write a note for your team (not sent to the customer)…":file?"Add a caption (optional)…":"Type a message, or / for quick replies… (Enter to send)"}
+                  placeholder={mode==="note"?"Write a team note. Mention a teammate with @email@example.com…":file?"Add a caption (optional)…":"Type a message, or / for quick replies… (Enter to send)"}
                   onKeyDown={event=>{
                     if(event.key==="Escape"){setQuickOpen(false);if(slash!==null)setText("")}
                     if(event.key==="Enter"&&!event.shiftKey){event.preventDefault()

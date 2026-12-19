@@ -21,6 +21,10 @@ export default function SetupWizardPage() {
   const current: StepId = !done.meta ? "meta" : !done.waba ? "waba" : !done.phone ? "phone" : "done"
   const active = open ?? current
   const intent = status?.onboardingRequest.wabaIntent || "CREATE_OR_SELECT"
+  const launchChecks = status?.goLive
+  const webhookRecent = Boolean(launchChecks?.lastWebhookEvent && Date.now() - new Date(launchChecks.lastWebhookEvent.receivedAt).getTime() < 24 * 60 * 60 * 1000)
+  const testDelivered = launchChecks?.testMessage?.status === "DELIVERED" || launchChecks?.testMessage?.status === "READ"
+  const launchReady = Boolean(current === "done" && launchChecks?.approvedTemplateCount && launchChecks.webhookSubscribed && webhookRecent && testDelivered)
   useEffect(() => { setOpen(null) }, [current])
 
   async function advance() { await reload(); setOpen(null); window.scrollTo({ top: 0, behavior: "smooth" }) }
@@ -36,7 +40,7 @@ export default function SetupWizardPage() {
 
   return (
     <OnboardingShell step={{ meta: 0, waba: 1, phone: 2, done: 3 }[current]}
-      title={current === "done" ? "Your WhatsApp Business API is live" : "Set up your WhatsApp Business API"}
+      title={current === "done" ? (launchReady ? "Your WhatsApp Business API is live" : "Finish your WhatsApp launch checks") : "Set up your WhatsApp Business API"}
       description="Every step on one page. Connect your Meta Business Manager, pick the WhatsApp account and register your number — you can change any step later."
       badges={["Official Meta login", "Embedded Signup or existing accounts", "About 5 minutes"]}>
       {error && <Notice>{error}</Notice>}
@@ -83,9 +87,22 @@ export default function SetupWizardPage() {
         })}
 
         <StepRow number={5} title="Go live" state={current === "done" ? "current" : "locked"} expanded={current === "done"}
-          summary={current === "done" ? null : "Unlocks when your number is registered"}>
+          summary={current === "done" ? (launchReady ? "Launch checks passed: template, webhook and delivered test message" : "Number connected · complete the evidence checks below") : "Unlocks when your number is registered"}>
           {current === "done" && <div>
-            <Notice tone="success">Meta, your WhatsApp Business Account and phone number are connected. Customer messages now reach your inbox.</Notice>
+            {launchReady
+              ? <Notice tone="success">Meta accepted your connection, an approved template is available, the WABA is subscribed to this app, and your test message received a delivery receipt.</Notice>
+              : <Notice tone="warning">Your Meta account, WhatsApp Business Account and phone number are connected. Finish the checks below before treating the workspace as live. A connected number alone does not prove webhook delivery.</Notice>}
+            <div style={{ border: "1px solid #e2e8f0", borderRadius: 12, padding: 14, marginBottom: 16, display: "grid", gap: 11 }}>
+              <LaunchCheck ok={Boolean(launchChecks?.approvedTemplateCount)} title="Sync an approved message template"
+                detail={launchChecks?.approvedTemplateCount ? `${launchChecks.approvedTemplateCount} approved template${launchChecks.approvedTemplateCount === 1 ? "" : "s"} found.` : "No approved templates found for the connected WABA."} href="/app/templates" action="Open templates" />
+              <LaunchCheck ok={Boolean(launchChecks?.webhookSubscribed)} title="Subscribe this Meta app to the WABA"
+                detail={launchChecks?.webhookSubscribed ? `Meta lists ${launchChecks.webhookAppName || "this app"} as subscribed.` : "Meta does not currently list this app as subscribed to the WABA."} href="/app/meta-account" action="Review connection" />
+              <LaunchCheck ok={webhookRecent} title="Confirm inbound webhook delivery"
+                detail={launchChecks?.lastWebhookEvent ? `${launchChecks.lastWebhookEvent.eventType} · received ${new Date(launchChecks.lastWebhookEvent.receivedAt).toLocaleString()}${webhookRecent ? "" : " · older than 24 hours"}` : "No inbound message webhook has been processed for this WABA. Reply to your test message and confirm it appears in the inbox."} href="/app/inbox" action="Open inbox" />
+              <LaunchCheck ok={testDelivered} title="Send a test and confirm delivery"
+                detail={launchChecks?.testMessage ? `Latest setup test: ${launchChecks.testMessage.status}${launchChecks.testMessage.deliveredAt ? ` · delivered ${new Date(launchChecks.testMessage.deliveredAt).toLocaleString()}` : " · waiting for a delivery receipt"}` : "No recorded setup test message."} href="/app/settings?whatsappTest=1" action="Send test message" />
+              {!testDelivered && <p style={{ margin: 0, fontSize: 11, color: "#64748b" }}>Send only to a number you control or a recipient who has agreed to receive your test. A Meta API acceptance is not a delivery receipt.</p>}
+            </div>
             <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(min(100%,220px),1fr))", gap: 10, marginBottom: 16 }}>
               {[["/app/meta-account", "🔗", "Review your Meta account", "IDs, token status and permissions"],
                 ["/app/templates", "📋", "Pick a message template", "Choose from the library and submit to Meta"],
@@ -102,6 +119,14 @@ export default function SetupWizardPage() {
       </div>}
     </OnboardingShell>
   )
+}
+
+function LaunchCheck({ ok, title, detail, href, action }: { ok: boolean; title: string; detail: string; href: string; action: string }) {
+  return <div style={{ display: "flex", alignItems: "flex-start", gap: 10 }}>
+    <span aria-label={ok ? "Complete" : "Incomplete"} style={{ width: 22, height: 22, borderRadius: "50%", display: "grid", placeItems: "center", flexShrink: 0, color: ok ? "#166534" : "#92400e", background: ok ? "#dcfce7" : "#fef3c7", fontWeight: 900 }}>{ok ? "✓" : "!"}</span>
+    <div style={{ flex: 1, minWidth: 0 }}><div style={{ fontSize: 12, fontWeight: 750, color: "#0f172a" }}>{title}</div><div style={{ fontSize: 11, color: "#64748b", marginTop: 2 }}>{detail}</div></div>
+    {!ok && <a href={href} style={{ fontSize: 11, color: "#075E54", fontWeight: 750, whiteSpace: "nowrap" }}>{action} →</a>}
+  </div>
 }
 
 function StepRow({ number, title, state, summary, expanded = false, onToggle, children }: {

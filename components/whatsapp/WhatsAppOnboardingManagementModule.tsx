@@ -619,20 +619,21 @@ export function WhatsAppOnboardingManagementModule() {
     }
   }
 
-  // 5. Launch Meta Embedded Signup / OAuth Flow (Dual-mode: JS SDK for HTTPS, Secure Popup for HTTP/Localhost)
+  // 5. Run Embedded Signup only with a valid config on HTTPS. Otherwise this
+  // button opens scoped OAuth for an existing WABA and labels that limitation.
   const launchMetaEmbeddedSignup = () => {
     setShowPreflight(false)
     setBusy(true)
 
     const rawConfigId = metaConfig?.configId || ""
-    const hasValidConfigId = Boolean(rawConfigId && !/your-|replace-|example|changeme/i.test(rawConfigId))
+    const hasValidConfigId = /^\d{5,25}$/.test(rawConfigId) && !/your-|replace-|example|changeme/i.test(rawConfigId)
     const isHttps = typeof window !== "undefined" && window.location.protocol === "https:"
 
     // Helper: Launch server-side Meta OAuth Popup Dialog
     // Meta strictly enforces HTTPS for client-side window.FB.login(), but fully supports
     // top-level OAuth popup dialogs from http://localhost!
     const launchOAuthPopup = () => {
-      setActionMessage("Opening Meta OAuth Authorization Dialog…")
+      setActionMessage("Opening WhatsApp-only Facebook authorization for an existing WABA…")
       const popupListener = (event: MessageEvent) => {
         if (event.origin !== window.location.origin) return
         if (event.data?.type === "zk-meta-oauth") {
@@ -653,7 +654,7 @@ export function WhatsAppOnboardingManagementModule() {
       const left = window.screenX + Math.max(0, (window.outerWidth - width) / 2)
       const top = window.screenY + Math.max(0, (window.outerHeight - height) / 2)
 
-      const popupUrl = `/api/meta/oauth/start?popup=1&returnTo=/app/settings${hasValidConfigId ? `&config_id=${encodeURIComponent(rawConfigId)}` : ""}`
+      const popupUrl = "/api/meta/oauth/start?popup=1&capability=whatsapp&returnTo=/app/settings"
       const popupWin = window.open(
         popupUrl,
         "zk_meta_oauth_popup",
@@ -676,15 +677,25 @@ export function WhatsAppOnboardingManagementModule() {
       }, 1000)
     }
 
-    // 1. If running on HTTP (e.g. http://localhost:3000), bypass FB.login to prevent Meta SDK crash
-    if (!isHttps) {
+    // Do not use ordinary OAuth as a substitute for Embedded Signup. OAuth can
+    // connect an existing WABA, but cannot create/select a new WABA in this step.
+    if (!hasValidConfigId) {
+      setActionMessage("Embedded Signup is not configured. Connecting an existing WhatsApp Business Account with WhatsApp-only permissions.")
       launchOAuthPopup()
       return
     }
 
-    // 2. If FB SDK is not loaded on HTTPS, fall back to OAuth popup
+    // Meta's Embedded Signup SDK requires HTTPS.
+    if (!isHttps) {
+      setBusy(false)
+      setErrorMessage("New-business Embedded Signup requires HTTPS. Open the app through the configured HTTPS staging URL or run the approved tunnel; this local HTTP page can only connect an existing WABA.")
+      return
+    }
+
+    // Do not silently fall back to a different login journey if the SDK failed.
     if (!window.FB) {
-      launchOAuthPopup()
+      setBusy(false)
+      setErrorMessage("Meta's Embedded Signup script did not load. Check the browser connection or content blocker, then retry.")
       return
     }
 
@@ -709,21 +720,14 @@ export function WhatsAppOnboardingManagementModule() {
 
     window.addEventListener("message", sessionInfoListener)
 
-    const loginOptions: any = hasValidConfigId
-      ? {
-          config_id: rawConfigId,
-          response_type: "code",
-          override_default_response_type: true,
-          extras: { setup: {} },
-        }
-      : {
-          scope: "whatsapp_business_management,whatsapp_business_messaging,business_management",
-          response_type: "code",
-          override_default_response_type: true,
-          extras: { setup: {} },
-        }
+    const loginOptions = {
+      config_id: rawConfigId,
+      response_type: "code",
+      override_default_response_type: true,
+      extras: { setup: {} },
+    }
 
-    // Launch official Meta Login for Business with Embedded Signup (with catch fallback to popup)
+    // Launch Embedded Signup; SDK failure remains visible instead of changing flows.
     try {
       window.FB.login(
         (response: any) => {
@@ -770,7 +774,8 @@ export function WhatsAppOnboardingManagementModule() {
     } catch (fbLoginErr) {
       console.warn("FB.login failed on this origin. Falling back to secure OAuth dialog popup.", fbLoginErr)
       window.removeEventListener("message", sessionInfoListener)
-      launchOAuthPopup()
+      setErrorMessage("Meta Embedded Signup could not start. Retry from a supported HTTPS origin; connect an existing WABA from the WhatsApp account connection flow.")
+      setBusy(false)
     }
   }
 
@@ -2698,7 +2703,9 @@ export function WhatsAppOnboardingManagementModule() {
                   </span>
                 </div>
                 <p style={{ margin: "4px 0 0", fontSize: 12.5, color: "#64748b" }}>
-                  Ensure your business meets these requirements before opening the Meta Embedded Signup dialog.
+                  {readiness?.embeddedSignupReady
+                    ? "Check your business details and portfolio access before opening the configured WhatsApp Embedded Signup dialog."
+                    : "Embedded Signup is not configured here. Continuing will connect an existing WABA using WhatsApp-only permissions; new WABA creation is unavailable."}
                 </p>
               </div>
               <button
@@ -2864,7 +2871,7 @@ export function WhatsAppOnboardingManagementModule() {
             >
               <div style={{ fontSize: 12, color: "#64748b", display: "flex", alignItems: "center", gap: 6 }}>
                 <span>💡</span>
-                <span>Running on localhost? Automated popup completes authorization cleanly.</span>
+                <span>Local HTTP can authorize an existing WABA. New-business Embedded Signup requires HTTPS and a real WhatsApp configuration ID.</span>
               </div>
               <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
                 <button
@@ -2903,7 +2910,7 @@ export function WhatsAppOnboardingManagementModule() {
                   }}
                 >
                   <span>🚀</span>
-                  <span>Continue to Meta Signup →</span>
+                  <span>{readiness?.embeddedSignupReady ? "Continue to Embedded Signup →" : "Connect an existing WABA →"}</span>
                 </button>
               </div>
             </div>

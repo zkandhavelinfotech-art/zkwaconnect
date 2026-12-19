@@ -4,6 +4,7 @@ import { prisma } from "@/lib/db/prisma"
 import { decryptMetaToken } from "@/lib/meta/token"
 import { graphVersion, metaGraph } from "@/lib/meta/graph"
 import { metaLoginConfig } from "@/lib/meta/config"
+import { isWabaSubscribed } from "@/lib/meta/waba"
 
 export const runtime = "nodejs"
 
@@ -33,6 +34,19 @@ export async function GET() {
     }
   }
   const phone = waba?.phoneNumbers.find(item => item.status === "CONNECTED")
+  const [approvedTemplateCount, webhookSubscription, lastWebhookEvent, recentOutbound] = await Promise.all([
+    waba ? prisma.template.count({ where: { organizationId, wabaId: waba.wabaId, status: "APPROVED" } }) : Promise.resolve(0),
+    waba && connection?.accessTokenEncrypted
+      ? isWabaSubscribed(waba.wabaId, decryptMetaToken(connection.accessTokenEncrypted)).catch(() => ({ subscribed: false, apps: [] }))
+      : Promise.resolve({ subscribed: false, apps: [] }),
+    waba ? prisma.webhookEvent.findFirst({ where: { organizationId, wabaId: waba.wabaId, status: "PROCESSED",
+      eventType: { in: ["whatsapp.text", "whatsapp.image", "whatsapp.video", "whatsapp.audio", "whatsapp.document", "whatsapp.sticker", "whatsapp.interactive", "whatsapp.button", "whatsapp.location", "whatsapp.contacts", "whatsapp.order", "whatsapp.reaction"] } },
+      orderBy: { createdAt: "desc" }, select: { eventType: true, createdAt: true, status: true } }) : Promise.resolve(null),
+    phone ? prisma.message.findMany({ where: { direction: "OUTBOUND", conversation: { organizationId, phoneNumberId: phone.id } }, orderBy: { createdAt: "desc" }, take: 20,
+      select: { status: true, createdAt: true, sentAt: true, deliveredAt: true, metadata: true } }) : Promise.resolve([]),
+  ])
+  const lastTestMessage = recentOutbound.find(message => message.metadata && typeof message.metadata === "object" && !Array.isArray(message.metadata)
+    && (message.metadata as Record<string, unknown>).setupTest === true) || null
   const metaLogin = metaLoginConfig()
   const coexistenceRequested = onboarding?.coexistenceStatus === "READY_FOR_EMBEDDED_SIGNUP"
   const configId = coexistenceRequested
@@ -58,7 +72,7 @@ export async function GET() {
     },
     metaLogin,
     // Served at request time so admin changes to .env apply without rebuilding the browser bundle.
-    embeddedSignup: metaLogin.ready && /^\d{5,25}$/.test(configId)
+    embeddedSignup: metaLogin.credentialsReady && /^\d{5,25}$/.test(configId) && !/your-|replace-with|example|changeme/i.test(configId)
       ? { appId: process.env.META_APP_ID!, configId, graphVersion: graphVersion() } : null,
     coexistence: coexistenceRequested ? {
       requested: true,
@@ -76,5 +90,12 @@ export async function GET() {
     completedAt: onboarding?.completedAt?.toISOString() ?? null,
     waba: waba ? { name: waba.name, wabaId: waba.wabaId } : null,
     phone: phone ? { phoneNumber: phone.phoneNumber } : null,
+    goLive: {
+      approvedTemplateCount,
+      webhookSubscribed: webhookSubscription.subscribed,
+      webhookAppName: webhookSubscription.apps.find(app => app.id === process.env.META_APP_ID)?.name || null,
+      lastWebhookEvent: lastWebhookEvent ? { eventType: lastWebhookEvent.eventType, receivedAt: lastWebhookEvent.createdAt.toISOString(), status: lastWebhookEvent.status } : null,
+      testMessage: lastTestMessage ? { status: lastTestMessage.status || "UNKNOWN", sentAt: lastTestMessage.sentAt?.toISOString() || lastTestMessage.createdAt.toISOString(), deliveredAt: lastTestMessage.deliveredAt?.toISOString() || null } : null,
+    },
   })
 }

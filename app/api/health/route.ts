@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server"
 import { prisma } from "@/lib/db/prisma"
 import { emailConfigured, ownerEmailVerificationRequired, smtpEnabled } from "@/lib/email"
+import { metaLoginConfig } from "@/lib/meta/config"
 
 export const runtime = "nodejs"
 export const dynamic = "force-dynamic"
@@ -16,8 +17,9 @@ export async function GET() {
   const started = Date.now()
   try {
     await prisma.$queryRaw`SELECT 1`
-    const googleReady = Boolean(cleanPublicConfig(process.env.GOOGLE_CLIENT_ID) && cleanPublicConfig(process.env.GOOGLE_CLIENT_SECRET) && cleanPublicConfig(process.env.GOOGLE_OAUTH_REDIRECT_URI))
-    const metaReady = Boolean(cleanPublicConfig(process.env.META_APP_ID) && cleanPublicConfig(process.env.META_APP_SECRET) && cleanPublicConfig(process.env.META_AGENCY_BUSINESS_ID) && (cleanPublicConfig(process.env.NEXT_PUBLIC_META_CONFIG_ID) || cleanPublicConfig(process.env.META_CONFIG_ID)))
+    const googleReady = Boolean(cleanPublicConfig(process.env.GOOGLE_CLIENT_ID || process.env.NEXT_PUBLIC_GOOGLE_CLIENT_ID) && cleanPublicConfig(process.env.GOOGLE_CLIENT_SECRET) && cleanPublicConfig(process.env.GOOGLE_OAUTH_REDIRECT_URI))
+    const metaConfig = metaLoginConfig()
+    const metaReady = Boolean(metaConfig.ready && metaConfig.embeddedSignupReady && cleanPublicConfig(process.env.META_AGENCY_BUSINESS_ID))
     const emailReady = emailConfigured()
     const verificationRequired = ownerEmailVerificationRequired()
     const turnstileSiteKey = cleanPublicConfig(process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY) || cleanPublicConfig(process.env.TURNSTILE_SITE_KEY)
@@ -31,6 +33,8 @@ export async function GET() {
         integrations: {
           google: googleReady,
           meta: metaReady,
+          metaCustomerOAuthTested: metaConfig.customerOAuthTested,
+          metaEmbeddedSignupConfigured: metaConfig.embeddedSignupReady,
           smtp: smtpEnabled() && emailReady,
           ownerEmailVerification: emailReady,
           registrationProtection: turnstileReady,

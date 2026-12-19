@@ -10,14 +10,17 @@ The application intentionally refuses production credential registration when SM
 - Set the audience to **External** and publishing status to **In production**.
 - Configure `zkwaconnect.in` as an authorized domain and publish the support email, homepage, privacy-policy and terms links.
 - Keep separate Google projects/clients for localhost and production.
+- The deployment checklist probes whether Google accepts the configured ID/secret pair using an intentionally invalid one-time code; this does not verify an actual user sign-in. Complete a real staging sign-in and register the exact callback in the matching Google Web client.
 
 ## Meta customer onboarding
 
 - The owning Meta business must pass Tech Provider access verification.
 - The app must be Live and have Advanced Access for `whatsapp_business_management` and `whatsapp_business_messaging` (plus `business_management` where used).
-- Configure Embedded Signup and place its ID in `NEXT_PUBLIC_META_CONFIG_ID`.
+- Create separate development and production Meta apps, each with its own matching app secret, callback, activation/review state, and WhatsApp-only Embedded Signup configuration. Put each configuration ID in that environment's `NEXT_PUBLIC_META_CONFIG_ID`.
+- Start with WhatsApp permissions. Request Ads/Instagram permissions only when those products are enabled.
+- Test login and portfolio/WABA selection with a customer Facebook user who is not an app role. Only then set `META_APP_CUSTOMER_OAUTH_TESTED_ID` to that environment's app ID; the setting is an operator record and cannot prove Meta approval.
 - OAuth callback: `https://watsapp.zkwaconnect.in/api/meta/oauth/callback`
-- Webhook callback: `https://watsapi.zkwaconnect.in/api/whatsapp/webhooks/meta`
+- Webhook callback: `https://watsapp.zkwaconnect.in/api/webhooks/whatsapp` (use the deployed app domain)
 - Set a unique `META_VERIFY_TOKEN` and subscribe the required WhatsApp fields.
 - Set `META_AGENCY_BUSINESS_ID` to the verified ZKWAConnect Tech Provider portfolio. Migration is disabled when it is absent.
 
@@ -28,7 +31,7 @@ The application intentionally refuses production credential registration when SM
 3. Synchronize the MySQL schema with `prisma/schema.mysql.prisma`. For an existing pre-registration database, review and run `prisma/manual-migrations/20261128_registration_security_mysql.sql` exactly once.
 4. Generate the MySQL Prisma client, build, restart Passenger/PM2 and request `/api/health`.
 5. Do not open registration until `readyForOnboarding` is `true`.
-6. Test one credential signup, email verification, Google signup, create/select WABA, migration precheck, support ticket and admin resolution using non-production test assets.
+6. Test one credential signup, email verification, Google sign-in, WhatsApp Embedded Signup, template sync, test send through delivery, inbound webhook, migration precheck, support ticket and admin resolution using non-production test assets.
 
 ## Migration safety
 

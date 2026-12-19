@@ -108,9 +108,11 @@ function formatEnvValue(value: string): string {
 }
 
 export function resolveEnvFilePath(): string {
-  // `.env.live` is the production source-of-truth used by this GoDaddy deployment.
-  // Prefer it over development/build dotenv files when present.
-  const candidates = [".env.live", ".env.production.local", ".env.production", ".env.local", ".env"]
+  // Keep the local app from editing live credentials. GoDaddy's `server.js`
+  // sets NODE_ENV=production, so its .env.live remains the production source.
+  const candidates = process.env.NODE_ENV === "production"
+    ? [".env.live", ".env.production.local", ".env.production", ".env.local", ".env"]
+    : [".env.local", ".env", ".env.development.local"]
   for (const name of candidates) {
     const candidate = path.join(process.cwd(), name)
     if (fs.existsSync(candidate)) return candidate

@@ -118,7 +118,7 @@ These external provider settings and hosting environment steps are required alon
 - **Owner Email Verification / SMTP:** Either configure real `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASS`, and `SMTP_FROM` credentials, or set `SMTP=false` and `OWNER_EMAIL_VERIFICATION=false` if immediate owner activation without SMTP is desired (Google Sign-In/Sign-Up verifies email without SMTP).
 
 ### 3. Meta App, Business Portfolio & Tech Provider Setup
-- Set `META_APP_ID`, `NEXT_PUBLIC_META_APP_ID`, `META_APP_SECRET`, `META_VERIFY_TOKEN`, `META_AGENCY_BUSINESS_ID`, `NEXT_PUBLIC_META_CONFIG_ID` (Embedded Signup Configuration ID), and `META_BUSINESS_LOGIN_CONFIG_ID` in GoDaddy env, then restart Node.js so `/api/health` shows `"meta": true`.
+- Configure a separate Meta app and WhatsApp-only Embedded Signup configuration for each environment. Set `META_APP_ID`, matching `NEXT_PUBLIC_META_APP_ID` and `META_APP_SECRET`, `META_VERIFY_TOKEN`, `META_AGENCY_BUSINESS_ID`, and `NEXT_PUBLIC_META_CONFIG_ID`. After an operator successfully tests WhatsApp OAuth with a customer account that is not an app role, set `META_APP_CUSTOMER_OAUTH_TESTED_ID` to that environment's app ID. This records an operator test; it does not query Meta's app status or approval. Restart Node.js after changing host variables.
 - In **Meta for Developers → App settings → Basic**:
   - Set **App Domains** (`zkwaconnect.in`), **Privacy Policy URL** (`https://zkwaconnect.in/privacy`), **Terms of Service URL** (`https://zkwaconnect.in/terms`), and **User Data Deletion URL** (`https://zkwaconnect.in/data-deletion`), then switch the app to **Live** mode.
 - In **Facebook Login for Business → Settings**:
