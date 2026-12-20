@@ -4,7 +4,11 @@ import { useCallback, useEffect, useState } from "react"
 
 type Status = "connected" | "attention" | "disconnected" | "not_configured"
 type Item = { status: Status; detail: string; checkedAt: string; lastSuccessfulSyncAt: string | null }
-type Result = { checkedAt: string; connections: { meta: Item; whatsapp: Item; googleAds: Item } }
+type Result = {
+  checkedAt: string
+  connections: { meta: Item; whatsapp: Item; googleAds: Item }
+  onboardingChecklist: { verifiedCount: number; summaryStatus: "green" | "red" | "orange"; stages: { key: string; title: string; detail: string; status: "verified" | "failed" | "pending" | "not-started" }[] }
+}
 
 const labels: Record<Status, string> = { connected: "Connected", attention: "Needs attention", disconnected: "Not connected", not_configured: "Not configured" }
 const colors: Record<Status, { background: string; color: string; border: string }> = {
@@ -48,6 +52,23 @@ export function ConnectionHealth() {
           </p>
         </article>
       })}
+    </div>}
+    {data?.onboardingChecklist && <div style={{ marginTop: 14, borderTop: "1px solid #e2e8f0", paddingTop: 13 }}>
+      <div style={{ display: "flex", justifyContent: "space-between", gap: 8, flexWrap: "wrap", alignItems: "baseline" }}>
+        <strong style={{ fontSize: 12, color: "#183633" }}>WhatsApp go-live evidence</strong>
+        <span style={{ fontSize: 11, color: "#64748b" }}>{data.onboardingChecklist.verifiedCount}/9 stages verified · same evidence as onboarding</span>
+      </div>
+      <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(min(100%,240px),1fr))", gap: 7, marginTop: 9 }}>
+        {data.onboardingChecklist.stages.map(stage => {
+          const tone = stage.status === "verified" ? { bg: "#f0fdf4", border: "#bbf7d0", color: "#166534", label: "Verified" }
+            : stage.status === "failed" ? { bg: "#fef2f2", border: "#fecaca", color: "#991b1b", label: "Failed" }
+              : { bg: "#fff7ed", border: "#fed7aa", color: "#9a3412", label: stage.status === "pending" ? "Pending" : "Not started" }
+          return <div key={stage.key} style={{ border: `1px solid ${tone.border}`, background: tone.bg, borderRadius: 6, padding: "8px 9px" }}>
+            <div style={{ display: "flex", justifyContent: "space-between", gap: 6, alignItems: "center" }}><strong style={{ fontSize: 10.5, color: tone.color }}>{stage.title}</strong><span style={{ fontSize: 9, fontWeight: 800, color: tone.color }}>{tone.label}</span></div>
+            <div style={{ fontSize: 10, lineHeight: 1.4, color: "#475569", marginTop: 4 }}>{stage.detail}</div>
+          </div>
+        })}
+      </div>
     </div>}
     {data && <div style={{ fontSize: 10, color: "#94a3b8", marginTop: 10 }}>Checked {new Date(data.checkedAt).toLocaleString()}</div>}
   </section>

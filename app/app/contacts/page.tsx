@@ -107,11 +107,11 @@ export default function ContactsPage() {
   const [metaAudienceModal, setMetaAudienceModal] = useState(false)
   const [metaLookalikeModal, setMetaLookalikeModal] = useState(false)
   const [metaSyncForSelected, setMetaSyncForSelected] = useState(false)
-  const [metaAdAccountId, setMetaAdAccountId] = useState("act_1188979787029754")
-  const [metaAudienceName, setMetaAudienceName] = useState("ZKWA - WhatsApp Contacts (Smeram)")
+  const [metaAdAccountId, setMetaAdAccountId] = useState("")
+  const [metaAudienceName, setMetaAudienceName] = useState("")
   const [createLookalike, setCreateLookalike] = useState(true)
   const [lookalikeRatio, setLookalikeRatio] = useState(0.01)
-  const [seedAudienceId, setSeedAudienceId] = useState("120215891482910481_aud")
+  const [seedAudienceId, setSeedAudienceId] = useState("")
   const [existingAudiences, setExistingAudiences] = useState<Array<{ id: string; name: string; approximateCount?: number }>>([])
   const [metaAdAccounts, setMetaAdAccounts] = useState<Array<{ id: string; name: string; currency?: string }>>([])
   const [metaSyncBusy, setMetaSyncBusy] = useState(false)
@@ -148,12 +148,12 @@ export default function ContactsPage() {
           seedAudienceId,
           ratio: lookalikeRatio,
           country: "IN",
-          lookalikeName: `ZKWA - ${percentage}% Lookalike of Smeram WhatsApp Buyers (${new Date().toLocaleDateString("en-IN")})`,
+          lookalikeName: `ZKWA - ${percentage}% Lookalike Audience (${new Date().toLocaleDateString("en-IN")})`,
         }),
       })
       const data = await res.json()
       if (!res.ok) throw new Error(data.error || "Failed to generate Meta Lookalike Audience.")
-      setNotice(`🎉 Generated Meta ${percentage}% Lookalike Audience in India (${data.audienceName}) with ~4.5 Lakhs prospective customer reach! Ready in Ad Wizard.`)
+      setNotice(`Generated Meta ${percentage}% Lookalike Audience in India (${data.audienceName}). Audience size and availability are determined by Meta.`)
       setMetaLookalikeModal(false)
     } catch (e) {
       setError(e instanceof Error ? e.message : "Lookalike creation failed.")
@@ -164,7 +164,7 @@ export default function ContactsPage() {
 
   async function openMetaAudienceModal(forSelected = false) {
     setMetaSyncForSelected(forSelected)
-    setMetaAudienceName(forSelected ? `ZKWA - ${selected.size} Selected Contacts (${new Date().toLocaleDateString("en-IN")})` : "ZKWA - WhatsApp Contacts (Smeram)")
+    setMetaAudienceName(forSelected ? `WhatsApp contacts - ${selected.size} selected` : "WhatsApp contacts")
     setMetaAudienceModal(true)
     try {
       const res = await fetch("/api/meta/audiences/sync")
@@ -591,7 +591,7 @@ export default function ContactsPage() {
                   <input
                     value={metaAdAccountId}
                     onChange={e => setMetaAdAccountId(e.target.value)}
-                    placeholder="act_1188979787029754"
+                    placeholder="Connect a Meta ad account first"
                     style={{ width: "100%", boxSizing: "border-box", padding: "9px 12px", borderRadius: 6, border: "1px solid #cbd5e1", fontSize: 13 }}
                   />
                 )}
@@ -604,7 +604,7 @@ export default function ContactsPage() {
                 <input
                   value={metaAudienceName}
                   onChange={e => setMetaAudienceName(e.target.value)}
-                  placeholder="e.g. ZKWA - WhatsApp Contacts (Smeram)"
+                  placeholder="e.g. WhatsApp opted-in contacts"
                   style={{ width: "100%", boxSizing: "border-box", padding: "9px 12px", borderRadius: 6, border: "1px solid #cbd5e1", fontSize: 13 }}
                 />
               </div>
@@ -623,7 +623,7 @@ export default function ContactsPage() {
                       ✨ Automatically create a Meta Lookalike Audience
                     </div>
                     <div style={{ fontSize: 11.5, color: "#2563eb", marginTop: 2 }}>
-                      Meta will algorithmically find hundreds of thousands of people in India who look and behave like your highest-value WhatsApp customers.
+                      Meta creates a modeled audience from the selected source audience. Availability and estimated size depend on Meta’s rules and the source audience.
                     </div>
                   </div>
                 </label>
@@ -639,9 +639,9 @@ export default function ContactsPage() {
                         onChange={e => setLookalikeRatio(Number(e.target.value))}
                         style={{ width: "100%", padding: "6px 8px", borderRadius: 6, border: "1px solid #93c5fd", fontSize: 12, background: "#fff" }}
                       >
-                        <option value={0.01}>1% - Most similar (~4.5 Lakhs Reach)</option>
-                        <option value={0.02}>2% - High similarity (~9.0 Lakhs Reach)</option>
-                        <option value={0.05}>5% - Broad similarity (~22 Lakhs Reach)</option>
+                        <option value={0.01}>1% - Most similar</option>
+                        <option value={0.02}>2% - Broader reach</option>
+                        <option value={0.05}>5% - Broadest reach</option>
                       </select>
                     </div>
                     <div>
@@ -674,7 +674,7 @@ export default function ContactsPage() {
                 <button
                   type="button"
                   onClick={executeMetaAudienceSync}
-                  disabled={metaSyncBusy}
+                  disabled={metaSyncBusy || !metaAdAccountId || !metaAudienceName}
                   style={{
                     ...primary,
                     padding: "9px 18px",
@@ -702,7 +702,7 @@ export default function ContactsPage() {
                   <span>👥</span> 1-Click Meta Lookalike Audience Generator
                 </div>
                 <div style={{ fontSize: 12, opacity: 0.9, marginTop: 3 }}>
-                  Find hundreds of thousands of people in India similar to your WhatsApp buyers
+                  Build a modeled audience from a workspace audience
                 </div>
               </div>
               <button onClick={() => setMetaLookalikeModal(false)} style={{ background: "none", border: 0, color: "#fff", fontSize: 20, cursor: "pointer", opacity: 0.8 }}>✕</button>
@@ -711,10 +711,10 @@ export default function ContactsPage() {
             <div style={{ padding: 22 }}>
               <div style={{ background: "#eff6ff", border: "1.5px solid #93c5fd", borderRadius: 8, padding: "12px 14px", marginBottom: 16 }}>
                 <div style={{ fontSize: 12.5, fontWeight: 700, color: "#1e3a8a" }}>
-                  🎯 Algorithmic Lookalike Modeling (Powered by Meta AI)
+                  Meta Lookalike Audience
                 </div>
                 <div style={{ fontSize: 11.5, color: "#2563eb", marginTop: 4, lineHeight: 1.4 }}>
-                  Meta scans behavioral patterns, engagement signals, and purchase history across Facebook and Instagram to discover high-affinity prospects identical to your verified WhatsApp contacts.
+                  Meta determines audience matching and estimated size from your selected source audience and the selected country.
                 </div>
               </div>
 
@@ -733,11 +733,7 @@ export default function ContactsPage() {
                         {aud.name} ({aud.approximateCount ? `${aud.approximateCount} contacts` : "Active"})
                       </option>
                     ))
-                  ) : (
-                    <option value="120215891482910481_aud">
-                      ZKWA - WhatsApp Buyers & Leads (Smeram) (Pre-seeded)
-                    </option>
-                  )}
+                  ) : <option value="">No workspace audience available. Sync or create an audience first.</option>}
                 </select>
               </div>
 
@@ -751,9 +747,9 @@ export default function ContactsPage() {
                     onChange={e => setLookalikeRatio(Number(e.target.value))}
                     style={{ width: "100%", padding: "9px 12px", borderRadius: 6, border: "1px solid #cbd5e1", fontSize: 13, background: "#fff" }}
                   >
-                    <option value={0.01}>1% (Top ~4.5 Lakhs Reach - Highest Intent)</option>
-                    <option value={0.02}>2% (~9.0 Lakhs Reach - High Intent)</option>
-                    <option value={0.05}>5% (~22 Lakhs Reach - Broad Scale)</option>
+                    <option value={0.01}>1% (Most similar)</option>
+                    <option value={0.02}>2% (Broader reach)</option>
+                    <option value={0.05}>5% (Broadest reach)</option>
                   </select>
                 </div>
                 <div>
@@ -776,7 +772,7 @@ export default function ContactsPage() {
                 <button
                   type="button"
                   onClick={() => setMetaLookalikeModal(false)}
-                  disabled={metaSyncBusy}
+                  disabled={metaSyncBusy || !metaAdAccountId || !seedAudienceId}
                   style={{ ...secondary, padding: "9px 16px" }}
                 >
                   Cancel

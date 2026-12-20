@@ -425,7 +425,7 @@ export async function GET(request: Request) {
       totalAttributedOrders += campaignOrderCount
 
       const roasMultiplier = spendNum > 0 ? (campaignRevenue / spendNum) : 0
-      const roasDisplay = spendNum > 0 ? `${roasMultiplier.toFixed(2)}x` : "—"
+      const roasDisplay = spendNum > 0 && campaignOrderCount > 0 && campaignRevenue > 0 ? `${roasMultiplier.toFixed(2)}x` : "—"
 
       return {
         ...c,
@@ -458,7 +458,7 @@ export async function GET(request: Request) {
       totalSpend,
       totalRevenue: totalAttributedRevenue,
       totalOrders: totalAttributedOrders,
-      blendedRoas: `${blendedMultiplier.toFixed(2)}x`,
+      blendedRoas: totalSpend > 0 && totalAttributedOrders > 0 && totalAttributedRevenue > 0 ? `${blendedMultiplier.toFixed(2)}x` : "—",
       currency: adAccount?.currency || "INR",
       capiReady: Boolean(pixelId && capiAccessToken),
       pixelId,

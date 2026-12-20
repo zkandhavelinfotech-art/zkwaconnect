@@ -85,14 +85,14 @@ Generate and manage API keys under **App Workspace → Settings → Developer & 
         properties: {
           phone: { type: "string", example: "919876543210", description: "Recipient phone number with country code without '+', e.g. 919876543210" },
           to: { type: "string", example: "919876543210", description: "Alternative alias for phone" },
-          message: { type: "string", example: "Hello! Thank you for your interest in Smeram Naturals." },
+          message: { type: "string", example: "Hello! Thank you for contacting Example Business." },
           text: {
             oneOf: [
               { type: "string", example: "Hello! Your order has been placed." },
               {
                 type: "object",
                 properties: {
-                  body: { type: "string", example: "Check our store: https://smeramnaturals.com" },
+                  body: { type: "string", example: "Check our store: https://example.com" },
                   preview_url: { type: "boolean", default: true },
                 },
               },
@@ -102,7 +102,7 @@ Generate and manage API keys under **App Workspace → Settings → Developer & 
           media_url: { type: "string", format: "uri", example: "https://example.com/brochure.pdf" },
           filename: { type: "string", example: "brochure.pdf" },
           caption: { type: "string", example: "Natural Herbal Skincare Catalog" },
-          phone_number_id: { type: "string", example: "106240309139059" },
+          phone_number_id: { type: "string", example: "YOUR_PHONE_NUMBER_ID" },
         },
       },
       SendTemplateRequest: {
@@ -126,9 +126,9 @@ Generate and manage API keys under **App Workspace → Settings → Developer & 
             ],
           },
           language: { type: "string", default: "en", example: "en" },
-          variables: { type: "array", items: { type: "string" }, example: ["John", "SMERAM20"] },
+          variables: { type: "array", items: { type: "string" }, example: ["Alex", "WELCOME20"] },
           header_media_url: { type: "string", format: "uri", example: "https://example.com/banner.jpg" },
-          phone_number_id: { type: "string", example: "106240309139059" },
+          phone_number_id: { type: "string", example: "YOUR_PHONE_NUMBER_ID" },
         },
       },
     },
@@ -150,7 +150,7 @@ Generate and manage API keys under **App Workspace → Settings → Developer & 
                       type: "object",
                       properties: {
                         id: { type: "string" },
-                        name: { type: "string", example: "Smeram Naturals" },
+                        name: { type: "string", example: "Example Business" },
                         slug: { type: "string" },
                       },
                     },

@@ -46,13 +46,16 @@ export function WhatsAppBusinessProfileModal({
   const [website2, setWebsite2] = useState("")
   const [vertical, setVertical] = useState("BEAUTY")
   const [picUrl, setPicUrl] = useState("")
+  const [profileLoaded, setProfileLoaded] = useState(false)
 
   useEffect(() => {
     setLoading(true)
+    setProfileLoaded(false)
     fetch(`/api/whatsapp/accounts/${phoneNumberId}/profile`)
       .then(r => r.json())
       .then(data => {
         if (data.profile) {
+          setProfileLoaded(true)
           const p: ProfileData = data.profile
           setAbout(p.about || "")
           setAddress(p.address || "")
@@ -191,13 +194,13 @@ export function WhatsAppBusinessProfileModal({
                 />
               ) : (
                 <div style={{ width: 56, height: 56, borderRadius: "50%", background: "#059669", color: "#fff", display: "flex", alignItems: "center", justifyContent: "center", fontSize: 24, fontWeight: 700 }}>
-                  {(displayName || "S")[0]}
+                  {(displayName || "B")[0]}
                 </div>
               )}
               <div>
-                <strong style={{ fontSize: 14, color: "#0f172a" }}>{displayName || "Smeram Naturals"}</strong>
-                <div style={{ fontSize: 11.5, color: "#64748b" }}>Official WhatsApp Business Profile</div>
-                <div style={{ fontSize: 10.5, color: "#059669", marginTop: 2 }}>✓ Synced with Meta Cloud API</div>
+                <strong style={{ fontSize: 14, color: "#0f172a" }}>{displayName || "Business profile"}</strong>
+                <div style={{ fontSize: 11.5, color: "#64748b" }}>WhatsApp Business profile</div>
+                <div style={{ fontSize: 10.5, color: profileLoaded ? "#059669" : "#64748b", marginTop: 2 }}>{profileLoaded ? "Profile loaded for this number" : "No profile data confirmed"}</div>
               </div>
             </div>
 
@@ -212,7 +215,7 @@ export function WhatsAppBusinessProfileModal({
                 maxLength={139}
                 value={about}
                 onChange={e => setAbout(e.target.value)}
-                placeholder="e.g. 100% Authentic Ayurvedic Herbal Products"
+                placeholder="e.g. Customer support and business updates"
                 style={{ width: "100%", boxSizing: "border-box", padding: "8px 10px", borderRadius: 6, border: "1px solid #cbd5e1", fontSize: 12.5 }}
               />
             </div>
@@ -228,7 +231,7 @@ export function WhatsAppBusinessProfileModal({
                 maxLength={512}
                 value={description}
                 onChange={e => setDescription(e.target.value)}
-                placeholder="Describe your brand, herbal formulations, and products for customers seeing your profile in WhatsApp..."
+                placeholder="Describe your business and the services customers can get on WhatsApp..."
                 style={{ width: "100%", boxSizing: "border-box", padding: "8px 10px", borderRadius: 6, border: "1px solid #cbd5e1", fontSize: 12.5, resize: "vertical" }}
               />
             </div>
@@ -257,7 +260,7 @@ export function WhatsAppBusinessProfileModal({
                   type="email"
                   value={email}
                   onChange={e => setEmail(e.target.value)}
-                  placeholder="support@smeram-naturals.in"
+                  placeholder="support@example.com"
                   style={{ width: "100%", boxSizing: "border-box", padding: "8px 10px", borderRadius: 6, border: "1px solid #cbd5e1", fontSize: 12.5 }}
                 />
               </div>
@@ -273,7 +276,7 @@ export function WhatsAppBusinessProfileModal({
                 maxLength={256}
                 value={address}
                 onChange={e => setAddress(e.target.value)}
-                placeholder="e.g. Smeram Naturals, Tamil Nadu, India"
+                placeholder="Business name, city, country"
                 style={{ width: "100%", boxSizing: "border-box", padding: "8px 10px", borderRadius: 6, border: "1px solid #cbd5e1", fontSize: 12.5 }}
               />
             </div>
@@ -288,7 +291,7 @@ export function WhatsAppBusinessProfileModal({
                   type="url"
                   value={website1}
                   onChange={e => setWebsite1(e.target.value)}
-                  placeholder="https://smeram-naturals.in"
+                  placeholder="https://example.com"
                   style={{ width: "100%", boxSizing: "border-box", padding: "8px 10px", borderRadius: 6, border: "1px solid #cbd5e1", fontSize: 12.5 }}
                 />
               </div>
@@ -300,7 +303,7 @@ export function WhatsAppBusinessProfileModal({
                   type="url"
                   value={website2}
                   onChange={e => setWebsite2(e.target.value)}
-                  placeholder="https://smeram-naturals.in/collections/all"
+                  placeholder="https://example.com/catalog"
                   style={{ width: "100%", boxSizing: "border-box", padding: "8px 10px", borderRadius: 6, border: "1px solid #cbd5e1", fontSize: 12.5 }}
                 />
               </div>

@@ -353,6 +353,22 @@ export async function POST(request: Request) {
       })) })
       return NextResponse.json({ ok:true }, { status:201 })
     }
+    if (!conversation.assignedUserId) {
+      const claimed = await prisma.conversation.updateMany({
+        where: { id: conversation.id, organizationId, assignedUserId: null },
+        data: { assignedUserId: member.userId },
+      })
+      if (claimed.count === 1) {
+        conversation.assignedUserId = member.userId
+        await emitEvent(organizationId, "conversation.assigned", { conversation_id:conversation.id, assigned_user_id:member.userId, by:member.userId })
+      } else {
+        const latest = await prisma.conversation.findFirst({ where:{ id:conversation.id, organizationId }, select:{ assignedUserId:true } })
+        conversation.assignedUserId = latest?.assignedUserId || null
+      }
+    }
+    if (conversation.assignedUserId && conversation.assignedUserId !== member.userId) {
+      return NextResponse.json({ error: "This conversation is assigned to another teammate. Ask them to hand it off, or reassign it before replying." }, { status: 409 })
+    }
     if (conversation.channel === "INSTAGRAM") {
       // Auto-heal if contact has a phone number or conversation has a linked phone number
       if (conversation.phoneNumberId || conversation.contact?.phone) {
@@ -680,6 +696,7 @@ const patchSchema = z.object({
   conversationId:z.string().min(1),
   status:z.enum(STATUSES).optional(),
   assignedUserId:z.string().min(1).nullable().optional(),
+  claim:z.boolean().optional(),
 })
 
 export async function PATCH(request: Request) {
@@ -690,17 +707,30 @@ export async function PATCH(request: Request) {
     const input = patchSchema.parse(await request.json())
     const conversation = await prisma.conversation.findFirst({ where:{ id:input.conversationId, organizationId } })
     if (!conversation) return NextResponse.json({ error:"Conversation not found." }, { status:404 })
+    if (input.claim) {
+      if (input.assignedUserId !== member.userId) return NextResponse.json({ error:"You can only claim a conversation for yourself." }, { status:400 })
+      const claimed = await prisma.conversation.updateMany({
+        where: { id: conversation.id, organizationId, assignedUserId: null },
+        data: { assignedUserId: member.userId, status: "OPEN" },
+      })
+      if (claimed.count !== 1) return NextResponse.json({ error:"Another teammate claimed this conversation. Refresh to see the current owner." }, { status:409 })
+      const updated = await prisma.conversation.findFirst({ where:{ id:conversation.id, organizationId } })
+      await emitEvent(organizationId, "conversation.assigned", { conversation_id:conversation.id, assigned_user_id:member.userId, by:member.userId })
+      return NextResponse.json({ conversation:updated })
+    }
     if (input.assignedUserId) {
       const assignee = await prisma.membership.findFirst({ where:{ organizationId, userId:input.assignedUserId, status:"ACTIVE" } })
       if (!assignee) return NextResponse.json({ error:"That person is not a member of this workspace." }, { status:400 })
     }
-    const updated = await prisma.conversation.update({ where:{ id:conversation.id }, data:{
+    const updated = await prisma.conversation.updateMany({ where:{ id:conversation.id, organizationId }, data:{
       ...(input.status ? { status:input.status } : {}),
       ...(input.assignedUserId !== undefined ? { assignedUserId:input.assignedUserId } : {}),
     } })
+    if (updated.count !== 1) return NextResponse.json({ error:"Conversation changed while you were updating it. Refresh and try again." }, { status:409 })
+    const current = await prisma.conversation.findFirst({ where:{ id:conversation.id, organizationId } })
     if (input.assignedUserId && input.assignedUserId !== conversation.assignedUserId)
       await emitEvent(organizationId, "conversation.assigned", { conversation_id:conversation.id, assigned_user_id:input.assignedUserId, by:member.userId })
-    return NextResponse.json({ conversation:updated })
+    return NextResponse.json({ conversation:current })
   } catch (error) {
     return NextResponse.json({ error:error instanceof Error ? error.message : "Could not update conversation." }, { status:400 })
   }

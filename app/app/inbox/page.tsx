@@ -226,11 +226,14 @@ export default function InboxPage() {
     lastMessageId.current = ""
   }
 
-  async function patch(data:{status?:Status;assignedUserId?:string|null}){
+  async function patch(data:{status?:Status;assignedUserId?:string|null;claim?:boolean}){
     if(!selectedId)return
     const response = await fetch("/api/inbox",{method:"PATCH",headers:{"Content-Type":"application/json"},body:JSON.stringify({conversationId:selectedId,...data})})
     const body = await response.json()
-    if(!response.ok){setError(body.error||"Update failed.");return}
+    if(!response.ok){
+      if(data.claim) await Promise.all([loadList(),loadDetail(selectedId)]).catch(()=>{})
+      setError(body.error||"Update failed.");return
+    }
     await Promise.all([loadList(),loadDetail(selectedId)]).catch(reason=>setError(reason.message))
   }
 
@@ -567,10 +570,10 @@ export default function InboxPage() {
             <div style={{marginLeft:"auto",display:"flex",gap:6,flexWrap:"wrap",alignItems:"center"}}>
               {conversation.channel!=="INSTAGRAM"&&<a href={`/app/calls?contact=${contact!.id}`} title="WhatsApp call" aria-label="WhatsApp call"
                 style={{fontSize:13,border:"1px solid #e2e8f0",borderRadius:6,padding:"4px 8px",background:"#fff",textDecoration:"none"}}>📞</a>}
-              {currentUserId && conversation.assignedUser?.id !== currentUserId && (
+              {currentUserId && !conversation.assignedUser && (
                 <button
                   type="button"
-                  onClick={()=>patch({assignedUserId:currentUserId})}
+                  onClick={()=>patch({assignedUserId:currentUserId,claim:true})}
                   title="Claim and assign this conversation to yourself"
                   style={{
                     fontSize:11,
@@ -724,7 +727,7 @@ export default function InboxPage() {
                     background:mode===value?(value==="note"?"#fef9c3":"#dcfce7"):"#f1f5f9",color:mode===value?(value==="note"?"#854d0e":"#166534"):"#64748b"}}>{label}</button>)}
               </div>
               {currentUserId&&!conversation.assignedUser&&(
-                <button type="button" onClick={()=>patch({assignedUserId:currentUserId})}
+                <button type="button" onClick={()=>patch({assignedUserId:currentUserId,claim:true})}
                   style={{border:"1px solid #bfdbfe",background:"#eff6ff",color:"#1d4ed8",borderRadius:7,padding:"4px 11px",fontSize:11,fontWeight:800,cursor:"pointer"}}>
                   🙋 Intervene &amp; Claim
                 </button>

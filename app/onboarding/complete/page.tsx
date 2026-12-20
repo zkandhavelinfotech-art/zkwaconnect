@@ -10,6 +10,11 @@ type SetupStatus = {
   completedAt: string | null
   waba: { name: string; wabaId: string } | null
   phone: { phoneNumber: string } | null
+  onboardingChecklist: {
+    stages: { key: string; title: string; detail: string; status: "verified" | "failed" | "pending" | "not-started" }[]
+    verifiedCount: number
+    summaryStatus: "green" | "red" | "orange"
+  }
 }
 
 export default function OnboardingCompletePage() {
@@ -30,14 +35,13 @@ export default function OnboardingCompletePage() {
     return () => { active = false }
   }, [])
 
-  const complete = Boolean(status?.metaConnected && status.wabaCreated && status.phoneRegistered && status.phoneVerified)
+  const complete = Boolean(status?.onboardingChecklist && status.onboardingChecklist.verifiedCount === status.onboardingChecklist.stages.length)
   const nextPath = !status?.metaConnected ? "/onboarding/meta-connect"
-    : !status.wabaCreated ? "/onboarding/waba-setup"
-    : "/onboarding/phone-registration"
+    : "/onboarding"
 
   return (
     <OnboardingShell step={3} title={complete ? "WhatsApp setup is complete" : "Finish connecting WhatsApp"}
-      description={complete ? "Your verified business number is connected to this workspace." : "Complete the remaining steps before sending messages."}
+      description={complete ? "All nine WhatsApp setup checks have verified evidence." : "Complete each WhatsApp setup check before treating the workspace as live."}
       badges={complete ? ["Official WhatsApp Business API", "Business number verified"] : []}
       aside={complete ? <Card title="What to do next">
         <div style={{display:"grid",gap:10}}>
@@ -56,32 +60,31 @@ export default function OnboardingCompletePage() {
       </Card> : undefined}>
       {error && <Notice>{error}</Notice>}
       {loading ? <p style={{fontSize:13,color:"#64748b"}}>Checking setup status…</p> : status && <>
-        {complete ? <Notice tone="success">Meta, WABA, and phone number are connected and verified. Send a test message to confirm your first outbound request.</Notice>
+        {complete ? <Notice tone="success">Meta authorization, business assets, phone, template sync, webhook receipt, and test message delivery are verified.</Notice>
           : <Notice tone="info">Setup is not complete yet. Continue from the first unfinished step.</Notice>}
         <div style={{border:"1px solid #e0e9e8",borderRadius:7,overflow:"hidden",marginBottom:22}}>
-          {[
-            {label:"Meta business",done:status.metaConnected},
-            {label:"WhatsApp Business Account",done:status.wabaCreated,detail:status.waba?.name},
-            {label:"Phone verification",done:status.phoneRegistered && status.phoneVerified,detail:status.phone?.phoneNumber},
-          ].map((item,index) => (
-            <div key={item.label} style={{display:"flex",alignItems:"center",gap:12,padding:"14px 16px",
+          {status.onboardingChecklist.stages.map((item,index) => {
+            const verified = item.status === "verified"
+            const failed = item.status === "failed"
+            return (
+            <div key={item.key} style={{display:"flex",alignItems:"center",gap:12,padding:"14px 16px",
               borderTop:index ? "1px solid #e8efee" : 0}}>
               <span aria-hidden="true" style={{width:22,height:22,borderRadius:"50%",display:"grid",placeItems:"center",
-                background:item.done ? "#e4f5ed" : "#f1f4f4",color:item.done ? "#168253" : "#7a8b88",fontSize:12,fontWeight:800}}>
-                {item.done ? "✓" : "·"}
+                background:verified ? "#e4f5ed" : failed ? "#fee2e2" : "#ffedd5",color:verified ? "#168253" : failed ? "#b91c1c" : "#c2410c",fontSize:12,fontWeight:800}}>
+                {verified ? "✓" : failed ? "×" : "·"}
               </span>
               <div style={{flex:1}}>
-                <div style={{fontSize:13,fontWeight:700,color:"#294440"}}>{item.label}</div>
-                {item.detail && <div style={{fontSize:12,color:"#72827f",marginTop:3}}>{item.detail}</div>}
+                <div style={{fontSize:13,fontWeight:700,color:"#294440"}}>{item.title}</div>
+                <div style={{fontSize:12,color:"#72827f",marginTop:3}}>{item.detail}</div>
               </div>
-              <span style={{fontSize:11,fontWeight:700,color:item.done ? "#168253" : "#7a8b88"}}>
-                {item.done ? "Complete" : "Pending"}
+              <span style={{fontSize:11,fontWeight:700,color:verified ? "#168253" : failed ? "#b91c1c" : "#c2410c"}}>
+                {verified ? "Verified" : failed ? "Failed" : item.status === "pending" ? "Awaiting evidence" : "Not started"}
               </span>
             </div>
-          ))}
+          )})}
         </div>
         {complete ? (
-          <a href="/app/settings?whatsappTest=1" style={primaryButton}>Send your first test message →</a>
+          <a href="/app/inbox" style={primaryButton}>Open your WhatsApp inbox →</a>
         ) : (
           <a href={nextPath} style={primaryButton}>Continue setup →</a>
         )}

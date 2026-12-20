@@ -60,12 +60,17 @@ export type SetupStatus = {
   completedAt: string | null
   waba: { name: string; wabaId: string } | null
   phone: { phoneNumber: string } | null
+  onboardingChecklist: {
+    stages: { key: string; title: string; detail: string; status: "verified" | "failed" | "pending" | "not-started" }[]
+    verifiedCount: number
+    summaryStatus: "green" | "red" | "orange"
+  }
   goLive: {
     approvedTemplateCount: number
     webhookSubscribed: boolean
     webhookAppName: string | null
     lastWebhookEvent: { eventType: string; receivedAt: string; status: string } | null
-    testMessage: { status: string; sentAt: string; deliveredAt: string | null } | null
+    testMessage: { status: string; sentAt: string | null; deliveredAt: string | null } | null
   }
 }
 

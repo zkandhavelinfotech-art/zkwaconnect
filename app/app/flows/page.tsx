@@ -91,7 +91,7 @@ export default function WhatsAppNativeFlowsPage() {
   }
 
   async function handlePublishFlow() {
-    if (!selectedFlow) return
+    if (!selectedFlow || !wabas[0]?.wabaId) return
     setActionBusy(true)
     setFeedback(null)
     try {
@@ -100,7 +100,7 @@ export default function WhatsAppNativeFlowsPage() {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           action: "publish",
-          wabaId: wabas[0]?.wabaId || "106240309139059",
+          wabaId: wabas[0].wabaId,
           flow: selectedFlow,
         }),
       })
@@ -371,10 +371,10 @@ export default function WhatsAppNativeFlowsPage() {
               Connected WABA
             </div>
             <div style={{ fontSize: 12, fontWeight: 600, color: "#0f172a" }}>
-              {wabas[0]?.name || "Smeram Naturals"}
+              {wabas[0]?.name || "No WhatsApp Business Account connected"}
             </div>
             <div style={{ fontSize: 11, color: "#64748b" }}>
-              WABA ID: {wabas[0]?.wabaId || "106240309139059"}
+              WABA ID: {wabas[0]?.wabaId || "Not available"}
             </div>
           </div>
         </div>
@@ -441,7 +441,7 @@ export default function WhatsAppNativeFlowsPage() {
                 <button
                   type="button"
                   onClick={handlePublishFlow}
-                  disabled={actionBusy}
+                  disabled={actionBusy || !wabas[0]?.wabaId}
                   style={{
                     background: "#10b981",
                     color: "#fff",
@@ -450,7 +450,7 @@ export default function WhatsAppNativeFlowsPage() {
                     padding: "6px 14px",
                     fontSize: 12,
                     fontWeight: 700,
-                    cursor: actionBusy ? "not-allowed" : "pointer",
+                    cursor: actionBusy || !wabas[0]?.wabaId ? "not-allowed" : "pointer",
                   }}
                 >
                   {actionBusy ? "Publishing..." : "⚡ Publish to Meta"}
@@ -891,7 +891,7 @@ export default function WhatsAppNativeFlowsPage() {
               📱 Dispatch WhatsApp Native Flow Test
             </h3>
             <p style={{ fontSize: 13, color: "#64748b", margin: "0 0 16px" }}>
-              Sends an interactive message with a native flow button directly to your phone using Smeram Naturals WhatsApp Business API.
+              Sends an interactive message with a native flow button using the WhatsApp Business Account connected to this workspace.
             </p>
 
             <label style={{ display: "block", fontSize: 12, fontWeight: 700, color: "#475569", marginBottom: 6 }}>

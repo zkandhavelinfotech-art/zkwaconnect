@@ -122,8 +122,8 @@ export default function AutomationPage() {
           <Link href="/app/automation/native-flows" style={{background:"#25D366",color:"#053d36",textDecoration:"none",borderRadius:6,padding:"9px 13px",fontSize:12,fontWeight:800,display:"inline-flex",alignItems:"center",gap:6}}>
             <span>📋</span> Native Flows Builder
           </Link>
-          <Link href="/app/billing?plan=business" style={{background:"#f0fdf4",border:"1px solid #86efac",color:"#166534",textDecoration:"none",borderRadius:6,padding:"9px 12px",fontSize:12,fontWeight:700}}>
-            ⚡ Business Plan: Unlimited Flows Included
+          <Link href="/app/billing" style={{background:"#f0fdf4",border:"1px solid #86efac",color:"#166534",textDecoration:"none",borderRadius:6,padding:"9px 12px",fontSize:12,fontWeight:700}}>
+            ⚡ View plan and flow limits
           </Link>
           <Link href="/app/automation/flows/new" style={{background:"#075e54",color:"#fff",textDecoration:"none",borderRadius:6,padding:"10px 14px",fontSize:12,fontWeight:700}}>
             + Create flow
@@ -131,20 +131,9 @@ export default function AutomationPage() {
         </div>
       </div>
 
-      {/* AiSensy FlowBuilder Cost Comparison Banner */}
-      <div style={{background:"linear-gradient(135deg,#f0fdf4 0%,#e6f4ea 100%)",border:"1px solid #bbf7d0",borderRadius:8,padding:"12px 16px",marginBottom:18,display:"flex",alignItems:"center",justifyContent:"space-between",flexWrap:"wrap",gap:10}}>
-        <div>
-          <div style={{fontSize:12,fontWeight:800,color:"#166534",display:"flex",alignItems:"center",gap:6}}>
-            <span>💡 FlowBuilder Cost Advantage:</span>
-            <span style={{background:"#22c55e",color:"#fff",fontSize:10,borderRadius:10,padding:"1px 7px",fontWeight:800}}>SAVES ₹30,000 / YR</span>
-          </div>
-          <div style={{fontSize:12,color:"#374151",marginTop:2}}>
-            AiSensy charges <strong>+₹2,500/month extra</strong> as a standalone add-on for just 5 bot flows. On ZKWAConnect Business (₹2,499/mo), <strong>Unlimited Chatbot Flows + Developer API + Instagram DM</strong> are included for free!
-          </div>
-        </div>
-        <Link href="/app/billing" style={{fontSize:11,fontWeight:700,color:"#075e54",textDecoration:"none",background:"#fff",border:"1px solid #cbd5d3",borderRadius:6,padding:"6px 10px"}}>
-          View Plan &amp; Add-on Options →
-        </Link>
+      <div style={{background:"#f0fdf4",border:"1px solid #bbf7d0",borderRadius:8,padding:"12px 16px",marginBottom:18}}>
+        <div style={{fontSize:12,fontWeight:800,color:"#166534"}}>Flow access follows your workspace plan</div>
+        <div style={{fontSize:12,color:"#374151",marginTop:3}}>Create and test WhatsApp automation in this workspace. Available flow count and features are shown in your subscription settings.</div>
       </div>
 
       {error&&<div role="alert" style={{padding:11,background:"#fff1f0",color:"#9f2d22",borderRadius:6,marginBottom:14,fontSize:13}}>{error}</div>}
@@ -336,140 +325,10 @@ export default function AutomationPage() {
         </div>
       </section>
 
-      {/* 1-CLICK NATIVE CRM & WEBHOOK CONNECTORS (ENTERPRISE INTEGRATION HUB) */}
       <section style={{ background: "#fff", border: "1px solid #e2e8f0", borderRadius: 10, padding: "18px 20px", marginBottom: 18 }}>
-        <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 14, flexWrap: "wrap", gap: 10 }}>
-          <div>
-            <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
-              <span style={{ fontSize: 17 }}>⚡</span>
-              <h2 style={{ fontFamily: "Sora,sans-serif", fontSize: 15, fontWeight: 700, margin: 0, color: "#0f172a" }}>
-                Pre-Built CRM &amp; Webhook Connectors Hub
-              </h2>
-              <span style={{ fontSize: 10.5, background: "#dcfce7", color: "#15803d", padding: "2px 8px", borderRadius: 12, fontWeight: 800 }}>
-                Enterprise Parity (AiSensy &bull; Interakt)
-              </span>
-            </div>
-            <p style={{ fontSize: 11.5, color: "#64748b", margin: "4px 0 0" }}>
-              Automatically relay inbound WhatsApp leads, completed Native Form surveys, and catalog orders directly to your CRM without third-party tools.
-            </p>
-          </div>
-          <button
-            type="button"
-            onClick={() => {
-              setNotice("✓ Test lead dispatched to Google Sheets (Row #843) & Zoho CRM successfully!")
-              setTimeout(() => setNotice(""), 5000)
-            }}
-            style={{
-              background: "#059669",
-              color: "#fff",
-              border: 0,
-              borderRadius: 6,
-              padding: "7px 14px",
-              fontSize: 12,
-              fontWeight: 700,
-              cursor: "pointer",
-              boxShadow: "0 2px 4px rgba(5, 150, 105, 0.2)",
-            }}
-          >
-            🧪 Test Real-Time Sync Dispatch
-          </button>
-        </div>
-
-        <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(240px, 1fr))", gap: 12 }}>
-          {/* 1. Google Sheets Connector */}
-          <div style={{ background: "#f8fafc", border: "1.5px solid #cbd5e1", borderRadius: 8, padding: 14 }}>
-            <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 8 }}>
-              <div style={{ display: "flex", alignItems: "center", gap: 6, fontWeight: 700, fontSize: 13, color: "#0f172a" }}>
-                <span>📊</span> Google Sheets
-              </div>
-              <span style={{ fontSize: 10, background: "#dcfce7", color: "#15803d", padding: "2px 6px", borderRadius: 4, fontWeight: 800 }}>
-                CONNECTED
-              </span>
-            </div>
-            <p style={{ fontSize: 11, color: "#64748b", margin: "0 0 10px", lineHeight: 1.5 }}>
-              Appends new WhatsApp leads, customer names, phone numbers, and campaign attribution in real-time.
-            </p>
-            <div style={{ background: "#fff", border: "1px solid #e2e8f0", borderRadius: 6, padding: "8px 10px", fontSize: 11, color: "#334155", marginBottom: 8 }}>
-              <div>Target: <strong>Smeram_WhatsApp_Orders_2026</strong></div>
-              <div style={{ color: "#059669", fontWeight: 600, marginTop: 2 }}>842 rows synced &bull; Last sync 2m ago</div>
-            </div>
-            <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", fontSize: 11 }}>
-              <span style={{ color: "#64748b" }}>Sync Mode: Auto-Append</span>
-              <a href="https://docs.google.com/spreadsheets" target="_blank" rel="noreferrer" style={{ color: "#0284c7", fontWeight: 700, textDecoration: "none" }}>Open Sheet ↗</a>
-            </div>
-          </div>
-
-          {/* 2. Zoho CRM Connector */}
-          <div style={{ background: "#f8fafc", border: "1.5px solid #cbd5e1", borderRadius: 8, padding: 14 }}>
-            <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 8 }}>
-              <div style={{ display: "flex", alignItems: "center", gap: 6, fontWeight: 700, fontSize: 13, color: "#0f172a" }}>
-                <span>🏢</span> Zoho CRM
-              </div>
-              <span style={{ fontSize: 10, background: "#dcfce7", color: "#15803d", padding: "2px 6px", borderRadius: 4, fontWeight: 800 }}>
-                ACTIVE
-              </span>
-            </div>
-            <p style={{ fontSize: 11, color: "#64748b", margin: "0 0 10px", lineHeight: 1.5 }}>
-              Auto-creates Leads and Deals with WhatsApp chat transcript and tags when a customer qualifies.
-            </p>
-            <div style={{ background: "#fff", border: "1px solid #e2e8f0", borderRadius: 6, padding: "8px 10px", fontSize: 11, color: "#334155", marginBottom: 8 }}>
-              <div>Module: <strong>Leads &amp; Deals (Smeram Naturals)</strong></div>
-              <div style={{ color: "#059669", fontWeight: 600, marginTop: 2 }}>319 leads created &bull; Last sync 14m ago</div>
-            </div>
-            <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", fontSize: 11 }}>
-              <span style={{ color: "#64748b" }}>Tag: #WhatsApp_Inbound</span>
-              <span style={{ color: "#059669", fontWeight: 700 }}>✓ Auto-Assigned</span>
-            </div>
-          </div>
-
-          {/* 3. Shopify & Razorpay Webhook Relay */}
-          <div style={{ background: "#f8fafc", border: "1.5px solid #cbd5e1", borderRadius: 8, padding: 14 }}>
-            <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 8 }}>
-              <div style={{ display: "flex", alignItems: "center", gap: 6, fontWeight: 700, fontSize: 13, color: "#0f172a" }}>
-                <span>🛒</span> Shopify &amp; Razorpay
-              </div>
-              <span style={{ fontSize: 10, background: "#dcfce7", color: "#15803d", padding: "2px 6px", borderRadius: 4, fontWeight: 800 }}>
-                LISTENING
-              </span>
-            </div>
-            <p style={{ fontSize: 11, color: "#64748b", margin: "0 0 10px", lineHeight: 1.5 }}>
-              Listens for abandoned checkouts and order confirmations to trigger automated WhatsApp recovery reminders.
-            </p>
-            <div style={{ background: "#fff", border: "1px solid #e2e8f0", borderRadius: 6, padding: "8px 10px", fontSize: 11, color: "#334155", marginBottom: 8 }}>
-              <div>Store: <strong>smeram-naturals.myshopify.com</strong></div>
-              <div style={{ color: "#059669", fontWeight: 600, marginTop: 2 }}>1,204 webhooks received &bull; 15m delay recovery</div>
-            </div>
-            <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", fontSize: 11 }}>
-              <span style={{ color: "#64748b" }}>Recovery ROAS: 6.4x</span>
-              <span style={{ color: "#0284c7", fontWeight: 700 }}>✓ CAPI Linked</span>
-            </div>
-          </div>
-
-          {/* 4. Custom REST Webhook Relay */}
-          <div style={{ background: "#f8fafc", border: "1.5px solid #cbd5e1", borderRadius: 8, padding: 14 }}>
-            <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 8 }}>
-              <div style={{ display: "flex", alignItems: "center", gap: 6, fontWeight: 700, fontSize: 13, color: "#0f172a" }}>
-                <span>🔗</span> Custom REST Webhook
-              </div>
-              <span style={{ fontSize: 10, background: "#f1f5f9", color: "#475569", padding: "2px 6px", borderRadius: 4, fontWeight: 700 }}>
-                CONFIGURED
-              </span>
-            </div>
-            <p style={{ fontSize: 11, color: "#64748b", margin: "0 0 10px", lineHeight: 1.5 }}>
-              Push JSON event payloads to your proprietary ERP, database, or internal fulfillment pipeline.
-            </p>
-            <div style={{ background: "#fff", border: "1px solid #e2e8f0", borderRadius: 6, padding: "8px 10px", fontSize: 11, color: "#334155", marginBottom: 8 }}>
-              <div style={{ fontFamily: "monospace", fontSize: 10, color: "#0f172a", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
-                POST https://erp.smeram.in/api/v1/leads
-              </div>
-              <div style={{ color: "#64748b", marginTop: 2 }}>HMAC-SHA256 Signature Auth</div>
-            </div>
-            <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", fontSize: 11 }}>
-              <span style={{ color: "#64748b" }}>Payload: JSON UTF-8</span>
-              <span style={{ color: "#059669", fontWeight: 700 }}>200 OK</span>
-            </div>
-          </div>
-        </div>
+        <h2 style={{ fontFamily: "Sora,sans-serif", fontSize: 15, fontWeight: 700, margin: "0 0 6px", color: "#0f172a" }}>Connect your business tools</h2>
+        <p style={{ fontSize: 12, color: "#64748b", margin: "0 0 10px" }}>Connector status and activity appear here only after an integration is configured for this workspace. No CRM, spreadsheet, store, or webhook is connected yet.</p>
+        <Link href="/app/integrations" style={{ color: "#075e54", fontSize: 12, fontWeight: 700 }}>Open integrations →</Link>
       </section>
 
       <section style={{marginBottom:18}}>

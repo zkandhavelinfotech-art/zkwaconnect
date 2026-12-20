@@ -4,6 +4,7 @@ import { prisma } from "@/lib/db/prisma"
 import { decryptMetaToken } from "@/lib/meta/token"
 import { metaGraph } from "@/lib/meta/graph"
 import { googleAdsRequest, refreshGoogleAdsToken } from "@/lib/google-ads/api"
+import { getWhatsAppOnboardingChecklist } from "@/lib/onboarding/checklist"
 
 export const dynamic = "force-dynamic"
 export const runtime = "nodejs"
@@ -15,10 +16,11 @@ const health = (status: Health["status"], detail: string, lastSuccessfulSyncAt?:
 export async function GET() {
   try {
     const { organizationId } = await requireMember()
-    const [meta, wabas, google] = await Promise.all([
+    const [meta, wabas, google, onboardingChecklist] = await Promise.all([
       prisma.metaConnection.findFirst({ where: { organizationId }, orderBy: { updatedAt: "desc" }, select: { status: true, accessTokenEncrypted: true, tokenExpiresAt: true, lastSyncedAt: true } }),
       prisma.waba.findMany({ where: { organizationId }, select: { status: true, lastSuccessfulSyncAt: true, phoneNumbers: { select: { phoneNumberId: true, status: true, verificationStatus: true } } } }),
       prisma.googleAdsConnection.findUnique({ where: { organizationId }, select: { status: true, customerIds: true, lastSuccessfulSyncAt: true } }),
+      getWhatsAppOnboardingChecklist(organizationId),
     ])
 
     const [metaHealth, whatsappHealth, googleHealth] = await Promise.all([
@@ -68,7 +70,7 @@ export async function GET() {
         }
       })(),
     ])
-    return NextResponse.json({ checkedAt: checkedAt(), connections: { meta: metaHealth, whatsapp: whatsappHealth, googleAds: googleHealth } }, { headers: { "Cache-Control": "no-store" } })
+    return NextResponse.json({ checkedAt: checkedAt(), connections: { meta: metaHealth, whatsapp: whatsappHealth, googleAds: googleHealth }, onboardingChecklist }, { headers: { "Cache-Control": "no-store" } })
   } catch (error) {
     return NextResponse.json({ error: error instanceof Error ? error.message : "Could not check integrations." }, { status: (error as { status?: number }).status || 400 })
   }

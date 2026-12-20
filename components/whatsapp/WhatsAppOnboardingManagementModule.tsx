@@ -46,6 +46,7 @@ type OnboardingState = {
     metaAuthorization: "Verified" | "Not connected" | "Invalid"
     metaAuthorizationDetail: string
     metaAssetAccessVerified: boolean
+    metaPortfolioAccessVerified: boolean
     wabaAccessDetail: string
     webhook: string
     webhookSubscribed: boolean
@@ -66,6 +67,11 @@ type OnboardingState = {
     instagramAccountsCount: number
     hasPagesConnected: boolean
     facebookPagesCount?: number
+  }
+  onboardingChecklist?: {
+    stages: { key: string; title: string; detail: string; status: "verified" | "failed" | "pending" | "not-started" }[]
+    verifiedCount: number
+    summaryStatus: "green" | "red" | "orange"
   }
 }
 
@@ -1006,22 +1012,10 @@ export function WhatsAppOnboardingManagementModule() {
   const wabaAccessVerified = Boolean(data?.health.metaAssetAccessVerified)
   const webhookSubscribed = Boolean(data?.health.webhookSubscribed)
   const webhookDeliveryVerified = Boolean(data?.health.webhookDeliveryVerified)
-  const pagesConnected = Boolean(data?.metaAssets?.hasPagesConnected)
   const liveSetupVerified = metaAuthorized && wabaAccessVerified
-  const onboardingStages = [
-    { verified: metaAuthorized, started: data?.health.metaAuthorization !== "Not connected" },
-    { verified: Boolean(data?.primaryAccount?.businessId && wabaAccessVerified), started: Boolean(data?.primaryAccount?.businessId) },
-    { verified: Boolean(data?.primaryAccount?.wabaId && wabaAccessVerified), started: Boolean(data?.primaryAccount?.wabaId) },
-    { verified: Boolean(data?.health.phoneVerificationVerified), started: Boolean(phone) },
-    { verified: Boolean(data?.health.phoneRegistrationVerified), started: Boolean(phone) },
-    { verified: wabaAccessVerified, started: Boolean(data?.primaryAccount?.wabaId) },
-    { verified: Boolean(data?.primaryAccount?.wabaId && wabaAccessVerified), started: Boolean(data?.primaryAccount?.wabaId) },
-    { verified: Boolean(data?.health.phoneRegistrationVerified && wabaAccessVerified), started: Boolean(phone) },
-    { verified: pagesConnected, started: Boolean(data?.metaAssets?.facebookPagesCount || data?.metaAssets?.instagramAccountsCount) },
-  ].map(stage => ({ ...stage, status: stage.verified ? "verified" as const : stage.started ? "needs-attention" as const : "not-started" as const }))
-  const onboardingStepsComplete = onboardingStages.filter(stage => stage.verified).length
-  const hasUnverifiedStartedStage = onboardingStages.some(stage => stage.status === "needs-attention")
-  const summaryColor = onboardingStepsComplete === 9 ? "green" : hasUnverifiedStartedStage ? "red" : "orange"
+  const onboardingStages = data?.onboardingChecklist?.stages || []
+  const onboardingStepsComplete = data?.onboardingChecklist?.verifiedCount || 0
+  const summaryColor = data?.onboardingChecklist?.summaryStatus || "orange"
 
   return (
     <div style={{ display: "grid", gap: 16 }}>
@@ -1386,86 +1380,50 @@ export function WhatsAppOnboardingManagementModule() {
                 <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 12, flexWrap: "wrap", gap: 8 }}>
                   <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
                     <div style={{ fontSize: 12, fontWeight: 800, color: "#334155", textTransform: "uppercase", letterSpacing: "0.05em" }}>
-                      9-Stage Onboarding Stepper Status
+                      WhatsApp onboarding evidence
                     </div>
                     <span style={{ fontSize: 10, fontWeight: 800, background: summaryColor === "green" ? "#dcfce7" : summaryColor === "red" ? "#fef2f2" : "#fff7ed", color: summaryColor === "green" ? "#166534" : summaryColor === "red" ? "#b91c1c" : "#c2410c", padding: "2px 8px", borderRadius: 10, border: `1px solid ${summaryColor === "green" ? "#86efac" : summaryColor === "red" ? "#fca5a5" : "#fdba74"}` }}>
                       {onboardingStepsComplete}/9 STAGES VERIFIED
                     </span>
                   </div>
                   <div style={{ fontSize: 11, color: "#64748b" }}>
-                    Full End-to-End Meta Graph API v25.0 Gateway Lifecycle
+                      Ads and Instagram setup are optional and tracked separately.
                   </div>
                 </div>
 
                 <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(180px, 1fr))", gap: 10 }}>
-                  <StepItem
-                    stepNumber={1}
-                    status={onboardingStages[0].status}
-                    title="Meta Authorization"
-                    subtitle={metaAuthorized ? "Meta accepted the saved authorization" : data?.health.metaAuthorizationDetail || "Connect and verify Meta"}
-                  />
-                  <StepItem
-                    stepNumber={2}
-                    status={onboardingStages[1].status}
-                    title="Business Portfolio"
-                    subtitle={data?.primaryAccount?.businessId ? wabaAccessVerified ? `Portfolio ${data.primaryAccount.businessId} verified` : `Portfolio ${data.primaryAccount.businessId} selected; access not verified` : "Select a Business Portfolio"}
-                  />
-                  <StepItem
-                    stepNumber={3}
-                    status={onboardingStages[2].status}
-                    title="WABA Created"
-                    subtitle={data?.primaryAccount?.wabaId ? `WABA: ${data.primaryAccount.wabaId}` : "Container Provisioned"}
-                  />
-                  <StepItem
-                    stepNumber={4}
-                    status={onboardingStages[3].status}
-                    title="Phone Verified"
-                    subtitle={data?.health.phoneVerificationVerified ? "Meta confirms the phone number is verified" : "Phone verification is not confirmed by Meta"}
-                  />
-                  <StepItem
-                    stepNumber={5}
-                    status={onboardingStages[4].status}
-                    title="Number Registered"
-                    subtitle={data?.health.phoneRegistrationVerified ? "Meta confirms the number is registered" : "Number registration is not confirmed by Meta"}
-                  />
-                  <StepItem
-                    stepNumber={6}
-                    status={onboardingStages[5].status}
-                    title="API Access"
-                    subtitle={wabaAccessVerified ? webhookDeliveryVerified ? "WABA access verified; webhook receiving events" : webhookSubscribed ? "WABA access verified; webhook subscribed, delivery not yet observed" : "WABA access verified; webhook not subscribed" : data?.health.wabaAccessDetail || "Meta access to this WABA is not verified"}
-                  />
-                  <StepItem
-                    stepNumber={7}
-                    status={onboardingStages[6].status}
-                    title="Whatsapp Account"
-                    subtitle={data?.primaryAccount?.name ? `${data.primaryAccount.name} (${data.primaryAccount.currency || "INR"})` : "WABA Profile Synchronized"}
-                    onClick={() => setActiveTab("profile")}
-                  />
-                  <StepItem
-                    stepNumber={8}
-                    status={onboardingStages[7].status}
-                    title="Message Accounts"
-                    subtitle={`${data?.health.messagingLimit || "TIER_250"} • ${data?.accounts?.reduce((acc, a) => acc + (a.phoneNumbers?.length || 0), 0) || 1} Channel(s)`}
-                    onClick={() => setActiveTab("test")}
-                  />
-                  <StepItem
-                    stepNumber={9}
-                    status={onboardingStages[8].status}
-                    title="Facebook & Instagram Assets"
-                    subtitle={pagesConnected ? `${data?.metaAssets?.instagramAccountsCount || 0} connected Instagram account(s)` : "No connected Facebook Page or Instagram account recorded"}
-                    href="/app/meta-account"
-                  />
+                  {onboardingStages.map((stage, index) => {
+                    const hrefByStage: Record<string, string> = {
+                      business_profile: "/app/settings",
+                      meta_authorization: "/app/meta-account",
+                      business_portfolio: "/app/meta-account",
+                      waba_access: "/onboarding",
+                      phone_verification: "/onboarding",
+                      phone_registration: "/onboarding",
+                      approved_template: "/app/templates",
+                      webhook_inbound: "/app/settings",
+                    }
+                    return <StepItem
+                      key={stage.key}
+                      stepNumber={index + 1}
+                      status={stage.status}
+                      title={stage.title}
+                      subtitle={stage.detail}
+                      href={hrefByStage[stage.key]}
+                      onClick={stage.key === "test_message_delivery" ? () => setActiveTab("test") : undefined}
+                    />
+                  })}
                 </div>
               </div>
 
-              {/* STAGES 7, 8, 9 DEEP INTEGRATION QUICK-ACCESS */}
+              {/* WhatsApp account tools and optional Meta assets */}
               <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(280px, 1fr))", gap: 12 }}>
-                {/* 7. WhatsApp Account Overview Card */}
+                {/* WhatsApp Account Overview Card */}
                 <div style={{ background: "#ffffff", border: "1px solid #e2e8f0", borderRadius: 10, padding: "14px 16px", display: "flex", justifyContent: "space-between", alignItems: "center" }}>
                   <div>
                     <div style={{ display: "flex", alignItems: "center", gap: 6 }}>
                       <span style={{ fontSize: 16 }}>💼</span>
-                      <strong style={{ fontSize: 12.5, color: "#0f172a" }}>7. WhatsApp Business Account</strong>
+                      <strong style={{ fontSize: 12.5, color: "#0f172a" }}>WhatsApp Business Account</strong>
                       <span style={{ fontSize: 9.5, fontWeight: 800, background: "#dcfce7", color: "#166534", padding: "1px 6px", borderRadius: 4 }}>
                         {data?.primaryAccount?.status || "CONNECTED"}
                       </span>
@@ -1483,12 +1441,12 @@ export function WhatsAppOnboardingManagementModule() {
                   </button>
                 </div>
 
-                {/* 8. Message Accounts & Outbound Channels Card */}
+                {/* Message Accounts & Outbound Channels Card */}
                 <div style={{ background: "#ffffff", border: "1px solid #e2e8f0", borderRadius: 10, padding: "14px 16px", display: "flex", justifyContent: "space-between", alignItems: "center" }}>
                   <div>
                     <div style={{ display: "flex", alignItems: "center", gap: 6 }}>
                       <span style={{ fontSize: 16 }}>💬</span>
-                      <strong style={{ fontSize: 12.5, color: "#0f172a" }}>8. Message Accounts &amp; Channels</strong>
+                      <strong style={{ fontSize: 12.5, color: "#0f172a" }}>Message Accounts &amp; Channels</strong>
                       <span style={{ fontSize: 9.5, fontWeight: 800, background: "#dbeafe", color: "#1e40af", padding: "1px 6px", borderRadius: 4 }}>
                         {data?.health.messagingLimit || "TIER_250"}
                       </span>
@@ -1506,12 +1464,12 @@ export function WhatsAppOnboardingManagementModule() {
                   </button>
                 </div>
 
-                {/* 9. Facebook & Instagram Pages Card */}
+                {/* Optional Facebook & Instagram Pages Card */}
                 <div style={{ background: "#ffffff", border: "1px solid #e2e8f0", borderRadius: 10, padding: "14px 16px", display: "flex", justifyContent: "space-between", alignItems: "center" }}>
                   <div>
                     <div style={{ display: "flex", alignItems: "center", gap: 6 }}>
                       <span style={{ fontSize: 16 }}>🌐</span>
-                      <strong style={{ fontSize: 12.5, color: "#0f172a" }}>9. Facebook &amp; Instagram Pages</strong>
+                      <strong style={{ fontSize: 12.5, color: "#0f172a" }}>Optional Facebook &amp; Instagram Pages</strong>
                       <span style={{ fontSize: 9.5, fontWeight: 800, background: "#f3e8ff", color: "#6b21a8", padding: "1px 6px", borderRadius: 4 }}>
                         OMNICHANNEL
                       </span>
@@ -3804,7 +3762,7 @@ function StepItem({
   href,
   onClick,
 }: {
-  status: "verified" | "not-started" | "needs-attention"
+  status: "verified" | "not-started" | "failed" | "pending"
   title: string
   subtitle: string
   stepNumber?: number
@@ -3816,7 +3774,9 @@ function StepItem({
     ? { background: "#f0fdf4", border: "#86efac", accent: "#16a34a", text: "#166534", subtitle: "#166534", label: "Verified" }
     : status === "not-started"
       ? { background: "#fff7ed", border: "#fdba74", accent: "#f97316", text: "#c2410c", subtitle: "#9a3412", label: "Not started" }
-      : { background: "#fef2f2", border: "#fca5a5", accent: "#dc2626", text: "#b91c1c", subtitle: "#991b1b", label: "Needs attention" }
+      : status === "pending"
+        ? { background: "#fff7ed", border: "#fdba74", accent: "#f97316", text: "#c2410c", subtitle: "#9a3412", label: "Awaiting evidence" }
+      : { background: "#fef2f2", border: "#fca5a5", accent: "#dc2626", text: "#b91c1c", subtitle: "#991b1b", label: "Failed" }
   const content = (
     <div
       onClick={onClick}

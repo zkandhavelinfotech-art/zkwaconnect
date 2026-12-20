@@ -78,69 +78,12 @@ export function IceBreakers() {
             <div style={{ fontSize: 10.5, color: "#64748b", marginTop: 8 }}>Choose a set, then select “Save to WhatsApp”. The active welcome workflow handles the service or job seeker intake.</div>
           </div>}
 
-          {/* Multi-Lingual Language Selector & 1-Click Smeram Starters */}
           <div style={{ background: "#f8fafc", border: "1.5px solid #cbd5e1", borderRadius: 8, padding: 12, marginBottom: 14 }}>
-            <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 8, flexWrap: "wrap", gap: 6 }}>
-              <div style={{ fontSize: 12, fontWeight: 700, color: "#0f172a", display: "flex", alignItems: "center", gap: 6 }}>
-                <span>🌐</span> Multi-Lingual Regional Starters (India D2C)
-              </div>
-              <span style={{ fontSize: 10, background: "#dcfce7", color: "#15803d", padding: "2px 6px", borderRadius: 4, fontWeight: 800 }}>
-                Meta Auto-Locale Routing
-              </span>
-            </div>
-            <div style={{ display: "flex", gap: 6, marginBottom: 10 }}>
-              <button
-                type="button"
-                onClick={() => {
-                  update({
-                    prompts: [
-                      "🧴 View Hair Oil Price & Offers",
-                      "🌿 What are the 18 Ayurvedic Herbs?",
-                      "📦 Track My Order",
-                      "💬 Chat with Ayurveda Specialist",
-                    ]
-                  })
-                }}
-                style={{ ...small, fontWeight: 700, background: "#ecfdf5", color: "#047857", border: "1px solid #10b981" }}
-              >
-                🇬🇧 English (Default)
-              </button>
-              <button
-                type="button"
-                onClick={() => {
-                  update({
-                    prompts: [
-                      "🧴 हेयर ऑयल की कीमत और ऑफर्स देखें",
-                      "🌿 18 आयुर्वेदिक जड़ी-बूटियों के फायदे",
-                      "📦 मेरा ऑर्डर ट्रैक करें",
-                      "💬 आयुर्वेदिक विशेषज्ञ से बात करें",
-                    ]
-                  })
-                }}
-                style={{ ...small, fontWeight: 700, background: "#fff", color: "#334155" }}
-              >
-                🇮🇳 हिंदी (Hindi)
-              </button>
-              <button
-                type="button"
-                onClick={() => {
-                  update({
-                    prompts: [
-                      "🧴 ஹேர் ஆயில் விலை & சலுகைகள்",
-                      "🌿 18 மூலிகைகளின் நன்மைகள்",
-                      "📦 எனது ஆர்டரைக் கண்காணிக்கவும்",
-                      "💬 ஆயுர்வேத மருத்துவரிடம் பேசவும்",
-                    ]
-                  })
-                }}
-                style={{ ...small, fontWeight: 700, background: "#fff", color: "#334155" }}
-              >
-                🇮🇳 தமிழ் (Tamil)
-              </button>
-            </div>
-            <div style={{ fontSize: 10.5, color: "#64748b" }}>
-              WhatsApp automatically renders matching localized icebreakers based on the customer&apos;s phone system language.
-            </div>
+            <div style={{ fontSize: 12, fontWeight: 700, color: "#0f172a", marginBottom: 6 }}>General business starter prompts</div>
+            <p style={{ fontSize: 11, color: "#64748b", margin: "0 0 8px" }}>This fills example prompts in the selected workspace. It does not detect a customer&apos;s language automatically.</p>
+            <button type="button" onClick={() => update({ prompts: ["View our products or services", "Ask about pricing", "Check my order or request", "Talk to our team"] })} style={{ ...small, fontWeight: 700, background: "#ecfdf5", color: "#047857", border: "1px solid #10b981" }}>
+              Use general business examples
+            </button>
           </div>
 
           <div style={{ fontSize: 12, fontWeight: 700, color: "#526763", marginBottom: 6 }}>Ice breakers (up to 4)</div>

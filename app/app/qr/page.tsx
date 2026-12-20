@@ -25,7 +25,7 @@ type QrCampaign = {
 
 const PRESET_COLORS = [
   { name: "WhatsApp Green", color: "#075e54" },
-  { name: "Smeram Forest", color: "#183633" },
+  { name: "Deep Green", color: "#183633" },
   { name: "Midnight Slate", color: "#0f172a" },
   { name: "Ayurvedic Amber", color: "#d97706" },
   { name: "Royal Blue", color: "#1d4ed8" },
@@ -69,13 +69,13 @@ export default function QrGeneratorPage() {
   const [notice, setNotice] = useState("")
 
   // Form State
-  const [name, setName] = useState("Smeram Scalp Oil Box Packaging")
+  const [name, setName] = useState("")
   const [phoneNumber, setPhoneNumber] = useState("")
-  const [prefilledText, setPrefilledText] = useState("Hi Smeram, I scanned the product packaging QR! I'd like to consult with an Ayurvedic specialist.")
-  const [utmSource, setUtmSource] = useState("packaging")
-  const [utmMedium, setUtmMedium] = useState("offline_print")
-  const [utmCampaign, setUtmCampaign] = useState("scalp_oil_launch")
-  const [utmContent, setUtmContent] = useState("box_rear_panel")
+  const [prefilledText, setPrefilledText] = useState("")
+  const [utmSource, setUtmSource] = useState("")
+  const [utmMedium, setUtmMedium] = useState("")
+  const [utmCampaign, setUtmCampaign] = useState("")
+  const [utmContent, setUtmContent] = useState("")
   const [brandColor, setBrandColor] = useState("#075e54")
   const [withLogo, setWithLogo] = useState(true)
 
@@ -277,7 +277,7 @@ export default function QrGeneratorPage() {
                 rows={3}
                 value={prefilledText}
                 onChange={e => setPrefilledText(e.target.value)}
-                placeholder="Hi Smeram, I scanned the QR code on the packaging..."
+                placeholder="e.g. Hi, I scanned your QR code and would like more information."
                 style={{ ...input, fontFamily: "inherit", resize: "vertical" }}
               />
             </div>

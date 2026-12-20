@@ -40,10 +40,14 @@ export async function GET() {
     }
     const testMinutes = [...firstTestDelivery].flatMap(([id, at]) => { const org = orgById.get(id); return org ? [Math.max(0, Math.round((at.getTime() - org.createdAt.getTime()) / 60_000))] : [] })
     const firstQualified = new Map<string, Date>()
-    for (const event of qualifiedEvents) if (!firstQualified.has(event.organizationId)) firstQualified.set(event.organizationId, event.createdAt)
+    for (const event of qualifiedEvents) if (event.organizationId && !firstQualified.has(event.organizationId)) firstQualified.set(event.organizationId, event.createdAt)
     const qualifiedMinutes = [...firstQualified].flatMap(([id, at]) => { const org = orgById.get(id); return org ? [Math.max(0, Math.round((at.getTime() - org.createdAt.getTime()) / 60_000))] : [] })
-    const attributedConversations = new Set(referrals.flatMap(referral => referral.conversationId ? [referral.conversationId] : []))
-    const attributedAds = new Set(referrals.flatMap(referral => referral.sourceId ? [referral.sourceId] : []))
+    const attributedConversations = new Set<string>()
+    const attributedAds = new Set<string>()
+    for (const referral of referrals) {
+      if (referral.conversationId) attributedConversations.add(referral.conversationId)
+      if (referral.sourceId) attributedAds.add(referral.sourceId)
+    }
     const acquisition = new Map<string, number>()
     for (const event of signupEvents) {
       const metadata = object(event.metadata), source = String(object(metadata.acquisition).utm_source || "Unattributed")

@@ -1023,7 +1023,7 @@ export default function MetaAdsPage() {
                 </span>
                 <span style={{ background: "rgba(16, 185, 129, 0.2)", border: "1px solid #34d399", color: "#6ee7b7", fontSize: 10.5, padding: "2px 8px", borderRadius: 12, fontWeight: 800, display: "inline-flex", alignItems: "center", gap: 4 }}>
                   <span style={{ width: 6, height: 6, borderRadius: "50%", background: "#34d399", display: "inline-block" }}></span>
-                  CAPI Live Matching (ctwa_clid)
+                  CTWA attribution (when referral data is available)
                 </span>
               </div>
               <p style={{ margin: "5px 0 0", fontSize: 12, color: "#d1fae5", maxWidth: 650, lineHeight: 1.5 }}>
@@ -1120,7 +1120,7 @@ export default function MetaAdsPage() {
             /* LIVE CAMPAIGNS VIEW */
             campaigns.length ? <div style={{ overflowX: "auto" }}><table style={{ width: "100%", minWidth: 1160, borderCollapse: "collapse", fontSize: 12, textAlign: "left" }}>
               <thead style={{ background: "#f7faf9", color: "#647b77" }}><tr>
-                {[["Campaign", 180], ["Type", 75], ["Delivery", 95], ["Schedule", 140], ["Reach", 75], ["Impressions", 85], ["Clicks", 65], ["Spend", 80], ["ROAS (CAPI)", 130], ["Actions", 280]].map(([label, width]) =>
+                {[["Campaign", 180], ["Type", 75], ["Delivery", 95], ["Schedule", 140], ["Reach", 75], ["Impressions", 85], ["Clicks", 65], ["Spend", 80], ["Attributed ROAS", 130], ["Actions", 280]].map(([label, width]) =>
                   <th key={label as string} style={{ width: width as number, padding: "11px 12px", fontWeight: 600 }}>{label}</th>)}
               </tr></thead>
               <tbody>{campaigns.map(campaign => <tr key={campaign.id} style={{ borderTop: "1px solid #edf1f0" }}>
@@ -1671,7 +1671,7 @@ export default function MetaAdsPage() {
 
                     {/* Meta Account Sync Information Banner */}
                     <div style={{ background: "#f0fdf4", border: "1px solid #86efac", borderRadius: 10, padding: "12px 16px", fontSize: 12, color: "#166534" }}>
-                      <div style={{ fontWeight: 700, marginBottom: 4 }}>⚡ Synced with Meta Ad Account ({profile?.id || "act_1188979787029754"})</div>
+                  <div style={{ fontWeight: 700, marginBottom: 4 }}>⚡ {profile?.id ? `Connected Meta Ad Account (${profile.id})` : "No Meta ad account confirmed"}</div>
                       <div>Available Account Balance: <strong>{profile?.funding_source_details?.display_string || formatMetaMoney(profile?.balance, profile?.currency)}</strong></div>
                     </div>
                   </div>
@@ -2411,7 +2411,7 @@ export default function MetaAdsPage() {
             <div style={{ display: "flex", borderBottom: "1px solid #e2e8f0", padding: "0 24px", background: "#f8fafc", gap: 4 }}>
               {[
                 { id: "overview", label: "📊 Ad Reach & Performance" },
-                { id: "roas", label: `📈 Closed-Loop ROAS (${selectedAnalyticsCampaign.roas?.display || "5.2x"})` },
+                { id: "roas", label: `📈 Closed-Loop ROAS (${selectedAnalyticsCampaign.roas?.display || "—"})` },
                 { id: "automation", label: "🤖 CTWA WhatsApp Bot & Flows" },
               ].map(tab => (
                 <button
@@ -2568,9 +2568,9 @@ export default function MetaAdsPage() {
                     <div>
                       <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
                         <span style={{ fontSize: 18 }}>📈</span>
-                        <span style={{ fontSize: 14, fontWeight: 800, color: "#a7f3d0" }}>Closed-Loop ROAS: {selectedAnalyticsCampaign.roas?.display || "5.2x"}</span>
+                        <span style={{ fontSize: 14, fontWeight: 800, color: "#a7f3d0" }}>Closed-Loop ROAS: {selectedAnalyticsCampaign.roas?.display || "—"}</span>
                         <span style={{ background: "rgba(16, 185, 129, 0.2)", border: "1px solid #34d399", color: "#6ee7b7", fontSize: 10, padding: "1px 6px", borderRadius: 10, fontWeight: 800 }}>
-                          ⚡ CAPI Live Synced
+                          Attribution data when available
                         </span>
                       </div>
                       <div style={{ fontSize: 12, color: "#d1fae5", marginTop: 4 }}>
@@ -2596,7 +2596,7 @@ export default function MetaAdsPage() {
                     <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 14, flexWrap: "wrap", gap: 10 }}>
                       <div>
                         <h4 style={{ fontSize: 15, fontWeight: 800, color: "#065f46", margin: 0, display: "flex", alignItems: "center", gap: 6 }}>
-                          <span>📈</span> Closed-Loop WhatsApp ROAS &amp; CAPI Performance
+                          <span>📈</span> WhatsApp order attribution and reported return
                         </h4>
                         <p style={{ fontSize: 12, color: "#047857", margin: "4px 0 0" }}>
                           Correlating Meta ad spend directly with WhatsApp Commerce orders via <code>ctwa_clid</code> and phone matching.
@@ -2683,11 +2683,11 @@ export default function MetaAdsPage() {
                     <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(130px, 1fr))", gap: 8, position: "relative" }}>
                       {[
                         { step: "1. Ad Impressions", value: selectedAnalyticsCampaign.metrics.impressions.toLocaleString(), sub: "Total Views", color: "#3b82f6", bg: "#eff6ff" },
-                        { step: "2. Ad Clicks", value: selectedAnalyticsCampaign.metrics.clicks.toLocaleString(), sub: `${selectedAnalyticsCampaign.metrics.ctr || "1.5"}% CTR`, color: "#6366f1", bg: "#eef2ff" },
-                        { step: "3. WhatsApp Chats", value: (selectedAnalyticsCampaign.metrics.whatsappClicks || Math.round(selectedAnalyticsCampaign.metrics.clicks * 0.4)).toLocaleString(), sub: "Inbound CTWA", color: "#00a884", bg: "#f0fdf4" },
-                        { step: "4. Checkouts", value: Math.round((selectedAnalyticsCampaign.roas?.ordersCount || 10) * 1.3).toLocaleString(), sub: "Initiated", color: "#d97706", bg: "#fffbeb" },
+                        { step: "2. Ad Clicks", value: selectedAnalyticsCampaign.metrics.clicks.toLocaleString(), sub: `${selectedAnalyticsCampaign.metrics.ctr == null ? "—" : selectedAnalyticsCampaign.metrics.ctr}% CTR`, color: "#6366f1", bg: "#eef2ff" },
+                        { step: "3. WhatsApp Chats", value: selectedAnalyticsCampaign.metrics.whatsappClicks == null ? "—" : selectedAnalyticsCampaign.metrics.whatsappClicks.toLocaleString(), sub: "Reported CTWA chats", color: "#00a884", bg: "#f0fdf4" },
+                        { step: "4. Checkouts", value: "—", sub: "Connect a commerce source", color: "#d97706", bg: "#fffbeb" },
                         { step: "5. Paid Orders", value: (selectedAnalyticsCampaign.roas?.ordersCount || 0).toLocaleString(), sub: "Confirmed & Paid", color: "#15803d", bg: "#dcfce7" },
-                        { step: "6. Total Revenue", value: `₹${(selectedAnalyticsCampaign.roas?.revenue || 0).toLocaleString("en-IN")}`, sub: `${selectedAnalyticsCampaign.roas?.display || "5.2x"} ROAS`, color: "#065f46", bg: "#ecfdf5" },
+                        { step: "6. Total Revenue", value: selectedAnalyticsCampaign.roas?.revenue == null ? "—" : `₹${selectedAnalyticsCampaign.roas.revenue.toLocaleString("en-IN")}`, sub: selectedAnalyticsCampaign.roas?.display ? `${selectedAnalyticsCampaign.roas.display} ROAS` : "No conversion value data", color: "#065f46", bg: "#ecfdf5" },
                       ].map((s, idx) => (
                         <div key={idx} style={{ background: s.bg, border: `1px solid ${s.color}33`, borderRadius: 8, padding: 12, textAlign: "center" }}>
                           <div style={{ fontSize: 10, fontWeight: 700, color: s.color, textTransform: "uppercase" }}>{s.step}</div>
@@ -2710,7 +2710,7 @@ export default function MetaAdsPage() {
                         </div>
                       </div>
                       <span style={{ fontSize: 11, background: "#dcfce7", color: "#15803d", padding: "3px 8px", borderRadius: 6, fontWeight: 700 }}>
-                        ⚡ Meta CAPI Verified
+                        Order attribution records
                       </span>
                     </div>
 
@@ -3321,7 +3321,7 @@ export default function MetaAdsPage() {
                       </div>
                       <div style={{ fontSize: 11.5, color: "#64748b", marginTop: 2 }}>
                         {hasAdAccount
-                          ? `${currentAdAccount?.name || "Ad Account"} (${currentAdAccount?.id || accountId}) • Daily Budget: ₹${preflightCampaign.dailyBudget || "500.00"}/day`
+                          ? `${currentAdAccount?.name || "Ad Account"} (${currentAdAccount?.id || accountId}) • Daily Budget: ${preflightCampaign.dailyBudget ? `₹${preflightCampaign.dailyBudget}/day` : "Not set"}`
                           : "No active Meta Ad Account available. Check payment methods in Meta Business Suite."}
                       </div>
                     </div>
@@ -3332,10 +3332,10 @@ export default function MetaAdsPage() {
                 {isReady ? (
                   <div style={{ background: "#f0fdf4", border: "1.5px solid #86efac", borderRadius: 8, padding: "12px 16px", marginTop: 4 }}>
                     <div style={{ fontSize: 12.5, fontWeight: 700, color: "#166534", display: "flex", alignItems: "center", gap: 6 }}>
-                      <span>✅</span> All Meta Assets Verified &amp; Ready for {selectedType === "CTWA" ? "Click-to-WhatsApp" : selectedType === "INSTAGRAM_DIRECT" ? "Instagram Direct" : selectedType === "WEBSITE" ? "Website Traffic" : selectedType}
+                      <span>✅</span> Required assets verified for {selectedType === "CTWA" ? "Click-to-WhatsApp" : selectedType === "INSTAGRAM_DIRECT" ? "Instagram Direct" : selectedType === "WEBSITE" ? "Website Traffic" : selectedType}
                     </div>
                     <div style={{ fontSize: 11.5, color: "#15803d", marginTop: 2 }}>
-                      Facebook Page, connected Instagram handle, and Ad Account billing checks have all passed. Ready to run live on Meta.
+                      The required checks for this campaign type passed. Review the selected account, placements, creative, and billing in Meta before publishing.
                     </div>
                   </div>
                 ) : (
