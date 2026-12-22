@@ -99,7 +99,7 @@ export default function SetupWizardPage() {
                 failed={stage.status === "failed"}
                 title={stage.title}
                 detail={stage.detail}
-                href={stage.key === "business_profile" ? "/app/settings" : stage.key === "meta_authorization" || stage.key === "business_portfolio" ? "/app/meta-account" : stage.key === "waba_access" || stage.key === "phone_verification" || stage.key === "phone_registration" ? "/onboarding" : stage.key === "approved_template" ? "/app/templates" : stage.key === "webhook_inbound" ? "/app/inbox" : "/app/settings?whatsappTest=1"}
+                href={stage.key === "business_profile" ? "/app/profile#business-profile" : stage.key === "meta_authorization" || stage.key === "business_portfolio" ? "/app/meta-account" : stage.key === "waba_access" || stage.key === "phone_verification" || stage.key === "phone_registration" ? "/onboarding" : stage.key === "approved_template" ? "/app/templates" : stage.key === "webhook_inbound" ? "/app/inbox" : "/app/settings?whatsappTest=1"}
                 action={stage.key === "test_message_delivery" ? "Send test" : "Review"}
               />)}
               {!testDelivered && <p style={{ margin: 0, fontSize: 11, color: "#64748b" }}>Send only to a number you control or a recipient who has agreed to receive your test. A Meta API acceptance is not a delivery receipt.</p>}

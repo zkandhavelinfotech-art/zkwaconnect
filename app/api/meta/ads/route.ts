@@ -4,6 +4,7 @@ import { prisma } from "@/lib/db/prisma"
 import { getMetaAccessToken, getOnboardingOrganizationId } from "@/lib/onboarding/context"
 import { getOrganizationFlows } from "@/lib/whatsapp/flows"
 import { getSession } from "@/lib/auth/session"
+import { requireMember } from "@/lib/auth/member"
 import { getScopedAdAccounts } from "@/lib/meta/ad-account-scope"
 import { resolveWorkspaceBusinessId, workspacePageIds } from "@/lib/meta/workspace-assets"
 import { getWorkspaceDefaultMetaAssets } from "@/lib/meta/workspace-default-assets"
@@ -11,6 +12,7 @@ import { metaGraph, metaGraphAll } from "@/lib/meta/graph"
 import { toMinorUnits } from "@/lib/meta/ads"
 import { getOrganizationPixelId } from "@/lib/meta/capi"
 import { isCancelledOrder, isRevenueOrder } from "@/lib/meta/attribution"
+import { approvalMatchesAccount } from "@/lib/meta/ads-approvals"
 
 export const runtime = "nodejs"
 
@@ -519,8 +521,7 @@ const importSchema = z.object({ formId: z.string().regex(/^\d{5,30}$/) })
 
 export async function POST(request: Request) {
   try {
-    const organizationId = await getOnboardingOrganizationId()
-    if (!organizationId) return NextResponse.json({ error: "Sign in to continue." }, { status: 401 })
+    const { organizationId } = await requireMember({ manager: true })
     const accessToken = await getMetaAccessToken(organizationId)
     if (!accessToken) return NextResponse.json({ error: "Connect your Meta account first." }, { status: 409 })
 
@@ -648,15 +649,14 @@ export async function POST(request: Request) {
 
     return NextResponse.json({ ok: true, imported, skipped, total: result.data.length })
   } catch (error) {
-    return NextResponse.json({ error: error instanceof Error ? error.message : "Could not process request." }, { status: 400 })
+    return NextResponse.json({ error: error instanceof Error ? error.message : "Could not process request." }, { status: (error as { status?: number }).status || 400 })
   }
 }
 
 // RUN ADS, EDIT ADS, AND SYNC-AND-RUN WITH META
 export async function PATCH(request: Request) {
   try {
-    const organizationId = await getOnboardingOrganizationId()
-    if (!organizationId) return NextResponse.json({ error: "Sign in to continue." }, { status: 401 })
+    const { organizationId } = await requireMember({ manager: true })
     const accessToken = await getMetaAccessToken(organizationId).catch(() => null)
 
     const body = await request.json()
@@ -703,6 +703,18 @@ export async function PATCH(request: Request) {
         throw new Error("The selected ad account does not own this campaign.")
       return account
     }
+    const assertActivationReady = async (account: AdAccount) => {
+      const approvalsSetting = await prisma.platformSetting.findUnique({ where: { key: `meta_ads_approvals_${organizationId}` }, select: { value: true } })
+      const approvals = (approvalsSetting?.value || {}) as Record<string, any>
+      const accountId = String(account.id || account.account_id || "")
+      if (!approvalMatchesAccount(approvals[String(campaignId)], accountId))
+        throw Object.assign(new Error("Approve this campaign for its selected workspace ad account in Ads operations before activating spend."), { status: 409 })
+      const current = await metaGraph<AdAccount>(`${account.id}?fields=${AD_ACCOUNT_FIELDS}`, accessToken!)
+      const fundingReady = Boolean(current.funding_source_details?.id || current.funding_source_details?.display_string || Number(current.balance || 0) > 0)
+      const cap = Number(current.spend_cap || 0), spent = Number(current.amount_spent || 0)
+      if (current.account_status !== 1 || !fundingReady || (cap > 0 && spent >= cap))
+        throw Object.assign(new Error("Ad account is not eligible to activate: check account status, funding and spend cap."), { status: 409 })
+    }
 
     // Strict path for live delivery: only successful Meta Graph calls are
     // reported as success. The legacy local-cache branches below are bypassed.
@@ -711,18 +723,12 @@ export async function PATCH(request: Request) {
 
       if (action === "toggle_status" || action === "sync_and_run") {
         const status = action === "sync_and_run" ? "ACTIVE" : body.status === "ACTIVE" ? "ACTIVE" : "PAUSED"
+        if (status === "ACTIVE") await assertActivationReady(account)
         if (status === "ACTIVE" && body.campaignType === "INSTAGRAM_DIRECT") {
           const pages = await metaGraph<Edge<MetaPage>>("me/accounts?fields=id,instagram_business_account{id}&limit=100", accessToken!)
           if (!pages.data.some(page => Boolean(page.instagram_business_account?.id))) {
             return NextResponse.json({ error: "Instagram Business Account is not connected. Link it in Meta Business Suite before running Instagram Direct ads.", requiresInstagram: true }, { status: 400 })
           }
-        }
-        if (action === "sync_and_run") {
-          const current = await metaGraph<AdAccount>(`${account.id}?fields=${AD_ACCOUNT_FIELDS}`, accessToken!)
-          if (current.account_status === 2) return NextResponse.json({ error: "Ad Account is disabled by Meta. Resolve its policy issue before running ads." }, { status: 409 })
-          if (current.account_status === 3) return NextResponse.json({ error: "Ad Account has unsettled billing. Settle it in Meta before running ads." }, { status: 409 })
-          if (current.spend_cap && Number(current.spend_cap) > 0 && Number(current.amount_spent) >= Number(current.spend_cap))
-            return NextResponse.json({ error: "The Meta ad-account spend cap has been reached." }, { status: 409 })
         }
         await postMeta(`${campaignId}`, { status })
         return NextResponse.json({ ok: true, status, metaSynced: true, message: status === "ACTIVE" ? "Campaign is running on Meta." : "Campaign is paused on Meta." })
@@ -733,6 +739,9 @@ export async function PATCH(request: Request) {
         return NextResponse.json({ error: "Creative or targeting changes require the publish-new-ad workflow. This editor only changes live campaign name, status, budget, schedule, and ZKWA automation." }, { status: 409 })
       }
       if (body.status && !["ACTIVE", "PAUSED"].includes(body.status)) return NextResponse.json({ error: "Status must be ACTIVE or PAUSED." }, { status: 400 })
+      if (body.status === "ACTIVE") {
+        await assertActivationReady(account)
+      }
       if (body.dailyBudget !== undefined && (!Number.isFinite(Number(body.dailyBudget)) || Number(body.dailyBudget) <= 0)) return NextResponse.json({ error: "Daily budget must be a positive number." }, { status: 400 })
       if (body.endTime && Number.isNaN(new Date(body.endTime).getTime())) return NextResponse.json({ error: "End time must be a valid date." }, { status: 400 })
 
@@ -1125,6 +1134,6 @@ export async function PATCH(request: Request) {
   } catch (error) {
     return NextResponse.json({
       error: error instanceof Error ? error.message : "Failed to update ad on Meta.",
-    }, { status: 400 })
+    }, { status: (error as { status?: number }).status || 400 })
   }
 }

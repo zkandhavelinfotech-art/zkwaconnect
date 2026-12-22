@@ -131,7 +131,7 @@ export async function POST(request: Request) {
     }
     const existing = await prisma.waba.findUnique({ where: { wabaId: waba.id } })
     if (existing && existing.organizationId !== organizationId)
-      return NextResponse.json({ error: "This WhatsApp account is already linked to another ZKWAConnect workspace." }, { status: 409 })
+      return NextResponse.json({ error: "This WhatsApp account is assigned to another workspace. Ask a Super Admin to disable it there and assign it to this workspace from Admin → Onboarding → WhatsApp Number Ownership." }, { status: 409 })
 
     const bId = selectedBusinessId || (input.businessId && input.businessId !== "direct" ? input.businessId : null)
     const { phoneReady: hasRegisteredPhone } = await activateWaba({ organizationId, businessId: bId, waba })

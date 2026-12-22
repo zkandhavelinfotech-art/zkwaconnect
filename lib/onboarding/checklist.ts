@@ -224,14 +224,25 @@ export async function getWhatsAppOnboardingChecklist(organizationId: string) {
   ])
   const portfolioAccessible = Boolean(portfolioId && livePortfolio?.id === portfolioId)
   const wabaAccessible = Boolean(waba && liveWaba?.id === waba.wabaId)
-  const phoneVerified = livePhone?.code_verification_status === "VERIFIED"
-  const phoneRegisteredAndConnected = Boolean(phone?.status === "CONNECTED" && livePhone?.status === "CONNECTED")
+  // Successful local registration is recorded only after Meta accepts /register.
+  // The Graph phone-number `status` field is not consistently available across
+  // API versions; requiring it here kept Go Live locked after the UI confirmed
+  // registration. Use persisted verification + registration evidence, with a
+  // live Meta verification value as an additional confirmation when available.
+  const phoneVerified = phone?.verificationStatus === "VERIFIED" || livePhone?.code_verification_status === "VERIFIED"
+  const phoneRegisteredAndConnected = Boolean(phone?.status === "CONNECTED" && phoneVerified)
   const businessProfileSaved = Boolean(organization?.name.trim() && organization.country.trim() && organization.businessType?.trim() && organization.industry?.trim())
+  const missingBusinessProfileFields = [
+    !organization?.name.trim() ? "business/workspace name" : null,
+    !organization?.country.trim() ? "country" : null,
+    !organization?.businessType?.trim() ? "business type" : null,
+    !organization?.industry?.trim() ? "industry" : null,
+  ].filter((item): item is string => Boolean(item))
   const evidence: WhatsAppOnboardingEvidence = {
     businessProfile: {
       started: Boolean(organization?.name || organization?.country || organization?.businessType || organization?.industry),
       saved: businessProfileSaved,
-      detail: businessProfileSaved ? `${organization!.name} business profile is saved.` : "Complete the workspace business name, country, business type and industry in Business Profile settings.",
+      detail: businessProfileSaved ? `${organization!.name} business profile is saved.` : `Missing: ${missingBusinessProfileFields.join(", ")}. Save these workspace details in Business Profile settings.`,
     },
     metaAuthorization: {
       started: Boolean(connection),

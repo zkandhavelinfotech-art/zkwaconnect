@@ -240,7 +240,7 @@ export default function AdminDashboard() {
   if (loading && !data) return (
     <div style={{minHeight:"100vh",background:"#0f172a",display:"flex",
       alignItems:"center",justifyContent:"center",color:"rgba(255,255,255,.5)"}}>
-      Loading admin panel…
+      Loading admin panelâ€¦
     </div>
   )
 
@@ -267,95 +267,37 @@ export default function AdminDashboard() {
   ]
 
   return (
-    <div style={{minHeight:"100vh",background:"#0f172a",color:"#fff",
-      fontFamily:"DM Sans,sans-serif"}}>
-      <div style={{background:"linear-gradient(120deg,#121f35 0%,#152a3b 55%,#12382f 100%)",borderBottom:"1px solid rgba(255,255,255,.08)",
-        padding:"18px clamp(18px,3vw,36px)",display:"flex",alignItems:"center",justifyContent:"space-between",gap:20,flexWrap:"wrap"}}>
-        <div style={{fontFamily:"Sora,sans-serif",fontSize:18,fontWeight:700,display:"flex",alignItems:"center",gap:10}}>
-          <span>ZKWAConnect Control Center</span>
-          <span style={{background:"rgba(220,38,38,.15)",
-            border:"1px solid rgba(220,38,38,.3)",color:"#fca5a5",
-            borderRadius:20,padding:"2px 10px",fontSize:11,fontWeight:700}}>SUPER ADMIN</span>
-          <a
-            href="/app/dashboard"
-            title="Switch to Client App Workspace"
-            style={{
-              marginLeft: 8,
-              background: "#25D366",
-              color: "#052e2b",
-              borderRadius: 20,
-              padding: "4px 12px",
-              fontSize: 11.5,
-              fontWeight: 800,
-              textDecoration: "none",
-              display: "inline-flex",
-              alignItems: "center",
-              gap: 5,
-              boxShadow: "0 2px 8px rgba(37, 211, 102, 0.3)",
-            }}
-          >
-            <span>📱</span> Open Client Workspace ↗
-          </a>
+    <div className="super-admin-shell" style={{ minHeight: "100vh", background: "radial-gradient(ellipse at 72% -10%,rgba(16,185,129,.1),transparent 38%),#0b1220", color: "#f8fafc", fontFamily: "DM Sans,sans-serif" }}>
+      <style>{`@media(max-width:920px){.super-admin-shell{display:block!important}.super-admin-sidebar{position:relative!important;width:auto!important;height:auto!important;padding:12px!important;border-right:0!important;border-bottom:1px solid rgba(255,255,255,.08)}.super-admin-brand-sub,.super-admin-group-title,.super-admin-sidebar-footer{display:none!important}.super-admin-nav{display:flex!important;overflow-x:auto!important;gap:5px!important}.super-admin-nav button,.super-admin-nav a{white-space:nowrap!important;width:auto!important;flex:0 0 auto}.super-admin-main{margin-left:0!important}.super-admin-topbar{position:relative!important;padding:12px 16px!important}.super-admin-content{padding:20px 15px!important}}`}</style>
+      <aside className="super-admin-sidebar" style={{ position: "fixed", inset: "0 auto 0 0", zIndex: 30, width: 252, height: "100vh", boxSizing: "border-box", display: "flex", flexDirection: "column", gap: 17, padding: "22px 14px", background: "linear-gradient(180deg,#101b2d,#0d1727)", borderRight: "1px solid rgba(255,255,255,.08)" }}>
+        <div style={{ display: "flex", alignItems: "center", gap: 11, padding: "2px 8px 6px" }}>
+          <div style={{ width: 38, height: 38, display: "grid", placeItems: "center", borderRadius: 12, background: "linear-gradient(135deg,#25d366,#0e8b71)", color: "#052e2b", fontFamily: "Sora,sans-serif", fontSize: 14, fontWeight: 900 }}>ZK</div>
+          <div><div style={{ fontFamily: "Sora,sans-serif", fontWeight: 800, fontSize: 14 }}>ZKWAConnect</div><div className="super-admin-brand-sub" style={{ color: "#7e8da2", fontSize: 9, letterSpacing: ".11em", marginTop: 3 }}>SAAS CONTROL PLANE</div></div>
         </div>
-        <div style={{display:"flex",gap:8,flexWrap:"wrap"}}>
-          <button type="button" onClick={()=>setTab("meta")} style={{background:"#25D366",border:0,color:"#052e2b",borderRadius:8,padding:"8px 13px",fontSize:12,fontWeight:800,cursor:"pointer"}}>
-            Meta operations
-          </button>
-          <a href="/admin/meta-setup" style={{background:"rgba(37,211,102,.15)",border:"1px solid rgba(37,211,102,.35)",
-            color:"#86efac",borderRadius:6,padding:"7px 12px",fontSize:12,fontWeight:700,textDecoration:"none"}}>
-            Meta app setup
-          </a>
-          <a href="/admin/messaging" style={{background:"rgba(37,211,102,.15)",border:"1px solid rgba(37,211,102,.35)",
-            color:"#86efac",borderRadius:6,padding:"7px 12px",fontSize:12,fontWeight:700,textDecoration:"none"}}>
-            Messaging charges
-          </a>
-          <a href="/admin/plans" style={{background:"rgba(37,211,102,.15)",border:"1px solid rgba(37,211,102,.35)",
-            color:"#86efac",borderRadius:6,padding:"7px 12px",fontSize:12,fontWeight:700,textDecoration:"none"}}>
-            Plans &amp; features
-          </a>
-          <a href="/admin/partners" style={{background:"rgba(37,211,102,.15)",border:"1px solid rgba(37,211,102,.35)",
-            color:"#86efac",borderRadius:6,padding:"7px 12px",fontSize:12,fontWeight:700,textDecoration:"none"}}>
-            🤝 Partners
-          </a>
-          <a href="/admin/deployment" style={{background:"rgba(34,197,94,.2)",border:"1px solid rgba(34,197,94,.5)",
-            color:"#86efac",borderRadius:6,padding:"7px 12px",fontSize:12,fontWeight:800,textDecoration:"none"}}>
-            📋 Deployment (9/9 + .env)
-          </a>
-          <a href="/admin/go-live" style={{background:"rgba(250,204,21,.15)",border:"1px solid rgba(250,204,21,.4)",
-            color:"#fde68a",borderRadius:6,padding:"7px 12px",fontSize:12,fontWeight:700,textDecoration:"none"}}>
-            🚀 Go-live checklist
-          </a>
-          <a href="/admin/database" style={{background:"rgba(59,130,246,.13)",border:"1px solid rgba(96,165,250,.35)",
-            color:"#bfdbfe",borderRadius:6,padding:"7px 12px",fontSize:12,fontWeight:700,textDecoration:"none"}}>
-            Database readiness
-          </a>
-          <button onClick={() => setRefresh(value => value + 1)} disabled={loading}
-            style={{background:"transparent",border:"1px solid rgba(255,255,255,.15)",
-              color:"#fff",borderRadius:6,padding:"7px 12px",fontSize:12,cursor:"pointer"}}>
-            {loading ? "Refreshing…" : "Refresh"}
-          </button>
-          <button onClick={async()=>{await fetch("/api/auth/logout",{method:"POST"});router.push("/admin/login")}}
-            style={{background:"transparent",border:"1px solid rgba(255,255,255,.15)",
-              color:"rgba(255,255,255,.7)",borderRadius:6,padding:"7px 12px",
-              fontSize:12,cursor:"pointer"}}>Sign out</button>
-        </div>
-      </div>
-      <nav aria-label="Admin sections" style={{display:"flex",gap:4,padding:"8px 32px",
-        background:"#172235",borderBottom:"1px solid rgba(255,255,255,.08)",overflowX:"auto"}}>
-        {([
-          ["meta","Meta & portfolios"],
-          ["onboarding","👑 Delegated Onboarding"],
-          ["overview","Overview"],["profit","💰 Profit & Margins"],["tenants","Tenants"],["payments","Payments"],["wabas","WABA health"],
-        ] as [AdminTab,string][]).map(([key,label]) => (
-          <button key={key} onClick={() => setTab(key)} aria-current={tab === key ? "page" : undefined}
-            style={{whiteSpace:"nowrap",border:0,borderRadius:5,padding:"9px 13px",fontSize:12,fontWeight:700,
-              cursor:"pointer",background:tab === key ? "#0e8b71" : "transparent",
-              color:tab === key ? "#fff" : "rgba(255,255,255,.58)"}}>{label}</button>
-        ))}
-        <a href="/admin/growth" style={{whiteSpace:"nowrap",borderRadius:5,padding:"9px 13px",fontSize:12,fontWeight:700,
-          textDecoration:"none",color:"rgba(255,255,255,.58)"}}>Growth metrics</a>
-      </nav>
-      <main style={{maxWidth:1440,margin:"0 auto",padding:"32px clamp(18px,4vw,48px)"}}>
+        <div style={{ padding: "10px 12px", background: "rgba(37,211,102,.07)", border: "1px solid rgba(37,211,102,.14)", borderRadius: 10 }}><div style={{ color: "#86efac", fontSize: 10, letterSpacing: ".1em", fontWeight: 900 }}>SUPER ADMIN</div><div className="super-admin-brand-sub" style={{ color: "#94a3b8", fontSize: 11, marginTop: 4 }}>Platform owner workspace</div></div>
+        <nav className="super-admin-nav" aria-label="Super Admin navigation" style={{ display: "grid", gap: 4 }}>
+          <div className="super-admin-group-title" style={{ padding: "3px 10px", color: "#607087", fontSize: 9, letterSpacing: ".12em", fontWeight: 900 }}>WORKSPACE OPERATIONS</div>
+          {([
+            ["overview", "Overview", "¦"], ["onboarding", "Tenant onboarding", "?"], ["tenants", "Tenants & plans", "?"], ["meta", "Meta & portfolios", "?"], ["wabas", "WhatsApp assets", "?"], ["payments", "Payments", "$"], ["profit", "Revenue & margins", "?"],
+          ] as [AdminTab,string,string][]).map(([key,label], index) => <button key={key} type="button" onClick={() => setTab(key)} aria-current={tab === key ? "page" : undefined} style={{ display: "flex", alignItems: "center", gap: 11, width: "100%", textAlign: "left", border: tab === key ? "1px solid rgba(94,234,212,.2)" : "1px solid transparent", borderRadius: 9, padding: "10px 11px", background: tab === key ? "linear-gradient(120deg,rgba(16,185,129,.2),rgba(14,139,113,.1))" : "transparent", color: tab === key ? "#a7f3d0" : "#9aa8ba", fontSize: 12, fontWeight: tab === key ? 800 : 650, cursor: "pointer" }}><span style={{ width: 19, textAlign: "center", fontSize: 9, color: "#64748b", fontWeight: 900 }}>{String(index + 1).padStart(2,"0")}</span>{label}</button>)}
+          <a href="/admin/growth" style={{ display: "flex", alignItems: "center", gap: 11, padding: "10px 11px", borderRadius: 9, color: "#9aa8ba", fontSize: 12, fontWeight: 650, textDecoration: "none" }}><span style={{ width: 19, textAlign: "center", fontSize: 16 }}>?</span>Growth metrics</a>
+        </nav>
+        <div className="super-admin-group-title" style={{ padding: "3px 10px", color: "#607087", fontSize: 9, letterSpacing: ".12em", fontWeight: 900 }}>PLATFORM CONFIGURATION</div>
+        <nav className="super-admin-nav" aria-label="Platform configuration" style={{ display: "grid", gap: 3 }}>
+          {[["/admin/meta-setup","Tech Provider setup"],["/admin/plans","Pricing & feature gates"],["/admin/partners","Agency partners"],["/admin/messaging","Messaging rate cards"],["/admin/database","Database readiness"],["/admin/deployment","Deployment checks"],["/admin/go-live","Release checklist"]].map(([href,label]) => <a key={href} href={href} style={{ display: "block", padding: "8px 10px 8px 40px", borderRadius: 8, color: "#8190a4", fontSize: 11, textDecoration: "none" }}>{label}</a>)}
+        </nav>
+        <div className="super-admin-sidebar-footer" style={{ marginTop: "auto", padding: "12px 8px 0", borderTop: "1px solid rgba(255,255,255,.07)", color: "#64748b", fontSize: 10 }}>Admin tools · ZKWAConnect</div>
+      </aside>
+      <div className="super-admin-main" style={{ minWidth: 0, marginLeft: 252 }}>
+        <header className="super-admin-topbar" style={{ position: "sticky", top: 0, zIndex: 20, display: "flex", alignItems: "center", justifyContent: "space-between", gap: 16, padding: "14px clamp(18px,3vw,38px)", background: "rgba(11,18,32,.92)", backdropFilter: "blur(14px)", borderBottom: "1px solid rgba(255,255,255,.08)" }}>
+          <div><div style={{ color: "#718198", fontSize: 10, textTransform: "uppercase", letterSpacing: ".1em", fontWeight: 800 }}>Super Admin / {tab}</div><div style={{ fontFamily: "Sora,sans-serif", fontSize: 15, fontWeight: 750, marginTop: 3 }}>ZKWAConnect Operations</div></div>
+          <div style={{ display: "flex", alignItems: "center", gap: 8, flexWrap: "wrap" }}>
+            <a href="/app/dashboard" style={{ color: "#9df5d6", textDecoration: "none", background: "rgba(37,211,102,.08)", border: "1px solid rgba(37,211,102,.16)", borderRadius: 9, padding: "8px 11px", fontSize: 11, fontWeight: 800 }}>Client workspace ?</a>
+            <button type="button" onClick={() => setRefresh(value => value + 1)} disabled={loading} style={{ color: "#e2e8f0", background: "#172235", border: "1px solid rgba(255,255,255,.1)", borderRadius: 9, padding: "8px 11px", fontSize: 11, fontWeight: 700, cursor: "pointer" }}>{loading ? "Refreshing…" : "? Refresh"}</button>
+            <button type="button" onClick={async () => { await fetch("/api/auth/logout", { method: "POST" }); router.push("/admin/login") }} style={{ color: "#9aa8ba", background: "transparent", border: "1px solid rgba(255,255,255,.1)", borderRadius: 9, padding: "8px 11px", fontSize: 11, fontWeight: 700, cursor: "pointer" }}>Sign out</button>
+          </div>
+        </header>
+        <main className="super-admin-content" style={{ maxWidth: 1500, margin: "0 auto", padding: "clamp(22px,3vw,38px) clamp(18px,3vw,42px)" }}>
         <div style={{display:"flex",alignItems:"flex-end",justifyContent:"space-between",gap:16,
           flexWrap:"wrap",marginBottom:24}}>
           <div>
@@ -396,14 +338,14 @@ export default function AdminDashboard() {
             <h2 style={{fontFamily:"Sora,sans-serif",fontSize:18,margin:"6px 0"}}>Set up the platform once, then connect every customer safely.</h2>
             <p style={{fontSize:12,lineHeight:1.6,color:"rgba(255,255,255,.55)",margin:0}}>Create the ZKWAConnect Meta app, select the product-owner portfolio, and manage customer portfolio access with separate status for WABA, phone, webhook and outbound permission.</p>
           </div>
-          <button type="button" onClick={()=>setTab("meta")} style={{border:0,borderRadius:8,padding:"10px 14px",background:"#25D366",color:"#052e2b",fontSize:12,fontWeight:850,cursor:"pointer"}}>Open Meta & portfolios →</button>
+          <button type="button" onClick={()=>setTab("meta")} style={{border:0,borderRadius:8,padding:"10px 14px",background:"#25D366",color:"#052e2b",fontSize:12,fontWeight:850,cursor:"pointer"}}>Open Meta & portfolios â†’</button>
         </section>
 
         <section aria-label="Key metrics" style={{display:"grid",
           gridTemplateColumns:"repeat(auto-fit,minmax(min(100%,190px),1fr))",gap:12,marginBottom:24}}>
           {statItems.map(item => (
-            <article key={item.label} style={{background:"#172235",border:"1px solid rgba(255,255,255,.08)",
-              borderTop:`2px solid ${item.accent}`,borderRadius:8,padding:18,minHeight:112}}>
+            <article key={item.label} style={{position:"relative",overflow:"hidden",background:`linear-gradient(145deg,rgba(24,39,61,.98),rgba(17,29,47,.98))`,border:"1px solid rgba(255,255,255,.08)",
+              borderTop:`2px solid ${item.accent}`,borderRadius:15,padding:19,minHeight:126,boxShadow:"0 12px 30px rgba(0,0,0,.12)"}}>
               <div style={{fontSize:11,color:"rgba(255,255,255,.52)",textTransform:"uppercase",fontWeight:700}}>
                 {item.label}
               </div>
@@ -417,9 +359,9 @@ export default function AdminDashboard() {
 
         <div style={{display:"grid",gridTemplateColumns:"repeat(auto-fit,minmax(min(100%,320px),1fr))",gap:16,
           alignItems:"start"}}>
-          <section style={{background:"#172235",border:"1px solid rgba(255,255,255,.08)",borderRadius:8,
+          <section style={{background:"linear-gradient(145deg,#17263c,#121e31)",border:"1px solid rgba(255,255,255,.08)",borderRadius:15,
             overflow:"hidden"}}>
-            <div style={{padding:"16px 18px",borderBottom:"1px solid rgba(255,255,255,.08)"}}>
+            <div style={{padding:"18px 20px",borderBottom:"1px solid rgba(255,255,255,.08)"}}>
               <h2 style={{fontFamily:"Sora,sans-serif",fontSize:15,margin:0}}>Recent webhook activity</h2>
               <p style={{fontSize:12,color:"rgba(255,255,255,.42)",margin:"4px 0 0"}}>
                 Latest events received by the platform
@@ -464,19 +406,20 @@ export default function AdminDashboard() {
             )}
           </section>
 
-          <section style={{background:"#172235",border:"1px solid rgba(255,255,255,.08)",borderRadius:8,
-            padding:18}}>
-            <h2 style={{fontFamily:"Sora,sans-serif",fontSize:15,margin:"0 0 16px"}}>Platform health</h2>
-            {[{label:"API",value:data?.health?.api},{label:"Database",value:data?.health?.db}].map(service => (
-              <div key={service.label} style={{display:"flex",alignItems:"center",justifyContent:"space-between",
-                padding:"12px 0",borderTop:"1px solid rgba(255,255,255,.07)"}}>
+          <section style={{background:"linear-gradient(145deg,#17263c,#121e31)",border:"1px solid rgba(255,255,255,.08)",borderRadius:15,
+            padding:20}}>
+            <div style={{display:"flex",justifyContent:"space-between",alignItems:"center",gap:12,marginBottom:15}}><h2 style={{fontFamily:"Sora,sans-serif",fontSize:15,margin:0}}>Platform health</h2><span style={{fontSize:10,color:"#8290a5"}}>Live checks</span></div>
+            {[{label:"API",value:data?.health?.api},{label:"Database",value:data?.health?.db}].map(service => {
+              const healthy = ["ok","healthy","ready"].includes((service.value || "").toLowerCase())
+              return <div key={service.label} style={{display:"flex",alignItems:"center",justifyContent:"space-between",
+                padding:"13px 0",borderTop:"1px solid rgba(255,255,255,.07)"}}>
                 <span style={{fontSize:13,color:"rgba(255,255,255,.7)"}}>{service.label}</span>
-                <span style={{display:"inline-flex",alignItems:"center",gap:7,fontSize:12,color:"#6ee7b7"}}>
-                  <span style={{width:7,height:7,borderRadius:"50%",background:"#34d399"}} />
+                <span style={{display:"inline-flex",alignItems:"center",gap:7,fontSize:11,fontWeight:800,color:healthy?"#6ee7b7":"#fcd34d",textTransform:"uppercase"}}>
+                  <span style={{width:7,height:7,borderRadius:"50%",background:healthy?"#34d399":"#f59e0b",boxShadow:healthy?"0 0 10px rgba(52,211,153,.65)":"0 0 10px rgba(245,158,11,.5)"}} />
                   {service.value || "unknown"}
                 </span>
               </div>
-            ))}
+            })}
             <div style={{paddingTop:14,fontSize:11,color:"rgba(255,255,255,.38)"}}>
               Status checked with the latest dashboard refresh.
             </div>
@@ -485,7 +428,7 @@ export default function AdminDashboard() {
         </> : tab === "onboarding" ? <DelegatedOnboardingTabContent />
           : tab === "meta" ? <MetaPortfolioPanel result={metaSetup} wabas={wabas} loading={sectionLoading} openCustomers={()=>setTab("tenants")} />
           : tab === "profit" ? <SaasProfitDashboard />
-          : sectionLoading ? <div style={{padding:24,color:"rgba(255,255,255,.55)"}}>Loading {tab}…</div>
+          : sectionLoading ? <div style={{padding:24,color:"rgba(255,255,255,.55)"}}>Loading {tab}â€¦</div>
           : tab === "tenants" ? <section style={{background:"#172235",border:"1px solid rgba(255,255,255,.08)",borderRadius:8,overflow:"hidden"}}>
             <div style={{padding:16,borderBottom:"1px solid rgba(255,255,255,.08)",display:"flex",gap:10,justifyContent:"space-between",alignItems:"center",flexWrap:"wrap"}}>
               <input value={query} onChange={event => setQuery(event.target.value)} placeholder="Search organization or owner"
@@ -496,7 +439,7 @@ export default function AdminDashboard() {
             {signupRequests.length>0&&<div style={{padding:16,background:"rgba(37,211,102,.06)",borderBottom:"1px solid rgba(255,255,255,.08)"}}>
               <div style={{fontFamily:"Sora,sans-serif",fontSize:13,fontWeight:800,color:"#a7f3d0",marginBottom:9}}>Pending workspace requests ({signupRequests.length})</div>
               <div style={{display:"grid",gap:7}}>{signupRequests.slice(0,8).map(request=>{const details=request.metadata||{};return <div key={request.id} style={{display:"flex",alignItems:"center",justifyContent:"space-between",gap:12,flexWrap:"wrap",padding:"9px 11px",background:"#0f172a",borderRadius:6,fontSize:11}}>
-                <div><strong>{details.businessName||"Unnamed business"}</strong> · {details.name||"Unknown contact"}<div style={{color:"rgba(255,255,255,.48)",marginTop:3}}>{details.email||"No email"} · {details.phone||"No phone"} · {details.expectedVolume||"Volume not supplied"} · {new Date(request.createdAt).toLocaleString("en-IN")}</div>{details.message&&<div style={{color:"rgba(255,255,255,.58)",marginTop:3}}>{details.message}</div>}</div>
+                <div><strong>{details.businessName||"Unnamed business"}</strong> Â· {details.name||"Unknown contact"}<div style={{color:"rgba(255,255,255,.48)",marginTop:3}}>{details.email||"No email"} Â· {details.phone||"No phone"} Â· {details.expectedVolume||"Volume not supplied"} Â· {new Date(request.createdAt).toLocaleString("en-IN")}</div>{details.message&&<div style={{color:"rgba(255,255,255,.58)",marginTop:3}}>{details.message}</div>}</div>
                 <button type="button" onClick={()=>provisionFromRequest(request)} style={{border:0,borderRadius:5,padding:"7px 10px",background:"#25D366",color:"#052e2b",fontSize:10,fontWeight:900,cursor:"pointer"}}>Review & provision</button>
               </div>})}</div>
             </div>}
@@ -504,11 +447,11 @@ export default function AdminDashboard() {
               <div style={{fontFamily:"Sora,sans-serif",fontSize:14,fontWeight:700,marginBottom:4}}>Provision customer and login</div>
               <p style={{fontSize:11,color:"rgba(255,255,255,.48)",margin:"0 0 12px"}}>The client receives only the workspace login. Complete Meta onboarding before sharing it.</p>
               <div style={{display:"grid",gridTemplateColumns:"repeat(auto-fit,minmax(180px,1fr))",gap:9}}>
-                {([['organizationName','Business / workspace','Recruitment Training Academy'],['ownerName','Client owner name','RTA Admin'],['email','Login email','admin@client.com'],['password','Temporary password','Minimum 10 characters'],['phone','Client phone (optional)','+91…']] as const).map(([key,label,placeholder])=><label key={key} style={{fontSize:10,color:"rgba(255,255,255,.62)",fontWeight:700}}>{label}<input required={key!=="phone"} type={key==="password"?"text":key==="email"?"email":"text"} minLength={key==="password"?10:undefined} value={provision[key]} onChange={event=>setProvision(current=>({...current,[key]:event.target.value}))} placeholder={placeholder} style={{display:"block",width:"100%",boxSizing:"border-box",marginTop:4,border:"1px solid rgba(255,255,255,.16)",borderRadius:5,padding:"8px 9px",background:"#0f172a",color:"#fff",fontSize:12}}/></label>)}
+                {([['organizationName','Business / workspace','Recruitment Training Academy'],['ownerName','Client owner name','RTA Admin'],['email','Login email','admin@client.com'],['password','Temporary password','Minimum 10 characters'],['phone','Client phone (optional)','+91â€¦']] as const).map(([key,label,placeholder])=><label key={key} style={{fontSize:10,color:"rgba(255,255,255,.62)",fontWeight:700}}>{label}<input required={key!=="phone"} type={key==="password"?"text":key==="email"?"email":"text"} minLength={key==="password"?10:undefined} value={provision[key]} onChange={event=>setProvision(current=>({...current,[key]:event.target.value}))} placeholder={placeholder} style={{display:"block",width:"100%",boxSizing:"border-box",marginTop:4,border:"1px solid rgba(255,255,255,.16)",borderRadius:5,padding:"8px 9px",background:"#0f172a",color:"#fff",fontSize:12}}/></label>)}
               </div>
-              <div style={{display:"flex",alignItems:"center",gap:12,marginTop:12,flexWrap:"wrap"}}><label style={{fontSize:11,color:"rgba(255,255,255,.68)"}}><input type="checkbox" checked={provision.internal} onChange={event=>setProvision(current=>({...current,internal:event.target.checked}))}/> Managed/internal client (no billing limits)</label><button disabled={workingId==="provision"} type="submit" style={{border:0,borderRadius:5,padding:"8px 13px",background:"#0e8b71",color:"#fff",fontSize:11,fontWeight:800,cursor:"pointer"}}>{workingId==="provision"?"Creating…":"Create workspace & login"}</button></div>
+              <div style={{display:"flex",alignItems:"center",gap:12,marginTop:12,flexWrap:"wrap"}}><label style={{fontSize:11,color:"rgba(255,255,255,.68)"}}><input type="checkbox" checked={provision.internal} onChange={event=>setProvision(current=>({...current,internal:event.target.checked}))}/> Managed/internal client (no billing limits)</label><button disabled={workingId==="provision"} type="submit" style={{border:0,borderRadius:5,padding:"8px 13px",background:"#0e8b71",color:"#fff",fontSize:11,fontWeight:800,cursor:"pointer"}}>{workingId==="provision"?"Creatingâ€¦":"Create workspace & login"}</button></div>
             </form>}
-            {createdLogin&&<div style={{margin:16,padding:14,background:"rgba(52,211,153,.1)",border:"1px solid rgba(52,211,153,.32)",borderRadius:7,color:"#a7f3d0",fontSize:12}}><strong>Credentials created for {createdLogin.name}</strong><div style={{marginTop:6}}>Login: <code>{createdLogin.email}</code> · Temporary password: <code>{createdLogin.password}</code></div><div style={{marginTop:5,color:"rgba(255,255,255,.55)"}}>Save and share securely after onboarding. The password is not retrievable later.</div></div>}
+            {createdLogin&&<div style={{margin:16,padding:14,background:"rgba(52,211,153,.1)",border:"1px solid rgba(52,211,153,.32)",borderRadius:7,color:"#a7f3d0",fontSize:12}}><strong>Credentials created for {createdLogin.name}</strong><div style={{marginTop:6}}>Login: <code>{createdLogin.email}</code> Â· Temporary password: <code>{createdLogin.password}</code></div><div style={{marginTop:5,color:"rgba(255,255,255,.55)"}}>Save and share securely after onboarding. The password is not retrievable later.</div></div>}
             <div style={{overflowX:"auto"}}><table style={{width:"100%",minWidth:900,borderCollapse:"collapse",fontSize:12,textAlign:"left"}}>
               <thead style={{color:"rgba(255,255,255,.45)",background:"rgba(255,255,255,.025)"}}><tr>
                 {[["Tenant",200],["Owner",180],["Onboarding",120],["WABA & Numbers",280],["Plan",170],["Actions",200]].map(([label,width]) =>
@@ -516,7 +459,7 @@ export default function AdminDashboard() {
               </tr></thead>
               <tbody>{tenants.map(tenant => <tr key={tenant.id} style={{borderTop:"1px solid rgba(255,255,255,.07)"}}>
                 <td style={{padding:14}}><div style={{fontWeight:700}}>{tenant.name}{tenant.billingExempt && <span style={{marginLeft:6,fontSize:10,color:"#93c5fd",border:"1px solid #3b82f6",borderRadius:8,padding:"1px 6px"}}>INTERNAL</span>}</div>
-                  <div style={{color:"rgba(255,255,255,.4)",marginTop:3}}>{tenant.slug} · {tenant.status}</div></td>
+                  <div style={{color:"rgba(255,255,255,.4)",marginTop:3}}>{tenant.slug} Â· {tenant.status}</div></td>
                 <td style={{padding:14}}>{tenant.memberships[0]?.user.name || "-"}<div style={{color:"rgba(255,255,255,.4)",marginTop:3}}>{tenant.memberships[0]?.user.email || "No owner"}</div></td>
                 <td style={{padding:14,color:"rgba(255,255,255,.65)"}}>{tenant.onboarding?.currentStep || "NOT_STARTED"}</td>
                 <td style={{padding:14}}>
@@ -542,7 +485,7 @@ export default function AdminDashboard() {
                                   return (
                                     <div key={phone.id || phone.phoneNumber} style={{display:"flex",alignItems:"center",justifyContent:"space-between",fontSize:11,background:"rgba(0,0,0,.25)",borderRadius:4,padding:"3px 6px"}}>
                                       <span style={{fontFamily:"monospace",fontWeight:700,color:pConn ? "#86efac" : "#fca5a5"}}>
-                                        📞 {phone.phoneNumber}
+                                        ðŸ“ž {phone.phoneNumber}
                                       </span>
                                       <span style={{color:pConn ? "#6ee7b7" : "#f87171",fontWeight:800,fontSize:10}}>
                                         {phone.status}
@@ -562,7 +505,7 @@ export default function AdminDashboard() {
                     <span style={{color:"rgba(255,255,255,.4)"}}>Not connected</span>
                   )}
                   <a href={`/admin/customers/meta?org=${tenant.id}`} style={{display:"inline-block",marginTop:7,color:"#86efac",fontSize:11,fontWeight:700,textDecoration:"none"}}>
-                    Inspect WABA Assets ({tenant.wabas.length}) →
+                    Inspect WABA Assets ({tenant.wabas.length}) â†’
                   </a>
                 </td>
                 <td style={{padding:14}}>
@@ -570,10 +513,10 @@ export default function AdminDashboard() {
                     onChange={event => setTenantPlanIds(current => ({...current,[tenant.id]:event.target.value}))}
                     style={{width:"100%",maxWidth:175,padding:"7px 8px",borderRadius:4,background:"#0f172a",color:"#fff",border:"1px solid rgba(255,255,255,.15)"}}>
                     <option value="">Select plan</option>
-                    {plans.map(plan => <option key={plan.id} value={plan.id}>{plan.name} · ₹{Number(plan.monthlyPrice).toLocaleString("en-IN")}/mo</option>)}
+                    {plans.map(plan => <option key={plan.id} value={plan.id}>{plan.name} Â· â‚¹{Number(plan.monthlyPrice).toLocaleString("en-IN")}/mo</option>)}
                   </select>
                   <div style={{color:"rgba(255,255,255,.4)",marginTop:4}}>Now: {tenant.subscriptions[0]?.plan.name || "None"}</div>
-                  {tenant.planUsage && <div style={{color:"rgba(255,255,255,.55)",fontSize:10,marginTop:5}}>Usage · {tenant.planUsage.usage.users}/{tenant.planUsage.limits.users ?? "∞"} users · {tenant.planUsage.usage.clients}/{tenant.planUsage.limits.clients ?? "∞"} clients · {tenant.planUsage.usage.adAccounts}/{tenant.planUsage.limits.adAccounts ?? "∞"} ad accounts</div>}
+                  {tenant.planUsage && <div style={{color:"rgba(255,255,255,.55)",fontSize:10,marginTop:5}}>Usage Â· {tenant.planUsage.usage.users}/{tenant.planUsage.limits.users ?? "âˆž"} users Â· {tenant.planUsage.usage.clients}/{tenant.planUsage.limits.clients ?? "âˆž"} clients Â· {tenant.planUsage.usage.adAccounts}/{tenant.planUsage.limits.adAccounts ?? "âˆž"} ad accounts</div>}
                 </td>
                 <td style={{padding:14}}>
                   <div style={{display:"flex",flexWrap:"wrap",gap:6}}>
@@ -589,7 +532,7 @@ export default function AdminDashboard() {
                     <button disabled={workingId === tenant.id} onClick={() => updateTenant(tenant.id,"set-internal",{internal:!tenant.billingExempt})}
                       title="Internal: all features, no limits, no plan or charges (your company and managed clients)"
                       style={{border:"1px solid #3b82f6",borderRadius:4,padding:"6px 8px",background:tenant.billingExempt?"#1d4ed8":"transparent",color:"#fff",fontSize:10,cursor:"pointer"}}>
-                      {tenant.billingExempt ? "Internal ✓" : "Make internal"}</button>
+                      {tenant.billingExempt ? "Internal âœ“" : "Make internal"}</button>
                     {["TRIAL","EXPIRED"].includes(tenant.subscriptions[0]?.status) && <button disabled={workingId === tenant.id}
                       onClick={() => updateTenant(tenant.id,"extend-trial",{trialDays:7})}
                       style={{border:"1px solid rgba(255,255,255,.16)",borderRadius:4,padding:"6px 8px",background:"transparent",color:"#fff",fontSize:10,cursor:"pointer"}}>+7 trial days</button>}
@@ -606,7 +549,7 @@ export default function AdminDashboard() {
                 <td style={{padding:14}}><div style={{fontWeight:700}}>{payment.organization.legalName || payment.organization.name}</div><div style={{color:"rgba(255,255,255,.4)",marginTop:3}}>{payment.organization.gstin || "No GSTIN"}</div></td>
                 <td style={{padding:14}}>{payment.invoice?.invoiceNumber || "Legacy payment"}</td>
                 <td style={{padding:14}}>{payment.subscription?.plan.name || "-"}{payment.subscription && <div style={{color:"rgba(255,255,255,.4)",marginTop:3}}>{payment.subscription.billingInterval === "ANNUAL" ? "Yearly" : "Monthly"}</div>}</td>
-                <td style={{padding:14}}>₹{Number(payment.amount).toLocaleString("en-IN",{minimumFractionDigits:2})}</td>
+                <td style={{padding:14}}>â‚¹{Number(payment.amount).toLocaleString("en-IN",{minimumFractionDigits:2})}</td>
                 <td style={{padding:14,wordBreak:"break-word"}}>{payment.transactionId || "-"}{payment.submittedAt && <div style={{color:"rgba(255,255,255,.4)",marginTop:3}}>Submitted {new Date(payment.submittedAt).toLocaleString("en-IN")}</div>}</td>
                 <td style={{padding:14}}><div style={{display:"flex",gap:7}}>
                   <button disabled={workingId === payment.id} onClick={() => reviewPayment(payment.id,"approve")}
@@ -624,14 +567,15 @@ export default function AdminDashboard() {
                 <td style={{padding:14}}>{waba.name}<div style={{color:"rgba(255,255,255,.4)",marginTop:3}}>{waba.wabaId}</div></td>
                 <td style={{padding:14,color:waba.status === "CONNECTED" ? "#6ee7b7" : "#fcd34d"}}>{waba.status}</td>
                 <td style={{padding:14}}>{waba.phoneNumbers.length ? waba.phoneNumbers.map(phone => <div key={phone.phoneNumber} style={{marginBottom:4}}>
-                  {phone.phoneNumber} · {phone.status} · {phone.qualityRating || "No rating"}
+                  {phone.phoneNumber} Â· {phone.status} Â· {phone.qualityRating || "No rating"}
                 </div>) : "No numbers"}</td>
                 <td style={{padding:14}}>{waba.organization.metaConnections[0]?.status || "Not connected"}
                   <div style={{color:"rgba(255,255,255,.4)",marginTop:3}}>{waba.organization.onboarding?.currentStep || "NOT_STARTED"}</div>
                 </td>
               </tr>)}</tbody></table></div> : <div style={{padding:24,color:"rgba(255,255,255,.45)",fontSize:13}}>No WABAs are connected yet.</div>}
           </section>}
-      </main>
+        </main>
+      </div>
     </div>
   )
 }
@@ -646,7 +590,7 @@ function MetaPortfolioPanel({result,wabas,loading,openCustomers}:{
   const primary:React.CSSProperties = {display:"inline-flex",alignItems:"center",justifyContent:"center",border:0,borderRadius:8,padding:"9px 12px",background:"#25D366",color:"#052e2b",fontSize:12,fontWeight:800,textDecoration:"none",cursor:"pointer"}
   const secondary:React.CSSProperties = {...primary,background:"rgba(255,255,255,.07)",color:"#e2e8f0",border:"1px solid rgba(255,255,255,.13)"}
 
-  if (loading && !result) return <div style={{padding:32,borderRadius:14,background:"#172235",color:"rgba(255,255,255,.55)"}}>Checking the Meta app and customer portfolios…</div>
+  if (loading && !result) return <div style={{padding:32,borderRadius:14,background:"#172235",color:"rgba(255,255,255,.55)"}}>Checking the Meta app and customer portfoliosâ€¦</div>
 
   return <div style={{display:"grid",gap:18}}>
     <section style={{position:"relative",overflow:"hidden",padding:"clamp(22px,4vw,38px)",borderRadius:18,border:"1px solid rgba(37,211,102,.24)",background:"linear-gradient(135deg,#17263c 0%,#183449 56%,#124538 100%)"}}>
@@ -659,7 +603,7 @@ function MetaPortfolioPanel({result,wabas,loading,openCustomers}:{
         <p style={{margin:0,maxWidth:670,color:"rgba(255,255,255,.64)",fontSize:14,lineHeight:1.7}}>ZKWAConnect owns one platform Meta app. Each customer keeps ownership of their business portfolio and authorizes access through managed onboarding. This is the same scalable separation used by WhatsApp SaaS providers.</p>
         <div style={{display:"flex",gap:9,flexWrap:"wrap",marginTop:20}}>
           <a href="/admin/meta-setup" style={primary}>Open platform setup</a>
-          <a href="https://business.facebook.com/settings" target="_blank" rel="noreferrer" style={secondary}>Open Meta Business Settings ↗</a>
+          <a href="https://business.facebook.com/settings" target="_blank" rel="noreferrer" style={secondary}>Open Meta Business Settings â†—</a>
         </div>
       </div>
     </section>
@@ -667,13 +611,19 @@ function MetaPortfolioPanel({result,wabas,loading,openCustomers}:{
     <section aria-label="Meta setup operations" style={{display:"grid",gridTemplateColumns:"repeat(auto-fit,minmax(min(100%,280px),1fr))",gap:14}}>
       <OperationCard number="01" title="Create Meta developer app" status={appReady?"Configured":"Owner action"} good={appReady}
         body="Create the ZKWAConnect platform app once, then add WhatsApp and Facebook Login for Business. Customers never create a developer app."
-        actions={<><a href="https://developers.facebook.com/apps" target="_blank" rel="noreferrer" style={primary}>Create / open app ↗</a><a href="/admin/meta-setup" style={secondary}>Configure IDs</a></>} />
+        actions={<><a href="https://developers.facebook.com/apps" target="_blank" rel="noreferrer" style={primary}>Create / open app â†—</a><a href="/admin/meta-setup" style={secondary}>Configure IDs</a></>} />
       <OperationCard number="02" title="Create business portfolio" status="Owner action" good={false}
         body="Create or select the product owner's Meta business portfolio. Meta requires a portfolio admin to complete this step in Business Suite."
-        actions={<><a href="https://business.facebook.com/overview" target="_blank" rel="noreferrer" style={primary}>Create / select portfolio ↗</a><a href="https://business.facebook.com/settings/info" target="_blank" rel="noreferrer" style={secondary}>Portfolio information ↗</a></>} />
+        actions={<><a href="https://business.facebook.com/overview" target="_blank" rel="noreferrer" style={primary}>Create / select portfolio â†—</a><a href="https://business.facebook.com/settings/info" target="_blank" rel="noreferrer" style={secondary}>Portfolio information â†—</a></>} />
       <OperationCard number="03" title="Access customer portfolios" status={`${connectedPortfolios} connected`} good={connectedPortfolios>0}
         body="Provision a customer workspace, launch managed onboarding, then let the owner authorize the correct portfolio, WABA and phone number."
         actions={<><button type="button" onClick={openCustomers} style={primary}>Choose customer</button><a href="/admin/partners" style={secondary}>Agency partners</a></>} />
+    </section>
+
+    <section aria-label="Meta and plan access model" style={{display:"grid",gridTemplateColumns:"repeat(auto-fit,minmax(min(100%,230px),1fr))",gap:10,marginTop:14}}>
+      <AccessLayer title="1. Provider app approval" detail="App-wide permissions are approved by Meta for the Tech Provider app. ZKWAConnect can inspect status and open review; it cannot grant approval." />
+      <AccessLayer title="2. Tenant asset consent" detail="Each tenant authorizes its own portfolio and WABA through Meta login. People, partners, and assets remain controlled by portfolio admins." />
+      <AccessLayer title="3. ZKWAConnect plan" detail="Your subscription controls product features and usage limits. It cannot grant Meta permissions or portfolio access." />
     </section>
 
     <section style={{display:"grid",gridTemplateColumns:"repeat(auto-fit,minmax(min(100%,340px),1fr))",gap:14}}>
@@ -688,7 +638,7 @@ function MetaPortfolioPanel({result,wabas,loading,openCustomers}:{
             <td style={{padding:"13px 18px",fontWeight:700}}>{item.organization.name}</td>
             <td style={{padding:"13px 18px"}}>{item.name}<div style={{color:"rgba(255,255,255,.4)",marginTop:3}}>{item.wabaId}</div></td>
             <td style={{padding:"13px 18px"}}>{item.phoneNumbers[0]?.phoneNumber||"Not registered"}</td>
-            <td style={{padding:"13px 18px"}}><a href={`/admin/customers/meta?org=${item.organization.id}`} style={{color:"#86efac",fontWeight:800,textDecoration:"none"}}>View status →</a></td>
+            <td style={{padding:"13px 18px"}}><a href={`/admin/customers/meta?org=${item.organization.id}`} style={{color:"#86efac",fontWeight:800,textDecoration:"none"}}>View status â†’</a></td>
           </tr>)}</tbody>
         </table></div>:<div style={{padding:22,color:"rgba(255,255,255,.48)",fontSize:13}}>No customer portfolio is connected yet. Create a customer workspace and start managed onboarding.</div>}
       </div>
@@ -715,6 +665,10 @@ function OperationCard({number,title,status,good,body,actions}:{number:string;ti
 
 function StatusRow({label,value,good}:{label:string;value:string;good:boolean}) {
   return <div style={{padding:"11px 0",borderTop:"1px solid rgba(255,255,255,.07)"}}><div style={{display:"flex",justifyContent:"space-between",gap:10,fontSize:11}}><span style={{color:"rgba(255,255,255,.48)"}}>{label}</span><span style={{color:good?"#86efac":"#fde68a",fontWeight:800,textAlign:"right",overflowWrap:"anywhere"}}>{value}</span></div></div>
+}
+
+function AccessLayer({title,detail}:{title:string;detail:string}) {
+  return <article style={{padding:14,borderRadius:11,background:"rgba(23,34,53,.72)",border:"1px solid rgba(255,255,255,.07)"}}><h3 style={{fontFamily:"Sora,sans-serif",fontSize:12,margin:"0 0 6px",color:"#dce8f5"}}>{title}</h3><p style={{fontSize:11,lineHeight:1.55,color:"rgba(255,255,255,.5)",margin:0}}>{detail}</p></article>
 }
 
 function DelegatedOnboardingTabContent() {
@@ -753,7 +707,7 @@ function DelegatedOnboardingTabContent() {
           </span>
         </div>
         <a href="/admin/onboarding" style={{ background: "#25D366", color: "#052e2b", textDecoration: "none", borderRadius: 6, padding: "8px 14px", fontSize: 12, fontWeight: 800 }}>
-          Open Full Onboarding Console ↗
+          Open Full Onboarding Console â†—
         </a>
       </div>
 
@@ -762,7 +716,7 @@ function DelegatedOnboardingTabContent() {
           <input
             value={query}
             onChange={e => setQuery(e.target.value)}
-            placeholder="Search tenant or phone…"
+            placeholder="Search tenant or phoneâ€¦"
             style={{ width: "min(100%,320px)", background: "#0f172a", border: "1px solid rgba(255,255,255,.16)", borderRadius: 6, padding: "7px 10px", color: "#fff", fontSize: 12 }}
           />
         </div>
@@ -778,7 +732,7 @@ function DelegatedOnboardingTabContent() {
           </thead>
           <tbody>
             {loading ? (
-              <tr><td colSpan={5} style={{ padding: 20, textAlign: "center", color: "#94a3b8" }}>Loading onboarding records…</td></tr>
+              <tr><td colSpan={5} style={{ padding: 20, textAlign: "center", color: "#94a3b8" }}>Loading onboarding recordsâ€¦</td></tr>
             ) : filtered.length === 0 ? (
               <tr><td colSpan={5} style={{ padding: 20, textAlign: "center", color: "#94a3b8" }}>No tenants found.</td></tr>
             ) : (
@@ -790,10 +744,10 @@ function DelegatedOnboardingTabContent() {
                       {item.status}
                     </span>
                   </td>
-                  <td style={{ padding: "11px 14px" }}><code>{item.waba?.wabaId || "—"}</code></td>
-                  <td style={{ padding: "11px 14px" }}>{item.phone?.phoneNumber || "—"}</td>
+                  <td style={{ padding: "11px 14px" }}><code>{item.waba?.wabaId || "â€”"}</code></td>
+                  <td style={{ padding: "11px 14px" }}>{item.phone?.phoneNumber || "â€”"}</td>
                   <td style={{ padding: "11px 14px", textAlign: "right" }}>
-                    <a href="/admin/onboarding" style={{ color: "#38bdf8", fontWeight: 700, textDecoration: "none" }}>Assist →</a>
+                    <a href="/admin/onboarding" style={{ color: "#38bdf8", fontWeight: 700, textDecoration: "none" }}>Assist â†’</a>
                   </td>
                 </tr>
               ))

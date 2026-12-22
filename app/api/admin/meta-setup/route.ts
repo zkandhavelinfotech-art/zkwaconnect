@@ -423,6 +423,7 @@ export async function GET(request: NextRequest) {
     checks,
     values: {
       appId: appIdOk ? appId : "",
+      techProviderBusinessId: env.META_AGENCY_BUSINESS_ID || "",
       callbackUrl,
       redirectUri,
       verifyToken: verifyToken && !PLACEHOLDER.test(verifyToken) ? verifyToken : "",
@@ -510,22 +511,24 @@ export async function POST(request: NextRequest) {
 
     // 3. Register / Save New Developer App to Catalog
     if (action === "register_developer_app") {
-      const { appId, appSecret, name, category } = body
-      if (!appId) return NextResponse.json({ error: "App ID is required." }, { status: 400 })
+      if (session.user.adminRole !== "SUPER_ADMIN") return NextResponse.json({ error: "Super Admin access required." }, { status: 403 })
+      const { appId, name, category } = body
+      if (typeof appId !== "string" || !/^\d{10,20}$/.test(appId.trim())) return NextResponse.json({ error: "Enter the numeric App ID from Meta App settings → Basic." }, { status: 400 })
+      const normalizedAppId = appId.trim()
 
       const devAppsSetting = await prisma.platformSetting.findUnique({
         where: { key: "meta_developer_apps_catalog" },
       })
       const existing = devAppsSetting?.value ? (typeof devAppsSetting.value === "string" ? JSON.parse(devAppsSetting.value) : devAppsSetting.value) : []
-      const filtered = Array.isArray(existing) ? existing.filter((a: any) => a.appId !== appId) : []
+      const filtered = Array.isArray(existing) ? existing.filter((a: any) => a.appId !== normalizedAppId) : []
       filtered.push({
-        appId,
-        appSecretConfigured: Boolean(appSecret),
-        name: name || `App ${appId}`,
+        appId: normalizedAppId,
+        appSecretConfigured: false,
+        name: typeof name === "string" && name.trim() ? name.trim() : `App ${normalizedAppId}`,
         category: category || "Business",
         isPrimary: false,
         graphVersion: version(),
-        mode: "LIVE",
+        mode: "CATALOG ONLY",
       })
 
       await prisma.platformSetting.upsert({
@@ -533,7 +536,7 @@ export async function POST(request: NextRequest) {
         update: { value: JSON.stringify(filtered) },
         create: { key: "meta_developer_apps_catalog", value: JSON.stringify(filtered) },
       })
-      return NextResponse.json({ ok: true, message: `Developer App ${appId} added to catalog.` })
+      return NextResponse.json({ ok: true, message: `Meta App ${normalizedAppId} added to the reference catalog. This does not validate credentials, activation, or permissions.` })
     }
 
     // 4. Grant Full Permissions / Tasks to User for WABA

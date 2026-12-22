@@ -5,6 +5,7 @@ import { getOnboardingOrganizationId, getMetaAccessToken } from "@/lib/onboardin
 import { metaGraph } from "@/lib/meta/graph"
 import { subscribeWaba, assignWabaPartner } from "@/lib/meta/waba"
 import { getWhatsAppOnboardingChecklist } from "@/lib/onboarding/checklist"
+import { getSession } from "@/lib/auth/session"
 
 export const runtime = "nodejs"
 
@@ -25,6 +26,7 @@ const provisionSchema = z.object({
 // Retrieves connected WhatsApp accounts, phone numbers, and health metrics for the tenant.
 export async function GET() {
   try {
+    const session = await getSession()
     const organizationId = await getOnboardingOrganizationId()
     if (!organizationId) {
       return NextResponse.json({ error: "Unauthorized. Sign in to continue." }, { status: 401 })
@@ -144,6 +146,7 @@ export async function GET() {
         })),
       })),
       health,
+      canManageConnection: session?.user.adminRole === "SUPER_ADMIN",
       onboardingChecklist,
       metaAssets: {
         wabaCount: org.wabas.length,

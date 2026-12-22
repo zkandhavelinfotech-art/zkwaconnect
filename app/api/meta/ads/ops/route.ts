@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server"
 import { z } from "zod"
 import { prisma } from "@/lib/db/prisma"
 import { getSession } from "@/lib/auth/session"
+import { requireMember } from "@/lib/auth/member"
 import { getOnboardingOrganizationId, getMetaAccessToken } from "@/lib/onboarding/context"
 import { getScopedAdAccounts } from "@/lib/meta/ad-account-scope"
 import { metaGraph } from "@/lib/meta/graph"
@@ -58,7 +59,7 @@ export async function GET(request: NextRequest) {
       read<any[]>(ctx.organizationId, "creatives", []),
       read<Record<string, any>>(ctx.organizationId, "approvals", {}),
       read<any[]>(ctx.organizationId, "budget_rules", []),
-      read<Record<string, any>>(ctx.organizationId, "insights_sync", {}),
+      read<Record<string, any> | null>(ctx.organizationId, `insights_sync_${accountId}`, null),
     ])
     const granted = new Set(permissions.data.filter(item => item.status === "granted").map(item => item.permission))
     const requiredPermissions = ["ads_read", "ads_management", "business_management", "pages_show_list", "pages_manage_ads"]
@@ -77,7 +78,7 @@ export async function GET(request: NextRequest) {
       ok: true, account, eligibility, missingPermissions, pixels, campaigns: campaigns.data,
       creatives: creatives.filter(item => item.adAccountId === accountId),
       approvals: accountApprovals, rules: rules.filter(item => item.adAccountId === accountId),
-      insights: sync[accountId] || null,
+      insights: sync || null,
       generatedAt: new Date().toISOString(),
     })
   } catch (error) {
@@ -100,6 +101,7 @@ const inputSchema = z.discriminatedUnion("action", [
 
 export async function POST(request: NextRequest) {
   try {
+    await requireMember({ manager: true })
     const ctx = await context()
     const input = inputSchema.parse(await request.json())
     if (input.action === "save_creative") {
@@ -157,10 +159,9 @@ export async function POST(request: NextRequest) {
     }
     const account = await scopedAccount(input.adAccountId, ctx)
     const response = await metaGraph<Edge<Record<string, unknown>>>(`${account.id}/insights?level=campaign&fields=campaign_id,impressions,clicks,spend,reach,frequency,cpc,cpm,ctr,actions,date_start,date_stop&date_preset=maximum&limit=500${input.after ? `&after=${encodeURIComponent(input.after)}` : ""}`, ctx.accessToken)
-    const all = await read<Record<string, any>>(ctx.organizationId, "insights_sync", {})
-    all[input.adAccountId] = { fetchedAt: new Date().toISOString(), source: "META_LIVE", nextCursor: response.paging?.cursors?.after || null, records: response.data.length, rows: response.data }
-    await write(ctx.organizationId, "insights_sync", all)
-    return NextResponse.json({ ok: true, sync: { ...all[input.adAccountId], rows: undefined } })
+    const sync = { fetchedAt: new Date().toISOString(), source: "META_LIVE", nextCursor: response.paging?.cursors?.after || null, records: response.data.length, rows: response.data }
+    await write(ctx.organizationId, `insights_sync_${input.adAccountId}`, sync)
+    return NextResponse.json({ ok: true, sync: { ...sync, rows: undefined } })
   } catch (error) {
     const status = error instanceof z.ZodError ? 400 : (error as { status?: number }).status || 502
     return NextResponse.json({ error: error instanceof Error ? error.message : "Ads operation failed." }, { status })

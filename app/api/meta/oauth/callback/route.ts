@@ -1,16 +1,18 @@
 import crypto from "node:crypto"
 import { NextRequest, NextResponse } from "next/server"
 import { prisma } from "@/lib/db/prisma"
-import { metaRedirectUri } from "@/lib/meta/graph"
+import { metaRedirectUri, metaGraph, MetaApiError } from "@/lib/meta/graph"
 import { exchangeCode, exchangeForLongLived, saveMetaConnection } from "@/lib/meta/connection"
+import { decryptMetaToken } from "@/lib/meta/token"
 import { popupResult } from "@/lib/meta/popup"
 import { requestOrigin, requestUrl } from "@/lib/auth/request-origin"
 import { diagnoseMetaOAuthFailure } from "@/lib/meta/setup-diagnostics"
+import { getSession } from "@/lib/auth/session"
 
 export const runtime = "nodejs"
 
 function safePath(value: string | undefined) {
-  return value && (value.startsWith("/onboarding") || value.startsWith("/app")) && !value.startsWith("//") ? value : null
+  return value && (value.startsWith("/onboarding") || value.startsWith("/app") || value.startsWith("/admin/onboarding")) && !value.startsWith("//") ? value : null
 }
 
 function returnToSetup(request: NextRequest, error?: string, reason?: string | null) {
@@ -57,7 +59,47 @@ export async function GET(request: NextRequest) {
   try {
     const short = await exchangeCode(code, metaRedirectUri(requestOrigin(request)))
     const longLived = await exchangeForLongLived(short.accessToken)
-    await saveMetaConnection(storedState.organizationId, { accessToken: longLived.accessToken, expiresIn: longLived.expiresIn ?? 5_184_000 })
+    const [newProfile, newPermissions] = await Promise.all([
+      metaGraph<{ id: string }>("me?fields=id", longLived.accessToken, { signal: AbortSignal.timeout(12_000) }),
+      metaGraph<{ data?: Array<{ permission: string; status: string }> }>("me/permissions?fields=permission,status&limit=200", longLived.accessToken, { signal: AbortSignal.timeout(12_000) }),
+    ])
+    const newGranted = new Set((newPermissions.data || []).filter(item => item.status === "granted").map(item => item.permission))
+    const existing = await prisma.metaConnection.findFirst({
+      where: { organizationId: storedState.organizationId, status: "CONNECTED", accessTokenEncrypted: { not: null } },
+      orderBy: { updatedAt: "desc" },
+      select: { accessTokenEncrypted: true },
+    })
+    if (existing?.accessTokenEncrypted) {
+      try {
+        const previousToken = decryptMetaToken(existing.accessTokenEncrypted)
+        const [previousProfile, previousPermissions] = await Promise.all([
+          metaGraph<{ id: string }>("me?fields=id", previousToken, { signal: AbortSignal.timeout(12_000) }),
+          metaGraph<{ data?: Array<{ permission: string; status: string }> }>("me/permissions?fields=permission,status&limit=200", previousToken, { signal: AbortSignal.timeout(12_000) }),
+        ])
+        if (previousProfile.id !== newProfile.id) {
+          return returnToSetup(request, "oauth_meta_account_changed",
+            "This login uses a different Facebook account. The existing workspace connection was kept. Disconnect it first if you intend to replace the connected Meta account.")
+        }
+        const previouslyGranted = (previousPermissions.data || []).filter(item => item.status === "granted").map(item => item.permission)
+        const missingPreviouslyGranted = previouslyGranted.filter(permission => !newGranted.has(permission))
+        if (missingPreviouslyGranted.length) {
+          return returnToSetup(request, "oauth_permission_preservation_failed",
+            `Meta did not return previously granted permission(s): ${missingPreviouslyGranted.join(", ")}. The existing workspace connection was kept; no token was replaced.`)
+        }
+      } catch (error) {
+        // A revoked/expired old token can be replaced. Other failures mean we
+        // cannot prove that the new token preserves WhatsApp or other access.
+        if (!(error instanceof MetaApiError && error.code === 190)) {
+          return returnToSetup(request, "oauth_existing_permissions_unverified",
+            "Could not verify permissions on the saved Meta connection. The existing token was kept; retry after Meta access is healthy.")
+        }
+      }
+    }
+    const metaUserId = await saveMetaConnection(storedState.organizationId, { accessToken: longLived.accessToken, expiresIn: longLived.expiresIn ?? 5_184_000 })
+    const actor = await getSession()
+    await prisma.auditLog.create({ data: { organizationId: storedState.organizationId, userId: actor?.user.id || null,
+      actorType: actor?.user.adminRole === "SUPER_ADMIN" ? "ADMIN" : "USER", action: "META_OAUTH_CONNECTED", resource: "meta_connection",
+      metadata: { metaUserId, delegatedBySuperAdmin: actor?.user.adminRole === "SUPER_ADMIN" } } })
     return returnToSetup(request)
   } catch (error) {
     const diagnostic = diagnoseMetaOAuthFailure(error)

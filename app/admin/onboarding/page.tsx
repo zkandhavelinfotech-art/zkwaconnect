@@ -3,6 +3,7 @@
 import React, { useState, useEffect, useCallback } from "react"
 import { useRouter } from "next/navigation"
 import ZeroDowntimeMigrationWizard from "@/components/whatsapp/ZeroDowntimeMigrationWizard"
+import WabaOwnershipManager from "@/components/admin/WabaOwnershipManager"
 
 type SessionItem = {
   organizationId: string
@@ -11,6 +12,8 @@ type SessionItem = {
   status: string
   onboardingStep: string
   metaConnected: boolean
+  metaAppId: string | null
+  businessPortfolioId: string | null
   waba: { id: string; wabaId: string; name: string; status: string } | null
   phone: { id: string; phoneNumberId: string; phoneNumber: string; displayName: string | null; status: string } | null
   createdAt: string
@@ -27,8 +30,9 @@ type Summary = {
 export default function AdminOnboardingPage() {
   const router = useRouter()
   const [sessions, setSessions] = useState<SessionItem[]>([])
+  const [isSuperAdmin, setIsSuperAdmin] = useState(false)
   const [tickets, setTickets] = useState<any[]>([])
-  const [activeConsoleTab, setActiveConsoleTab] = useState<"tenants" | "tickets" | "migration">("tenants")
+  const [activeConsoleTab, setActiveConsoleTab] = useState<"tenants" | "tickets" | "migration" | "numbers">("tenants")
   const [summary, setSummary] = useState<Summary>({ total: 0, connected: 0, pending: 0, notStarted: 0 })
   const [loading, setLoading] = useState(true)
   const [search, setSearch] = useState("")
@@ -233,6 +237,7 @@ export default function AdminOnboardingPage() {
       const data = await res.json()
       if (res.ok) {
         setSessions(data.sessions || [])
+        setIsSuperAdmin(Boolean(data.isSuperAdmin))
         setSummary(data.summary || { total: 0, connected: 0, pending: 0, notStarted: 0 })
       } else {
         setError(data.error || "Could not load onboarding sessions.")
@@ -444,9 +449,15 @@ export default function AdminOnboardingPage() {
           >
             <span>🔄 Zero-Downtime BSP Migration</span>
           </button>
+          <button type="button" onClick={() => setActiveConsoleTab("numbers")}
+            style={{ background: activeConsoleTab === "numbers" ? "#0f766e" : "transparent", color: "#fff", border: 0, borderRadius: 8, padding: "9px 18px", fontSize: 13, fontWeight: 800, cursor: "pointer" }}>
+            WhatsApp Number Ownership
+          </button>
         </div>
 
-        {activeConsoleTab === "migration" ? (
+        {activeConsoleTab === "numbers" ? (
+          <div style={{ marginBottom: 30 }}><WabaOwnershipManager /></div>
+        ) : activeConsoleTab === "migration" ? (
           <div style={{ marginBottom: 30 }}>
             <ZeroDowntimeMigrationWizard onMigrationSuccess={loadSessions} />
           </div>
@@ -572,6 +583,7 @@ export default function AdminOnboardingPage() {
                     <tr>
                       <th style={{ padding: "14px 18px" }}>Tenant Workspace</th>
                       <th style={{ padding: "14px 18px" }}>Onboarding Status</th>
+                      <th style={{ padding: "14px 18px" }}>Meta App &amp; Business Portfolio</th>
                       <th style={{ padding: "14px 18px" }}>WABA ID</th>
                       <th style={{ padding: "14px 18px" }}>Phone Number</th>
                       <th style={{ padding: "14px 18px", textAlign: "right" }}>Actions</th>
@@ -580,11 +592,11 @@ export default function AdminOnboardingPage() {
                   <tbody>
                     {loading ? (
                       <tr>
-                        <td colSpan={5} style={{ padding: 24, textAlign: "center", color: "#94a3b8" }}>Loading tenant onboarding records…</td>
+                        <td colSpan={6} style={{ padding: 24, textAlign: "center", color: "#94a3b8" }}>Loading tenant onboarding records…</td>
                       </tr>
                     ) : sessions.length === 0 ? (
                       <tr>
-                        <td colSpan={5} style={{ padding: 24, textAlign: "center", color: "#94a3b8" }}>No tenant workspaces found matching search criteria.</td>
+                        <td colSpan={6} style={{ padding: 24, textAlign: "center", color: "#94a3b8" }}>No tenant workspaces found matching search criteria.</td>
                       </tr>
                     ) : (
                       sessions.map(item => (
@@ -604,6 +616,12 @@ export default function AdminOnboardingPage() {
                             }}>
                               {item.status.replace(/_/g, " ")}
                             </span>
+                          </td>
+                          <td style={{ padding: "14px 18px" }}>
+                            <div style={{ fontSize: 11, color: "#94a3b8" }}>Shared Tech Provider app</div>
+                            {item.metaAppId ? <a href={`https://developers.facebook.com/apps/${item.metaAppId}/dashboard/`} target="_blank" rel="noreferrer" style={{ color: "#7dd3fc", fontSize: 12, textDecoration: "none" }}>{item.metaAppId} ↗</a> : <span style={{ color: "#fbbf24", fontSize: 11 }}>App ID not configured</span>}
+                            <div style={{ fontSize: 11, color: "#94a3b8", marginTop: 7 }}>Tenant portfolio</div>
+                            {item.businessPortfolioId ? <a href={`https://business.facebook.com/latest/settings?business_id=${item.businessPortfolioId}`} target="_blank" rel="noreferrer" style={{ color: "#7dd3fc", fontSize: 12, textDecoration: "none" }}>{item.businessPortfolioId} ↗</a> : <span style={{ color: item.metaConnected ? "#fbbf24" : "#64748b", fontSize: 11 }}>{item.metaConnected ? "Portfolio not selected" : "Connect Meta to select"}</span>}
                           </td>
                           <td style={{ padding: "14px 18px" }}>
                             {item.waba?.wabaId ? (
@@ -627,6 +645,10 @@ export default function AdminOnboardingPage() {
                           </td>
                           <td style={{ padding: "14px 18px", textAlign: "right" }}>
                             <div style={{ display: "flex", gap: 6, justifyContent: "flex-end", flexWrap: "wrap" }}>
+                              {isSuperAdmin && <a href={`/api/meta/oauth/start?organizationId=${encodeURIComponent(item.organizationId)}&returnTo=%2Fadmin%2Fonboarding&capability=whatsapp`}
+                                style={{ display: "inline-block", background: "#1877f2", color: "#fff", borderRadius: 6, padding: "6px 12px", fontSize: 11, fontWeight: 700, textDecoration: "none" }}>
+                                {item.metaConnected ? "Reconnect Meta for tenant" : "Connect Meta for tenant"}
+                              </a>}
                               <button
                                 type="button"
                                 onClick={() => handleOpenPortfolioAccess(item)}
@@ -940,11 +962,11 @@ export default function AdminOnboardingPage() {
                     ⚡ Automated Meta Developer App Dashboard &amp; Access Center
                   </div>
                   <h3 style={{ fontFamily: "Sora, sans-serif", fontSize: 18, fontWeight: 800, color: "#fff", margin: 0 }}>
-                    {permissionsData?.appDetails?.name || "rtawaba-zkwaconnect"}
+                    {permissionsData?.appDetails?.name || "Configured Meta app"}
                   </h3>
                   <div style={{ fontSize: 12, color: "rgba(255,255,255,0.6)", marginTop: 4, display: "flex", gap: 12, flexWrap: "wrap" }}>
-                    <span>App ID: <code style={{ color: "#38bdf8", background: "rgba(56,189,248,0.15)", padding: "1px 6px", borderRadius: 4 }}>{permissionsData?.appId || "1710743377107186"}</code></span>
-                    <span>Partner Portfolio: <strong>{permissionsData?.businessName || "Zkandhavel Infotech Private Limited"}</strong> (<code style={{ color: "#86efac", background: "rgba(14,139,113,0.2)", padding: "1px 6px", borderRadius: 4 }}>{permissionsData?.businessId || "246511357935583"}</code>)</span>
+                    <span>App ID: <code style={{ color: "#38bdf8", background: "rgba(56,189,248,0.15)", padding: "1px 6px", borderRadius: 4 }}>{permissionsData?.appId || "Not configured"}</code></span>
+                    <span>Partner Portfolio: <strong>{permissionsData?.businessName || "Configured Tech Provider"}</strong> (<code style={{ color: "#86efac", background: "rgba(14,139,113,0.2)", padding: "1px 6px", borderRadius: 4 }}>{permissionsData?.businessId || "Not configured"}</code>)</span>
                     <span style={{ color: "#fbbf24" }}>🛠️ Development Mode (Roles &amp; Testers Active)</span>
                   </div>
                 </div>
@@ -987,7 +1009,7 @@ export default function AdminOnboardingPage() {
                       <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 12 }}>
                         <div style={{ background: "#0b1320", border: "1px solid #334155", borderRadius: 8, padding: 12 }}>
                           <span style={{ fontSize: 11, color: "rgba(255,255,255,0.4)", textTransform: "uppercase", fontWeight: 700 }}>App Name</span>
-                          <div style={{ fontSize: 14, fontWeight: 700, color: "#fff", marginTop: 2 }}>{permissionsData?.appDetails?.name || "rtawaba-zkwaconnect"}</div>
+                          <div style={{ fontSize: 14, fontWeight: 700, color: "#fff", marginTop: 2 }}>{permissionsData?.appDetails?.name || "Configured Meta app"}</div>
                         </div>
                         <div style={{ background: "#0b1320", border: "1px solid #334155", borderRadius: 8, padding: 12 }}>
                           <span style={{ fontSize: 11, color: "rgba(255,255,255,0.4)", textTransform: "uppercase", fontWeight: 700 }}>Category</span>
@@ -1053,7 +1075,7 @@ export default function AdminOnboardingPage() {
                           </h4>
                         </div>
                         <p style={{ fontSize: 12, color: "rgba(255,255,255,0.7)", margin: "0 0 14px", lineHeight: 1.5 }}>
-                          In Development Mode, any user added as a <b>Tester</b> or <b>Developer</b> receives immediate access to send &amp; receive live WhatsApp messages without waiting for Meta App Review approval.
+                          App-role users can test features in Development mode, subject to Meta permissions and asset access. This does not confirm production access for customer accounts. External customer use depends on Meta app availability and the required permission approvals.
                         </p>
 
                         <form onSubmit={handleGrantRole} style={{ display: "grid", gridTemplateColumns: "1.6fr 1fr auto", gap: 10, alignItems: "flex-end" }}>
@@ -1174,7 +1196,7 @@ export default function AdminOnboardingPage() {
                   {appModalTab === "permissions" && (
                     <div style={{ display: "grid", gap: 12 }}>
                       <p style={{ fontSize: 12, color: "#94a3b8", margin: "0 0 4px", lineHeight: 1.5 }}>
-                        To onboard external production customers without adding them as app testers, your Meta Developer App requires <strong>Advanced Access</strong> for the following WhatsApp scopes:
+                        External customers need Meta-approved access for the following scopes, along with working app availability and Tech Provider eligibility. The live statuses below report Meta&apos;s returned permission approval state only:
                       </p>
 
                       {(permissionsData?.requiredPermissions || permissionsData?.permissionsStatus)?.map((p: any) => (
@@ -1189,10 +1211,10 @@ export default function AdminOnboardingPage() {
                               fontWeight: 800,
                               borderRadius: 12,
                               padding: "2px 8px",
-                              background: (p.hasAdvancedAccess || p.isAdvancedAccess) ? "rgba(16,185,129,0.2)" : "rgba(245,158,11,0.2)",
-                              color: (p.hasAdvancedAccess || p.isAdvancedAccess) ? "#86efac" : "#fde68a",
+                              background: p.isApproved ? "rgba(16,185,129,0.2)" : "rgba(245,158,11,0.2)",
+                              color: p.isApproved ? "#86efac" : "#fde68a",
                             }}>
-                              {((p.liveAccessLevel || p.currentTier)?.replace(/_/g, " ").toUpperCase()) || "STANDARD ACCESS"}
+                              {((p.liveAccessLevel || p.currentTier)?.replace(/_/g, " ").toUpperCase()) || "NOT RETURNED"}
                             </span>
                           </div>
                           <div style={{ display: "flex", justifyContent: "flex-end", marginTop: 8 }}>

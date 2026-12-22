@@ -1,6 +1,7 @@
 "use client"
 import { useEffect, useMemo, useState } from "react"
 import { ConnectionHealth } from "@/components/integrations/ConnectionHealth"
+import { MetaAdsConnectionCard } from "@/components/integrations/MetaAdsConnectionCard"
 
 type AutomationKey = "orderConfirmation" | "codConfirmation" | "shipped" | "cancelled" | "abandonedCart"
 type Automation = { enabled: boolean; templateId?: string; variables: string[]; delayMinutes?: number }
@@ -235,6 +236,7 @@ export default function IntegrationsPage() {
     <h1 style={{ fontFamily: "Sora,sans-serif", fontSize: 22, fontWeight: 700, color: "#0f172a", margin: "0 0 4px" }}>Integrations</h1>
     <p style={{ fontSize: 13, color: "#64748b", margin: "0 0 18px" }}>Connect your store for order updates, COD confirmation and abandoned-cart recovery; log events to Google Sheets; and automate with Zapier, Pabbly or Make.</p>
     <ConnectionHealth />
+    <MetaAdsConnectionCard />
     {error && <div role="alert" style={{ padding: 11, background: "#fff1f0", color: "#9f2d22", borderRadius: 6, marginBottom: 14, fontSize: 13 }}>{error}</div>}
     {notice && <div role="status" style={{ padding: 11, background: "#eaf8f1", color: "#176b4b", borderRadius: 6, marginBottom: 14, fontSize: 13 }}>{notice}</div>}
 

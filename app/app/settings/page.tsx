@@ -162,7 +162,11 @@ export default function SettingsPage() {
       )}
       {data?.warnings?.map(warning => (
         <div key={warning} style={{ padding: "10px 14px", background: "#fffbeb", border: "1px solid #fde68a", color: "#92400e", borderRadius: 8, marginBottom: 12, fontSize: 13 }}>
-          ⚠️ {warning}
+          <div>⚠️ {warning}</div>
+          {/saved Meta connection could not be verified|No active Meta connection is saved|No Meta connection is available/i.test(warning) && <div style={{ marginTop: 9, display: "flex", alignItems: "center", gap: 12, flexWrap: "wrap" }}>
+            <a href="/onboarding" style={{ display: "inline-block", background: "#075e54", color: "#fff", textDecoration: "none", borderRadius: 7, padding: "7px 11px", fontWeight: 700, fontSize: 12 }}>Review / reconnect Meta →</a>
+            <span style={{ fontSize: 11 }}>Google sign-in does not connect Meta. Meta login must be authorized separately for this workspace.</span>
+          </div>}
         </div>
       ))}
 

@@ -3,6 +3,7 @@
 import React, { useCallback, useEffect, useState } from "react"
 import { useRouter } from "next/navigation"
 import { SuperAdminMetaCommandCenter } from "@/components/admin/SuperAdminMetaCommandCenter"
+import MetaPermissionReadinessPanel from "@/components/admin/MetaPermissionReadinessPanel"
 
 type Status = "pass" | "warn" | "fail" | "info"
 type Check = { id: string; step: number; title: string; status: Status; detail: string }
@@ -10,6 +11,7 @@ type Result = {
   checks: Check[]
   values: {
     appId: string
+    techProviderBusinessId: string
     callbackUrl: string
     redirectUri: string
     verifyToken: string
@@ -326,20 +328,21 @@ export default function MetaSetupPage() {
       id: "app-review",
       title: "App Review & Permissions",
       short: "5. Permissions",
-      desc: "Request Advanced Access for production Meta scopes.",
+      desc: "Inspect Meta permission approval and prepare production review evidence.",
       icon: "🛡️",
       body: (
         <div>
+          <MetaPermissionReadinessPanel configuredAppId={v?.appId || ""} />
           <div style={{ background: "rgba(59,130,246,.1)", border: "1px solid rgba(59,130,246,.25)", borderRadius: 10, padding: "14px 16px", marginBottom: 16 }}>
             <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: 10 }}>
               <div>
                 <strong style={{ color: "#93c5fd", fontSize: 14 }}>🚀 Meta App Review Submission Kit (Gap 5)</strong>
                 <p style={{ margin: "4px 0 0", fontSize: 12, color: "#cbd5e1" }}>
-                  Currently, App <code>1710743377107186</code> is on <b>Standard Access</b> (restricted to App Admins/Testers). Submitting for <b>Advanced Access</b> unlocks public onboarding for all clients without developer roles.
+                  App <code>{v?.appId || "Not configured"}</code>. The live status panel checks Meta&apos;s returned approval state; app availability, Tech Provider verification, and access tier must be confirmed separately.
                 </p>
               </div>
               <a
-                href="https://developers.facebook.com/apps/1710743377107186/app-review/permissions/"
+                href={`https://developers.facebook.com/apps/${v?.appId || ""}/app-review/permissions/`}
                 target="_blank"
                 rel="noreferrer"
                 style={{ ...linkStyle, background: "#2563eb", color: "#fff", padding: "8px 14px", borderRadius: 8, fontSize: 12, fontWeight: 700, textDecoration: "none", display: "inline-flex", alignItems: "center", gap: 6 }}
@@ -364,7 +367,7 @@ export default function MetaSetupPage() {
                   whatsapp_business_management
                 </span>
                 <span style={{ fontSize: 11, background: "rgba(74,222,128,.15)", color: "#86efac", padding: "3px 8px", borderRadius: 4, fontWeight: 700 }}>
-                  Advanced Access
+                  Needed for external customer onboarding
                 </span>
               </div>
               <div style={{ fontSize: 12, color: "#94a3b8", marginBottom: 6, fontWeight: 600 }}>
@@ -382,7 +385,7 @@ export default function MetaSetupPage() {
                   whatsapp_business_messaging
                 </span>
                 <span style={{ fontSize: 11, background: "rgba(74,222,128,.15)", color: "#86efac", padding: "3px 8px", borderRadius: 4, fontWeight: 700 }}>
-                  Advanced Access
+                  Needed for external customer onboarding
                 </span>
               </div>
               <div style={{ fontSize: 12, color: "#94a3b8", marginBottom: 6, fontWeight: 600 }}>
@@ -400,7 +403,7 @@ export default function MetaSetupPage() {
                   business_management
                 </span>
                 <span style={{ fontSize: 11, background: "rgba(74,222,128,.15)", color: "#86efac", padding: "3px 8px", borderRadius: 4, fontWeight: 700 }}>
-                  Advanced Access
+                  Needed for external customer onboarding
                 </span>
               </div>
               <div style={{ fontSize: 12, color: "#94a3b8", marginBottom: 6, fontWeight: 600 }}>
@@ -952,7 +955,7 @@ export default function MetaSetupPage() {
       {/* =========================================================================
           MAIN VIEWPORT: WIZARD BASED CONTENT
           ========================================================================= */}
-      <main style={{ flex: 1, display: "flex", flexDirection: "column", height: "100vh", overflowY: "auto" }}>
+      <main style={{ flex: 1, minWidth: 0, minHeight: "100vh", display: "flex", flexDirection: "column", overflowY: "visible" }}>
         {/* Top Header Bar */}
         <header style={{
           background: "#1e293b",
@@ -1069,9 +1072,10 @@ export default function MetaSetupPage() {
         </header>
 
         {viewMode === "command_center" ? (
-          <div style={{ flex: 1, padding: "24px 28px 60px", maxWidth: 1400, width: "100%", boxSizing: "border-box" }}>
+          <div style={{ flex: 1, minWidth: 0, padding: "24px 28px 60px", maxWidth: 1600, width: "100%", boxSizing: "border-box", alignSelf: "center" }}>
             <SuperAdminMetaCommandCenter
               developerApps={result?.developerApps || []}
+              techProviderBusinessId={result?.values?.techProviderBusinessId || ""}
               businessPortfolios={result?.businessPortfolios || []}
               adAccounts={result?.adAccounts || []}
               wabaAccounts={result?.wabaAccounts || []}

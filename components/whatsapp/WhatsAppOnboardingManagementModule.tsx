@@ -7,6 +7,7 @@ import ZeroDowntimeMigrationWizard from "./ZeroDowntimeMigrationWizard"
 
 type OnboardingState = {
   ok: boolean
+  canManageConnection?: boolean
   status: "NOT_STARTED" | "INITIATED" | "META_AUTH_PENDING" | "BUSINESS_SELECTION" | "WABA_CREATION_PENDING" | "PHONE_NUMBER_PENDING" | "OTP_VERIFICATION_PENDING" | "REGISTRATION_PENDING" | "DISPLAY_NAME_PENDING" | "CONNECTED" | "ACTION_REQUIRED" | "FAILED" | "MANUAL_REVIEW" | "SUSPENDED"
   primaryAccount: {
     id: string
@@ -555,7 +556,8 @@ export function WhatsAppOnboardingManagementModule() {
     try {
       const res = await fetch(`/api/whatsapp/accounts/${phoneId}/profile`)
       const json = await res.json()
-      if (res.ok && json.profile) {
+      if (!res.ok) throw new Error(json.error || "Meta could not return this WhatsApp Business Profile.")
+      if (json.profile) {
         const p = json.profile
         setProfileForm({
           about: p.about || "",
@@ -566,13 +568,15 @@ export function WhatsAppOnboardingManagementModule() {
           website2: p.websites?.[1] || "",
           vertical: (p.vertical in VERTICALS ? p.vertical : "OTHER") as Vertical,
         })
-      }
-    } catch {}
+      } else setErrorMessage("Meta returned no profile data for this phone number. Confirm this number is registered on the selected WABA and the connected account has WhatsApp business management access.")
+    } catch (error) {
+      setErrorMessage(error instanceof Error ? error.message : "Could not retrieve the WhatsApp Business Profile from Meta.")
+    }
   }, [])
 
   useEffect(() => {
     if (activeTab === "profile" && data?.primaryAccount?.phone?.id) {
-      loadProfile(data.primaryAccount.phone.id)
+      loadProfile(data.primaryAccount.phone.phoneNumberId)
     }
   }, [activeTab, data?.primaryAccount?.phone?.id, loadProfile])
 
@@ -849,7 +853,7 @@ export function WhatsAppOnboardingManagementModule() {
     setErrorMessage(null)
     setActionMessage(null)
     try {
-      const res = await fetch(`/api/whatsapp/accounts/${data.primaryAccount.phone.id}/profile`, {
+      const res = await fetch(`/api/whatsapp/accounts/${data.primaryAccount.phone.phoneNumberId}/profile`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
@@ -1081,6 +1085,8 @@ export function WhatsAppOnboardingManagementModule() {
                 </button>
                 <button
                   type="button"
+                  disabled={!data?.canManageConnection}
+                  title={data?.canManageConnection ? "Open Meta app permission diagnostics" : "Only Super Admins can inspect platform Meta app permissions"}
                   onClick={() => {
                     setShowPermissionsInspector(true)
                     loadPermissionsInspector()
@@ -1093,7 +1099,8 @@ export function WhatsAppOnboardingManagementModule() {
                     fontSize: 12,
                     fontWeight: 700,
                     color: "#5b21b6",
-                    cursor: "pointer",
+                    cursor: data?.canManageConnection ? "pointer" : "not-allowed",
+                    opacity: data?.canManageConnection ? 1 : 0.55,
                     display: "inline-flex",
                     alignItems: "center",
                     gap: 6,
@@ -1106,6 +1113,8 @@ export function WhatsAppOnboardingManagementModule() {
               <div style={{ display: "flex", gap: 8, alignItems: "center" }}>
                 <button
                   type="button"
+                  disabled={!data?.canManageConnection}
+                  title={data?.canManageConnection ? "Open Meta app permission diagnostics" : "Only Super Admins can inspect platform Meta app permissions"}
                   onClick={() => {
                     setShowPermissionsInspector(true)
                     loadPermissionsInspector()
@@ -1118,7 +1127,8 @@ export function WhatsAppOnboardingManagementModule() {
                     fontSize: 12,
                     fontWeight: 700,
                     color: "#5b21b6",
-                    cursor: "pointer",
+                    cursor: data?.canManageConnection ? "pointer" : "not-allowed",
+                    opacity: data?.canManageConnection ? 1 : 0.55,
                     display: "inline-flex",
                     alignItems: "center",
                     gap: 6,
@@ -3404,10 +3414,10 @@ export function WhatsAppOnboardingManagementModule() {
                   </h3>
                   <div style={{ fontSize: 12, opacity: 0.95, marginTop: 6, display: "flex", gap: 8, flexWrap: "wrap", alignItems: "center" }}>
                     <span style={{ background: "rgba(255,255,255,0.18)", padding: "3px 8px", borderRadius: 6 }}>
-                      📱 <strong>App Name:</strong> {permissionsData?.appName || "rtawaba-zkwaconnect"} (ID: <code>{permissionsData?.appId || "1710743377107186"}</code>)
+                      📱 <strong>App Name:</strong> {permissionsData?.appName || "Configured Meta app"} (ID: <code>{permissionsData?.appId || "Not configured"}</code>)
                     </span>
                     <span style={{ background: "rgba(255,255,255,0.18)", padding: "3px 8px", borderRadius: 6 }}>
-                      🏢 <strong>Partner Portfolio:</strong> {permissionsData?.businessName || "Zkandhavel Infotech Private Limited"} (ID: <code>{permissionsData?.businessId || "246511357935583"}</code>)
+                      🏢 <strong>Partner Portfolio:</strong> {permissionsData?.businessName || "Configured Tech Provider"} (ID: <code>{permissionsData?.businessId || "Not configured"}</code>)
                     </span>
                   </div>
                 </div>
@@ -3444,25 +3454,25 @@ export function WhatsAppOnboardingManagementModule() {
                     <div style={{ display: "grid", gap: 16 }}>
                       {/* ACCESS TIER BADGE */}
                       <div style={{
-                        background: permissionsData?.allAdvancedGranted ? "#f0fdf4" : "#fffbeb",
-                        border: `1.5px solid ${permissionsData?.allAdvancedGranted ? "#86efac" : "#fcd34d"}`,
+                        background: permissionsData?.allRequiredPermissionsApproved ? "#f0fdf4" : "#fffbeb",
+                        border: `1.5px solid ${permissionsData?.allRequiredPermissionsApproved ? "#86efac" : "#fcd34d"}`,
                         borderRadius: 10,
                         padding: 14,
                         display: "flex",
                         alignItems: "flex-start",
                         gap: 12
                       }}>
-                        <span style={{ fontSize: 20 }}>{permissionsData?.allAdvancedGranted ? "✅" : "⚠️"}</span>
+                        <span style={{ fontSize: 20 }}>{permissionsData?.allRequiredPermissionsApproved ? "✅" : "⚠️"}</span>
                         <div>
-                          <strong style={{ fontSize: 13, color: permissionsData?.allAdvancedGranted ? "#166534" : "#92400e" }}>
-                            {permissionsData?.allAdvancedGranted
-                              ? "Full Production Advanced Access Active"
-                              : "Standard Access Active (App Review Required for General Public Onboarding)"}
+                          <strong style={{ fontSize: 13, color: permissionsData?.allRequiredPermissionsApproved ? "#166534" : "#92400e" }}>
+                            {permissionsData?.allRequiredPermissionsApproved
+                              ? "Meta reports all required permissions as live"
+                              : "Meta has not reported every required permission as live"}
                           </strong>
                           <p style={{ margin: "4px 0 0", fontSize: 11, color: "#475569", lineHeight: 1.5 }}>
-                            {permissionsData?.allAdvancedGranted
-                              ? "Any client or business can onboard their number without needing manual developer/tester role registration."
-                              : "Currently in Standard Access. External clients must be added under the 'Sandbox Roles' tab to send/receive live WhatsApp messages until Advanced Access is approved."}
+                            {permissionsData?.allRequiredPermissionsApproved
+                              ? "This is the app-level permission approval result only. It does not prove customer OAuth works, Tech Provider status is current, or the app is active."
+                              : "Review each permission in Meta App Review. Customer login remains unavailable until app access and customer OAuth are also verified."}
                           </p>
                         </div>
                       </div>
@@ -3473,7 +3483,7 @@ export function WhatsAppOnboardingManagementModule() {
                           <thead style={{ background: "#f8fafc", color: "#64748b" }}>
                             <tr>
                               <th style={{ padding: "10px 14px" }}>Permission</th>
-                              <th style={{ padding: "10px 14px" }}>Access Tier</th>
+                              <th style={{ padding: "10px 14px" }}>Meta approval state</th>
                               <th style={{ padding: "10px 14px", textAlign: "right" }}>App Review Action</th>
                             </tr>
                           </thead>
@@ -3486,15 +3496,15 @@ export function WhatsAppOnboardingManagementModule() {
                                 </td>
                                 <td style={{ padding: "12px 14px" }}>
                                   <span style={{
-                                    background: p.isAdvancedAccess ? "#dcfce7" : "#fef3c7",
-                                    color: p.isAdvancedAccess ? "#166534" : "#92400e",
+                                    background: p.isApproved ? "#dcfce7" : "#fef3c7",
+                                    color: p.isApproved ? "#166534" : "#92400e",
                                     padding: "3px 8px",
                                     borderRadius: 12,
                                     fontSize: 10,
                                     fontWeight: 800,
                                     textTransform: "uppercase"
                                   }}>
-                                    {p.currentTier || "standard_access"}
+                                    {p.currentTier || "not_returned"}
                                   </span>
                                 </td>
                                 <td style={{ padding: "12px 14px", textAlign: "right" }}>
@@ -3504,8 +3514,8 @@ export function WhatsAppOnboardingManagementModule() {
                                     rel="noreferrer"
                                     style={{
                                       display: "inline-block",
-                                      background: p.isAdvancedAccess ? "#f1f5f9" : "#4f46e5",
-                                      color: p.isAdvancedAccess ? "#475569" : "#ffffff",
+                                      background: p.isApproved ? "#f1f5f9" : "#4f46e5",
+                                      color: p.isApproved ? "#475569" : "#ffffff",
                                       textDecoration: "none",
                                       padding: "5px 10px",
                                       borderRadius: 6,
@@ -3513,7 +3523,7 @@ export function WhatsAppOnboardingManagementModule() {
                                       fontWeight: 700
                                     }}
                                   >
-                                    {p.isAdvancedAccess ? "View Details ↗" : "Request Advanced Access ↗"}
+                                    {p.isApproved ? "View in Meta ↗" : "Review access in Meta ↗"}
                                   </a>
                                 </td>
                               </tr>
@@ -3599,7 +3609,7 @@ export function WhatsAppOnboardingManagementModule() {
                           ℹ️ Why Add Roles? (Meta Standard Access Rule)
                         </div>
                         <p style={{ fontSize: 11, color: "#1e3a8a", margin: 0, lineHeight: 1.5 }}>
-                          Until Meta approves Advanced Access, only accounts added to the Developer App (as Tester, Developer, or Admin) can send/receive live WhatsApp messages. Add client Facebook IDs here to enable testing immediately.
+                          App-role users can be used for development testing while the app is in Development mode. That does not grant general customer access. External customer access depends on Meta app status, approved permissions, and any applicable Tech Provider requirements. Adding a user as a tester is not a production fix.
                         </p>
                       </div>
 

@@ -107,6 +107,7 @@ export function MetaConnectStep({ status, reload, returnTo, onDone, showAccount 
   const [notice, setNotice] = useState("")
   const [disconnecting, setDisconnecting] = useState(false)
   const [waiting, setWaiting] = useState(false)
+  const oauthCompletedRef = useRef(false)
   const onDoneRef = useRef(onDone)
   onDoneRef.current = onDone
 
@@ -114,6 +115,7 @@ export function MetaConnectStep({ status, reload, returnTo, onDone, showAccount 
   useEffect(() => {
     function onMessage(event: MessageEvent) {
       if (event.origin !== window.location.origin || event.data?.type !== "zk-meta-oauth") return
+      oauthCompletedRef.current = true
       setWaiting(false)
       if (event.data.ok) {
         setError(""); setNotice("Facebook connected. Loading your WhatsApp accounts…")
@@ -150,8 +152,12 @@ export function MetaConnectStep({ status, reload, returnTo, onDone, showAccount 
   }
 
   if (!status) return <p style={{ fontSize: 13, color: "#64748b" }}>Checking your Meta connection…</p>
-  // Credentials allow a live test before the operator records customer access.
-  const ready = status.metaLogin.credentialsReady
+  // Keep OAuth closed for every workspace until this exact Meta app has passed
+  // the operator's customer-access verification. An app-role admin login cannot
+  // establish that external customers are allowed to authorize the app.
+  const ready = status.metaLogin.ready
+  const tokenAppId = status.metaError?.match(/not authorized application\s+(\d+)/i)?.[1] || null
+  const tokenAppMismatch = Boolean(tokenAppId && status.metaLogin.appId && tokenAppId !== status.metaLogin.appId)
   const canManage = ["OWNER", "ADMIN"].includes(status.account.role)
   // Ask for the WhatsApp bundle at signup. Ads and Instagram have their own
   // connection controls and request their additional scopes when enabled.
@@ -167,8 +173,15 @@ export function MetaConnectStep({ status, reload, returnTo, onDone, showAccount 
     const popup = window.open(`${oauthHref}${oauthHref.includes("?") ? "&" : "?"}popup=1`, "zk-facebook-login",
       `width=${width},height=${height},left=${left},top=${top},scrollbars=yes,resizable=yes`)
     if (!popup) { window.location.href = oauthHref; return }
+    oauthCompletedRef.current = false
     popup.focus(); setWaiting(true); setError(""); setNotice("")
-    const timer = window.setInterval(() => { if (popup.closed) { window.clearInterval(timer); setWaiting(false) } }, 500)
+    const timer = window.setInterval(() => {
+      if (popup.closed) {
+        window.clearInterval(timer)
+        setWaiting(false)
+        if (!oauthCompletedRef.current) setError("Facebook closed before returning to ZKWAConnect. If the popup showed ‘App not active’, Meta has blocked this app; the platform administrator must reactivate it in Meta Developer Console. No connection was saved.")
+      }
+    }, 500)
   }
 
   return <div>
@@ -182,14 +195,16 @@ export function MetaConnectStep({ status, reload, returnTo, onDone, showAccount 
 
     {error && <Notice>{error}</Notice>}
     {notice && <Notice tone="success">{notice}</Notice>}
-    {status.metaError && <Notice tone="warning">{status.metaError}</Notice>}
+    {status.metaError && <Notice tone="warning"><strong>Saved Meta connection needs repair.</strong> {status.metaError}{tokenAppMismatch
+      ? ` This token was issued for Meta app ${tokenAppId}, but this environment is configured for app ${status.metaLogin.appId}. Reconnect with the configured app after Meta activates it.`
+      : " Connect Facebook again after confirming that the configured Meta app is active and approved for customer access."} Google sign-in does not grant Meta permissions.</Notice>}
     {!status.metaLogin.ready && <Notice tone="warning">
       <strong>{status.metaLogin.credentialsReady && !status.metaLogin.customerOAuthTested ? "Customer access to this Meta app has not been verified." : "Facebook login is not configured on this server yet."}</strong>{" "}
       {status.account.isPlatformAdmin
         ? <>{status.metaLogin.credentialsReady && !status.metaLogin.customerOAuthTested
-            ? "Try WhatsApp login with a customer account that is not an app role. If Meta reports the app is inactive or access is unavailable, resolve app status, Tech Provider verification and Advanced Access in Meta first. Record the test in Super Admin Meta App Setup after it succeeds."
+            ? "Customer OAuth is blocked until Meta access is verified. The latest attempt in this environment returned ‘App not active’; reactivate the app in Meta Developer Console and confirm Tech Provider verification and Advanced Access before testing again. Do not ask client workspaces to retry while this remains unresolved."
             : `Missing or placeholder: ${status.metaLogin.missing.join(", ")}.`} <a href="/admin/meta-setup" style={{ color: "#b45309", fontWeight: 700 }}>Open Meta app setup →</a></>
-        : <>{status.metaLogin.credentialsReady ? "The app is configured but customer access is unverified. You may attempt login; Meta determines whether this account is allowed." : "Meta login is not configured yet. Please try again later."}</>}
+        : <>{status.metaLogin.credentialsReady ? "Meta customer access has not been verified for this app. It may be inactive for customer accounts, so setup is paused. Contact your ZKWAConnect administrator; retry after they activate the app and verify customer access." : "Meta login is not configured yet. Please try again later."}</>}
     </Notice>}
 
     {status.metaConnected && status.meta ? (
@@ -238,7 +253,7 @@ export function MetaConnectStep({ status, reload, returnTo, onDone, showAccount 
           <div style={{ display: "grid", gap: 10 }}>
             <button type="button" onClick={openFacebook} disabled={!ready || waiting}
               style={{ ...primaryButton, width: "100%", background: ready ? "#1877F2" : "#94a3b8", cursor: ready ? "pointer" : "not-allowed", opacity: waiting ? .75 : 1 }}>
-              <FacebookIcon />{waiting ? "Waiting for Facebook…" : status.metaError ? "Reconnect with Facebook" : "Log in with Facebook"}
+              <FacebookIcon />{waiting ? "Waiting for Facebook…" : !ready ? "Facebook login unavailable — Meta access unverified" : status.metaError ? "Reconnect with Facebook" : "Log in with Facebook"}
             </button>
             <button type="button" disabled title="Coming soon — WhatsApp Business API connects through Facebook"
               style={{ ...primaryButton, width: "100%", background: "#fff", color: "#94a3b8", border: "1.5px solid #e2e8f0", cursor: "not-allowed" }}>

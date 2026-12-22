@@ -20,6 +20,41 @@ function Message({ value }: { value: { ok: boolean; text: string } | null }) {
 type DeviceSession = { id: string; current: boolean; createdAt: string; lastSeenAt: string; expiresAt: string }
 type RegionalPreferences = { country:string;currency:string;locale:string;timezone:string }
 
+type BusinessProfile = { name: string; country: string; businessType: string | null; industry: string | null }
+
+function WorkspaceBusinessProfile() {
+  const [value, setValue] = useState<BusinessProfile | null>(null)
+  const [canEdit, setCanEdit] = useState(false)
+  const [busy, setBusy] = useState(false)
+  const [message, setMessage] = useState<{ ok: boolean; text: string } | null>(null)
+  useEffect(() => { fetch("/api/app/org/business-profile").then(async response => { const body = await response.json(); if (!response.ok) throw new Error(body.error); setValue(body.profile); setCanEdit(Boolean(body.canEdit)) })
+    .catch(error => setMessage({ ok: false, text: error instanceof Error ? error.message : "Could not load workspace business profile." })) }, [])
+  async function save(event: React.FormEvent) {
+    event.preventDefault(); if (!value) return
+    setBusy(true); setMessage(null)
+    try {
+      const response = await fetch("/api/app/org/business-profile", { method: "PATCH", headers: { "Content-Type": "application/json" }, body: JSON.stringify(value) })
+      const body = await response.json(); if (!response.ok) throw new Error(body.error || "Could not save business profile.")
+      setValue(body.profile); setMessage({ ok: true, text: body.message })
+    } catch (error) { setMessage({ ok: false, text: error instanceof Error ? error.message : "Could not save business profile." }) }
+    finally { setBusy(false) }
+  }
+  return <section id="business-profile" style={card}>
+    <h2 style={{ fontFamily: "Sora,sans-serif", fontSize: 16, margin: "0 0 5px" }}>Workspace business profile</h2>
+    <p style={{ fontSize: 12, color: "#64748b", margin: "0 0 8px" }}>These saved workspace details verify onboarding stage 1. They are separate from your public WhatsApp Business profile.</p>
+    {!value ? <p style={{ fontSize: 12, color: "#64748b" }}>Loading business details…</p> : <form onSubmit={save}>
+      <label style={label}>Business / workspace name<input required minLength={2} maxLength={120} disabled={!canEdit} value={value.name} onChange={event => setValue({ ...value, name: event.target.value })} style={field} /></label>
+      <label style={label}>Country code (ISO 3166-1 alpha-2)<input required pattern="[A-Z]{2}" maxLength={2} disabled={!canEdit} value={value.country} onChange={event => setValue({ ...value, country: event.target.value.toUpperCase() })} placeholder="IN" style={field} /></label>
+      <label style={label}>Business type<input required minLength={2} maxLength={80} disabled={!canEdit} value={value.businessType || ""} onChange={event => setValue({ ...value, businessType: event.target.value })} placeholder="e.g. Retail business" style={field} /></label>
+      <label style={label}>Industry<input required minLength={2} maxLength={100} disabled={!canEdit} value={value.industry || ""} onChange={event => setValue({ ...value, industry: event.target.value })} placeholder="e.g. Retail and e-commerce" style={field} /></label>
+      {canEdit && <button type="submit" disabled={busy} style={button}>{busy ? "Saving…" : "Save business profile"}</button>}
+      {!canEdit && <p style={{ fontSize: 12, color: "#64748b" }}>Ask a workspace owner, admin, or manager to complete these details.</p>}
+      <Message value={message} />
+      {message?.ok && <a href="/onboarding" style={{ display: "inline-block", marginTop: 12, color: "#075e54", fontSize: 13, fontWeight: 700 }}>Return to WhatsApp onboarding checks →</a>}
+    </form>}
+  </section>
+}
+
 function RegionalSettings() {
   const [value,setValue]=useState<RegionalPreferences|null>(null)
   const [canEdit,setCanEdit]=useState(false)
@@ -141,6 +176,7 @@ export default function ProfilePage() {
       </form>
 
       <div style={{ display: "grid", gap: 16 }}>
+        <WorkspaceBusinessProfile />
         <RegionalSettings />
         <DataPortability />
         <form onSubmit={changePassword} style={card}>

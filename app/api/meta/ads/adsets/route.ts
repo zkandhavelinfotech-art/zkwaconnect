@@ -1,10 +1,13 @@
 import { NextRequest, NextResponse } from "next/server"
 import { z } from "zod"
 import { getSession } from "@/lib/auth/session"
+import { requireMember } from "@/lib/auth/member"
 import { getOnboardingOrganizationId, getMetaAccessToken } from "@/lib/onboarding/context"
 import { getScopedAdAccounts } from "@/lib/meta/ad-account-scope"
 import { metaGraph } from "@/lib/meta/graph"
 import { toMinorUnits } from "@/lib/meta/ads"
+import { prisma } from "@/lib/db/prisma"
+import { approvalMatchesAccount } from "@/lib/meta/ads-approvals"
 
 export const runtime = "nodejs"
 
@@ -64,11 +67,23 @@ export async function POST(request: Request) {
   const createdAdIds: string[] = []
   let accessToken = ""
   try {
+    await requireMember({ manager: true })
     const raw = await request.json()
     const action = z.object({ action: z.enum(["update", "duplicate"]) }).parse(raw).action
     if (action === "update") {
       const input = updateSchema.parse(raw)
       const ctx = await context(input.adAccountId, input.campaignId); accessToken = ctx.accessToken
+      if (input.status === "ACTIVE") {
+        const setting = await prisma.platformSetting.findUnique({ where: { key: `meta_ads_approvals_${ctx.organizationId}` }, select: { value: true } })
+        const approvals = (setting?.value || {}) as Record<string, any>
+        if (!approvalMatchesAccount(approvals[input.campaignId], ctx.account.id))
+          return NextResponse.json({ error: "Approve this campaign for its selected workspace ad account before activating an ad set." }, { status: 409 })
+        const liveAccount = await metaGraph<{ account_status?: number; balance?: string; spend_cap?: string; amount_spent?: string; funding_source_details?: { id?: string; display_string?: string } | null }>(`${ctx.account.id}?fields=account_status,balance,spend_cap,amount_spent,funding_source_details`, accessToken)
+        const funded = Boolean(liveAccount.funding_source_details?.id || liveAccount.funding_source_details?.display_string || Number(liveAccount.balance || 0) > 0)
+        const cap = Number(liveAccount.spend_cap || 0), spent = Number(liveAccount.amount_spent || 0)
+        if (liveAccount.account_status !== 1 || !funded || (cap > 0 && spent >= cap))
+          return NextResponse.json({ error: "Ad account is not eligible to activate: check account status, funding and spend cap." }, { status: 409 })
+      }
       const set = await metaGraph<AdSet>(`${input.adSetId}?fields=id,campaign_id`, accessToken)
       if (set.campaign_id !== input.campaignId) return NextResponse.json({ error: "This ad set does not belong to the selected campaign." }, { status: 403 })
       const updates: Record<string, unknown> = {}

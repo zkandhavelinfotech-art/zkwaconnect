@@ -4,6 +4,7 @@ import React, { useState } from "react"
 
 export type SuperAdminMetaProps = {
   developerApps: any[]
+  techProviderBusinessId?: string
   businessPortfolios: any[]
   adAccounts: any[]
   wabaAccounts: any[]
@@ -15,6 +16,7 @@ export type SuperAdminMetaProps = {
 
 export function SuperAdminMetaCommandCenter({
   developerApps = [],
+  techProviderBusinessId = "",
   businessPortfolios = [],
   adAccounts = [],
   wabaAccounts = [],
@@ -32,7 +34,7 @@ export function SuperAdminMetaCommandCenter({
 
   // Register App Modal State
   const [showAddAppModal, setShowAddAppModal] = useState(false)
-  const [newAppForm, setNewAppForm] = useState({ appId: "", appSecret: "", name: "", category: "Business" })
+  const [newAppForm, setNewAppForm] = useState({ appId: "", name: "", category: "Business" })
 
   async function handleAction(endpointAction: string, payload: any = {}) {
     setBusyAction(endpointAction)
@@ -103,7 +105,7 @@ export function SuperAdminMetaCommandCenter({
         </div>
 
         {/* Tab Navigation */}
-        <div style={{ display: "flex", gap: 6, overflowX: "auto", marginTop: 16, paddingTop: 6, borderTop: "1px solid rgba(255,255,255,0.06)" }}>
+        <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(155px, 1fr))", gap: 6, marginTop: 16, paddingTop: 10, borderTop: "1px solid rgba(255,255,255,0.06)" }}>
           {tabs.map((tab) => {
             const active = activeTab === tab.id
             return (
@@ -116,11 +118,13 @@ export function SuperAdminMetaCommandCenter({
                   color: active ? "#ffffff" : "#9ca3af",
                   border: `1px solid ${active ? "#3b82f6" : "rgba(255,255,255,0.08)"}`,
                   borderRadius: 8,
-                  padding: "8px 14px",
+                  padding: "9px 10px",
                   fontSize: 12,
                   fontWeight: 700,
                   cursor: "pointer",
-                  whiteSpace: "nowrap",
+                  whiteSpace: "normal",
+                  width: "100%",
+                  justifyContent: "center",
                   display: "inline-flex",
                   alignItems: "center",
                   gap: 6,
@@ -282,16 +286,19 @@ export function SuperAdminMetaCommandCenter({
               <div>
                 <h3 style={{ margin: 0, fontSize: 16, color: "#fff" }}>Meta Developer Apps (Multi-App Catalog)</h3>
                 <p style={{ margin: "2px 0 0", fontSize: 12, color: "#94a3b8" }}>
-                  Manage the centralized Tech Provider Meta App and secondary client developer apps.
+                  Track the master Tech Provider app and open Meta’s official app setup, dashboard, and permission review pages.
                 </p>
               </div>
-              <button
-                type="button"
-                onClick={() => setShowAddAppModal(true)}
-                style={{ background: "#2563eb", color: "#fff", border: 0, borderRadius: 6, padding: "7px 14px", fontSize: 12, fontWeight: 700, cursor: "pointer" }}
-              >
-                + Register Developer App
-              </button>
+              <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
+                <a href="https://developers.facebook.com/apps/create/" target="_blank" rel="noreferrer" style={{ background: "#075e54", color: "#fff", borderRadius: 6, padding: "7px 11px", fontSize: 11, fontWeight: 700, textDecoration: "none" }}>Create App in Meta ↗</a>
+                <button
+                  type="button"
+                  onClick={() => setShowAddAppModal(true)}
+                  style={{ background: "#2563eb", color: "#fff", border: 0, borderRadius: 6, padding: "7px 14px", fontSize: 12, fontWeight: 700, cursor: "pointer" }}
+                >
+                  + Add Existing App
+                </button>
+              </div>
             </div>
 
             <div style={{ display: "grid", gap: 12 }}>
@@ -316,7 +323,10 @@ export function SuperAdminMetaCommandCenter({
                       </div>
                     </div>
 
-                    <div style={{ display: "flex", gap: 6 }}>
+                    <div style={{ display: "flex", gap: 6, flexWrap: "wrap" }}>
+                      <a href="https://developers.facebook.com/apps/create/" target="_blank" rel="noreferrer" style={{ background: "#075e54", color: "#fff", border: 0, borderRadius: 6, padding: "6px 11px", fontSize: 11, fontWeight: 700, textDecoration: "none" }}>
+                        Create App in Meta ↗
+                      </a>
                       <a
                         href={`https://developers.facebook.com/apps/${app.appId}/dashboard/`}
                         target="_blank"
@@ -325,17 +335,22 @@ export function SuperAdminMetaCommandCenter({
                       >
                         Meta App Dashboard ↗
                       </a>
+                      <a href={`https://developers.facebook.com/apps/${app.appId}/app-review/permissions/`} target="_blank" rel="noreferrer" style={{ background: "#1d4ed8", color: "#fff", border: 0, borderRadius: 6, padding: "6px 11px", fontSize: 11, fontWeight: 700, textDecoration: "none" }}>
+                        Review Permissions ↗
+                      </a>
                     </div>
                   </div>
                 </div>
               ))}
+              {developerApps.length === 0 && <div style={{ background: "#1f2937", border: "1px solid #374151", borderRadius: 10, padding: 16, color: "#cbd5e1", fontSize: 12 }}>No Meta app is configured in this environment. Create the master Tech Provider app in Meta, then configure its App ID and secret in the Setup Wizard.</div>}
             </div>
 
-            {/* Register App Modal */}
+            {/* Existing app catalog entry; Meta creates and approves apps outside this product. */}
             {showAddAppModal && (
               <div style={{ position: "fixed", inset: 0, background: "rgba(0,0,0,0.75)", display: "flex", alignItems: "center", justifyContent: "center", zIndex: 100, padding: 20 }}>
                 <div style={{ background: "#1f2937", border: "1px solid #374151", borderRadius: 12, padding: 24, maxWidth: 480, width: "100%" }}>
-                  <h4 style={{ margin: "0 0 12px", color: "#fff", fontSize: 16 }}>Register Developer App</h4>
+                  <h4 style={{ margin: "0 0 8px", color: "#fff", fontSize: 16 }}>Add an Existing Meta App</h4>
+                  <p style={{ margin: "0 0 12px", color: "#9ca3af", fontSize: 12, lineHeight: 1.5 }}>This adds a reference to the catalog. Create the app in Meta first. To connect an app to ZKWAConnect, configure its credentials in the setup wizard; permission diagnostics use the active master Tech Provider app.</p>
                   <div style={{ display: "grid", gap: 10, marginBottom: 16 }}>
                     <div>
                       <label style={{ display: "block", fontSize: 11, color: "#9ca3af", marginBottom: 3 }}>Meta App ID *</label>
@@ -355,16 +370,6 @@ export function SuperAdminMetaCommandCenter({
                         style={{ width: "100%", background: "#111827", border: "1px solid #374151", borderRadius: 6, padding: "7px 10px", color: "#fff", fontSize: 13 }}
                       />
                     </div>
-                    <div>
-                      <label style={{ display: "block", fontSize: 11, color: "#9ca3af", marginBottom: 3 }}>App Secret</label>
-                      <input
-                        type="password"
-                        value={newAppForm.appSecret}
-                        onChange={(e) => setNewAppForm({ ...newAppForm, appSecret: e.target.value })}
-                        placeholder="32-character app secret"
-                        style={{ width: "100%", background: "#111827", border: "1px solid #374151", borderRadius: 6, padding: "7px 10px", color: "#fff", fontSize: 13 }}
-                      />
-                    </div>
                   </div>
                   <div style={{ display: "flex", justifyContent: "flex-end", gap: 8 }}>
                     <button type="button" onClick={() => setShowAddAppModal(false)} style={{ background: "#374151", color: "#e5e7eb", border: 0, borderRadius: 6, padding: "7px 12px", fontSize: 12, cursor: "pointer" }}>
@@ -378,7 +383,7 @@ export function SuperAdminMetaCommandCenter({
                       }}
                       style={{ background: "#2563eb", color: "#fff", border: 0, borderRadius: 6, padding: "7px 14px", fontSize: 12, fontWeight: 700, cursor: "pointer" }}
                     >
-                      Save App
+                      Add to Catalog
                     </button>
                   </div>
                 </div>
@@ -393,10 +398,29 @@ export function SuperAdminMetaCommandCenter({
         {activeTab === "portfolios" && (
           <div>
             <div style={{ marginBottom: 16 }}>
-              <h3 style={{ margin: 0, fontSize: 16, color: "#fff" }}>Meta Business Portfolios</h3>
+              <h3 style={{ margin: 0, fontSize: 16, color: "#fff" }}>Tech Provider Business Portfolio &amp; Client Portfolios</h3>
               <p style={{ margin: "2px 0 0", fontSize: 12, color: "#94a3b8" }}>
-                Active Business Portfolios (Business Managers) linked to ZKWAConnect.
+                The master portfolio owns the Tech Provider relationship and shares only the assets and tasks needed for ZKWAConnect.
               </p>
+            </div>
+
+            <div style={{ background: "#172235", border: "1px solid #334155", borderRadius: 10, padding: 16, marginBottom: 14 }}>
+              <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", flexWrap: "wrap", gap: 12 }}>
+                <div>
+                  <strong style={{ color: "#fff", fontSize: 14 }}>ZKWAConnect Tech Provider master portfolio</strong>
+                  <div style={{ color: "#94a3b8", fontSize: 12, marginTop: 5, lineHeight: 1.5 }}>
+                    {techProviderBusinessId ? <>Configured Business Portfolio ID: <code style={{ color: "#7dd3fc" }}>{techProviderBusinessId}</code></> : <>No master portfolio ID configured. Set <code>META_AGENCY_BUSINESS_ID</code> after creating or identifying the provider portfolio.</>}
+                    <br />Create a portfolio in Meta Business Suite, then return here to connect accounts. People, partners, and asset permissions must be granted by an authorized portfolio admin.
+                  </div>
+                </div>
+                <a href="https://business.facebook.com/" target="_blank" rel="noreferrer" style={{ background: "#075e54", color: "#fff", borderRadius: 6, padding: "7px 11px", fontSize: 11, fontWeight: 700, textDecoration: "none" }}>Create / open portfolio in Meta ↗</a>
+              </div>
+              {techProviderBusinessId && <div style={{ display: "flex", gap: 7, flexWrap: "wrap", marginTop: 13 }}>
+                <a href={`https://business.facebook.com/latest/settings?business_id=${techProviderBusinessId}`} target="_blank" rel="noreferrer" style={{ background: "#374151", color: "#e5e7eb", borderRadius: 6, padding: "6px 10px", fontSize: 11, fontWeight: 700, textDecoration: "none" }}>Portfolio settings ↗</a>
+                <a href={`https://business.facebook.com/latest/settings/people?business_id=${techProviderBusinessId}`} target="_blank" rel="noreferrer" style={{ background: "#374151", color: "#e5e7eb", borderRadius: 6, padding: "6px 10px", fontSize: 11, fontWeight: 700, textDecoration: "none" }}>Assign people ↗</a>
+                <a href={`https://business.facebook.com/latest/settings/partners?business_id=${techProviderBusinessId}`} target="_blank" rel="noreferrer" style={{ background: "#374151", color: "#e5e7eb", borderRadius: 6, padding: "6px 10px", fontSize: 11, fontWeight: 700, textDecoration: "none" }}>Manage partners ↗</a>
+                <a href={`https://business.facebook.com/latest/settings/business_assets?business_id=${techProviderBusinessId}`} target="_blank" rel="noreferrer" style={{ background: "#374151", color: "#e5e7eb", borderRadius: 6, padding: "6px 10px", fontSize: 11, fontWeight: 700, textDecoration: "none" }}>Assign assets ↗</a>
+              </div>}
             </div>
 
             <div style={{ display: "grid", gap: 12 }}>

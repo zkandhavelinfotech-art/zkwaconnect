@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from "next/server"
 import { prisma } from "@/lib/db/prisma"
-import { getOnboardingOrganizationId, getMetaAccessToken } from "@/lib/onboarding/context"
+import { getMetaAccessTokenForWaba } from "@/lib/onboarding/context"
 import { metaGraph } from "@/lib/meta/graph"
 import { requireMember } from "@/lib/auth/member"
 
@@ -15,10 +15,11 @@ export async function GET(
   try {
     const { id: phoneId } = await params
     const { organizationId } = await requireMember()
-    const ownsPhone = await prisma.phoneNumber.count({ where: { phoneNumberId: phoneId, waba: { organizationId } } })
-    if (!ownsPhone) return NextResponse.json({ error: "Phone number not found in this workspace." }, { status: 404 })
+    // Callers may pass either the local phone row ID or Meta's phone_number_id.
+    const phone = await prisma.phoneNumber.findFirst({ where: { OR: [{ id: phoneId }, { phoneNumberId: phoneId }], waba: { organizationId } }, include: { waba: { select: { wabaId: true } } } })
+    if (!phone) return NextResponse.json({ error: "Phone number not found in this workspace." }, { status: 404 })
 
-    const token = await getMetaAccessToken(organizationId)
+    const token = await getMetaAccessTokenForWaba(organizationId, phone.waba.wabaId)
     if (!token) {
       return NextResponse.json({ error: "Meta access token not configured" }, { status: 400 })
     }
@@ -35,7 +36,7 @@ export async function GET(
           vertical?: string
         }>
       }>(
-        `${phoneId}/whatsapp_business_profile?fields=about,address,description,email,profile_picture_url,websites,vertical`,
+        `${phone.phoneNumberId}/whatsapp_business_profile?fields=about,address,description,email,profile_picture_url,websites,vertical`,
         token
       )
 
@@ -58,10 +59,10 @@ export async function POST(
   try {
     const { id: phoneId } = await params
     const { organizationId } = await requireMember({ manager: true })
-    const ownsPhone = await prisma.phoneNumber.count({ where: { phoneNumberId: phoneId, waba: { organizationId } } })
-    if (!ownsPhone) return NextResponse.json({ error: "Phone number not found in this workspace." }, { status: 404 })
+    const phone = await prisma.phoneNumber.findFirst({ where: { OR: [{ id: phoneId }, { phoneNumberId: phoneId }], waba: { organizationId } }, include: { waba: { select: { wabaId: true } } } })
+    if (!phone) return NextResponse.json({ error: "Phone number not found in this workspace." }, { status: 404 })
 
-    const token = await getMetaAccessToken(organizationId)
+    const token = await getMetaAccessTokenForWaba(organizationId, phone.waba.wabaId)
     if (!token) {
       return NextResponse.json({ error: "Meta access token not configured" }, { status: 400 })
     }
@@ -83,7 +84,7 @@ export async function POST(
 
     try {
       const updateRes = await metaGraph<{ success?: boolean }>(
-        `${phoneId}/whatsapp_business_profile`,
+        `${phone.phoneNumberId}/whatsapp_business_profile`,
         token,
         {
           method: "POST",

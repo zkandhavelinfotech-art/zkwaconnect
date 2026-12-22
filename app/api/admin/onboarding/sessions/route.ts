@@ -56,6 +56,8 @@ export async function GET(request: Request) {
         status: computedStatus,
         onboardingStep: org.onboarding?.currentStep || "NOT_STARTED",
         metaConnected: Boolean(metaConn?.status === "CONNECTED"),
+        metaAppId: process.env.META_APP_ID || null,
+        businessPortfolioId: metaConn?.businessManagerId || activeWaba?.metaBusinessId || null,
         waba: activeWaba
           ? {
               id: activeWaba.id,
@@ -94,6 +96,7 @@ export async function GET(request: Request) {
 
     return NextResponse.json({
       ok: true,
+      isSuperAdmin: admin.adminRole === "SUPER_ADMIN",
       summary,
       sessions: filtered,
     })

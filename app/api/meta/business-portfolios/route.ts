@@ -30,7 +30,8 @@ async function listBusinesses(token: string) {
 
 export async function GET() {
   try {
-    const { organizationId } = await requireMember()
+    const member = await requireMember()
+    const { organizationId } = member
     const [connection, waba] = await Promise.all([
       prisma.metaConnection.findFirst({ where: { organizationId, status: "CONNECTED" }, orderBy: { updatedAt: "desc" } }),
       prisma.waba.findFirst({ where: { organizationId }, select: { metaBusinessId: true } }),
@@ -39,7 +40,7 @@ export async function GET() {
     if (!token) return NextResponse.json({ error: "Connect Facebook first to choose the client’s Business Portfolio." }, { status: 409 })
     const businesses = await listBusinesses(token)
     const selectedBusinessId = connection?.businessManagerId || waba?.metaBusinessId || null
-    return NextResponse.json({ businesses, selectedBusinessId, checkedAt: new Date().toISOString() }, { headers: { "Cache-Control": "no-store" } })
+    return NextResponse.json({ businesses, selectedBusinessId, canManage: ["OWNER", "ADMIN", "MANAGER"].includes(member.role), checkedAt: new Date().toISOString() }, { headers: { "Cache-Control": "no-store" } })
   } catch (error) {
     return NextResponse.json({ error: error instanceof Error ? error.message : "Could not load Business Portfolios." }, { status: (error as { status?: number })?.status || 500 })
   }

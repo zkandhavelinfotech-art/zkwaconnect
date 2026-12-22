@@ -229,10 +229,9 @@ export default function CreateAdPage() {
     reader.readAsDataURL(file)
   }
 
-  async function create(runLive = false) {
+  async function create() {
     const invalid = [1, 2, 3, 4].map(n => stepValid[n]).find(Boolean)
     if (invalid) { setError(invalid); return }
-    if (runLive && !window.confirm(`Sync with Meta ad account and immediately run this ad live?\n\nDaily budget: ${account?.currency || "INR"} ${dailyBudget}/day.`)) return
 
     setBusy(true); setError("")
     try {
@@ -243,7 +242,7 @@ export default function CreateAdPage() {
         whatsappNumber: adType === "WHATSAPP" ? (options?.whatsappNumbers?.[0]?.phoneNumber || "") : "",
         instagramUserId: page?.instagram?.id || "", targeting, dailyBudget,
         startTime: new Date(startTime).toISOString(), endTime: endTime ? new Date(endTime).toISOString() : "",
-        runLive,
+        runLive: false,
         creative: {
           primaryText,
           headline,
@@ -259,7 +258,7 @@ export default function CreateAdPage() {
       }) })
       const body = await response.json()
       if (!response.ok) throw new Error(body.error || "Meta couldn't create the ad.")
-      setCreated({ ...body, status: runLive ? "ACTIVE" : "PAUSED" })
+      setCreated({ ...body, status: "PAUSED" })
       window.scrollTo({ top: 0, behavior: "smooth" })
     } catch (reason) { setError(reason instanceof Error ? reason.message : "Meta couldn't create the ad.") }
     finally { setBusy(false) }
@@ -364,10 +363,10 @@ export default function CreateAdPage() {
       <div style={{ fontSize: 16, fontWeight: 700, color: "#14532d" }}>{created.status === "ACTIVE" ? "✓ Your ad is active" : "✓ Ad created — paused"}</div>
       <p style={{ fontSize: 13, color: "#166534", margin: "6px 0 12px" }}>{created.status === "ACTIVE"
         ? "Meta reviews new ads (usually within 24 hours). Delivery starts after approval."
-        : "Nothing is being spent yet. Review it in Ads Manager, then activate when you're ready."}</p>
+        : "Nothing is being spent. Open Ads operations to approve this campaign; activation is available after account readiness checks."}</p>
       <div style={{ display: "flex", gap: 10, flexWrap: "wrap" }}>
         {created.status === "PAUSED"
-          ? <button onClick={() => setLive("activate")} disabled={busy} style={{ ...nextBtn, background: "#25D366", color: "#053d36" }}>▶ Activate ad</button>
+          ? <a href="/app/ads" style={{ ...nextBtn, background: "#25D366", color: "#053d36", textDecoration: "none" }}>Review, approve and activate</a>
           : <button onClick={() => setLive("pause")} disabled={busy} style={nextBtn}>⏸ Pause ad</button>}
         <a href={created.adsManagerUrl} target="_blank" rel="noreferrer" style={{ ...nextBtn, background: "#fff", color: "#054640", border: "1px solid #bbf7d0", textDecoration: "none" }}>Open in Meta Ads Manager ↗</a>
         <a href="/app/ads" style={{ ...nextBtn, background: "#fff", color: "#054640", border: "1px solid #bbf7d0", textDecoration: "none" }}>Back to Ads Manager</a>
@@ -1021,20 +1020,14 @@ export default function CreateAdPage() {
             <div style={{ display: "flex", gap: 10, flexWrap: "wrap", alignItems: "center" }}>
               <button
                 type="button"
-                onClick={() => create(false)}
+                onClick={create}
                 disabled={busy || Boolean(created) || options.missingPermissions.length > 0 || !options.adAccounts.length}
                 style={{ ...nextBtn, background: "#fff", color: "#054640", border: "1.5px solid #054640", opacity: busy || created ? .6 : 1 }}
               >
                 Create Paused Ad
               </button>
-              <button
-                type="button"
-                onClick={() => create(true)}
-                disabled={busy || Boolean(created) || options.missingPermissions.length > 0 || !options.adAccounts.length}
-                style={{ ...nextBtn, background: "#25D366", color: "#053d36", opacity: busy || created ? .6 : 1 }}
-              >
-                {busy ? "Syncing & Launching…" : created ? "Launched Live ✓" : "🚀 Sync with Meta & Run Ad"}
-              </button>
+
+              <small style={{ maxWidth: 340, textAlign: "right", color: "#64748b", fontSize: 10, lineHeight: 1.45 }}>New ads stay paused. Approve the campaign in Ads operations, then activate after account readiness checks.</small>
             </div>
           </div>
         </> })}

@@ -3,11 +3,13 @@ import { z } from "zod"
 import { prisma } from "@/lib/db/prisma"
 import { getMetaAccessToken, getOnboardingOrganizationId } from "@/lib/onboarding/context"
 import { getSession } from "@/lib/auth/session"
+import { requireMember } from "@/lib/auth/member"
 import { getScopedAdAccounts } from "@/lib/meta/ad-account-scope"
 import { resolveWorkspaceBusinessId, workspacePageIds } from "@/lib/meta/workspace-assets"
 import { getWorkspaceDefaultMetaAssets } from "@/lib/meta/workspace-default-assets"
 import { metaGraph, metaGraphAll } from "@/lib/meta/graph"
 import { AD_TYPES, SPECIAL_CATEGORIES, buildTargeting, toMinorUnits, type AdType } from "@/lib/meta/ads"
+import { approvalMatchesAccount } from "@/lib/meta/ads-approvals"
 
 export const runtime = "nodejs"
 export const maxDuration = 60
@@ -126,10 +128,12 @@ export async function POST(request: Request) {
   let campaignId: string | null = null
   let accessToken = ""
   try {
+    await requireMember({ manager: true })
     const session = await getSession()
     const ctx = await context()
     accessToken = ctx.accessToken
     const input = createSchema.parse(await request.json())
+    if (input.runLive) return NextResponse.json({ error: "New campaigns must be created paused. Approve the campaign in Ads operations, then activate it after account readiness checks." }, { status: 409 })
     const campaignTargeting = buildTargeting(input.targeting, input.adType as AdType)
     if (input.targeting.placementMode === "MANUAL" && !(campaignTargeting as { publisher_platforms?: string[] }).publisher_platforms?.length)
       return NextResponse.json({ error: "Choose at least one manual placement available on the selected platform." }, { status: 400 })
@@ -293,11 +297,41 @@ const activateSchema = z.object({ campaignId: z.string().regex(/^\d+$/), adSetId
 // Turns the created campaign, ad set and ad on (spends money) or off.
 export async function PATCH(request: Request) {
   try {
+    const member = await requireMember({ manager: true })
     const { accessToken } = await context()
     const input = activateSchema.parse(await request.json())
     const status = input.action === "activate" ? "ACTIVE" : "PAUSED"
-    for (const id of input.action === "activate" ? [input.campaignId, input.adSetId, input.adId] : [input.adId, input.adSetId, input.campaignId])
-      await metaGraph(id, accessToken, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ status }) })
+    const session = await getSession()
+    const campaign = await metaGraph<{ id: string; account_id?: string }>(`${input.campaignId}?fields=id,account_id`, accessToken)
+    const normalize = (value?: string) => String(value || "").replace(/^act_/, "")
+    const liveAccounts = await metaGraphAll<{ id: string; name?: string }>("me/adaccounts?fields=id,name&limit=100", accessToken)
+    const scoped = await getScopedAdAccounts(member.organizationId, liveAccounts, session?.user)
+    const accountId = normalize(campaign.account_id)
+    const account = scoped.accounts.find(item => normalize(item.id) === accountId)
+    if (!account) return NextResponse.json({ error: "This campaign's ad account is not accessible to the active workspace." }, { status: 403 })
+    if (input.action === "activate") {
+      const setting = await prisma.platformSetting.findUnique({ where: { key: `meta_ads_approvals_${member.organizationId}` }, select: { value: true } })
+      const approvals = (setting?.value || {}) as Record<string, any>
+      if (!approvalMatchesAccount(approvals[input.campaignId], account.id))
+        return NextResponse.json({ error: "Approve this campaign for the selected ad account in Ads operations before activating spend." }, { status: 409 })
+      const liveAccount = await metaGraph<{ account_status?: number; balance?: string; spend_cap?: string; amount_spent?: string; funding_source_details?: { id?: string; display_string?: string } | null }>(`${account.id}?fields=account_status,balance,spend_cap,amount_spent,funding_source_details`, accessToken)
+      const fundingReady = Boolean(liveAccount.funding_source_details?.id || liveAccount.funding_source_details?.display_string || Number(liveAccount.balance || 0) > 0)
+      const cap = Number(liveAccount.spend_cap || 0) / 100
+      const spent = Number(liveAccount.amount_spent || 0) / 100
+      if (liveAccount.account_status !== 1 || !fundingReady || (cap > 0 && spent >= cap))
+        return NextResponse.json({ error: "Ad account is not eligible to activate: check account status, funding and spend cap." }, { status: 409 })
+    }
+    const ids = input.action === "activate" ? [input.campaignId, input.adSetId, input.adId] : [input.adId, input.adSetId, input.campaignId]
+    try {
+      for (const id of ids)
+        await metaGraph(id, accessToken, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ status }) })
+    } catch (error) {
+      if (input.action === "activate") await Promise.all(ids.map(id => metaGraph(id, accessToken, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ status: "PAUSED" }) }).catch(() => null)))
+      throw error
+    }
+    await prisma.auditLog.create({ data: { organizationId: member.organizationId, userId: member.userId, actorType: "USER",
+      action: `META_AD_${input.action.toUpperCase()}`, resource: "Campaign", resourceId: input.campaignId,
+      metadata: { adAccountId: account.id, adSetId: input.adSetId, adId: input.adId } } })
     return NextResponse.json({ ok: true, status, message: status === "ACTIVE" ? "Ad is live and will start delivering after Meta's review." : "Ad paused." })
   } catch (error) { return failure(error) }
 }

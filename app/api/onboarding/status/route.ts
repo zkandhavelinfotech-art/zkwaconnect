@@ -63,7 +63,7 @@ export async function GET() {
     },
     metaLogin,
     // Served at request time so admin changes to .env apply without rebuilding the browser bundle.
-    embeddedSignup: metaLogin.credentialsReady && /^\d{5,25}$/.test(configId) && !/your-|replace-with|example|changeme/i.test(configId)
+    embeddedSignup: metaLogin.ready && /^\d{5,25}$/.test(configId) && !/your-|replace-with|example|changeme/i.test(configId)
       ? { appId: process.env.META_APP_ID!, configId, graphVersion: graphVersion() } : null,
     coexistence: coexistenceRequested ? {
       requested: true,

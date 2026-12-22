@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useState } from "react"
 
 type Business = { id: string; name?: string; verification_status?: string }
-type Result = { businesses: Business[]; selectedBusinessId: string | null; error?: string }
+type Result = { businesses: Business[]; selectedBusinessId: string | null; canManage?: boolean; error?: string }
 
 export function MetaBusinessPortfolioPicker() {
   const [data, setData] = useState<Result | null>(null)
@@ -50,14 +50,15 @@ export function MetaBusinessPortfolioPicker() {
     <strong style={{ color: "#1e3a8a", fontSize: 14 }}>Choose this client&apos;s Meta Business Portfolio</strong>
     <p style={{ margin: "5px 0 11px", color: "#475569", fontSize: 12, lineHeight: 1.5 }}>This saves the portfolio to the current workspace only. Facebook Pages, linked Instagram accounts, and ad accounts will be discovered and scoped to this client.</p>
     <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
-      <select aria-label="Client Meta Business Portfolio" value={selected} onChange={event => setSelected(event.target.value)} style={{ flex: "1 1 240px", minWidth: 0, border: "1px solid #bfdbfe", borderRadius: 7, background: "white", padding: "9px 10px" }}>
+      <select aria-label="Client Meta Business Portfolio" value={selected} disabled={!data.canManage} onChange={event => setSelected(event.target.value)} style={{ flex: "1 1 240px", minWidth: 0, border: "1px solid #bfdbfe", borderRadius: 7, background: "white", padding: "9px 10px" }}>
         <option value="">Select a portfolio…</option>
         {data.businesses.map(business => <option key={business.id} value={business.id}>{business.name || business.id} ({business.id})</option>)}
       </select>
-      <button type="button" onClick={() => void save()} disabled={!selected || saving || selected === data.selectedBusinessId} style={{ border: 0, borderRadius: 7, padding: "9px 14px", background: "#1877f2", color: "white", fontWeight: 800, opacity: !selected || saving || selected === data.selectedBusinessId ? .55 : 1 }}>
+      <button type="button" onClick={() => void save()} disabled={!data.canManage || !selected || saving || selected === data.selectedBusinessId} style={{ border: 0, borderRadius: 7, padding: "9px 14px", background: "#1877f2", color: "white", fontWeight: 800, opacity: !data.canManage || !selected || saving || selected === data.selectedBusinessId ? .55 : 1 }}>
         {saving ? "Saving…" : selected === data.selectedBusinessId ? "Linked to workspace" : "Link portfolio"}
       </button>
     </div>
+    {!data.canManage && <p style={{ margin: "9px 0 0", color: "#64748b", fontSize: 11 }}>Ask a workspace owner, admin or manager to link or change this portfolio.</p>}
     {message && <p role="status" style={{ margin: "9px 0 0", color: "#166534", fontSize: 12 }}>{message}</p>}
     {error && <p role="alert" style={{ margin: "9px 0 0", color: "#b91c1c", fontSize: 12 }}>{error}</p>}
   </section>

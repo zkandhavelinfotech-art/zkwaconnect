@@ -59,7 +59,7 @@ Every host also needs the **runtime variables** from `.env.example` (DATABASE_UR
 2. Turn **off** Vercel's own Git auto-deploy if you only want the workflow to deploy (Settings → Git → Ignored Build Step: `exit 0`).
 3. GitHub secrets: `VERCEL_TOKEN` (Account → Tokens), `VERCEL_ORG_ID`, `VERCEL_PROJECT_ID` (from `.vercel/project.json` after `vercel link`). Variable: `VERCEL_APP_URL`.
 
-`vercel.json` adds the once-a-minute cron for `/api/cron/campaigns`.
+`vercel.json` schedules `/api/cron/campaigns` every minute, `/api/cron/meta-ads-insights` hourly, and agency report delivery hourly. All use `CRON_SECRET` authorization. The Meta Ads sync updates the selected default account per workspace and records its own last-successful-sync timestamp.
 
 ## GoDaddy / HostGator (cPanel "Setup Node.js App")
 
@@ -71,6 +71,7 @@ Do this once per host:
 4. cPanel → **SSH Access → Manage SSH Keys → Generate a new key** (no passphrase), **Authorize** it, and copy the **private key**.
 5. cPanel → **Cron Jobs**, every minute (keeps broadcasts/webhooks moving when the app sleeps):
    `curl -s -H "Authorization: Bearer YOUR_CRON_SECRET" https://YOUR_DOMAIN/api/cron/campaigns > /dev/null`
+   Add a separate hourly job for Meta Ads Insights: `curl -s -H "Authorization: Bearer YOUR_CRON_SECRET" https://YOUR_DOMAIN/api/cron/meta-ads-insights > /dev/null`
    and add `CRON_SECRET=YOUR_CRON_SECRET` to the app's `.env`.
 
 GitHub secrets (use the `GODADDY_` or `HOSTGATOR_` prefix):
