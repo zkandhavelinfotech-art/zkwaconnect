@@ -419,7 +419,7 @@ export default function ZeroDowntimeMigrationWizard({
                 required
                 value={clientName}
                 onChange={e => setClientName(e.target.value)}
-                placeholder="e.g. Sai Mangala Homecare Service"
+                placeholder="e.g. Your verified business name"
                 style={{ width: "100%", boxSizing: "border-box", background: "#1e293b", border: "1px solid #334155", borderRadius: 6, padding: "8px 12px", color: "#fff", fontSize: 13 }}
               />
             </div>

@@ -134,7 +134,8 @@ export async function POST(request: Request) {
       return NextResponse.json({ error: "This WhatsApp account is assigned to another workspace. Ask a Super Admin to disable it there and assign it to this workspace from Admin → Onboarding → WhatsApp Number Ownership." }, { status: 409 })
 
     const bId = selectedBusinessId || (input.businessId && input.businessId !== "direct" ? input.businessId : null)
-    const { phoneReady: hasRegisteredPhone } = await activateWaba({ organizationId, businessId: bId, waba })
+    const activated = await activateWaba({ organizationId, businessId: bId, waba, accessToken })
+    const hasRegisteredPhone = activated.phoneReady
 
     // Without this subscription Meta never sends this WABA's incoming messages to our webhook.
     let warning: string | undefined
@@ -142,7 +143,9 @@ export async function POST(request: Request) {
     catch (error) { warning = `WhatsApp account saved, but webhook subscription failed: ${message(error)}. Retry from Settings → WhatsApp.` }
 
     const redirect = hasRegisteredPhone ? "/onboarding/complete" : "/onboarding/phone-registration"
-    return NextResponse.json({ ok: true, wabaId: waba.id, name: waba.name, warning, redirect })
+    if (activated.welcomeTemplateWarning) warning = [warning, `Welcome template submission pending: ${activated.welcomeTemplateWarning}`].filter(Boolean).join(" ")
+    return NextResponse.json({ ok: true, wabaId: waba.id, name: waba.name, warning,
+      welcomeTemplateStatus: activated.welcomeTemplateStatus, redirect })
   } catch (error) {
     return NextResponse.json({ error: message(error) }, { status: 400 })
   }

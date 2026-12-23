@@ -2,7 +2,7 @@ import { NextRequest, NextResponse } from "next/server"
 import { z } from "zod"
 import { getSession } from "@/lib/auth/session"
 import { requireMember } from "@/lib/auth/member"
-import { getOnboardingOrganizationId, getMetaAccessToken } from "@/lib/onboarding/context"
+import { getOnboardingOrganizationId, getMetaAccessTokenForPurpose } from "@/lib/onboarding/context"
 import { getScopedAdAccounts } from "@/lib/meta/ad-account-scope"
 import { metaGraph } from "@/lib/meta/graph"
 import { toMinorUnits } from "@/lib/meta/ads"
@@ -21,7 +21,7 @@ const fields = "id,name,campaign_id,status,effective_status,daily_budget,lifetim
 async function context(accountId: string, campaignId: string) {
   const organizationId = await getOnboardingOrganizationId()
   if (!organizationId) throw Object.assign(new Error("Sign in to continue."), { status: 401 })
-  const accessToken = await getMetaAccessToken(organizationId)
+  const accessToken = await getMetaAccessTokenForPurpose(organizationId, "META_ADS")
   if (!accessToken) throw Object.assign(new Error("Connect Meta before managing ad sets."), { status: 409 })
   const session = await getSession()
   const accounts = await metaGraph<Edge<AdAccount>>("me/adaccounts?fields=id,account_id,currency&limit=100", accessToken)

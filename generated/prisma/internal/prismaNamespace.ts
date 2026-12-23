@@ -415,7 +415,11 @@ export const ModelName = {
   InboundMessageReceipt: 'InboundMessageReceipt',
   Contact: 'Contact',
   Conversation: 'Conversation',
+  ConversationAssignment: 'ConversationAssignment',
   Message: 'Message',
+  MessageJob: 'MessageJob',
+  ContactConsent: 'ContactConsent',
+  MessagingUsageEvent: 'MessagingUsageEvent',
   Campaign: 'Campaign',
   CampaignRecipient: 'CampaignRecipient',
   Template: 'Template',
@@ -470,7 +474,7 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
     omit: GlobalOmitOptions
   }
   meta: {
-    modelProps: "user" | "session" | "organization" | "membership" | "oAuthState" | "metaConnection" | "googleAdsConnection" | "waba" | "phoneNumber" | "onboarding" | "plan" | "subscription" | "invoice" | "payment" | "webhookEvent" | "inboundMessageReceipt" | "contact" | "conversation" | "message" | "campaign" | "campaignRecipient" | "template" | "workflow" | "automationExecution" | "hostedForm" | "formSubmission" | "notification" | "auditLog" | "supportTicket" | "quickReply" | "inboxSettings" | "apiKey" | "apiIdempotencyKey" | "webhookEndpoint" | "webhookDelivery" | "adReferral" | "segment" | "platformSetting" | "walletTransaction" | "order" | "integration" | "instagramAccount" | "pushSubscription" | "trackedLink" | "invitation" | "passwordReset" | "authThrottle" | "dataDeletionRequest" | "paymentAccount" | "call" | "partner" | "partnerMember" | "partnerInvitation" | "partnerLedger" | "agencyReportSchedule" | "sitePage" | "propertyListing" | "pageClick"
+    modelProps: "user" | "session" | "organization" | "membership" | "oAuthState" | "metaConnection" | "googleAdsConnection" | "waba" | "phoneNumber" | "onboarding" | "plan" | "subscription" | "invoice" | "payment" | "webhookEvent" | "inboundMessageReceipt" | "contact" | "conversation" | "conversationAssignment" | "message" | "messageJob" | "contactConsent" | "messagingUsageEvent" | "campaign" | "campaignRecipient" | "template" | "workflow" | "automationExecution" | "hostedForm" | "formSubmission" | "notification" | "auditLog" | "supportTicket" | "quickReply" | "inboxSettings" | "apiKey" | "apiIdempotencyKey" | "webhookEndpoint" | "webhookDelivery" | "adReferral" | "segment" | "platformSetting" | "walletTransaction" | "order" | "integration" | "instagramAccount" | "pushSubscription" | "trackedLink" | "invitation" | "passwordReset" | "authThrottle" | "dataDeletionRequest" | "paymentAccount" | "call" | "partner" | "partnerMember" | "partnerInvitation" | "partnerLedger" | "agencyReportSchedule" | "sitePage" | "propertyListing" | "pageClick"
     txIsolationLevel: TransactionIsolationLevel
   }
   model: {
@@ -1806,6 +1810,80 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
         }
       }
     }
+    ConversationAssignment: {
+      payload: Prisma.$ConversationAssignmentPayload<ExtArgs>
+      fields: Prisma.ConversationAssignmentFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.ConversationAssignmentFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ConversationAssignmentPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.ConversationAssignmentFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ConversationAssignmentPayload>
+        }
+        findFirst: {
+          args: Prisma.ConversationAssignmentFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ConversationAssignmentPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.ConversationAssignmentFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ConversationAssignmentPayload>
+        }
+        findMany: {
+          args: Prisma.ConversationAssignmentFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ConversationAssignmentPayload>[]
+        }
+        create: {
+          args: Prisma.ConversationAssignmentCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ConversationAssignmentPayload>
+        }
+        createMany: {
+          args: Prisma.ConversationAssignmentCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.ConversationAssignmentCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ConversationAssignmentPayload>[]
+        }
+        delete: {
+          args: Prisma.ConversationAssignmentDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ConversationAssignmentPayload>
+        }
+        update: {
+          args: Prisma.ConversationAssignmentUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ConversationAssignmentPayload>
+        }
+        deleteMany: {
+          args: Prisma.ConversationAssignmentDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.ConversationAssignmentUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.ConversationAssignmentUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ConversationAssignmentPayload>[]
+        }
+        upsert: {
+          args: Prisma.ConversationAssignmentUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ConversationAssignmentPayload>
+        }
+        aggregate: {
+          args: Prisma.ConversationAssignmentAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateConversationAssignment>
+        }
+        groupBy: {
+          args: Prisma.ConversationAssignmentGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.ConversationAssignmentGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.ConversationAssignmentCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.ConversationAssignmentCountAggregateOutputType> | number
+        }
+      }
+    }
     Message: {
       payload: Prisma.$MessagePayload<ExtArgs>
       fields: Prisma.MessageFieldRefs
@@ -1877,6 +1955,228 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
         count: {
           args: Prisma.MessageCountArgs<ExtArgs>
           result: runtime.Types.Utils.Optional<Prisma.MessageCountAggregateOutputType> | number
+        }
+      }
+    }
+    MessageJob: {
+      payload: Prisma.$MessageJobPayload<ExtArgs>
+      fields: Prisma.MessageJobFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.MessageJobFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$MessageJobPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.MessageJobFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$MessageJobPayload>
+        }
+        findFirst: {
+          args: Prisma.MessageJobFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$MessageJobPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.MessageJobFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$MessageJobPayload>
+        }
+        findMany: {
+          args: Prisma.MessageJobFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$MessageJobPayload>[]
+        }
+        create: {
+          args: Prisma.MessageJobCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$MessageJobPayload>
+        }
+        createMany: {
+          args: Prisma.MessageJobCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.MessageJobCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$MessageJobPayload>[]
+        }
+        delete: {
+          args: Prisma.MessageJobDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$MessageJobPayload>
+        }
+        update: {
+          args: Prisma.MessageJobUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$MessageJobPayload>
+        }
+        deleteMany: {
+          args: Prisma.MessageJobDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.MessageJobUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.MessageJobUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$MessageJobPayload>[]
+        }
+        upsert: {
+          args: Prisma.MessageJobUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$MessageJobPayload>
+        }
+        aggregate: {
+          args: Prisma.MessageJobAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateMessageJob>
+        }
+        groupBy: {
+          args: Prisma.MessageJobGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.MessageJobGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.MessageJobCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.MessageJobCountAggregateOutputType> | number
+        }
+      }
+    }
+    ContactConsent: {
+      payload: Prisma.$ContactConsentPayload<ExtArgs>
+      fields: Prisma.ContactConsentFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.ContactConsentFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ContactConsentPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.ContactConsentFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ContactConsentPayload>
+        }
+        findFirst: {
+          args: Prisma.ContactConsentFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ContactConsentPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.ContactConsentFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ContactConsentPayload>
+        }
+        findMany: {
+          args: Prisma.ContactConsentFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ContactConsentPayload>[]
+        }
+        create: {
+          args: Prisma.ContactConsentCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ContactConsentPayload>
+        }
+        createMany: {
+          args: Prisma.ContactConsentCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.ContactConsentCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ContactConsentPayload>[]
+        }
+        delete: {
+          args: Prisma.ContactConsentDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ContactConsentPayload>
+        }
+        update: {
+          args: Prisma.ContactConsentUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ContactConsentPayload>
+        }
+        deleteMany: {
+          args: Prisma.ContactConsentDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.ContactConsentUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.ContactConsentUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ContactConsentPayload>[]
+        }
+        upsert: {
+          args: Prisma.ContactConsentUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ContactConsentPayload>
+        }
+        aggregate: {
+          args: Prisma.ContactConsentAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateContactConsent>
+        }
+        groupBy: {
+          args: Prisma.ContactConsentGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.ContactConsentGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.ContactConsentCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.ContactConsentCountAggregateOutputType> | number
+        }
+      }
+    }
+    MessagingUsageEvent: {
+      payload: Prisma.$MessagingUsageEventPayload<ExtArgs>
+      fields: Prisma.MessagingUsageEventFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.MessagingUsageEventFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$MessagingUsageEventPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.MessagingUsageEventFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$MessagingUsageEventPayload>
+        }
+        findFirst: {
+          args: Prisma.MessagingUsageEventFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$MessagingUsageEventPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.MessagingUsageEventFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$MessagingUsageEventPayload>
+        }
+        findMany: {
+          args: Prisma.MessagingUsageEventFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$MessagingUsageEventPayload>[]
+        }
+        create: {
+          args: Prisma.MessagingUsageEventCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$MessagingUsageEventPayload>
+        }
+        createMany: {
+          args: Prisma.MessagingUsageEventCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.MessagingUsageEventCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$MessagingUsageEventPayload>[]
+        }
+        delete: {
+          args: Prisma.MessagingUsageEventDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$MessagingUsageEventPayload>
+        }
+        update: {
+          args: Prisma.MessagingUsageEventUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$MessagingUsageEventPayload>
+        }
+        deleteMany: {
+          args: Prisma.MessagingUsageEventDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.MessagingUsageEventUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.MessagingUsageEventUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$MessagingUsageEventPayload>[]
+        }
+        upsert: {
+          args: Prisma.MessagingUsageEventUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$MessagingUsageEventPayload>
+        }
+        aggregate: {
+          args: Prisma.MessagingUsageEventAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateMessagingUsageEvent>
+        }
+        groupBy: {
+          args: Prisma.MessagingUsageEventGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.MessagingUsageEventGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.MessagingUsageEventCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.MessagingUsageEventCountAggregateOutputType> | number
         }
       }
     }
@@ -4895,6 +5195,7 @@ export const OAuthStateScalarFieldEnum = {
   id: 'id',
   organizationId: 'organizationId',
   stateHash: 'stateHash',
+  authorizationPurpose: 'authorizationPurpose',
   expiresAt: 'expiresAt',
   createdAt: 'createdAt'
 } as const
@@ -4909,6 +5210,11 @@ export const MetaConnectionScalarFieldEnum = {
   businessManagerId: 'businessManagerId',
   accessTokenEncrypted: 'accessTokenEncrypted',
   tokenExpiresAt: 'tokenExpiresAt',
+  grantedScopes: 'grantedScopes',
+  authorizationPurpose: 'authorizationPurpose',
+  providerAppId: 'providerAppId',
+  loginConfigId: 'loginConfigId',
+  lastValidatedAt: 'lastValidatedAt',
   status: 'status',
   connectedAt: 'connectedAt',
   lastSyncedAt: 'lastSyncedAt',
@@ -5115,6 +5421,7 @@ export const WebhookEventScalarFieldEnum = {
   wabaId: 'wabaId',
   eventType: 'eventType',
   externalEventId: 'externalEventId',
+  dedupeKey: 'dedupeKey',
   payload: 'payload',
   status: 'status',
   error: 'error',
@@ -5180,6 +5487,20 @@ export const ConversationScalarFieldEnum = {
 export type ConversationScalarFieldEnum = (typeof ConversationScalarFieldEnum)[keyof typeof ConversationScalarFieldEnum]
 
 
+export const ConversationAssignmentScalarFieldEnum = {
+  id: 'id',
+  organizationId: 'organizationId',
+  conversationId: 'conversationId',
+  fromUserId: 'fromUserId',
+  toUserId: 'toUserId',
+  changedByUserId: 'changedByUserId',
+  reason: 'reason',
+  createdAt: 'createdAt'
+} as const
+
+export type ConversationAssignmentScalarFieldEnum = (typeof ConversationAssignmentScalarFieldEnum)[keyof typeof ConversationAssignmentScalarFieldEnum]
+
+
 export const MessageScalarFieldEnum = {
   id: 'id',
   conversationId: 'conversationId',
@@ -5198,6 +5519,70 @@ export const MessageScalarFieldEnum = {
 } as const
 
 export type MessageScalarFieldEnum = (typeof MessageScalarFieldEnum)[keyof typeof MessageScalarFieldEnum]
+
+
+export const MessageJobScalarFieldEnum = {
+  id: 'id',
+  organizationId: 'organizationId',
+  conversationId: 'conversationId',
+  phoneNumberId: 'phoneNumberId',
+  idempotencyKey: 'idempotencyKey',
+  dedupeKey: 'dedupeKey',
+  payload: 'payload',
+  summary: 'summary',
+  metadata: 'metadata',
+  mediaUrl: 'mediaUrl',
+  status: 'status',
+  attempts: 'attempts',
+  maxAttempts: 'maxAttempts',
+  scheduledAt: 'scheduledAt',
+  nextAttemptAt: 'nextAttemptAt',
+  lockedAt: 'lockedAt',
+  externalMessageId: 'externalMessageId',
+  lastError: 'lastError',
+  sentAt: 'sentAt',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type MessageJobScalarFieldEnum = (typeof MessageJobScalarFieldEnum)[keyof typeof MessageJobScalarFieldEnum]
+
+
+export const ContactConsentScalarFieldEnum = {
+  id: 'id',
+  organizationId: 'organizationId',
+  contactId: 'contactId',
+  channel: 'channel',
+  purpose: 'purpose',
+  action: 'action',
+  source: 'source',
+  disclosureVersion: 'disclosureVersion',
+  evidenceRef: 'evidenceRef',
+  details: 'details',
+  capturedAt: 'capturedAt',
+  createdAt: 'createdAt'
+} as const
+
+export type ContactConsentScalarFieldEnum = (typeof ContactConsentScalarFieldEnum)[keyof typeof ContactConsentScalarFieldEnum]
+
+
+export const MessagingUsageEventScalarFieldEnum = {
+  id: 'id',
+  organizationId: 'organizationId',
+  providerMessageId: 'providerMessageId',
+  dedupeKey: 'dedupeKey',
+  eventType: 'eventType',
+  category: 'category',
+  pricingModel: 'pricingModel',
+  currency: 'currency',
+  metaCost: 'metaCost',
+  platformFee: 'platformFee',
+  rateCardVersion: 'rateCardVersion',
+  occurredAt: 'occurredAt',
+  createdAt: 'createdAt'
+} as const
+
+export type MessagingUsageEventScalarFieldEnum = (typeof MessagingUsageEventScalarFieldEnum)[keyof typeof MessagingUsageEventScalarFieldEnum]
 
 
 export const CampaignScalarFieldEnum = {
@@ -6358,7 +6743,11 @@ export type GlobalOmitConfig = {
   inboundMessageReceipt?: Prisma.InboundMessageReceiptOmit
   contact?: Prisma.ContactOmit
   conversation?: Prisma.ConversationOmit
+  conversationAssignment?: Prisma.ConversationAssignmentOmit
   message?: Prisma.MessageOmit
+  messageJob?: Prisma.MessageJobOmit
+  contactConsent?: Prisma.ContactConsentOmit
+  messagingUsageEvent?: Prisma.MessagingUsageEventOmit
   campaign?: Prisma.CampaignOmit
   campaignRecipient?: Prisma.CampaignRecipientOmit
   template?: Prisma.TemplateOmit

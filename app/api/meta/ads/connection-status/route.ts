@@ -18,14 +18,17 @@ type AdAccount = { id: string; name?: string; account_status?: number }
 export async function GET() {
   try {
     const { organizationId } = await requireMember()
-    const [session, connection] = await Promise.all([
+    const [session, connections] = await Promise.all([
       getSession(),
-      prisma.metaConnection.findFirst({
+      prisma.metaConnection.findMany({
         where: { organizationId, status: "CONNECTED", accessTokenEncrypted: { not: null } },
         orderBy: { updatedAt: "desc" },
-        select: { accessTokenEncrypted: true, updatedAt: true, lastSyncedAt: true },
+        select: { accessTokenEncrypted: true, updatedAt: true, lastSyncedAt: true, authorizationPurpose: true, grantedScopes: true },
       }),
     ])
+    const connection = connections.find(item => item.authorizationPurpose === "META_ADS")
+      || connections.find(item => Array.isArray(item.grantedScopes) && item.grantedScopes.includes("ads_read"))
+      || connections.find(item => !item.authorizationPurpose || item.authorizationPurpose === "META")
     const config = metaLoginConfig()
     const base = {
       appReady: config.ready,

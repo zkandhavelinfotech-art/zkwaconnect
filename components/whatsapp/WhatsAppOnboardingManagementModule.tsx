@@ -2,6 +2,7 @@
 
 import React, { useState, useEffect, useCallback } from "react"
 import { VERTICALS, type Vertical } from "@/lib/meta/profile"
+import { parseEmbeddedSignupSession } from "@/lib/meta/embedded-signup-session"
 import ZeroDowntimeMigrationWizard from "./ZeroDowntimeMigrationWizard"
 
 
@@ -608,7 +609,7 @@ export function WhatsAppOnboardingManagementModule() {
               appId: cfg.appId,
               cookie: true,
               xfbml: true,
-              version: "v25.0",
+              version: cfg.graphVersion || "v27.0",
             })
           }
           if (!document.getElementById("facebook-jssdk")) {
@@ -723,22 +724,17 @@ export function WhatsAppOnboardingManagementModule() {
       return
     }
 
-    setActionMessage("Opening Meta Embedded Signup v4 dialog…")
+    setActionMessage("Opening Meta Embedded Signup v5 dialog…")
 
-    let capturedWabaId: string | null = null
-    let capturedPhoneId: string | null = null
+    let capturedSession: ReturnType<typeof parseEmbeddedSignupSession> = null
 
-    // Listen for Meta Embedded Signup v4 postMessage events (FINISH / CANCEL)
+    // Listen for Meta Embedded Signup v5 postMessage events (FINISH / CANCEL)
     const sessionInfoListener = (event: MessageEvent) => {
       if (event.origin !== "https://www.facebook.com" && event.origin !== "https://web.facebook.com") return
       try {
         const rawData = typeof event.data === "string" ? JSON.parse(event.data) : event.data
-        if (rawData?.type === "WA_EMBEDDED_SIGNUP") {
-          if (rawData.event === "FINISH" && rawData.data) {
-            capturedWabaId = rawData.data.waba_id || rawData.data.wabaId || null
-            capturedPhoneId = rawData.data.phone_number_id || rawData.data.phoneNumberId || null
-          }
-        }
+        const parsed = parseEmbeddedSignupSession(rawData)
+        if (parsed) capturedSession = parsed
       } catch {}
     }
 
@@ -748,7 +744,7 @@ export function WhatsAppOnboardingManagementModule() {
       config_id: rawConfigId,
       response_type: "code",
       override_default_response_type: true,
-      extras: { setup: {} },
+      extras: { version: "v5" },
     }
 
     // Launch Embedded Signup; SDK failure remains visible instead of changing flows.
@@ -763,8 +759,11 @@ export function WhatsAppOnboardingManagementModule() {
               headers: { "Content-Type": "application/json" },
               body: JSON.stringify({
                 code: response.authResponse.code,
-                wabaId: capturedWabaId,
-                phoneNumberId: capturedPhoneId,
+                wabaId: capturedSession?.wabaIds[0] || null,
+                phoneNumberId: capturedSession?.phoneNumberId || null,
+                businessId: capturedSession?.businessId || null,
+                isOnBizApp: capturedSession?.isOnBizApp || false,
+                messagingAccountIds: capturedSession?.wabaIds || [],
               }),
             })
               .then(res => res.json())
@@ -1170,7 +1169,7 @@ export function WhatsAppOnboardingManagementModule() {
             <div style={{ background: "#ffffff", border: "1.5px solid #e2e8f0", borderRadius: 14, padding: 32, boxShadow: "0 4px 20px rgba(0,0,0,0.03)" }}>
               <div style={{ maxWidth: 720, margin: "0 auto", textAlign: "center" }}>
                 <div style={{ display: "inline-flex", alignItems: "center", gap: 6, background: "#f0fdf4", border: "1px solid #bbf7d0", padding: "4px 12px", borderRadius: 20, fontSize: 12, fontWeight: 800, color: "#166534", marginBottom: 16 }}>
-                  <span>✓</span> Official Meta Cloud API Tech Provider Engine (v25.0)
+                  <span>✓</span> Official Meta Cloud API Tech Provider Engine (v27.0)
                 </div>
 
                 <h3 style={{ fontFamily: "Sora, sans-serif", fontSize: 22, fontWeight: 800, color: "#0f172a", margin: "0 0 8px" }}>
@@ -1274,7 +1273,7 @@ export function WhatsAppOnboardingManagementModule() {
                 {/* TRUST & SECURITY BADGES */}
                 <div style={{ fontSize: 11, color: "#94a3b8", display: "flex", justifyContent: "center", gap: 16, flexWrap: "wrap", marginTop: showMigrationWizard ? 20 : 0 }}>
                   <span>🔒 End-to-End Encrypted</span>
-                  <span>⚡ Official Meta Embedded Signup v4</span>
+                  <span>⚡ Official Meta Embedded Signup v5</span>
                   <span>🛡️ Zero Password Sharing</span>
                   <span>🏢 Multi-Tenant Isolation</span>
                 </div>
@@ -1582,7 +1581,7 @@ export function WhatsAppOnboardingManagementModule() {
                                 </span>
                               </div>
                               <div style={{ fontSize: 11, color: "#64748b", marginTop: 2 }}>
-                                Display: <strong>{p.displayName || "Recruitment Training Academy"}</strong> &bull; WABA: <code>{a.wabaId}</code> &bull; Phone ID: <code>{p.phoneNumberId}</code>
+                                Display: <strong>{p.displayName || "Name not provided by Meta"}</strong> &bull; WABA: <code>{a.wabaId}</code> &bull; Phone ID: <code>{p.phoneNumberId}</code>
                               </div>
                             </div>
                           </div>
@@ -3043,7 +3042,7 @@ export function WhatsAppOnboardingManagementModule() {
                     required
                     value={directPhoneForm.displayName}
                     onChange={e => setDirectPhoneForm({ ...directPhoneForm, displayName: e.target.value })}
-                    placeholder="e.g. ZKWAConnect Sales or Sai Mangala Care"
+                    placeholder="e.g. Your verified business name"
                     style={formInput}
                   />
                   <span style={{ fontSize: 10, color: "#64748b", marginTop: 2, display: "block" }}>

@@ -2,7 +2,7 @@
 import { useEffect, useState } from "react"
 
 type Phone = { id:string; phoneNumber:string; displayName:string|null; wabaId:string }
-type Template = { id:string; name:string; language:string; status:string; content:string|null; components?:any }
+type Template = { id:string; wabaId:string; name:string; language:string; status:string; content:string|null; components?:any }
 type CostQuote = { category:string; mode:string; currency:string; currencyMatches:boolean; pricingReady:boolean; rateCardReviewedAt:string|null; rateCardSource:string|null; totalMessages:number; serviceWindowFreeMessages:number; billableMessages:number; estimatedMetaCost:number|null; estimatedZkwaFee:number|null; estimatedWalletDebit:number|null; remainingPlanMessages:number|null; planLimitExceeded:boolean; metaAllowanceNote:string }
 type Campaign = {
   id:string; name:string; status:string; audienceType:string; totalCount:number; sentCount:number;
@@ -282,7 +282,13 @@ export default function CampaignsPage() {
     finally{setLaunchingId("")}
   }
 
-  const approvedTemplates = templates.filter(t => t.status === "APPROVED")
+  const approvedTemplatesForPhone = (id:string) => {
+    const wabaId = phones.find(phone => phone.id === id)?.wabaId
+    return templates.filter(template => template.status === "APPROVED" && template.wabaId === wabaId)
+  }
+  const approvedTemplates = approvedTemplatesForPhone(phoneNumberId)
+  const editApprovedTemplates = approvedTemplatesForPhone(editPhoneNumberId)
+  const retargetApprovedTemplates = approvedTemplatesForPhone(retargetModalCampaign?.phoneNumberId || "")
 
   return (
     <div style={{ maxWidth: 1200, margin: "0 auto", paddingBottom: 60 }}>
@@ -409,7 +415,7 @@ export default function CampaignsPage() {
                   <label style={{ display: "block", fontSize: 11, fontWeight: 700, color: "#334155", marginBottom: 5 }}>
                     Sender WhatsApp Line <span style={{ color: "#dc2626" }}>*</span>
                   </label>
-                  <select required value={phoneNumberId} onChange={e => setPhoneNumberId(e.target.value)} style={inputStyle}>
+                  <select required value={phoneNumberId} onChange={e => { setPhoneNumberId(e.target.value); setTemplateId(""); setTemplateParameters({}) }} style={inputStyle}>
                     {phones.map(p => (
                       <option key={p.id} value={p.id}>
                         📱 {p.displayName || p.phoneNumber} (+{p.phoneNumber})
@@ -674,7 +680,7 @@ export default function CampaignsPage() {
                 <label style={{ display: "block", fontSize: 11, fontWeight: 700, color: "#334155", marginBottom: 5 }}>
                   Sender WhatsApp Line
                 </label>
-                <select value={editPhoneNumberId} onChange={e => setEditPhoneNumberId(e.target.value)} style={inputStyle}>
+                <select value={editPhoneNumberId} onChange={e => { setEditPhoneNumberId(e.target.value); setEditTemplateId(""); setEditParameters({}) }} style={inputStyle}>
                   {phones.map(p => (
                     <option key={p.id} value={p.id}>
                       📱 {p.displayName || p.phoneNumber} (+{p.phoneNumber})
@@ -695,7 +701,7 @@ export default function CampaignsPage() {
                   style={inputStyle}
                 >
                   <option value="">-- Choose template --</option>
-                  {approvedTemplates.map(t => (
+                  {editApprovedTemplates.map(t => (
                     <option key={t.id} value={t.id}>{t.name} ({t.language})</option>
                   ))}
                 </select>
@@ -1229,7 +1235,7 @@ export default function CampaignsPage() {
                   style={inputStyle}
                 >
                   <option value="">-- Choose follow-up template --</option>
-                  {approvedTemplates.map(t => (
+                  {retargetApprovedTemplates.map(t => (
                     <option key={t.id} value={t.id}>
                       {t.name} ({t.language}) • {t.content ? t.content.slice(0, 45) + "…" : "Template"}
                     </option>

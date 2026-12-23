@@ -596,7 +596,7 @@ export function BusinessVerificationManager() {
             If the <strong>Start verification</strong> button in your Security Centre cannot be clicked:
             <ol style={{ margin: "6px 0 0", paddingLeft: 18 }}>
               <li>
-                Open <strong><a href="https://developers.facebook.com/apps" target="_blank" rel="noreferrer" style={{ color: "#1877F2" }}>Meta for Developers</a></strong> &rarr; click your App (<code>{data?.appId || "1710743377107186"}</code>).
+                Open <strong><a href={data?.appId ? `https://developers.facebook.com/apps/${encodeURIComponent(data.appId)}/` : "https://developers.facebook.com/apps/"} target="_blank" rel="noreferrer" style={{ color: "#1877F2" }}>Meta for Developers</a></strong>{data?.appId ? <> &rarr; App ID <code>{data.appId}</code></> : " to select the app configured for this environment"}.
               </li>
               <li>
                 In the left menu, ensure <strong>WhatsApp</strong> and <strong>Facebook Login for Business</strong> are added under Products.

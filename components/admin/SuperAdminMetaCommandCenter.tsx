@@ -357,7 +357,7 @@ export function SuperAdminMetaCommandCenter({
                       <input
                         value={newAppForm.appId}
                         onChange={(e) => setNewAppForm({ ...newAppForm, appId: e.target.value })}
-                        placeholder="e.g. 1710743377107186"
+                        placeholder="Enter the Meta App ID"
                         style={{ width: "100%", background: "#111827", border: "1px solid #374151", borderRadius: 6, padding: "7px 10px", color: "#fff", fontSize: 13 }}
                       />
                     </div>

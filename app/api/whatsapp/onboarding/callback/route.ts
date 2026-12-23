@@ -9,6 +9,7 @@ import { subscribeWaba } from "@/lib/meta/waba"
 import { activateWaba } from "@/lib/onboarding/activate-waba"
 import { recordLifecycleLog } from "@/lib/whatsapp/lifecycle"
 import { sanitizeMetaError } from "@/lib/whatsapp/error-sanitizer"
+import { embeddedSignupSelectionError, WHATSAPP_CONNECTION_SCOPES } from "@/lib/meta/connection-policy"
 
 export const runtime = "nodejs"
 
@@ -16,6 +17,10 @@ const schema = z.object({
   code: z.string().min(10).max(2000).optional(),
   wabaId: z.string().regex(/^\d{5,30}$/).nullable().optional(),
   phoneNumberId: z.string().regex(/^\d{5,30}$/).nullable().optional(),
+  businessId: z.string().regex(/^\d{5,30}$/).nullable().optional(),
+  isOnBizApp: z.boolean().optional(),
+  messagingAccountIds: z.array(z.string().regex(/^\d{5,30}$/)).max(10).optional(),
+  registrationPin: z.string().regex(/^\d{6}$/).optional(),
   sessionId: z.string().optional(),
 })
 
@@ -33,10 +38,11 @@ type MetaPhone = {
   verified_name?: string
   code_verification_status?: string
   quality_rating?: string
+  status?: string
 }
 
 // POST /api/whatsapp/onboarding/callback
-// Handles completed Embedded Signup v4 callback, exchanges credentials, provisions WABA & Phone ID.
+// Handles completed Embedded Signup v5 callback, exchanges credentials, provisions WABA & Phone ID.
 export async function POST(request: Request) {
   try {
     const organizationId = await getOnboardingOrganizationId()
@@ -52,16 +58,11 @@ export async function POST(request: Request) {
 
     // 1. Token Exchange if auth code provided
     let accessToken: string | null = null
+    let expiresIn: number | undefined
     if (input.code) {
       const token = await exchangeCode(input.code)
-      await saveMetaConnection(organizationId, token)
       accessToken = token.accessToken
-      await recordLifecycleLog({
-        organizationId,
-        eventType: "TOKEN_EXCHANGED",
-        statusTo: "META_AUTH_PENDING",
-        sanitizedMessage: "Facebook OAuth token exchanged and encrypted.",
-      })
+      expiresIn = token.expiresIn
     } else {
       accessToken = await getMetaAccessToken(organizationId)
     }
@@ -76,36 +77,20 @@ export async function POST(request: Request) {
     let targetWabaId = input.wabaId || null
     let targetPhoneId = input.phoneNumberId || null
 
-    // Auto-discover WABA and Phone ID if not returned directly by popup
+    // A login may authorize several portfolios and WABAs. Never silently pick the
+    // first asset returned by Graph: the customer must explicitly select the WABA
+    // in the asset-selection step before this callback can provision it.
     if (!targetWabaId) {
-      try {
-        const clientBusinesses = await metaGraph<{ data?: { id: string; name: string }[] }>(
-          "me/businesses?fields=id,name",
-          accessToken
-        )
-        const bizList = clientBusinesses?.data || []
-        for (const biz of bizList) {
-          const bizWabas = await metaGraph<{ data?: { id: string; name: string }[] }>(
-            `${biz.id}/owned_whatsapp_business_accounts?fields=id,name`,
-            accessToken
-          )
-          if (bizWabas?.data && bizWabas.data.length > 0) {
-            targetWabaId = bizWabas.data[0].id
-            break
-          }
-        }
-      } catch (err: any) {
-        console.warn("[AUTO_DISCOVER_WABA_NOTE]", err?.message)
+      if (input.code) {
+        await saveMetaConnection(organizationId, { accessToken, expiresIn }, { authorizationPurpose: "WHATSAPP", requiredScopes: WHATSAPP_CONNECTION_SCOPES })
+        await recordLifecycleLog({ organizationId, eventType: "TOKEN_EXCHANGED", statusTo: "BUSINESS_SELECTION",
+          sanitizedMessage: "Facebook authorization was saved securely; a WhatsApp account still needs to be selected." })
       }
-    }
-
-    // 2. Fallback when WABA ID could neither be parsed nor discovered
-    if (!targetWabaId) {
       return NextResponse.json({
         ok: true,
         status: "WABA_CREATION_PENDING",
-        redirect: "/app/settings",
-        message: "Meta authorization successful. Please select your WhatsApp account.",
+        redirect: "/onboarding",
+        message: "Meta authorization succeeded. Select the Business Portfolio and WhatsApp account you want to connect before phone setup.",
       })
     }
 
@@ -114,6 +99,9 @@ export async function POST(request: Request) {
       `${targetWabaId}?fields=id,name,currency,timezone_id,owner_business_info`,
       accessToken
     )
+    const selectedBusinessId = input.businessId || waba.owner_business_info?.id || null
+    if (input.businessId && waba.owner_business_info?.id && input.businessId !== waba.owner_business_info.id)
+      return NextResponse.json({ error: "The selected Business Portfolio does not own the WhatsApp account returned by Meta." }, { status: 403 })
 
     // Ensure WABA is not hijacked across organizations
     const existing = await prisma.waba.findUnique({ where: { wabaId: waba.id } })
@@ -124,11 +112,36 @@ export async function POST(request: Request) {
       )
     }
 
+    if (!targetPhoneId) {
+      const phoneList = await metaGraph<{ data?: { id: string }[] }>(`${waba.id}/phone_numbers?fields=id&limit=100`, accessToken)
+      targetPhoneId = phoneList.data?.[0]?.id || null
+    }
+
+    if (targetPhoneId) {
+      const selectedPhones = await metaGraph<{ data?: Array<{ id: string }> }>(`${waba.id}/phone_numbers?fields=id&limit=100`, accessToken)
+      if (!(selectedPhones.data || []).some(item => item.id === targetPhoneId))
+        return NextResponse.json({ error: "The selected phone number is not part of the WhatsApp account returned by Meta." }, { status: 403 })
+      const currentPhone = await prisma.phoneNumber.findUnique({ where: { phoneNumberId: targetPhoneId }, select: { waba: { select: { organizationId: true } } } })
+      if (currentPhone && currentPhone.waba.organizationId !== organizationId)
+        return NextResponse.json({ error: "This phone number is linked to another workspace." }, { status: 409 })
+    }
+
+    if (input.code) {
+      await saveMetaConnection(organizationId, { accessToken, expiresIn }, { authorizationPurpose: "WHATSAPP", requiredScopes: WHATSAPP_CONNECTION_SCOPES })
+      await recordLifecycleLog({
+        organizationId,
+        eventType: "TOKEN_EXCHANGED",
+        statusTo: "META_AUTH_PENDING",
+        sanitizedMessage: "Facebook OAuth token exchanged and encrypted.",
+      })
+    }
+
     // Activate WABA against tenant
-    await activateWaba({
+    const activation = await activateWaba({
       organizationId,
-      businessId: waba.owner_business_info?.id || null,
+      businessId: selectedBusinessId,
       waba,
+      accessToken,
     })
 
     await recordLifecycleLog({
@@ -139,6 +152,7 @@ export async function POST(request: Request) {
     })
 
     const warnings: string[] = []
+    if (activation.welcomeTemplateWarning) warnings.push(`Welcome template submission pending: ${activation.welcomeTemplateWarning}`)
 
     // 4. Subscribe to Webhook events
     try {
@@ -153,21 +167,6 @@ export async function POST(request: Request) {
       warnings.push(`Webhook subscription pending (${err?.message || "retry in settings"}).`)
     }
 
-    // Auto-discover Phone Number ID if missing
-    if (!targetPhoneId) {
-      try {
-        const phoneList = await metaGraph<{ data?: { id: string }[] }>(
-          `${waba.id}/phone_numbers?fields=id,display_phone_number`,
-          accessToken
-        )
-        if (phoneList?.data && phoneList.data.length > 0) {
-          targetPhoneId = phoneList.data[0].id
-        }
-      } catch (err: any) {
-        console.warn("[AUTO_DISCOVER_PHONE_NOTE]", err?.message)
-      }
-    }
-
     // 5. Retrieve and Register Phone Number via Cloud API
     let phoneRecord: MetaPhone | null = null
     let registeredSuccess = false
@@ -175,31 +174,26 @@ export async function POST(request: Request) {
     if (targetPhoneId) {
       try {
         phoneRecord = await metaGraph<MetaPhone>(
-          `${targetPhoneId}?fields=id,display_phone_number,verified_name,code_verification_status,quality_rating`,
+          `${targetPhoneId}?fields=id,display_phone_number,verified_name,code_verification_status,quality_rating,status`,
           accessToken
         )
 
         if (phoneRecord) {
           const savedWaba = await prisma.waba.findUniqueOrThrow({ where: { wabaId: waba.id } })
 
-          // Attempt Cloud API 2-step phone registration with 6-digit PIN if needed
-          try {
-            await metaGraph<{ success?: boolean }>(
-              `${phoneRecord.id}/register`,
-              accessToken,
-              {
-                method: "POST",
-                headers: { "Content-Type": "application/json" },
-                body: JSON.stringify({
-                  messaging_product: "whatsapp",
-                  pin: "123456", // standard activation PIN
-                }),
-              }
-            )
-            registeredSuccess = true
-          } catch {
-            // Already registered or PIN set
-            registeredSuccess = phoneRecord.code_verification_status === "VERIFIED"
+          // Never register a customer number with a product-wide default PIN.
+          // The customer supplies their chosen PIN in the phone registration step.
+          registeredSuccess = phoneRecord.status === "CONNECTED"
+          if (input.registrationPin && !registeredSuccess) {
+            try {
+              await metaGraph<{ success?: boolean }>(`${phoneRecord.id}/register`, accessToken, {
+                method: "POST", headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ messaging_product: "whatsapp", pin: input.registrationPin }),
+              })
+              registeredSuccess = true
+            } catch (error) {
+              warnings.push(`Phone registration is still pending: ${sanitizeMetaError(error).clientMessage}`)
+            }
           }
 
           const phoneStatus = registeredSuccess ? "CONNECTED" : "PENDING"
@@ -275,6 +269,11 @@ export async function POST(request: Request) {
     }
 
     const finalStatus = registeredSuccess ? "CONNECTED" : "REGISTRATION_PENDING"
+    if (input.isOnBizApp) {
+      await prisma.onboarding.updateMany({ where: { organizationId }, data: {
+        coexistenceStatus: "ON_BIZ_APP", coexistenceCheckedAt: new Date(),
+      } })
+    }
 
     return NextResponse.json({
       ok: true,
@@ -295,6 +294,7 @@ export async function POST(request: Request) {
           }
         : null,
       warnings,
+      welcomeTemplate: activation.welcomeTemplateStatus ? { status: activation.welcomeTemplateStatus } : null,
       message: registeredSuccess
         ? `WhatsApp Number ${phoneRecord?.display_phone_number || ""} is fully connected and ready to send messages!`
         : "WABA connected. Phone registration pending.",

@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server"
 import { z } from "zod"
 import { prisma } from "@/lib/db/prisma"
-import { getMetaAccessToken, getOnboardingOrganizationId } from "@/lib/onboarding/context"
+import { getMetaAccessTokenForPurpose, getOnboardingOrganizationId } from "@/lib/onboarding/context"
 import { getSession } from "@/lib/auth/session"
 import { requireMember } from "@/lib/auth/member"
 import { getScopedAdAccounts } from "@/lib/meta/ad-account-scope"
@@ -20,7 +20,7 @@ type Page = { id: string; name: string; access_token?: string; picture?: { data?
 async function context() {
   const organizationId = await getOnboardingOrganizationId()
   if (!organizationId) throw Object.assign(new Error("Sign in to continue."), { status: 401 })
-  const accessToken = await getMetaAccessToken(organizationId)
+  const accessToken = await getMetaAccessTokenForPurpose(organizationId, "META_ADS")
   if (!accessToken) throw Object.assign(new Error("Connect Facebook first."), { status: 409 })
   return { organizationId, accessToken }
 }

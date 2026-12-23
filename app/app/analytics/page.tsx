@@ -8,7 +8,7 @@ type Data = {
   totals:{ inbound:number; outbound:number; delivered:number; read:number; failed:number; newConversations:number; newContacts:number; contacts:number; optedIn:number; avgFirstResponseSeconds:number|null; linksClicked:number; linkClicks:number }
   senders:Record<string,number>; categories:Record<string,number>; conversationStates:Record<string,number>
   contactSources:{source:string;count:number}[]
-  agents:{id:string;name:string;messages:number;replies:number;medianSeconds:number|null;open:number}[]
+  agents:{id:string;name:string;messages:number;replies:number;medianSeconds:number|null;assignments:number;handoffs:number;open:number}[]
   campaigns:{id:string;name:string;status:string;startedAt:string;template:{name:string}|null;stats?:Stats}[]
   ads:{sourceId:string|null;headline:string|null;sourceType:string;conversations:number;contacts:number;qualifiedLeads:number}[]
 }
@@ -146,9 +146,9 @@ export default function AnalyticsPage() {
         <section style={{...card,marginBottom:14}}>
           <h2 style={h2}>Team performance</h2>
           <div style={{overflowX:"auto"}}><table style={{width:"100%",borderCollapse:"collapse",fontSize:12,textAlign:"left"}}>
-            <thead style={{color:"#64748b"}}><tr>{["Agent","Messages sent","Chats answered","Median first response","Open chats now"].map(label=><th key={label} style={{padding:"6px 8px",fontWeight:600}}>{label}</th>)}</tr></thead>
+            <thead style={{color:"#64748b"}}><tr>{["Agent","Chats assigned","Hand-offs","Messages sent","Chats answered","Median first response","Open chats now"].map(label=><th key={label} style={{padding:"6px 8px",fontWeight:600}}>{label}</th>)}</tr></thead>
             <tbody>{data.agents.map(agent=><tr key={agent.id} style={{borderTop:"1px solid #edf1f0"}}>
-              <td style={{padding:8,fontWeight:700}}>{agent.name}</td><td style={{padding:8}}>{num(agent.messages)}</td><td style={{padding:8}}>{num(agent.replies)}</td>
+              <td style={{padding:8,fontWeight:700}}>{agent.name}</td><td style={{padding:8}}>{num(agent.assignments)}</td><td style={{padding:8}}>{num(agent.handoffs)}</td><td style={{padding:8}}>{num(agent.messages)}</td><td style={{padding:8}}>{num(agent.replies)}</td>
               <td style={{padding:8,color:agent.medianSeconds!==null&&agent.medianSeconds>3600?"#b45309":"#183633"}}>{duration(agent.medianSeconds)}</td><td style={{padding:8}}>{num(agent.open)}</td></tr>)}</tbody>
           </table></div>
           <p style={{fontSize:11,color:"#94a3b8",margin:"8px 0 0"}}>Conversations now: {["OPEN","PENDING","RESOLVED"].map(state=>`${state.toLowerCase()} ${num(data.conversationStates[state]||0)}`).join(" · ")}</p>

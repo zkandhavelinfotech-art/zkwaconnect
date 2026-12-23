@@ -80,6 +80,6 @@ export const POST = apiHandler(async (request, { organizationId, keyId }) => {
     }
   }
   const messageId = await sendAndRecord({ accessToken, metaPhoneNumberId: phone.phoneNumberId, to, conversationId: conversation.id }, payload, summary, meta)
-  const row = await prisma.message.findFirst({ where: { externalMessageId: messageId }, select: { id: true } })
-  return NextResponse.json({ id: row?.id, whatsapp_message_id: messageId, status: "sent", to, contact_id: contact.id, conversation_id: conversation.id }, { status: 201 })
+  const row = messageId ? await prisma.message.findFirst({ where: { externalMessageId: messageId, conversation: { organizationId } }, select: { id: true } }) : null
+  return NextResponse.json({ id: row?.id, whatsapp_message_id: messageId, status: messageId ? "sent" : "queued", to, contact_id: contact.id, conversation_id: conversation.id }, { status: messageId ? 201 : 202 })
 })

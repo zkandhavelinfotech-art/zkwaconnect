@@ -6,6 +6,7 @@ type Data = {
   mode: string; modeInfo: { label: string; summary: string }; usesWallet: boolean; currency: string; balance: number; minTopup: number; lowBalanceThreshold: number
   ratesNote: string; options: ModeOption[]; usage: Record<"MARKETING" | "UTILITY" | "AUTHENTICATION", number>
   transactions: { id: string; type: string; amount: number; balanceAfter: number; reason: string; category: string | null; createdAt: string }[]
+  reconciledUsage?: { category: string; billableMessages: number; metaCostEstimate: number; platformFeeEstimate: number; periodStart: string; estimateNote: string }[]
 }
 type Invoice = { id: string; invoiceNumber: string; total: number | string }
 
@@ -76,6 +77,13 @@ export function MessagingCosts({ onInvoice, refreshKey }: { onInvoice: (invoice:
     <h3 style={{ fontSize: 13, fontWeight: 800, color: "#183633", margin: "0 0 4px" }}>{data.options.length > 1 ? "Compare options" : "Your monthly estimate"}</h3>
     <p style={{ fontSize: 12, color: "#64748b", margin: "0 0 12px" }}>Pre-filled with your last 30 days ({data.usage.MARKETING + data.usage.UTILITY + data.usage.AUTHENTICATION} template messages). Change the numbers to try other volumes.{data.ratesNote ? ` ${data.ratesNote}` : ""}</p>
     <CostComparator options={data.options} initial={data.usage} currency={data.currency} current={data.mode} />
+    {data.reconciledUsage?.length ? <div style={{ marginTop: 16, border: "1px solid #d7e7e1", borderRadius: 8, padding: 12, background: "#f8fcfa" }}>
+      <h3 style={{ fontSize: 13, fontWeight: 800, color: "#183633", margin: "0 0 4px" }}>Meta-confirmed billable usage this month</h3>
+      <p style={{ fontSize: 11, color: "#64748b", margin: "0 0 8px" }}>{data.reconciledUsage[0].estimateNote}</p>
+      <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>{data.reconciledUsage.map(row => <div key={row.category} style={{ border: "1px solid #e2e8f0", borderRadius: 6, padding: "8px 10px", background: "#fff", fontSize: 12 }}>
+        <strong>{row.category}</strong> · {row.billableMessages} billable · Meta est. {money(row.metaCostEstimate, data.currency)} · ZK fee est. {money(row.platformFeeEstimate, data.currency)}
+      </div>)}</div>
+    </div> : <p style={{ fontSize: 11, color: "#64748b", marginTop: 12 }}>Meta-confirmed billable category totals will appear after the first billable delivery receipt is received.</p>}
     {data.options.length > 1 && <p style={{ fontSize: 12, color: "#64748b", margin: "8px 0 0" }}>Want a different option? Contact support — your account manager can switch it.</p>}
 
     {data.usesWallet && <>

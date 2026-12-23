@@ -9,6 +9,9 @@ function canonical(file) {
   return fs.readFileSync(path.join(rootDir, file), "utf8")
     .replace(/provider\s*=\s*"(?:postgresql|mysql)"/, 'provider = "database"')
     .replace(/\/\/.*$/gm, "")
+    // Prisma's default String maps to TEXT on PostgreSQL and VARCHAR(191) on MySQL.
+    // Normalize that provider default only; explicit native lengths remain parity-checked.
+    .replace(/@db\.VarChar\(191\)/g, "")
     .replace(/\s+/g, " ")
     .trim()
 }

@@ -96,8 +96,20 @@ check(/lockedAt: \{ lt: staleBefore \}[^\n]*\n[^]*?status: "FAILED"/.test(read("
   "Expired in-flight campaign sends must be marked uncertain, not returned to the retry queue.")
 check(/MessagingCurrencyMismatchError/.test(messagePricing) && /org\.currency\.toUpperCase\(\) !== settings\.currency\.toUpperCase\(\)/.test(messagePricing),
   "Wallet charges must stop when the workspace currency differs from the reviewed rate-card currency.")
-check(/error instanceof MetaApiError && error\.httpStatus < 500/.test(read("lib/whatsapp/send.ts")) && /UncertainMessageDeliveryError/.test(read("lib/whatsapp/send.ts")),
+check(read("lib/whatsapp/send.ts").includes('if (failure.kind !== "uncertain") await refundCharge(charge)') && /kind: "uncertain"/.test(read("lib/campaigns/errors.ts")) && /UncertainMessageDeliveryError/.test(read("lib/whatsapp/send.ts")),
   "Ambiguous WhatsApp send responses must not trigger automatic retries or automatic wallet refunds.")
+
+for (const route of ["app/api/admin/message-jobs/route.ts", "app/api/admin/automation-runs/route.ts", "app/api/admin/delivery-health/route.ts"]) {
+  check(read(route).includes("assertAdminSession"), `${route} must require Super Admin authorization.`)
+}
+check(!/select:\s*\{[^}]*\b(?:content|payload|phone)\b/.test(read("app/api/admin/message-jobs/route.ts")),
+  "Super Admin queue summaries must not expose WhatsApp message payloads or recipient phone numbers.")
+check(!/googleAdsConnection\.update\([^\n]*lastSuccessfulSyncAt/.test(read("app/api/google-ads/connection/route.ts")),
+  "Google Ads account-access checks must not be recorded as successful data syncs.")
+check(/getGoogleAdsInsight[\s\S]*googleAdsConnection\.updateMany[\s\S]*lastSuccessfulSyncAt/.test(read("lib/google-ads/api.ts")),
+  "Google Ads sync timestamps must be written after a successful insights query.")
+check(/authorizationPurpose === "META_ADS"/.test(read("app/api/integrations/health/route.ts")),
+  "Meta Ads health must not use a WhatsApp connection timestamp as an Ads sync timestamp.")
 
 try {
   assert.equal(failures.length, 0, failures.join("\n"))

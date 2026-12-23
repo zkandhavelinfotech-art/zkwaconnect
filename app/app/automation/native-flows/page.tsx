@@ -146,7 +146,7 @@ export default function NativeFlowsPage() {
           const presets = homecareNativeFlowPresets(String(name), slug)
           setHomecareFlows(presets)
           setCurrentFlow(presets[0])
-        } else if (slug === "smeram-industries" || String(name).toLowerCase().includes("smeram")) {
+        } else if (slug === "smeram-industries") {
           setHomecareFlows([])
           setCurrentFlow(SMERAM_SCALP_FLOW)
         } else {
@@ -283,7 +283,7 @@ export default function NativeFlowsPage() {
           {(workspaceSlug === "muruga-homecare" || workspaceSlug === "muruga-homecare-service" || workspaceSlug === "sai-mangala-homecare" || workspaceSlug === "sai-mangala-homecare-service") ? <>
             <button type="button" onClick={() => homecareFlows[0] && setCurrentFlow(homecareFlows[0])} style={{ fontSize: 11.5, background: "#f0fdf4", color: "#166534", border: "1px solid #86efac", borderRadius: 6, padding: "6px 10px", fontWeight: 700, cursor: "pointer" }}>Homecare service form</button>
             <button type="button" onClick={() => homecareFlows[1] && setCurrentFlow(homecareFlows[1])} style={{ fontSize: 11.5, background: "#eff6ff", color: "#1e40af", border: "1px solid #bfdbfe", borderRadius: 6, padding: "6px 10px", fontWeight: 700, cursor: "pointer" }}>Job seeker form</button>
-          </> : (workspaceSlug === "smeram-industries" || workspaceName.toLowerCase().includes("smeram")) ? <>
+          </> : workspaceSlug === "smeram-industries" ? <>
             <button type="button" onClick={() => setCurrentFlow(SMERAM_SCALP_FLOW)} style={{ fontSize: 11.5, background: "#f0fdf4", color: "#166534", border: "1px solid #86efac", borderRadius: 6, padding: "6px 10px", fontWeight: 700, cursor: "pointer" }}>Smeram Scalp Preset</button>
             <button type="button" onClick={() => setCurrentFlow(APPOINTMENT_FLOW)} style={{ fontSize: 11.5, background: "#eff6ff", color: "#1e40af", border: "1px solid #bfdbfe", borderRadius: 6, padding: "6px 10px", fontWeight: 700, cursor: "pointer" }}>Doctor Booking Preset</button>
           </> : <button type="button" onClick={() => setCurrentFlow(GENERIC_LEAD_FLOW)} style={{ fontSize: 11.5, background: "#f8fafc", color: "#334155", border: "1px solid #cbd5e1", borderRadius: 6, padding: "6px 10px", fontWeight: 700, cursor: "pointer" }}>Lead form preset</button>}        </div>

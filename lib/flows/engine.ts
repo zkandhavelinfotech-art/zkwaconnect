@@ -246,9 +246,16 @@ class FlowRun {
   }
 
   async sendTemplateByName(templateName: string, language: string = "en", meta: Record<string, unknown> = {}) {
-    const template = await prisma.template.findFirst({
-      where: { name: templateName, organizationId: this.ctx.organizationId, status: "APPROVED" },
+    const phone = await prisma.phoneNumber.findUnique({ where: { phoneNumberId: this.ctx.metaPhoneNumberId }, select: { wabaId: true } })
+    if (!phone) return false
+    const templates = await prisma.template.findMany({
+      where: { name: templateName, wabaId: phone.wabaId, organizationId: this.ctx.organizationId, status: "APPROVED" },
+      orderBy: { language: "asc" },
     })
+    const normalizedLanguage = language.toLowerCase()
+    const template = templates.find(item => item.language.toLowerCase() === normalizedLanguage)
+      || templates.find(item => item.language.toLowerCase().startsWith(`${normalizedLanguage}_`))
+      || templates[0]
     if (!template) return false
     const count = new Set([...(template.content || "").matchAll(/\{\{(\d+)\}\}/g)].map(match => match[1])).size
     const parameters = Array.from({ length: count }, () => "-")

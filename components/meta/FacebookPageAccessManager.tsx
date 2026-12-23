@@ -704,7 +704,7 @@ export function FacebookPageAccessManager() {
                     type="text"
                     value={newPageName}
                     onChange={e => setNewPageName(e.target.value)}
-                    placeholder="e.g. Recruitment Training Academy"
+                    placeholder="Enter the business display name"
                     style={{ width: "100%", border: "1px solid #cbd5e1", borderRadius: 6, padding: "6px 8px", fontSize: 12, boxSizing: "border-box" }}
                   />
                 </div>

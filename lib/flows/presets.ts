@@ -1,6 +1,6 @@
 import type { FlowGraph } from "@/lib/flows/types"
 
-export type FlowPreset = { id:string; name:string; icon:string; description:string; flow:FlowGraph }
+export type FlowPreset = { id:string; name:string; icon:string; description:string; flow:FlowGraph; workspaceSlugs?: string[] }
 
 export const ZK_MASTER_FLOW: FlowGraph = {
   nodes: [
@@ -584,6 +584,7 @@ export const FLOW_PRESETS:FlowPreset[] = [
     icon: "🏠",
     description: "Separate customer care enquiries from job applications for Sai Mangala, with its own contact details and workspace tags.",
     flow: SAI_MANGALA_HOMECARE_FLOW,
+    workspaceSlugs: ["sai-mangala-homecare", "sai-mangala-homecare-service"],
   },
   {
     id: "muruga-homecare",
@@ -591,6 +592,7 @@ export const FLOW_PRESETS:FlowPreset[] = [
     icon: "🏠",
     description: "Separate customer care enquiries from job applications, capture service or applicant details, and hand each lead to staff.",
     flow: MURUGA_HOMECARE_FLOW,
+    workspaceSlugs: ["muruga-homecare", "muruga-homecare-service"],
   },
   {
     id: "zk-master-ecosystem",
@@ -598,11 +600,13 @@ export const FLOW_PRESETS:FlowPreset[] = [
     icon: "🚀",
     description: "Complete flagship flow routing leads across ZKCommerce, ZKMetaAds, ZKGrowth360, ZKWAConnect, and Custom IT/Software Services with lead qualification and team handoff.",
     flow: ZK_MASTER_FLOW,
+    workspaceSlugs: ["zkandavel-infotech"],
   },
   {
     id:"it-company-welcome",name:"IT Company & SaaS Welcome",icon:"💻",
     description:"Default welcome for software companies: SaaS products, custom software, apps, cloud & IT support, with lead capture.",
     flow: ZK_MASTER_FLOW,
+    workspaceSlugs: ["zkandavel-infotech"],
   },
   {
     id:"welcome-menu",name:"Welcome menu",icon:"👋",

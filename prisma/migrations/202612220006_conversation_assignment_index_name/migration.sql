@@ -1,0 +1,2 @@
+ALTER INDEX IF EXISTS "conversation_assignments_organizationId_conversationId_createdA"
+  RENAME TO "conversation_assignments_organizationId_conversationId_crea_idx";

@@ -5,11 +5,13 @@
   "buildCommand": "npx prisma generate && npm run build",
   "crons": [
     { "path": "/api/cron/campaigns", "schedule": "* * * * *" },
+    { "path": "/api/cron/meta-token-health", "schedule": "15 5 * * *" },
     { "path": "/api/cron/meta-ads-insights", "schedule": "0 * * * *" },
     { "path": "/api/cron/agency-reports", "schedule": "0 * * * *" }
   ],
   "functions": {
     "app/api/cron/campaigns/route.ts": { "maxDuration": 60 },
+    "app/api/cron/meta-token-health/route.ts": { "maxDuration": 180 },
     "app/api/cron/agency-reports/route.ts": { "maxDuration": 180 },
     "app/api/cron/meta-ads-insights/route.ts": { "maxDuration": 180 }
   }

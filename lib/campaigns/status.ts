@@ -8,9 +8,13 @@ const at = (timestamp?: string) => timestamp && /^\d+$/.test(timestamp) ? new Da
 
 // Applies a WhatsApp delivery status (sent / delivered / read / failed) to the broadcast recipient it belongs to.
 // Statuses can arrive out of order, so a recipient only ever moves forward (read never goes back to delivered).
-export async function applyRecipientStatus(status: WhatsAppStatus) {
-  const recipient = await prisma.campaignRecipient.findFirst({ where: { externalMessageId: status.id },
-    select: { id: true, status: true, contactId: true, deliveredAt: true } })
+export async function applyRecipientStatus(status: WhatsAppStatus, scope: { organizationId: string; wabaId: string }) {
+  const recipient = await prisma.campaignRecipient.findFirst({ where: {
+      externalMessageId: status.id,
+      organizationId: scope.organizationId,
+      campaign: { organizationId: scope.organizationId, phoneNumber: { waba: { wabaId: scope.wabaId } } },
+    },
+    select: { id: true, status: true, deliveredAt: true } })
   if (!recipient) return false
   const when = at(status.timestamp)
   const next = status.status.toUpperCase()
@@ -20,8 +24,6 @@ export async function applyRecipientStatus(status: WhatsAppStatus) {
     await prisma.campaignRecipient.update({ where: { id: recipient.id }, data: { status: "FAILED", failedAt: when,
       errorCode: error?.code ? String(error.code) : null,
       errorMessage: [error?.title || error?.message || "WhatsApp could not deliver this message", error?.error_data?.details].filter(Boolean).join(" — ").slice(0, 500) } })
-    if (error?.code === 131050 && recipient.contactId)
-      await prisma.contact.update({ where: { id: recipient.contactId }, data: { optedIn: false } }).catch(() => null)
     return true
   }
   if (!(next in RANK) || recipient.status === "FAILED" && next === "SENT") return true

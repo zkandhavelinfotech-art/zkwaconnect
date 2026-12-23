@@ -146,16 +146,16 @@ export const POST = apiHandler(
       meta
     )
 
-    const row = await prisma.message.findFirst({
-      where: { externalMessageId: whatsappMessageId },
+    const row = whatsappMessageId ? await prisma.message.findFirst({
+      where: { externalMessageId: whatsappMessageId, conversation: { organizationId } },
       select: { id: true, createdAt: true },
-    })
+    }) : null
 
     return NextResponse.json(
       {
         id: row?.id,
         whatsapp_message_id: whatsappMessageId,
-        status: "sent",
+        status: whatsappMessageId ? "sent" : "queued",
         phone: to,
         template: {
           name: template.name,
@@ -166,7 +166,7 @@ export const POST = apiHandler(
         conversation_id: conversation.id,
         created_at: row?.createdAt || new Date(),
       },
-      { status: 201 }
+      { status: whatsappMessageId ? 201 : 202 }
     )
   },
   { scope: "messages:send" }

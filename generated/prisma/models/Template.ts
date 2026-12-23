@@ -278,7 +278,7 @@ export type TemplateOrderByWithRelationInput = {
 
 export type TemplateWhereUniqueInput = Prisma.AtLeast<{
   id?: string
-  organizationId_name_language?: Prisma.TemplateOrganizationIdNameLanguageCompoundUniqueInput
+  organizationId_wabaId_name_language?: Prisma.TemplateOrganizationIdWabaIdNameLanguageCompoundUniqueInput
   AND?: Prisma.TemplateWhereInput | Prisma.TemplateWhereInput[]
   OR?: Prisma.TemplateWhereInput[]
   NOT?: Prisma.TemplateWhereInput | Prisma.TemplateWhereInput[]
@@ -299,7 +299,7 @@ export type TemplateWhereUniqueInput = Prisma.AtLeast<{
   organization?: Prisma.XOR<Prisma.OrganizationScalarRelationFilter, Prisma.OrganizationWhereInput>
   waba?: Prisma.XOR<Prisma.WabaScalarRelationFilter, Prisma.WabaWhereInput>
   campaigns?: Prisma.CampaignListRelationFilter
-}, "id" | "organizationId_name_language">
+}, "id" | "organizationId_wabaId_name_language">
 
 export type TemplateOrderByWithAggregationInput = {
   id?: Prisma.SortOrder
@@ -486,8 +486,9 @@ export type TemplateNullableScalarRelationFilter = {
   isNot?: Prisma.TemplateWhereInput | null
 }
 
-export type TemplateOrganizationIdNameLanguageCompoundUniqueInput = {
+export type TemplateOrganizationIdWabaIdNameLanguageCompoundUniqueInput = {
   organizationId: string
+  wabaId: string
   name: string
   language: string
 }

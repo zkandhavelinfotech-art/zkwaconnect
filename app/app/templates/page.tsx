@@ -169,6 +169,7 @@ export default function TemplatesPage() {
   }, [refresh])
 
   const isHomecareWorkspace = ["muruga-homecare", "muruga-homecare-service", "sai-mangala-homecare", "sai-mangala-homecare-service"].includes(workspaceSlug)
+  const isSmeramWorkspace = workspaceSlug === "smeram-industries"
   const library = useMemo(() => {
     const query = search.trim().toLowerCase()
     return TEMPLATE_LIBRARY.filter(template => (isHomecareWorkspace ? template.industry === "Homecare" : template.industry !== "Homecare") &&
@@ -378,7 +379,7 @@ export default function TemplatesPage() {
 
             {otpType === "ONE_TAP" && <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(min(100%,160px),1fr))", gap: 12, background: "#fff", padding: 10, borderRadius: 6, border: "1px solid #cbd5e1" }}>
               <label><span style={labelStyle}>Android Package Name</span>
-                <input value={packageName} onChange={e => setPackageName(e.target.value)} placeholder="com.smeram.naturals" style={fieldStyle} />
+                <input value={packageName} onChange={e => setPackageName(e.target.value)} placeholder="com.example.business" style={fieldStyle} />
               </label>
               <label><span style={labelStyle}>App Signing Key Signature Hash</span>
                 <input value={signatureHash} onChange={e => setSignatureHash(e.target.value)} placeholder="4Za3kK+59jA" style={fieldStyle} />
@@ -409,7 +410,7 @@ export default function TemplatesPage() {
                 <div style={{ fontSize: 12.5, fontWeight: 700, color: "#166534", display: "flex", alignItems: "center", gap: 6 }}>
                   <span>🛍️</span> Meta Catalog Multi-Product Message (MPM) Setup
                 </div>
-                <button
+                {isSmeramWorkspace && <button
                   type="button"
                   onClick={() => {
                     setName("smeram_catalog_showcase")
@@ -428,7 +429,7 @@ export default function TemplatesPage() {
                   style={{ background: "#15803d", color: "#fff", border: 0, borderRadius: 6, padding: "5px 11px", fontSize: 11, fontWeight: 700, cursor: "pointer" }}
                 >
                   ⚡ Load Smeram Catalog Collections
-                </button>
+                </button>}
               </div>
               <p style={{ fontSize: 11.5, color: "#15803d", margin: "0 0 10px" }}>
                 Customers can browse product categories, check live prices, and add multiple items to their in-chat WhatsApp cart for instant checkout.
@@ -438,7 +439,7 @@ export default function TemplatesPage() {
                   <input value={catalogId} onChange={e => setCatalogId(e.target.value)} placeholder="smeram_ayurveda_catalog_v1" style={fieldStyle} />
                 </label>
                 <label><span style={labelStyle}>Catalog Header Title</span>
-                  <input value={header} onChange={e => setHeader(e.target.value)} placeholder="Smeram Naturals Ayurveda Store 🌿" style={fieldStyle} />
+                  <input value={header} onChange={e => setHeader(e.target.value)} placeholder="Your business or catalog name" style={fieldStyle} />
                 </label>
               </div>
               <div style={{ fontSize: 11, fontWeight: 700, color: "#166534", marginBottom: 6 }}>Catalog Sections ({catalogSections.length} categories configured):</div>
@@ -484,7 +485,7 @@ export default function TemplatesPage() {
             {templateType === "CAROUSEL" ? <div style={{ marginTop: 14 }}>
               <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 8 }}>
                 <span style={labelStyle}>Cards ({cards.length}/10)</span>
-                <button
+                {isSmeramWorkspace && <button
                   type="button"
                   onClick={() => {
                     setName("smeram_product_showcase")
@@ -506,7 +507,7 @@ export default function TemplatesPage() {
                   style={{ background: "#f0fdf4", color: "#166534", border: "1px solid #86efac", borderRadius: 6, padding: "5px 9px", fontSize: 11, fontWeight: 700, cursor: "pointer" }}
                 >
                   🌿 Load Smeram 5-Product Carousel
-                </button>
+                </button>}
               </div>
               {cards.map((card, index) => <div key={index} style={{ border: "1px solid #e2e8f0", borderRadius: 8, padding: 10, marginBottom: 8, background: "#fafcfb" }}>
                 <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 6 }}>

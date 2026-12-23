@@ -5,6 +5,7 @@ import { errorStatus, requireMember } from "@/lib/auth/member"
 import { getMetaAccessToken } from "@/lib/onboarding/context"
 import { serviceWindowOpen } from "@/lib/billing/messaging"
 import { sendAndRecord } from "@/lib/whatsapp/send"
+import { isUpiId, paymentAccounts } from "@/lib/payments/accounts"
 
 export const runtime = "nodejs"
 
@@ -12,8 +13,6 @@ const paymentLinkSchema = z.object({
   orderId: z.string().min(1),
   amount: z.number().positive().optional(),
   method: z.enum(["UPI", "RAZORPAY"]).default("UPI"),
-  upiVpa: z.string().optional(),
-  payeeName: z.string().optional(),
   dispatchWhatsApp: z.boolean().default(true),
   customNote: z.string().optional(),
 })
@@ -36,16 +35,19 @@ export async function POST(request: Request) {
 
     const totalAmount = input.amount && input.amount > 0 ? input.amount : Number(order.total)
     const amountInPaise = Math.round(totalAmount * 100)
-    const payeeName = input.payeeName?.trim() || "ZKCommerce"
-    const upiVpa = input.upiVpa?.trim() || process.env.MERCHANT_UPI_VPA || "7824055634@okbizaxis"
+    const accounts = await paymentAccounts(organizationId)
+    const tenantUpi = accounts.UPI
+    const tenantRazorpay = accounts.RAZORPAY
+    const payeeName = tenantUpi?.payeeName || ""
+    const upiVpa = tenantUpi?.upiId && isUpiId(tenantUpi.upiId) ? tenantUpi.upiId : ""
     const appUrl = process.env.NEXT_PUBLIC_APP_URL || "https://zkwaconnect.in"
 
     let paymentUrl = ""
     let providerUsed = input.method
 
     // 1. RAZORPAY PAYMENT LINK API
-    const razorpayKeyId = process.env.RAZORPAY_KEY_ID
-    const razorpayKeySecret = process.env.RAZORPAY_KEY_SECRET
+    const razorpayKeyId = tenantRazorpay?.keyId
+    const razorpayKeySecret = tenantRazorpay?.keySecret
 
     if (input.method === "RAZORPAY" && razorpayKeyId && razorpayKeySecret) {
       try {
@@ -91,6 +93,12 @@ export async function POST(request: Request) {
 
     // 2. NATIVE UPI DEEP LINK (or fallback)
     if (!paymentUrl) {
+      if (!upiVpa) {
+        const error = input.method === "RAZORPAY"
+          ? "Configure this workspace's Razorpay account or a UPI fallback before generating a payment link."
+          : "Configure this workspace's UPI account before generating a payment link."
+        return NextResponse.json({ error }, { status: 409 })
+      }
       providerUsed = "UPI"
       const cleanOrderNumber = order.orderNumber || `WA-${order.id.slice(-6)}`
       const upiDeepLink = `upi://pay?pa=${encodeURIComponent(upiVpa)}&pn=${encodeURIComponent(payeeName)}&am=${totalAmount.toFixed(2)}&cu=INR&tn=${encodeURIComponent(`Payment for Order ${cleanOrderNumber}`)}`

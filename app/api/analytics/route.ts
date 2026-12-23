@@ -2,6 +2,7 @@ import { NextResponse } from "next/server"
 import { prisma } from "@/lib/db/prisma"
 import { errorStatus, requireMember } from "@/lib/auth/member"
 import { campaignStats } from "@/lib/campaigns/stats"
+import { calculateFirstHumanResponses } from "@/lib/analytics/response-time"
 
 export const runtime = "nodejs"
 
@@ -47,7 +48,6 @@ export async function GET(request: Request) {
     const statuses = new Map<string, number>()
     const senders = new Map<string, number>()
     const categoryIds = new Set<string>()
-    const byConversation = new Map<string, typeof messages>()
     for (const message of messages) {
       const day = formatDay.format(message.createdAt)
       const daily = messageDays.get(day) || { day, inbound: 0, outbound: 0 }
@@ -63,8 +63,6 @@ export async function GET(request: Request) {
         if (message.type === "TEMPLATE" && typeof metadata.templateId === "string") categoryIds.add(metadata.templateId)
       }
       messageDays.set(day, daily)
-      const list = byConversation.get(message.conversationId) || []
-      list.push(message); byConversation.set(message.conversationId, list)
     }
     for (const conversation of conversations) {
       const day = formatDay.format(conversation.createdAt)
@@ -74,27 +72,7 @@ export async function GET(request: Request) {
       const day = formatDay.format(contact.createdAt)
       contactDays.set(day, (contactDays.get(day) || 0) + 1)
     }
-    const responseByAgent = new Map<string, number[]>()
-    const allResponseSeconds: number[] = []
-    for (const turns of byConversation.values()) {
-      const nextAgentReply = new Array<number>(turns.length).fill(-1)
-      let nextAgentIndex = -1
-      for (let index = turns.length - 1; index >= 0; index--) {
-        if (turns[index].direction === "OUTBOUND" && turns[index].senderUserId) nextAgentIndex = index
-        nextAgentReply[index] = nextAgentIndex
-      }
-      for (let index = 0; index < turns.length; index++) {
-        const inbound = turns[index]
-        if (inbound.direction !== "INBOUND" || (index > 0 && turns[index - 1].direction !== "OUTBOUND")) continue
-        const replyIndex = nextAgentReply[index + 1]
-        const reply = replyIndex >= 0 ? turns[replyIndex] : undefined
-        if (!reply || !reply.senderUserId || reply.createdAt.getTime() - inbound.createdAt.getTime() >= 7 * 86_400_000) continue
-        const seconds = Math.max(0, (reply.createdAt.getTime() - inbound.createdAt.getTime()) / 1000)
-        allResponseSeconds.push(seconds)
-        const values = responseByAgent.get(reply.senderUserId) || []
-        values.push(seconds); responseByAgent.set(reply.senderUserId, values)
-      }
-    }
+    const { byAgent: responseByAgent, allSeconds: allResponseSeconds } = calculateFirstHumanResponses(messages)
     const templateIds = [...categoryIds]
     const templates = templateIds.length ? await prisma.template.findMany({ where: { organizationId, id: { in: templateIds } }, select: { id: true, category: true } }) : []
     const templateCategory = new Map(templates.map(template => [template.id, template.category || "UNKNOWN"]))
@@ -107,13 +85,16 @@ export async function GET(request: Request) {
         categories[category] = (categories[category] || 0) + 1
       }
     }
-    const [members, openByAgent, sentByAgent, stats] = await Promise.all([
+    const [members, openByAgent, sentByAgent, assignmentsToAgent, handoffsFromAgent, stats] = await Promise.all([
       prisma.membership.findMany({ where: { organizationId, status: "ACTIVE" }, select: { user: { select: { id: true, name: true } } } }),
       prisma.conversation.groupBy({ by: ["assignedUserId"], where: { organizationId, status: { in: ["OPEN", "PENDING"] }, assignedUserId: { not: null } }, _count: { _all: true } }),
       prisma.message.groupBy({ by: ["senderUserId"], where: { direction: "OUTBOUND", senderUserId: { not: null }, createdAt: { gte: since }, conversation: { organizationId } }, _count: { _all: true } }),
+      prisma.conversationAssignment.groupBy({ by: ["toUserId"], where: { organizationId, createdAt: { gte: since }, toUserId: { not: null } }, _count: { _all: true } }),
+      prisma.conversationAssignment.groupBy({ by: ["fromUserId"], where: { organizationId, createdAt: { gte: since }, fromUserId: { not: null }, toUserId: { not: null } }, _count: { _all: true } }),
       campaignStats(campaigns.map(campaign => campaign.id)),
     ])
-    const userIds = [...new Set([...members.map(member => member.user.id), ...responseByAgent.keys(), ...sentByAgent.map(row => row.senderUserId).filter((id): id is string => Boolean(id))])]
+    const userIds = [...new Set([...members.map(member => member.user.id), ...responseByAgent.keys(), ...sentByAgent.map(row => row.senderUserId).filter((id): id is string => Boolean(id)),
+      ...assignmentsToAgent.map(row => row.toUserId).filter((id): id is string => Boolean(id)), ...handoffsFromAgent.map(row => row.fromUserId).filter((id): id is string => Boolean(id))])]
     const users = await prisma.user.findMany({ where: { id: { in: userIds.length ? userIds : ["-"] } }, select: { id: true, name: true } })
     const nameOf = (id: string) => members.find(member => member.user.id === id)?.user.name || users.find(user => user.id === id)?.name || "Former member"
     const count = (...keys: string[]) => [...statuses].filter(([key]) => keys.includes(key)).reduce((sum, [, value]) => sum + value, 0)
@@ -147,6 +128,8 @@ export async function GET(request: Request) {
       contactSources: contactSourceGroups.map(row => ({ source: row.source || "MANUAL", count: row._count._all })).sort((a, b) => b.count - a.count),
       agents: userIds.map(id => ({ id, name: nameOf(id), messages: sentByAgent.find(row => row.senderUserId === id)?._count._all || 0,
         replies: responseByAgent.get(id)?.length || 0, medianSeconds: percentile(responseByAgent.get(id) || []),
+        assignments: assignmentsToAgent.find(row => row.toUserId === id)?._count._all || 0,
+        handoffs: handoffsFromAgent.find(row => row.fromUserId === id)?._count._all || 0,
         open: openByAgent.find(row => row.assignedUserId === id)?._count._all || 0 })).sort((a, b) => b.messages - a.messages),
       campaigns: campaigns.map(campaign => ({ ...campaign, stats: stats.get(campaign.id) })),
       ads: [...adsById.values()].map(row => ({ sourceId: row.sourceId, headline: row.headline, sourceType: row.sourceType,

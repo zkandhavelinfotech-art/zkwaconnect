@@ -45,6 +45,7 @@ export async function POST(request: Request) {
       organizationId,
       businessId: input.businessId || waba.owner_business_info?.id || null,
       waba,
+      accessToken,
     })
 
     return NextResponse.json({
@@ -53,6 +54,8 @@ export async function POST(request: Request) {
       wabaId: waba.id,
       name: waba.name,
       phoneReady: result.phoneReady,
+      welcomeTemplateStatus: result.welcomeTemplateStatus,
+      ...(result.welcomeTemplateWarning ? { warning: `Welcome template submission pending: ${result.welcomeTemplateWarning}` } : {}),
       message: `WABA ${waba.name} successfully connected to workspace.`,
     })
   } catch (error: any) {

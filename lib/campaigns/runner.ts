@@ -3,6 +3,7 @@ import { deliverWebhooks } from "@/lib/developer/webhooks"
 import { resumeDueDelays } from "@/lib/flows/engine"
 import { sendDueCartReminders } from "@/lib/integrations/store"
 import { sendPlanReminders } from "@/lib/billing/reminders"
+import { processDueMessageJobs } from "@/lib/whatsapp/send"
 
 let consecutiveErrors = 0
 let lastErrorLog = 0
@@ -37,13 +38,14 @@ async function tickAll() {
     return 0
   }
 
-  const [, campaigns, webhooks, delays, carts] = await Promise.all([
+  const [, campaigns, webhooks, delays, carts, messages] = await Promise.all([
     // Hourly at most; never counts as "busy".
     sendPlanReminders().catch(handleError("billing")).then(() => false),
     tickCampaigns().catch(error => { handleError("campaigns")(error); return false }),
     deliverWebhooks().catch(handleError("webhooks")),
     resumeDueDelays().catch(handleError("flows")),
     sendDueCartReminders().catch(handleError("stores")),
+    processDueMessageJobs().catch(handleError("whatsapp messages")),
   ])
 
   if (dbErrorCaught) {
@@ -53,7 +55,7 @@ async function tickAll() {
     consecutiveErrors = 0
   }
 
-  return Boolean(campaigns || (webhooks && webhooks > 0) || (delays && delays > 0) || (carts && carts > 0))
+  return Boolean(campaigns || (webhooks && webhooks > 0) || (delays && delays > 0) || (carts && carts > 0) || (messages && messages > 0))
 }
 
 type WorkerState = { started: boolean; busy: boolean }

@@ -8,6 +8,7 @@ import { popupResult } from "@/lib/meta/popup"
 import { requestOrigin, requestUrl } from "@/lib/auth/request-origin"
 import { diagnoseMetaOAuthFailure } from "@/lib/meta/setup-diagnostics"
 import { getSession } from "@/lib/auth/session"
+import { scopesForCapabilities } from "@/lib/meta/scopes"
 
 export const runtime = "nodejs"
 
@@ -64,8 +65,17 @@ export async function GET(request: NextRequest) {
       metaGraph<{ data?: Array<{ permission: string; status: string }> }>("me/permissions?fields=permission,status&limit=200", longLived.accessToken, { signal: AbortSignal.timeout(12_000) }),
     ])
     const newGranted = new Set((newPermissions.data || []).filter(item => item.status === "granted").map(item => item.permission))
+    const requiredCapabilities = storedState.authorizationPurpose === "META_ADS" ? ["ads"] as const
+      : storedState.authorizationPurpose === "META_SOCIAL" ? ["instagram", "pages"] as const
+      : storedState.authorizationPurpose === "META_COMMERCE" ? ["commerce"] as const : ["whatsapp"] as const
+    const requiredScopes = scopesForCapabilities([...requiredCapabilities]).map(item => item.scope)
+    const missingRequired = requiredScopes.filter(scope => !newGranted.has(scope))
+    if (missingRequired.length) {
+      return returnToSetup(request, "oauth_required_permissions_missing",
+        `Meta did not grant ${missingRequired.join(", ")} for this connection. The existing connection was kept.`)
+    }
     const existing = await prisma.metaConnection.findFirst({
-      where: { organizationId: storedState.organizationId, status: "CONNECTED", accessTokenEncrypted: { not: null } },
+      where: { organizationId: storedState.organizationId, authorizationPurpose: storedState.authorizationPurpose, status: "CONNECTED", accessTokenEncrypted: { not: null } },
       orderBy: { updatedAt: "desc" },
       select: { accessTokenEncrypted: true },
     })
@@ -95,7 +105,9 @@ export async function GET(request: NextRequest) {
         }
       }
     }
-    const metaUserId = await saveMetaConnection(storedState.organizationId, { accessToken: longLived.accessToken, expiresIn: longLived.expiresIn ?? 5_184_000 })
+    const metaUserId = await saveMetaConnection(storedState.organizationId,
+      { accessToken: longLived.accessToken, expiresIn: longLived.expiresIn ?? 5_184_000 },
+      { authorizationPurpose: storedState.authorizationPurpose, requiredScopes })
     const actor = await getSession()
     await prisma.auditLog.create({ data: { organizationId: storedState.organizationId, userId: actor?.user.id || null,
       actorType: actor?.user.adminRole === "SUPER_ADMIN" ? "ADMIN" : "USER", action: "META_OAUTH_CONNECTED", resource: "meta_connection",

@@ -2,7 +2,7 @@ import { NextRequest, NextResponse } from "next/server"
 import { z } from "zod"
 import { requireMember } from "@/lib/auth/member"
 import { prisma } from "@/lib/db/prisma"
-import { getMetaAccessToken, getMetaAccessTokenForWaba } from "@/lib/onboarding/context"
+import { getMetaAccessTokenForWaba } from "@/lib/onboarding/context"
 import { metaGraph } from "@/lib/meta/graph"
 
 export const runtime = "nodejs"
@@ -22,7 +22,7 @@ async function selectedPhone(organizationId: string, id: string | null) {
 }
 
 async function tokenFor(organizationId: string, wabaId: string) {
-  const token = (await getMetaAccessToken(organizationId)) || (await getMetaAccessTokenForWaba(organizationId, wabaId))
+  const token = await getMetaAccessTokenForWaba(organizationId, wabaId)
   if (!token) throw new Error("Reconnect Meta before managing WhatsApp groups.")
   return token
 }

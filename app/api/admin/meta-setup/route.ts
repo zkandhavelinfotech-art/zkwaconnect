@@ -16,7 +16,7 @@ type Status = "pass" | "warn" | "fail" | "info"
 type Check = { id: string; step: number; title: string; status: Status; detail: string }
 
 const PLACEHOLDER = /your-|replace-with|example|changeme/i
-const version = () => process.env.META_GRAPH_API_VERSION || "v25.0"
+const version = () => process.env.META_GRAPH_API_VERSION || "v27.0"
 
 async function graph<T>(path: string, accessToken?: string): Promise<T> {
   const response = await fetch(`https://graph.facebook.com/${version()}/${path}`, {
@@ -596,7 +596,7 @@ export async function POST(request: NextRequest) {
       verifyToken: z.string().trim().regex(/^[\w.~-]{8,100}$/, "Verify token: 8–100 letters, numbers, dot, dash or underscore.").optional().or(z.literal("")),
       generateVerifyToken: z.boolean().default(false),
       configId: z.string().trim().regex(/^\d{5,25}$/, "Configuration ID is numeric.").optional().or(z.literal("")),
-      graphVersion: z.string().trim().regex(/^v\d+\.\d+$/, "Graph API version looks like v25.0.").default("v25.0"),
+      graphVersion: z.string().trim().regex(/^v\d+\.\d+$/, "Graph API version looks like v27.0.").default("v27.0"),
     })
 
     const input = saveSchema.parse(body)

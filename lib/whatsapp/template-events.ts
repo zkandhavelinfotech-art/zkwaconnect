@@ -16,6 +16,7 @@ export async function applyTemplateEvent(wabaId: string, field: string, value: T
   if (!waba || !value.message_template_name) return false
   const where = {
     organizationId: waba.organizationId,
+    wabaId: waba.id,
     OR: [
       ...(value.message_template_id ? [{ metaTemplateId: String(value.message_template_id) }] : []),
       { name: value.message_template_name, ...(value.message_template_language ? { language: value.message_template_language } : {}) },

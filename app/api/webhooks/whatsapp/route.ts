@@ -15,6 +15,9 @@ import { generateOrderPaymentLink } from "@/lib/commerce/payment-links"
 import { handleInstagramEntry } from "@/lib/instagram/accounts"
 import { emailAgencyAlert, recordPartnerAlert } from "@/lib/partners/alerts"
 import { isRetryableInboundReceipt } from "@/lib/whatsapp/idempotency"
+import { webhookDedupeKey } from "@/lib/whatsapp/webhook-dedupe"
+import { recordBillableMessageUsage } from "@/lib/billing/messaging"
+import { applyRecipientStatus } from "@/lib/campaigns/status"
 
 export const runtime = "nodejs"
 
@@ -154,6 +157,31 @@ function signatureIsValid(rawBody: string, signature: string | null, secret = pr
   }
 }
 
+async function claimWebhookEvent(input: {
+  organizationId: string | null
+  wabaId: string | null
+  eventType: string
+  externalEventId: string | null
+  payload: Prisma.InputJsonValue
+}) {
+  const dedupeKey = webhookDedupeKey(input)
+  try {
+    return await prisma.webhookEvent.create({ data: { ...input, dedupeKey, status: "PROCESSING" }, select: { id: true } })
+  } catch (error) {
+    if ((error as { code?: string }).code === "P2002") {
+      const prior = await prisma.webhookEvent.findUnique({ where: { dedupeKey }, select: { id: true, status: true, createdAt: true } })
+      if (!prior || prior.status === "PROCESSED") return null
+      if (prior.status === "PROCESSING" && Date.now() - prior.createdAt.getTime() < 2 * 60_000) return null
+      const reclaimed = await prisma.webhookEvent.updateMany({
+        where: { id: prior.id, dedupeKey, status: prior.status, createdAt: prior.createdAt },
+        data: { status: "PROCESSING", error: null, processedAt: null, createdAt: new Date() },
+      })
+      return reclaimed.count ? { id: prior.id } : null
+    }
+    throw error
+  }
+}
+
 function parseTimestamp(value?: string | number): Date {
   const parsed = Number(value)
   return Number.isFinite(parsed) && parsed > 0 ? new Date(parsed * 1000) : new Date()
@@ -230,6 +258,11 @@ async function processInboundMessage(
         status: optedInValue ? "GRANTED" : "REVOKED", source: "WHATSAPP_KEYWORD",
         purpose: "MARKETING", capturedAt: new Date().toISOString(), keyword: normalizedText,
       } } as Prisma.InputJsonValue,
+    } })
+    await prisma.contactConsent.create({ data: {
+      organizationId, contactId: contact.id, channel: "WHATSAPP", purpose: "MARKETING",
+      action: optedInValue ? "OPT_IN" : "OPT_OUT", source: "WHATSAPP_KEYWORD",
+      details: { keyword: normalizedText, inboundMessageId: message.id }, capturedAt: new Date(),
     } })
   }
 
@@ -403,6 +436,14 @@ async function processInboundMessage(
           },
         },
       }).catch(() => null)
+      if (hasMarketingChoice) {
+        await prisma.contactConsent.create({ data: {
+          organizationId, contactId: contact.id, channel: "WHATSAPP", purpose: "MARKETING",
+          action: marketingAccepted ? "OPT_IN" : "DECLINED", source: "WHATSAPP_NATIVE_FLOW",
+          details: { flowName: message.interactive?.nfm_reply?.name || null, inboundMessageId: message.id },
+          capturedAt: parseTimestamp(message.timestamp),
+        } }).catch(error => console.error("[Webhook] Flow consent evidence save failed:", error))
+      }
     } catch (e) {
       console.warn("[Webhook] Flow lead update error:", e)
     }
@@ -700,14 +741,28 @@ export async function POST(request: NextRequest) {
         const phoneId = value.metadata?.phone_number_id || value.phone_number_id
         const phoneNumber = phoneId
           ? await prisma.phoneNumber.findFirst({
-              where: { OR: [{ phoneNumberId: phoneId }, { id: phoneId }] },
+              where: { phoneNumberId: phoneId },
               include: { waba: true },
             })
           : null
 
-        const organizationId = phoneNumber?.waba?.organizationId || null
+        const eventWaba = entryWabaId
+          ? await prisma.waba.findUnique({ where: { wabaId: entryWabaId }, select: { organizationId: true, wabaId: true } })
+          : null
+        // A phone number and the enclosing WABA must identify the same Meta asset.
+        // Reject mismatched payloads before they can mutate another tenant's records.
+        if (phoneNumber && entryWabaId && phoneNumber.waba.wabaId !== entryWabaId) {
+          console.warn("[META_WEBHOOK_ASSET_MISMATCH] WhatsApp webhook phone and WABA do not match")
+          const mismatchEvent = await claimWebhookEvent({ organizationId: eventWaba?.organizationId || null, wabaId: entryWabaId,
+            eventType: "whatsapp.asset_mismatch", externalEventId: phoneId || null, payload: value as Prisma.InputJsonValue })
+          if (mismatchEvent) await prisma.webhookEvent.update({ where: { id: mismatchEvent.id }, data: {
+            status: "UNMATCHED", error: "Meta phone number does not belong to the WABA in this webhook event.", processedAt: new Date(),
+          } })
+          continue
+        }
+        const organizationId = phoneNumber?.waba?.organizationId || eventWaba?.organizationId || null
         if (organizationId) webhookOrganizationId = organizationId
-        const wabaId = phoneNumber?.waba?.wabaId || entryWabaId
+        const wabaId = phoneNumber?.waba?.wabaId || eventWaba?.wabaId || entryWabaId
 
         if (field === "group_lifecycle_update" && organizationId && value.groups?.length) {
           const key = `whatsapp_groups_${organizationId}`
@@ -737,9 +792,23 @@ export async function POST(request: NextRequest) {
         // =========================================================================
         if (value.statuses && value.statuses.length > 0) {
           for (const status of value.statuses) {
-            const message = await prisma.message.findFirst({
-              where: { externalMessageId: status.id },
-              include: { conversation: true },
+            if (!organizationId) continue
+            const billableMessage = status.pricing?.billable === true
+              ? await prisma.message.findFirst({ where: { externalMessageId: status.id, conversation: {
+                  organizationId, ...(wabaId ? { phoneNumber: { waba: { wabaId } } } : {}),
+                } }, include: { conversation: true } })
+              : null
+            if (billableMessage && status.pricing?.category) {
+              await recordBillableMessageUsage({ organizationId, providerMessageId: status.id, category: status.pricing.category,
+                pricingModel: status.pricing.pricing_model || null, occurredAt: parseTimestamp(status.timestamp) })
+            }
+            const statusEvent = await claimWebhookEvent({ organizationId, wabaId, eventType: `whatsapp.status.${(status.status || "unknown").toLowerCase()}`,
+              externalEventId: status.id || null, payload: status as Prisma.InputJsonValue })
+            if (!statusEvent) continue
+            const message = billableMessage || await prisma.message.findFirst({
+              where: { externalMessageId: status.id, conversation: {
+                organizationId, ...(wabaId ? { phoneNumber: { waba: { wabaId } } } : {}),
+              } }, include: { conversation: true },
             })
 
             const nextStatus = (status.status || "").toUpperCase()
@@ -786,6 +855,10 @@ export async function POST(request: NextRequest) {
                 },
               })
 
+              if (wabaId && currentMeta.campaignId) {
+                await applyRecipientStatus(status, { organizationId, wabaId })
+              }
+
               if (status.status === "failed" && organizationId) {
                 const failureText = status.errors?.[0]?.message || status.errors?.[0]?.title || "Message delivery failed"
                 void recordPartnerAlert({ organizationId, type: `WHATSAPP_DELIVERY_FAILURE_${status.errors?.[0]?.code || "UNKNOWN"}`, category: "whatsapp_delivery",
@@ -823,16 +896,9 @@ export async function POST(request: NextRequest) {
             }
 
             // Log status event to WebhookEvent table for audit & heartbeat diagnostics
-            await prisma.webhookEvent.create({
-              data: {
-                organizationId,
-                wabaId,
-                eventType: `whatsapp.status.${status.status.toLowerCase()}`,
-                externalEventId: status.id,
-                payload: status as Prisma.InputJsonValue,
-                status: message ? "PROCESSED" : "UNMATCHED",
-                processedAt: new Date(),
-              },
+            await prisma.webhookEvent.update({
+              where: { id: statusEvent.id },
+              data: { status: message ? "PROCESSED" : "UNMATCHED", processedAt: new Date() },
             })
           }
         }
@@ -842,34 +908,27 @@ export async function POST(request: NextRequest) {
         // =========================================================================
         if (value.messages && value.messages.length > 0) {
           for (const message of value.messages) {
+            const messageEvent = await claimWebhookEvent({ organizationId, wabaId, eventType: `whatsapp.${message.type}`,
+              externalEventId: message.id || null, payload: message as Prisma.InputJsonValue })
+            if (!messageEvent) continue
             const profile = value.contacts?.find(contact => contact.wa_id === message.from)?.profile?.name
             if (phoneNumber && organizationId) {
-              await processMessage(organizationId, phoneNumber, message, profile)
+              try {
+                await processMessage(organizationId, phoneNumber, message, profile)
+              } catch (error) {
+                await prisma.webhookEvent.update({ where: { id: messageEvent.id }, data: {
+                  status: "FAILED", error: (error instanceof Error ? error.message : "Inbound message processing failed.").slice(0, 1000),
+                } }).catch(() => null)
+                throw error
+              }
             }
 
-            const existing = await prisma.webhookEvent.findFirst({ where: { externalEventId: message.id } })
-            if (existing) {
-              await prisma.webhookEvent.update({
-                where: { id: existing.id },
-                data: {
-                  status: phoneNumber ? "PROCESSED" : "UNMATCHED",
-                  error: null,
-                  processedAt: new Date(),
-                },
-              })
-            } else {
-              await prisma.webhookEvent.create({
-                data: {
-                  organizationId,
-                  wabaId,
-                  eventType: `whatsapp.${message.type}`,
-                  externalEventId: message.id,
-                  payload: message as Prisma.InputJsonValue,
-                  status: phoneNumber ? "PROCESSED" : "UNMATCHED",
-                  processedAt: new Date(),
-                },
-              })
-            }
+            await prisma.webhookEvent.update({
+              where: { id: messageEvent.id },
+              data: { status: phoneNumber ? "PROCESSED" : "UNMATCHED",
+                error: phoneNumber ? null : `No tenant phone number matches Meta phone_number_id ${phoneId || "(missing)"}.`,
+                processedAt: new Date() },
+            })
           }
         }
 
@@ -878,6 +937,11 @@ export async function POST(request: NextRequest) {
         // =========================================================================
         if (field === "message_template_status_update" || field === "template_category_update") {
           const wabaIdentifier = wabaId || entryWabaId || ""
+          const templateEvent = await claimWebhookEvent({ organizationId, wabaId: wabaIdentifier || null,
+            eventType: `whatsapp.template.${(value.event || "status").toLowerCase()}`,
+            externalEventId: String(value.message_template_id || value.message_template_name || "") || null,
+            payload: value as Prisma.InputJsonValue })
+          if (!templateEvent) continue
           if (wabaIdentifier) {
             await applyTemplateEvent(wabaIdentifier, field, {
               event: value.event,
@@ -889,16 +953,8 @@ export async function POST(request: NextRequest) {
             })
           }
 
-          await prisma.webhookEvent.create({
-            data: {
-              organizationId,
-              wabaId: wabaIdentifier || null,
-              eventType: `whatsapp.template.${(value.event || "status").toLowerCase()}`,
-              externalEventId: String(value.message_template_id || value.message_template_name || Date.now()),
-              payload: value as Prisma.InputJsonValue,
-              status: "PROCESSED",
-              processedAt: new Date(),
-            },
+          await prisma.webhookEvent.update({
+            where: { id: templateEvent.id }, data: { status: "PROCESSED", processedAt: new Date() },
           })
         }
 
@@ -907,12 +963,15 @@ export async function POST(request: NextRequest) {
         // =========================================================================
         if (field === "phone_number_quality_update") {
           const targetPhoneId = value.phone_number_id
+          const qualityEvent = await claimWebhookEvent({ organizationId, wabaId,
+            eventType: "whatsapp.phone.quality_update", externalEventId: targetPhoneId || null, payload: value as Prisma.InputJsonValue })
+          if (!qualityEvent) continue
           const currentLimit = value.current_limit
           const eventType = value.event // FLAGGED, UNFLAGGED, etc.
 
           if (targetPhoneId) {
             const phone = await prisma.phoneNumber.findFirst({
-              where: { OR: [{ phoneNumberId: targetPhoneId }, { id: targetPhoneId }] },
+              where: { phoneNumberId: targetPhoneId },
               include: { waba: true },
             })
 
@@ -951,16 +1010,8 @@ export async function POST(request: NextRequest) {
             }
           }
 
-          await prisma.webhookEvent.create({
-            data: {
-              organizationId,
-              wabaId,
-              eventType: "whatsapp.phone.quality_update",
-              externalEventId: String(targetPhoneId || Date.now()),
-              payload: value as Prisma.InputJsonValue,
-              status: "PROCESSED",
-              processedAt: new Date(),
-            },
+          await prisma.webhookEvent.update({
+            where: { id: qualityEvent.id }, data: { status: "PROCESSED", processedAt: new Date() },
           })
         }
 
@@ -969,12 +1020,15 @@ export async function POST(request: NextRequest) {
         // =========================================================================
         if (field === "phone_number_name_update") {
           const targetPhoneId = value.phone_number_id
+          const nameEvent = await claimWebhookEvent({ organizationId, wabaId,
+            eventType: "whatsapp.phone.name_update", externalEventId: targetPhoneId || null, payload: value as Prisma.InputJsonValue })
+          if (!nameEvent) continue
           const decision = (value.decision || "").toUpperCase()
           const verifiedName = value.requested_verified_name
 
           if (targetPhoneId) {
             const phone = await prisma.phoneNumber.findFirst({
-              where: { OR: [{ phoneNumberId: targetPhoneId }, { id: targetPhoneId }] },
+              where: { phoneNumberId: targetPhoneId },
               include: { waba: true },
             })
 
@@ -1004,16 +1058,8 @@ export async function POST(request: NextRequest) {
             }
           }
 
-          await prisma.webhookEvent.create({
-            data: {
-              organizationId,
-              wabaId,
-              eventType: "whatsapp.phone.name_update",
-              externalEventId: String(targetPhoneId || Date.now()),
-              payload: value as Prisma.InputJsonValue,
-              status: "PROCESSED",
-              processedAt: new Date(),
-            },
+          await prisma.webhookEvent.update({
+            where: { id: nameEvent.id }, data: { status: "PROCESSED", processedAt: new Date() },
           })
         }
 
@@ -1021,16 +1067,11 @@ export async function POST(request: NextRequest) {
         // 6. ACCOUNT / WABA STATUS UPDATES (account_update, account_review_update)
         // =========================================================================
         if (field === "account_update" || field === "account_review_update") {
-          await prisma.webhookEvent.create({
-            data: {
-              organizationId,
-              wabaId,
-              eventType: `whatsapp.account.${field}`,
-              externalEventId: String(entry.id || Date.now()),
-              payload: value as Prisma.InputJsonValue,
-              status: "PROCESSED",
-              processedAt: new Date(),
-            },
+          const accountEvent = await claimWebhookEvent({ organizationId, wabaId, eventType: `whatsapp.account.${field}`,
+            externalEventId: entry.id || null, payload: value as Prisma.InputJsonValue })
+          if (!accountEvent) continue
+          await prisma.webhookEvent.update({
+            where: { id: accountEvent.id }, data: { status: "PROCESSED", processedAt: new Date() },
           })
         }
       }

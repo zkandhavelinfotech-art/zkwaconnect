@@ -27,7 +27,6 @@ export async function GET(request: Request) {
         } else {
           availableCustomers = accessible.filter(customer => !customer.manager).map(({ id, name, currency }) => ({ id, name, currency }))
         }
-        await prisma.googleAdsConnection.update({ where: { organizationId }, data: { lastSuccessfulSyncAt: new Date() } })
       } catch (error) { accessError = error instanceof Error ? error.message : "Could not load accessible Google Ads accounts." }
     }
     return NextResponse.json({ connected: connection?.status === "CONNECTED", email: connection?.googleEmail || null,

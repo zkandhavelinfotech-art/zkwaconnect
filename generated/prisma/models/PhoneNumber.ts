@@ -249,6 +249,7 @@ export type PhoneNumberWhereInput = {
   waba?: Prisma.XOR<Prisma.WabaScalarRelationFilter, Prisma.WabaWhereInput>
   conversations?: Prisma.ConversationListRelationFilter
   campaigns?: Prisma.CampaignListRelationFilter
+  messageJobs?: Prisma.MessageJobListRelationFilter
 }
 
 export type PhoneNumberOrderByWithRelationInput = {
@@ -268,6 +269,7 @@ export type PhoneNumberOrderByWithRelationInput = {
   waba?: Prisma.WabaOrderByWithRelationInput
   conversations?: Prisma.ConversationOrderByRelationAggregateInput
   campaigns?: Prisma.CampaignOrderByRelationAggregateInput
+  messageJobs?: Prisma.MessageJobOrderByRelationAggregateInput
 }
 
 export type PhoneNumberWhereUniqueInput = Prisma.AtLeast<{
@@ -290,6 +292,7 @@ export type PhoneNumberWhereUniqueInput = Prisma.AtLeast<{
   waba?: Prisma.XOR<Prisma.WabaScalarRelationFilter, Prisma.WabaWhereInput>
   conversations?: Prisma.ConversationListRelationFilter
   campaigns?: Prisma.CampaignListRelationFilter
+  messageJobs?: Prisma.MessageJobListRelationFilter
 }, "id" | "phoneNumberId">
 
 export type PhoneNumberOrderByWithAggregationInput = {
@@ -346,6 +349,7 @@ export type PhoneNumberCreateInput = {
   waba: Prisma.WabaCreateNestedOneWithoutPhoneNumbersInput
   conversations?: Prisma.ConversationCreateNestedManyWithoutPhoneNumberInput
   campaigns?: Prisma.CampaignCreateNestedManyWithoutPhoneNumberInput
+  messageJobs?: Prisma.MessageJobCreateNestedManyWithoutPhoneNumberInput
 }
 
 export type PhoneNumberUncheckedCreateInput = {
@@ -364,6 +368,7 @@ export type PhoneNumberUncheckedCreateInput = {
   updatedAt?: Date | string
   conversations?: Prisma.ConversationUncheckedCreateNestedManyWithoutPhoneNumberInput
   campaigns?: Prisma.CampaignUncheckedCreateNestedManyWithoutPhoneNumberInput
+  messageJobs?: Prisma.MessageJobUncheckedCreateNestedManyWithoutPhoneNumberInput
 }
 
 export type PhoneNumberUpdateInput = {
@@ -382,6 +387,7 @@ export type PhoneNumberUpdateInput = {
   waba?: Prisma.WabaUpdateOneRequiredWithoutPhoneNumbersNestedInput
   conversations?: Prisma.ConversationUpdateManyWithoutPhoneNumberNestedInput
   campaigns?: Prisma.CampaignUpdateManyWithoutPhoneNumberNestedInput
+  messageJobs?: Prisma.MessageJobUpdateManyWithoutPhoneNumberNestedInput
 }
 
 export type PhoneNumberUncheckedUpdateInput = {
@@ -400,6 +406,7 @@ export type PhoneNumberUncheckedUpdateInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   conversations?: Prisma.ConversationUncheckedUpdateManyWithoutPhoneNumberNestedInput
   campaigns?: Prisma.CampaignUncheckedUpdateManyWithoutPhoneNumberNestedInput
+  messageJobs?: Prisma.MessageJobUncheckedUpdateManyWithoutPhoneNumberNestedInput
 }
 
 export type PhoneNumberCreateManyInput = {
@@ -575,6 +582,20 @@ export type PhoneNumberUpdateOneWithoutConversationsNestedInput = {
   update?: Prisma.XOR<Prisma.XOR<Prisma.PhoneNumberUpdateToOneWithWhereWithoutConversationsInput, Prisma.PhoneNumberUpdateWithoutConversationsInput>, Prisma.PhoneNumberUncheckedUpdateWithoutConversationsInput>
 }
 
+export type PhoneNumberCreateNestedOneWithoutMessageJobsInput = {
+  create?: Prisma.XOR<Prisma.PhoneNumberCreateWithoutMessageJobsInput, Prisma.PhoneNumberUncheckedCreateWithoutMessageJobsInput>
+  connectOrCreate?: Prisma.PhoneNumberCreateOrConnectWithoutMessageJobsInput
+  connect?: Prisma.PhoneNumberWhereUniqueInput
+}
+
+export type PhoneNumberUpdateOneRequiredWithoutMessageJobsNestedInput = {
+  create?: Prisma.XOR<Prisma.PhoneNumberCreateWithoutMessageJobsInput, Prisma.PhoneNumberUncheckedCreateWithoutMessageJobsInput>
+  connectOrCreate?: Prisma.PhoneNumberCreateOrConnectWithoutMessageJobsInput
+  upsert?: Prisma.PhoneNumberUpsertWithoutMessageJobsInput
+  connect?: Prisma.PhoneNumberWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.PhoneNumberUpdateToOneWithWhereWithoutMessageJobsInput, Prisma.PhoneNumberUpdateWithoutMessageJobsInput>, Prisma.PhoneNumberUncheckedUpdateWithoutMessageJobsInput>
+}
+
 export type PhoneNumberCreateNestedOneWithoutCampaignsInput = {
   create?: Prisma.XOR<Prisma.PhoneNumberCreateWithoutCampaignsInput, Prisma.PhoneNumberUncheckedCreateWithoutCampaignsInput>
   connectOrCreate?: Prisma.PhoneNumberCreateOrConnectWithoutCampaignsInput
@@ -604,6 +625,7 @@ export type PhoneNumberCreateWithoutWabaInput = {
   updatedAt?: Date | string
   conversations?: Prisma.ConversationCreateNestedManyWithoutPhoneNumberInput
   campaigns?: Prisma.CampaignCreateNestedManyWithoutPhoneNumberInput
+  messageJobs?: Prisma.MessageJobCreateNestedManyWithoutPhoneNumberInput
 }
 
 export type PhoneNumberUncheckedCreateWithoutWabaInput = {
@@ -621,6 +643,7 @@ export type PhoneNumberUncheckedCreateWithoutWabaInput = {
   updatedAt?: Date | string
   conversations?: Prisma.ConversationUncheckedCreateNestedManyWithoutPhoneNumberInput
   campaigns?: Prisma.CampaignUncheckedCreateNestedManyWithoutPhoneNumberInput
+  messageJobs?: Prisma.MessageJobUncheckedCreateNestedManyWithoutPhoneNumberInput
 }
 
 export type PhoneNumberCreateOrConnectWithoutWabaInput = {
@@ -683,6 +706,7 @@ export type PhoneNumberCreateWithoutConversationsInput = {
   updatedAt?: Date | string
   waba: Prisma.WabaCreateNestedOneWithoutPhoneNumbersInput
   campaigns?: Prisma.CampaignCreateNestedManyWithoutPhoneNumberInput
+  messageJobs?: Prisma.MessageJobCreateNestedManyWithoutPhoneNumberInput
 }
 
 export type PhoneNumberUncheckedCreateWithoutConversationsInput = {
@@ -700,6 +724,7 @@ export type PhoneNumberUncheckedCreateWithoutConversationsInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   campaigns?: Prisma.CampaignUncheckedCreateNestedManyWithoutPhoneNumberInput
+  messageJobs?: Prisma.MessageJobUncheckedCreateNestedManyWithoutPhoneNumberInput
 }
 
 export type PhoneNumberCreateOrConnectWithoutConversationsInput = {
@@ -733,6 +758,7 @@ export type PhoneNumberUpdateWithoutConversationsInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   waba?: Prisma.WabaUpdateOneRequiredWithoutPhoneNumbersNestedInput
   campaigns?: Prisma.CampaignUpdateManyWithoutPhoneNumberNestedInput
+  messageJobs?: Prisma.MessageJobUpdateManyWithoutPhoneNumberNestedInput
 }
 
 export type PhoneNumberUncheckedUpdateWithoutConversationsInput = {
@@ -749,6 +775,95 @@ export type PhoneNumberUncheckedUpdateWithoutConversationsInput = {
   messagingLimit?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  campaigns?: Prisma.CampaignUncheckedUpdateManyWithoutPhoneNumberNestedInput
+  messageJobs?: Prisma.MessageJobUncheckedUpdateManyWithoutPhoneNumberNestedInput
+}
+
+export type PhoneNumberCreateWithoutMessageJobsInput = {
+  id?: string
+  phoneNumberId: string
+  displayName?: string | null
+  phoneNumber: string
+  countryCode?: string | null
+  callingEnabled?: boolean
+  status?: $Enums.ConnectionStatus
+  verificationStatus?: string | null
+  qualityRating?: string | null
+  messagingLimit?: string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  waba: Prisma.WabaCreateNestedOneWithoutPhoneNumbersInput
+  conversations?: Prisma.ConversationCreateNestedManyWithoutPhoneNumberInput
+  campaigns?: Prisma.CampaignCreateNestedManyWithoutPhoneNumberInput
+}
+
+export type PhoneNumberUncheckedCreateWithoutMessageJobsInput = {
+  id?: string
+  wabaId: string
+  phoneNumberId: string
+  displayName?: string | null
+  phoneNumber: string
+  countryCode?: string | null
+  callingEnabled?: boolean
+  status?: $Enums.ConnectionStatus
+  verificationStatus?: string | null
+  qualityRating?: string | null
+  messagingLimit?: string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  conversations?: Prisma.ConversationUncheckedCreateNestedManyWithoutPhoneNumberInput
+  campaigns?: Prisma.CampaignUncheckedCreateNestedManyWithoutPhoneNumberInput
+}
+
+export type PhoneNumberCreateOrConnectWithoutMessageJobsInput = {
+  where: Prisma.PhoneNumberWhereUniqueInput
+  create: Prisma.XOR<Prisma.PhoneNumberCreateWithoutMessageJobsInput, Prisma.PhoneNumberUncheckedCreateWithoutMessageJobsInput>
+}
+
+export type PhoneNumberUpsertWithoutMessageJobsInput = {
+  update: Prisma.XOR<Prisma.PhoneNumberUpdateWithoutMessageJobsInput, Prisma.PhoneNumberUncheckedUpdateWithoutMessageJobsInput>
+  create: Prisma.XOR<Prisma.PhoneNumberCreateWithoutMessageJobsInput, Prisma.PhoneNumberUncheckedCreateWithoutMessageJobsInput>
+  where?: Prisma.PhoneNumberWhereInput
+}
+
+export type PhoneNumberUpdateToOneWithWhereWithoutMessageJobsInput = {
+  where?: Prisma.PhoneNumberWhereInput
+  data: Prisma.XOR<Prisma.PhoneNumberUpdateWithoutMessageJobsInput, Prisma.PhoneNumberUncheckedUpdateWithoutMessageJobsInput>
+}
+
+export type PhoneNumberUpdateWithoutMessageJobsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  phoneNumberId?: Prisma.StringFieldUpdateOperationsInput | string
+  displayName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  phoneNumber?: Prisma.StringFieldUpdateOperationsInput | string
+  countryCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  callingEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  status?: Prisma.EnumConnectionStatusFieldUpdateOperationsInput | $Enums.ConnectionStatus
+  verificationStatus?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  qualityRating?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  messagingLimit?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  waba?: Prisma.WabaUpdateOneRequiredWithoutPhoneNumbersNestedInput
+  conversations?: Prisma.ConversationUpdateManyWithoutPhoneNumberNestedInput
+  campaigns?: Prisma.CampaignUpdateManyWithoutPhoneNumberNestedInput
+}
+
+export type PhoneNumberUncheckedUpdateWithoutMessageJobsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  wabaId?: Prisma.StringFieldUpdateOperationsInput | string
+  phoneNumberId?: Prisma.StringFieldUpdateOperationsInput | string
+  displayName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  phoneNumber?: Prisma.StringFieldUpdateOperationsInput | string
+  countryCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  callingEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  status?: Prisma.EnumConnectionStatusFieldUpdateOperationsInput | $Enums.ConnectionStatus
+  verificationStatus?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  qualityRating?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  messagingLimit?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  conversations?: Prisma.ConversationUncheckedUpdateManyWithoutPhoneNumberNestedInput
   campaigns?: Prisma.CampaignUncheckedUpdateManyWithoutPhoneNumberNestedInput
 }
 
@@ -767,6 +882,7 @@ export type PhoneNumberCreateWithoutCampaignsInput = {
   updatedAt?: Date | string
   waba: Prisma.WabaCreateNestedOneWithoutPhoneNumbersInput
   conversations?: Prisma.ConversationCreateNestedManyWithoutPhoneNumberInput
+  messageJobs?: Prisma.MessageJobCreateNestedManyWithoutPhoneNumberInput
 }
 
 export type PhoneNumberUncheckedCreateWithoutCampaignsInput = {
@@ -784,6 +900,7 @@ export type PhoneNumberUncheckedCreateWithoutCampaignsInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   conversations?: Prisma.ConversationUncheckedCreateNestedManyWithoutPhoneNumberInput
+  messageJobs?: Prisma.MessageJobUncheckedCreateNestedManyWithoutPhoneNumberInput
 }
 
 export type PhoneNumberCreateOrConnectWithoutCampaignsInput = {
@@ -817,6 +934,7 @@ export type PhoneNumberUpdateWithoutCampaignsInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   waba?: Prisma.WabaUpdateOneRequiredWithoutPhoneNumbersNestedInput
   conversations?: Prisma.ConversationUpdateManyWithoutPhoneNumberNestedInput
+  messageJobs?: Prisma.MessageJobUpdateManyWithoutPhoneNumberNestedInput
 }
 
 export type PhoneNumberUncheckedUpdateWithoutCampaignsInput = {
@@ -834,6 +952,7 @@ export type PhoneNumberUncheckedUpdateWithoutCampaignsInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   conversations?: Prisma.ConversationUncheckedUpdateManyWithoutPhoneNumberNestedInput
+  messageJobs?: Prisma.MessageJobUncheckedUpdateManyWithoutPhoneNumberNestedInput
 }
 
 export type PhoneNumberCreateManyWabaInput = {
@@ -866,6 +985,7 @@ export type PhoneNumberUpdateWithoutWabaInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   conversations?: Prisma.ConversationUpdateManyWithoutPhoneNumberNestedInput
   campaigns?: Prisma.CampaignUpdateManyWithoutPhoneNumberNestedInput
+  messageJobs?: Prisma.MessageJobUpdateManyWithoutPhoneNumberNestedInput
 }
 
 export type PhoneNumberUncheckedUpdateWithoutWabaInput = {
@@ -883,6 +1003,7 @@ export type PhoneNumberUncheckedUpdateWithoutWabaInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   conversations?: Prisma.ConversationUncheckedUpdateManyWithoutPhoneNumberNestedInput
   campaigns?: Prisma.CampaignUncheckedUpdateManyWithoutPhoneNumberNestedInput
+  messageJobs?: Prisma.MessageJobUncheckedUpdateManyWithoutPhoneNumberNestedInput
 }
 
 export type PhoneNumberUncheckedUpdateManyWithoutWabaInput = {
@@ -908,11 +1029,13 @@ export type PhoneNumberUncheckedUpdateManyWithoutWabaInput = {
 export type PhoneNumberCountOutputType = {
   conversations: number
   campaigns: number
+  messageJobs: number
 }
 
 export type PhoneNumberCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   conversations?: boolean | PhoneNumberCountOutputTypeCountConversationsArgs
   campaigns?: boolean | PhoneNumberCountOutputTypeCountCampaignsArgs
+  messageJobs?: boolean | PhoneNumberCountOutputTypeCountMessageJobsArgs
 }
 
 /**
@@ -939,6 +1062,13 @@ export type PhoneNumberCountOutputTypeCountCampaignsArgs<ExtArgs extends runtime
   where?: Prisma.CampaignWhereInput
 }
 
+/**
+ * PhoneNumberCountOutputType without action
+ */
+export type PhoneNumberCountOutputTypeCountMessageJobsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.MessageJobWhereInput
+}
+
 
 export type PhoneNumberSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
@@ -957,6 +1087,7 @@ export type PhoneNumberSelect<ExtArgs extends runtime.Types.Extensions.InternalA
   waba?: boolean | Prisma.WabaDefaultArgs<ExtArgs>
   conversations?: boolean | Prisma.PhoneNumber$conversationsArgs<ExtArgs>
   campaigns?: boolean | Prisma.PhoneNumber$campaignsArgs<ExtArgs>
+  messageJobs?: boolean | Prisma.PhoneNumber$messageJobsArgs<ExtArgs>
   _count?: boolean | Prisma.PhoneNumberCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["phoneNumber"]>
 
@@ -1015,6 +1146,7 @@ export type PhoneNumberInclude<ExtArgs extends runtime.Types.Extensions.Internal
   waba?: boolean | Prisma.WabaDefaultArgs<ExtArgs>
   conversations?: boolean | Prisma.PhoneNumber$conversationsArgs<ExtArgs>
   campaigns?: boolean | Prisma.PhoneNumber$campaignsArgs<ExtArgs>
+  messageJobs?: boolean | Prisma.PhoneNumber$messageJobsArgs<ExtArgs>
   _count?: boolean | Prisma.PhoneNumberCountOutputTypeDefaultArgs<ExtArgs>
 }
 export type PhoneNumberIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -1030,6 +1162,7 @@ export type $PhoneNumberPayload<ExtArgs extends runtime.Types.Extensions.Interna
     waba: Prisma.$WabaPayload<ExtArgs>
     conversations: Prisma.$ConversationPayload<ExtArgs>[]
     campaigns: Prisma.$CampaignPayload<ExtArgs>[]
+    messageJobs: Prisma.$MessageJobPayload<ExtArgs>[]
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: string
@@ -1442,6 +1575,7 @@ export interface Prisma__PhoneNumberClient<T, Null = never, ExtArgs extends runt
   waba<T extends Prisma.WabaDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.WabaDefaultArgs<ExtArgs>>): Prisma.Prisma__WabaClient<runtime.Types.Result.GetResult<Prisma.$WabaPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
   conversations<T extends Prisma.PhoneNumber$conversationsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.PhoneNumber$conversationsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$ConversationPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   campaigns<T extends Prisma.PhoneNumber$campaignsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.PhoneNumber$campaignsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$CampaignPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  messageJobs<T extends Prisma.PhoneNumber$messageJobsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.PhoneNumber$messageJobsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$MessageJobPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -1930,6 +2064,30 @@ export type PhoneNumber$campaignsArgs<ExtArgs extends runtime.Types.Extensions.I
   take?: number
   skip?: number
   distinct?: Prisma.CampaignScalarFieldEnum | Prisma.CampaignScalarFieldEnum[]
+}
+
+/**
+ * PhoneNumber.messageJobs
+ */
+export type PhoneNumber$messageJobsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the MessageJob
+   */
+  select?: Prisma.MessageJobSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the MessageJob
+   */
+  omit?: Prisma.MessageJobOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.MessageJobInclude<ExtArgs> | null
+  where?: Prisma.MessageJobWhereInput
+  orderBy?: Prisma.MessageJobOrderByWithRelationInput | Prisma.MessageJobOrderByWithRelationInput[]
+  cursor?: Prisma.MessageJobWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.MessageJobScalarFieldEnum | Prisma.MessageJobScalarFieldEnum[]
 }
 
 /**

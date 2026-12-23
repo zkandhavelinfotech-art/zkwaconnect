@@ -15,6 +15,7 @@ export function resolveMetaError(error: unknown): MetaResolution {
   const message = error instanceof Error ? error.message : "Meta request failed."
   const lower = message.toLowerCase()
   const permission10 = graph?.code === 10 || graph?.subcode === 2593181 || lower.includes("permissions to send messages")
+  const authenticationFailure = graph?.code === 190 || lower.includes("authentication error") || lower.includes("invalid oauth access token") || lower.includes("error validating access token")
 
   if (graph?.code === 100 && (graph.subcode === 1752100 || lower.includes("business-scoped") || lower.includes("parameter business is required"))) return {
     code: 100, subcode: graph.subcode, title: "Business-scoped Meta user required", message,
@@ -29,8 +30,8 @@ export function resolveMetaError(error: unknown): MetaResolution {
     action: "Verify the exact app subscription, whatsapp_business_messaging token scope, and WABA Manage assignment. If all are ready, switch the Meta app to Live with Advanced Access or complete the previous BSP/partner migration in Meta Business Settings.",
     retryable: false,
   }
-  if (graph?.code === 190) return {
-    code: 190, subcode: graph.subcode, title: "Meta connection expired", message,
+  if (authenticationFailure) return {
+    code: 190, subcode: graph?.subcode ?? null, title: "Meta connection expired", message,
     action: "Reconnect Facebook to issue a valid access token, then run the access check again.", retryable: false,
   }
   if (graph?.code === 200 || lower.includes("permission")) return {

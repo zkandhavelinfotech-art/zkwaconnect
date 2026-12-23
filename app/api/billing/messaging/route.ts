@@ -9,6 +9,7 @@ import { CATEGORIES, compareCosts, effectiveMode, getMessagingSettings, hasRevie
 export async function GET() {
   try {
     const { organizationId } = await requireMember()
+    const periodStart = new Date(new Date().getFullYear(), new Date().getMonth(), 1)
     const [settings, org, transactions, usage] = await Promise.all([
       getMessagingSettings(),
       prisma.organization.findUniqueOrThrow({ where: { id: organizationId }, select: { messagingBillingMode: true, walletBalance: true, currency: true, billingExempt: true } }),
@@ -16,6 +17,8 @@ export async function GET() {
         select: { id: true, type: true, amount: true, balanceAfter: true, reason: true, category: true, createdAt: true } }),
       templateUsage(organizationId, 30),
     ])
+    const reconciledUsage = await prisma.messagingUsageEvent.groupBy({ by: ["category"], where: { organizationId, occurredAt: { gte: periodStart } },
+      _count: { _all: true }, _sum: { metaCost: true, platformFee: true } })
     // Internal workspaces aren't charged by ZKWAConnect: Meta bills the connected account directly.
     const mode = org.billingExempt ? "DIRECT" : effectiveMode(settings, org.messagingBillingMode)
     // Customers compare every option the admin allows them to see (or at least their own).
@@ -26,6 +29,9 @@ export async function GET() {
       minTopup: settings.minTopup, lowBalanceThreshold: settings.lowBalanceThreshold, ratesNote: settings.ratesNote,
       rateCardReviewedAt: settings.rateCardReviewedAt, rateCardSource: settings.rateCardSource,
       rateCardConfigured: hasReviewedRateCard(settings),
+      reconciledUsage: reconciledUsage.map(row => ({ category: row.category, billableMessages: row._count._all,
+        metaCostEstimate: Number(row._sum.metaCost || 0), platformFeeEstimate: Number(row._sum.platformFee || 0), periodStart,
+        estimateNote: "Amounts use the current reviewed rate card. Meta delivery webhooks confirm billable category but do not include Meta's invoice amount." })),
       options: visible.map(item => ({ mode: item, ...MODE_INFO[item], prices: prices[item] })),
       usage, comparison: compareCosts(settings, usage, visible),
       transactions: transactions.map(row => ({ ...row, amount: Number(row.amount), balanceAfter: Number(row.balanceAfter) })),

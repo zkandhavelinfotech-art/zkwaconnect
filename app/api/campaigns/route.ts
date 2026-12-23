@@ -35,12 +35,13 @@ export async function GET(req: Request) {
       const phoneNumberId = url.searchParams.get("phoneNumberId")
       if (!templateId || !phoneNumberId) return NextResponse.json({ count, quote: null })
       if (count > 500) return NextResponse.json({ count, quote: null, quoteError: "Campaign launches are capped at 500 contacts. Narrow the audience before estimating costs." })
-      const [template, organization, settings, state] = await Promise.all([
-        prisma.template.findFirst({ where: { id: templateId, organizationId }, select: { category: true } }),
+      const [phone, template, organization, settings, state] = await Promise.all([
+        prisma.phoneNumber.findFirst({ where: { id: phoneNumberId, waba: { organizationId }, status: "CONNECTED" }, select: { wabaId: true } }),
+        prisma.template.findFirst({ where: { id: templateId, organizationId }, select: { category: true, wabaId: true } }),
         prisma.organization.findUniqueOrThrow({ where: { id: organizationId }, select: { currency: true, messagingBillingMode: true, billingExempt: true } }),
         getMessagingSettings(), planState(organizationId),
       ])
-      if (!template) return NextResponse.json({ count, quote: null, quoteError: "Choose a template in this workspace to estimate message costs." })
+      if (!template || !phone || template.wabaId !== phone.wabaId) return NextResponse.json({ count, quote: null, quoteError: "Choose a template approved for the selected WhatsApp number." })
       const category = normalizeCategory(template.category)
       const recipients = await prisma.contact.findMany({ where: recipientWhere, take: 500, select: { id: true } })
       let serviceWindowFreeMessages = 0

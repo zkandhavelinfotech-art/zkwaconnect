@@ -235,7 +235,7 @@ export function BusinessProfilesManager() {
       <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", flexWrap: "wrap", gap: 14 }}>
         <div>
           <div style={{ fontSize: 11, fontWeight: 800, textTransform: "uppercase", letterSpacing: "0.06em", color: "#1877F2" }}>
-            Meta Graph API v25.0 Live Discovery Center
+            Meta Graph API v27.0 Live Discovery Center
           </div>
           <h2 style={{ fontSize: 20, fontWeight: 800, color: "#0f172a", margin: "4px 0 0", fontFamily: "Sora, sans-serif" }}>
             🏢 Business Portfolio: {data?.businessPortfolio?.name || "Connected Portfolio"}

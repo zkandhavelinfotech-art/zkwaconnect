@@ -1279,7 +1279,7 @@ export default function AdminOnboardingPage() {
                   <input
                     type="text"
                     required
-                    placeholder="e.g. 1290742346350527"
+                    placeholder="Enter the Meta WABA ID"
                     value={form.wabaId}
                     onChange={e => setForm({ ...form, wabaId: e.target.value })}
                     style={{ width: "100%", boxSizing: "border-box", background: "#0b1320", border: "1px solid #334155", borderRadius: 8, padding: "8px 12px", color: "#fff", fontSize: 13 }}
@@ -1291,7 +1291,7 @@ export default function AdminOnboardingPage() {
                   <input
                     type="text"
                     required
-                    placeholder="e.g. 1065285676669805"
+                    placeholder="Enter the Meta phone number ID"
                     value={form.phoneNumberId}
                     onChange={e => setForm({ ...form, phoneNumberId: e.target.value })}
                     style={{ width: "100%", boxSizing: "border-box", background: "#0b1320", border: "1px solid #334155", borderRadius: 8, padding: "8px 12px", color: "#fff", fontSize: 13 }}

@@ -1,4 +1,5 @@
 import { prisma } from "@/lib/db/prisma"
+import { isUpiId, paymentAccounts } from "@/lib/payments/accounts"
 
 export interface PaymentLinkResult {
   paymentUrl: string
@@ -16,8 +17,6 @@ export async function generateOrderPaymentLink(options: {
   organizationId: string
   customAmount?: number
   method?: "UPI" | "RAZORPAY"
-  upiVpa?: string
-  payeeName?: string
   discountNote?: string
 }): Promise<PaymentLinkResult> {
   const { orderId, organizationId, customAmount, method = "UPI" } = options
@@ -29,15 +28,18 @@ export async function generateOrderPaymentLink(options: {
 
   const totalAmount = customAmount !== undefined && customAmount > 0 ? customAmount : Number(order.total)
   const amountInPaise = Math.round(totalAmount * 100)
-  const payeeName = options.payeeName?.trim() || "ZKCommerce"
-  const upiVpa = options.upiVpa?.trim() || process.env.MERCHANT_UPI_VPA || "7824055634@okbizaxis"
+  const accounts = await paymentAccounts(organizationId)
+  const tenantUpi = accounts.UPI
+  const tenantRazorpay = accounts.RAZORPAY
+  const payeeName = tenantUpi?.payeeName || ""
+  const upiVpa = tenantUpi?.upiId && isUpiId(tenantUpi.upiId) ? tenantUpi.upiId : ""
 
   let paymentUrl = ""
   let provider: "UPI" | "RAZORPAY" = method
 
   // 1. RAZORPAY PAYMENT LINK API (if keys exist and method requested)
-  const razorpayKeyId = process.env.RAZORPAY_KEY_ID
-  const razorpayKeySecret = process.env.RAZORPAY_KEY_SECRET
+  const razorpayKeyId = tenantRazorpay?.keyId
+  const razorpayKeySecret = tenantRazorpay?.keySecret
 
   if (method === "RAZORPAY" && razorpayKeyId && razorpayKeySecret) {
     try {
@@ -82,6 +84,9 @@ export async function generateOrderPaymentLink(options: {
 
   // 2. NATIVE UPI DEEP LINK (instant universal Indian payment link)
   if (!paymentUrl) {
+    if (!upiVpa) throw new Error(method === "RAZORPAY"
+      ? "Configure this workspace's Razorpay account or a UPI fallback before generating a payment link."
+      : "Configure this workspace's UPI account before generating a payment link.")
     provider = "UPI"
     const cleanOrderNumber = order.orderNumber || `WA-${order.id.slice(-6)}`
     const note = options.discountNote

@@ -59,6 +59,9 @@ async function main() {
 
     const contact = await prisma.contact.create({ data: { organizationId: organization.id, phone: `+1999${suffix.slice(0, 7)}`, optedIn: true } })
     const conversation = await prisma.conversation.create({ data: { organizationId: organization.id, phoneNumberId: phone.id, contactId: contact.id, status: "OPEN" } })
+    // Text sending is allowed only while the real WhatsApp service window is open.
+    // Establish that state in the fixture before replacing fetch with the Meta mock.
+    await prisma.message.create({ data: { conversationId: conversation.id, direction: "INBOUND", type: "TEXT", content: "Smoke test inbound", status: "RECEIVED", sentAt: new Date() } })
     const originalFetch = globalThis.fetch
     globalThis.fetch = (async () => new Response(JSON.stringify({ messages: [{ id: `wamid.${suffix}` }] }), {
       status: 200, headers: { "Content-Type": "application/json" },

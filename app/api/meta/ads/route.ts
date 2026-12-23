@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server"
 import { z } from "zod"
 import { prisma } from "@/lib/db/prisma"
-import { getMetaAccessToken, getOnboardingOrganizationId } from "@/lib/onboarding/context"
+import { getMetaAccessTokenForPurpose, getOnboardingOrganizationId } from "@/lib/onboarding/context"
 import { getOrganizationFlows } from "@/lib/whatsapp/flows"
 import { getSession } from "@/lib/auth/session"
 import { requireMember } from "@/lib/auth/member"
@@ -110,7 +110,7 @@ type Ad = {
 async function getMetaContext() {
   const organizationId = await getOnboardingOrganizationId()
   if (!organizationId) throw new Error("Sign in to continue.")
-  const accessToken = await getMetaAccessToken(organizationId)
+  const accessToken = await getMetaAccessTokenForPurpose(organizationId, "META_ADS")
   if (!accessToken) throw new Error("Connect your Meta account first.")
   return { organizationId, accessToken }
 }
@@ -444,7 +444,7 @@ export async function GET(request: Request) {
     const blendedMultiplier = totalSpend > 0 ? (totalAttributedRevenue / totalSpend) : 0
     const [pixelId, capiAccessToken, capiSetting] = await Promise.all([
       getOrganizationPixelId(organizationId),
-      getMetaAccessToken(organizationId).catch(() => null),
+      getMetaAccessTokenForPurpose(organizationId, "META_ADS").catch(() => null),
       prisma.platformSetting.findUnique({ where: { key: `meta_capi_logs_${organizationId}` }, select: { value: true } }),
     ])
     let capiLogs: Array<Record<string, unknown>> = []
@@ -470,7 +470,7 @@ export async function GET(request: Request) {
       lastEventSentAt: typeof lastSuccessfulCapiEvent?.timestamp === "string" ? lastSuccessfulCapiEvent.timestamp : null,
     }
 
-    await prisma.metaConnection.updateMany({ where: { organizationId, status: "CONNECTED" }, data: { lastSyncedAt: new Date() } })
+    await prisma.metaConnection.updateMany({ where: { organizationId, status: "CONNECTED", authorizationPurpose: "META_ADS" }, data: { lastSyncedAt: new Date() } })
     return NextResponse.json({
       isSuperAdmin,
       adAccounts: accounts,
@@ -522,7 +522,7 @@ const importSchema = z.object({ formId: z.string().regex(/^\d{5,30}$/) })
 export async function POST(request: Request) {
   try {
     const { organizationId } = await requireMember({ manager: true })
-    const accessToken = await getMetaAccessToken(organizationId)
+    const accessToken = await getMetaAccessTokenForPurpose(organizationId, "META_ADS")
     if (!accessToken) return NextResponse.json({ error: "Connect your Meta account first." }, { status: 409 })
 
     const body = await request.json()
@@ -657,7 +657,7 @@ export async function POST(request: Request) {
 export async function PATCH(request: Request) {
   try {
     const { organizationId } = await requireMember({ manager: true })
-    const accessToken = await getMetaAccessToken(organizationId).catch(() => null)
+    const accessToken = await getMetaAccessTokenForPurpose(organizationId, "META_ADS").catch(() => null)
 
     const body = await request.json()
     const { action, campaignId } = body

@@ -13,7 +13,7 @@
     "test:release-safety": "node scripts/release-safety-check.mjs",
     "test:migrations": "node scripts/check-migration-baselines.mjs",
     "test:db:smoke": "tsx scripts/db-regression-smoke.ts",
-    "test:unit": "tsx --test lib/auth/permissions.test.ts lib/billing/messaging-pricing.test.ts lib/billing/quota.test.ts lib/campaigns/errors.test.ts lib/meta/ads-approvals.test.ts lib/meta/attribution.test.ts lib/partners/scopes.test.ts lib/partners/campaign-approvals.test.ts lib/privacy/csv.test.ts lib/whatsapp/idempotency.test.ts",
+    "test:unit": "tsx --test lib/analytics/response-time.test.ts lib/auth/permissions.test.ts lib/billing/messaging-pricing.test.ts lib/billing/quota.test.ts lib/campaigns/errors.test.ts lib/meta/ads-approvals.test.ts lib/meta/attribution.test.ts lib/meta/embedded-signup-session.test.ts lib/meta/connection-policy.test.ts lib/meta/graph-pagination.test.ts lib/partners/scopes.test.ts lib/partners/campaign-approvals.test.ts lib/privacy/csv.test.ts lib/whatsapp/idempotency.test.ts lib/whatsapp/message-job-policy.test.ts lib/whatsapp/send-target.test.ts lib/whatsapp/webhook-dedupe.test.ts",
     "db:generate": "prisma generate",
     "db:push": "prisma db push",
     "db:push:dev": "prisma db push --accept-data-loss",

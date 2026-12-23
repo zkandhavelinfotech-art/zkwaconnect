@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server"
-import { metaGraph } from "@/lib/meta/graph"
+import { graphVersion, metaGraph } from "@/lib/meta/graph"
 import { getAdminSession } from "@/lib/auth/admin"
 
 export const runtime = "nodejs"
@@ -130,7 +130,7 @@ export async function POST(req: Request) {
         return NextResponse.json({ error: "Please enter a valid Meta / Facebook User ID." }, { status: 400 })
       }
       const targetRole = role || "testers"
-      const url = `https://graph.facebook.com/v25.0/${appId}/roles`
+      const url = `https://graph.facebook.com/${graphVersion()}/${appId}/roles`
       
       const res = await fetch(url, {
         method: "POST",
@@ -157,7 +157,7 @@ export async function POST(req: Request) {
     }
 
     if (action === "test_api") {
-      const testRes = await fetch(`https://graph.facebook.com/v25.0/${appId}?fields=name,category,link,contact_email`, {
+      const testRes = await fetch(`https://graph.facebook.com/${graphVersion()}/${appId}?fields=name,category,link,contact_email`, {
         headers: { Authorization: `Bearer ${appToken}` },
       })
       const testData = await testRes.json()

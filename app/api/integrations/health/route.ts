@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server"
 import { requireMember } from "@/lib/auth/member"
 import { prisma } from "@/lib/db/prisma"
-import { decryptMetaToken } from "@/lib/meta/token"
+import { getMetaAccessTokenForPurpose, getMetaAccessTokenForWaba } from "@/lib/onboarding/context"
 import { metaGraph } from "@/lib/meta/graph"
 import { googleAdsRequest, refreshGoogleAdsToken } from "@/lib/google-ads/api"
 import { getWhatsAppOnboardingChecklist } from "@/lib/onboarding/checklist"
@@ -16,46 +16,50 @@ const health = (status: Health["status"], detail: string, lastSuccessfulSyncAt?:
 export async function GET() {
   try {
     const { organizationId } = await requireMember()
-    const [meta, wabas, google, onboardingChecklist] = await Promise.all([
-      prisma.metaConnection.findFirst({ where: { organizationId }, orderBy: { updatedAt: "desc" }, select: { status: true, accessTokenEncrypted: true, tokenExpiresAt: true, lastSyncedAt: true } }),
-      prisma.waba.findMany({ where: { organizationId }, select: { status: true, lastSuccessfulSyncAt: true, phoneNumbers: { select: { phoneNumberId: true, status: true, verificationStatus: true } } } }),
+    const [metaConnections, wabas, google, onboardingChecklist] = await Promise.all([
+      prisma.metaConnection.findMany({ where: { organizationId }, orderBy: { updatedAt: "desc" }, select: { authorizationPurpose: true, lastSyncedAt: true } }),
+      prisma.waba.findMany({ where: { organizationId }, select: { wabaId: true, name: true, status: true, lastSuccessfulSyncAt: true, phoneNumbers: { select: { phoneNumberId: true, status: true, verificationStatus: true } } } }),
       prisma.googleAdsConnection.findUnique({ where: { organizationId }, select: { status: true, customerIds: true, lastSuccessfulSyncAt: true } }),
       getWhatsAppOnboardingChecklist(organizationId),
     ])
 
+    const metaSync = metaConnections.filter(item => item.authorizationPurpose === "META_ADS").map(item => item.lastSyncedAt)
+      .filter((value): value is Date => Boolean(value)).sort((a, b) => b.getTime() - a.getTime())[0] || null
     const [metaHealth, whatsappHealth, googleHealth] = await Promise.all([
       (async (): Promise<Health> => {
-        const checked = checkedAt()
-        if (!meta?.accessTokenEncrypted || meta.status !== "CONNECTED") return health("disconnected", "Connect a Meta account to enable ads and WhatsApp setup.")
-        let token: string
-        try { token = decryptMetaToken(meta.accessTokenEncrypted) }
-        catch { return health("attention", "The saved Meta token could not be decrypted. Reconnect Meta.", meta.lastSyncedAt) }
+        const token = await getMetaAccessTokenForPurpose(organizationId, "META_ADS") || await getMetaAccessTokenForPurpose(organizationId, "WHATSAPP")
+        if (!token) return health(metaConnections.length ? "attention" : "disconnected", metaConnections.length ? "No valid Meta authorization token is available. Reconnect the platform account." : "Connect a Meta account to enable Ads and WhatsApp setup.", metaSync)
         try {
           await metaGraph<{ id: string }>("me?fields=id", token, { signal: AbortSignal.timeout(12_000) })
-          return health("connected", `Meta authorization is responding${meta.lastSyncedAt ? `; last sync ${meta.lastSyncedAt.toISOString()}` : "; no sync timestamp recorded yet"}.`, meta.lastSyncedAt)
+          return health("connected", `Meta authorization is responding${metaSync ? `; last sync ${metaSync.toISOString()}` : "; no sync timestamp recorded yet"}.`, metaSync)
         } catch (error) {
-          return health("attention", error instanceof Error ? error.message : "Meta authorization check failed.", meta.lastSyncedAt)
+          return health("attention", error instanceof Error ? error.message : "Meta authorization check failed.", metaSync)
         }
       })(),
       (async (): Promise<Health> => {
-        const checked = checkedAt()
         const connected = wabas.filter(item => item.status === "CONNECTED")
         const verifiedPhones = connected.flatMap(item => item.phoneNumbers).filter(phone => phone.status === "CONNECTED" && phone.verificationStatus === "VERIFIED")
-        const lastSync = connected.map(item => item.lastSuccessfulSyncAt).filter((value): value is Date => Boolean(value)).sort((a,b) => b.getTime()-a.getTime())[0] || null
+        const lastSync = connected.map(item => item.lastSuccessfulSyncAt).filter((value): value is Date => Boolean(value)).sort((a, b) => b.getTime() - a.getTime())[0] || null
         if (!connected.length) return health("disconnected", "No active WhatsApp Business Account is selected.")
         if (!verifiedPhones.length) return health("attention", "An active WABA exists, but no connected, verified phone number was found.", lastSync)
-        if (!meta?.accessTokenEncrypted) return health("attention", `${verifiedPhones.length} verified phone number(s) are configured, but Meta is not connected.`, lastSync)
-        try {
-          const token = decryptMetaToken(meta.accessTokenEncrypted)
-          const phone = verifiedPhones[0]
-          await metaGraph<{ id: string }>(`${phone.phoneNumberId}?fields=id`, token, { signal: AbortSignal.timeout(12_000) })
-          return health("connected", `Meta verified access to a connected phone number; ${verifiedPhones.length} verified phone number(s) configured.`, lastSync)
-        } catch (error) {
-          return health("attention", error instanceof Error ? error.message : "Could not verify WhatsApp phone access through Meta.", lastSync)
+        let verified = 0
+        const checkedWabas: string[] = []
+        for (const waba of connected) {
+          const phone = waba.phoneNumbers.find(item => item.status === "CONNECTED" && item.verificationStatus === "VERIFIED")
+          if (!phone) continue
+          const token = await getMetaAccessTokenForWaba(organizationId, waba.wabaId)
+          if (!token) continue
+          try {
+            await metaGraph<{ id: string }>(`${phone.phoneNumberId}?fields=id`, token, { signal: AbortSignal.timeout(12_000) })
+            verified += 1
+            checkedWabas.push(waba.name)
+          } catch { /* keep checking other WABAs; report partial access below */ }
         }
+        if (!verified) return health("attention", "Connected WhatsApp numbers exist, but no saved WABA-specific Meta credential can access them. Reconnect the Meta Business Portfolio for each WABA.", lastSync)
+        const status = verified === connected.filter(item => item.phoneNumbers.some(phone => phone.status === "CONNECTED" && phone.verificationStatus === "VERIFIED")).length ? "connected" : "attention"
+        return health(status, `Meta access verified for ${verified} WhatsApp account(s): ${checkedWabas.join(", ")}. ${verifiedPhones.length} verified number(s) are configured.`, lastSync)
       })(),
       (async (): Promise<Health> => {
-        const checked = checkedAt()
         if (!process.env.GOOGLE_CLIENT_ID || !process.env.GOOGLE_CLIENT_SECRET)
           return health("not_configured", "Google Ads OAuth credentials are not configured on the server.")
         if (!google || google.status !== "CONNECTED") return health("disconnected", "Google Ads is not connected for this workspace.")

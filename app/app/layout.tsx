@@ -36,13 +36,19 @@ const NAV: NavGroup[] = [
     ]
   },
   {
-    id: "campaigns", icon: "📣", label: "Campaigns", items: [
+    id: "whatsapp-marketing", icon: "📣", label: "WhatsApp Marketing", items: [
       { href: "/app/campaigns", icon: "📣", label: "Broadcasts" },
+      { href: "/app/templates", icon: "📋", label: "Templates" },
+      { href: "/app/contacts", icon: "👥", label: "Contacts" },
+      { href: "/app/contacts/segments", icon: "🎯", label: "Audience segments" },
+      { href: "/app/pages", icon: "🌐", label: "WhatsApp Pages" },
+    ]
+  },
+  {
+    id: "advertising", icon: "📢", label: "Advertising", items: [
       { href: "/app/ads/create", icon: "✨", label: "Create New Ad" },
       { href: "/app/ads", icon: "📢", label: "Ads Manager" },
       { href: "/app/client-ads", icon: "📈", label: "Advertising activity" },
-      { href: "/app/templates", icon: "📋", label: "Templates" },
-      { href: "/app/pages", icon: "🌐", label: "WhatsApp Pages" },
     ]
   },
   {

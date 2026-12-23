@@ -69,7 +69,11 @@ export const ModelName = {
   InboundMessageReceipt: 'InboundMessageReceipt',
   Contact: 'Contact',
   Conversation: 'Conversation',
+  ConversationAssignment: 'ConversationAssignment',
   Message: 'Message',
+  MessageJob: 'MessageJob',
+  ContactConsent: 'ContactConsent',
+  MessagingUsageEvent: 'MessagingUsageEvent',
   Campaign: 'Campaign',
   CampaignRecipient: 'CampaignRecipient',
   Template: 'Template',
@@ -217,6 +221,7 @@ export const OAuthStateScalarFieldEnum = {
   id: 'id',
   organizationId: 'organizationId',
   stateHash: 'stateHash',
+  authorizationPurpose: 'authorizationPurpose',
   expiresAt: 'expiresAt',
   createdAt: 'createdAt'
 } as const
@@ -231,6 +236,11 @@ export const MetaConnectionScalarFieldEnum = {
   businessManagerId: 'businessManagerId',
   accessTokenEncrypted: 'accessTokenEncrypted',
   tokenExpiresAt: 'tokenExpiresAt',
+  grantedScopes: 'grantedScopes',
+  authorizationPurpose: 'authorizationPurpose',
+  providerAppId: 'providerAppId',
+  loginConfigId: 'loginConfigId',
+  lastValidatedAt: 'lastValidatedAt',
   status: 'status',
   connectedAt: 'connectedAt',
   lastSyncedAt: 'lastSyncedAt',
@@ -437,6 +447,7 @@ export const WebhookEventScalarFieldEnum = {
   wabaId: 'wabaId',
   eventType: 'eventType',
   externalEventId: 'externalEventId',
+  dedupeKey: 'dedupeKey',
   payload: 'payload',
   status: 'status',
   error: 'error',
@@ -502,6 +513,20 @@ export const ConversationScalarFieldEnum = {
 export type ConversationScalarFieldEnum = (typeof ConversationScalarFieldEnum)[keyof typeof ConversationScalarFieldEnum]
 
 
+export const ConversationAssignmentScalarFieldEnum = {
+  id: 'id',
+  organizationId: 'organizationId',
+  conversationId: 'conversationId',
+  fromUserId: 'fromUserId',
+  toUserId: 'toUserId',
+  changedByUserId: 'changedByUserId',
+  reason: 'reason',
+  createdAt: 'createdAt'
+} as const
+
+export type ConversationAssignmentScalarFieldEnum = (typeof ConversationAssignmentScalarFieldEnum)[keyof typeof ConversationAssignmentScalarFieldEnum]
+
+
 export const MessageScalarFieldEnum = {
   id: 'id',
   conversationId: 'conversationId',
@@ -520,6 +545,70 @@ export const MessageScalarFieldEnum = {
 } as const
 
 export type MessageScalarFieldEnum = (typeof MessageScalarFieldEnum)[keyof typeof MessageScalarFieldEnum]
+
+
+export const MessageJobScalarFieldEnum = {
+  id: 'id',
+  organizationId: 'organizationId',
+  conversationId: 'conversationId',
+  phoneNumberId: 'phoneNumberId',
+  idempotencyKey: 'idempotencyKey',
+  dedupeKey: 'dedupeKey',
+  payload: 'payload',
+  summary: 'summary',
+  metadata: 'metadata',
+  mediaUrl: 'mediaUrl',
+  status: 'status',
+  attempts: 'attempts',
+  maxAttempts: 'maxAttempts',
+  scheduledAt: 'scheduledAt',
+  nextAttemptAt: 'nextAttemptAt',
+  lockedAt: 'lockedAt',
+  externalMessageId: 'externalMessageId',
+  lastError: 'lastError',
+  sentAt: 'sentAt',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type MessageJobScalarFieldEnum = (typeof MessageJobScalarFieldEnum)[keyof typeof MessageJobScalarFieldEnum]
+
+
+export const ContactConsentScalarFieldEnum = {
+  id: 'id',
+  organizationId: 'organizationId',
+  contactId: 'contactId',
+  channel: 'channel',
+  purpose: 'purpose',
+  action: 'action',
+  source: 'source',
+  disclosureVersion: 'disclosureVersion',
+  evidenceRef: 'evidenceRef',
+  details: 'details',
+  capturedAt: 'capturedAt',
+  createdAt: 'createdAt'
+} as const
+
+export type ContactConsentScalarFieldEnum = (typeof ContactConsentScalarFieldEnum)[keyof typeof ContactConsentScalarFieldEnum]
+
+
+export const MessagingUsageEventScalarFieldEnum = {
+  id: 'id',
+  organizationId: 'organizationId',
+  providerMessageId: 'providerMessageId',
+  dedupeKey: 'dedupeKey',
+  eventType: 'eventType',
+  category: 'category',
+  pricingModel: 'pricingModel',
+  currency: 'currency',
+  metaCost: 'metaCost',
+  platformFee: 'platformFee',
+  rateCardVersion: 'rateCardVersion',
+  occurredAt: 'occurredAt',
+  createdAt: 'createdAt'
+} as const
+
+export type MessagingUsageEventScalarFieldEnum = (typeof MessagingUsageEventScalarFieldEnum)[keyof typeof MessagingUsageEventScalarFieldEnum]
 
 
 export const CampaignScalarFieldEnum = {

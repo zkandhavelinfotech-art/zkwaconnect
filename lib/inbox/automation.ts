@@ -198,11 +198,18 @@ export async function autoAssignConversation(organizationId: string, conversatio
   }
 
   // Only assign if still unassigned (another message may have raced us).
-  const updated = await prisma.conversation.updateMany({
-    where: { id: conversationId, assignedUserId: null },
-    data: { assignedUserId: chosen },
+  const updated = await prisma.$transaction(async tx => {
+    const claimed = await tx.conversation.updateMany({
+      where: { id: conversationId, organizationId, assignedUserId: null },
+      data: { assignedUserId: chosen },
+    })
+    if (!claimed.count) return false
+    await tx.conversationAssignment.create({ data: {
+      organizationId, conversationId, fromUserId: null, toUserId: chosen, changedByUserId: null, reason: "AUTO",
+    } })
+    return true
   })
-  if (!updated.count) return null
+  if (!updated) return null
 
   await prisma.inboxSettings.upsert({
     where: { organizationId },

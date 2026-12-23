@@ -106,6 +106,7 @@ export async function PATCH(request: Request, { params }: { params: Promise<{ id
 
     let newTemplateId = campaign.templateId
     let newPhoneId = campaign.phoneNumberId
+    let newWabaId = campaign.phoneNumber.wabaId
 
     if (input.phoneNumberId) {
       const phone = await prisma.phoneNumber.findFirst({
@@ -113,14 +114,20 @@ export async function PATCH(request: Request, { params }: { params: Promise<{ id
       })
       if (!phone) return NextResponse.json({ error: "Selected WhatsApp phone line not found or not connected." }, { status: 400 })
       newPhoneId = phone.id
+      newWabaId = phone.wabaId
     }
 
     if (input.templateId) {
       const tpl = await prisma.template.findFirst({
-        where: { id: input.templateId, organizationId, status: "APPROVED" },
+        where: { id: input.templateId, organizationId, wabaId: newWabaId, status: "APPROVED" },
       })
-      if (!tpl) return NextResponse.json({ error: "Selected template not found or not approved." }, { status: 400 })
+      if (!tpl) return NextResponse.json({ error: "Selected template is not approved for this WhatsApp account." }, { status: 400 })
       newTemplateId = tpl.id
+    }
+
+    if (!input.templateId && input.phoneNumberId && newTemplateId) {
+      const currentTemplate = await prisma.template.findFirst({ where: { id: newTemplateId, organizationId, wabaId: newWabaId, status: "APPROVED" }, select: { id: true } })
+      if (!currentTemplate) return NextResponse.json({ error: "Choose an approved template for the new WhatsApp number." }, { status: 400 })
     }
 
     const audienceType = input.audienceType ?? (campaign.audienceType as "ALL" | "TAGS")

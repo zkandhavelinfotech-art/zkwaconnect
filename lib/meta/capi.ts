@@ -1,6 +1,6 @@
 import crypto from "crypto"
 import { prisma } from "@/lib/db/prisma"
-import { getMetaAccessToken } from "@/lib/onboarding/context"
+import { getMetaAccessTokenForPurpose } from "@/lib/onboarding/context"
 import { graphVersion } from "@/lib/meta/graph"
 
 export type CapiEventName =
@@ -108,7 +108,7 @@ export async function sendCapiEvent(
   explicitPixelId?: string
 ): Promise<CapiSendResult> {
   const pixelId = explicitPixelId || (await getOrganizationPixelId(organizationId))
-  const accessToken = await getMetaAccessToken(organizationId)
+  const accessToken = await getMetaAccessTokenForPurpose(organizationId, "META_ADS")
 
   if (!accessToken) {
     console.warn("[Meta CAPI] Skipped: No Meta Access Token found for organization", organizationId)

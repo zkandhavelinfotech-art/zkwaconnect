@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from "next/server"
-import { getMetaAccessToken, getOnboardingOrganizationId } from "@/lib/onboarding/context"
+import { getMetaAccessTokenForPurpose, getOnboardingOrganizationId } from "@/lib/onboarding/context"
 import { metaGraph } from "@/lib/meta/graph"
 
 export const runtime = "nodejs"
@@ -11,7 +11,7 @@ export async function GET(request: NextRequest) {
   try {
     const organizationId = await getOnboardingOrganizationId()
     if (!organizationId) return NextResponse.json({ error: "Sign in to continue." }, { status: 401 })
-    const accessToken = await getMetaAccessToken(organizationId)
+    const accessToken = await getMetaAccessTokenForPurpose(organizationId, "META_ADS")
     if (!accessToken) return NextResponse.json({ error: "Connect Facebook first." }, { status: 409 })
     const query = (request.nextUrl.searchParams.get("q") || "").trim().slice(0, 60)
     if (query.length < 2) return NextResponse.json({ locations: [] })

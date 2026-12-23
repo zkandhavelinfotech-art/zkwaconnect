@@ -1,14 +1,15 @@
 import { prisma } from "@/lib/db/prisma"
 import { planState } from "@/lib/billing/limits"
+import { ensureDefaultWelcomeTemplate } from "@/lib/whatsapp/default-welcome-template"
 
 type MetaWaba = { id: string; name: string; currency?: string; timezone_id?: string }
 
 // Makes one WABA the workspace's single active WhatsApp Business API account. Other accounts are
 // parked (not deleted) so their conversations and history stay. Returns whether a registered number is ready.
-export async function activateWaba(input: { organizationId: string; businessId: string | null; waba: MetaWaba }) {
+export async function activateWaba(input: { organizationId: string; businessId: string | null; waba: MetaWaba; accessToken?: string }) {
   const { organizationId, businessId, waba } = input
   const numberLimit = (await planState(organizationId)).limits.numbers
-  return prisma.$transaction(async tx => {
+  const activated = await prisma.$transaction(async tx => {
     const saved = await tx.waba.upsert({
       where: { wabaId: waba.id },
       create: { organizationId, metaBusinessId: businessId ?? undefined, wabaId: waba.id, name: waba.name,
@@ -38,6 +39,18 @@ export async function activateWaba(input: { organizationId: string; businessId: 
       update: { metaConnected: true, wabaCreated: true, phoneRegistered: phoneReady, phoneVerified: phoneReady,
         currentStep: step, status: step, ...(phoneReady ? {} : { completedAt: null }) },
     })
-    return { phoneReady, deactivated: others.length }
+    return { phoneReady, deactivated: others.length, wabaDbId: saved.id }
   })
+  let welcomeTemplateStatus: string | null = null
+  let welcomeTemplateWarning: string | null = null
+  if (input.accessToken) {
+    try {
+      const template = await ensureDefaultWelcomeTemplate({ organizationId, wabaDbId: activated.wabaDbId,
+        metaWabaId: waba.id, accessToken: input.accessToken })
+      welcomeTemplateStatus = template.status
+    } catch (error) {
+      welcomeTemplateWarning = error instanceof Error ? error.message : "Meta welcome template submission failed."
+    }
+  }
+  return { phoneReady: activated.phoneReady, deactivated: activated.deactivated, welcomeTemplateStatus, welcomeTemplateWarning }
 }

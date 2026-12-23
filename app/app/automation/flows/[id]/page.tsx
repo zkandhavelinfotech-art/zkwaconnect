@@ -2,7 +2,6 @@
 import { Suspense, useEffect, useState } from "react"
 import { useParams, useRouter, useSearchParams } from "next/navigation"
 import { FlowBuilder } from "@/components/flows/FlowBuilder"
-import { FLOW_PRESETS } from "@/lib/flows/presets"
 import { starterFlow, type FlowGraph } from "@/lib/flows/types"
 
 type Workflow = { id:string; name:string; status:string; flow:FlowGraph|null }
@@ -24,10 +23,17 @@ function FlowBuilderScreen() {
 
   useEffect(()=>{
     if(isNew){
-      const preset = FLOW_PRESETS.find(item=>item.id===searchParams.get("preset"))
-      setWorkflow({id:"",name:preset?.name||"New chatbot flow",status:"DRAFT",
-        flow:preset?JSON.parse(JSON.stringify(preset.flow)):starterFlow()})
-      return
+      const presetId=searchParams.get("preset")
+      if(!presetId){setWorkflow({id:"",name:"New chatbot flow",status:"DRAFT",flow:starterFlow()});return}
+      let active=true
+      fetch("/api/workflows/presets").then(async response=>{
+        const data=await response.json()
+        if(!response.ok)throw new Error(data.error||"Could not load flow presets.")
+        const preset=(data.presets||[]).find((item:{id:string})=>item.id===presetId)
+        if(!preset)throw new Error("This preset is unavailable in the current workspace.")
+        if(active)setWorkflow({id:"",name:preset.name,status:"DRAFT",flow:JSON.parse(JSON.stringify(preset.flow))})
+      }).catch(reason=>{if(active)setError(reason instanceof Error?reason.message:"Could not load preset.")})
+      return ()=>{active=false}
     }
     let active = true
     fetch("/api/workflows").then(async response=>{

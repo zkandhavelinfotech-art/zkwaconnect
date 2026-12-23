@@ -30,6 +30,7 @@ export type WebhookEventMinAggregateOutputType = {
   wabaId: string | null
   eventType: string | null
   externalEventId: string | null
+  dedupeKey: string | null
   status: string | null
   error: string | null
   processedAt: Date | null
@@ -42,6 +43,7 @@ export type WebhookEventMaxAggregateOutputType = {
   wabaId: string | null
   eventType: string | null
   externalEventId: string | null
+  dedupeKey: string | null
   status: string | null
   error: string | null
   processedAt: Date | null
@@ -54,6 +56,7 @@ export type WebhookEventCountAggregateOutputType = {
   wabaId: number
   eventType: number
   externalEventId: number
+  dedupeKey: number
   payload: number
   status: number
   error: number
@@ -69,6 +72,7 @@ export type WebhookEventMinAggregateInputType = {
   wabaId?: true
   eventType?: true
   externalEventId?: true
+  dedupeKey?: true
   status?: true
   error?: true
   processedAt?: true
@@ -81,6 +85,7 @@ export type WebhookEventMaxAggregateInputType = {
   wabaId?: true
   eventType?: true
   externalEventId?: true
+  dedupeKey?: true
   status?: true
   error?: true
   processedAt?: true
@@ -93,6 +98,7 @@ export type WebhookEventCountAggregateInputType = {
   wabaId?: true
   eventType?: true
   externalEventId?: true
+  dedupeKey?: true
   payload?: true
   status?: true
   error?: true
@@ -179,6 +185,7 @@ export type WebhookEventGroupByOutputType = {
   wabaId: string | null
   eventType: string
   externalEventId: string | null
+  dedupeKey: string | null
   payload: runtime.JsonValue
   status: string
   error: string | null
@@ -213,6 +220,7 @@ export type WebhookEventWhereInput = {
   wabaId?: Prisma.StringNullableFilter<"WebhookEvent"> | string | null
   eventType?: Prisma.StringFilter<"WebhookEvent"> | string
   externalEventId?: Prisma.StringNullableFilter<"WebhookEvent"> | string | null
+  dedupeKey?: Prisma.StringNullableFilter<"WebhookEvent"> | string | null
   payload?: Prisma.JsonFilter<"WebhookEvent">
   status?: Prisma.StringFilter<"WebhookEvent"> | string
   error?: Prisma.StringNullableFilter<"WebhookEvent"> | string | null
@@ -227,6 +235,7 @@ export type WebhookEventOrderByWithRelationInput = {
   wabaId?: Prisma.SortOrderInput | Prisma.SortOrder
   eventType?: Prisma.SortOrder
   externalEventId?: Prisma.SortOrderInput | Prisma.SortOrder
+  dedupeKey?: Prisma.SortOrderInput | Prisma.SortOrder
   payload?: Prisma.SortOrder
   status?: Prisma.SortOrder
   error?: Prisma.SortOrderInput | Prisma.SortOrder
@@ -237,6 +246,7 @@ export type WebhookEventOrderByWithRelationInput = {
 
 export type WebhookEventWhereUniqueInput = Prisma.AtLeast<{
   id?: string
+  dedupeKey?: string
   AND?: Prisma.WebhookEventWhereInput | Prisma.WebhookEventWhereInput[]
   OR?: Prisma.WebhookEventWhereInput[]
   NOT?: Prisma.WebhookEventWhereInput | Prisma.WebhookEventWhereInput[]
@@ -250,7 +260,7 @@ export type WebhookEventWhereUniqueInput = Prisma.AtLeast<{
   processedAt?: Prisma.DateTimeNullableFilter<"WebhookEvent"> | Date | string | null
   createdAt?: Prisma.DateTimeFilter<"WebhookEvent"> | Date | string
   organization?: Prisma.XOR<Prisma.OrganizationNullableScalarRelationFilter, Prisma.OrganizationWhereInput> | null
-}, "id">
+}, "id" | "dedupeKey">
 
 export type WebhookEventOrderByWithAggregationInput = {
   id?: Prisma.SortOrder
@@ -258,6 +268,7 @@ export type WebhookEventOrderByWithAggregationInput = {
   wabaId?: Prisma.SortOrderInput | Prisma.SortOrder
   eventType?: Prisma.SortOrder
   externalEventId?: Prisma.SortOrderInput | Prisma.SortOrder
+  dedupeKey?: Prisma.SortOrderInput | Prisma.SortOrder
   payload?: Prisma.SortOrder
   status?: Prisma.SortOrder
   error?: Prisma.SortOrderInput | Prisma.SortOrder
@@ -277,6 +288,7 @@ export type WebhookEventScalarWhereWithAggregatesInput = {
   wabaId?: Prisma.StringNullableWithAggregatesFilter<"WebhookEvent"> | string | null
   eventType?: Prisma.StringWithAggregatesFilter<"WebhookEvent"> | string
   externalEventId?: Prisma.StringNullableWithAggregatesFilter<"WebhookEvent"> | string | null
+  dedupeKey?: Prisma.StringNullableWithAggregatesFilter<"WebhookEvent"> | string | null
   payload?: Prisma.JsonWithAggregatesFilter<"WebhookEvent">
   status?: Prisma.StringWithAggregatesFilter<"WebhookEvent"> | string
   error?: Prisma.StringNullableWithAggregatesFilter<"WebhookEvent"> | string | null
@@ -289,6 +301,7 @@ export type WebhookEventCreateInput = {
   wabaId?: string | null
   eventType: string
   externalEventId?: string | null
+  dedupeKey?: string | null
   payload: Prisma.JsonNullValueInput | runtime.InputJsonValue
   status?: string
   error?: string | null
@@ -303,6 +316,7 @@ export type WebhookEventUncheckedCreateInput = {
   wabaId?: string | null
   eventType: string
   externalEventId?: string | null
+  dedupeKey?: string | null
   payload: Prisma.JsonNullValueInput | runtime.InputJsonValue
   status?: string
   error?: string | null
@@ -315,6 +329,7 @@ export type WebhookEventUpdateInput = {
   wabaId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   eventType?: Prisma.StringFieldUpdateOperationsInput | string
   externalEventId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  dedupeKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   payload?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   status?: Prisma.StringFieldUpdateOperationsInput | string
   error?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -329,6 +344,7 @@ export type WebhookEventUncheckedUpdateInput = {
   wabaId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   eventType?: Prisma.StringFieldUpdateOperationsInput | string
   externalEventId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  dedupeKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   payload?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   status?: Prisma.StringFieldUpdateOperationsInput | string
   error?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -342,6 +358,7 @@ export type WebhookEventCreateManyInput = {
   wabaId?: string | null
   eventType: string
   externalEventId?: string | null
+  dedupeKey?: string | null
   payload: Prisma.JsonNullValueInput | runtime.InputJsonValue
   status?: string
   error?: string | null
@@ -354,6 +371,7 @@ export type WebhookEventUpdateManyMutationInput = {
   wabaId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   eventType?: Prisma.StringFieldUpdateOperationsInput | string
   externalEventId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  dedupeKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   payload?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   status?: Prisma.StringFieldUpdateOperationsInput | string
   error?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -367,6 +385,7 @@ export type WebhookEventUncheckedUpdateManyInput = {
   wabaId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   eventType?: Prisma.StringFieldUpdateOperationsInput | string
   externalEventId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  dedupeKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   payload?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   status?: Prisma.StringFieldUpdateOperationsInput | string
   error?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -390,6 +409,7 @@ export type WebhookEventCountOrderByAggregateInput = {
   wabaId?: Prisma.SortOrder
   eventType?: Prisma.SortOrder
   externalEventId?: Prisma.SortOrder
+  dedupeKey?: Prisma.SortOrder
   payload?: Prisma.SortOrder
   status?: Prisma.SortOrder
   error?: Prisma.SortOrder
@@ -403,6 +423,7 @@ export type WebhookEventMaxOrderByAggregateInput = {
   wabaId?: Prisma.SortOrder
   eventType?: Prisma.SortOrder
   externalEventId?: Prisma.SortOrder
+  dedupeKey?: Prisma.SortOrder
   status?: Prisma.SortOrder
   error?: Prisma.SortOrder
   processedAt?: Prisma.SortOrder
@@ -415,6 +436,7 @@ export type WebhookEventMinOrderByAggregateInput = {
   wabaId?: Prisma.SortOrder
   eventType?: Prisma.SortOrder
   externalEventId?: Prisma.SortOrder
+  dedupeKey?: Prisma.SortOrder
   status?: Prisma.SortOrder
   error?: Prisma.SortOrder
   processedAt?: Prisma.SortOrder
@@ -468,6 +490,7 @@ export type WebhookEventCreateWithoutOrganizationInput = {
   wabaId?: string | null
   eventType: string
   externalEventId?: string | null
+  dedupeKey?: string | null
   payload: Prisma.JsonNullValueInput | runtime.InputJsonValue
   status?: string
   error?: string | null
@@ -480,6 +503,7 @@ export type WebhookEventUncheckedCreateWithoutOrganizationInput = {
   wabaId?: string | null
   eventType: string
   externalEventId?: string | null
+  dedupeKey?: string | null
   payload: Prisma.JsonNullValueInput | runtime.InputJsonValue
   status?: string
   error?: string | null
@@ -522,6 +546,7 @@ export type WebhookEventScalarWhereInput = {
   wabaId?: Prisma.StringNullableFilter<"WebhookEvent"> | string | null
   eventType?: Prisma.StringFilter<"WebhookEvent"> | string
   externalEventId?: Prisma.StringNullableFilter<"WebhookEvent"> | string | null
+  dedupeKey?: Prisma.StringNullableFilter<"WebhookEvent"> | string | null
   payload?: Prisma.JsonFilter<"WebhookEvent">
   status?: Prisma.StringFilter<"WebhookEvent"> | string
   error?: Prisma.StringNullableFilter<"WebhookEvent"> | string | null
@@ -534,6 +559,7 @@ export type WebhookEventCreateManyOrganizationInput = {
   wabaId?: string | null
   eventType: string
   externalEventId?: string | null
+  dedupeKey?: string | null
   payload: Prisma.JsonNullValueInput | runtime.InputJsonValue
   status?: string
   error?: string | null
@@ -546,6 +572,7 @@ export type WebhookEventUpdateWithoutOrganizationInput = {
   wabaId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   eventType?: Prisma.StringFieldUpdateOperationsInput | string
   externalEventId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  dedupeKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   payload?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   status?: Prisma.StringFieldUpdateOperationsInput | string
   error?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -558,6 +585,7 @@ export type WebhookEventUncheckedUpdateWithoutOrganizationInput = {
   wabaId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   eventType?: Prisma.StringFieldUpdateOperationsInput | string
   externalEventId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  dedupeKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   payload?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   status?: Prisma.StringFieldUpdateOperationsInput | string
   error?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -570,6 +598,7 @@ export type WebhookEventUncheckedUpdateManyWithoutOrganizationInput = {
   wabaId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   eventType?: Prisma.StringFieldUpdateOperationsInput | string
   externalEventId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  dedupeKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   payload?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   status?: Prisma.StringFieldUpdateOperationsInput | string
   error?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -585,6 +614,7 @@ export type WebhookEventSelect<ExtArgs extends runtime.Types.Extensions.Internal
   wabaId?: boolean
   eventType?: boolean
   externalEventId?: boolean
+  dedupeKey?: boolean
   payload?: boolean
   status?: boolean
   error?: boolean
@@ -599,6 +629,7 @@ export type WebhookEventSelectCreateManyAndReturn<ExtArgs extends runtime.Types.
   wabaId?: boolean
   eventType?: boolean
   externalEventId?: boolean
+  dedupeKey?: boolean
   payload?: boolean
   status?: boolean
   error?: boolean
@@ -613,6 +644,7 @@ export type WebhookEventSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.
   wabaId?: boolean
   eventType?: boolean
   externalEventId?: boolean
+  dedupeKey?: boolean
   payload?: boolean
   status?: boolean
   error?: boolean
@@ -627,6 +659,7 @@ export type WebhookEventSelectScalar = {
   wabaId?: boolean
   eventType?: boolean
   externalEventId?: boolean
+  dedupeKey?: boolean
   payload?: boolean
   status?: boolean
   error?: boolean
@@ -634,7 +667,7 @@ export type WebhookEventSelectScalar = {
   createdAt?: boolean
 }
 
-export type WebhookEventOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "organizationId" | "wabaId" | "eventType" | "externalEventId" | "payload" | "status" | "error" | "processedAt" | "createdAt", ExtArgs["result"]["webhookEvent"]>
+export type WebhookEventOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "organizationId" | "wabaId" | "eventType" | "externalEventId" | "dedupeKey" | "payload" | "status" | "error" | "processedAt" | "createdAt", ExtArgs["result"]["webhookEvent"]>
 export type WebhookEventInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   organization?: boolean | Prisma.WebhookEvent$organizationArgs<ExtArgs>
 }
@@ -656,6 +689,7 @@ export type $WebhookEventPayload<ExtArgs extends runtime.Types.Extensions.Intern
     wabaId: string | null
     eventType: string
     externalEventId: string | null
+    dedupeKey: string | null
     payload: runtime.JsonValue
     status: string
     error: string | null
@@ -1090,6 +1124,7 @@ export interface WebhookEventFieldRefs {
   readonly wabaId: Prisma.FieldRef<"WebhookEvent", 'String'>
   readonly eventType: Prisma.FieldRef<"WebhookEvent", 'String'>
   readonly externalEventId: Prisma.FieldRef<"WebhookEvent", 'String'>
+  readonly dedupeKey: Prisma.FieldRef<"WebhookEvent", 'String'>
   readonly payload: Prisma.FieldRef<"WebhookEvent", 'Json'>
   readonly status: Prisma.FieldRef<"WebhookEvent", 'String'>
   readonly error: Prisma.FieldRef<"WebhookEvent", 'String'>

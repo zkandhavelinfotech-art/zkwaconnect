@@ -2,6 +2,7 @@
 import { useEffect, useRef, useState } from "react"
 import { primaryButton } from "@/components/onboarding/OnboardingShell"
 import { CloudflareTunnelGuide } from "@/components/meta/CloudflareTunnelGuide"
+import { parseEmbeddedSignupSession, type EmbeddedSignupSession } from "@/lib/meta/embedded-signup-session"
 
 type FacebookSdk = {
   init(options: Record<string, unknown>): void
@@ -10,7 +11,6 @@ type FacebookSdk = {
 declare global { interface Window { FB?: FacebookSdk; fbAsyncInit?: () => void } }
 
 export type EmbeddedSignupConfig = { appId: string; configId: string; graphVersion: string }
-type SessionInfo = { event: string; wabaId: string | null; phoneNumberId: string | null; currentStep?: string; error?: string }
 export type EmbeddedSignupResult = { redirect: string; message?: string; warnings?: string[] }
 
 let sdkPromise: Promise<FacebookSdk> | null = null
@@ -38,7 +38,7 @@ export function EmbeddedSignupButton({ config, onDone, onError }: {
   const [busy, setBusy] = useState(false)
   const [showTunnelGuide, setShowTunnelGuide] = useState(false)
   const [isHttp, setIsHttp] = useState(false)
-  const session = useRef<SessionInfo | null>(null)
+  const session = useRef<EmbeddedSignupSession | null>(null)
 
   useEffect(() => {
     if (typeof window !== "undefined") {
@@ -49,10 +49,8 @@ export function EmbeddedSignupButton({ config, onDone, onError }: {
     function onMessage(event: MessageEvent) {
       if (!/(^|\.)facebook\.com$/.test(new URL(event.origin).hostname)) return
       try {
-        const data = typeof event.data === "string" ? JSON.parse(event.data) : event.data
-        if (data?.type !== "WA_EMBEDDED_SIGNUP") return
-        session.current = { event: data.event, wabaId: data.data?.waba_id || null, phoneNumberId: data.data?.phone_number_id || null,
-          currentStep: data.data?.current_step, error: data.data?.error_message }
+        const parsed = parseEmbeddedSignupSession(typeof event.data === "string" ? JSON.parse(event.data) : event.data)
+        if (parsed) session.current = parsed
       } catch { /* other Facebook messages are not JSON */ }
     }
     window.addEventListener("message", onMessage)
@@ -64,7 +62,8 @@ export function EmbeddedSignupButton({ config, onDone, onError }: {
     for (let i = 0; i < 15 && !session.current; i++) await new Promise(resolve => setTimeout(resolve, 200))
     const info = session.current
     const response = await fetch("/api/meta/embedded-signup", { method: "POST", headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ code, wabaId: info?.wabaId || null, phoneNumberId: info?.phoneNumberId || null }) })
+      body: JSON.stringify({ code, wabaId: info?.wabaIds[0] || null, phoneNumberId: info?.phoneNumberId || null,
+        businessId: info?.businessId || null, isOnBizApp: info?.isOnBizApp || false, messagingAccountIds: info?.wabaIds || [] }) })
     const body = await response.json()
     if (!response.ok) throw new Error(body.error || "Embedded Signup could not be completed.")
     onDone({ redirect: body.redirect, message: body.message, warnings: body.warnings })
@@ -99,7 +98,7 @@ export function EmbeddedSignupButton({ config, onDone, onError }: {
         }
         finish(code).catch(error => onError(error instanceof Error ? error.message : "Embedded Signup could not be completed.")).finally(() => setBusy(false))
       }, { config_id: config.configId, response_type: "code", override_default_response_type: true,
-        extras: { setup: {}, featureType: "", sessionInfoVersion: "3" } })
+        extras: { version: "v5" } })
     } catch (error) {
       onError(error instanceof Error ? error.message : "Couldn't open Facebook login.")
       setBusy(false)
@@ -164,7 +163,7 @@ export function EmbeddedSignupButton({ config, onDone, onError }: {
       )}
 
       {showTunnelGuide && (
-        <CloudflareTunnelGuide isModal onClose={() => setShowTunnelGuide(false)} />
+        <CloudflareTunnelGuide isModal appId={config.appId} onClose={() => setShowTunnelGuide(false)} />
       )}
     </div>
   )

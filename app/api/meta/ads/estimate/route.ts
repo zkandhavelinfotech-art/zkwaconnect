@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server"
 import { z } from "zod"
-import { getMetaAccessToken, getOnboardingOrganizationId } from "@/lib/onboarding/context"
+import { getMetaAccessTokenForPurpose, getOnboardingOrganizationId } from "@/lib/onboarding/context"
 import { getSession } from "@/lib/auth/session"
 import { getScopedAdAccounts } from "@/lib/meta/ad-account-scope"
 import { metaGraph } from "@/lib/meta/graph"
@@ -29,7 +29,7 @@ export async function POST(request: Request) {
     const session = await getSession()
     const organizationId = await getOnboardingOrganizationId()
     if (!organizationId) return NextResponse.json({ error: "Sign in to continue." }, { status: 401 })
-    const accessToken = await getMetaAccessToken(organizationId)
+    const accessToken = await getMetaAccessTokenForPurpose(organizationId, "META_ADS")
     if (!accessToken) return NextResponse.json({ error: "Connect Facebook first." }, { status: 409 })
     const input = schema.parse(await request.json())
 

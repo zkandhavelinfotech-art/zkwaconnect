@@ -23,8 +23,6 @@ export function SendPaymentLinkModal({
 }) {
   const [method, setMethod] = useState<"UPI" | "RAZORPAY">("UPI")
   const [amount, setAmount] = useState<number>(order.total ? Number(order.total) : 0)
-  const [upiVpa, setUpiVpa] = useState("7824055634@okbizaxis")
-  const [payeeName, setPayeeName] = useState("ZKCommerce")
   const [customNote, setCustomNote] = useState("Please complete payment to start processing your order.")
   const [dispatchWhatsApp, setDispatchWhatsApp] = useState(Boolean(order.conversationId))
   const [busy, setBusy] = useState(false)
@@ -45,8 +43,6 @@ export function SendPaymentLinkModal({
           orderId: order.id,
           amount: amount > 0 ? amount : undefined,
           method,
-          upiVpa,
-          payeeName,
           customNote,
           dispatchWhatsApp,
         }),
@@ -244,48 +240,9 @@ export function SendPaymentLinkModal({
             </div>
 
             {method === "UPI" && (
-              <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 10 }}>
-                <div>
-                  <label style={{ display: "block", fontSize: 11, fontWeight: 800, color: "#475569", marginBottom: 4 }}>
-                    MERCHANT UPI VPA
-                  </label>
-                  <input
-                    type="text"
-                    required
-                    value={upiVpa}
-                    onChange={e => setUpiVpa(e.target.value)}
-                    placeholder="e.g. 7824055634@okbizaxis"
-                    style={{
-                      width: "100%",
-                      boxSizing: "border-box",
-                      border: "1.5px solid #cbd5e1",
-                      borderRadius: 8,
-                      padding: "8px 10px",
-                      fontSize: 12,
-                    }}
-                  />
-                </div>
-                <div>
-                  <label style={{ display: "block", fontSize: 11, fontWeight: 800, color: "#475569", marginBottom: 4 }}>
-                    PAYEE NAME
-                  </label>
-                  <input
-                    type="text"
-                    required
-                    value={payeeName}
-                    onChange={e => setPayeeName(e.target.value)}
-                    placeholder="ZKCommerce"
-                    style={{
-                      width: "100%",
-                      boxSizing: "border-box",
-                      border: "1.5px solid #cbd5e1",
-                      borderRadius: 8,
-                      padding: "8px 10px",
-                      fontSize: 12,
-                    }}
-                  />
-                </div>
-              </div>
+              <p style={{ margin: 0, fontSize: 12, color: "#64748b" }}>
+                Payment links use the UPI account saved in this workspace&apos;s Payment Settings.
+              </p>
             )}
 
             <div>

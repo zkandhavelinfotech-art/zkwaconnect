@@ -1,7 +1,7 @@
 "use client"
 import { useState } from "react"
 
-export function CloudflareTunnelGuide({ isModal = false, onClose }: { isModal?: boolean; onClose?: () => void }) {
+export function CloudflareTunnelGuide({ isModal = false, onClose, appId }: { isModal?: boolean; onClose?: () => void; appId?: string }) {
   const [copied, setCopied] = useState<string | null>(null)
   const [activeStep, setActiveStep] = useState<number>(1)
 
@@ -96,7 +96,7 @@ export function CloudflareTunnelGuide({ isModal = false, onClose }: { isModal?: 
             🌐 Step 2: Register HTTPS Domain in Meta App Dashboard
           </div>
           <p style={{ margin: "0 0 10px", color: "#475569", fontSize: 12 }}>
-            Open your Meta Developer App (<strong>ID: 1710743377107186</strong>) and whitelist the Cloudflare tunnel domain:
+            Open the Meta Developer App configured for this environment{appId ? <> (<strong>ID: {appId}</strong>)</> : ""} and whitelist the Cloudflare tunnel domain:
           </p>
           <ol style={{ paddingLeft: 18, margin: "0 0 12px", display: "flex", flexDirection: "column", gap: 6, fontSize: 12 }}>
             <li>
@@ -112,17 +112,17 @@ export function CloudflareTunnelGuide({ isModal = false, onClose }: { isModal?: 
               Under <strong>Facebook Login &gt; Settings</strong>, add to <strong>Valid OAuth Redirect URIs</strong>:
               <br />
               <code style={{ background: "#f1f5f9", padding: "2px 6px", borderRadius: 4, marginTop: 4, display: "inline-block" }}>
-                https://your-tunnel.trycloudflare.com/app/rta-connect
+                Use the OAuth redirect URI configured for this environment. Do not copy another environment&apos;s callback URL.
               </code>
             </li>
           </ol>
           <a
-            href="https://developers.facebook.com/apps/1710743377107186/settings/basic/"
+            href={appId ? `https://developers.facebook.com/apps/${encodeURIComponent(appId)}/settings/basic/` : "https://developers.facebook.com/apps/"}
             target="_blank"
             rel="noreferrer"
             style={{ display: "inline-flex", alignItems: "center", gap: 6, background: "#1877F2", color: "#fff", padding: "8px 14px", borderRadius: 6, fontWeight: 700, fontSize: 12, textDecoration: "none" }}
           >
-            Open Meta App Settings (1710743377107186) ↗
+            Open Meta App Settings ↗
           </a>
         </div>
       )}
@@ -154,7 +154,7 @@ export function CloudflareTunnelGuide({ isModal = false, onClose }: { isModal?: 
             </li>
           </ol>
           <a
-            href="https://developers.facebook.com/apps/1710743377107186/whatsapp-business/wa-dev-console/"
+            href={appId ? `https://developers.facebook.com/apps/${encodeURIComponent(appId)}/whatsapp-business/wa-dev-console/` : "https://developers.facebook.com/apps/"}
             target="_blank"
             rel="noreferrer"
             style={{ display: "inline-flex", alignItems: "center", gap: 6, background: "#075e54", color: "#fff", padding: "8px 14px", borderRadius: 6, fontWeight: 700, fontSize: 12, textDecoration: "none" }}

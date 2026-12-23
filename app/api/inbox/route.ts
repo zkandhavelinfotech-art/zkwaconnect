@@ -5,12 +5,13 @@ import { z } from "zod"
 import { Prisma } from "@/generated/prisma/client"
 import { getSession } from "@/lib/auth/session"
 import { prisma } from "@/lib/db/prisma"
-import { getMetaAccessToken, getMetaAccessTokenForWaba } from "@/lib/onboarding/context"
+import { getMetaAccessTokenForWaba } from "@/lib/onboarding/context"
 import { sendAndRecord } from "@/lib/whatsapp/send"
 import { buildTemplateMessage } from "@/lib/whatsapp/template-media"
 import { attachmentRule, storeMedia, uploadToWhatsApp } from "@/lib/whatsapp/media"
 import { metaGraph } from "@/lib/meta/graph"
 import { resolveMetaError } from "@/lib/meta/access"
+import { recordConversationAssignment } from "@/lib/inbox/assignment-history"
 
 export const runtime = "nodejs"
 
@@ -74,6 +75,36 @@ export async function GET(request: Request) {
       })
       if (!conversation) return NextResponse.json({ error:"Conversation not found." }, { status:404 })
 
+      // Keep the displayed assignment in sync with the workspace's active team. Legacy
+      // conversations can point at a user who was removed from this workspace; the
+      // browser then renders the first select option ("Unassigned") while POST rejects
+      // replies because the stale userId is still stored.
+      if (conversation.assignedUserId) {
+        const activeAssignee = await prisma.membership.findFirst({
+          where: { organizationId, userId: conversation.assignedUserId, status: "ACTIVE" },
+          select: { id: true },
+        })
+        if (!activeAssignee) {
+          const cleared = await prisma.conversation.updateMany({
+            where: { id: conversation.id, organizationId, assignedUserId: conversation.assignedUserId },
+            data: { assignedUserId: null },
+          })
+          if (cleared.count === 1) {
+            await recordConversationAssignment({ organizationId, conversationId: conversation.id, fromUserId: conversation.assignedUserId,
+              toUserId: null, changedByUserId: null, reason: "MEMBER_REMOVED" })
+            conversation = { ...conversation, assignedUserId: null, assignedUser: null }
+          }
+          else {
+            // A concurrent assignment won the race; return its real state below.
+            const latest = await prisma.conversation.findFirst({
+              where: { id: conversation.id, organizationId },
+              include: { assignedUser: { select: { id: true, name: true } } },
+            })
+            if (latest) conversation = { ...conversation, assignedUserId: latest.assignedUserId, assignedUser: latest.assignedUser }
+          }
+        }
+      }
+
       // Auto-heal: If conversation has contact phone but channel was marked INSTAGRAM, heal it to WHATSAPP
       if (conversation.channel === "INSTAGRAM" && conversation.contact?.phone) {
         await prisma.conversation.update({ where: { id: conversation.id }, data: { channel: "WHATSAPP" } }).catch(() => {})
@@ -96,12 +127,12 @@ export async function GET(request: Request) {
       }
 
       if (conversation.unreadCount) await prisma.conversation.update({ where:{ id:conversation.id }, data:{ unreadCount:0 } })
-      const [inboundAt, responseMetric, templates, quickReplies, adReferral] = await Promise.all([
+      const [inboundAt, responseMetric, templates, quickReplies, adReferral, assignmentHistory] = await Promise.all([
         lastInboundAt(conversation.id),
         latestResponseMetric(conversation.id),
         refreshOnly ? Promise.resolve([]) : prisma.template.findMany({
-          where: { organizationId, status: { in: ["APPROVED", "approved"] } },
-          select: { id: true, name: true, language: true, content: true, components: true, mediaAssets: true },
+          where: { organizationId, wabaId: conversation.phoneNumber?.wabaId || "", status: { in: ["APPROVED", "approved"] } },
+          select: { id: true, wabaId: true, name: true, language: true, content: true, components: true, mediaAssets: true },
           orderBy: { name: "asc" },
         }),
         refreshOnly ? Promise.resolve([]) : prisma.quickReply.findMany({ where: { organizationId }, select: { id: true, shortcut: true, content: true }, orderBy: { shortcut: "asc" } }),
@@ -110,7 +141,21 @@ export async function GET(request: Request) {
           orderBy: { createdAt: "desc" },
           select: { sourceType: true, sourceId: true, sourceUrl: true, headline: true, body: true, createdAt: true },
         }),
+        refreshOnly ? Promise.resolve([]) : prisma.conversationAssignment.findMany({
+          where: { organizationId, conversationId: conversation.id }, orderBy: { createdAt: "desc" }, take: 20,
+          select: { id: true, fromUserId: true, toUserId: true, changedByUserId: true, reason: true, createdAt: true },
+        }),
       ])
+      const actorIds = [...new Set(assignmentHistory.flatMap(item => [item.fromUserId, item.toUserId, item.changedByUserId].filter((id): id is string => Boolean(id))))]
+      const actors = actorIds.length ? await prisma.membership.findMany({
+        where: { organizationId, userId: { in: actorIds } }, select: { user: { select: { id: true, name: true } } },
+      }) : []
+      const actorNames = new Map(actors.map(item => [item.user.id, item.user.name]))
+      const assignmentHistoryView = assignmentHistory.map(item => ({ ...item,
+        fromName: item.fromUserId ? actorNames.get(item.fromUserId) || "Former teammate" : "Unassigned",
+        toName: item.toUserId ? actorNames.get(item.toUserId) || "Former teammate" : "Unassigned",
+        changedByName: item.changedByUserId ? actorNames.get(item.changedByUserId) || "Former teammate" : item.reason === "AUTO" ? "Automatic assignment" : "System",
+      }))
       const windowEndsAt = inboundAt ? new Date(inboundAt.getTime() + WINDOW_MS) : null
       // Media details only (the raw WhatsApp payload stays on the server).
       const messages = [...conversation.messages].reverse().map(message => ({
@@ -131,7 +176,7 @@ export async function GET(request: Request) {
         conversation:{ ...conversation, messages },
         windowOpen: Boolean(windowEndsAt && windowEndsAt > new Date()),
         windowEndsAt, responseMetric,
-        ...(!refreshOnly ? { templates, quickReplies:activeQuickReplies, adReferral } : {}),
+        ...(!refreshOnly ? { templates, quickReplies:activeQuickReplies, adReferral, assignmentHistory: assignmentHistoryView } : {}),
       })
     }
 
@@ -169,10 +214,10 @@ export async function GET(request: Request) {
       }),
       prisma.conversation.groupBy({ by:["status"], where:{ organizationId, ...(phoneNumberId && phoneNumberId !== "ALL" ? { phoneNumberId } : {}) }, _count:{ _all:true } }),
       bootstrap ? prisma.membership.findMany({ where:{ organizationId, status:"ACTIVE" }, select:{ user:{ select:{ id:true, name:true } } } }) : Promise.resolve([]),
-      bootstrap ? prisma.phoneNumber.findMany({ where:{ waba:{ organizationId } }, select:{ id:true, phoneNumber:true, displayName:true, status:true }, orderBy:{ createdAt:"asc" } }) : Promise.resolve([]),
+      bootstrap ? prisma.phoneNumber.findMany({ where:{ waba:{ organizationId } }, select:{ id:true, phoneNumber:true, displayName:true, status:true, wabaId:true }, orderBy:{ createdAt:"asc" } }) : Promise.resolve([]),
       bootstrap ? prisma.template.findMany({
         where: { organizationId, status: { in: ["APPROVED", "approved"] } },
-        select: { id: true, name: true, language: true, content: true, components: true, mediaAssets: true },
+        select: { id: true, wabaId: true, name: true, language: true, content: true, components: true, mediaAssets: true },
         orderBy: { name: "asc" },
       }) : Promise.resolve([]),
       prisma.conversation.count({
@@ -227,7 +272,7 @@ const sendSchema = z.union([
     if(value.interactiveKind==="LIST"&&!value.options?.length)ctx.addIssue({code:"custom",message:"Add at least one list option.",path:["options"]})
   }),
   z.object({ conversationId:z.string().min(1), note:z.string().trim().min(1, "Write the note.").max(4096) }),
-  z.object({ conversationId:z.string().min(1), text:z.string().trim().min(1).max(4096), forceSend:z.boolean().optional() }),
+  z.object({ conversationId:z.string().min(1), text:z.string().trim().min(1).max(4096) }),
   z.object({
     conversationId:z.string().min(1),
     templateId:z.string().min(1),
@@ -280,10 +325,10 @@ export async function POST(request: Request) {
 
       if (input.templateId && phoneRecord) {
         const tpl = await prisma.template.findFirst({
-          where: { id: input.templateId, organizationId, status: { in: ["APPROVED", "approved"] } },
+          where: { id: input.templateId, organizationId, wabaId: phoneRecord.wabaId, status: { in: ["APPROVED", "approved"] } },
         })
         if (tpl) {
-          const accessToken = (await getMetaAccessToken(organizationId)) || (await getMetaAccessTokenForWaba(organizationId, phoneRecord.waba?.wabaId || ""))
+          const accessToken = await getMetaAccessTokenForWaba(organizationId, phoneRecord.waba?.wabaId || "")
           if (accessToken) {
             const templateVars = [...new Set([...(tpl.content || "").matchAll(/\{\{(\d+)\}\}/g)].map(m => Number(m[1])))].sort((a,b)=>a-b)
             const supplied = input.parameters || []
@@ -353,6 +398,23 @@ export async function POST(request: Request) {
       })) })
       return NextResponse.json({ ok:true }, { status:201 })
     }
+    if (conversation.assignedUserId && conversation.assignedUserId !== member.userId) {
+      const assigneeStillActive = await prisma.membership.findFirst({
+        where: { organizationId, userId: conversation.assignedUserId, status: "ACTIVE" },
+        select: { id: true },
+      })
+      if (!assigneeStillActive) {
+        const cleared = await prisma.conversation.updateMany({
+          where: { id: conversation.id, organizationId, assignedUserId: conversation.assignedUserId },
+          data: { assignedUserId: null },
+        })
+        if (cleared.count === 1) conversation.assignedUserId = null
+        else {
+          const latest = await prisma.conversation.findFirst({ where: { id: conversation.id, organizationId }, select: { assignedUserId: true } })
+          conversation.assignedUserId = latest?.assignedUserId || null
+        }
+      }
+    }
     if (!conversation.assignedUserId) {
       const claimed = await prisma.conversation.updateMany({
         where: { id: conversation.id, organizationId, assignedUserId: null },
@@ -360,6 +422,8 @@ export async function POST(request: Request) {
       })
       if (claimed.count === 1) {
         conversation.assignedUserId = member.userId
+        await recordConversationAssignment({ organizationId, conversationId: conversation.id, fromUserId: null, toUserId: member.userId,
+          changedByUserId: member.userId, reason: "CLAIM" })
         await emitEvent(organizationId, "conversation.assigned", { conversation_id:conversation.id, assigned_user_id:member.userId, by:member.userId })
       } else {
         const latest = await prisma.conversation.findFirst({ where:{ id:conversation.id, organizationId }, select:{ assignedUserId:true } })
@@ -404,7 +468,7 @@ export async function POST(request: Request) {
       }).catch(() => {})
     }
 
-    const accessToken = (await getMetaAccessToken(organizationId)) || (await getMetaAccessTokenForWaba(organizationId, phone.waba?.wabaId || ""))
+    const accessToken = await getMetaAccessTokenForWaba(organizationId, phone.waba?.wabaId || "")
     if (!accessToken) return NextResponse.json({ error: "Reconnect your Meta Business Portfolio before sending." }, { status: 409 })
 
     const target = { accessToken, metaPhoneNumberId: phone.phoneNumberId, to: conversation.contact.phone,
@@ -439,7 +503,7 @@ export async function POST(request: Request) {
       const templateName = (msg.metadata as any)?.templateName
       if (templateName || msg.type === "TEMPLATE") {
         const tpl = await prisma.template.findFirst({
-          where: { organizationId, name: templateName || "", status: { in: ["APPROVED", "approved"] } },
+          where: { organizationId, wabaId: phone.wabaId, name: templateName || "", status: { in: ["APPROVED", "approved"] } },
         })
         if (tpl) {
           try {
@@ -553,22 +617,24 @@ export async function POST(request: Request) {
       }
     }
 
+    let deliveryQueued = false
     if ("text" in input) {
       const inboundAt = await lastInboundAt(conversation.id)
       const windowExpired = !inboundAt || Date.now() - inboundAt.getTime() > WINDOW_MS
-      if (windowExpired && !input.forceSend)
+      if (windowExpired)
         return NextResponse.json({
-          error: "The 24-hour reply window has closed. Send an approved template, or click 'Send Direct' to attempt delivery.",
+          error: "The 24-hour reply window has closed. Send an approved template to re-engage with this contact.",
           windowClosed: true,
         }, { status: 409 })
 
       try {
-        await sendAndRecord(
+        const result = await sendAndRecord(
           target,
           { type:"text", text:{ preview_url:true, body:input.text } },
           input.text,
           { source: "INBOX" }
         )
+        deliveryQueued = !result
       } catch (sendErr: any) {
         // Record the failed message in the thread so the user sees it and can retry
         await prisma.message.create({
@@ -590,7 +656,7 @@ export async function POST(request: Request) {
       }
     } else {
       const template = await prisma.template.findFirst({
-        where: { id: input.templateId, organizationId, status: { in: ["APPROVED", "approved"] } },
+        where: { id: input.templateId, organizationId, wabaId: phone.wabaId, status: { in: ["APPROVED", "approved"] } },
       })
       if (!template) return NextResponse.json({ error: "Choose an approved template for this WhatsApp number." }, { status: 400 })
       const needed = new Set([...(template.content || "").matchAll(/\{\{(\d+)\}\}/g)].map(match => match[1])).size
@@ -599,7 +665,7 @@ export async function POST(request: Request) {
       const parameters = input.parameters.slice(0, needed)
       const preview = (template.content || template.name).replace(/\{\{(\d+)\}\}/g, (match, number) => parameters[Number(number) - 1] ?? match)
       try {
-        await sendAndRecord(
+        const result = await sendAndRecord(
           target,
           { type:"template", template:await buildTemplateMessage(template, parameters, target, { headerMedia: "headerMedia" in input ? input.headerMedia : undefined }) },
           preview,
@@ -610,6 +676,7 @@ export async function POST(request: Request) {
             parameters,
           }
         )
+        deliveryQueued = !result
       } catch (templateSendErr: any) {
         await prisma.message.create({
           data: {
@@ -635,7 +702,7 @@ export async function POST(request: Request) {
     // A person replied, so stop any chatbot flow waiting on this customer.
     await prisma.conversation.update({ where:{ id:conversation.id }, data:{ flowState:Prisma.JsonNull,
       ...(conversation.assignedUserId ? {} : { assignedUserId:member.userId }) } })
-    return NextResponse.json({ ok:true }, { status:201 })
+    return NextResponse.json({ ok:true, status: deliveryQueued ? "queued" : "sent" }, { status: deliveryQueued ? 202 : 201 })
   } catch (error) {
     const message = error instanceof z.ZodError ? error.issues[0]?.message : error instanceof Error ? error.message : "Message could not be sent."
     return NextResponse.json({
@@ -689,7 +756,7 @@ async function sendAttachment(request: Request, member: { organizationId: string
     caption, { source:"INBOX", mime:file.type, filename }, { mediaUrl })
   await prisma.conversation.update({ where:{ id:conversation.id }, data:{ flowState:Prisma.JsonNull,
     ...(conversation.assignedUserId ? {} : { assignedUserId:member.userId }) } })
-  return NextResponse.json({ ok:true, id:result }, { status:201 })
+  return NextResponse.json({ ok:true, id:result, status: result ? "sent" : "queued" }, { status: result ? 201 : 202 })
 }
 
 const patchSchema = z.object({
@@ -709,11 +776,17 @@ export async function PATCH(request: Request) {
     if (!conversation) return NextResponse.json({ error:"Conversation not found." }, { status:404 })
     if (input.claim) {
       if (input.assignedUserId !== member.userId) return NextResponse.json({ error:"You can only claim a conversation for yourself." }, { status:400 })
-      const claimed = await prisma.conversation.updateMany({
-        where: { id: conversation.id, organizationId, assignedUserId: null },
-        data: { assignedUserId: member.userId, status: "OPEN" },
+      const claim = await prisma.$transaction(async tx => {
+        const claimed = await tx.conversation.updateMany({
+          where: { id: conversation.id, organizationId, assignedUserId: null },
+          data: { assignedUserId: member.userId, status: "OPEN" },
+        })
+        if (claimed.count !== 1) return false
+        await tx.conversationAssignment.create({ data: { organizationId, conversationId: conversation.id, fromUserId: null,
+          toUserId: member.userId, changedByUserId: member.userId, reason: "CLAIM" } })
+        return true
       })
-      if (claimed.count !== 1) return NextResponse.json({ error:"Another teammate claimed this conversation. Refresh to see the current owner." }, { status:409 })
+      if (!claim) return NextResponse.json({ error:"Another teammate claimed this conversation. Refresh to see the current owner." }, { status:409 })
       const updated = await prisma.conversation.findFirst({ where:{ id:conversation.id, organizationId } })
       await emitEvent(organizationId, "conversation.assigned", { conversation_id:conversation.id, assigned_user_id:member.userId, by:member.userId })
       return NextResponse.json({ conversation:updated })
@@ -722,11 +795,19 @@ export async function PATCH(request: Request) {
       const assignee = await prisma.membership.findFirst({ where:{ organizationId, userId:input.assignedUserId, status:"ACTIVE" } })
       if (!assignee) return NextResponse.json({ error:"That person is not a member of this workspace." }, { status:400 })
     }
-    const updated = await prisma.conversation.updateMany({ where:{ id:conversation.id, organizationId }, data:{
-      ...(input.status ? { status:input.status } : {}),
-      ...(input.assignedUserId !== undefined ? { assignedUserId:input.assignedUserId } : {}),
-    } })
-    if (updated.count !== 1) return NextResponse.json({ error:"Conversation changed while you were updating it. Refresh and try again." }, { status:409 })
+    const changedAssignment = input.assignedUserId !== undefined && input.assignedUserId !== conversation.assignedUserId
+    const updated = await prisma.$transaction(async tx => {
+      const result = await tx.conversation.updateMany({ where:{ id:conversation.id, organizationId,
+        ...(changedAssignment ? { assignedUserId: conversation.assignedUserId } : {}) }, data:{
+        ...(input.status ? { status:input.status } : {}),
+        ...(input.assignedUserId !== undefined ? { assignedUserId:input.assignedUserId } : {}),
+      } })
+      if (result.count !== 1) return false
+      if (changedAssignment) await tx.conversationAssignment.create({ data: { organizationId, conversationId: conversation.id,
+        fromUserId: conversation.assignedUserId, toUserId: input.assignedUserId!, changedByUserId: member.userId, reason: "MANUAL" } })
+      return true
+    })
+    if (!updated) return NextResponse.json({ error:"Conversation changed while you were updating it. Refresh and try again." }, { status:409 })
     const current = await prisma.conversation.findFirst({ where:{ id:conversation.id, organizationId } })
     if (input.assignedUserId && input.assignedUserId !== conversation.assignedUserId)
       await emitEvent(organizationId, "conversation.assigned", { conversation_id:conversation.id, assigned_user_id:input.assignedUserId, by:member.userId })

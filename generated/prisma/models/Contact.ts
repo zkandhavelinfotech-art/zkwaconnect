@@ -256,6 +256,7 @@ export type ContactWhereInput = {
   callPermissionUntil?: Prisma.DateTimeNullableFilter<"Contact"> | Date | string | null
   organization?: Prisma.XOR<Prisma.OrganizationScalarRelationFilter, Prisma.OrganizationWhereInput>
   conversations?: Prisma.ConversationListRelationFilter
+  consentRecords?: Prisma.ContactConsentListRelationFilter
   formSubmissions?: Prisma.FormSubmissionListRelationFilter
   payments?: Prisma.PaymentListRelationFilter
   campaignRecipients?: Prisma.CampaignRecipientListRelationFilter
@@ -281,6 +282,7 @@ export type ContactOrderByWithRelationInput = {
   callPermissionUntil?: Prisma.SortOrderInput | Prisma.SortOrder
   organization?: Prisma.OrganizationOrderByWithRelationInput
   conversations?: Prisma.ConversationOrderByRelationAggregateInput
+  consentRecords?: Prisma.ContactConsentOrderByRelationAggregateInput
   formSubmissions?: Prisma.FormSubmissionOrderByRelationAggregateInput
   payments?: Prisma.PaymentOrderByRelationAggregateInput
   campaignRecipients?: Prisma.CampaignRecipientOrderByRelationAggregateInput
@@ -310,6 +312,7 @@ export type ContactWhereUniqueInput = Prisma.AtLeast<{
   callPermissionUntil?: Prisma.DateTimeNullableFilter<"Contact"> | Date | string | null
   organization?: Prisma.XOR<Prisma.OrganizationScalarRelationFilter, Prisma.OrganizationWhereInput>
   conversations?: Prisma.ConversationListRelationFilter
+  consentRecords?: Prisma.ContactConsentListRelationFilter
   formSubmissions?: Prisma.FormSubmissionListRelationFilter
   payments?: Prisma.PaymentListRelationFilter
   campaignRecipients?: Prisma.CampaignRecipientListRelationFilter
@@ -376,6 +379,7 @@ export type ContactCreateInput = {
   callPermissionUntil?: Date | string | null
   organization: Prisma.OrganizationCreateNestedOneWithoutContactsInput
   conversations?: Prisma.ConversationCreateNestedManyWithoutContactInput
+  consentRecords?: Prisma.ContactConsentCreateNestedManyWithoutContactInput
   formSubmissions?: Prisma.FormSubmissionCreateNestedManyWithoutContactInput
   payments?: Prisma.PaymentCreateNestedManyWithoutContactInput
   campaignRecipients?: Prisma.CampaignRecipientCreateNestedManyWithoutContactInput
@@ -400,6 +404,7 @@ export type ContactUncheckedCreateInput = {
   callPermission?: string | null
   callPermissionUntil?: Date | string | null
   conversations?: Prisma.ConversationUncheckedCreateNestedManyWithoutContactInput
+  consentRecords?: Prisma.ContactConsentUncheckedCreateNestedManyWithoutContactInput
   formSubmissions?: Prisma.FormSubmissionUncheckedCreateNestedManyWithoutContactInput
   payments?: Prisma.PaymentUncheckedCreateNestedManyWithoutContactInput
   campaignRecipients?: Prisma.CampaignRecipientUncheckedCreateNestedManyWithoutContactInput
@@ -424,6 +429,7 @@ export type ContactUpdateInput = {
   callPermissionUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   organization?: Prisma.OrganizationUpdateOneRequiredWithoutContactsNestedInput
   conversations?: Prisma.ConversationUpdateManyWithoutContactNestedInput
+  consentRecords?: Prisma.ContactConsentUpdateManyWithoutContactNestedInput
   formSubmissions?: Prisma.FormSubmissionUpdateManyWithoutContactNestedInput
   payments?: Prisma.PaymentUpdateManyWithoutContactNestedInput
   campaignRecipients?: Prisma.CampaignRecipientUpdateManyWithoutContactNestedInput
@@ -448,6 +454,7 @@ export type ContactUncheckedUpdateInput = {
   callPermission?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   callPermissionUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   conversations?: Prisma.ConversationUncheckedUpdateManyWithoutContactNestedInput
+  consentRecords?: Prisma.ContactConsentUncheckedUpdateManyWithoutContactNestedInput
   formSubmissions?: Prisma.FormSubmissionUncheckedUpdateManyWithoutContactNestedInput
   payments?: Prisma.PaymentUncheckedUpdateManyWithoutContactNestedInput
   campaignRecipients?: Prisma.CampaignRecipientUncheckedUpdateManyWithoutContactNestedInput
@@ -655,6 +662,20 @@ export type ContactUpdateOneRequiredWithoutConversationsNestedInput = {
   update?: Prisma.XOR<Prisma.XOR<Prisma.ContactUpdateToOneWithWhereWithoutConversationsInput, Prisma.ContactUpdateWithoutConversationsInput>, Prisma.ContactUncheckedUpdateWithoutConversationsInput>
 }
 
+export type ContactCreateNestedOneWithoutConsentRecordsInput = {
+  create?: Prisma.XOR<Prisma.ContactCreateWithoutConsentRecordsInput, Prisma.ContactUncheckedCreateWithoutConsentRecordsInput>
+  connectOrCreate?: Prisma.ContactCreateOrConnectWithoutConsentRecordsInput
+  connect?: Prisma.ContactWhereUniqueInput
+}
+
+export type ContactUpdateOneRequiredWithoutConsentRecordsNestedInput = {
+  create?: Prisma.XOR<Prisma.ContactCreateWithoutConsentRecordsInput, Prisma.ContactUncheckedCreateWithoutConsentRecordsInput>
+  connectOrCreate?: Prisma.ContactCreateOrConnectWithoutConsentRecordsInput
+  upsert?: Prisma.ContactUpsertWithoutConsentRecordsInput
+  connect?: Prisma.ContactWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.ContactUpdateToOneWithWhereWithoutConsentRecordsInput, Prisma.ContactUpdateWithoutConsentRecordsInput>, Prisma.ContactUncheckedUpdateWithoutConsentRecordsInput>
+}
+
 export type ContactCreateNestedOneWithoutCampaignRecipientsInput = {
   create?: Prisma.XOR<Prisma.ContactCreateWithoutCampaignRecipientsInput, Prisma.ContactUncheckedCreateWithoutCampaignRecipientsInput>
   connectOrCreate?: Prisma.ContactCreateOrConnectWithoutCampaignRecipientsInput
@@ -733,6 +754,7 @@ export type ContactCreateWithoutOrganizationInput = {
   callPermission?: string | null
   callPermissionUntil?: Date | string | null
   conversations?: Prisma.ConversationCreateNestedManyWithoutContactInput
+  consentRecords?: Prisma.ContactConsentCreateNestedManyWithoutContactInput
   formSubmissions?: Prisma.FormSubmissionCreateNestedManyWithoutContactInput
   payments?: Prisma.PaymentCreateNestedManyWithoutContactInput
   campaignRecipients?: Prisma.CampaignRecipientCreateNestedManyWithoutContactInput
@@ -756,6 +778,7 @@ export type ContactUncheckedCreateWithoutOrganizationInput = {
   callPermission?: string | null
   callPermissionUntil?: Date | string | null
   conversations?: Prisma.ConversationUncheckedCreateNestedManyWithoutContactInput
+  consentRecords?: Prisma.ContactConsentUncheckedCreateNestedManyWithoutContactInput
   formSubmissions?: Prisma.FormSubmissionUncheckedCreateNestedManyWithoutContactInput
   payments?: Prisma.PaymentUncheckedCreateNestedManyWithoutContactInput
   campaignRecipients?: Prisma.CampaignRecipientUncheckedCreateNestedManyWithoutContactInput
@@ -827,6 +850,7 @@ export type ContactCreateWithoutPaymentsInput = {
   callPermissionUntil?: Date | string | null
   organization: Prisma.OrganizationCreateNestedOneWithoutContactsInput
   conversations?: Prisma.ConversationCreateNestedManyWithoutContactInput
+  consentRecords?: Prisma.ContactConsentCreateNestedManyWithoutContactInput
   formSubmissions?: Prisma.FormSubmissionCreateNestedManyWithoutContactInput
   campaignRecipients?: Prisma.CampaignRecipientCreateNestedManyWithoutContactInput
   adReferrals?: Prisma.AdReferralCreateNestedManyWithoutContactInput
@@ -850,6 +874,7 @@ export type ContactUncheckedCreateWithoutPaymentsInput = {
   callPermission?: string | null
   callPermissionUntil?: Date | string | null
   conversations?: Prisma.ConversationUncheckedCreateNestedManyWithoutContactInput
+  consentRecords?: Prisma.ContactConsentUncheckedCreateNestedManyWithoutContactInput
   formSubmissions?: Prisma.FormSubmissionUncheckedCreateNestedManyWithoutContactInput
   campaignRecipients?: Prisma.CampaignRecipientUncheckedCreateNestedManyWithoutContactInput
   adReferrals?: Prisma.AdReferralUncheckedCreateNestedManyWithoutContactInput
@@ -889,6 +914,7 @@ export type ContactUpdateWithoutPaymentsInput = {
   callPermissionUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   organization?: Prisma.OrganizationUpdateOneRequiredWithoutContactsNestedInput
   conversations?: Prisma.ConversationUpdateManyWithoutContactNestedInput
+  consentRecords?: Prisma.ContactConsentUpdateManyWithoutContactNestedInput
   formSubmissions?: Prisma.FormSubmissionUpdateManyWithoutContactNestedInput
   campaignRecipients?: Prisma.CampaignRecipientUpdateManyWithoutContactNestedInput
   adReferrals?: Prisma.AdReferralUpdateManyWithoutContactNestedInput
@@ -912,6 +938,7 @@ export type ContactUncheckedUpdateWithoutPaymentsInput = {
   callPermission?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   callPermissionUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   conversations?: Prisma.ConversationUncheckedUpdateManyWithoutContactNestedInput
+  consentRecords?: Prisma.ContactConsentUncheckedUpdateManyWithoutContactNestedInput
   formSubmissions?: Prisma.FormSubmissionUncheckedUpdateManyWithoutContactNestedInput
   campaignRecipients?: Prisma.CampaignRecipientUncheckedUpdateManyWithoutContactNestedInput
   adReferrals?: Prisma.AdReferralUncheckedUpdateManyWithoutContactNestedInput
@@ -934,6 +961,7 @@ export type ContactCreateWithoutConversationsInput = {
   callPermission?: string | null
   callPermissionUntil?: Date | string | null
   organization: Prisma.OrganizationCreateNestedOneWithoutContactsInput
+  consentRecords?: Prisma.ContactConsentCreateNestedManyWithoutContactInput
   formSubmissions?: Prisma.FormSubmissionCreateNestedManyWithoutContactInput
   payments?: Prisma.PaymentCreateNestedManyWithoutContactInput
   campaignRecipients?: Prisma.CampaignRecipientCreateNestedManyWithoutContactInput
@@ -957,6 +985,7 @@ export type ContactUncheckedCreateWithoutConversationsInput = {
   optedOutAt?: Date | string | null
   callPermission?: string | null
   callPermissionUntil?: Date | string | null
+  consentRecords?: Prisma.ContactConsentUncheckedCreateNestedManyWithoutContactInput
   formSubmissions?: Prisma.FormSubmissionUncheckedCreateNestedManyWithoutContactInput
   payments?: Prisma.PaymentUncheckedCreateNestedManyWithoutContactInput
   campaignRecipients?: Prisma.CampaignRecipientUncheckedCreateNestedManyWithoutContactInput
@@ -996,6 +1025,7 @@ export type ContactUpdateWithoutConversationsInput = {
   callPermission?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   callPermissionUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   organization?: Prisma.OrganizationUpdateOneRequiredWithoutContactsNestedInput
+  consentRecords?: Prisma.ContactConsentUpdateManyWithoutContactNestedInput
   formSubmissions?: Prisma.FormSubmissionUpdateManyWithoutContactNestedInput
   payments?: Prisma.PaymentUpdateManyWithoutContactNestedInput
   campaignRecipients?: Prisma.CampaignRecipientUpdateManyWithoutContactNestedInput
@@ -1019,6 +1049,119 @@ export type ContactUncheckedUpdateWithoutConversationsInput = {
   optedOutAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   callPermission?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   callPermissionUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  consentRecords?: Prisma.ContactConsentUncheckedUpdateManyWithoutContactNestedInput
+  formSubmissions?: Prisma.FormSubmissionUncheckedUpdateManyWithoutContactNestedInput
+  payments?: Prisma.PaymentUncheckedUpdateManyWithoutContactNestedInput
+  campaignRecipients?: Prisma.CampaignRecipientUncheckedUpdateManyWithoutContactNestedInput
+  adReferrals?: Prisma.AdReferralUncheckedUpdateManyWithoutContactNestedInput
+  orders?: Prisma.OrderUncheckedUpdateManyWithoutContactNestedInput
+}
+
+export type ContactCreateWithoutConsentRecordsInput = {
+  id?: string
+  phone: string
+  name?: string | null
+  email?: string | null
+  source?: string | null
+  tags?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  metadata?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  optedIn?: boolean
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  instagramId?: string | null
+  optedOutAt?: Date | string | null
+  callPermission?: string | null
+  callPermissionUntil?: Date | string | null
+  organization: Prisma.OrganizationCreateNestedOneWithoutContactsInput
+  conversations?: Prisma.ConversationCreateNestedManyWithoutContactInput
+  formSubmissions?: Prisma.FormSubmissionCreateNestedManyWithoutContactInput
+  payments?: Prisma.PaymentCreateNestedManyWithoutContactInput
+  campaignRecipients?: Prisma.CampaignRecipientCreateNestedManyWithoutContactInput
+  adReferrals?: Prisma.AdReferralCreateNestedManyWithoutContactInput
+  orders?: Prisma.OrderCreateNestedManyWithoutContactInput
+}
+
+export type ContactUncheckedCreateWithoutConsentRecordsInput = {
+  id?: string
+  organizationId: string
+  phone: string
+  name?: string | null
+  email?: string | null
+  source?: string | null
+  tags?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  metadata?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  optedIn?: boolean
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  instagramId?: string | null
+  optedOutAt?: Date | string | null
+  callPermission?: string | null
+  callPermissionUntil?: Date | string | null
+  conversations?: Prisma.ConversationUncheckedCreateNestedManyWithoutContactInput
+  formSubmissions?: Prisma.FormSubmissionUncheckedCreateNestedManyWithoutContactInput
+  payments?: Prisma.PaymentUncheckedCreateNestedManyWithoutContactInput
+  campaignRecipients?: Prisma.CampaignRecipientUncheckedCreateNestedManyWithoutContactInput
+  adReferrals?: Prisma.AdReferralUncheckedCreateNestedManyWithoutContactInput
+  orders?: Prisma.OrderUncheckedCreateNestedManyWithoutContactInput
+}
+
+export type ContactCreateOrConnectWithoutConsentRecordsInput = {
+  where: Prisma.ContactWhereUniqueInput
+  create: Prisma.XOR<Prisma.ContactCreateWithoutConsentRecordsInput, Prisma.ContactUncheckedCreateWithoutConsentRecordsInput>
+}
+
+export type ContactUpsertWithoutConsentRecordsInput = {
+  update: Prisma.XOR<Prisma.ContactUpdateWithoutConsentRecordsInput, Prisma.ContactUncheckedUpdateWithoutConsentRecordsInput>
+  create: Prisma.XOR<Prisma.ContactCreateWithoutConsentRecordsInput, Prisma.ContactUncheckedCreateWithoutConsentRecordsInput>
+  where?: Prisma.ContactWhereInput
+}
+
+export type ContactUpdateToOneWithWhereWithoutConsentRecordsInput = {
+  where?: Prisma.ContactWhereInput
+  data: Prisma.XOR<Prisma.ContactUpdateWithoutConsentRecordsInput, Prisma.ContactUncheckedUpdateWithoutConsentRecordsInput>
+}
+
+export type ContactUpdateWithoutConsentRecordsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  phone?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  source?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  tags?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  metadata?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  optedIn?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  instagramId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  optedOutAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  callPermission?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  callPermissionUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  organization?: Prisma.OrganizationUpdateOneRequiredWithoutContactsNestedInput
+  conversations?: Prisma.ConversationUpdateManyWithoutContactNestedInput
+  formSubmissions?: Prisma.FormSubmissionUpdateManyWithoutContactNestedInput
+  payments?: Prisma.PaymentUpdateManyWithoutContactNestedInput
+  campaignRecipients?: Prisma.CampaignRecipientUpdateManyWithoutContactNestedInput
+  adReferrals?: Prisma.AdReferralUpdateManyWithoutContactNestedInput
+  orders?: Prisma.OrderUpdateManyWithoutContactNestedInput
+}
+
+export type ContactUncheckedUpdateWithoutConsentRecordsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  organizationId?: Prisma.StringFieldUpdateOperationsInput | string
+  phone?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  source?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  tags?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  metadata?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  optedIn?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  instagramId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  optedOutAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  callPermission?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  callPermissionUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  conversations?: Prisma.ConversationUncheckedUpdateManyWithoutContactNestedInput
   formSubmissions?: Prisma.FormSubmissionUncheckedUpdateManyWithoutContactNestedInput
   payments?: Prisma.PaymentUncheckedUpdateManyWithoutContactNestedInput
   campaignRecipients?: Prisma.CampaignRecipientUncheckedUpdateManyWithoutContactNestedInput
@@ -1043,6 +1186,7 @@ export type ContactCreateWithoutCampaignRecipientsInput = {
   callPermissionUntil?: Date | string | null
   organization: Prisma.OrganizationCreateNestedOneWithoutContactsInput
   conversations?: Prisma.ConversationCreateNestedManyWithoutContactInput
+  consentRecords?: Prisma.ContactConsentCreateNestedManyWithoutContactInput
   formSubmissions?: Prisma.FormSubmissionCreateNestedManyWithoutContactInput
   payments?: Prisma.PaymentCreateNestedManyWithoutContactInput
   adReferrals?: Prisma.AdReferralCreateNestedManyWithoutContactInput
@@ -1066,6 +1210,7 @@ export type ContactUncheckedCreateWithoutCampaignRecipientsInput = {
   callPermission?: string | null
   callPermissionUntil?: Date | string | null
   conversations?: Prisma.ConversationUncheckedCreateNestedManyWithoutContactInput
+  consentRecords?: Prisma.ContactConsentUncheckedCreateNestedManyWithoutContactInput
   formSubmissions?: Prisma.FormSubmissionUncheckedCreateNestedManyWithoutContactInput
   payments?: Prisma.PaymentUncheckedCreateNestedManyWithoutContactInput
   adReferrals?: Prisma.AdReferralUncheckedCreateNestedManyWithoutContactInput
@@ -1105,6 +1250,7 @@ export type ContactUpdateWithoutCampaignRecipientsInput = {
   callPermissionUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   organization?: Prisma.OrganizationUpdateOneRequiredWithoutContactsNestedInput
   conversations?: Prisma.ConversationUpdateManyWithoutContactNestedInput
+  consentRecords?: Prisma.ContactConsentUpdateManyWithoutContactNestedInput
   formSubmissions?: Prisma.FormSubmissionUpdateManyWithoutContactNestedInput
   payments?: Prisma.PaymentUpdateManyWithoutContactNestedInput
   adReferrals?: Prisma.AdReferralUpdateManyWithoutContactNestedInput
@@ -1128,6 +1274,7 @@ export type ContactUncheckedUpdateWithoutCampaignRecipientsInput = {
   callPermission?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   callPermissionUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   conversations?: Prisma.ConversationUncheckedUpdateManyWithoutContactNestedInput
+  consentRecords?: Prisma.ContactConsentUncheckedUpdateManyWithoutContactNestedInput
   formSubmissions?: Prisma.FormSubmissionUncheckedUpdateManyWithoutContactNestedInput
   payments?: Prisma.PaymentUncheckedUpdateManyWithoutContactNestedInput
   adReferrals?: Prisma.AdReferralUncheckedUpdateManyWithoutContactNestedInput
@@ -1151,6 +1298,7 @@ export type ContactCreateWithoutFormSubmissionsInput = {
   callPermissionUntil?: Date | string | null
   organization: Prisma.OrganizationCreateNestedOneWithoutContactsInput
   conversations?: Prisma.ConversationCreateNestedManyWithoutContactInput
+  consentRecords?: Prisma.ContactConsentCreateNestedManyWithoutContactInput
   payments?: Prisma.PaymentCreateNestedManyWithoutContactInput
   campaignRecipients?: Prisma.CampaignRecipientCreateNestedManyWithoutContactInput
   adReferrals?: Prisma.AdReferralCreateNestedManyWithoutContactInput
@@ -1174,6 +1322,7 @@ export type ContactUncheckedCreateWithoutFormSubmissionsInput = {
   callPermission?: string | null
   callPermissionUntil?: Date | string | null
   conversations?: Prisma.ConversationUncheckedCreateNestedManyWithoutContactInput
+  consentRecords?: Prisma.ContactConsentUncheckedCreateNestedManyWithoutContactInput
   payments?: Prisma.PaymentUncheckedCreateNestedManyWithoutContactInput
   campaignRecipients?: Prisma.CampaignRecipientUncheckedCreateNestedManyWithoutContactInput
   adReferrals?: Prisma.AdReferralUncheckedCreateNestedManyWithoutContactInput
@@ -1213,6 +1362,7 @@ export type ContactUpdateWithoutFormSubmissionsInput = {
   callPermissionUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   organization?: Prisma.OrganizationUpdateOneRequiredWithoutContactsNestedInput
   conversations?: Prisma.ConversationUpdateManyWithoutContactNestedInput
+  consentRecords?: Prisma.ContactConsentUpdateManyWithoutContactNestedInput
   payments?: Prisma.PaymentUpdateManyWithoutContactNestedInput
   campaignRecipients?: Prisma.CampaignRecipientUpdateManyWithoutContactNestedInput
   adReferrals?: Prisma.AdReferralUpdateManyWithoutContactNestedInput
@@ -1236,6 +1386,7 @@ export type ContactUncheckedUpdateWithoutFormSubmissionsInput = {
   callPermission?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   callPermissionUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   conversations?: Prisma.ConversationUncheckedUpdateManyWithoutContactNestedInput
+  consentRecords?: Prisma.ContactConsentUncheckedUpdateManyWithoutContactNestedInput
   payments?: Prisma.PaymentUncheckedUpdateManyWithoutContactNestedInput
   campaignRecipients?: Prisma.CampaignRecipientUncheckedUpdateManyWithoutContactNestedInput
   adReferrals?: Prisma.AdReferralUncheckedUpdateManyWithoutContactNestedInput
@@ -1259,6 +1410,7 @@ export type ContactCreateWithoutAdReferralsInput = {
   callPermissionUntil?: Date | string | null
   organization: Prisma.OrganizationCreateNestedOneWithoutContactsInput
   conversations?: Prisma.ConversationCreateNestedManyWithoutContactInput
+  consentRecords?: Prisma.ContactConsentCreateNestedManyWithoutContactInput
   formSubmissions?: Prisma.FormSubmissionCreateNestedManyWithoutContactInput
   payments?: Prisma.PaymentCreateNestedManyWithoutContactInput
   campaignRecipients?: Prisma.CampaignRecipientCreateNestedManyWithoutContactInput
@@ -1282,6 +1434,7 @@ export type ContactUncheckedCreateWithoutAdReferralsInput = {
   callPermission?: string | null
   callPermissionUntil?: Date | string | null
   conversations?: Prisma.ConversationUncheckedCreateNestedManyWithoutContactInput
+  consentRecords?: Prisma.ContactConsentUncheckedCreateNestedManyWithoutContactInput
   formSubmissions?: Prisma.FormSubmissionUncheckedCreateNestedManyWithoutContactInput
   payments?: Prisma.PaymentUncheckedCreateNestedManyWithoutContactInput
   campaignRecipients?: Prisma.CampaignRecipientUncheckedCreateNestedManyWithoutContactInput
@@ -1321,6 +1474,7 @@ export type ContactUpdateWithoutAdReferralsInput = {
   callPermissionUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   organization?: Prisma.OrganizationUpdateOneRequiredWithoutContactsNestedInput
   conversations?: Prisma.ConversationUpdateManyWithoutContactNestedInput
+  consentRecords?: Prisma.ContactConsentUpdateManyWithoutContactNestedInput
   formSubmissions?: Prisma.FormSubmissionUpdateManyWithoutContactNestedInput
   payments?: Prisma.PaymentUpdateManyWithoutContactNestedInput
   campaignRecipients?: Prisma.CampaignRecipientUpdateManyWithoutContactNestedInput
@@ -1344,6 +1498,7 @@ export type ContactUncheckedUpdateWithoutAdReferralsInput = {
   callPermission?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   callPermissionUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   conversations?: Prisma.ConversationUncheckedUpdateManyWithoutContactNestedInput
+  consentRecords?: Prisma.ContactConsentUncheckedUpdateManyWithoutContactNestedInput
   formSubmissions?: Prisma.FormSubmissionUncheckedUpdateManyWithoutContactNestedInput
   payments?: Prisma.PaymentUncheckedUpdateManyWithoutContactNestedInput
   campaignRecipients?: Prisma.CampaignRecipientUncheckedUpdateManyWithoutContactNestedInput
@@ -1367,6 +1522,7 @@ export type ContactCreateWithoutOrdersInput = {
   callPermissionUntil?: Date | string | null
   organization: Prisma.OrganizationCreateNestedOneWithoutContactsInput
   conversations?: Prisma.ConversationCreateNestedManyWithoutContactInput
+  consentRecords?: Prisma.ContactConsentCreateNestedManyWithoutContactInput
   formSubmissions?: Prisma.FormSubmissionCreateNestedManyWithoutContactInput
   payments?: Prisma.PaymentCreateNestedManyWithoutContactInput
   campaignRecipients?: Prisma.CampaignRecipientCreateNestedManyWithoutContactInput
@@ -1390,6 +1546,7 @@ export type ContactUncheckedCreateWithoutOrdersInput = {
   callPermission?: string | null
   callPermissionUntil?: Date | string | null
   conversations?: Prisma.ConversationUncheckedCreateNestedManyWithoutContactInput
+  consentRecords?: Prisma.ContactConsentUncheckedCreateNestedManyWithoutContactInput
   formSubmissions?: Prisma.FormSubmissionUncheckedCreateNestedManyWithoutContactInput
   payments?: Prisma.PaymentUncheckedCreateNestedManyWithoutContactInput
   campaignRecipients?: Prisma.CampaignRecipientUncheckedCreateNestedManyWithoutContactInput
@@ -1429,6 +1586,7 @@ export type ContactUpdateWithoutOrdersInput = {
   callPermissionUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   organization?: Prisma.OrganizationUpdateOneRequiredWithoutContactsNestedInput
   conversations?: Prisma.ConversationUpdateManyWithoutContactNestedInput
+  consentRecords?: Prisma.ContactConsentUpdateManyWithoutContactNestedInput
   formSubmissions?: Prisma.FormSubmissionUpdateManyWithoutContactNestedInput
   payments?: Prisma.PaymentUpdateManyWithoutContactNestedInput
   campaignRecipients?: Prisma.CampaignRecipientUpdateManyWithoutContactNestedInput
@@ -1452,6 +1610,7 @@ export type ContactUncheckedUpdateWithoutOrdersInput = {
   callPermission?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   callPermissionUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   conversations?: Prisma.ConversationUncheckedUpdateManyWithoutContactNestedInput
+  consentRecords?: Prisma.ContactConsentUncheckedUpdateManyWithoutContactNestedInput
   formSubmissions?: Prisma.FormSubmissionUncheckedUpdateManyWithoutContactNestedInput
   payments?: Prisma.PaymentUncheckedUpdateManyWithoutContactNestedInput
   campaignRecipients?: Prisma.CampaignRecipientUncheckedUpdateManyWithoutContactNestedInput
@@ -1491,6 +1650,7 @@ export type ContactUpdateWithoutOrganizationInput = {
   callPermission?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   callPermissionUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   conversations?: Prisma.ConversationUpdateManyWithoutContactNestedInput
+  consentRecords?: Prisma.ContactConsentUpdateManyWithoutContactNestedInput
   formSubmissions?: Prisma.FormSubmissionUpdateManyWithoutContactNestedInput
   payments?: Prisma.PaymentUpdateManyWithoutContactNestedInput
   campaignRecipients?: Prisma.CampaignRecipientUpdateManyWithoutContactNestedInput
@@ -1514,6 +1674,7 @@ export type ContactUncheckedUpdateWithoutOrganizationInput = {
   callPermission?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   callPermissionUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   conversations?: Prisma.ConversationUncheckedUpdateManyWithoutContactNestedInput
+  consentRecords?: Prisma.ContactConsentUncheckedUpdateManyWithoutContactNestedInput
   formSubmissions?: Prisma.FormSubmissionUncheckedUpdateManyWithoutContactNestedInput
   payments?: Prisma.PaymentUncheckedUpdateManyWithoutContactNestedInput
   campaignRecipients?: Prisma.CampaignRecipientUncheckedUpdateManyWithoutContactNestedInput
@@ -1545,6 +1706,7 @@ export type ContactUncheckedUpdateManyWithoutOrganizationInput = {
 
 export type ContactCountOutputType = {
   conversations: number
+  consentRecords: number
   formSubmissions: number
   payments: number
   campaignRecipients: number
@@ -1554,6 +1716,7 @@ export type ContactCountOutputType = {
 
 export type ContactCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   conversations?: boolean | ContactCountOutputTypeCountConversationsArgs
+  consentRecords?: boolean | ContactCountOutputTypeCountConsentRecordsArgs
   formSubmissions?: boolean | ContactCountOutputTypeCountFormSubmissionsArgs
   payments?: boolean | ContactCountOutputTypeCountPaymentsArgs
   campaignRecipients?: boolean | ContactCountOutputTypeCountCampaignRecipientsArgs
@@ -1576,6 +1739,13 @@ export type ContactCountOutputTypeDefaultArgs<ExtArgs extends runtime.Types.Exte
  */
 export type ContactCountOutputTypeCountConversationsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   where?: Prisma.ConversationWhereInput
+}
+
+/**
+ * ContactCountOutputType without action
+ */
+export type ContactCountOutputTypeCountConsentRecordsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.ContactConsentWhereInput
 }
 
 /**
@@ -1632,6 +1802,7 @@ export type ContactSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs 
   callPermissionUntil?: boolean
   organization?: boolean | Prisma.OrganizationDefaultArgs<ExtArgs>
   conversations?: boolean | Prisma.Contact$conversationsArgs<ExtArgs>
+  consentRecords?: boolean | Prisma.Contact$consentRecordsArgs<ExtArgs>
   formSubmissions?: boolean | Prisma.Contact$formSubmissionsArgs<ExtArgs>
   payments?: boolean | Prisma.Contact$paymentsArgs<ExtArgs>
   campaignRecipients?: boolean | Prisma.Contact$campaignRecipientsArgs<ExtArgs>
@@ -1700,6 +1871,7 @@ export type ContactOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = 
 export type ContactInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   organization?: boolean | Prisma.OrganizationDefaultArgs<ExtArgs>
   conversations?: boolean | Prisma.Contact$conversationsArgs<ExtArgs>
+  consentRecords?: boolean | Prisma.Contact$consentRecordsArgs<ExtArgs>
   formSubmissions?: boolean | Prisma.Contact$formSubmissionsArgs<ExtArgs>
   payments?: boolean | Prisma.Contact$paymentsArgs<ExtArgs>
   campaignRecipients?: boolean | Prisma.Contact$campaignRecipientsArgs<ExtArgs>
@@ -1719,6 +1891,7 @@ export type $ContactPayload<ExtArgs extends runtime.Types.Extensions.InternalArg
   objects: {
     organization: Prisma.$OrganizationPayload<ExtArgs>
     conversations: Prisma.$ConversationPayload<ExtArgs>[]
+    consentRecords: Prisma.$ContactConsentPayload<ExtArgs>[]
     formSubmissions: Prisma.$FormSubmissionPayload<ExtArgs>[]
     payments: Prisma.$PaymentPayload<ExtArgs>[]
     campaignRecipients: Prisma.$CampaignRecipientPayload<ExtArgs>[]
@@ -2137,6 +2310,7 @@ export interface Prisma__ContactClient<T, Null = never, ExtArgs extends runtime.
   readonly [Symbol.toStringTag]: "PrismaPromise"
   organization<T extends Prisma.OrganizationDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.OrganizationDefaultArgs<ExtArgs>>): Prisma.Prisma__OrganizationClient<runtime.Types.Result.GetResult<Prisma.$OrganizationPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
   conversations<T extends Prisma.Contact$conversationsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Contact$conversationsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$ConversationPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  consentRecords<T extends Prisma.Contact$consentRecordsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Contact$consentRecordsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$ContactConsentPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   formSubmissions<T extends Prisma.Contact$formSubmissionsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Contact$formSubmissionsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$FormSubmissionPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   payments<T extends Prisma.Contact$paymentsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Contact$paymentsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$PaymentPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   campaignRecipients<T extends Prisma.Contact$campaignRecipientsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Contact$campaignRecipientsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$CampaignRecipientPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
@@ -2608,6 +2782,30 @@ export type Contact$conversationsArgs<ExtArgs extends runtime.Types.Extensions.I
   take?: number
   skip?: number
   distinct?: Prisma.ConversationScalarFieldEnum | Prisma.ConversationScalarFieldEnum[]
+}
+
+/**
+ * Contact.consentRecords
+ */
+export type Contact$consentRecordsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the ContactConsent
+   */
+  select?: Prisma.ContactConsentSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the ContactConsent
+   */
+  omit?: Prisma.ContactConsentOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.ContactConsentInclude<ExtArgs> | null
+  where?: Prisma.ContactConsentWhereInput
+  orderBy?: Prisma.ContactConsentOrderByWithRelationInput | Prisma.ContactConsentOrderByWithRelationInput[]
+  cursor?: Prisma.ContactConsentWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.ContactConsentScalarFieldEnum | Prisma.ContactConsentScalarFieldEnum[]
 }
 
 /**

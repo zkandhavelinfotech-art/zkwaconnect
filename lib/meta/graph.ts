@@ -1,5 +1,5 @@
 // Read per call: the admin Meta setup form can change it while the server runs.
-export const graphVersion = () => process.env.META_GRAPH_API_VERSION || "v25.0"
+export const graphVersion = () => process.env.META_GRAPH_API_VERSION || "v27.0"
 
 // Keeps Meta's error code so callers can tell temporary failures (rate limits, outages) from permanent ones.
 export class MetaApiError extends Error {

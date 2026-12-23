@@ -21,6 +21,7 @@ type Message = {
 }
 type QuickReply = {id:string;shortcut:string;content:string}
 type AdReferral = {sourceType:string;sourceId:string|null;sourceUrl:string|null;headline:string|null;body:string|null;createdAt:string}
+type AssignmentHistory = {id:string;fromName:string;toName:string;changedByName:string;reason:string;createdAt:string}
 type AccessIssue = {title:string;action:string;code:number|null;subcode:number|null;retryable:boolean}
 type Detail = {
   conversation:{
@@ -30,8 +31,8 @@ type Detail = {
     messages:Message[]
   }
   windowOpen:boolean; windowEndsAt:string|null; responseMetric?:{inboundAt:string|null;responseAt:string|null;waitingMs:number|null}
-  templates:{id:string;name:string;language:string;content:string|null;components?:any;mediaAssets?:any}[]
-  quickReplies:QuickReply[]; adReferral:AdReferral|null
+  templates:{id:string;wabaId:string;name:string;language:string;content:string|null;components?:any;mediaAssets?:any}[]
+  quickReplies:QuickReply[]; adReferral:AdReferral|null; assignmentHistory:AssignmentHistory[]
 }
 
 const STATUS_STYLE:Record<Status,{bg:string;border:string;color:string}> = {
@@ -92,8 +93,8 @@ export default function InboxPage() {
   const [drawerOpen,setDrawerOpen] = useState<{custom:boolean;general:boolean;payment:boolean}>({custom:true,general:true,payment:false})
   const [businessHours,setBusinessHours] = useState<{openNow:boolean;summary:string;nextOpenTime:string}|null>(null)
   const [selectedPhoneId,setSelectedPhoneId] = useState<string>("ALL")
-  const [phoneNumbers,setPhoneNumbers] = useState<{id:string;phoneNumber:string;displayName:string|null;status?:string}[]>([])
-  const [availableTemplates,setAvailableTemplates] = useState<{id:string;name:string;language:string;content:string|null;components?:any;mediaAssets?:any}[]>([])
+  const [phoneNumbers,setPhoneNumbers] = useState<{id:string;phoneNumber:string;displayName:string|null;status?:string;wabaId:string}[]>([])
+  const [availableTemplates,setAvailableTemplates] = useState<{id:string;wabaId:string;name:string;language:string;content:string|null;components?:any;mediaAssets?:any}[]>([])
   const [newChatOpen,setNewChatOpen] = useState(false)
   const [contactPickerQuery,setContactPickerQuery] = useState("")
   const [contactPickerResults,setContactPickerResults] = useState<{id:string;name:string|null;phone:string;optedIn:boolean}[]>([])
@@ -124,7 +125,6 @@ export default function InboxPage() {
   const [loadingList,setLoadingList] = useState(true)
   const [sending,setSending] = useState(false)
   const [retryingId,setRetryingId] = useState<string|null>(null)
-  const [forceDirectOutbound,setForceDirectOutbound] = useState(false)
   const [error,setError] = useState("")
   const [mode,setMode] = useState<"reply"|"note">("reply")
   const [file,setFile] = useState<File|null>(null)
@@ -231,7 +231,7 @@ export default function InboxPage() {
     const response = await fetch("/api/inbox",{method:"PATCH",headers:{"Content-Type":"application/json"},body:JSON.stringify({conversationId:selectedId,...data})})
     const body = await response.json()
     if(!response.ok){
-      if(data.claim) await Promise.all([loadList(),loadDetail(selectedId)]).catch(()=>{})
+      if(response.status===409||data.claim) await Promise.all([loadList(),loadDetail(selectedId)]).catch(()=>{})
       setError(body.error||"Update failed.");return
     }
     await Promise.all([loadList(),loadDetail(selectedId)]).catch(reason=>setError(reason.message))
@@ -249,6 +249,8 @@ export default function InboxPage() {
       const body = await response.json()
       if(!response.ok){
         if(body.resolution) setAccessIssue(body.resolution)
+        if(response.status===409&&/assigned to another|another teammate claimed|conversation changed while/i.test(body.error||""))
+          await Promise.all([loadList(),loadDetail(selectedId)]).catch(()=>{})
         throw new Error(body.error||"Message could not be sent.")
       }
       await loadDetail(selectedId)
@@ -264,10 +266,9 @@ export default function InboxPage() {
     const value = text.trim()
     if(file)return sendFile()
     if(!value)return
-    const isClosed = detail && !detail.windowOpen
     const payload = mode==="note"
       ? { note:value }
-      : { text:value, ...(isClosed || forceDirectOutbound ? { forceSend:true } : {}) }
+      : { text:value }
     if(await send(payload)) setText("")
   }
 
@@ -284,6 +285,8 @@ export default function InboxPage() {
       const body = await response.json()
       if (!response.ok) {
         if(body.resolution) setAccessIssue(body.resolution)
+        if(response.status===409&&/assigned to another|another teammate claimed|conversation changed while/i.test(body.error||""))
+          await loadList().catch(()=>{})
         throw new Error(body.error || "Retry failed.")
       }
       await loadDetail(selectedId)
@@ -303,7 +306,11 @@ export default function InboxPage() {
       form.append("conversationId",selectedId);form.append("file",file);form.append("caption",text.trim())
       const response = await fetch("/api/inbox",{method:"POST",body:form})
       const body = await response.json()
-      if(!response.ok)throw new Error(body.error||"File could not be sent.")
+      if(!response.ok){
+        if(response.status===409&&/assigned to another|another teammate claimed|conversation changed while/i.test(body.error||""))
+          await Promise.all([loadList(),loadDetail(selectedId)]).catch(()=>{})
+        throw new Error(body.error||"File could not be sent.")
+      }
       setFile(null);setText("");if(fileRef.current)fileRef.current.value=""
       await loadDetail(selectedId)
     }catch(reason){setError(reason instanceof Error?reason.message:"File could not be sent.")}
@@ -327,7 +334,16 @@ export default function InboxPage() {
     setText(item.content.replace(/\{\{\s*name\s*\}\}/gi,name));setQuickOpen(false)
   }
 
-  const templatesList = detail?.templates?.length ? detail.templates : availableTemplates
+  const templatesList = detail ? detail.templates : availableTemplates
+  const welcomeTemplate = templatesList.find(item => /welcome|greeting|hello/i.test(item.name))
+  useEffect(() => {
+    if (!detail || detail.windowOpen || templateId || !templatesList.length) return
+    // Use an already Meta-approved welcome template as the re-engagement default.
+    // The server only returns approved templates here; never fabricate approval locally.
+    setTemplateId((welcomeTemplate || templatesList[0]).id)
+  }, [detail?.conversation.id, detail?.windowOpen, templateId, templatesList, welcomeTemplate])
+  const selectedNewChatWabaId = phoneNumbers.find(phone => phone.id === newChatPhoneId)?.wabaId
+  const newChatTemplates = availableTemplates.filter(template => template.wabaId === selectedNewChatWabaId)
   const template = templatesList.find(item=>item.id===templateId)
   const templateVars = [...new Set([...(template?.content||"").matchAll(/\{\{(\d+)\}\}/g)].map(match=>Number(match[1])))].sort((a,b)=>a-b)
   const headerComponent = ((template?.components as any[]) || []).find(
@@ -622,6 +638,16 @@ export default function InboxPage() {
             </div>
           </div>
 
+          {detail.assignmentHistory?.length>0&&<details style={{padding:"0 14px 8px",fontSize:11,color:"#475569"}}>
+            <summary style={{cursor:"pointer",fontWeight:700}}>Assignment history ({detail.assignmentHistory.length})</summary>
+            <div style={{display:"grid",gap:4,padding:"7px 4px 2px"}}>
+              {detail.assignmentHistory.map(item=><div key={item.id} style={{display:"flex",gap:6,flexWrap:"wrap",alignItems:"baseline"}}>
+                <strong>{item.fromName} → {item.toName}</strong><span>by {item.changedByName}</span>
+                <span style={{color:"#94a3b8"}}>{item.reason.toLowerCase().replaceAll("_"," ")} · {format.date(item.createdAt,{dateStyle:"medium",timeStyle:"short"})}</span>
+              </div>)}
+            </div>
+          </details>}
+
           <div style={{flex:1,overflowY:"auto",padding:16,display:"flex",flexDirection:"column",gap:6}}>
             {conversation.messages.map((message,index)=>{
               const at = message.sentAt||message.createdAt
@@ -733,7 +759,7 @@ export default function InboxPage() {
                 </button>
               )}
             </div>
-            {mode==="reply"&&!detail.windowOpen&&!forceDirectOutbound?(
+            {mode==="reply"&&!detail.windowOpen?(
               <div style={{background:"#fffbeb",border:"1.5px solid #f59e0b",borderRadius:10,padding:14,marginBottom:6,maxHeight:"50vh",overflowY:"auto"}}>
                 <div style={{display:"flex",justifyContent:"space-between",alignItems:"flex-start",gap:10,flexWrap:"wrap",marginBottom:10}}>
                   <div>
@@ -744,19 +770,11 @@ export default function InboxPage() {
                       Customer has not messaged your WhatsApp number in the past 24 hours. Free-form text and attachments are blocked by Meta Cloud API. <strong>Select an approved Template below to re-open the conversation:</strong>
                     </div>
                   </div>
-                  <button
-                    type="button"
-                    onClick={()=>setForceDirectOutbound(true)}
-                    style={{background:"#fff",border:"1px solid #d97706",borderRadius:6,padding:"3px 8px",fontSize:10,color:"#92400e",fontWeight:700,cursor:"pointer"}}
-                    title="Attempt sending plain text anyway (Meta may reject with #131047)"
-                  >
-                    ⚡ Force Plain Text (Advanced)
-                  </button>
                 </div>
 
                 <div style={{background:"#fff",border:"1px solid #fed7aa",borderRadius:8,padding:12}}>
                   <label style={{display:"block",fontSize:11,fontWeight:700,color:"#475569",marginBottom:6}}>
-                    Approved WhatsApp Template ({templatesList.length} available):
+                    Approved WhatsApp Template ({templatesList.length} available){welcomeTemplate && templateId === welcomeTemplate.id ? " · Welcome selected by default" : ""}:
                   </label>
                   <select
                     aria-label="Approved Template"
@@ -854,17 +872,12 @@ export default function InboxPage() {
                     </div>
                   ):(
                     <div style={{fontSize:12,color:"#64748b",fontStyle:"italic"}}>
-                      Choose an approved template above to preview variables and dispatch.
+                      {templatesList.length
+                        ? "Choose an approved template above to preview variables and dispatch."
+                        : <>No approved template is available for this number yet. <a href="/app/templates" style={{color:"#075e54",fontWeight:700}}>Create or sync a welcome template</a>, then wait for Meta approval.</>}
                     </div>
                   )}
                 </div>
-              </div>
-            ):mode==="reply"&&forceDirectOutbound&&!detail.windowOpen?(
-              <div style={{background:"#fef2f2",border:"1px solid #fecaca",borderRadius:8,padding:"8px 12px",marginBottom:8,display:"flex",justifyContent:"space-between",alignItems:"center",fontSize:12,color:"#991b1b"}}>
-                <span>⚡ <strong>Force Plain Text Active:</strong> Bypassing 24h Guard. If recipient has not messaged, Meta will reject with #131047.</span>
-                <button type="button" onClick={()=>setForceDirectOutbound(false)} style={{background:"#075e54",color:"#fff",border:0,borderRadius:6,padding:"4px 8px",fontSize:11,fontWeight:700,cursor:"pointer"}}>
-                  Restore Template Guard
-                </button>
               </div>
             ):null}
             {mode==="reply"&&showTemplates&&detail.windowOpen?<div>
@@ -934,7 +947,7 @@ export default function InboxPage() {
                   style={{border:0,borderRadius:8,padding:"9px 16px",background:"#075e54",color:"#fff",fontSize:13,fontWeight:700,cursor:"pointer"}}>
                   {sending?"Sending…":"Send template"}</button>
               </>}
-            </div>:(mode==="note"||detail.windowOpen||forceDirectOutbound)?<div style={{position:"relative"}}>
+            </div>:(mode==="note"||detail.windowOpen)?<div style={{position:"relative"}}>
               {mode==="reply"&&quickMatches.length>0&&(slash!==null||quickOpen)&&<div role="listbox" aria-label="Quick replies" style={{position:"absolute",bottom:"100%",left:0,right:0,marginBottom:6,
                 background:"#fff",border:"1px solid #e2e8f0",borderRadius:10,boxShadow:"0 8px 24px rgba(15,23,42,.12)",maxHeight:240,overflowY:"auto",zIndex:5}}>
                 {quickMatches.map(item=><button key={item.id} role="option" aria-selected={false} onClick={()=>useQuickReply(item)} style={{display:"block",width:"100%",textAlign:"left",border:0,
@@ -1139,7 +1152,13 @@ export default function InboxPage() {
                 </label>
                 <select
                   value={newChatPhoneId}
-                  onChange={e=>setNewChatPhoneId(e.target.value)}
+                  onChange={e=>{
+                    const nextPhoneId = e.target.value
+                    const nextWabaId = phoneNumbers.find(phone => phone.id === nextPhoneId)?.wabaId
+                    setNewChatPhoneId(nextPhoneId)
+                    setNewChatTemplateId(availableTemplates.find(template => template.wabaId === nextWabaId)?.id || "")
+                    setNewChatTemplateParams([])
+                  }}
                   style={{width:"100%",boxSizing:"border-box",border:"1px solid #cbd5e1",borderRadius:8,padding:"9px 11px",fontSize:13,background:"#fff"}}
                 >
                   {phoneNumbers.map(p=>(
@@ -1189,7 +1208,7 @@ export default function InboxPage() {
                   required
                   value={newChatPhone}
                   onChange={e=>setNewChatPhone(e.target.value)}
-                  placeholder="e.g. 917795783535 or +91 77957 83535"
+                  placeholder="e.g. +1 555 123 4567"
                   style={{width:"100%",boxSizing:"border-box",border:"1px solid #cbd5e1",borderRadius:8,padding:"9px 11px",fontSize:13}}
                 />
               </div>
@@ -1214,8 +1233,8 @@ export default function InboxPage() {
                     onChange={e=>{
                       const next = e.target.checked
                       setNewChatWithTemplate(next)
-                      if(next && availableTemplates.length && !newChatTemplateId){
-                        setNewChatTemplateId(availableTemplates[0].id)
+                      if(next && newChatTemplates.length && !newChatTemplateId){
+                        setNewChatTemplateId(newChatTemplates[0].id)
                       }
                     }}
                   />
@@ -1228,7 +1247,7 @@ export default function InboxPage() {
                 {newChatWithTemplate && (
                   <div style={{marginTop:10}}>
                     <label style={{display:"block",fontSize:11,fontWeight:700,color:"#334155",marginBottom:4}}>
-                      Select Approved Template ({availableTemplates.length} available):
+                      Select Approved Template ({newChatTemplates.length} available):
                     </label>
                     <select
                       value={newChatTemplateId}
@@ -1238,13 +1257,13 @@ export default function InboxPage() {
                       }}
                       style={{width:"100%",boxSizing:"border-box",border:"1px solid #cbd5e1",borderRadius:6,padding:"7px 9px",fontSize:12,marginBottom:8}}
                     >
-                      {availableTemplates.map(t=>(
+                      {newChatTemplates.map(t=>(
                         <option key={t.id} value={t.id}>{t.name} ({t.language})</option>
                       ))}
                     </select>
 
                     {(() => {
-                      const sel = availableTemplates.find(t=>t.id===newChatTemplateId)
+                      const sel = newChatTemplates.find(t=>t.id===newChatTemplateId)
                       if (!sel) return null
                       const vars = [...new Set([...(sel.content||"").matchAll(/\{\{(\d+)\}\}/g)].map(m=>Number(m[1])))].sort((a,b)=>a-b)
                       const selHeader = ((sel.components as any[]) || []).find((c: any) => c.type?.toUpperCase() === "HEADER" && ["IMAGE", "VIDEO", "DOCUMENT"].includes(c.format?.toUpperCase()))

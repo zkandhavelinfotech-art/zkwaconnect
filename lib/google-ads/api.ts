@@ -97,6 +97,8 @@ export async function getGoogleAdsInsight(organizationId: string, customer: stri
   const query = `SELECT customer.currency_code, metrics.cost_micros, metrics.impressions, metrics.clicks, metrics.conversions, metrics.conversions_value FROM customer WHERE segments.date DURING ${period}`
   type Batch = { results?: Array<{ customer?: { currencyCode?: string }; metrics?: { costMicros?: string; impressions?: string; clicks?: string; conversions?: string; conversionsValue?: string } }> }
   const batches = await googleAdsRequest<Batch[]>(accessToken, customer, query, loginId)
+  // This timestamp records a successful report data pull, not an OAuth/account-access check.
+  await prisma.googleAdsConnection.updateMany({ where: { organizationId, status: "CONNECTED" }, data: { lastSuccessfulSyncAt: new Date() } })
   const row = Array.isArray(batches) ? batches.flatMap(batch => batch.results || [])[0] : undefined
   const metric = row?.metrics
   return {

@@ -297,7 +297,7 @@ export async function saveFlowToStore(organizationId: string, flow: NativeFlowDe
 export async function getOrganizationFlows(organizationId: string): Promise<NativeFlowDefinition[]> {
   const key = `whatsapp_native_flows_${organizationId}`
   const organization = await prisma.organization.findUnique({ where: { id: organizationId }, select: { slug: true, name: true } })
-  const isSmeramWorkspace = organization?.slug === "smeram-industries" || organization?.name.toLowerCase().includes("smeram") === true
+  const isSmeramWorkspace = organization?.slug === "smeram-industries"
   const existing = await prisma.platformSetting.findUnique({ where: { key } }).catch(() => null)
   let list: NativeFlowDefinition[] = []
   if (existing?.value) {

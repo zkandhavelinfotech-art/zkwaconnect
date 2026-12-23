@@ -108,10 +108,30 @@ export type Contact = Prisma.ContactModel
  */
 export type Conversation = Prisma.ConversationModel
 /**
+ * Model ConversationAssignment
+ * 
+ */
+export type ConversationAssignment = Prisma.ConversationAssignmentModel
+/**
  * Model Message
  * 
  */
 export type Message = Prisma.MessageModel
+/**
+ * Model MessageJob
+ * 
+ */
+export type MessageJob = Prisma.MessageJobModel
+/**
+ * Model ContactConsent
+ * 
+ */
+export type ContactConsent = Prisma.ContactConsentModel
+/**
+ * Model MessagingUsageEvent
+ * 
+ */
+export type MessagingUsageEvent = Prisma.MessagingUsageEventModel
 /**
  * Model Campaign
  * 

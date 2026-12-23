@@ -21,31 +21,9 @@ export async function GET(request: Request) {
   try {
     const { organizationId } = await requireMember()
     const url = new URL(request.url)
-    try {
-      const { token, catalog } = await context(organizationId, url.searchParams.get("waba"))
-      const page = await listProducts(catalog.id, token, url.searchParams.get("q") || "", url.searchParams.get("after") || "")
-      return NextResponse.json({ catalog, ...page })
-    } catch (metaErr) {
-      // An organization may cache its own catalog for temporary Meta outages.
-      const synced = await prisma.platformSetting.findUnique({
-        where: { key: `commerce_catalog_${organizationId}` }
-      })
-      const products: any[] = synced?.value
-        ? (typeof synced.value === "string" ? JSON.parse(synced.value) : synced.value)
-        : []
-
-      const query = (url.searchParams.get("q") || "").toLowerCase().trim()
-      const filtered = query
-        ? products.filter(p => (p.name || "").toLowerCase().includes(query) || (p.retailer_id || "").toLowerCase().includes(query))
-        : products
-
-      return NextResponse.json({
-        catalog: null,
-        products: filtered,
-        data: filtered,
-        fallback: true
-      })
-    }
+    const { token, catalog } = await context(organizationId, url.searchParams.get("waba"))
+    const page = await listProducts(catalog.id, token, url.searchParams.get("q") || "", url.searchParams.get("after") || "")
+    return NextResponse.json({ catalog, ...page, source: "meta_live" })
   } catch (error) { return fail(error) }
 }
 

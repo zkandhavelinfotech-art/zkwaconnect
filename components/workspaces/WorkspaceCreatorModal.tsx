@@ -119,7 +119,7 @@ export function WorkspaceCreatorModal({
               maxLength={100}
               value={name}
               onChange={e => setName(e.target.value)}
-              placeholder="e.g. Acme Retail or Recruitment Training Academy"
+              placeholder="e.g. Acme Retail or Northstar Services"
               style={{
                 width: "100%",
                 boxSizing: "border-box",

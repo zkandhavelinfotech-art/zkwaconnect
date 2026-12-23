@@ -1,9 +1,9 @@
 "use client"
 import { useEffect,useState } from "react"
 import Link from "next/link"
-import { FLOW_PRESETS } from "@/lib/flows/presets"
 import { IceBreakers } from "@/components/flows/IceBreakers"
 import type { FlowGraph } from "@/lib/flows/types"
+import type { FlowPreset } from "@/lib/flows/presets"
 
 type Workflow={id:string;name:string;triggerType:string;triggerValue:string;replyText:string;handoffToHuman:boolean;status:string;priority:number;createdAt:string;updatedAt:string;flow:FlowGraph|null}
 const fieldStyle:React.CSSProperties={width:"100%",boxSizing:"border-box",minHeight:40,padding:"8px 10px",
@@ -13,6 +13,7 @@ const actionStyle:React.CSSProperties={border:"1px solid #e2e8f0",borderRadius:4
 
 export default function AutomationPage() {
   const [workflows,setWorkflows]=useState<Workflow[]>([])
+  const [presets,setPresets]=useState<FlowPreset[]>([])
   const [name,setName]=useState("")
   const [triggerType,setTriggerType]=useState<"KEYWORD"|"ANY_MESSAGE">("KEYWORD")
   const [triggerValue,setTriggerValue]=useState("")
@@ -29,10 +30,11 @@ export default function AutomationPage() {
   useEffect(()=>{
     let active=true
     setLoading(true)
-    fetch("/api/workflows").then(async response=>{
-      const data=await response.json()
-      if(!response.ok)throw new Error(data.error||"Could not load workflows.")
-      if(active)setWorkflows(data.workflows||[])
+    Promise.all([fetch("/api/workflows"),fetch("/api/workflows/presets")]).then(async ([workflowResponse,presetResponse])=>{
+      const [data,presetData]=await Promise.all([workflowResponse.json(),presetResponse.json()])
+      if(!workflowResponse.ok)throw new Error(data.error||"Could not load workflows.")
+      if(!presetResponse.ok)throw new Error(presetData.error||"Could not load flow presets.")
+      if(active){setWorkflows(data.workflows||[]);setPresets(presetData.presets||[])}
     }).catch(reason=>{if(active)setError(reason instanceof Error?reason.message:"Could not load workflows.")})
       .finally(()=>{if(active)setLoading(false)})
     return ()=>{active=false}
@@ -83,7 +85,8 @@ export default function AutomationPage() {
     }
   }
 
-  const masterWorkflow = workflows.find(w => w.name.includes("Zkandhavel Infotech") || w.name.includes("Multi-Product"))
+  const isMasterWorkspace = presets.some(preset=>preset.id==="zk-master-ecosystem")
+  const masterWorkflow = isMasterWorkspace ? workflows.find(w => w.name.includes("Zkandhavel Infotech") || w.name.includes("Multi-Product")) : undefined
 
   function triggerLabel(workflow: Workflow) {
     if (workflow.flow?.nodes) {
@@ -139,7 +142,8 @@ export default function AutomationPage() {
       {error&&<div role="alert" style={{padding:11,background:"#fff1f0",color:"#9f2d22",borderRadius:6,marginBottom:14,fontSize:13}}>{error}</div>}
       {notice&&<div role="status" style={{padding:11,background:"#eaf8f1",color:"#176b4b",borderRadius:6,marginBottom:14,fontSize:13}}>{notice}</div>}
 
-      {/* Flagship Master Multi-Product Chatbot Card */}
+      {isMasterWorkspace&&<>
+      {/* Flagship Master Multi-Product Chatbot Card, visible only in its assigned workspace. */}
       <div style={{
         background: "linear-gradient(135deg, #054640 0%, #065f46 55%, #0f172a 100%)",
         border: "1.5px solid #25D366",
@@ -262,6 +266,7 @@ export default function AutomationPage() {
           <span style={{ marginLeft: "auto", color: "rgba(255,255,255,0.5)" }}>17 Flow Nodes · 27 Routing Edges</span>
         </div>
       </div>
+      </>}
 
       <IceBreakers />
 
@@ -337,7 +342,7 @@ export default function AutomationPage() {
           <strong>For appointment requests, order updates and new leads:</strong> choose a recipe, review its questions and handoff, then save it paused and test with Preview before enabling. Recipes collect and route requests; they do not check calendar availability, query an order system or schedule future reminders. Connect those systems for live data. For messages outside WhatsApp’s 24-hour service window, use a Meta-approved utility template; get separate opt-in before marketing messages.
         </div>
         <div style={{display:"grid",gridTemplateColumns:"repeat(auto-fit,minmax(min(100%,240px),1fr))",gap:12}}>
-          {FLOW_PRESETS.map(preset=><Link key={preset.id} href={`/app/automation/flows/new?preset=${preset.id}`}
+          {presets.map(preset=><Link key={preset.id} href={`/app/automation/flows/new?preset=${preset.id}`}
             style={{display:"block",textDecoration:"none",background:"#fff",border:"1px solid #e2e8f0",borderRadius:8,padding:16}}>
             <div style={{fontSize:20}}>{preset.icon}</div>
             <div style={{fontFamily:"Sora,sans-serif",fontSize:14,fontWeight:700,color:"#183633",marginTop:6}}>{preset.name}</div>

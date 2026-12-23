@@ -1,0 +1,1 @@
+ALTER TABLE "oauth_states" ADD COLUMN IF NOT EXISTS "authorizationPurpose" VARCHAR(40) NOT NULL DEFAULT 'WHATSAPP';

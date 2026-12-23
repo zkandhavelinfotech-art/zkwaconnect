@@ -31,6 +31,10 @@ export type MetaConnectionMinAggregateOutputType = {
   businessManagerId: string | null
   accessTokenEncrypted: string | null
   tokenExpiresAt: Date | null
+  authorizationPurpose: string | null
+  providerAppId: string | null
+  loginConfigId: string | null
+  lastValidatedAt: Date | null
   status: $Enums.ConnectionStatus | null
   connectedAt: Date | null
   lastSyncedAt: Date | null
@@ -45,6 +49,10 @@ export type MetaConnectionMaxAggregateOutputType = {
   businessManagerId: string | null
   accessTokenEncrypted: string | null
   tokenExpiresAt: Date | null
+  authorizationPurpose: string | null
+  providerAppId: string | null
+  loginConfigId: string | null
+  lastValidatedAt: Date | null
   status: $Enums.ConnectionStatus | null
   connectedAt: Date | null
   lastSyncedAt: Date | null
@@ -59,6 +67,11 @@ export type MetaConnectionCountAggregateOutputType = {
   businessManagerId: number
   accessTokenEncrypted: number
   tokenExpiresAt: number
+  grantedScopes: number
+  authorizationPurpose: number
+  providerAppId: number
+  loginConfigId: number
+  lastValidatedAt: number
   status: number
   connectedAt: number
   lastSyncedAt: number
@@ -75,6 +88,10 @@ export type MetaConnectionMinAggregateInputType = {
   businessManagerId?: true
   accessTokenEncrypted?: true
   tokenExpiresAt?: true
+  authorizationPurpose?: true
+  providerAppId?: true
+  loginConfigId?: true
+  lastValidatedAt?: true
   status?: true
   connectedAt?: true
   lastSyncedAt?: true
@@ -89,6 +106,10 @@ export type MetaConnectionMaxAggregateInputType = {
   businessManagerId?: true
   accessTokenEncrypted?: true
   tokenExpiresAt?: true
+  authorizationPurpose?: true
+  providerAppId?: true
+  loginConfigId?: true
+  lastValidatedAt?: true
   status?: true
   connectedAt?: true
   lastSyncedAt?: true
@@ -103,6 +124,11 @@ export type MetaConnectionCountAggregateInputType = {
   businessManagerId?: true
   accessTokenEncrypted?: true
   tokenExpiresAt?: true
+  grantedScopes?: true
+  authorizationPurpose?: true
+  providerAppId?: true
+  loginConfigId?: true
+  lastValidatedAt?: true
   status?: true
   connectedAt?: true
   lastSyncedAt?: true
@@ -190,6 +216,11 @@ export type MetaConnectionGroupByOutputType = {
   businessManagerId: string | null
   accessTokenEncrypted: string | null
   tokenExpiresAt: Date | null
+  grantedScopes: runtime.JsonValue | null
+  authorizationPurpose: string | null
+  providerAppId: string | null
+  loginConfigId: string | null
+  lastValidatedAt: Date | null
   status: $Enums.ConnectionStatus
   connectedAt: Date | null
   lastSyncedAt: Date | null
@@ -225,6 +256,11 @@ export type MetaConnectionWhereInput = {
   businessManagerId?: Prisma.StringNullableFilter<"MetaConnection"> | string | null
   accessTokenEncrypted?: Prisma.StringNullableFilter<"MetaConnection"> | string | null
   tokenExpiresAt?: Prisma.DateTimeNullableFilter<"MetaConnection"> | Date | string | null
+  grantedScopes?: Prisma.JsonNullableFilter<"MetaConnection">
+  authorizationPurpose?: Prisma.StringNullableFilter<"MetaConnection"> | string | null
+  providerAppId?: Prisma.StringNullableFilter<"MetaConnection"> | string | null
+  loginConfigId?: Prisma.StringNullableFilter<"MetaConnection"> | string | null
+  lastValidatedAt?: Prisma.DateTimeNullableFilter<"MetaConnection"> | Date | string | null
   status?: Prisma.EnumConnectionStatusFilter<"MetaConnection"> | $Enums.ConnectionStatus
   connectedAt?: Prisma.DateTimeNullableFilter<"MetaConnection"> | Date | string | null
   lastSyncedAt?: Prisma.DateTimeNullableFilter<"MetaConnection"> | Date | string | null
@@ -240,6 +276,11 @@ export type MetaConnectionOrderByWithRelationInput = {
   businessManagerId?: Prisma.SortOrderInput | Prisma.SortOrder
   accessTokenEncrypted?: Prisma.SortOrderInput | Prisma.SortOrder
   tokenExpiresAt?: Prisma.SortOrderInput | Prisma.SortOrder
+  grantedScopes?: Prisma.SortOrderInput | Prisma.SortOrder
+  authorizationPurpose?: Prisma.SortOrderInput | Prisma.SortOrder
+  providerAppId?: Prisma.SortOrderInput | Prisma.SortOrder
+  loginConfigId?: Prisma.SortOrderInput | Prisma.SortOrder
+  lastValidatedAt?: Prisma.SortOrderInput | Prisma.SortOrder
   status?: Prisma.SortOrder
   connectedAt?: Prisma.SortOrderInput | Prisma.SortOrder
   lastSyncedAt?: Prisma.SortOrderInput | Prisma.SortOrder
@@ -258,6 +299,11 @@ export type MetaConnectionWhereUniqueInput = Prisma.AtLeast<{
   businessManagerId?: Prisma.StringNullableFilter<"MetaConnection"> | string | null
   accessTokenEncrypted?: Prisma.StringNullableFilter<"MetaConnection"> | string | null
   tokenExpiresAt?: Prisma.DateTimeNullableFilter<"MetaConnection"> | Date | string | null
+  grantedScopes?: Prisma.JsonNullableFilter<"MetaConnection">
+  authorizationPurpose?: Prisma.StringNullableFilter<"MetaConnection"> | string | null
+  providerAppId?: Prisma.StringNullableFilter<"MetaConnection"> | string | null
+  loginConfigId?: Prisma.StringNullableFilter<"MetaConnection"> | string | null
+  lastValidatedAt?: Prisma.DateTimeNullableFilter<"MetaConnection"> | Date | string | null
   status?: Prisma.EnumConnectionStatusFilter<"MetaConnection"> | $Enums.ConnectionStatus
   connectedAt?: Prisma.DateTimeNullableFilter<"MetaConnection"> | Date | string | null
   lastSyncedAt?: Prisma.DateTimeNullableFilter<"MetaConnection"> | Date | string | null
@@ -273,6 +319,11 @@ export type MetaConnectionOrderByWithAggregationInput = {
   businessManagerId?: Prisma.SortOrderInput | Prisma.SortOrder
   accessTokenEncrypted?: Prisma.SortOrderInput | Prisma.SortOrder
   tokenExpiresAt?: Prisma.SortOrderInput | Prisma.SortOrder
+  grantedScopes?: Prisma.SortOrderInput | Prisma.SortOrder
+  authorizationPurpose?: Prisma.SortOrderInput | Prisma.SortOrder
+  providerAppId?: Prisma.SortOrderInput | Prisma.SortOrder
+  loginConfigId?: Prisma.SortOrderInput | Prisma.SortOrder
+  lastValidatedAt?: Prisma.SortOrderInput | Prisma.SortOrder
   status?: Prisma.SortOrder
   connectedAt?: Prisma.SortOrderInput | Prisma.SortOrder
   lastSyncedAt?: Prisma.SortOrderInput | Prisma.SortOrder
@@ -293,6 +344,11 @@ export type MetaConnectionScalarWhereWithAggregatesInput = {
   businessManagerId?: Prisma.StringNullableWithAggregatesFilter<"MetaConnection"> | string | null
   accessTokenEncrypted?: Prisma.StringNullableWithAggregatesFilter<"MetaConnection"> | string | null
   tokenExpiresAt?: Prisma.DateTimeNullableWithAggregatesFilter<"MetaConnection"> | Date | string | null
+  grantedScopes?: Prisma.JsonNullableWithAggregatesFilter<"MetaConnection">
+  authorizationPurpose?: Prisma.StringNullableWithAggregatesFilter<"MetaConnection"> | string | null
+  providerAppId?: Prisma.StringNullableWithAggregatesFilter<"MetaConnection"> | string | null
+  loginConfigId?: Prisma.StringNullableWithAggregatesFilter<"MetaConnection"> | string | null
+  lastValidatedAt?: Prisma.DateTimeNullableWithAggregatesFilter<"MetaConnection"> | Date | string | null
   status?: Prisma.EnumConnectionStatusWithAggregatesFilter<"MetaConnection"> | $Enums.ConnectionStatus
   connectedAt?: Prisma.DateTimeNullableWithAggregatesFilter<"MetaConnection"> | Date | string | null
   lastSyncedAt?: Prisma.DateTimeNullableWithAggregatesFilter<"MetaConnection"> | Date | string | null
@@ -306,6 +362,11 @@ export type MetaConnectionCreateInput = {
   businessManagerId?: string | null
   accessTokenEncrypted?: string | null
   tokenExpiresAt?: Date | string | null
+  grantedScopes?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  authorizationPurpose?: string | null
+  providerAppId?: string | null
+  loginConfigId?: string | null
+  lastValidatedAt?: Date | string | null
   status?: $Enums.ConnectionStatus
   connectedAt?: Date | string | null
   lastSyncedAt?: Date | string | null
@@ -321,6 +382,11 @@ export type MetaConnectionUncheckedCreateInput = {
   businessManagerId?: string | null
   accessTokenEncrypted?: string | null
   tokenExpiresAt?: Date | string | null
+  grantedScopes?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  authorizationPurpose?: string | null
+  providerAppId?: string | null
+  loginConfigId?: string | null
+  lastValidatedAt?: Date | string | null
   status?: $Enums.ConnectionStatus
   connectedAt?: Date | string | null
   lastSyncedAt?: Date | string | null
@@ -334,6 +400,11 @@ export type MetaConnectionUpdateInput = {
   businessManagerId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   accessTokenEncrypted?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   tokenExpiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  grantedScopes?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  authorizationPurpose?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  providerAppId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  loginConfigId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  lastValidatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   status?: Prisma.EnumConnectionStatusFieldUpdateOperationsInput | $Enums.ConnectionStatus
   connectedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   lastSyncedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -349,6 +420,11 @@ export type MetaConnectionUncheckedUpdateInput = {
   businessManagerId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   accessTokenEncrypted?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   tokenExpiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  grantedScopes?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  authorizationPurpose?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  providerAppId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  loginConfigId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  lastValidatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   status?: Prisma.EnumConnectionStatusFieldUpdateOperationsInput | $Enums.ConnectionStatus
   connectedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   lastSyncedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -363,6 +439,11 @@ export type MetaConnectionCreateManyInput = {
   businessManagerId?: string | null
   accessTokenEncrypted?: string | null
   tokenExpiresAt?: Date | string | null
+  grantedScopes?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  authorizationPurpose?: string | null
+  providerAppId?: string | null
+  loginConfigId?: string | null
+  lastValidatedAt?: Date | string | null
   status?: $Enums.ConnectionStatus
   connectedAt?: Date | string | null
   lastSyncedAt?: Date | string | null
@@ -376,6 +457,11 @@ export type MetaConnectionUpdateManyMutationInput = {
   businessManagerId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   accessTokenEncrypted?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   tokenExpiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  grantedScopes?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  authorizationPurpose?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  providerAppId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  loginConfigId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  lastValidatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   status?: Prisma.EnumConnectionStatusFieldUpdateOperationsInput | $Enums.ConnectionStatus
   connectedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   lastSyncedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -390,6 +476,11 @@ export type MetaConnectionUncheckedUpdateManyInput = {
   businessManagerId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   accessTokenEncrypted?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   tokenExpiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  grantedScopes?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  authorizationPurpose?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  providerAppId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  loginConfigId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  lastValidatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   status?: Prisma.EnumConnectionStatusFieldUpdateOperationsInput | $Enums.ConnectionStatus
   connectedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   lastSyncedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -414,6 +505,11 @@ export type MetaConnectionCountOrderByAggregateInput = {
   businessManagerId?: Prisma.SortOrder
   accessTokenEncrypted?: Prisma.SortOrder
   tokenExpiresAt?: Prisma.SortOrder
+  grantedScopes?: Prisma.SortOrder
+  authorizationPurpose?: Prisma.SortOrder
+  providerAppId?: Prisma.SortOrder
+  loginConfigId?: Prisma.SortOrder
+  lastValidatedAt?: Prisma.SortOrder
   status?: Prisma.SortOrder
   connectedAt?: Prisma.SortOrder
   lastSyncedAt?: Prisma.SortOrder
@@ -428,6 +524,10 @@ export type MetaConnectionMaxOrderByAggregateInput = {
   businessManagerId?: Prisma.SortOrder
   accessTokenEncrypted?: Prisma.SortOrder
   tokenExpiresAt?: Prisma.SortOrder
+  authorizationPurpose?: Prisma.SortOrder
+  providerAppId?: Prisma.SortOrder
+  loginConfigId?: Prisma.SortOrder
+  lastValidatedAt?: Prisma.SortOrder
   status?: Prisma.SortOrder
   connectedAt?: Prisma.SortOrder
   lastSyncedAt?: Prisma.SortOrder
@@ -442,6 +542,10 @@ export type MetaConnectionMinOrderByAggregateInput = {
   businessManagerId?: Prisma.SortOrder
   accessTokenEncrypted?: Prisma.SortOrder
   tokenExpiresAt?: Prisma.SortOrder
+  authorizationPurpose?: Prisma.SortOrder
+  providerAppId?: Prisma.SortOrder
+  loginConfigId?: Prisma.SortOrder
+  lastValidatedAt?: Prisma.SortOrder
   status?: Prisma.SortOrder
   connectedAt?: Prisma.SortOrder
   lastSyncedAt?: Prisma.SortOrder
@@ -501,6 +605,11 @@ export type MetaConnectionCreateWithoutOrganizationInput = {
   businessManagerId?: string | null
   accessTokenEncrypted?: string | null
   tokenExpiresAt?: Date | string | null
+  grantedScopes?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  authorizationPurpose?: string | null
+  providerAppId?: string | null
+  loginConfigId?: string | null
+  lastValidatedAt?: Date | string | null
   status?: $Enums.ConnectionStatus
   connectedAt?: Date | string | null
   lastSyncedAt?: Date | string | null
@@ -514,6 +623,11 @@ export type MetaConnectionUncheckedCreateWithoutOrganizationInput = {
   businessManagerId?: string | null
   accessTokenEncrypted?: string | null
   tokenExpiresAt?: Date | string | null
+  grantedScopes?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  authorizationPurpose?: string | null
+  providerAppId?: string | null
+  loginConfigId?: string | null
+  lastValidatedAt?: Date | string | null
   status?: $Enums.ConnectionStatus
   connectedAt?: Date | string | null
   lastSyncedAt?: Date | string | null
@@ -557,6 +671,11 @@ export type MetaConnectionScalarWhereInput = {
   businessManagerId?: Prisma.StringNullableFilter<"MetaConnection"> | string | null
   accessTokenEncrypted?: Prisma.StringNullableFilter<"MetaConnection"> | string | null
   tokenExpiresAt?: Prisma.DateTimeNullableFilter<"MetaConnection"> | Date | string | null
+  grantedScopes?: Prisma.JsonNullableFilter<"MetaConnection">
+  authorizationPurpose?: Prisma.StringNullableFilter<"MetaConnection"> | string | null
+  providerAppId?: Prisma.StringNullableFilter<"MetaConnection"> | string | null
+  loginConfigId?: Prisma.StringNullableFilter<"MetaConnection"> | string | null
+  lastValidatedAt?: Prisma.DateTimeNullableFilter<"MetaConnection"> | Date | string | null
   status?: Prisma.EnumConnectionStatusFilter<"MetaConnection"> | $Enums.ConnectionStatus
   connectedAt?: Prisma.DateTimeNullableFilter<"MetaConnection"> | Date | string | null
   lastSyncedAt?: Prisma.DateTimeNullableFilter<"MetaConnection"> | Date | string | null
@@ -570,6 +689,11 @@ export type MetaConnectionCreateManyOrganizationInput = {
   businessManagerId?: string | null
   accessTokenEncrypted?: string | null
   tokenExpiresAt?: Date | string | null
+  grantedScopes?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  authorizationPurpose?: string | null
+  providerAppId?: string | null
+  loginConfigId?: string | null
+  lastValidatedAt?: Date | string | null
   status?: $Enums.ConnectionStatus
   connectedAt?: Date | string | null
   lastSyncedAt?: Date | string | null
@@ -583,6 +707,11 @@ export type MetaConnectionUpdateWithoutOrganizationInput = {
   businessManagerId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   accessTokenEncrypted?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   tokenExpiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  grantedScopes?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  authorizationPurpose?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  providerAppId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  loginConfigId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  lastValidatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   status?: Prisma.EnumConnectionStatusFieldUpdateOperationsInput | $Enums.ConnectionStatus
   connectedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   lastSyncedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -596,6 +725,11 @@ export type MetaConnectionUncheckedUpdateWithoutOrganizationInput = {
   businessManagerId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   accessTokenEncrypted?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   tokenExpiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  grantedScopes?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  authorizationPurpose?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  providerAppId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  loginConfigId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  lastValidatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   status?: Prisma.EnumConnectionStatusFieldUpdateOperationsInput | $Enums.ConnectionStatus
   connectedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   lastSyncedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -609,6 +743,11 @@ export type MetaConnectionUncheckedUpdateManyWithoutOrganizationInput = {
   businessManagerId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   accessTokenEncrypted?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   tokenExpiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  grantedScopes?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  authorizationPurpose?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  providerAppId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  loginConfigId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  lastValidatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   status?: Prisma.EnumConnectionStatusFieldUpdateOperationsInput | $Enums.ConnectionStatus
   connectedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   lastSyncedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -625,6 +764,11 @@ export type MetaConnectionSelect<ExtArgs extends runtime.Types.Extensions.Intern
   businessManagerId?: boolean
   accessTokenEncrypted?: boolean
   tokenExpiresAt?: boolean
+  grantedScopes?: boolean
+  authorizationPurpose?: boolean
+  providerAppId?: boolean
+  loginConfigId?: boolean
+  lastValidatedAt?: boolean
   status?: boolean
   connectedAt?: boolean
   lastSyncedAt?: boolean
@@ -640,6 +784,11 @@ export type MetaConnectionSelectCreateManyAndReturn<ExtArgs extends runtime.Type
   businessManagerId?: boolean
   accessTokenEncrypted?: boolean
   tokenExpiresAt?: boolean
+  grantedScopes?: boolean
+  authorizationPurpose?: boolean
+  providerAppId?: boolean
+  loginConfigId?: boolean
+  lastValidatedAt?: boolean
   status?: boolean
   connectedAt?: boolean
   lastSyncedAt?: boolean
@@ -655,6 +804,11 @@ export type MetaConnectionSelectUpdateManyAndReturn<ExtArgs extends runtime.Type
   businessManagerId?: boolean
   accessTokenEncrypted?: boolean
   tokenExpiresAt?: boolean
+  grantedScopes?: boolean
+  authorizationPurpose?: boolean
+  providerAppId?: boolean
+  loginConfigId?: boolean
+  lastValidatedAt?: boolean
   status?: boolean
   connectedAt?: boolean
   lastSyncedAt?: boolean
@@ -670,6 +824,11 @@ export type MetaConnectionSelectScalar = {
   businessManagerId?: boolean
   accessTokenEncrypted?: boolean
   tokenExpiresAt?: boolean
+  grantedScopes?: boolean
+  authorizationPurpose?: boolean
+  providerAppId?: boolean
+  loginConfigId?: boolean
+  lastValidatedAt?: boolean
   status?: boolean
   connectedAt?: boolean
   lastSyncedAt?: boolean
@@ -677,7 +836,7 @@ export type MetaConnectionSelectScalar = {
   updatedAt?: boolean
 }
 
-export type MetaConnectionOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "organizationId" | "metaUserId" | "businessManagerId" | "accessTokenEncrypted" | "tokenExpiresAt" | "status" | "connectedAt" | "lastSyncedAt" | "createdAt" | "updatedAt", ExtArgs["result"]["metaConnection"]>
+export type MetaConnectionOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "organizationId" | "metaUserId" | "businessManagerId" | "accessTokenEncrypted" | "tokenExpiresAt" | "grantedScopes" | "authorizationPurpose" | "providerAppId" | "loginConfigId" | "lastValidatedAt" | "status" | "connectedAt" | "lastSyncedAt" | "createdAt" | "updatedAt", ExtArgs["result"]["metaConnection"]>
 export type MetaConnectionInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   organization?: boolean | Prisma.OrganizationDefaultArgs<ExtArgs>
 }
@@ -700,6 +859,11 @@ export type $MetaConnectionPayload<ExtArgs extends runtime.Types.Extensions.Inte
     businessManagerId: string | null
     accessTokenEncrypted: string | null
     tokenExpiresAt: Date | null
+    grantedScopes: runtime.JsonValue | null
+    authorizationPurpose: string | null
+    providerAppId: string | null
+    loginConfigId: string | null
+    lastValidatedAt: Date | null
     status: $Enums.ConnectionStatus
     connectedAt: Date | null
     lastSyncedAt: Date | null
@@ -1135,6 +1299,11 @@ export interface MetaConnectionFieldRefs {
   readonly businessManagerId: Prisma.FieldRef<"MetaConnection", 'String'>
   readonly accessTokenEncrypted: Prisma.FieldRef<"MetaConnection", 'String'>
   readonly tokenExpiresAt: Prisma.FieldRef<"MetaConnection", 'DateTime'>
+  readonly grantedScopes: Prisma.FieldRef<"MetaConnection", 'Json'>
+  readonly authorizationPurpose: Prisma.FieldRef<"MetaConnection", 'String'>
+  readonly providerAppId: Prisma.FieldRef<"MetaConnection", 'String'>
+  readonly loginConfigId: Prisma.FieldRef<"MetaConnection", 'String'>
+  readonly lastValidatedAt: Prisma.FieldRef<"MetaConnection", 'DateTime'>
   readonly status: Prisma.FieldRef<"MetaConnection", 'ConnectionStatus'>
   readonly connectedAt: Prisma.FieldRef<"MetaConnection", 'DateTime'>
   readonly lastSyncedAt: Prisma.FieldRef<"MetaConnection", 'DateTime'>

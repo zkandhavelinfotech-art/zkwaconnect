@@ -6,9 +6,10 @@ import { prisma } from "@/lib/db/prisma"
 import { normalizePhone } from "@/lib/contacts/phone"
 import { emitEvent } from "@/lib/developer/webhooks"
 import { decryptMetaToken, encryptMetaToken } from "@/lib/meta/token"
-import { getMetaAccessToken } from "@/lib/onboarding/context"
+import { getMetaAccessToken, getMetaAccessTokenForWaba } from "@/lib/onboarding/context"
 import { findOrCreateConversation } from "@/lib/whatsapp/conversation"
 import { sendAndRecord } from "@/lib/whatsapp/send"
+import { sendWhatsAppModuleTemplateEvent, type WhatsAppModuleEvent } from "@/lib/whatsapp/module-events"
 import { buildTemplateMessage } from "@/lib/whatsapp/template-media"
 import { itemsOf, itemsText, orderEvent, type OrderItem } from "@/lib/commerce/orders"
 import { sweepAbandonedCartSequences } from "@/lib/commerce/abandoned-cart"
@@ -233,18 +234,19 @@ export async function sendAutomation(integrationId: string, orderId: string, key
   const notified = (order.notified && typeof order.notified === "object" ? order.notified : {}) as Record<string, string>
   if (!automation?.enabled || !automation.templateId || notified[key] || !order.customerPhone || integration.status !== "ACTIVE") return false
   if (!(await hasFeature(integration.organizationId, "integrations"))) return false
-  const phone = await prisma.phoneNumber.findFirst({ where: { status: "CONNECTED", waba: { organizationId: integration.organizationId, status: "CONNECTED" }, ...(config.phoneNumberId ? { id: config.phoneNumberId } : {}) } })
-  const template = await prisma.template.findFirst({ where: { id: automation.templateId, organizationId: integration.organizationId, status: "APPROVED" } })
-  const token = await getMetaAccessToken(integration.organizationId)
-  if (!phone || !template || !token) throw new Error(!phone ? "No connected WhatsApp number." : !template ? `The ${AUTOMATIONS[key].label} template isn't approved any more.` : "Meta isn't connected.")
+  const phone = await prisma.phoneNumber.findFirst({ where: { status: "CONNECTED", waba: { organizationId: integration.organizationId, status: "CONNECTED" }, ...(config.phoneNumberId ? { id: config.phoneNumberId } : {}) }, include: { waba: { select: { wabaId: true } } } })
+  const template = await prisma.template.findFirst({ where: { id: automation.templateId, organizationId: integration.organizationId, wabaId: phone?.wabaId || "", status: "APPROVED" } })
+  const token = key === "codConfirmation" && phone?.waba ? await getMetaAccessTokenForWaba(integration.organizationId, phone.waba.wabaId) : null
+  if (!phone || !template || (key === "codConfirmation" && !token)) throw new Error(!phone ? "No connected WhatsApp number." : !template ? `The ${AUTOMATIONS[key].label} template isn't approved any more.` : "Reconnect the Meta Business Portfolio that owns this WhatsApp number.")
   if (template.wabaId !== phone.wabaId) throw new Error("The template belongs to a different WhatsApp account than the sending number.")
   const contact = await prisma.contact.findUniqueOrThrow({ where: { id: order.contactId! } })
   const conversation = await findOrCreateConversation({ organizationId: integration.organizationId, phoneNumberId: phone.id, contactId: contact.id, reopen: false })
   const needed = new Set([...(template.content || "").matchAll(/\{\{(\d+)\}\}/g)].map(match => match[1])).size
   const values = Array.from({ length: needed }, (_, index) => fieldValue(order, config.storeName || integration.name, automation.variables[index] || "customer_name").replace(/[\r\n\t]+/g, " ").trim() || "-")
-  const message = await buildTemplateMessage(template, values, { accessToken: token, metaPhoneNumberId: phone.phoneNumberId })
   // COD: quick-reply buttons carry the order id, so the customer's tap updates the right order.
+  let message: Awaited<ReturnType<typeof buildTemplateMessage>> | null = null
   if (key === "codConfirmation") {
+    message = await buildTemplateMessage(template, values, { accessToken: token!, metaPhoneNumberId: phone.phoneNumberId })
     const buttons = ((Array.isArray(template.components) ? template.components : []) as { type?: string; buttons?: { type?: string; text?: string }[] }[])
       .find(component => component.type?.toUpperCase() === "BUTTONS")?.buttons || []
     const extra = buttons.map((button, index) => button.type?.toUpperCase() === "QUICK_REPLY"
@@ -252,8 +254,16 @@ export async function sendAutomation(integrationId: string, orderId: string, key
     message.components = [...(message.components || []), ...(extra as Record<string, unknown>[])]
   }
   const preview = (template.content || template.name).replace(/\{\{(\d+)\}\}/g, (match, number) => values[Number(number) - 1] ?? match)
-  await sendAndRecord({ accessToken: token, metaPhoneNumberId: phone.phoneNumberId, to: contact.phone, conversationId: conversation.id },
-    { type: "template", template: message }, preview, { source: integration.type, templateId: template.id, orderId: order.id, automation: key })
+  if (key === "codConfirmation") {
+    await sendAndRecord({ accessToken: token!, metaPhoneNumberId: phone.phoneNumberId, to: contact.phone, conversationId: conversation.id },
+      { type: "template", template: message! }, preview, { source: integration.type, templateId: template.id, orderId: order.id, automation: key },
+      { idempotencyKey: `store:${integrationId}:${order.id}:${key}` })
+  } else {
+    const event = ({ orderConfirmation: "ORDER_CONFIRMATION", shipped: "SHIPPING_UPDATE", cancelled: "ORDER_CANCELLED", abandonedCart: "REMINDER" } as const)[key]
+    await sendWhatsAppModuleTemplateEvent({ organizationId: integration.organizationId, phoneNumberId: phone.id, contactId: contact.id,
+      templateId: template.id, parameters: values, summary: preview, event, eventId: `${integrationId}:${order.id}:${key}`,
+      metadata: { integrationType: integration.type, orderId: order.id, automation: key } })
+  }
   await prisma.order.update({ where: { id: order.id }, data: { notified: { ...notified, [key]: new Date().toISOString() }, conversationId: conversation.id } })
   return true
 }

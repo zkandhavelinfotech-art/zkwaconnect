@@ -61,6 +61,14 @@ const grid: React.CSSProperties = {
   gap: 12,
 }
 
+const INDUSTRIES = [
+  "Agriculture & Farming", "Automotive", "Beauty & Personal Care", "Construction & Trades", "Consulting & Professional Services",
+  "Education & Training", "E-commerce & Retail", "Financial Services", "Food & Beverage", "Healthcare & Clinics",
+  "Homecare & Nursing", "Hospitality & Hotels", "IT, Software & SaaS", "Logistics & Transportation", "Manufacturing",
+  "Media & Entertainment", "Non-profit & NGO", "Real Estate & Property", "Restaurants & Catering", "Travel & Tourism",
+  "Wholesale & Distribution", "Other",
+]
+
 const initialForm: RegisterFormValues & { companyFax: string; turnstileToken: string } = {
   name: "",
   jobTitle: "",
@@ -128,6 +136,11 @@ export default function RegisterPage() {
     }).catch(() => null)
 
     const params = new URLSearchParams(window.location.search)
+    const selectedIndustry = params.get("industry")
+    if (selectedIndustry && INDUSTRIES.includes(selectedIndustry)) {
+      setForm(current => ({ ...current, industry: selectedIndustry }))
+      setTouched(current => ({ ...current, industry: true }))
+    }
     const message = params.get("error")
     if (message) setError(message)
     // A Google login only proves control of the email. A new customer still
@@ -464,13 +477,15 @@ export default function RegisterPage() {
                   </select>
                 </Field>
                 <Field label="Industry" name="industry" state={fieldState("industry")}>
-                  <input
-                    value={form.industry}
-                    onChange={e => set("industry", e.target.value)}
-                    onBlur={() => blur("industry")}
-                    placeholder="Retail, healthcare…"
-                    style={fieldBoxStyle(fieldState("industry").status)}
-                  />
+                    <select
+                      value={INDUSTRIES.includes(form.industry) ? form.industry : form.industry ? "Other" : ""}
+                      onChange={e => set("industry", e.target.value)}
+                      onBlur={() => blur("industry")}
+                      style={fieldBoxStyle(fieldState("industry").status)}
+                    >
+                      <option value="">Select your industry</option>
+                      {INDUSTRIES.map(value => <option key={value} value={value}>{value}</option>)}
+                    </select>
                 </Field>
               </div>
               <div style={grid}>

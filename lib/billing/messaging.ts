@@ -1,3 +1,4 @@
+import crypto from "node:crypto"
 import { z } from "zod"
 import { Prisma } from "@/generated/prisma/client"
 import { isMysqlDatabase, prisma } from "@/lib/db/prisma"
@@ -222,6 +223,34 @@ export async function chargeTemplateMessage(input: { organizationId: string; cat
   const balanceAfter = Number(entry.balanceAfter)
   if (balanceAfter < settings.lowBalanceThreshold) await lowBalanceAlert(input.organizationId, balanceAfter, org.currency)
   return entry.id
+}
+
+/** Record Meta-confirmed billable usage once per provider message. Rates are the dated
+ * platform rate card snapshot available at reconciliation time; Meta does not include
+ * the invoice amount in its delivery status webhook. */
+export async function recordBillableMessageUsage(input: { organizationId: string; providerMessageId: string; category: string
+  pricingModel?: string | null; occurredAt: Date }) {
+  const [settings, organization] = await Promise.all([
+    getMessagingSettings(),
+    prisma.organization.findUniqueOrThrow({ where: { id: input.organizationId }, select: { messagingBillingMode: true, currency: true, billingExempt: true } }),
+  ])
+  const category = normalizeCategory(input.category)
+  const mode = organization.billingExempt ? "DIRECT" : effectiveMode(settings, organization.messagingBillingMode)
+  const charge = priceOf(settings, mode, category)
+  const metaCost = settings.metaRates[category]
+  const platformFee = mode === "PLATFORM_FEE" ? settings.platformFee[category]
+    : mode === "RESELLER" ? Math.max(0, charge.wallet - metaCost) : 0
+  const dedupeKey = crypto.createHash("sha256").update(`${input.organizationId}:${input.providerMessageId}:BILLABLE`).digest("hex")
+  try {
+    return await prisma.messagingUsageEvent.create({ data: {
+      organizationId: input.organizationId, providerMessageId: input.providerMessageId, dedupeKey,
+      eventType: "BILLABLE", category, pricingModel: input.pricingModel || null, currency: organization.currency,
+      metaCost, platformFee, rateCardVersion: (settings.rateCardReviewedAt || settings.rateCardSource || "").slice(0, 80) || null, occurredAt: input.occurredAt,
+    } })
+  } catch (error) {
+    if ((error as { code?: string }).code === "P2002") return null
+    throw error
+  }
 }
 
 // Undo a charge when WhatsApp didn't accept the message. Safe to call twice (refundOf is unique).

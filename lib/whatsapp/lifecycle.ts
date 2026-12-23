@@ -137,7 +137,7 @@ export async function getOnboardingLifecycle(organizationId: string): Promise<Li
     stepNumber: 1,
     progressPercentage: 10,
     title: "Connect WhatsApp Business Account",
-    description: "Launch Meta Embedded Signup v4 to connect in 5 minutes.",
+    description: "Launch Meta Embedded Signup v5 to connect in 5 minutes.",
     nextAction: "Click 'Connect WhatsApp Number'.",
     isComplete: false,
     hasError: false,

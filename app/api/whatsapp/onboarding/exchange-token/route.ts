@@ -3,6 +3,7 @@ import { z } from "zod"
 import { getOnboardingOrganizationId } from "@/lib/onboarding/context"
 import { exchangeCode, saveMetaConnection } from "@/lib/meta/connection"
 import { metaGraph } from "@/lib/meta/graph"
+import { WHATSAPP_CONNECTION_SCOPES } from "@/lib/meta/connection-policy"
 
 export const runtime = "nodejs"
 
@@ -26,21 +27,16 @@ export async function POST(request: Request) {
     // Securely exchange auth code via Graph API
     const token = await exchangeCode(input.code)
 
-    // Persist encrypted token against tenant
-    await saveMetaConnection(organizationId, token)
-
-    // Inspect token permissions
-    let grantedScopes: string[] = []
-    try {
-      const debugRes = await metaGraph<{ data?: { scopes?: string[]; is_valid?: boolean } }>(
-        `debug_token?input_token=${encodeURIComponent(token.accessToken)}`,
-        token.accessToken
-      )
-      grantedScopes = debugRes?.data?.scopes || []
-    } catch {
-      // Scopes check optional fallback
-      grantedScopes = ["whatsapp_business_management", "whatsapp_business_messaging"]
-    }
+    // Save only after Meta confirms that this token has the required grants.
+    // Never invent a successful permission result when Graph is unavailable.
+    await saveMetaConnection(organizationId, token, {
+      authorizationPurpose: "WHATSAPP",
+      requiredScopes: WHATSAPP_CONNECTION_SCOPES,
+    })
+    const permissions = await metaGraph<{ data?: Array<{ permission: string; status: string }> }>(
+      "me/permissions?fields=permission,status&limit=200", token.accessToken,
+    )
+    const grantedScopes = (permissions.data || []).filter(item => item.status === "granted").map(item => item.permission)
 
     return NextResponse.json({
       ok: true,

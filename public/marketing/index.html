@@ -164,6 +164,12 @@ nav{position:sticky;top:0;z-index:100;background:rgba(6,16,30,.97);
 
 /* FEATURES GRID */
 .feat-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-top:48px}
+.industry-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-top:34px}
+.industry-card{display:block;color:inherit;text-decoration:none;background:var(--card);border:1px solid var(--border);border-radius:13px;padding:20px;transition:.18s}
+.industry-card:hover{border-color:rgba(37,211,102,.35);transform:translateY(-2px);background:rgba(37,211,102,.04)}
+.industry-card h3{font-family:"Sora",sans-serif;font-size:15px;color:#fff;margin:8px 0 6px}
+.industry-card p{font-size:12.5px;line-height:1.55;color:var(--muted);margin:0}
+.industry-card small{display:block;margin-top:12px;color:var(--green);font-size:11px;font-weight:700}
 .fc{background:var(--card);border:1px solid var(--border);
   border-radius:12px;padding:20px;transition:.18s}
 .fc:hover{border-color:rgba(37,211,102,.2);background:rgba(37,211,102,.03)}
@@ -329,7 +335,7 @@ footer{background:var(--navy);border-top:1px solid var(--border);padding:40px 6%
   .hero-copy{max-width:700px}
   .stat-panel{max-width:680px;width:100%;margin:0 auto}
   .price-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
-  .feat-grid,.tools-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .feat-grid,.tools-grid,.industry-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
   .cta-banner{padding:40px 34px;flex-wrap:wrap}
 }
 @media(max-width:640px){
@@ -363,7 +369,7 @@ footer{background:var(--navy);border-top:1px solid var(--border);padding:40px 6%
   .free-banner{padding:21px;align-items:flex-start;flex-direction:column}
   .fb-left h3{font-size:19px}
   .fb-badge{font-size:34px;padding:10px 18px}
-  .price-grid,.feat-grid,.tools-grid{grid-template-columns:minmax(0,1fr);gap:12px}
+  .price-grid,.feat-grid,.tools-grid,.industry-grid{grid-template-columns:minmax(0,1fr);gap:12px}
   .pc{padding:22px}
   .feat-grid,.tools-grid{margin-top:28px}
   .workflow-demo{padding:16px}
@@ -465,6 +471,7 @@ footer{background:var(--navy);border-top:1px solid var(--border);padding:40px 6%
   </a>
   <div class="nav-links">
     <a href="#features">Features</a>
+    <a href="#industries">By Industry</a>
     <a href="#pricing">Pricing</a>
     <a href="#workflow">Flow Builder</a>
     <a href="#payments">Payments</a>
@@ -972,6 +979,27 @@ footer{background:var(--navy);border-top:1px solid var(--border);padding:40px 6%
       </div>
 
     </div>
+  </div>
+</section>
+
+<!-- WHATSAPP MARKETING BY INDUSTRY -->
+<section class="section bg2" id="industries">
+  <div class="si">
+    <div class="stag">WhatsApp Marketing &middot; industry and domain based</div>
+    <h2 class="sh">Campaigns that fit<br/><em>the way your industry works.</em></h2>
+    <p class="ssub">Start with industry-aware welcome templates, opted-in audience segments, approved WhatsApp broadcasts and follow-up workflows. Choose a domain to preselect it during workspace registration.</p>
+    <div class="industry-grid">
+      <a class="industry-card" href="/register?intent=trial&amp;industry=E-commerce%20%26%20Retail" target="_top"><span>🛍️</span><h3>E-commerce &amp; retail</h3><p>Order updates, product launches, back-in-stock notices and opted-in customer campaigns.</p><small>Set up this industry →</small></a>
+      <a class="industry-card" href="/register?intent=trial&amp;industry=Healthcare%20%26%20Clinics" target="_top"><span>🩺</span><h3>Healthcare &amp; clinics</h3><p>Appointment confirmations, reminders and patient support with clear consent handling.</p><small>Set up this industry →</small></a>
+      <a class="industry-card" href="/register?intent=trial&amp;industry=Education%20%26%20Training" target="_top"><span>🎓</span><h3>Education &amp; training</h3><p>Enquiry follow-up, class reminders, admissions updates and student support.</p><small>Set up this industry →</small></a>
+      <a class="industry-card" href="/register?intent=trial&amp;industry=Homecare%20%26%20Nursing" target="_top"><span>🏠</span><h3>Homecare &amp; nursing</h3><p>Service enquiries, caregiver recruitment, appointment coordination and follow-up.</p><small>Set up this industry →</small></a>
+      <a class="industry-card" href="/register?intent=trial&amp;industry=Real%20Estate%20%26%20Property" target="_top"><span>🏢</span><h3>Real estate &amp; property</h3><p>Lead qualification, site-visit scheduling and property enquiry follow-up.</p><small>Set up this industry →</small></a>
+      <a class="industry-card" href="/register?intent=trial&amp;industry=Restaurants%20%26%20Catering" target="_top"><span>🍽️</span><h3>Restaurants &amp; catering</h3><p>Reservations, order coordination, menu updates and customer feedback.</p><small>Set up this industry →</small></a>
+      <a class="industry-card" href="/register?intent=trial&amp;industry=IT%2C%20Software%20%26%20SaaS" target="_top"><span>💻</span><h3>IT, software &amp; SaaS</h3><p>Demo requests, trial onboarding, support updates and sales follow-up.</p><small>Set up this industry →</small></a>
+      <a class="industry-card" href="/register?intent=trial&amp;industry=Consulting%20%26%20Professional%20Services" target="_top"><span>🤝</span><h3>Professional services</h3><p>New lead replies, consultation scheduling, document reminders and client updates.</p><small>Set up this industry →</small></a>
+      <a class="industry-card" href="/register?intent=trial&amp;industry=Other" target="_top"><span>✨</span><h3>Other industries</h3><p>Use a general welcome template, then tailor message templates and workflows to your business.</p><small>Set up your workspace →</small></a>
+    </div>
+    <p style="font-size:11px;color:rgba(255,255,255,.42);margin-top:16px;line-height:1.6">Templates must be approved by Meta before they can be used outside the customer service window. Campaign sending requires the appropriate opt-in and a connected WhatsApp number.</p>
   </div>
 </section>
 

@@ -1,5 +1,5 @@
 import { prisma } from "@/lib/db/prisma"
-import { metaGraph } from "@/lib/meta/graph"
+import { metaGraphAll } from "@/lib/meta/graph"
 
 export type MetaTemplateComponent = {
   type: "HEADER" | "BODY" | "FOOTER" | "BUTTONS" | string
@@ -41,13 +41,12 @@ export async function syncWabaTemplates(
     const dbWaba = await prisma.waba.findFirst({
       where: { organizationId, wabaId: rawWabaId },
     })
+    if (!dbWaba) throw new Error("WhatsApp Business Account is not connected to this workspace.")
 
-    const response = await metaGraph<{ data: MetaTemplate[] }>(
+    const templates = await metaGraphAll<MetaTemplate>(
       `${rawWabaId}/message_templates?fields=id,name,language,category,status,components,rejected_reason&limit=100`,
       accessToken
     )
-
-    const templates = response.data || []
     if (!templates.length) return { count: 0, templates: [] }
 
     const targetWabaDbId = dbWaba?.id || ""
@@ -56,8 +55,9 @@ export async function syncWabaTemplates(
       templates.map(tpl =>
         prisma.template.upsert({
           where: {
-            organizationId_name_language: {
+            organizationId_wabaId_name_language: {
               organizationId,
+              wabaId: targetWabaDbId,
               name: tpl.name,
               language: tpl.language,
             },

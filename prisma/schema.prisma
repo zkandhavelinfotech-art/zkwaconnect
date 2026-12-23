@@ -181,41 +181,45 @@ model Organization {
   createdAt            DateTime           @default(now())
   updatedAt            DateTime           @updatedAt
 
-  memberships        Membership[]
-  oauthStates        OAuthState[]
-  metaConnections    MetaConnection[]
-  googleAdsConnection GoogleAdsConnection?
-  wabas              Waba[]
-  onboarding         Onboarding?
-  subscriptions      Subscription[]
-  payments           Payment[]
-  invoices           Invoice[]
-  contacts           Contact[]
-  conversations      Conversation[]
-  campaigns          Campaign[]
-  templates          Template[]
-  workflows          Workflow[]
-  automationExecutions AutomationExecution[]
-  forms              HostedForm[]
-  notifications      Notification[]
-  auditLogs          AuditLog[]
-  supportTickets     SupportTicket[]
-  webhookEvents      WebhookEvent[]
-  inboundMessageReceipts InboundMessageReceipt[]
-  quickReplies       QuickReply[]
-  inboxSettings      InboxSettings?
-  apiKeys            ApiKey[]
-  apiIdempotencyKeys ApiIdempotencyKey[]
-  webhookEndpoints   WebhookEndpoint[]
-  adReferrals        AdReferral[]
-  segments           Segment[]
-  walletTransactions WalletTransaction[]
-  orders             Order[]
-  integrations       Integration[]
-  trackedLinks       TrackedLink[]
-  invitations        Invitation[]
-  instagramAccounts  InstagramAccount[]
-  propertyListings   PropertyListing[]
+  memberships             Membership[]
+  oauthStates             OAuthState[]
+  metaConnections         MetaConnection[]
+  contactConsents         ContactConsent[]
+  messagingUsageEvents    MessagingUsageEvent[]
+  messageJobs             MessageJob[]
+  googleAdsConnection     GoogleAdsConnection?
+  wabas                   Waba[]
+  onboarding              Onboarding?
+  subscriptions           Subscription[]
+  payments                Payment[]
+  invoices                Invoice[]
+  contacts                Contact[]
+  conversations           Conversation[]
+  conversationAssignments ConversationAssignment[]
+  campaigns               Campaign[]
+  templates               Template[]
+  workflows               Workflow[]
+  automationExecutions    AutomationExecution[]
+  forms                   HostedForm[]
+  notifications           Notification[]
+  auditLogs               AuditLog[]
+  supportTickets          SupportTicket[]
+  webhookEvents           WebhookEvent[]
+  inboundMessageReceipts  InboundMessageReceipt[]
+  quickReplies            QuickReply[]
+  inboxSettings           InboxSettings?
+  apiKeys                 ApiKey[]
+  apiIdempotencyKeys      ApiIdempotencyKey[]
+  webhookEndpoints        WebhookEndpoint[]
+  adReferrals             AdReferral[]
+  segments                Segment[]
+  walletTransactions      WalletTransaction[]
+  orders                  Order[]
+  integrations            Integration[]
+  trackedLinks            TrackedLink[]
+  invitations             Invitation[]
+  instagramAccounts       InstagramAccount[]
+  propertyListings        PropertyListing[]
 
   @@map("organizations")
 }
@@ -237,12 +241,13 @@ model Membership {
 }
 
 model OAuthState {
-  id             String       @id @default(cuid())
-  organizationId String
-  stateHash      String       @unique
-  expiresAt      DateTime
-  createdAt      DateTime     @default(now())
-  organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  id                   String       @id @default(cuid())
+  organizationId       String
+  stateHash            String       @unique
+  authorizationPurpose String       @default("WHATSAPP") @db.VarChar(40)
+  expiresAt            DateTime
+  createdAt            DateTime     @default(now())
+  organization         Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
 
   @@index([organizationId, expiresAt])
   @@map("oauth_states")
@@ -255,6 +260,11 @@ model MetaConnection {
   businessManagerId    String?
   accessTokenEncrypted String?
   tokenExpiresAt       DateTime?
+  grantedScopes        Json?
+  authorizationPurpose String?          @db.VarChar(40)
+  providerAppId        String?          @db.VarChar(32)
+  loginConfigId        String?          @db.VarChar(64)
+  lastValidatedAt      DateTime?
   status               ConnectionStatus @default(PENDING)
   connectedAt          DateTime?
   lastSyncedAt         DateTime?
@@ -267,40 +277,40 @@ model MetaConnection {
 }
 
 model GoogleAdsConnection {
-  id                   String       @id @default(cuid())
-  organizationId       String       @unique
-  googleEmail          String?
-  loginCustomerId      String?      @db.VarChar(10)
-  refreshTokenEncrypted String      @db.Text
-  customerIds          Json
-  status               String       @default("CONNECTED")
-  connectedAt          DateTime     @default(now())
-  lastSuccessfulSyncAt DateTime?
-  updatedAt            DateTime     @updatedAt
-  organization         Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  id                    String       @id @default(cuid())
+  organizationId        String       @unique
+  googleEmail           String?
+  loginCustomerId       String?      @db.VarChar(10)
+  refreshTokenEncrypted String       @db.Text
+  customerIds           Json
+  status                String       @default("CONNECTED")
+  connectedAt           DateTime     @default(now())
+  lastSuccessfulSyncAt  DateTime?
+  updatedAt             DateTime     @updatedAt
+  organization          Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
 
   @@map("google_ads_connections")
 }
 
 model Waba {
-  id                 String           @id @default(cuid())
-  organizationId     String
-  metaBusinessId     String?
-  wabaId             String           @unique
-  name               String
-  status             ConnectionStatus @default(PENDING)
-  currency           String?
-  timezone           String?
-  qualityRating      String?
-  messagingTier      String?
-  verificationStatus String?
+  id                   String           @id @default(cuid())
+  organizationId       String
+  metaBusinessId       String?
+  wabaId               String           @unique
+  name                 String
+  status               ConnectionStatus @default(PENDING)
+  currency             String?
+  timezone             String?
+  qualityRating        String?
+  messagingTier        String?
+  verificationStatus   String?
   lastSuccessfulSyncAt DateTime?
-  createdAt          DateTime         @default(now())
-  updatedAt          DateTime         @updatedAt
-  organization       Organization     @relation(fields: [organizationId], references: [id], onDelete: Cascade)
-  phoneNumbers       PhoneNumber[]
-  templates          Template[]
-  forms              HostedForm[]
+  createdAt            DateTime         @default(now())
+  updatedAt            DateTime         @updatedAt
+  organization         Organization     @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  phoneNumbers         PhoneNumber[]
+  templates            Template[]
+  forms                HostedForm[]
 
   @@index([organizationId])
   @@map("wabas")
@@ -323,6 +333,7 @@ model PhoneNumber {
   waba               Waba             @relation(fields: [wabaId], references: [id], onDelete: Cascade)
   conversations      Conversation[]
   campaigns          Campaign[]
+  messageJobs        MessageJob[]
 
   @@index([wabaId])
   @@map("phone_numbers")
@@ -337,18 +348,18 @@ model Onboarding {
   wabaCreated           Boolean        @default(false)
   phoneRegistered       Boolean        @default(false)
   phoneVerified         Boolean        @default(false)
-  wabaIntent            String?         @db.VarChar(50) // CREATE_OR_SELECT | MIGRATE | ISSUE_HELP
-  currentProvider       String?         @db.VarChar(120)
-  migrationPhone        String?         @db.VarChar(40)
-  existingWabaId        String?         @db.VarChar(40)
-  issueType             String?         @db.VarChar(80)
-  issueDetails          String?         @db.Text
+  wabaIntent            String?        @db.VarChar(50) // CREATE_OR_SELECT | MIGRATE | ISSUE_HELP
+  currentProvider       String?        @db.VarChar(120)
+  migrationPhone        String?        @db.VarChar(40)
+  existingWabaId        String?        @db.VarChar(40)
+  issueType             String?        @db.VarChar(80)
+  issueDetails          String?        @db.Text
   hasMetaPortfolio      Boolean?
   migrationStatus       String?
   migrationAuthorizedAt DateTime?
-  coexistenceStatus     String?         @db.VarChar(60)
+  coexistenceStatus     String?        @db.VarChar(60)
   coexistenceCheckedAt  DateTime?
-  coexistenceSyncStatus String?         @db.VarChar(60)
+  coexistenceSyncStatus String?        @db.VarChar(60)
   completedAt           DateTime?
   createdAt             DateTime       @default(now())
   updatedAt             DateTime       @updatedAt
@@ -483,6 +494,7 @@ model WebhookEvent {
   wabaId          String?
   eventType       String
   externalEventId String?
+  dedupeKey       String?       @unique @db.VarChar(64)
   payload         Json
   status          String        @default("RECEIVED")
   error           String?
@@ -525,6 +537,7 @@ model Contact {
   updatedAt           DateTime            @updatedAt
   organization        Organization        @relation(fields: [organizationId], references: [id], onDelete: Cascade)
   conversations       Conversation[]
+  consentRecords      ContactConsent[]
   formSubmissions     FormSubmission[]
   payments            Payment[]
   campaignRecipients  CampaignRecipient[]
@@ -543,31 +556,50 @@ model Contact {
 }
 
 model Conversation {
-  id                 String            @id @default(cuid())
-  organizationId     String
+  id                   String                   @id @default(cuid())
+  organizationId       String
   // WHATSAPP (phoneNumberId set) | INSTAGRAM (instagramAccountId set)
-  channel            String            @default("WHATSAPP")
-  phoneNumberId      String?
-  instagramAccountId String?
-  contactId          String
-  status             String            @default("OPEN")
-  assignedUserId     String?
-  lastMessageAt      DateTime?
-  unreadCount        Int               @default(0)
-  flowState          Json?
-  awayMessageAt      DateTime?
-  createdAt          DateTime          @default(now())
-  updatedAt          DateTime          @updatedAt
-  organization       Organization      @relation(fields: [organizationId], references: [id], onDelete: Cascade)
-  phoneNumber        PhoneNumber?      @relation(fields: [phoneNumberId], references: [id])
-  instagramAccount   InstagramAccount? @relation(fields: [instagramAccountId], references: [id], onDelete: SetNull)
-  contact            Contact           @relation(fields: [contactId], references: [id])
-  messages           Message[]
+  channel              String                   @default("WHATSAPP")
+  phoneNumberId        String?
+  instagramAccountId   String?
+  contactId            String
+  status               String                   @default("OPEN")
+  assignedUserId       String?
+  lastMessageAt        DateTime?
+  unreadCount          Int                      @default(0)
+  flowState            Json?
+  awayMessageAt        DateTime?
+  createdAt            DateTime                 @default(now())
+  updatedAt            DateTime                 @updatedAt
+  organization         Organization             @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  phoneNumber          PhoneNumber?             @relation(fields: [phoneNumberId], references: [id])
+  instagramAccount     InstagramAccount?        @relation(fields: [instagramAccountId], references: [id], onDelete: SetNull)
+  contact              Contact                  @relation(fields: [contactId], references: [id])
+  messages             Message[]
+  messageJobs          MessageJob[]
   automationExecutions AutomationExecution[]
-  assignedUser       User?             @relation(fields: [assignedUserId], references: [id], onDelete: SetNull)
+  assignedUser         User?                    @relation(fields: [assignedUserId], references: [id], onDelete: SetNull)
+  assignmentHistory    ConversationAssignment[]
 
   @@index([organizationId, status])
   @@map("conversations")
+}
+
+model ConversationAssignment {
+  id              String       @id @default(cuid())
+  organizationId  String
+  conversationId  String
+  fromUserId      String?
+  toUserId        String?
+  changedByUserId String?
+  reason          String       @default("MANUAL") @db.VarChar(40)
+  createdAt       DateTime     @default(now())
+  organization    Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  conversation    Conversation @relation(fields: [conversationId], references: [id], onDelete: Cascade)
+
+  @@index([organizationId, conversationId, createdAt], map: "conversation_assignments_organizationId_conversationId_crea_idx")
+  @@index([organizationId, toUserId, createdAt], map: "conversation_assignments_organizationId_toUserId_createdAt_idx")
+  @@map("conversation_assignments")
 }
 
 model Message {
@@ -591,6 +623,78 @@ model Message {
   @@index([conversationId, createdAt])
   @@index([externalMessageId])
   @@map("messages")
+}
+
+model MessageJob {
+  id                String       @id @default(cuid())
+  organizationId    String
+  conversationId    String
+  phoneNumberId     String
+  idempotencyKey    String       @db.VarChar(191)
+  dedupeKey         String       @unique @db.VarChar(64)
+  payload           Json
+  summary           String       @db.Text
+  metadata          Json?
+  mediaUrl          String?      @db.VarChar(1000)
+  status            String       @default("QUEUED") @db.VarChar(24)
+  attempts          Int          @default(0)
+  maxAttempts       Int          @default(5)
+  scheduledAt       DateTime     @default(now())
+  nextAttemptAt     DateTime     @default(now())
+  lockedAt          DateTime?
+  externalMessageId String?      @db.VarChar(191)
+  lastError         String?      @db.Text
+  sentAt            DateTime?
+  createdAt         DateTime     @default(now())
+  updatedAt         DateTime     @updatedAt
+  organization      Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  conversation      Conversation @relation(fields: [conversationId], references: [id], onDelete: Cascade)
+  phoneNumber       PhoneNumber  @relation(fields: [phoneNumberId], references: [id])
+
+  @@index([status, nextAttemptAt])
+  @@index([organizationId, createdAt])
+  @@map("message_jobs")
+}
+
+model ContactConsent {
+  id                String       @id @default(cuid())
+  organizationId    String
+  contactId         String
+  channel           String       @default("WHATSAPP") @db.VarChar(24)
+  purpose           String       @db.VarChar(40)
+  action            String       @db.VarChar(16)
+  source            String       @db.VarChar(80)
+  disclosureVersion String?      @db.VarChar(80)
+  evidenceRef       String?      @db.VarChar(500)
+  details           Json?
+  capturedAt        DateTime     @default(now())
+  createdAt         DateTime     @default(now())
+  organization      Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  contact           Contact      @relation(fields: [contactId], references: [id], onDelete: Cascade)
+
+  @@index([organizationId, contactId, purpose, capturedAt])
+  @@index([organizationId, action, capturedAt])
+  @@map("contact_consents")
+}
+
+model MessagingUsageEvent {
+  id                String       @id @default(cuid())
+  organizationId    String
+  providerMessageId String       @db.VarChar(191)
+  dedupeKey         String       @unique @db.VarChar(64)
+  eventType         String       @db.VarChar(24)
+  category          String       @db.VarChar(24)
+  pricingModel      String?      @db.VarChar(40)
+  currency          String       @default("INR") @db.VarChar(3)
+  metaCost          Decimal?     @db.Decimal(14, 4)
+  platformFee       Decimal?     @db.Decimal(14, 4)
+  rateCardVersion   String?      @db.VarChar(80)
+  occurredAt        DateTime
+  createdAt         DateTime     @default(now())
+  organization      Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+
+  @@index([organizationId, category, occurredAt])
+  @@map("messaging_usage_events")
 }
 
 model Campaign {
@@ -685,24 +789,24 @@ model Template {
   waba            Waba         @relation(fields: [wabaId], references: [id])
   campaigns       Campaign[]
 
-  @@unique([organizationId, name, language])
+  @@unique([organizationId, wabaId, name, language])
   @@map("templates")
 }
 
 model Workflow {
-  id             String       @id @default(cuid())
+  id             String                @id @default(cuid())
   organizationId String
   name           String
-  triggerType    String       @default("KEYWORD")
+  triggerType    String                @default("KEYWORD")
   triggerValue   String
-  replyText      String       @default("")
+  replyText      String                @default("")
   flow           Json?
-  handoffToHuman Boolean      @default(false)
-  status         String       @default("PAUSED")
-  priority       Int          @default(100)
-  createdAt      DateTime     @default(now())
-  updatedAt      DateTime     @updatedAt
-  organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  handoffToHuman Boolean               @default(false)
+  status         String                @default("PAUSED")
+  priority       Int                   @default(100)
+  createdAt      DateTime              @default(now())
+  updatedAt      DateTime              @updatedAt
+  organization   Organization          @relation(fields: [organizationId], references: [id], onDelete: Cascade)
   executions     AutomationExecution[]
 
   @@index([organizationId, status, priority])
@@ -881,15 +985,15 @@ model ApiKey {
 // A completed public API write can be replayed safely with the same Idempotency-Key.
 // Request and response payloads are retained only for the short replay window.
 model ApiIdempotencyKey {
-  id              String       @id @default(cuid())
-  organizationId  String
-  key             String       @db.VarChar(255)
-  requestHash     String       @db.VarChar(64)
-  statusCode      Int
-  response        Json
-  expiresAt       DateTime
-  createdAt       DateTime     @default(now())
-  organization    Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  id             String       @id @default(cuid())
+  organizationId String
+  key            String       @db.VarChar(255)
+  requestHash    String       @db.VarChar(64)
+  statusCode     Int
+  response       Json
+  expiresAt      DateTime
+  createdAt      DateTime     @default(now())
+  organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
 
   @@unique([organizationId, key])
   @@index([expiresAt])
@@ -1232,27 +1336,27 @@ model Call {
 // WHOLESALE: the partner buys client plans from its prepaid wallet at a discount and bills clients itself.
 // COMMISSION: clients pay the platform; the partner earns a % of every plan payment.
 model Partner {
-  id                String          @id @default(cuid())
-  organizationId    String          @unique
+  id                String                 @id @default(cuid())
+  organizationId    String                 @unique
   name              String
-  slug              String          @unique
-  status            String          @default("PENDING")
-  model             String          @default("WHOLESALE")
-  discountPercent   Decimal         @default(20) @db.Decimal(5, 2)
-  commissionPercent Decimal         @default(20) @db.Decimal(5, 2)
-  walletBalance     Decimal         @default(0) @db.Decimal(14, 2)
+  slug              String                 @unique
+  status            String                 @default("PENDING")
+  model             String                 @default("WHOLESALE")
+  discountPercent   Decimal                @default(20) @db.Decimal(5, 2)
+  commissionPercent Decimal                @default(20) @db.Decimal(5, 2)
+  walletBalance     Decimal                @default(0) @db.Decimal(14, 2)
   brandName         String?
   logoPath          String?
   primaryColor      String?
   supportEmail      String?
   supportPhone      String?
-  hidePoweredBy     Boolean         @default(false)
-  customDomain      String?         @unique
+  hidePoweredBy     Boolean                @default(false)
+  customDomain      String?                @unique
   domainVerifiedAt  DateTime?
   note              String?
   approvedAt        DateTime?
-  createdAt         DateTime        @default(now())
-  updatedAt         DateTime        @updatedAt
+  createdAt         DateTime               @default(now())
+  updatedAt         DateTime               @updatedAt
   members           PartnerMember[]
   invitations       PartnerInvitation[]
   ledger            PartnerLedger[]
@@ -1264,16 +1368,16 @@ model Partner {
 }
 
 model PartnerMember {
-  id        String   @id @default(cuid())
-  partnerId String
-  userId    String
-  role      String   @default("OWNER")
-  clientScope Json?
-  accountScope Json?
-  permissions Json?
+  id               String   @id @default(cuid())
+  partnerId        String
+  userId           String
+  role             String   @default("OWNER")
+  clientScope      Json?
+  accountScope     Json?
+  permissions      Json?
   alertPreferences Json?
-  createdAt DateTime @default(now())
-  partner   Partner  @relation(fields: [partnerId], references: [id], onDelete: Cascade)
+  createdAt        DateTime @default(now())
+  partner          Partner  @relation(fields: [partnerId], references: [id], onDelete: Cascade)
 
   @@unique([partnerId, userId])
   @@index([userId])
@@ -1281,18 +1385,18 @@ model PartnerMember {
 }
 
 model PartnerInvitation {
-  id          String   @id @default(cuid())
-  partnerId   String
-  email       String
-  role        String
-  permissions Json?
-  tokenHash   String   @unique
-  clientScope Json?
+  id           String    @id @default(cuid())
+  partnerId    String
+  email        String
+  role         String
+  permissions  Json?
+  tokenHash    String    @unique
+  clientScope  Json?
   accountScope Json?
-  expiresAt   DateTime
-  acceptedAt  DateTime?
-  createdAt   DateTime @default(now())
-  partner     Partner  @relation(fields: [partnerId], references: [id], onDelete: Cascade)
+  expiresAt    DateTime
+  acceptedAt   DateTime?
+  createdAt    DateTime  @default(now())
+  partner      Partner   @relation(fields: [partnerId], references: [id], onDelete: Cascade)
 
   @@index([partnerId, email])
   @@map("partner_invitations")
@@ -1316,23 +1420,23 @@ model PartnerLedger {
 }
 
 model AgencyReportSchedule {
-  id         String   @id @default(cuid())
+  id         String    @id @default(cuid())
   partnerId  String
   email      String
-  format     String   @default("PDF")
+  format     String    @default("PDF")
   frequency  String
-  hourUtc    Int      @default(9)
+  hourUtc    Int       @default(9)
   dayOfWeek  Int?
   dayOfMonth Int?
   clientId   String?
-  platform   String   @default("ALL")
-  status     String   @default("ACTIVE")
+  platform   String    @default("ALL")
+  status     String    @default("ACTIVE")
   nextRunAt  DateTime
   lastRunAt  DateTime?
-  lastError  String?  @db.Text
-  createdAt  DateTime @default(now())
-  updatedAt  DateTime @updatedAt
-  partner    Partner  @relation(fields: [partnerId], references: [id], onDelete: Cascade)
+  lastError  String?   @db.Text
+  createdAt  DateTime  @default(now())
+  updatedAt  DateTime  @updatedAt
+  partner    Partner   @relation(fields: [partnerId], references: [id], onDelete: Cascade)
 
   @@index([status, nextRunAt])
   @@index([partnerId, createdAt])
@@ -1360,8 +1464,8 @@ model SitePage {
   createdAt         DateTime  @default(now())
   updatedAt         DateTime  @updatedAt
 
-  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
-  clicks       PageClick[]
+  organization     Organization      @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  clicks           PageClick[]
   propertyListings PropertyListing[]
 
   @@index([organizationId, createdAt])

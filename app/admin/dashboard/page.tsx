@@ -20,6 +20,7 @@ type DashboardData = {
     wabaId: string | null
   }[]
   health: { db: string; api: string; timestamp: string }
+  backgroundJobs?: { metaReconciliation?: { status: string; startedAt: string | null; completedAt: string | null; result?: { checked?: number; wabasChecked?: number; adAccountsChecked?: number; pagesChecked?: number; instagramChecked?: number } | null } }
 }
 
 type AdminPlan = { id: string; name: string; monthlyPrice: number | string }
@@ -284,7 +285,7 @@ export default function AdminDashboard() {
         </nav>
         <div className="super-admin-group-title" style={{ padding: "3px 10px", color: "#607087", fontSize: 9, letterSpacing: ".12em", fontWeight: 900 }}>PLATFORM CONFIGURATION</div>
         <nav className="super-admin-nav" aria-label="Platform configuration" style={{ display: "grid", gap: 3 }}>
-          {[["/admin/meta-setup","Tech Provider setup"],["/admin/plans","Pricing & feature gates"],["/admin/partners","Agency partners"],["/admin/messaging","Messaging rate cards"],["/admin/database","Database readiness"],["/admin/deployment","Deployment checks"],["/admin/go-live","Release checklist"]].map(([href,label]) => <a key={href} href={href} style={{ display: "block", padding: "8px 10px 8px 40px", borderRadius: 8, color: "#8190a4", fontSize: 11, textDecoration: "none" }}>{label}</a>)}
+          {[["/admin/meta-setup","Tech Provider setup"],["/admin/plans","Pricing & feature gates"],["/admin/partners","Agency partners"],["/admin/messaging","Messaging rate cards"],["/admin/messaging/queue","WhatsApp message queue"],["/admin/automation-runs","Automation executions"],["/admin/delivery-health","WhatsApp webhook health"],["/admin/database","Database readiness"],["/admin/deployment","Deployment checks"],["/admin/go-live","Release checklist"]].map(([href,label]) => <a key={href} href={href} style={{ display: "block", padding: "8px 10px 8px 40px", borderRadius: 8, color: "#8190a4", fontSize: 11, textDecoration: "none" }}>{label}</a>)}
         </nav>
         <div className="super-admin-sidebar-footer" style={{ marginTop: "auto", padding: "12px 8px 0", borderTop: "1px solid rgba(255,255,255,.07)", color: "#64748b", fontSize: 10 }}>Admin tools · ZKWAConnect</div>
       </aside>
@@ -420,8 +421,27 @@ export default function AdminDashboard() {
                 </span>
               </div>
             })}
+            {(() => {
+              const job = data?.backgroundJobs?.metaReconciliation
+              const healthy = job?.status === "success"
+              const warning = job?.status === "running" || job?.status === "not_seen"
+              const color = healthy ? "#6ee7b7" : warning ? "#fcd34d" : "#fca5a5"
+              const result = job?.result
+              return <div style={{borderTop:"1px solid rgba(255,255,255,.07)",paddingTop:13,marginTop:4}}>
+                <div style={{display:"flex",alignItems:"center",justifyContent:"space-between",gap:10}}>
+                  <span style={{fontSize:13,color:"rgba(255,255,255,.7)"}}>Meta reconciliation</span>
+                  <span style={{fontSize:11,fontWeight:800,color,textTransform:"uppercase"}}>{job?.status || "unknown"}</span>
+                </div>
+                <div style={{fontSize:10,color:"rgba(255,255,255,.45)",marginTop:5}}>
+                  {job?.completedAt ? `Last run ${new Date(job.completedAt).toLocaleString("en-IN")}` : "No completed run recorded"}
+                </div>
+                {result && <div style={{fontSize:10,color:"rgba(255,255,255,.42)",marginTop:3}}>
+                  {result.checked || 0} connections · {result.wabasChecked || 0} WABAs · {result.adAccountsChecked || 0} ad accounts · {result.pagesChecked || 0} Pages · {result.instagramChecked || 0} Instagram accounts
+                </div>}
+              </div>
+            })()}
             <div style={{paddingTop:14,fontSize:11,color:"rgba(255,255,255,.38)"}}>
-              Status checked with the latest dashboard refresh.
+              Provider checks reflect the last completed scheduled run.
             </div>
           </section>
         </div>
@@ -447,7 +467,7 @@ export default function AdminDashboard() {
               <div style={{fontFamily:"Sora,sans-serif",fontSize:14,fontWeight:700,marginBottom:4}}>Provision customer and login</div>
               <p style={{fontSize:11,color:"rgba(255,255,255,.48)",margin:"0 0 12px"}}>The client receives only the workspace login. Complete Meta onboarding before sharing it.</p>
               <div style={{display:"grid",gridTemplateColumns:"repeat(auto-fit,minmax(180px,1fr))",gap:9}}>
-                {([['organizationName','Business / workspace','Recruitment Training Academy'],['ownerName','Client owner name','RTA Admin'],['email','Login email','admin@client.com'],['password','Temporary password','Minimum 10 characters'],['phone','Client phone (optional)','+91â€¦']] as const).map(([key,label,placeholder])=><label key={key} style={{fontSize:10,color:"rgba(255,255,255,.62)",fontWeight:700}}>{label}<input required={key!=="phone"} type={key==="password"?"text":key==="email"?"email":"text"} minLength={key==="password"?10:undefined} value={provision[key]} onChange={event=>setProvision(current=>({...current,[key]:event.target.value}))} placeholder={placeholder} style={{display:"block",width:"100%",boxSizing:"border-box",marginTop:4,border:"1px solid rgba(255,255,255,.16)",borderRadius:5,padding:"8px 9px",background:"#0f172a",color:"#fff",fontSize:12}}/></label>)}
+                {([['organizationName','Business / workspace','Acme Retail'],['ownerName','Client owner name','Workspace owner'],['email','Login email','admin@client.com'],['password','Temporary password','Minimum 10 characters'],['phone','Client phone (optional)','+91â€¦']] as const).map(([key,label,placeholder])=><label key={key} style={{fontSize:10,color:"rgba(255,255,255,.62)",fontWeight:700}}>{label}<input required={key!=="phone"} type={key==="password"?"text":key==="email"?"email":"text"} minLength={key==="password"?10:undefined} value={provision[key]} onChange={event=>setProvision(current=>({...current,[key]:event.target.value}))} placeholder={placeholder} style={{display:"block",width:"100%",boxSizing:"border-box",marginTop:4,border:"1px solid rgba(255,255,255,.16)",borderRadius:5,padding:"8px 9px",background:"#0f172a",color:"#fff",fontSize:12}}/></label>)}
               </div>
               <div style={{display:"flex",alignItems:"center",gap:12,marginTop:12,flexWrap:"wrap"}}><label style={{fontSize:11,color:"rgba(255,255,255,.68)"}}><input type="checkbox" checked={provision.internal} onChange={event=>setProvision(current=>({...current,internal:event.target.checked}))}/> Managed/internal client (no billing limits)</label><button disabled={workingId==="provision"} type="submit" style={{border:0,borderRadius:5,padding:"8px 13px",background:"#0e8b71",color:"#fff",fontSize:11,fontWeight:800,cursor:"pointer"}}>{workingId==="provision"?"Creatingâ€¦":"Create workspace & login"}</button></div>
             </form>}
@@ -744,8 +764,8 @@ function DelegatedOnboardingTabContent() {
                       {item.status}
                     </span>
                   </td>
-                  <td style={{ padding: "11px 14px" }}><code>{item.waba?.wabaId || "â€”"}</code></td>
-                  <td style={{ padding: "11px 14px" }}>{item.phone?.phoneNumber || "â€”"}</td>
+                  <td style={{ padding: "11px 14px" }}><code>{item.waba?.wabaId || "â€�?"}</code></td>
+                  <td style={{ padding: "11px 14px" }}>{item.phone?.phoneNumber || "â€�?"}</td>
                   <td style={{ padding: "11px 14px", textAlign: "right" }}>
                     <a href="/admin/onboarding" style={{ color: "#38bdf8", fontWeight: 700, textDecoration: "none" }}>Assist â†’</a>
                   </td>
@@ -758,3 +778,4 @@ function DelegatedOnboardingTabContent() {
     </div>
   )
 }
+

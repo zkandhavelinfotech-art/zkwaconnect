@@ -1,14 +1,11 @@
 "use client"
 import { useEffect, useState } from "react"
-import { RtaConnectorHub } from "@/components/meta/RtaConnectorHub"
 import { FacebookPageAccessManager } from "@/components/meta/FacebookPageAccessManager"
 import { BusinessProfilesManager } from "@/components/meta/BusinessProfilesManager"
-import { WhatsAppGatewaySettings } from "@/components/gateway/WhatsAppGatewaySettings"
 import { BusinessVerificationManager } from "@/components/meta/BusinessVerificationManager"
 import { MetaAuditHub } from "@/components/meta/MetaAuditHub"
 import { MetaAccountDetails } from "@/components/meta/MetaAccountDetails"
 import { InstagramConnect } from "@/components/meta/InstagramConnect"
-import { ProductionUpgradeManager } from "@/components/meta/ProductionUpgradeManager"
 import { WhatsAppOnboardingManagementModule } from "@/components/whatsapp/WhatsAppOnboardingManagementModule"
 import { MultiWabaRoutingManager } from "@/components/meta/MultiWabaRoutingManager"
 import { MetaAssetInventory } from "@/components/meta/MetaAssetInventory"
@@ -23,9 +20,7 @@ type MeData = {
 
 export default function MetaAccountPage() {
   const [activeTab, setActiveTab] = useState<"channels" | "routing" | "pages" | "diagnostics">("channels")
-  const [showMultiClientUpgrade, setShowMultiClientUpgrade] = useState(false)
   const [me, setMe] = useState<MeData | null>(null)
-  const [showRtaConsole, setShowRtaConsole] = useState(false)
   const [switching, setSwitching] = useState(false)
 
   useEffect(() => {
@@ -33,12 +28,9 @@ export default function MetaAccountPage() {
       .then(res => res.json())
       .then(data => {
         setMe(data)
-        setShowRtaConsole(false)
       })
       .catch(() => {})
   }, [])
-
-  const isRta = me?.workspace?.name?.toLowerCase().includes("recruitment") || false
 
   const handleSwitchWorkspace = async (orgId: string) => {
     setSwitching(true)
@@ -161,7 +153,6 @@ export default function MetaAccountPage() {
             type="button"
             onClick={() => {
               setActiveTab("channels")
-              setShowMultiClientUpgrade(false)
             }}
             style={{
               padding: "8px 16px",
@@ -186,7 +177,6 @@ export default function MetaAccountPage() {
             type="button"
             onClick={() => {
               setActiveTab("routing")
-              setShowMultiClientUpgrade(false)
             }}
             style={{
               padding: "8px 16px",
@@ -256,79 +246,10 @@ export default function MetaAccountPage() {
       {/* TAB 1: WhatsApp Channels & Numbers */}
       {activeTab === "channels" && (
         <div style={{ display: "grid", gap: 20 }}>
-          {/* Top Controls: Mode Switcher & Multi-Client Banner */}
-          <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: 10 }}>
-            {false && me?.user.isPlatformAdmin && (
-              <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
-                <button
-                  type="button"
-                  onClick={() => setShowRtaConsole(!showRtaConsole)}
-                  style={{
-                    background: showRtaConsole ? "#1e293b" : "#f1f5f9",
-                    color: showRtaConsole ? "#86efac" : "#475569",
-                    border: "1px solid #cbd5e1",
-                    borderRadius: 8,
-                    padding: "6px 12px",
-                    fontSize: 12,
-                    fontWeight: 700,
-                    cursor: "pointer",
-                    display: "inline-flex",
-                    alignItems: "center",
-                    gap: 6,
-                  }}
-                >
-                  <span>🛠️</span> {showRtaConsole ? "Close Special RTA Hub" : "Open RTA Migration & Diagnostics Hub"}
-                </button>
-              </div>
-            )}
-
-            <div style={{ display: "flex", alignItems: "center", gap: 10, marginLeft: "auto" }}>
-              <span style={{ fontSize: 12, color: "#64748b" }}>
-                Managing multiple agency client portfolios?
-              </span>
-              <button
-                type="button"
-                onClick={() => setShowMultiClientUpgrade(!showMultiClientUpgrade)}
-                style={{
-                  background: showMultiClientUpgrade ? "#059669" : "#fff",
-                  color: showMultiClientUpgrade ? "#fff" : "#059669",
-                  border: "1.5px solid #059669",
-                  borderRadius: 8,
-                  padding: "6px 14px",
-                  fontSize: 12,
-                  fontWeight: 700,
-                  cursor: "pointer",
-                  display: "inline-flex",
-                  alignItems: "center",
-                  gap: 6,
-                }}
-              >
-                <span>🌟</span> {showMultiClientUpgrade ? "Hide Multi-Client Manager" : "Open Multi-Client Upgrade Manager"}
-              </button>
-            </div>
+          <div style={{ display: "grid", gap: 24 }}>
+            <WhatsAppOnboardingManagementModule />
+            <MetaAccountDetails />
           </div>
-
-          {showMultiClientUpgrade && (
-            <div style={{ background: "#fff", border: "1.5px solid #10b981", borderRadius: 12, padding: 20, boxShadow: "0 4px 12px rgba(16, 185, 129, 0.1)" }}>
-              <ProductionUpgradeManager />
-            </div>
-          )}
-
-          {/* If RTA console toggle is active or inside RTA org */}
-          {showRtaConsole ? (
-            <div style={{ display: "grid", gap: 16 }}>
-              <div style={{ background: "#eff6ff", border: "1px solid #bfdbfe", borderRadius: 10, padding: "10px 16px", fontSize: 13, color: "#1e40af", display: "flex", justifyContent: "space-between", alignItems: "center" }}>
-                <span>Viewing dedicated Freelancer &amp; RTA Client Migration Hub. To manage standard workspace numbers, click <strong>Close Special RTA Hub</strong> above.</span>
-              </div>
-              <RtaConnectorHub />
-            </div>
-          ) : (
-            /* Standard Workspace WhatsApp Hub (for Zkandavel Infotech, Sai Mangala, Muruga, Smeram, etc.) */
-            <div style={{ display: "grid", gap: 24 }}>
-              <WhatsAppOnboardingManagementModule />
-              <MetaAccountDetails />
-            </div>
-          )}
         </div>
       )}
 
@@ -354,7 +275,6 @@ export default function MetaAccountPage() {
       {/* TAB 3: Diagnostics, Security & Gateway Settings */}
       {activeTab === "diagnostics" && (
         <div style={{ display: "grid", gap: 24 }}>
-          <WhatsAppGatewaySettings />
           <BusinessVerificationManager />
           <MetaAuditHub onConnected={() => setActiveTab("channels")} />
           <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(380px, 1fr))", gap: 20 }}>

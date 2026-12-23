@@ -1,5 +1,5 @@
 import { prisma } from "@/lib/db/prisma"
-import { getMetaAccessToken } from "@/lib/onboarding/context"
+import { getMetaAccessTokenForPurpose } from "@/lib/onboarding/context"
 import { graphVersion } from "@/lib/meta/graph"
 import { hashPhone, hashSha256 } from "./capi"
 
@@ -35,7 +35,7 @@ export async function getOrCreateCustomAudience(
   audienceName: string,
   description = "WhatsApp contacts synced from ZKWAConnect"
 ): Promise<{ id: string; name: string }> {
-  const accessToken = await getMetaAccessToken(organizationId)
+  const accessToken = await getMetaAccessTokenForPurpose(organizationId, "META_ADS")
   if (!accessToken) throw new Error("Meta access token is missing for this organization.")
 
   const cleanAdAccountId = adAccountId.replace(/^act_/, "")
@@ -86,7 +86,7 @@ export async function uploadUsersToCustomAudience(
   audienceId: string,
   contacts: Array<{ phone: string; email?: string | null; name?: string | null }>
 ): Promise<{ usersReceived: number; numInvalid: number; fbtraceId?: string }> {
-  const accessToken = await getMetaAccessToken(organizationId)
+  const accessToken = await getMetaAccessTokenForPurpose(organizationId, "META_ADS")
   if (!accessToken) throw new Error("Meta access token is missing for this organization.")
 
   // Prepare normalized rows: [PHONE_SHA256, EMAIL_SHA256, FN, LN]
@@ -192,7 +192,7 @@ export async function createLookalikeAudience(
   ratio = 0.01,
   country = "IN"
 ): Promise<{ id: string; name: string }> {
-  const accessToken = await getMetaAccessToken(organizationId)
+  const accessToken = await getMetaAccessTokenForPurpose(organizationId, "META_ADS")
   if (!accessToken) throw new Error("Meta access token is missing for this organization.")
 
   const cleanAdAccountId = adAccountId.replace(/^act_/, "")

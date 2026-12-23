@@ -28,12 +28,13 @@ export function normalizePhone(phone: string) {
 export async function sendWhatsAppCode(phone: string, code: string) {
   const config = await platformWhatsApp()
   if (!config) throw new Error("WhatsApp codes are not set up.")
-  const number = await prisma.phoneNumber.findUnique({ where: { id: config.phoneNumberId }, include: { waba: { select: { organizationId: true } } } })
+  const number = await prisma.phoneNumber.findUnique({ where: { id: config.phoneNumberId }, include: { waba: { select: { id: true, organizationId: true } } } })
   if (!number || number.status !== "CONNECTED") throw new Error("The platform WhatsApp number is not connected.")
   const token = await getMetaAccessToken(number.waba.organizationId)
   if (!token) throw new Error("The platform WhatsApp number has no Meta access token.")
   // Authentication templates with a Copy code / one-tap button need the code as the button parameter too.
-  const template = await prisma.template.findFirst({ where: { organizationId: number.waba.organizationId, name: config.templateName }, select: { components: true } })
+  const template = await prisma.template.findFirst({ where: { organizationId: number.waba.organizationId, wabaId: number.waba.id,
+    name: config.templateName, language: config.language, status: "APPROVED" }, select: { components: true } })
   const hasButton = JSON.stringify(template?.components || []).toUpperCase().includes("BUTTONS") || !template
   await metaGraph(`${number.phoneNumberId}/messages`, token, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({
     messaging_product: "whatsapp", recipient_type: "individual", to: normalizePhone(phone), type: "template",

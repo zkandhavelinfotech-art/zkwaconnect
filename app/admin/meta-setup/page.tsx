@@ -430,7 +430,7 @@ export default function MetaSetupPage() {
               </p>
             </div>
             <div style={{ background: "#172235", border: "1px solid rgba(255,255,255,.08)", borderRadius: 8, padding: 12 }}>
-              <strong style={{ color: "#fbbf24", fontSize: 12 }}>⏱️ 0:25 – 0:55 · Launching Meta Embedded Signup v4</strong>
+              <strong style={{ color: "#fbbf24", fontSize: 12 }}>⏱️ 0:25 – 0:55 · Launching Meta Embedded Signup v5</strong>
               <p style={{ margin: "4px 0 0", fontSize: 12, color: "#cbd5e1" }}>
                 Navigate to <b>Settings &rarr; Connect WhatsApp</b>. Click &quot;Connect with Facebook&quot;. The official Meta popup opens showing App Name <b>rtawaba-zkwaconnect</b> and requesting <code>whatsapp_business_management</code> and <code>whatsapp_business_messaging</code>.
               </p>
@@ -1677,7 +1677,7 @@ export default function MetaSetupPage() {
                           🌐 Client Self-Serve Onboarding
                         </div>
                         <div style={{ fontSize: 11, color: "rgba(255,255,255,.6)", marginTop: 2 }}>
-                          The client logs in at <code>/login</code> and clicks &ldquo;Connect with Meta&rdquo; (Embedded Signup v4).
+                          The client logs in at <code>/login</code> and clicks &ldquo;Connect with Meta&rdquo; (Embedded Signup v5).
                         </div>
                       </div>
                     </label>
@@ -1753,7 +1753,7 @@ function CredentialsForm({ values, onSaved }: { values: Result["values"]; onSave
   const [verifyToken, setVerifyToken] = useState("")
   const [generateVerifyToken, setGenerateVerifyToken] = useState(!values.verifyToken)
   const [configId, setConfigId] = useState(values.configId)
-  const [graphVersion, setGraphVersion] = useState(values.graphVersion || "v25.0")
+  const [graphVersion, setGraphVersion] = useState(values.graphVersion || "v27.0")
   const [saving, setSaving] = useState(false)
   const [message, setMessage] = useState<{ tone: "ok" | "error"; text: string; lines?: string[] } | null>(null)
 
@@ -1848,7 +1848,7 @@ function CredentialsForm({ values, onSaved }: { values: Result["values"]; onSave
         </label>
         <label>
           <span style={kvLabel}>Graph API Version</span>
-          <input value={graphVersion} onChange={event => setGraphVersion(event.target.value.trim())} placeholder="v25.0" style={darkInput} />
+          <input value={graphVersion} onChange={event => setGraphVersion(event.target.value.trim())} placeholder="v27.0" style={darkInput} />
         </label>
         <div style={{ display: "flex", alignItems: "flex-end" }}>
           <button

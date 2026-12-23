@@ -159,7 +159,11 @@ function Catalog() {
     if (body.catalogsError) setError(`Couldn't list your catalogs: ${body.catalogsError}. You may need to reconnect Facebook to grant catalog access.`)
   }
   const loadProducts = useCallback(() => fetch(`/api/commerce/products?q=${encodeURIComponent(q)}`).then(response => response.json())
-    .then(body => body.error ? setProducts([]) : setProducts(body.products)), [q])
+    .then(body => {
+      if (body.error) { setProducts([]); setError(`Could not load live catalog products: ${body.error}`); return }
+      setError("")
+      setProducts(body.products || [])
+    }).catch(() => { setProducts([]); setError("Could not load live catalog products. Check the connection and try again.") }), [q])
   useEffect(() => { load() }, [])
   const connected = accounts?.some(account => account.catalog && "id" in account.catalog)
   useEffect(() => { if (connected) { const timer = setTimeout(loadProducts, 300); return () => clearTimeout(timer) } }, [connected, loadProducts])
@@ -232,7 +236,7 @@ function Catalog() {
             <input
               value={manualCatalogId}
               onChange={event => setManualCatalogId(event.target.value.replace(/\D/g, ""))}
-              placeholder="Paste Facebook Catalog ID (e.g. 1290742346350527)"
+              placeholder="Paste the Facebook Catalog ID from Meta"
               style={{ ...input, minWidth: 260 }}
             />
             <button

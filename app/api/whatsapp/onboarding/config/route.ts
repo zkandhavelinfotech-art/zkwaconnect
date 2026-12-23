@@ -7,14 +7,14 @@ import { metaRedirectUri } from "@/lib/meta/graph"
 export const runtime = "nodejs"
 
 // GET /api/whatsapp/onboarding/config
-// Supplies client SDK with Embedded Signup v4 launch parameters without exposing secrets.
+// Supplies client SDK with Embedded Signup v5 launch parameters without exposing secrets.
 export async function GET(request: NextRequest) {
   const config = metaLoginConfig()
   // The browser SDK must use the same app whose secret is used by the server
   // to exchange the authorization code. Treat META_APP_ID as canonical.
   const appId = process.env.META_APP_ID || process.env.NEXT_PUBLIC_META_APP_ID || ""
   const configId = process.env.NEXT_PUBLIC_META_CONFIG_ID || ""
-  const graphVersion = process.env.META_GRAPH_API_VERSION || "v25.0"
+  const graphVersion = process.env.META_GRAPH_API_VERSION || "v27.0"
   const agencyId = process.env.META_AGENCY_BUSINESS_ID || ""
   const redirectUri = metaRedirectUri(requestOrigin(request))
 
@@ -27,8 +27,8 @@ export async function GET(request: NextRequest) {
     appId,
     configId,
     graphVersion,
-    sdkVersion: "v25.0",
-    embeddedSignupVersion: "v4",
+    sdkVersion: graphVersion,
+    embeddedSignupVersion: "v5",
     techProviderName: "Zkandhavel Infotech Private Limited",
     agencyBusinessId: agencyId,
     redirectUri,
@@ -36,7 +36,7 @@ export async function GET(request: NextRequest) {
     features: {
       zeroCopyPartnerAssignment: true,
       automaticPhoneRegistration: true,
-      embeddedSignupV4Migration: true,
+      embeddedSignupV5: true,
       twilioOptionalGateway: true,
     },
   })

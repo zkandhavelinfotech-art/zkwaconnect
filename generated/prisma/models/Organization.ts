@@ -412,6 +412,9 @@ export type OrganizationWhereInput = {
   memberships?: Prisma.MembershipListRelationFilter
   oauthStates?: Prisma.OAuthStateListRelationFilter
   metaConnections?: Prisma.MetaConnectionListRelationFilter
+  contactConsents?: Prisma.ContactConsentListRelationFilter
+  messagingUsageEvents?: Prisma.MessagingUsageEventListRelationFilter
+  messageJobs?: Prisma.MessageJobListRelationFilter
   googleAdsConnection?: Prisma.XOR<Prisma.GoogleAdsConnectionNullableScalarRelationFilter, Prisma.GoogleAdsConnectionWhereInput> | null
   wabas?: Prisma.WabaListRelationFilter
   onboarding?: Prisma.XOR<Prisma.OnboardingNullableScalarRelationFilter, Prisma.OnboardingWhereInput> | null
@@ -420,6 +423,7 @@ export type OrganizationWhereInput = {
   invoices?: Prisma.InvoiceListRelationFilter
   contacts?: Prisma.ContactListRelationFilter
   conversations?: Prisma.ConversationListRelationFilter
+  conversationAssignments?: Prisma.ConversationAssignmentListRelationFilter
   campaigns?: Prisma.CampaignListRelationFilter
   templates?: Prisma.TemplateListRelationFilter
   workflows?: Prisma.WorkflowListRelationFilter
@@ -483,6 +487,9 @@ export type OrganizationOrderByWithRelationInput = {
   memberships?: Prisma.MembershipOrderByRelationAggregateInput
   oauthStates?: Prisma.OAuthStateOrderByRelationAggregateInput
   metaConnections?: Prisma.MetaConnectionOrderByRelationAggregateInput
+  contactConsents?: Prisma.ContactConsentOrderByRelationAggregateInput
+  messagingUsageEvents?: Prisma.MessagingUsageEventOrderByRelationAggregateInput
+  messageJobs?: Prisma.MessageJobOrderByRelationAggregateInput
   googleAdsConnection?: Prisma.GoogleAdsConnectionOrderByWithRelationInput
   wabas?: Prisma.WabaOrderByRelationAggregateInput
   onboarding?: Prisma.OnboardingOrderByWithRelationInput
@@ -491,6 +498,7 @@ export type OrganizationOrderByWithRelationInput = {
   invoices?: Prisma.InvoiceOrderByRelationAggregateInput
   contacts?: Prisma.ContactOrderByRelationAggregateInput
   conversations?: Prisma.ConversationOrderByRelationAggregateInput
+  conversationAssignments?: Prisma.ConversationAssignmentOrderByRelationAggregateInput
   campaigns?: Prisma.CampaignOrderByRelationAggregateInput
   templates?: Prisma.TemplateOrderByRelationAggregateInput
   workflows?: Prisma.WorkflowOrderByRelationAggregateInput
@@ -557,6 +565,9 @@ export type OrganizationWhereUniqueInput = Prisma.AtLeast<{
   memberships?: Prisma.MembershipListRelationFilter
   oauthStates?: Prisma.OAuthStateListRelationFilter
   metaConnections?: Prisma.MetaConnectionListRelationFilter
+  contactConsents?: Prisma.ContactConsentListRelationFilter
+  messagingUsageEvents?: Prisma.MessagingUsageEventListRelationFilter
+  messageJobs?: Prisma.MessageJobListRelationFilter
   googleAdsConnection?: Prisma.XOR<Prisma.GoogleAdsConnectionNullableScalarRelationFilter, Prisma.GoogleAdsConnectionWhereInput> | null
   wabas?: Prisma.WabaListRelationFilter
   onboarding?: Prisma.XOR<Prisma.OnboardingNullableScalarRelationFilter, Prisma.OnboardingWhereInput> | null
@@ -565,6 +576,7 @@ export type OrganizationWhereUniqueInput = Prisma.AtLeast<{
   invoices?: Prisma.InvoiceListRelationFilter
   contacts?: Prisma.ContactListRelationFilter
   conversations?: Prisma.ConversationListRelationFilter
+  conversationAssignments?: Prisma.ConversationAssignmentListRelationFilter
   campaigns?: Prisma.CampaignListRelationFilter
   templates?: Prisma.TemplateListRelationFilter
   workflows?: Prisma.WorkflowListRelationFilter
@@ -698,6 +710,9 @@ export type OrganizationCreateInput = {
   memberships?: Prisma.MembershipCreateNestedManyWithoutOrganizationInput
   oauthStates?: Prisma.OAuthStateCreateNestedManyWithoutOrganizationInput
   metaConnections?: Prisma.MetaConnectionCreateNestedManyWithoutOrganizationInput
+  contactConsents?: Prisma.ContactConsentCreateNestedManyWithoutOrganizationInput
+  messagingUsageEvents?: Prisma.MessagingUsageEventCreateNestedManyWithoutOrganizationInput
+  messageJobs?: Prisma.MessageJobCreateNestedManyWithoutOrganizationInput
   googleAdsConnection?: Prisma.GoogleAdsConnectionCreateNestedOneWithoutOrganizationInput
   wabas?: Prisma.WabaCreateNestedManyWithoutOrganizationInput
   onboarding?: Prisma.OnboardingCreateNestedOneWithoutOrganizationInput
@@ -706,6 +721,7 @@ export type OrganizationCreateInput = {
   invoices?: Prisma.InvoiceCreateNestedManyWithoutOrganizationInput
   contacts?: Prisma.ContactCreateNestedManyWithoutOrganizationInput
   conversations?: Prisma.ConversationCreateNestedManyWithoutOrganizationInput
+  conversationAssignments?: Prisma.ConversationAssignmentCreateNestedManyWithoutOrganizationInput
   campaigns?: Prisma.CampaignCreateNestedManyWithoutOrganizationInput
   templates?: Prisma.TemplateCreateNestedManyWithoutOrganizationInput
   workflows?: Prisma.WorkflowCreateNestedManyWithoutOrganizationInput
@@ -769,6 +785,9 @@ export type OrganizationUncheckedCreateInput = {
   memberships?: Prisma.MembershipUncheckedCreateNestedManyWithoutOrganizationInput
   oauthStates?: Prisma.OAuthStateUncheckedCreateNestedManyWithoutOrganizationInput
   metaConnections?: Prisma.MetaConnectionUncheckedCreateNestedManyWithoutOrganizationInput
+  contactConsents?: Prisma.ContactConsentUncheckedCreateNestedManyWithoutOrganizationInput
+  messagingUsageEvents?: Prisma.MessagingUsageEventUncheckedCreateNestedManyWithoutOrganizationInput
+  messageJobs?: Prisma.MessageJobUncheckedCreateNestedManyWithoutOrganizationInput
   googleAdsConnection?: Prisma.GoogleAdsConnectionUncheckedCreateNestedOneWithoutOrganizationInput
   wabas?: Prisma.WabaUncheckedCreateNestedManyWithoutOrganizationInput
   onboarding?: Prisma.OnboardingUncheckedCreateNestedOneWithoutOrganizationInput
@@ -777,6 +796,7 @@ export type OrganizationUncheckedCreateInput = {
   invoices?: Prisma.InvoiceUncheckedCreateNestedManyWithoutOrganizationInput
   contacts?: Prisma.ContactUncheckedCreateNestedManyWithoutOrganizationInput
   conversations?: Prisma.ConversationUncheckedCreateNestedManyWithoutOrganizationInput
+  conversationAssignments?: Prisma.ConversationAssignmentUncheckedCreateNestedManyWithoutOrganizationInput
   campaigns?: Prisma.CampaignUncheckedCreateNestedManyWithoutOrganizationInput
   templates?: Prisma.TemplateUncheckedCreateNestedManyWithoutOrganizationInput
   workflows?: Prisma.WorkflowUncheckedCreateNestedManyWithoutOrganizationInput
@@ -840,6 +860,9 @@ export type OrganizationUpdateInput = {
   memberships?: Prisma.MembershipUpdateManyWithoutOrganizationNestedInput
   oauthStates?: Prisma.OAuthStateUpdateManyWithoutOrganizationNestedInput
   metaConnections?: Prisma.MetaConnectionUpdateManyWithoutOrganizationNestedInput
+  contactConsents?: Prisma.ContactConsentUpdateManyWithoutOrganizationNestedInput
+  messagingUsageEvents?: Prisma.MessagingUsageEventUpdateManyWithoutOrganizationNestedInput
+  messageJobs?: Prisma.MessageJobUpdateManyWithoutOrganizationNestedInput
   googleAdsConnection?: Prisma.GoogleAdsConnectionUpdateOneWithoutOrganizationNestedInput
   wabas?: Prisma.WabaUpdateManyWithoutOrganizationNestedInput
   onboarding?: Prisma.OnboardingUpdateOneWithoutOrganizationNestedInput
@@ -848,6 +871,7 @@ export type OrganizationUpdateInput = {
   invoices?: Prisma.InvoiceUpdateManyWithoutOrganizationNestedInput
   contacts?: Prisma.ContactUpdateManyWithoutOrganizationNestedInput
   conversations?: Prisma.ConversationUpdateManyWithoutOrganizationNestedInput
+  conversationAssignments?: Prisma.ConversationAssignmentUpdateManyWithoutOrganizationNestedInput
   campaigns?: Prisma.CampaignUpdateManyWithoutOrganizationNestedInput
   templates?: Prisma.TemplateUpdateManyWithoutOrganizationNestedInput
   workflows?: Prisma.WorkflowUpdateManyWithoutOrganizationNestedInput
@@ -911,6 +935,9 @@ export type OrganizationUncheckedUpdateInput = {
   memberships?: Prisma.MembershipUncheckedUpdateManyWithoutOrganizationNestedInput
   oauthStates?: Prisma.OAuthStateUncheckedUpdateManyWithoutOrganizationNestedInput
   metaConnections?: Prisma.MetaConnectionUncheckedUpdateManyWithoutOrganizationNestedInput
+  contactConsents?: Prisma.ContactConsentUncheckedUpdateManyWithoutOrganizationNestedInput
+  messagingUsageEvents?: Prisma.MessagingUsageEventUncheckedUpdateManyWithoutOrganizationNestedInput
+  messageJobs?: Prisma.MessageJobUncheckedUpdateManyWithoutOrganizationNestedInput
   googleAdsConnection?: Prisma.GoogleAdsConnectionUncheckedUpdateOneWithoutOrganizationNestedInput
   wabas?: Prisma.WabaUncheckedUpdateManyWithoutOrganizationNestedInput
   onboarding?: Prisma.OnboardingUncheckedUpdateOneWithoutOrganizationNestedInput
@@ -919,6 +946,7 @@ export type OrganizationUncheckedUpdateInput = {
   invoices?: Prisma.InvoiceUncheckedUpdateManyWithoutOrganizationNestedInput
   contacts?: Prisma.ContactUncheckedUpdateManyWithoutOrganizationNestedInput
   conversations?: Prisma.ConversationUncheckedUpdateManyWithoutOrganizationNestedInput
+  conversationAssignments?: Prisma.ConversationAssignmentUncheckedUpdateManyWithoutOrganizationNestedInput
   campaigns?: Prisma.CampaignUncheckedUpdateManyWithoutOrganizationNestedInput
   templates?: Prisma.TemplateUncheckedUpdateManyWithoutOrganizationNestedInput
   workflows?: Prisma.WorkflowUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -1359,6 +1387,62 @@ export type OrganizationUpdateOneRequiredWithoutConversationsNestedInput = {
   update?: Prisma.XOR<Prisma.XOR<Prisma.OrganizationUpdateToOneWithWhereWithoutConversationsInput, Prisma.OrganizationUpdateWithoutConversationsInput>, Prisma.OrganizationUncheckedUpdateWithoutConversationsInput>
 }
 
+export type OrganizationCreateNestedOneWithoutConversationAssignmentsInput = {
+  create?: Prisma.XOR<Prisma.OrganizationCreateWithoutConversationAssignmentsInput, Prisma.OrganizationUncheckedCreateWithoutConversationAssignmentsInput>
+  connectOrCreate?: Prisma.OrganizationCreateOrConnectWithoutConversationAssignmentsInput
+  connect?: Prisma.OrganizationWhereUniqueInput
+}
+
+export type OrganizationUpdateOneRequiredWithoutConversationAssignmentsNestedInput = {
+  create?: Prisma.XOR<Prisma.OrganizationCreateWithoutConversationAssignmentsInput, Prisma.OrganizationUncheckedCreateWithoutConversationAssignmentsInput>
+  connectOrCreate?: Prisma.OrganizationCreateOrConnectWithoutConversationAssignmentsInput
+  upsert?: Prisma.OrganizationUpsertWithoutConversationAssignmentsInput
+  connect?: Prisma.OrganizationWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.OrganizationUpdateToOneWithWhereWithoutConversationAssignmentsInput, Prisma.OrganizationUpdateWithoutConversationAssignmentsInput>, Prisma.OrganizationUncheckedUpdateWithoutConversationAssignmentsInput>
+}
+
+export type OrganizationCreateNestedOneWithoutMessageJobsInput = {
+  create?: Prisma.XOR<Prisma.OrganizationCreateWithoutMessageJobsInput, Prisma.OrganizationUncheckedCreateWithoutMessageJobsInput>
+  connectOrCreate?: Prisma.OrganizationCreateOrConnectWithoutMessageJobsInput
+  connect?: Prisma.OrganizationWhereUniqueInput
+}
+
+export type OrganizationUpdateOneRequiredWithoutMessageJobsNestedInput = {
+  create?: Prisma.XOR<Prisma.OrganizationCreateWithoutMessageJobsInput, Prisma.OrganizationUncheckedCreateWithoutMessageJobsInput>
+  connectOrCreate?: Prisma.OrganizationCreateOrConnectWithoutMessageJobsInput
+  upsert?: Prisma.OrganizationUpsertWithoutMessageJobsInput
+  connect?: Prisma.OrganizationWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.OrganizationUpdateToOneWithWhereWithoutMessageJobsInput, Prisma.OrganizationUpdateWithoutMessageJobsInput>, Prisma.OrganizationUncheckedUpdateWithoutMessageJobsInput>
+}
+
+export type OrganizationCreateNestedOneWithoutContactConsentsInput = {
+  create?: Prisma.XOR<Prisma.OrganizationCreateWithoutContactConsentsInput, Prisma.OrganizationUncheckedCreateWithoutContactConsentsInput>
+  connectOrCreate?: Prisma.OrganizationCreateOrConnectWithoutContactConsentsInput
+  connect?: Prisma.OrganizationWhereUniqueInput
+}
+
+export type OrganizationUpdateOneRequiredWithoutContactConsentsNestedInput = {
+  create?: Prisma.XOR<Prisma.OrganizationCreateWithoutContactConsentsInput, Prisma.OrganizationUncheckedCreateWithoutContactConsentsInput>
+  connectOrCreate?: Prisma.OrganizationCreateOrConnectWithoutContactConsentsInput
+  upsert?: Prisma.OrganizationUpsertWithoutContactConsentsInput
+  connect?: Prisma.OrganizationWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.OrganizationUpdateToOneWithWhereWithoutContactConsentsInput, Prisma.OrganizationUpdateWithoutContactConsentsInput>, Prisma.OrganizationUncheckedUpdateWithoutContactConsentsInput>
+}
+
+export type OrganizationCreateNestedOneWithoutMessagingUsageEventsInput = {
+  create?: Prisma.XOR<Prisma.OrganizationCreateWithoutMessagingUsageEventsInput, Prisma.OrganizationUncheckedCreateWithoutMessagingUsageEventsInput>
+  connectOrCreate?: Prisma.OrganizationCreateOrConnectWithoutMessagingUsageEventsInput
+  connect?: Prisma.OrganizationWhereUniqueInput
+}
+
+export type OrganizationUpdateOneRequiredWithoutMessagingUsageEventsNestedInput = {
+  create?: Prisma.XOR<Prisma.OrganizationCreateWithoutMessagingUsageEventsInput, Prisma.OrganizationUncheckedCreateWithoutMessagingUsageEventsInput>
+  connectOrCreate?: Prisma.OrganizationCreateOrConnectWithoutMessagingUsageEventsInput
+  upsert?: Prisma.OrganizationUpsertWithoutMessagingUsageEventsInput
+  connect?: Prisma.OrganizationWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.OrganizationUpdateToOneWithWhereWithoutMessagingUsageEventsInput, Prisma.OrganizationUpdateWithoutMessagingUsageEventsInput>, Prisma.OrganizationUncheckedUpdateWithoutMessagingUsageEventsInput>
+}
+
 export type OrganizationCreateNestedOneWithoutCampaignsInput = {
   create?: Prisma.XOR<Prisma.OrganizationCreateWithoutCampaignsInput, Prisma.OrganizationUncheckedCreateWithoutCampaignsInput>
   connectOrCreate?: Prisma.OrganizationCreateOrConnectWithoutCampaignsInput
@@ -1775,6 +1859,9 @@ export type OrganizationCreateWithoutMembershipsInput = {
   partnerAccount?: Prisma.PartnerCreateNestedOneWithoutOrganizationInput
   oauthStates?: Prisma.OAuthStateCreateNestedManyWithoutOrganizationInput
   metaConnections?: Prisma.MetaConnectionCreateNestedManyWithoutOrganizationInput
+  contactConsents?: Prisma.ContactConsentCreateNestedManyWithoutOrganizationInput
+  messagingUsageEvents?: Prisma.MessagingUsageEventCreateNestedManyWithoutOrganizationInput
+  messageJobs?: Prisma.MessageJobCreateNestedManyWithoutOrganizationInput
   googleAdsConnection?: Prisma.GoogleAdsConnectionCreateNestedOneWithoutOrganizationInput
   wabas?: Prisma.WabaCreateNestedManyWithoutOrganizationInput
   onboarding?: Prisma.OnboardingCreateNestedOneWithoutOrganizationInput
@@ -1783,6 +1870,7 @@ export type OrganizationCreateWithoutMembershipsInput = {
   invoices?: Prisma.InvoiceCreateNestedManyWithoutOrganizationInput
   contacts?: Prisma.ContactCreateNestedManyWithoutOrganizationInput
   conversations?: Prisma.ConversationCreateNestedManyWithoutOrganizationInput
+  conversationAssignments?: Prisma.ConversationAssignmentCreateNestedManyWithoutOrganizationInput
   campaigns?: Prisma.CampaignCreateNestedManyWithoutOrganizationInput
   templates?: Prisma.TemplateCreateNestedManyWithoutOrganizationInput
   workflows?: Prisma.WorkflowCreateNestedManyWithoutOrganizationInput
@@ -1845,6 +1933,9 @@ export type OrganizationUncheckedCreateWithoutMembershipsInput = {
   partnerAccount?: Prisma.PartnerUncheckedCreateNestedOneWithoutOrganizationInput
   oauthStates?: Prisma.OAuthStateUncheckedCreateNestedManyWithoutOrganizationInput
   metaConnections?: Prisma.MetaConnectionUncheckedCreateNestedManyWithoutOrganizationInput
+  contactConsents?: Prisma.ContactConsentUncheckedCreateNestedManyWithoutOrganizationInput
+  messagingUsageEvents?: Prisma.MessagingUsageEventUncheckedCreateNestedManyWithoutOrganizationInput
+  messageJobs?: Prisma.MessageJobUncheckedCreateNestedManyWithoutOrganizationInput
   googleAdsConnection?: Prisma.GoogleAdsConnectionUncheckedCreateNestedOneWithoutOrganizationInput
   wabas?: Prisma.WabaUncheckedCreateNestedManyWithoutOrganizationInput
   onboarding?: Prisma.OnboardingUncheckedCreateNestedOneWithoutOrganizationInput
@@ -1853,6 +1944,7 @@ export type OrganizationUncheckedCreateWithoutMembershipsInput = {
   invoices?: Prisma.InvoiceUncheckedCreateNestedManyWithoutOrganizationInput
   contacts?: Prisma.ContactUncheckedCreateNestedManyWithoutOrganizationInput
   conversations?: Prisma.ConversationUncheckedCreateNestedManyWithoutOrganizationInput
+  conversationAssignments?: Prisma.ConversationAssignmentUncheckedCreateNestedManyWithoutOrganizationInput
   campaigns?: Prisma.CampaignUncheckedCreateNestedManyWithoutOrganizationInput
   templates?: Prisma.TemplateUncheckedCreateNestedManyWithoutOrganizationInput
   workflows?: Prisma.WorkflowUncheckedCreateNestedManyWithoutOrganizationInput
@@ -1931,6 +2023,9 @@ export type OrganizationUpdateWithoutMembershipsInput = {
   partnerAccount?: Prisma.PartnerUpdateOneWithoutOrganizationNestedInput
   oauthStates?: Prisma.OAuthStateUpdateManyWithoutOrganizationNestedInput
   metaConnections?: Prisma.MetaConnectionUpdateManyWithoutOrganizationNestedInput
+  contactConsents?: Prisma.ContactConsentUpdateManyWithoutOrganizationNestedInput
+  messagingUsageEvents?: Prisma.MessagingUsageEventUpdateManyWithoutOrganizationNestedInput
+  messageJobs?: Prisma.MessageJobUpdateManyWithoutOrganizationNestedInput
   googleAdsConnection?: Prisma.GoogleAdsConnectionUpdateOneWithoutOrganizationNestedInput
   wabas?: Prisma.WabaUpdateManyWithoutOrganizationNestedInput
   onboarding?: Prisma.OnboardingUpdateOneWithoutOrganizationNestedInput
@@ -1939,6 +2034,7 @@ export type OrganizationUpdateWithoutMembershipsInput = {
   invoices?: Prisma.InvoiceUpdateManyWithoutOrganizationNestedInput
   contacts?: Prisma.ContactUpdateManyWithoutOrganizationNestedInput
   conversations?: Prisma.ConversationUpdateManyWithoutOrganizationNestedInput
+  conversationAssignments?: Prisma.ConversationAssignmentUpdateManyWithoutOrganizationNestedInput
   campaigns?: Prisma.CampaignUpdateManyWithoutOrganizationNestedInput
   templates?: Prisma.TemplateUpdateManyWithoutOrganizationNestedInput
   workflows?: Prisma.WorkflowUpdateManyWithoutOrganizationNestedInput
@@ -2001,6 +2097,9 @@ export type OrganizationUncheckedUpdateWithoutMembershipsInput = {
   partnerAccount?: Prisma.PartnerUncheckedUpdateOneWithoutOrganizationNestedInput
   oauthStates?: Prisma.OAuthStateUncheckedUpdateManyWithoutOrganizationNestedInput
   metaConnections?: Prisma.MetaConnectionUncheckedUpdateManyWithoutOrganizationNestedInput
+  contactConsents?: Prisma.ContactConsentUncheckedUpdateManyWithoutOrganizationNestedInput
+  messagingUsageEvents?: Prisma.MessagingUsageEventUncheckedUpdateManyWithoutOrganizationNestedInput
+  messageJobs?: Prisma.MessageJobUncheckedUpdateManyWithoutOrganizationNestedInput
   googleAdsConnection?: Prisma.GoogleAdsConnectionUncheckedUpdateOneWithoutOrganizationNestedInput
   wabas?: Prisma.WabaUncheckedUpdateManyWithoutOrganizationNestedInput
   onboarding?: Prisma.OnboardingUncheckedUpdateOneWithoutOrganizationNestedInput
@@ -2009,6 +2108,7 @@ export type OrganizationUncheckedUpdateWithoutMembershipsInput = {
   invoices?: Prisma.InvoiceUncheckedUpdateManyWithoutOrganizationNestedInput
   contacts?: Prisma.ContactUncheckedUpdateManyWithoutOrganizationNestedInput
   conversations?: Prisma.ConversationUncheckedUpdateManyWithoutOrganizationNestedInput
+  conversationAssignments?: Prisma.ConversationAssignmentUncheckedUpdateManyWithoutOrganizationNestedInput
   campaigns?: Prisma.CampaignUncheckedUpdateManyWithoutOrganizationNestedInput
   templates?: Prisma.TemplateUncheckedUpdateManyWithoutOrganizationNestedInput
   workflows?: Prisma.WorkflowUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -2071,6 +2171,9 @@ export type OrganizationCreateWithoutOauthStatesInput = {
   partnerAccount?: Prisma.PartnerCreateNestedOneWithoutOrganizationInput
   memberships?: Prisma.MembershipCreateNestedManyWithoutOrganizationInput
   metaConnections?: Prisma.MetaConnectionCreateNestedManyWithoutOrganizationInput
+  contactConsents?: Prisma.ContactConsentCreateNestedManyWithoutOrganizationInput
+  messagingUsageEvents?: Prisma.MessagingUsageEventCreateNestedManyWithoutOrganizationInput
+  messageJobs?: Prisma.MessageJobCreateNestedManyWithoutOrganizationInput
   googleAdsConnection?: Prisma.GoogleAdsConnectionCreateNestedOneWithoutOrganizationInput
   wabas?: Prisma.WabaCreateNestedManyWithoutOrganizationInput
   onboarding?: Prisma.OnboardingCreateNestedOneWithoutOrganizationInput
@@ -2079,6 +2182,7 @@ export type OrganizationCreateWithoutOauthStatesInput = {
   invoices?: Prisma.InvoiceCreateNestedManyWithoutOrganizationInput
   contacts?: Prisma.ContactCreateNestedManyWithoutOrganizationInput
   conversations?: Prisma.ConversationCreateNestedManyWithoutOrganizationInput
+  conversationAssignments?: Prisma.ConversationAssignmentCreateNestedManyWithoutOrganizationInput
   campaigns?: Prisma.CampaignCreateNestedManyWithoutOrganizationInput
   templates?: Prisma.TemplateCreateNestedManyWithoutOrganizationInput
   workflows?: Prisma.WorkflowCreateNestedManyWithoutOrganizationInput
@@ -2141,6 +2245,9 @@ export type OrganizationUncheckedCreateWithoutOauthStatesInput = {
   partnerAccount?: Prisma.PartnerUncheckedCreateNestedOneWithoutOrganizationInput
   memberships?: Prisma.MembershipUncheckedCreateNestedManyWithoutOrganizationInput
   metaConnections?: Prisma.MetaConnectionUncheckedCreateNestedManyWithoutOrganizationInput
+  contactConsents?: Prisma.ContactConsentUncheckedCreateNestedManyWithoutOrganizationInput
+  messagingUsageEvents?: Prisma.MessagingUsageEventUncheckedCreateNestedManyWithoutOrganizationInput
+  messageJobs?: Prisma.MessageJobUncheckedCreateNestedManyWithoutOrganizationInput
   googleAdsConnection?: Prisma.GoogleAdsConnectionUncheckedCreateNestedOneWithoutOrganizationInput
   wabas?: Prisma.WabaUncheckedCreateNestedManyWithoutOrganizationInput
   onboarding?: Prisma.OnboardingUncheckedCreateNestedOneWithoutOrganizationInput
@@ -2149,6 +2256,7 @@ export type OrganizationUncheckedCreateWithoutOauthStatesInput = {
   invoices?: Prisma.InvoiceUncheckedCreateNestedManyWithoutOrganizationInput
   contacts?: Prisma.ContactUncheckedCreateNestedManyWithoutOrganizationInput
   conversations?: Prisma.ConversationUncheckedCreateNestedManyWithoutOrganizationInput
+  conversationAssignments?: Prisma.ConversationAssignmentUncheckedCreateNestedManyWithoutOrganizationInput
   campaigns?: Prisma.CampaignUncheckedCreateNestedManyWithoutOrganizationInput
   templates?: Prisma.TemplateUncheckedCreateNestedManyWithoutOrganizationInput
   workflows?: Prisma.WorkflowUncheckedCreateNestedManyWithoutOrganizationInput
@@ -2227,6 +2335,9 @@ export type OrganizationUpdateWithoutOauthStatesInput = {
   partnerAccount?: Prisma.PartnerUpdateOneWithoutOrganizationNestedInput
   memberships?: Prisma.MembershipUpdateManyWithoutOrganizationNestedInput
   metaConnections?: Prisma.MetaConnectionUpdateManyWithoutOrganizationNestedInput
+  contactConsents?: Prisma.ContactConsentUpdateManyWithoutOrganizationNestedInput
+  messagingUsageEvents?: Prisma.MessagingUsageEventUpdateManyWithoutOrganizationNestedInput
+  messageJobs?: Prisma.MessageJobUpdateManyWithoutOrganizationNestedInput
   googleAdsConnection?: Prisma.GoogleAdsConnectionUpdateOneWithoutOrganizationNestedInput
   wabas?: Prisma.WabaUpdateManyWithoutOrganizationNestedInput
   onboarding?: Prisma.OnboardingUpdateOneWithoutOrganizationNestedInput
@@ -2235,6 +2346,7 @@ export type OrganizationUpdateWithoutOauthStatesInput = {
   invoices?: Prisma.InvoiceUpdateManyWithoutOrganizationNestedInput
   contacts?: Prisma.ContactUpdateManyWithoutOrganizationNestedInput
   conversations?: Prisma.ConversationUpdateManyWithoutOrganizationNestedInput
+  conversationAssignments?: Prisma.ConversationAssignmentUpdateManyWithoutOrganizationNestedInput
   campaigns?: Prisma.CampaignUpdateManyWithoutOrganizationNestedInput
   templates?: Prisma.TemplateUpdateManyWithoutOrganizationNestedInput
   workflows?: Prisma.WorkflowUpdateManyWithoutOrganizationNestedInput
@@ -2297,6 +2409,9 @@ export type OrganizationUncheckedUpdateWithoutOauthStatesInput = {
   partnerAccount?: Prisma.PartnerUncheckedUpdateOneWithoutOrganizationNestedInput
   memberships?: Prisma.MembershipUncheckedUpdateManyWithoutOrganizationNestedInput
   metaConnections?: Prisma.MetaConnectionUncheckedUpdateManyWithoutOrganizationNestedInput
+  contactConsents?: Prisma.ContactConsentUncheckedUpdateManyWithoutOrganizationNestedInput
+  messagingUsageEvents?: Prisma.MessagingUsageEventUncheckedUpdateManyWithoutOrganizationNestedInput
+  messageJobs?: Prisma.MessageJobUncheckedUpdateManyWithoutOrganizationNestedInput
   googleAdsConnection?: Prisma.GoogleAdsConnectionUncheckedUpdateOneWithoutOrganizationNestedInput
   wabas?: Prisma.WabaUncheckedUpdateManyWithoutOrganizationNestedInput
   onboarding?: Prisma.OnboardingUncheckedUpdateOneWithoutOrganizationNestedInput
@@ -2305,6 +2420,7 @@ export type OrganizationUncheckedUpdateWithoutOauthStatesInput = {
   invoices?: Prisma.InvoiceUncheckedUpdateManyWithoutOrganizationNestedInput
   contacts?: Prisma.ContactUncheckedUpdateManyWithoutOrganizationNestedInput
   conversations?: Prisma.ConversationUncheckedUpdateManyWithoutOrganizationNestedInput
+  conversationAssignments?: Prisma.ConversationAssignmentUncheckedUpdateManyWithoutOrganizationNestedInput
   campaigns?: Prisma.CampaignUncheckedUpdateManyWithoutOrganizationNestedInput
   templates?: Prisma.TemplateUncheckedUpdateManyWithoutOrganizationNestedInput
   workflows?: Prisma.WorkflowUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -2367,6 +2483,9 @@ export type OrganizationCreateWithoutMetaConnectionsInput = {
   partnerAccount?: Prisma.PartnerCreateNestedOneWithoutOrganizationInput
   memberships?: Prisma.MembershipCreateNestedManyWithoutOrganizationInput
   oauthStates?: Prisma.OAuthStateCreateNestedManyWithoutOrganizationInput
+  contactConsents?: Prisma.ContactConsentCreateNestedManyWithoutOrganizationInput
+  messagingUsageEvents?: Prisma.MessagingUsageEventCreateNestedManyWithoutOrganizationInput
+  messageJobs?: Prisma.MessageJobCreateNestedManyWithoutOrganizationInput
   googleAdsConnection?: Prisma.GoogleAdsConnectionCreateNestedOneWithoutOrganizationInput
   wabas?: Prisma.WabaCreateNestedManyWithoutOrganizationInput
   onboarding?: Prisma.OnboardingCreateNestedOneWithoutOrganizationInput
@@ -2375,6 +2494,7 @@ export type OrganizationCreateWithoutMetaConnectionsInput = {
   invoices?: Prisma.InvoiceCreateNestedManyWithoutOrganizationInput
   contacts?: Prisma.ContactCreateNestedManyWithoutOrganizationInput
   conversations?: Prisma.ConversationCreateNestedManyWithoutOrganizationInput
+  conversationAssignments?: Prisma.ConversationAssignmentCreateNestedManyWithoutOrganizationInput
   campaigns?: Prisma.CampaignCreateNestedManyWithoutOrganizationInput
   templates?: Prisma.TemplateCreateNestedManyWithoutOrganizationInput
   workflows?: Prisma.WorkflowCreateNestedManyWithoutOrganizationInput
@@ -2437,6 +2557,9 @@ export type OrganizationUncheckedCreateWithoutMetaConnectionsInput = {
   partnerAccount?: Prisma.PartnerUncheckedCreateNestedOneWithoutOrganizationInput
   memberships?: Prisma.MembershipUncheckedCreateNestedManyWithoutOrganizationInput
   oauthStates?: Prisma.OAuthStateUncheckedCreateNestedManyWithoutOrganizationInput
+  contactConsents?: Prisma.ContactConsentUncheckedCreateNestedManyWithoutOrganizationInput
+  messagingUsageEvents?: Prisma.MessagingUsageEventUncheckedCreateNestedManyWithoutOrganizationInput
+  messageJobs?: Prisma.MessageJobUncheckedCreateNestedManyWithoutOrganizationInput
   googleAdsConnection?: Prisma.GoogleAdsConnectionUncheckedCreateNestedOneWithoutOrganizationInput
   wabas?: Prisma.WabaUncheckedCreateNestedManyWithoutOrganizationInput
   onboarding?: Prisma.OnboardingUncheckedCreateNestedOneWithoutOrganizationInput
@@ -2445,6 +2568,7 @@ export type OrganizationUncheckedCreateWithoutMetaConnectionsInput = {
   invoices?: Prisma.InvoiceUncheckedCreateNestedManyWithoutOrganizationInput
   contacts?: Prisma.ContactUncheckedCreateNestedManyWithoutOrganizationInput
   conversations?: Prisma.ConversationUncheckedCreateNestedManyWithoutOrganizationInput
+  conversationAssignments?: Prisma.ConversationAssignmentUncheckedCreateNestedManyWithoutOrganizationInput
   campaigns?: Prisma.CampaignUncheckedCreateNestedManyWithoutOrganizationInput
   templates?: Prisma.TemplateUncheckedCreateNestedManyWithoutOrganizationInput
   workflows?: Prisma.WorkflowUncheckedCreateNestedManyWithoutOrganizationInput
@@ -2523,6 +2647,9 @@ export type OrganizationUpdateWithoutMetaConnectionsInput = {
   partnerAccount?: Prisma.PartnerUpdateOneWithoutOrganizationNestedInput
   memberships?: Prisma.MembershipUpdateManyWithoutOrganizationNestedInput
   oauthStates?: Prisma.OAuthStateUpdateManyWithoutOrganizationNestedInput
+  contactConsents?: Prisma.ContactConsentUpdateManyWithoutOrganizationNestedInput
+  messagingUsageEvents?: Prisma.MessagingUsageEventUpdateManyWithoutOrganizationNestedInput
+  messageJobs?: Prisma.MessageJobUpdateManyWithoutOrganizationNestedInput
   googleAdsConnection?: Prisma.GoogleAdsConnectionUpdateOneWithoutOrganizationNestedInput
   wabas?: Prisma.WabaUpdateManyWithoutOrganizationNestedInput
   onboarding?: Prisma.OnboardingUpdateOneWithoutOrganizationNestedInput
@@ -2531,6 +2658,7 @@ export type OrganizationUpdateWithoutMetaConnectionsInput = {
   invoices?: Prisma.InvoiceUpdateManyWithoutOrganizationNestedInput
   contacts?: Prisma.ContactUpdateManyWithoutOrganizationNestedInput
   conversations?: Prisma.ConversationUpdateManyWithoutOrganizationNestedInput
+  conversationAssignments?: Prisma.ConversationAssignmentUpdateManyWithoutOrganizationNestedInput
   campaigns?: Prisma.CampaignUpdateManyWithoutOrganizationNestedInput
   templates?: Prisma.TemplateUpdateManyWithoutOrganizationNestedInput
   workflows?: Prisma.WorkflowUpdateManyWithoutOrganizationNestedInput
@@ -2593,6 +2721,9 @@ export type OrganizationUncheckedUpdateWithoutMetaConnectionsInput = {
   partnerAccount?: Prisma.PartnerUncheckedUpdateOneWithoutOrganizationNestedInput
   memberships?: Prisma.MembershipUncheckedUpdateManyWithoutOrganizationNestedInput
   oauthStates?: Prisma.OAuthStateUncheckedUpdateManyWithoutOrganizationNestedInput
+  contactConsents?: Prisma.ContactConsentUncheckedUpdateManyWithoutOrganizationNestedInput
+  messagingUsageEvents?: Prisma.MessagingUsageEventUncheckedUpdateManyWithoutOrganizationNestedInput
+  messageJobs?: Prisma.MessageJobUncheckedUpdateManyWithoutOrganizationNestedInput
   googleAdsConnection?: Prisma.GoogleAdsConnectionUncheckedUpdateOneWithoutOrganizationNestedInput
   wabas?: Prisma.WabaUncheckedUpdateManyWithoutOrganizationNestedInput
   onboarding?: Prisma.OnboardingUncheckedUpdateOneWithoutOrganizationNestedInput
@@ -2601,6 +2732,7 @@ export type OrganizationUncheckedUpdateWithoutMetaConnectionsInput = {
   invoices?: Prisma.InvoiceUncheckedUpdateManyWithoutOrganizationNestedInput
   contacts?: Prisma.ContactUncheckedUpdateManyWithoutOrganizationNestedInput
   conversations?: Prisma.ConversationUncheckedUpdateManyWithoutOrganizationNestedInput
+  conversationAssignments?: Prisma.ConversationAssignmentUncheckedUpdateManyWithoutOrganizationNestedInput
   campaigns?: Prisma.CampaignUncheckedUpdateManyWithoutOrganizationNestedInput
   templates?: Prisma.TemplateUncheckedUpdateManyWithoutOrganizationNestedInput
   workflows?: Prisma.WorkflowUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -2664,6 +2796,9 @@ export type OrganizationCreateWithoutGoogleAdsConnectionInput = {
   memberships?: Prisma.MembershipCreateNestedManyWithoutOrganizationInput
   oauthStates?: Prisma.OAuthStateCreateNestedManyWithoutOrganizationInput
   metaConnections?: Prisma.MetaConnectionCreateNestedManyWithoutOrganizationInput
+  contactConsents?: Prisma.ContactConsentCreateNestedManyWithoutOrganizationInput
+  messagingUsageEvents?: Prisma.MessagingUsageEventCreateNestedManyWithoutOrganizationInput
+  messageJobs?: Prisma.MessageJobCreateNestedManyWithoutOrganizationInput
   wabas?: Prisma.WabaCreateNestedManyWithoutOrganizationInput
   onboarding?: Prisma.OnboardingCreateNestedOneWithoutOrganizationInput
   subscriptions?: Prisma.SubscriptionCreateNestedManyWithoutOrganizationInput
@@ -2671,6 +2806,7 @@ export type OrganizationCreateWithoutGoogleAdsConnectionInput = {
   invoices?: Prisma.InvoiceCreateNestedManyWithoutOrganizationInput
   contacts?: Prisma.ContactCreateNestedManyWithoutOrganizationInput
   conversations?: Prisma.ConversationCreateNestedManyWithoutOrganizationInput
+  conversationAssignments?: Prisma.ConversationAssignmentCreateNestedManyWithoutOrganizationInput
   campaigns?: Prisma.CampaignCreateNestedManyWithoutOrganizationInput
   templates?: Prisma.TemplateCreateNestedManyWithoutOrganizationInput
   workflows?: Prisma.WorkflowCreateNestedManyWithoutOrganizationInput
@@ -2734,6 +2870,9 @@ export type OrganizationUncheckedCreateWithoutGoogleAdsConnectionInput = {
   memberships?: Prisma.MembershipUncheckedCreateNestedManyWithoutOrganizationInput
   oauthStates?: Prisma.OAuthStateUncheckedCreateNestedManyWithoutOrganizationInput
   metaConnections?: Prisma.MetaConnectionUncheckedCreateNestedManyWithoutOrganizationInput
+  contactConsents?: Prisma.ContactConsentUncheckedCreateNestedManyWithoutOrganizationInput
+  messagingUsageEvents?: Prisma.MessagingUsageEventUncheckedCreateNestedManyWithoutOrganizationInput
+  messageJobs?: Prisma.MessageJobUncheckedCreateNestedManyWithoutOrganizationInput
   wabas?: Prisma.WabaUncheckedCreateNestedManyWithoutOrganizationInput
   onboarding?: Prisma.OnboardingUncheckedCreateNestedOneWithoutOrganizationInput
   subscriptions?: Prisma.SubscriptionUncheckedCreateNestedManyWithoutOrganizationInput
@@ -2741,6 +2880,7 @@ export type OrganizationUncheckedCreateWithoutGoogleAdsConnectionInput = {
   invoices?: Prisma.InvoiceUncheckedCreateNestedManyWithoutOrganizationInput
   contacts?: Prisma.ContactUncheckedCreateNestedManyWithoutOrganizationInput
   conversations?: Prisma.ConversationUncheckedCreateNestedManyWithoutOrganizationInput
+  conversationAssignments?: Prisma.ConversationAssignmentUncheckedCreateNestedManyWithoutOrganizationInput
   campaigns?: Prisma.CampaignUncheckedCreateNestedManyWithoutOrganizationInput
   templates?: Prisma.TemplateUncheckedCreateNestedManyWithoutOrganizationInput
   workflows?: Prisma.WorkflowUncheckedCreateNestedManyWithoutOrganizationInput
@@ -2820,6 +2960,9 @@ export type OrganizationUpdateWithoutGoogleAdsConnectionInput = {
   memberships?: Prisma.MembershipUpdateManyWithoutOrganizationNestedInput
   oauthStates?: Prisma.OAuthStateUpdateManyWithoutOrganizationNestedInput
   metaConnections?: Prisma.MetaConnectionUpdateManyWithoutOrganizationNestedInput
+  contactConsents?: Prisma.ContactConsentUpdateManyWithoutOrganizationNestedInput
+  messagingUsageEvents?: Prisma.MessagingUsageEventUpdateManyWithoutOrganizationNestedInput
+  messageJobs?: Prisma.MessageJobUpdateManyWithoutOrganizationNestedInput
   wabas?: Prisma.WabaUpdateManyWithoutOrganizationNestedInput
   onboarding?: Prisma.OnboardingUpdateOneWithoutOrganizationNestedInput
   subscriptions?: Prisma.SubscriptionUpdateManyWithoutOrganizationNestedInput
@@ -2827,6 +2970,7 @@ export type OrganizationUpdateWithoutGoogleAdsConnectionInput = {
   invoices?: Prisma.InvoiceUpdateManyWithoutOrganizationNestedInput
   contacts?: Prisma.ContactUpdateManyWithoutOrganizationNestedInput
   conversations?: Prisma.ConversationUpdateManyWithoutOrganizationNestedInput
+  conversationAssignments?: Prisma.ConversationAssignmentUpdateManyWithoutOrganizationNestedInput
   campaigns?: Prisma.CampaignUpdateManyWithoutOrganizationNestedInput
   templates?: Prisma.TemplateUpdateManyWithoutOrganizationNestedInput
   workflows?: Prisma.WorkflowUpdateManyWithoutOrganizationNestedInput
@@ -2890,6 +3034,9 @@ export type OrganizationUncheckedUpdateWithoutGoogleAdsConnectionInput = {
   memberships?: Prisma.MembershipUncheckedUpdateManyWithoutOrganizationNestedInput
   oauthStates?: Prisma.OAuthStateUncheckedUpdateManyWithoutOrganizationNestedInput
   metaConnections?: Prisma.MetaConnectionUncheckedUpdateManyWithoutOrganizationNestedInput
+  contactConsents?: Prisma.ContactConsentUncheckedUpdateManyWithoutOrganizationNestedInput
+  messagingUsageEvents?: Prisma.MessagingUsageEventUncheckedUpdateManyWithoutOrganizationNestedInput
+  messageJobs?: Prisma.MessageJobUncheckedUpdateManyWithoutOrganizationNestedInput
   wabas?: Prisma.WabaUncheckedUpdateManyWithoutOrganizationNestedInput
   onboarding?: Prisma.OnboardingUncheckedUpdateOneWithoutOrganizationNestedInput
   subscriptions?: Prisma.SubscriptionUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -2897,6 +3044,7 @@ export type OrganizationUncheckedUpdateWithoutGoogleAdsConnectionInput = {
   invoices?: Prisma.InvoiceUncheckedUpdateManyWithoutOrganizationNestedInput
   contacts?: Prisma.ContactUncheckedUpdateManyWithoutOrganizationNestedInput
   conversations?: Prisma.ConversationUncheckedUpdateManyWithoutOrganizationNestedInput
+  conversationAssignments?: Prisma.ConversationAssignmentUncheckedUpdateManyWithoutOrganizationNestedInput
   campaigns?: Prisma.CampaignUncheckedUpdateManyWithoutOrganizationNestedInput
   templates?: Prisma.TemplateUncheckedUpdateManyWithoutOrganizationNestedInput
   workflows?: Prisma.WorkflowUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -2960,6 +3108,9 @@ export type OrganizationCreateWithoutWabasInput = {
   memberships?: Prisma.MembershipCreateNestedManyWithoutOrganizationInput
   oauthStates?: Prisma.OAuthStateCreateNestedManyWithoutOrganizationInput
   metaConnections?: Prisma.MetaConnectionCreateNestedManyWithoutOrganizationInput
+  contactConsents?: Prisma.ContactConsentCreateNestedManyWithoutOrganizationInput
+  messagingUsageEvents?: Prisma.MessagingUsageEventCreateNestedManyWithoutOrganizationInput
+  messageJobs?: Prisma.MessageJobCreateNestedManyWithoutOrganizationInput
   googleAdsConnection?: Prisma.GoogleAdsConnectionCreateNestedOneWithoutOrganizationInput
   onboarding?: Prisma.OnboardingCreateNestedOneWithoutOrganizationInput
   subscriptions?: Prisma.SubscriptionCreateNestedManyWithoutOrganizationInput
@@ -2967,6 +3118,7 @@ export type OrganizationCreateWithoutWabasInput = {
   invoices?: Prisma.InvoiceCreateNestedManyWithoutOrganizationInput
   contacts?: Prisma.ContactCreateNestedManyWithoutOrganizationInput
   conversations?: Prisma.ConversationCreateNestedManyWithoutOrganizationInput
+  conversationAssignments?: Prisma.ConversationAssignmentCreateNestedManyWithoutOrganizationInput
   campaigns?: Prisma.CampaignCreateNestedManyWithoutOrganizationInput
   templates?: Prisma.TemplateCreateNestedManyWithoutOrganizationInput
   workflows?: Prisma.WorkflowCreateNestedManyWithoutOrganizationInput
@@ -3030,6 +3182,9 @@ export type OrganizationUncheckedCreateWithoutWabasInput = {
   memberships?: Prisma.MembershipUncheckedCreateNestedManyWithoutOrganizationInput
   oauthStates?: Prisma.OAuthStateUncheckedCreateNestedManyWithoutOrganizationInput
   metaConnections?: Prisma.MetaConnectionUncheckedCreateNestedManyWithoutOrganizationInput
+  contactConsents?: Prisma.ContactConsentUncheckedCreateNestedManyWithoutOrganizationInput
+  messagingUsageEvents?: Prisma.MessagingUsageEventUncheckedCreateNestedManyWithoutOrganizationInput
+  messageJobs?: Prisma.MessageJobUncheckedCreateNestedManyWithoutOrganizationInput
   googleAdsConnection?: Prisma.GoogleAdsConnectionUncheckedCreateNestedOneWithoutOrganizationInput
   onboarding?: Prisma.OnboardingUncheckedCreateNestedOneWithoutOrganizationInput
   subscriptions?: Prisma.SubscriptionUncheckedCreateNestedManyWithoutOrganizationInput
@@ -3037,6 +3192,7 @@ export type OrganizationUncheckedCreateWithoutWabasInput = {
   invoices?: Prisma.InvoiceUncheckedCreateNestedManyWithoutOrganizationInput
   contacts?: Prisma.ContactUncheckedCreateNestedManyWithoutOrganizationInput
   conversations?: Prisma.ConversationUncheckedCreateNestedManyWithoutOrganizationInput
+  conversationAssignments?: Prisma.ConversationAssignmentUncheckedCreateNestedManyWithoutOrganizationInput
   campaigns?: Prisma.CampaignUncheckedCreateNestedManyWithoutOrganizationInput
   templates?: Prisma.TemplateUncheckedCreateNestedManyWithoutOrganizationInput
   workflows?: Prisma.WorkflowUncheckedCreateNestedManyWithoutOrganizationInput
@@ -3116,6 +3272,9 @@ export type OrganizationUpdateWithoutWabasInput = {
   memberships?: Prisma.MembershipUpdateManyWithoutOrganizationNestedInput
   oauthStates?: Prisma.OAuthStateUpdateManyWithoutOrganizationNestedInput
   metaConnections?: Prisma.MetaConnectionUpdateManyWithoutOrganizationNestedInput
+  contactConsents?: Prisma.ContactConsentUpdateManyWithoutOrganizationNestedInput
+  messagingUsageEvents?: Prisma.MessagingUsageEventUpdateManyWithoutOrganizationNestedInput
+  messageJobs?: Prisma.MessageJobUpdateManyWithoutOrganizationNestedInput
   googleAdsConnection?: Prisma.GoogleAdsConnectionUpdateOneWithoutOrganizationNestedInput
   onboarding?: Prisma.OnboardingUpdateOneWithoutOrganizationNestedInput
   subscriptions?: Prisma.SubscriptionUpdateManyWithoutOrganizationNestedInput
@@ -3123,6 +3282,7 @@ export type OrganizationUpdateWithoutWabasInput = {
   invoices?: Prisma.InvoiceUpdateManyWithoutOrganizationNestedInput
   contacts?: Prisma.ContactUpdateManyWithoutOrganizationNestedInput
   conversations?: Prisma.ConversationUpdateManyWithoutOrganizationNestedInput
+  conversationAssignments?: Prisma.ConversationAssignmentUpdateManyWithoutOrganizationNestedInput
   campaigns?: Prisma.CampaignUpdateManyWithoutOrganizationNestedInput
   templates?: Prisma.TemplateUpdateManyWithoutOrganizationNestedInput
   workflows?: Prisma.WorkflowUpdateManyWithoutOrganizationNestedInput
@@ -3186,6 +3346,9 @@ export type OrganizationUncheckedUpdateWithoutWabasInput = {
   memberships?: Prisma.MembershipUncheckedUpdateManyWithoutOrganizationNestedInput
   oauthStates?: Prisma.OAuthStateUncheckedUpdateManyWithoutOrganizationNestedInput
   metaConnections?: Prisma.MetaConnectionUncheckedUpdateManyWithoutOrganizationNestedInput
+  contactConsents?: Prisma.ContactConsentUncheckedUpdateManyWithoutOrganizationNestedInput
+  messagingUsageEvents?: Prisma.MessagingUsageEventUncheckedUpdateManyWithoutOrganizationNestedInput
+  messageJobs?: Prisma.MessageJobUncheckedUpdateManyWithoutOrganizationNestedInput
   googleAdsConnection?: Prisma.GoogleAdsConnectionUncheckedUpdateOneWithoutOrganizationNestedInput
   onboarding?: Prisma.OnboardingUncheckedUpdateOneWithoutOrganizationNestedInput
   subscriptions?: Prisma.SubscriptionUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -3193,6 +3356,7 @@ export type OrganizationUncheckedUpdateWithoutWabasInput = {
   invoices?: Prisma.InvoiceUncheckedUpdateManyWithoutOrganizationNestedInput
   contacts?: Prisma.ContactUncheckedUpdateManyWithoutOrganizationNestedInput
   conversations?: Prisma.ConversationUncheckedUpdateManyWithoutOrganizationNestedInput
+  conversationAssignments?: Prisma.ConversationAssignmentUncheckedUpdateManyWithoutOrganizationNestedInput
   campaigns?: Prisma.CampaignUncheckedUpdateManyWithoutOrganizationNestedInput
   templates?: Prisma.TemplateUncheckedUpdateManyWithoutOrganizationNestedInput
   workflows?: Prisma.WorkflowUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -3256,6 +3420,9 @@ export type OrganizationCreateWithoutOnboardingInput = {
   memberships?: Prisma.MembershipCreateNestedManyWithoutOrganizationInput
   oauthStates?: Prisma.OAuthStateCreateNestedManyWithoutOrganizationInput
   metaConnections?: Prisma.MetaConnectionCreateNestedManyWithoutOrganizationInput
+  contactConsents?: Prisma.ContactConsentCreateNestedManyWithoutOrganizationInput
+  messagingUsageEvents?: Prisma.MessagingUsageEventCreateNestedManyWithoutOrganizationInput
+  messageJobs?: Prisma.MessageJobCreateNestedManyWithoutOrganizationInput
   googleAdsConnection?: Prisma.GoogleAdsConnectionCreateNestedOneWithoutOrganizationInput
   wabas?: Prisma.WabaCreateNestedManyWithoutOrganizationInput
   subscriptions?: Prisma.SubscriptionCreateNestedManyWithoutOrganizationInput
@@ -3263,6 +3430,7 @@ export type OrganizationCreateWithoutOnboardingInput = {
   invoices?: Prisma.InvoiceCreateNestedManyWithoutOrganizationInput
   contacts?: Prisma.ContactCreateNestedManyWithoutOrganizationInput
   conversations?: Prisma.ConversationCreateNestedManyWithoutOrganizationInput
+  conversationAssignments?: Prisma.ConversationAssignmentCreateNestedManyWithoutOrganizationInput
   campaigns?: Prisma.CampaignCreateNestedManyWithoutOrganizationInput
   templates?: Prisma.TemplateCreateNestedManyWithoutOrganizationInput
   workflows?: Prisma.WorkflowCreateNestedManyWithoutOrganizationInput
@@ -3326,6 +3494,9 @@ export type OrganizationUncheckedCreateWithoutOnboardingInput = {
   memberships?: Prisma.MembershipUncheckedCreateNestedManyWithoutOrganizationInput
   oauthStates?: Prisma.OAuthStateUncheckedCreateNestedManyWithoutOrganizationInput
   metaConnections?: Prisma.MetaConnectionUncheckedCreateNestedManyWithoutOrganizationInput
+  contactConsents?: Prisma.ContactConsentUncheckedCreateNestedManyWithoutOrganizationInput
+  messagingUsageEvents?: Prisma.MessagingUsageEventUncheckedCreateNestedManyWithoutOrganizationInput
+  messageJobs?: Prisma.MessageJobUncheckedCreateNestedManyWithoutOrganizationInput
   googleAdsConnection?: Prisma.GoogleAdsConnectionUncheckedCreateNestedOneWithoutOrganizationInput
   wabas?: Prisma.WabaUncheckedCreateNestedManyWithoutOrganizationInput
   subscriptions?: Prisma.SubscriptionUncheckedCreateNestedManyWithoutOrganizationInput
@@ -3333,6 +3504,7 @@ export type OrganizationUncheckedCreateWithoutOnboardingInput = {
   invoices?: Prisma.InvoiceUncheckedCreateNestedManyWithoutOrganizationInput
   contacts?: Prisma.ContactUncheckedCreateNestedManyWithoutOrganizationInput
   conversations?: Prisma.ConversationUncheckedCreateNestedManyWithoutOrganizationInput
+  conversationAssignments?: Prisma.ConversationAssignmentUncheckedCreateNestedManyWithoutOrganizationInput
   campaigns?: Prisma.CampaignUncheckedCreateNestedManyWithoutOrganizationInput
   templates?: Prisma.TemplateUncheckedCreateNestedManyWithoutOrganizationInput
   workflows?: Prisma.WorkflowUncheckedCreateNestedManyWithoutOrganizationInput
@@ -3412,6 +3584,9 @@ export type OrganizationUpdateWithoutOnboardingInput = {
   memberships?: Prisma.MembershipUpdateManyWithoutOrganizationNestedInput
   oauthStates?: Prisma.OAuthStateUpdateManyWithoutOrganizationNestedInput
   metaConnections?: Prisma.MetaConnectionUpdateManyWithoutOrganizationNestedInput
+  contactConsents?: Prisma.ContactConsentUpdateManyWithoutOrganizationNestedInput
+  messagingUsageEvents?: Prisma.MessagingUsageEventUpdateManyWithoutOrganizationNestedInput
+  messageJobs?: Prisma.MessageJobUpdateManyWithoutOrganizationNestedInput
   googleAdsConnection?: Prisma.GoogleAdsConnectionUpdateOneWithoutOrganizationNestedInput
   wabas?: Prisma.WabaUpdateManyWithoutOrganizationNestedInput
   subscriptions?: Prisma.SubscriptionUpdateManyWithoutOrganizationNestedInput
@@ -3419,6 +3594,7 @@ export type OrganizationUpdateWithoutOnboardingInput = {
   invoices?: Prisma.InvoiceUpdateManyWithoutOrganizationNestedInput
   contacts?: Prisma.ContactUpdateManyWithoutOrganizationNestedInput
   conversations?: Prisma.ConversationUpdateManyWithoutOrganizationNestedInput
+  conversationAssignments?: Prisma.ConversationAssignmentUpdateManyWithoutOrganizationNestedInput
   campaigns?: Prisma.CampaignUpdateManyWithoutOrganizationNestedInput
   templates?: Prisma.TemplateUpdateManyWithoutOrganizationNestedInput
   workflows?: Prisma.WorkflowUpdateManyWithoutOrganizationNestedInput
@@ -3482,6 +3658,9 @@ export type OrganizationUncheckedUpdateWithoutOnboardingInput = {
   memberships?: Prisma.MembershipUncheckedUpdateManyWithoutOrganizationNestedInput
   oauthStates?: Prisma.OAuthStateUncheckedUpdateManyWithoutOrganizationNestedInput
   metaConnections?: Prisma.MetaConnectionUncheckedUpdateManyWithoutOrganizationNestedInput
+  contactConsents?: Prisma.ContactConsentUncheckedUpdateManyWithoutOrganizationNestedInput
+  messagingUsageEvents?: Prisma.MessagingUsageEventUncheckedUpdateManyWithoutOrganizationNestedInput
+  messageJobs?: Prisma.MessageJobUncheckedUpdateManyWithoutOrganizationNestedInput
   googleAdsConnection?: Prisma.GoogleAdsConnectionUncheckedUpdateOneWithoutOrganizationNestedInput
   wabas?: Prisma.WabaUncheckedUpdateManyWithoutOrganizationNestedInput
   subscriptions?: Prisma.SubscriptionUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -3489,6 +3668,7 @@ export type OrganizationUncheckedUpdateWithoutOnboardingInput = {
   invoices?: Prisma.InvoiceUncheckedUpdateManyWithoutOrganizationNestedInput
   contacts?: Prisma.ContactUncheckedUpdateManyWithoutOrganizationNestedInput
   conversations?: Prisma.ConversationUncheckedUpdateManyWithoutOrganizationNestedInput
+  conversationAssignments?: Prisma.ConversationAssignmentUncheckedUpdateManyWithoutOrganizationNestedInput
   campaigns?: Prisma.CampaignUncheckedUpdateManyWithoutOrganizationNestedInput
   templates?: Prisma.TemplateUncheckedUpdateManyWithoutOrganizationNestedInput
   workflows?: Prisma.WorkflowUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -3552,6 +3732,9 @@ export type OrganizationCreateWithoutSubscriptionsInput = {
   memberships?: Prisma.MembershipCreateNestedManyWithoutOrganizationInput
   oauthStates?: Prisma.OAuthStateCreateNestedManyWithoutOrganizationInput
   metaConnections?: Prisma.MetaConnectionCreateNestedManyWithoutOrganizationInput
+  contactConsents?: Prisma.ContactConsentCreateNestedManyWithoutOrganizationInput
+  messagingUsageEvents?: Prisma.MessagingUsageEventCreateNestedManyWithoutOrganizationInput
+  messageJobs?: Prisma.MessageJobCreateNestedManyWithoutOrganizationInput
   googleAdsConnection?: Prisma.GoogleAdsConnectionCreateNestedOneWithoutOrganizationInput
   wabas?: Prisma.WabaCreateNestedManyWithoutOrganizationInput
   onboarding?: Prisma.OnboardingCreateNestedOneWithoutOrganizationInput
@@ -3559,6 +3742,7 @@ export type OrganizationCreateWithoutSubscriptionsInput = {
   invoices?: Prisma.InvoiceCreateNestedManyWithoutOrganizationInput
   contacts?: Prisma.ContactCreateNestedManyWithoutOrganizationInput
   conversations?: Prisma.ConversationCreateNestedManyWithoutOrganizationInput
+  conversationAssignments?: Prisma.ConversationAssignmentCreateNestedManyWithoutOrganizationInput
   campaigns?: Prisma.CampaignCreateNestedManyWithoutOrganizationInput
   templates?: Prisma.TemplateCreateNestedManyWithoutOrganizationInput
   workflows?: Prisma.WorkflowCreateNestedManyWithoutOrganizationInput
@@ -3622,6 +3806,9 @@ export type OrganizationUncheckedCreateWithoutSubscriptionsInput = {
   memberships?: Prisma.MembershipUncheckedCreateNestedManyWithoutOrganizationInput
   oauthStates?: Prisma.OAuthStateUncheckedCreateNestedManyWithoutOrganizationInput
   metaConnections?: Prisma.MetaConnectionUncheckedCreateNestedManyWithoutOrganizationInput
+  contactConsents?: Prisma.ContactConsentUncheckedCreateNestedManyWithoutOrganizationInput
+  messagingUsageEvents?: Prisma.MessagingUsageEventUncheckedCreateNestedManyWithoutOrganizationInput
+  messageJobs?: Prisma.MessageJobUncheckedCreateNestedManyWithoutOrganizationInput
   googleAdsConnection?: Prisma.GoogleAdsConnectionUncheckedCreateNestedOneWithoutOrganizationInput
   wabas?: Prisma.WabaUncheckedCreateNestedManyWithoutOrganizationInput
   onboarding?: Prisma.OnboardingUncheckedCreateNestedOneWithoutOrganizationInput
@@ -3629,6 +3816,7 @@ export type OrganizationUncheckedCreateWithoutSubscriptionsInput = {
   invoices?: Prisma.InvoiceUncheckedCreateNestedManyWithoutOrganizationInput
   contacts?: Prisma.ContactUncheckedCreateNestedManyWithoutOrganizationInput
   conversations?: Prisma.ConversationUncheckedCreateNestedManyWithoutOrganizationInput
+  conversationAssignments?: Prisma.ConversationAssignmentUncheckedCreateNestedManyWithoutOrganizationInput
   campaigns?: Prisma.CampaignUncheckedCreateNestedManyWithoutOrganizationInput
   templates?: Prisma.TemplateUncheckedCreateNestedManyWithoutOrganizationInput
   workflows?: Prisma.WorkflowUncheckedCreateNestedManyWithoutOrganizationInput
@@ -3708,6 +3896,9 @@ export type OrganizationUpdateWithoutSubscriptionsInput = {
   memberships?: Prisma.MembershipUpdateManyWithoutOrganizationNestedInput
   oauthStates?: Prisma.OAuthStateUpdateManyWithoutOrganizationNestedInput
   metaConnections?: Prisma.MetaConnectionUpdateManyWithoutOrganizationNestedInput
+  contactConsents?: Prisma.ContactConsentUpdateManyWithoutOrganizationNestedInput
+  messagingUsageEvents?: Prisma.MessagingUsageEventUpdateManyWithoutOrganizationNestedInput
+  messageJobs?: Prisma.MessageJobUpdateManyWithoutOrganizationNestedInput
   googleAdsConnection?: Prisma.GoogleAdsConnectionUpdateOneWithoutOrganizationNestedInput
   wabas?: Prisma.WabaUpdateManyWithoutOrganizationNestedInput
   onboarding?: Prisma.OnboardingUpdateOneWithoutOrganizationNestedInput
@@ -3715,6 +3906,7 @@ export type OrganizationUpdateWithoutSubscriptionsInput = {
   invoices?: Prisma.InvoiceUpdateManyWithoutOrganizationNestedInput
   contacts?: Prisma.ContactUpdateManyWithoutOrganizationNestedInput
   conversations?: Prisma.ConversationUpdateManyWithoutOrganizationNestedInput
+  conversationAssignments?: Prisma.ConversationAssignmentUpdateManyWithoutOrganizationNestedInput
   campaigns?: Prisma.CampaignUpdateManyWithoutOrganizationNestedInput
   templates?: Prisma.TemplateUpdateManyWithoutOrganizationNestedInput
   workflows?: Prisma.WorkflowUpdateManyWithoutOrganizationNestedInput
@@ -3778,6 +3970,9 @@ export type OrganizationUncheckedUpdateWithoutSubscriptionsInput = {
   memberships?: Prisma.MembershipUncheckedUpdateManyWithoutOrganizationNestedInput
   oauthStates?: Prisma.OAuthStateUncheckedUpdateManyWithoutOrganizationNestedInput
   metaConnections?: Prisma.MetaConnectionUncheckedUpdateManyWithoutOrganizationNestedInput
+  contactConsents?: Prisma.ContactConsentUncheckedUpdateManyWithoutOrganizationNestedInput
+  messagingUsageEvents?: Prisma.MessagingUsageEventUncheckedUpdateManyWithoutOrganizationNestedInput
+  messageJobs?: Prisma.MessageJobUncheckedUpdateManyWithoutOrganizationNestedInput
   googleAdsConnection?: Prisma.GoogleAdsConnectionUncheckedUpdateOneWithoutOrganizationNestedInput
   wabas?: Prisma.WabaUncheckedUpdateManyWithoutOrganizationNestedInput
   onboarding?: Prisma.OnboardingUncheckedUpdateOneWithoutOrganizationNestedInput
@@ -3785,6 +3980,7 @@ export type OrganizationUncheckedUpdateWithoutSubscriptionsInput = {
   invoices?: Prisma.InvoiceUncheckedUpdateManyWithoutOrganizationNestedInput
   contacts?: Prisma.ContactUncheckedUpdateManyWithoutOrganizationNestedInput
   conversations?: Prisma.ConversationUncheckedUpdateManyWithoutOrganizationNestedInput
+  conversationAssignments?: Prisma.ConversationAssignmentUncheckedUpdateManyWithoutOrganizationNestedInput
   campaigns?: Prisma.CampaignUncheckedUpdateManyWithoutOrganizationNestedInput
   templates?: Prisma.TemplateUncheckedUpdateManyWithoutOrganizationNestedInput
   workflows?: Prisma.WorkflowUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -3848,6 +4044,9 @@ export type OrganizationCreateWithoutInvoicesInput = {
   memberships?: Prisma.MembershipCreateNestedManyWithoutOrganizationInput
   oauthStates?: Prisma.OAuthStateCreateNestedManyWithoutOrganizationInput
   metaConnections?: Prisma.MetaConnectionCreateNestedManyWithoutOrganizationInput
+  contactConsents?: Prisma.ContactConsentCreateNestedManyWithoutOrganizationInput
+  messagingUsageEvents?: Prisma.MessagingUsageEventCreateNestedManyWithoutOrganizationInput
+  messageJobs?: Prisma.MessageJobCreateNestedManyWithoutOrganizationInput
   googleAdsConnection?: Prisma.GoogleAdsConnectionCreateNestedOneWithoutOrganizationInput
   wabas?: Prisma.WabaCreateNestedManyWithoutOrganizationInput
   onboarding?: Prisma.OnboardingCreateNestedOneWithoutOrganizationInput
@@ -3855,6 +4054,7 @@ export type OrganizationCreateWithoutInvoicesInput = {
   payments?: Prisma.PaymentCreateNestedManyWithoutOrganizationInput
   contacts?: Prisma.ContactCreateNestedManyWithoutOrganizationInput
   conversations?: Prisma.ConversationCreateNestedManyWithoutOrganizationInput
+  conversationAssignments?: Prisma.ConversationAssignmentCreateNestedManyWithoutOrganizationInput
   campaigns?: Prisma.CampaignCreateNestedManyWithoutOrganizationInput
   templates?: Prisma.TemplateCreateNestedManyWithoutOrganizationInput
   workflows?: Prisma.WorkflowCreateNestedManyWithoutOrganizationInput
@@ -3918,6 +4118,9 @@ export type OrganizationUncheckedCreateWithoutInvoicesInput = {
   memberships?: Prisma.MembershipUncheckedCreateNestedManyWithoutOrganizationInput
   oauthStates?: Prisma.OAuthStateUncheckedCreateNestedManyWithoutOrganizationInput
   metaConnections?: Prisma.MetaConnectionUncheckedCreateNestedManyWithoutOrganizationInput
+  contactConsents?: Prisma.ContactConsentUncheckedCreateNestedManyWithoutOrganizationInput
+  messagingUsageEvents?: Prisma.MessagingUsageEventUncheckedCreateNestedManyWithoutOrganizationInput
+  messageJobs?: Prisma.MessageJobUncheckedCreateNestedManyWithoutOrganizationInput
   googleAdsConnection?: Prisma.GoogleAdsConnectionUncheckedCreateNestedOneWithoutOrganizationInput
   wabas?: Prisma.WabaUncheckedCreateNestedManyWithoutOrganizationInput
   onboarding?: Prisma.OnboardingUncheckedCreateNestedOneWithoutOrganizationInput
@@ -3925,6 +4128,7 @@ export type OrganizationUncheckedCreateWithoutInvoicesInput = {
   payments?: Prisma.PaymentUncheckedCreateNestedManyWithoutOrganizationInput
   contacts?: Prisma.ContactUncheckedCreateNestedManyWithoutOrganizationInput
   conversations?: Prisma.ConversationUncheckedCreateNestedManyWithoutOrganizationInput
+  conversationAssignments?: Prisma.ConversationAssignmentUncheckedCreateNestedManyWithoutOrganizationInput
   campaigns?: Prisma.CampaignUncheckedCreateNestedManyWithoutOrganizationInput
   templates?: Prisma.TemplateUncheckedCreateNestedManyWithoutOrganizationInput
   workflows?: Prisma.WorkflowUncheckedCreateNestedManyWithoutOrganizationInput
@@ -4004,6 +4208,9 @@ export type OrganizationUpdateWithoutInvoicesInput = {
   memberships?: Prisma.MembershipUpdateManyWithoutOrganizationNestedInput
   oauthStates?: Prisma.OAuthStateUpdateManyWithoutOrganizationNestedInput
   metaConnections?: Prisma.MetaConnectionUpdateManyWithoutOrganizationNestedInput
+  contactConsents?: Prisma.ContactConsentUpdateManyWithoutOrganizationNestedInput
+  messagingUsageEvents?: Prisma.MessagingUsageEventUpdateManyWithoutOrganizationNestedInput
+  messageJobs?: Prisma.MessageJobUpdateManyWithoutOrganizationNestedInput
   googleAdsConnection?: Prisma.GoogleAdsConnectionUpdateOneWithoutOrganizationNestedInput
   wabas?: Prisma.WabaUpdateManyWithoutOrganizationNestedInput
   onboarding?: Prisma.OnboardingUpdateOneWithoutOrganizationNestedInput
@@ -4011,6 +4218,7 @@ export type OrganizationUpdateWithoutInvoicesInput = {
   payments?: Prisma.PaymentUpdateManyWithoutOrganizationNestedInput
   contacts?: Prisma.ContactUpdateManyWithoutOrganizationNestedInput
   conversations?: Prisma.ConversationUpdateManyWithoutOrganizationNestedInput
+  conversationAssignments?: Prisma.ConversationAssignmentUpdateManyWithoutOrganizationNestedInput
   campaigns?: Prisma.CampaignUpdateManyWithoutOrganizationNestedInput
   templates?: Prisma.TemplateUpdateManyWithoutOrganizationNestedInput
   workflows?: Prisma.WorkflowUpdateManyWithoutOrganizationNestedInput
@@ -4074,6 +4282,9 @@ export type OrganizationUncheckedUpdateWithoutInvoicesInput = {
   memberships?: Prisma.MembershipUncheckedUpdateManyWithoutOrganizationNestedInput
   oauthStates?: Prisma.OAuthStateUncheckedUpdateManyWithoutOrganizationNestedInput
   metaConnections?: Prisma.MetaConnectionUncheckedUpdateManyWithoutOrganizationNestedInput
+  contactConsents?: Prisma.ContactConsentUncheckedUpdateManyWithoutOrganizationNestedInput
+  messagingUsageEvents?: Prisma.MessagingUsageEventUncheckedUpdateManyWithoutOrganizationNestedInput
+  messageJobs?: Prisma.MessageJobUncheckedUpdateManyWithoutOrganizationNestedInput
   googleAdsConnection?: Prisma.GoogleAdsConnectionUncheckedUpdateOneWithoutOrganizationNestedInput
   wabas?: Prisma.WabaUncheckedUpdateManyWithoutOrganizationNestedInput
   onboarding?: Prisma.OnboardingUncheckedUpdateOneWithoutOrganizationNestedInput
@@ -4081,6 +4292,7 @@ export type OrganizationUncheckedUpdateWithoutInvoicesInput = {
   payments?: Prisma.PaymentUncheckedUpdateManyWithoutOrganizationNestedInput
   contacts?: Prisma.ContactUncheckedUpdateManyWithoutOrganizationNestedInput
   conversations?: Prisma.ConversationUncheckedUpdateManyWithoutOrganizationNestedInput
+  conversationAssignments?: Prisma.ConversationAssignmentUncheckedUpdateManyWithoutOrganizationNestedInput
   campaigns?: Prisma.CampaignUncheckedUpdateManyWithoutOrganizationNestedInput
   templates?: Prisma.TemplateUncheckedUpdateManyWithoutOrganizationNestedInput
   workflows?: Prisma.WorkflowUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -4144,6 +4356,9 @@ export type OrganizationCreateWithoutPaymentsInput = {
   memberships?: Prisma.MembershipCreateNestedManyWithoutOrganizationInput
   oauthStates?: Prisma.OAuthStateCreateNestedManyWithoutOrganizationInput
   metaConnections?: Prisma.MetaConnectionCreateNestedManyWithoutOrganizationInput
+  contactConsents?: Prisma.ContactConsentCreateNestedManyWithoutOrganizationInput
+  messagingUsageEvents?: Prisma.MessagingUsageEventCreateNestedManyWithoutOrganizationInput
+  messageJobs?: Prisma.MessageJobCreateNestedManyWithoutOrganizationInput
   googleAdsConnection?: Prisma.GoogleAdsConnectionCreateNestedOneWithoutOrganizationInput
   wabas?: Prisma.WabaCreateNestedManyWithoutOrganizationInput
   onboarding?: Prisma.OnboardingCreateNestedOneWithoutOrganizationInput
@@ -4151,6 +4366,7 @@ export type OrganizationCreateWithoutPaymentsInput = {
   invoices?: Prisma.InvoiceCreateNestedManyWithoutOrganizationInput
   contacts?: Prisma.ContactCreateNestedManyWithoutOrganizationInput
   conversations?: Prisma.ConversationCreateNestedManyWithoutOrganizationInput
+  conversationAssignments?: Prisma.ConversationAssignmentCreateNestedManyWithoutOrganizationInput
   campaigns?: Prisma.CampaignCreateNestedManyWithoutOrganizationInput
   templates?: Prisma.TemplateCreateNestedManyWithoutOrganizationInput
   workflows?: Prisma.WorkflowCreateNestedManyWithoutOrganizationInput
@@ -4214,6 +4430,9 @@ export type OrganizationUncheckedCreateWithoutPaymentsInput = {
   memberships?: Prisma.MembershipUncheckedCreateNestedManyWithoutOrganizationInput
   oauthStates?: Prisma.OAuthStateUncheckedCreateNestedManyWithoutOrganizationInput
   metaConnections?: Prisma.MetaConnectionUncheckedCreateNestedManyWithoutOrganizationInput
+  contactConsents?: Prisma.ContactConsentUncheckedCreateNestedManyWithoutOrganizationInput
+  messagingUsageEvents?: Prisma.MessagingUsageEventUncheckedCreateNestedManyWithoutOrganizationInput
+  messageJobs?: Prisma.MessageJobUncheckedCreateNestedManyWithoutOrganizationInput
   googleAdsConnection?: Prisma.GoogleAdsConnectionUncheckedCreateNestedOneWithoutOrganizationInput
   wabas?: Prisma.WabaUncheckedCreateNestedManyWithoutOrganizationInput
   onboarding?: Prisma.OnboardingUncheckedCreateNestedOneWithoutOrganizationInput
@@ -4221,6 +4440,7 @@ export type OrganizationUncheckedCreateWithoutPaymentsInput = {
   invoices?: Prisma.InvoiceUncheckedCreateNestedManyWithoutOrganizationInput
   contacts?: Prisma.ContactUncheckedCreateNestedManyWithoutOrganizationInput
   conversations?: Prisma.ConversationUncheckedCreateNestedManyWithoutOrganizationInput
+  conversationAssignments?: Prisma.ConversationAssignmentUncheckedCreateNestedManyWithoutOrganizationInput
   campaigns?: Prisma.CampaignUncheckedCreateNestedManyWithoutOrganizationInput
   templates?: Prisma.TemplateUncheckedCreateNestedManyWithoutOrganizationInput
   workflows?: Prisma.WorkflowUncheckedCreateNestedManyWithoutOrganizationInput
@@ -4300,6 +4520,9 @@ export type OrganizationUpdateWithoutPaymentsInput = {
   memberships?: Prisma.MembershipUpdateManyWithoutOrganizationNestedInput
   oauthStates?: Prisma.OAuthStateUpdateManyWithoutOrganizationNestedInput
   metaConnections?: Prisma.MetaConnectionUpdateManyWithoutOrganizationNestedInput
+  contactConsents?: Prisma.ContactConsentUpdateManyWithoutOrganizationNestedInput
+  messagingUsageEvents?: Prisma.MessagingUsageEventUpdateManyWithoutOrganizationNestedInput
+  messageJobs?: Prisma.MessageJobUpdateManyWithoutOrganizationNestedInput
   googleAdsConnection?: Prisma.GoogleAdsConnectionUpdateOneWithoutOrganizationNestedInput
   wabas?: Prisma.WabaUpdateManyWithoutOrganizationNestedInput
   onboarding?: Prisma.OnboardingUpdateOneWithoutOrganizationNestedInput
@@ -4307,6 +4530,7 @@ export type OrganizationUpdateWithoutPaymentsInput = {
   invoices?: Prisma.InvoiceUpdateManyWithoutOrganizationNestedInput
   contacts?: Prisma.ContactUpdateManyWithoutOrganizationNestedInput
   conversations?: Prisma.ConversationUpdateManyWithoutOrganizationNestedInput
+  conversationAssignments?: Prisma.ConversationAssignmentUpdateManyWithoutOrganizationNestedInput
   campaigns?: Prisma.CampaignUpdateManyWithoutOrganizationNestedInput
   templates?: Prisma.TemplateUpdateManyWithoutOrganizationNestedInput
   workflows?: Prisma.WorkflowUpdateManyWithoutOrganizationNestedInput
@@ -4370,6 +4594,9 @@ export type OrganizationUncheckedUpdateWithoutPaymentsInput = {
   memberships?: Prisma.MembershipUncheckedUpdateManyWithoutOrganizationNestedInput
   oauthStates?: Prisma.OAuthStateUncheckedUpdateManyWithoutOrganizationNestedInput
   metaConnections?: Prisma.MetaConnectionUncheckedUpdateManyWithoutOrganizationNestedInput
+  contactConsents?: Prisma.ContactConsentUncheckedUpdateManyWithoutOrganizationNestedInput
+  messagingUsageEvents?: Prisma.MessagingUsageEventUncheckedUpdateManyWithoutOrganizationNestedInput
+  messageJobs?: Prisma.MessageJobUncheckedUpdateManyWithoutOrganizationNestedInput
   googleAdsConnection?: Prisma.GoogleAdsConnectionUncheckedUpdateOneWithoutOrganizationNestedInput
   wabas?: Prisma.WabaUncheckedUpdateManyWithoutOrganizationNestedInput
   onboarding?: Prisma.OnboardingUncheckedUpdateOneWithoutOrganizationNestedInput
@@ -4377,6 +4604,7 @@ export type OrganizationUncheckedUpdateWithoutPaymentsInput = {
   invoices?: Prisma.InvoiceUncheckedUpdateManyWithoutOrganizationNestedInput
   contacts?: Prisma.ContactUncheckedUpdateManyWithoutOrganizationNestedInput
   conversations?: Prisma.ConversationUncheckedUpdateManyWithoutOrganizationNestedInput
+  conversationAssignments?: Prisma.ConversationAssignmentUncheckedUpdateManyWithoutOrganizationNestedInput
   campaigns?: Prisma.CampaignUncheckedUpdateManyWithoutOrganizationNestedInput
   templates?: Prisma.TemplateUncheckedUpdateManyWithoutOrganizationNestedInput
   workflows?: Prisma.WorkflowUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -4440,6 +4668,9 @@ export type OrganizationCreateWithoutWebhookEventsInput = {
   memberships?: Prisma.MembershipCreateNestedManyWithoutOrganizationInput
   oauthStates?: Prisma.OAuthStateCreateNestedManyWithoutOrganizationInput
   metaConnections?: Prisma.MetaConnectionCreateNestedManyWithoutOrganizationInput
+  contactConsents?: Prisma.ContactConsentCreateNestedManyWithoutOrganizationInput
+  messagingUsageEvents?: Prisma.MessagingUsageEventCreateNestedManyWithoutOrganizationInput
+  messageJobs?: Prisma.MessageJobCreateNestedManyWithoutOrganizationInput
   googleAdsConnection?: Prisma.GoogleAdsConnectionCreateNestedOneWithoutOrganizationInput
   wabas?: Prisma.WabaCreateNestedManyWithoutOrganizationInput
   onboarding?: Prisma.OnboardingCreateNestedOneWithoutOrganizationInput
@@ -4448,6 +4679,7 @@ export type OrganizationCreateWithoutWebhookEventsInput = {
   invoices?: Prisma.InvoiceCreateNestedManyWithoutOrganizationInput
   contacts?: Prisma.ContactCreateNestedManyWithoutOrganizationInput
   conversations?: Prisma.ConversationCreateNestedManyWithoutOrganizationInput
+  conversationAssignments?: Prisma.ConversationAssignmentCreateNestedManyWithoutOrganizationInput
   campaigns?: Prisma.CampaignCreateNestedManyWithoutOrganizationInput
   templates?: Prisma.TemplateCreateNestedManyWithoutOrganizationInput
   workflows?: Prisma.WorkflowCreateNestedManyWithoutOrganizationInput
@@ -4510,6 +4742,9 @@ export type OrganizationUncheckedCreateWithoutWebhookEventsInput = {
   memberships?: Prisma.MembershipUncheckedCreateNestedManyWithoutOrganizationInput
   oauthStates?: Prisma.OAuthStateUncheckedCreateNestedManyWithoutOrganizationInput
   metaConnections?: Prisma.MetaConnectionUncheckedCreateNestedManyWithoutOrganizationInput
+  contactConsents?: Prisma.ContactConsentUncheckedCreateNestedManyWithoutOrganizationInput
+  messagingUsageEvents?: Prisma.MessagingUsageEventUncheckedCreateNestedManyWithoutOrganizationInput
+  messageJobs?: Prisma.MessageJobUncheckedCreateNestedManyWithoutOrganizationInput
   googleAdsConnection?: Prisma.GoogleAdsConnectionUncheckedCreateNestedOneWithoutOrganizationInput
   wabas?: Prisma.WabaUncheckedCreateNestedManyWithoutOrganizationInput
   onboarding?: Prisma.OnboardingUncheckedCreateNestedOneWithoutOrganizationInput
@@ -4518,6 +4753,7 @@ export type OrganizationUncheckedCreateWithoutWebhookEventsInput = {
   invoices?: Prisma.InvoiceUncheckedCreateNestedManyWithoutOrganizationInput
   contacts?: Prisma.ContactUncheckedCreateNestedManyWithoutOrganizationInput
   conversations?: Prisma.ConversationUncheckedCreateNestedManyWithoutOrganizationInput
+  conversationAssignments?: Prisma.ConversationAssignmentUncheckedCreateNestedManyWithoutOrganizationInput
   campaigns?: Prisma.CampaignUncheckedCreateNestedManyWithoutOrganizationInput
   templates?: Prisma.TemplateUncheckedCreateNestedManyWithoutOrganizationInput
   workflows?: Prisma.WorkflowUncheckedCreateNestedManyWithoutOrganizationInput
@@ -4596,6 +4832,9 @@ export type OrganizationUpdateWithoutWebhookEventsInput = {
   memberships?: Prisma.MembershipUpdateManyWithoutOrganizationNestedInput
   oauthStates?: Prisma.OAuthStateUpdateManyWithoutOrganizationNestedInput
   metaConnections?: Prisma.MetaConnectionUpdateManyWithoutOrganizationNestedInput
+  contactConsents?: Prisma.ContactConsentUpdateManyWithoutOrganizationNestedInput
+  messagingUsageEvents?: Prisma.MessagingUsageEventUpdateManyWithoutOrganizationNestedInput
+  messageJobs?: Prisma.MessageJobUpdateManyWithoutOrganizationNestedInput
   googleAdsConnection?: Prisma.GoogleAdsConnectionUpdateOneWithoutOrganizationNestedInput
   wabas?: Prisma.WabaUpdateManyWithoutOrganizationNestedInput
   onboarding?: Prisma.OnboardingUpdateOneWithoutOrganizationNestedInput
@@ -4604,6 +4843,7 @@ export type OrganizationUpdateWithoutWebhookEventsInput = {
   invoices?: Prisma.InvoiceUpdateManyWithoutOrganizationNestedInput
   contacts?: Prisma.ContactUpdateManyWithoutOrganizationNestedInput
   conversations?: Prisma.ConversationUpdateManyWithoutOrganizationNestedInput
+  conversationAssignments?: Prisma.ConversationAssignmentUpdateManyWithoutOrganizationNestedInput
   campaigns?: Prisma.CampaignUpdateManyWithoutOrganizationNestedInput
   templates?: Prisma.TemplateUpdateManyWithoutOrganizationNestedInput
   workflows?: Prisma.WorkflowUpdateManyWithoutOrganizationNestedInput
@@ -4666,6 +4906,9 @@ export type OrganizationUncheckedUpdateWithoutWebhookEventsInput = {
   memberships?: Prisma.MembershipUncheckedUpdateManyWithoutOrganizationNestedInput
   oauthStates?: Prisma.OAuthStateUncheckedUpdateManyWithoutOrganizationNestedInput
   metaConnections?: Prisma.MetaConnectionUncheckedUpdateManyWithoutOrganizationNestedInput
+  contactConsents?: Prisma.ContactConsentUncheckedUpdateManyWithoutOrganizationNestedInput
+  messagingUsageEvents?: Prisma.MessagingUsageEventUncheckedUpdateManyWithoutOrganizationNestedInput
+  messageJobs?: Prisma.MessageJobUncheckedUpdateManyWithoutOrganizationNestedInput
   googleAdsConnection?: Prisma.GoogleAdsConnectionUncheckedUpdateOneWithoutOrganizationNestedInput
   wabas?: Prisma.WabaUncheckedUpdateManyWithoutOrganizationNestedInput
   onboarding?: Prisma.OnboardingUncheckedUpdateOneWithoutOrganizationNestedInput
@@ -4674,6 +4917,7 @@ export type OrganizationUncheckedUpdateWithoutWebhookEventsInput = {
   invoices?: Prisma.InvoiceUncheckedUpdateManyWithoutOrganizationNestedInput
   contacts?: Prisma.ContactUncheckedUpdateManyWithoutOrganizationNestedInput
   conversations?: Prisma.ConversationUncheckedUpdateManyWithoutOrganizationNestedInput
+  conversationAssignments?: Prisma.ConversationAssignmentUncheckedUpdateManyWithoutOrganizationNestedInput
   campaigns?: Prisma.CampaignUncheckedUpdateManyWithoutOrganizationNestedInput
   templates?: Prisma.TemplateUncheckedUpdateManyWithoutOrganizationNestedInput
   workflows?: Prisma.WorkflowUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -4736,6 +4980,9 @@ export type OrganizationCreateWithoutInboundMessageReceiptsInput = {
   memberships?: Prisma.MembershipCreateNestedManyWithoutOrganizationInput
   oauthStates?: Prisma.OAuthStateCreateNestedManyWithoutOrganizationInput
   metaConnections?: Prisma.MetaConnectionCreateNestedManyWithoutOrganizationInput
+  contactConsents?: Prisma.ContactConsentCreateNestedManyWithoutOrganizationInput
+  messagingUsageEvents?: Prisma.MessagingUsageEventCreateNestedManyWithoutOrganizationInput
+  messageJobs?: Prisma.MessageJobCreateNestedManyWithoutOrganizationInput
   googleAdsConnection?: Prisma.GoogleAdsConnectionCreateNestedOneWithoutOrganizationInput
   wabas?: Prisma.WabaCreateNestedManyWithoutOrganizationInput
   onboarding?: Prisma.OnboardingCreateNestedOneWithoutOrganizationInput
@@ -4744,6 +4991,7 @@ export type OrganizationCreateWithoutInboundMessageReceiptsInput = {
   invoices?: Prisma.InvoiceCreateNestedManyWithoutOrganizationInput
   contacts?: Prisma.ContactCreateNestedManyWithoutOrganizationInput
   conversations?: Prisma.ConversationCreateNestedManyWithoutOrganizationInput
+  conversationAssignments?: Prisma.ConversationAssignmentCreateNestedManyWithoutOrganizationInput
   campaigns?: Prisma.CampaignCreateNestedManyWithoutOrganizationInput
   templates?: Prisma.TemplateCreateNestedManyWithoutOrganizationInput
   workflows?: Prisma.WorkflowCreateNestedManyWithoutOrganizationInput
@@ -4806,6 +5054,9 @@ export type OrganizationUncheckedCreateWithoutInboundMessageReceiptsInput = {
   memberships?: Prisma.MembershipUncheckedCreateNestedManyWithoutOrganizationInput
   oauthStates?: Prisma.OAuthStateUncheckedCreateNestedManyWithoutOrganizationInput
   metaConnections?: Prisma.MetaConnectionUncheckedCreateNestedManyWithoutOrganizationInput
+  contactConsents?: Prisma.ContactConsentUncheckedCreateNestedManyWithoutOrganizationInput
+  messagingUsageEvents?: Prisma.MessagingUsageEventUncheckedCreateNestedManyWithoutOrganizationInput
+  messageJobs?: Prisma.MessageJobUncheckedCreateNestedManyWithoutOrganizationInput
   googleAdsConnection?: Prisma.GoogleAdsConnectionUncheckedCreateNestedOneWithoutOrganizationInput
   wabas?: Prisma.WabaUncheckedCreateNestedManyWithoutOrganizationInput
   onboarding?: Prisma.OnboardingUncheckedCreateNestedOneWithoutOrganizationInput
@@ -4814,6 +5065,7 @@ export type OrganizationUncheckedCreateWithoutInboundMessageReceiptsInput = {
   invoices?: Prisma.InvoiceUncheckedCreateNestedManyWithoutOrganizationInput
   contacts?: Prisma.ContactUncheckedCreateNestedManyWithoutOrganizationInput
   conversations?: Prisma.ConversationUncheckedCreateNestedManyWithoutOrganizationInput
+  conversationAssignments?: Prisma.ConversationAssignmentUncheckedCreateNestedManyWithoutOrganizationInput
   campaigns?: Prisma.CampaignUncheckedCreateNestedManyWithoutOrganizationInput
   templates?: Prisma.TemplateUncheckedCreateNestedManyWithoutOrganizationInput
   workflows?: Prisma.WorkflowUncheckedCreateNestedManyWithoutOrganizationInput
@@ -4892,6 +5144,9 @@ export type OrganizationUpdateWithoutInboundMessageReceiptsInput = {
   memberships?: Prisma.MembershipUpdateManyWithoutOrganizationNestedInput
   oauthStates?: Prisma.OAuthStateUpdateManyWithoutOrganizationNestedInput
   metaConnections?: Prisma.MetaConnectionUpdateManyWithoutOrganizationNestedInput
+  contactConsents?: Prisma.ContactConsentUpdateManyWithoutOrganizationNestedInput
+  messagingUsageEvents?: Prisma.MessagingUsageEventUpdateManyWithoutOrganizationNestedInput
+  messageJobs?: Prisma.MessageJobUpdateManyWithoutOrganizationNestedInput
   googleAdsConnection?: Prisma.GoogleAdsConnectionUpdateOneWithoutOrganizationNestedInput
   wabas?: Prisma.WabaUpdateManyWithoutOrganizationNestedInput
   onboarding?: Prisma.OnboardingUpdateOneWithoutOrganizationNestedInput
@@ -4900,6 +5155,7 @@ export type OrganizationUpdateWithoutInboundMessageReceiptsInput = {
   invoices?: Prisma.InvoiceUpdateManyWithoutOrganizationNestedInput
   contacts?: Prisma.ContactUpdateManyWithoutOrganizationNestedInput
   conversations?: Prisma.ConversationUpdateManyWithoutOrganizationNestedInput
+  conversationAssignments?: Prisma.ConversationAssignmentUpdateManyWithoutOrganizationNestedInput
   campaigns?: Prisma.CampaignUpdateManyWithoutOrganizationNestedInput
   templates?: Prisma.TemplateUpdateManyWithoutOrganizationNestedInput
   workflows?: Prisma.WorkflowUpdateManyWithoutOrganizationNestedInput
@@ -4962,6 +5218,9 @@ export type OrganizationUncheckedUpdateWithoutInboundMessageReceiptsInput = {
   memberships?: Prisma.MembershipUncheckedUpdateManyWithoutOrganizationNestedInput
   oauthStates?: Prisma.OAuthStateUncheckedUpdateManyWithoutOrganizationNestedInput
   metaConnections?: Prisma.MetaConnectionUncheckedUpdateManyWithoutOrganizationNestedInput
+  contactConsents?: Prisma.ContactConsentUncheckedUpdateManyWithoutOrganizationNestedInput
+  messagingUsageEvents?: Prisma.MessagingUsageEventUncheckedUpdateManyWithoutOrganizationNestedInput
+  messageJobs?: Prisma.MessageJobUncheckedUpdateManyWithoutOrganizationNestedInput
   googleAdsConnection?: Prisma.GoogleAdsConnectionUncheckedUpdateOneWithoutOrganizationNestedInput
   wabas?: Prisma.WabaUncheckedUpdateManyWithoutOrganizationNestedInput
   onboarding?: Prisma.OnboardingUncheckedUpdateOneWithoutOrganizationNestedInput
@@ -4970,6 +5229,7 @@ export type OrganizationUncheckedUpdateWithoutInboundMessageReceiptsInput = {
   invoices?: Prisma.InvoiceUncheckedUpdateManyWithoutOrganizationNestedInput
   contacts?: Prisma.ContactUncheckedUpdateManyWithoutOrganizationNestedInput
   conversations?: Prisma.ConversationUncheckedUpdateManyWithoutOrganizationNestedInput
+  conversationAssignments?: Prisma.ConversationAssignmentUncheckedUpdateManyWithoutOrganizationNestedInput
   campaigns?: Prisma.CampaignUncheckedUpdateManyWithoutOrganizationNestedInput
   templates?: Prisma.TemplateUncheckedUpdateManyWithoutOrganizationNestedInput
   workflows?: Prisma.WorkflowUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -5032,6 +5292,9 @@ export type OrganizationCreateWithoutContactsInput = {
   memberships?: Prisma.MembershipCreateNestedManyWithoutOrganizationInput
   oauthStates?: Prisma.OAuthStateCreateNestedManyWithoutOrganizationInput
   metaConnections?: Prisma.MetaConnectionCreateNestedManyWithoutOrganizationInput
+  contactConsents?: Prisma.ContactConsentCreateNestedManyWithoutOrganizationInput
+  messagingUsageEvents?: Prisma.MessagingUsageEventCreateNestedManyWithoutOrganizationInput
+  messageJobs?: Prisma.MessageJobCreateNestedManyWithoutOrganizationInput
   googleAdsConnection?: Prisma.GoogleAdsConnectionCreateNestedOneWithoutOrganizationInput
   wabas?: Prisma.WabaCreateNestedManyWithoutOrganizationInput
   onboarding?: Prisma.OnboardingCreateNestedOneWithoutOrganizationInput
@@ -5039,6 +5302,7 @@ export type OrganizationCreateWithoutContactsInput = {
   payments?: Prisma.PaymentCreateNestedManyWithoutOrganizationInput
   invoices?: Prisma.InvoiceCreateNestedManyWithoutOrganizationInput
   conversations?: Prisma.ConversationCreateNestedManyWithoutOrganizationInput
+  conversationAssignments?: Prisma.ConversationAssignmentCreateNestedManyWithoutOrganizationInput
   campaigns?: Prisma.CampaignCreateNestedManyWithoutOrganizationInput
   templates?: Prisma.TemplateCreateNestedManyWithoutOrganizationInput
   workflows?: Prisma.WorkflowCreateNestedManyWithoutOrganizationInput
@@ -5102,6 +5366,9 @@ export type OrganizationUncheckedCreateWithoutContactsInput = {
   memberships?: Prisma.MembershipUncheckedCreateNestedManyWithoutOrganizationInput
   oauthStates?: Prisma.OAuthStateUncheckedCreateNestedManyWithoutOrganizationInput
   metaConnections?: Prisma.MetaConnectionUncheckedCreateNestedManyWithoutOrganizationInput
+  contactConsents?: Prisma.ContactConsentUncheckedCreateNestedManyWithoutOrganizationInput
+  messagingUsageEvents?: Prisma.MessagingUsageEventUncheckedCreateNestedManyWithoutOrganizationInput
+  messageJobs?: Prisma.MessageJobUncheckedCreateNestedManyWithoutOrganizationInput
   googleAdsConnection?: Prisma.GoogleAdsConnectionUncheckedCreateNestedOneWithoutOrganizationInput
   wabas?: Prisma.WabaUncheckedCreateNestedManyWithoutOrganizationInput
   onboarding?: Prisma.OnboardingUncheckedCreateNestedOneWithoutOrganizationInput
@@ -5109,6 +5376,7 @@ export type OrganizationUncheckedCreateWithoutContactsInput = {
   payments?: Prisma.PaymentUncheckedCreateNestedManyWithoutOrganizationInput
   invoices?: Prisma.InvoiceUncheckedCreateNestedManyWithoutOrganizationInput
   conversations?: Prisma.ConversationUncheckedCreateNestedManyWithoutOrganizationInput
+  conversationAssignments?: Prisma.ConversationAssignmentUncheckedCreateNestedManyWithoutOrganizationInput
   campaigns?: Prisma.CampaignUncheckedCreateNestedManyWithoutOrganizationInput
   templates?: Prisma.TemplateUncheckedCreateNestedManyWithoutOrganizationInput
   workflows?: Prisma.WorkflowUncheckedCreateNestedManyWithoutOrganizationInput
@@ -5188,6 +5456,9 @@ export type OrganizationUpdateWithoutContactsInput = {
   memberships?: Prisma.MembershipUpdateManyWithoutOrganizationNestedInput
   oauthStates?: Prisma.OAuthStateUpdateManyWithoutOrganizationNestedInput
   metaConnections?: Prisma.MetaConnectionUpdateManyWithoutOrganizationNestedInput
+  contactConsents?: Prisma.ContactConsentUpdateManyWithoutOrganizationNestedInput
+  messagingUsageEvents?: Prisma.MessagingUsageEventUpdateManyWithoutOrganizationNestedInput
+  messageJobs?: Prisma.MessageJobUpdateManyWithoutOrganizationNestedInput
   googleAdsConnection?: Prisma.GoogleAdsConnectionUpdateOneWithoutOrganizationNestedInput
   wabas?: Prisma.WabaUpdateManyWithoutOrganizationNestedInput
   onboarding?: Prisma.OnboardingUpdateOneWithoutOrganizationNestedInput
@@ -5195,6 +5466,7 @@ export type OrganizationUpdateWithoutContactsInput = {
   payments?: Prisma.PaymentUpdateManyWithoutOrganizationNestedInput
   invoices?: Prisma.InvoiceUpdateManyWithoutOrganizationNestedInput
   conversations?: Prisma.ConversationUpdateManyWithoutOrganizationNestedInput
+  conversationAssignments?: Prisma.ConversationAssignmentUpdateManyWithoutOrganizationNestedInput
   campaigns?: Prisma.CampaignUpdateManyWithoutOrganizationNestedInput
   templates?: Prisma.TemplateUpdateManyWithoutOrganizationNestedInput
   workflows?: Prisma.WorkflowUpdateManyWithoutOrganizationNestedInput
@@ -5258,6 +5530,9 @@ export type OrganizationUncheckedUpdateWithoutContactsInput = {
   memberships?: Prisma.MembershipUncheckedUpdateManyWithoutOrganizationNestedInput
   oauthStates?: Prisma.OAuthStateUncheckedUpdateManyWithoutOrganizationNestedInput
   metaConnections?: Prisma.MetaConnectionUncheckedUpdateManyWithoutOrganizationNestedInput
+  contactConsents?: Prisma.ContactConsentUncheckedUpdateManyWithoutOrganizationNestedInput
+  messagingUsageEvents?: Prisma.MessagingUsageEventUncheckedUpdateManyWithoutOrganizationNestedInput
+  messageJobs?: Prisma.MessageJobUncheckedUpdateManyWithoutOrganizationNestedInput
   googleAdsConnection?: Prisma.GoogleAdsConnectionUncheckedUpdateOneWithoutOrganizationNestedInput
   wabas?: Prisma.WabaUncheckedUpdateManyWithoutOrganizationNestedInput
   onboarding?: Prisma.OnboardingUncheckedUpdateOneWithoutOrganizationNestedInput
@@ -5265,6 +5540,7 @@ export type OrganizationUncheckedUpdateWithoutContactsInput = {
   payments?: Prisma.PaymentUncheckedUpdateManyWithoutOrganizationNestedInput
   invoices?: Prisma.InvoiceUncheckedUpdateManyWithoutOrganizationNestedInput
   conversations?: Prisma.ConversationUncheckedUpdateManyWithoutOrganizationNestedInput
+  conversationAssignments?: Prisma.ConversationAssignmentUncheckedUpdateManyWithoutOrganizationNestedInput
   campaigns?: Prisma.CampaignUncheckedUpdateManyWithoutOrganizationNestedInput
   templates?: Prisma.TemplateUncheckedUpdateManyWithoutOrganizationNestedInput
   workflows?: Prisma.WorkflowUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -5328,6 +5604,9 @@ export type OrganizationCreateWithoutConversationsInput = {
   memberships?: Prisma.MembershipCreateNestedManyWithoutOrganizationInput
   oauthStates?: Prisma.OAuthStateCreateNestedManyWithoutOrganizationInput
   metaConnections?: Prisma.MetaConnectionCreateNestedManyWithoutOrganizationInput
+  contactConsents?: Prisma.ContactConsentCreateNestedManyWithoutOrganizationInput
+  messagingUsageEvents?: Prisma.MessagingUsageEventCreateNestedManyWithoutOrganizationInput
+  messageJobs?: Prisma.MessageJobCreateNestedManyWithoutOrganizationInput
   googleAdsConnection?: Prisma.GoogleAdsConnectionCreateNestedOneWithoutOrganizationInput
   wabas?: Prisma.WabaCreateNestedManyWithoutOrganizationInput
   onboarding?: Prisma.OnboardingCreateNestedOneWithoutOrganizationInput
@@ -5335,6 +5614,7 @@ export type OrganizationCreateWithoutConversationsInput = {
   payments?: Prisma.PaymentCreateNestedManyWithoutOrganizationInput
   invoices?: Prisma.InvoiceCreateNestedManyWithoutOrganizationInput
   contacts?: Prisma.ContactCreateNestedManyWithoutOrganizationInput
+  conversationAssignments?: Prisma.ConversationAssignmentCreateNestedManyWithoutOrganizationInput
   campaigns?: Prisma.CampaignCreateNestedManyWithoutOrganizationInput
   templates?: Prisma.TemplateCreateNestedManyWithoutOrganizationInput
   workflows?: Prisma.WorkflowCreateNestedManyWithoutOrganizationInput
@@ -5398,6 +5678,9 @@ export type OrganizationUncheckedCreateWithoutConversationsInput = {
   memberships?: Prisma.MembershipUncheckedCreateNestedManyWithoutOrganizationInput
   oauthStates?: Prisma.OAuthStateUncheckedCreateNestedManyWithoutOrganizationInput
   metaConnections?: Prisma.MetaConnectionUncheckedCreateNestedManyWithoutOrganizationInput
+  contactConsents?: Prisma.ContactConsentUncheckedCreateNestedManyWithoutOrganizationInput
+  messagingUsageEvents?: Prisma.MessagingUsageEventUncheckedCreateNestedManyWithoutOrganizationInput
+  messageJobs?: Prisma.MessageJobUncheckedCreateNestedManyWithoutOrganizationInput
   googleAdsConnection?: Prisma.GoogleAdsConnectionUncheckedCreateNestedOneWithoutOrganizationInput
   wabas?: Prisma.WabaUncheckedCreateNestedManyWithoutOrganizationInput
   onboarding?: Prisma.OnboardingUncheckedCreateNestedOneWithoutOrganizationInput
@@ -5405,6 +5688,7 @@ export type OrganizationUncheckedCreateWithoutConversationsInput = {
   payments?: Prisma.PaymentUncheckedCreateNestedManyWithoutOrganizationInput
   invoices?: Prisma.InvoiceUncheckedCreateNestedManyWithoutOrganizationInput
   contacts?: Prisma.ContactUncheckedCreateNestedManyWithoutOrganizationInput
+  conversationAssignments?: Prisma.ConversationAssignmentUncheckedCreateNestedManyWithoutOrganizationInput
   campaigns?: Prisma.CampaignUncheckedCreateNestedManyWithoutOrganizationInput
   templates?: Prisma.TemplateUncheckedCreateNestedManyWithoutOrganizationInput
   workflows?: Prisma.WorkflowUncheckedCreateNestedManyWithoutOrganizationInput
@@ -5484,6 +5768,9 @@ export type OrganizationUpdateWithoutConversationsInput = {
   memberships?: Prisma.MembershipUpdateManyWithoutOrganizationNestedInput
   oauthStates?: Prisma.OAuthStateUpdateManyWithoutOrganizationNestedInput
   metaConnections?: Prisma.MetaConnectionUpdateManyWithoutOrganizationNestedInput
+  contactConsents?: Prisma.ContactConsentUpdateManyWithoutOrganizationNestedInput
+  messagingUsageEvents?: Prisma.MessagingUsageEventUpdateManyWithoutOrganizationNestedInput
+  messageJobs?: Prisma.MessageJobUpdateManyWithoutOrganizationNestedInput
   googleAdsConnection?: Prisma.GoogleAdsConnectionUpdateOneWithoutOrganizationNestedInput
   wabas?: Prisma.WabaUpdateManyWithoutOrganizationNestedInput
   onboarding?: Prisma.OnboardingUpdateOneWithoutOrganizationNestedInput
@@ -5491,6 +5778,7 @@ export type OrganizationUpdateWithoutConversationsInput = {
   payments?: Prisma.PaymentUpdateManyWithoutOrganizationNestedInput
   invoices?: Prisma.InvoiceUpdateManyWithoutOrganizationNestedInput
   contacts?: Prisma.ContactUpdateManyWithoutOrganizationNestedInput
+  conversationAssignments?: Prisma.ConversationAssignmentUpdateManyWithoutOrganizationNestedInput
   campaigns?: Prisma.CampaignUpdateManyWithoutOrganizationNestedInput
   templates?: Prisma.TemplateUpdateManyWithoutOrganizationNestedInput
   workflows?: Prisma.WorkflowUpdateManyWithoutOrganizationNestedInput
@@ -5554,6 +5842,9 @@ export type OrganizationUncheckedUpdateWithoutConversationsInput = {
   memberships?: Prisma.MembershipUncheckedUpdateManyWithoutOrganizationNestedInput
   oauthStates?: Prisma.OAuthStateUncheckedUpdateManyWithoutOrganizationNestedInput
   metaConnections?: Prisma.MetaConnectionUncheckedUpdateManyWithoutOrganizationNestedInput
+  contactConsents?: Prisma.ContactConsentUncheckedUpdateManyWithoutOrganizationNestedInput
+  messagingUsageEvents?: Prisma.MessagingUsageEventUncheckedUpdateManyWithoutOrganizationNestedInput
+  messageJobs?: Prisma.MessageJobUncheckedUpdateManyWithoutOrganizationNestedInput
   googleAdsConnection?: Prisma.GoogleAdsConnectionUncheckedUpdateOneWithoutOrganizationNestedInput
   wabas?: Prisma.WabaUncheckedUpdateManyWithoutOrganizationNestedInput
   onboarding?: Prisma.OnboardingUncheckedUpdateOneWithoutOrganizationNestedInput
@@ -5561,6 +5852,1255 @@ export type OrganizationUncheckedUpdateWithoutConversationsInput = {
   payments?: Prisma.PaymentUncheckedUpdateManyWithoutOrganizationNestedInput
   invoices?: Prisma.InvoiceUncheckedUpdateManyWithoutOrganizationNestedInput
   contacts?: Prisma.ContactUncheckedUpdateManyWithoutOrganizationNestedInput
+  conversationAssignments?: Prisma.ConversationAssignmentUncheckedUpdateManyWithoutOrganizationNestedInput
+  campaigns?: Prisma.CampaignUncheckedUpdateManyWithoutOrganizationNestedInput
+  templates?: Prisma.TemplateUncheckedUpdateManyWithoutOrganizationNestedInput
+  workflows?: Prisma.WorkflowUncheckedUpdateManyWithoutOrganizationNestedInput
+  automationExecutions?: Prisma.AutomationExecutionUncheckedUpdateManyWithoutOrganizationNestedInput
+  forms?: Prisma.HostedFormUncheckedUpdateManyWithoutOrganizationNestedInput
+  notifications?: Prisma.NotificationUncheckedUpdateManyWithoutOrganizationNestedInput
+  auditLogs?: Prisma.AuditLogUncheckedUpdateManyWithoutOrganizationNestedInput
+  supportTickets?: Prisma.SupportTicketUncheckedUpdateManyWithoutOrganizationNestedInput
+  webhookEvents?: Prisma.WebhookEventUncheckedUpdateManyWithoutOrganizationNestedInput
+  inboundMessageReceipts?: Prisma.InboundMessageReceiptUncheckedUpdateManyWithoutOrganizationNestedInput
+  quickReplies?: Prisma.QuickReplyUncheckedUpdateManyWithoutOrganizationNestedInput
+  inboxSettings?: Prisma.InboxSettingsUncheckedUpdateOneWithoutOrganizationNestedInput
+  apiKeys?: Prisma.ApiKeyUncheckedUpdateManyWithoutOrganizationNestedInput
+  apiIdempotencyKeys?: Prisma.ApiIdempotencyKeyUncheckedUpdateManyWithoutOrganizationNestedInput
+  webhookEndpoints?: Prisma.WebhookEndpointUncheckedUpdateManyWithoutOrganizationNestedInput
+  adReferrals?: Prisma.AdReferralUncheckedUpdateManyWithoutOrganizationNestedInput
+  segments?: Prisma.SegmentUncheckedUpdateManyWithoutOrganizationNestedInput
+  walletTransactions?: Prisma.WalletTransactionUncheckedUpdateManyWithoutOrganizationNestedInput
+  orders?: Prisma.OrderUncheckedUpdateManyWithoutOrganizationNestedInput
+  integrations?: Prisma.IntegrationUncheckedUpdateManyWithoutOrganizationNestedInput
+  trackedLinks?: Prisma.TrackedLinkUncheckedUpdateManyWithoutOrganizationNestedInput
+  invitations?: Prisma.InvitationUncheckedUpdateManyWithoutOrganizationNestedInput
+  instagramAccounts?: Prisma.InstagramAccountUncheckedUpdateManyWithoutOrganizationNestedInput
+  propertyListings?: Prisma.PropertyListingUncheckedUpdateManyWithoutOrganizationNestedInput
+}
+
+export type OrganizationCreateWithoutConversationAssignmentsInput = {
+  id?: string
+  name: string
+  slug: string
+  legalName?: string | null
+  businessType?: string | null
+  industry?: string | null
+  website?: string | null
+  email?: string | null
+  phone?: string | null
+  country?: string
+  timezone?: string
+  currency?: string
+  locale?: string
+  gstin?: string | null
+  state?: string | null
+  billingAddress?: string | null
+  billingCity?: string | null
+  billingPostalCode?: string | null
+  billingStateCode?: string | null
+  walletBalance?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  agencyMonthlyBudget?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  billingExempt?: boolean
+  partnerId?: string | null
+  messagingBillingMode?: string | null
+  lowBalanceAlertAt?: Date | string | null
+  status?: $Enums.OrganizationStatus
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  paymentAccounts?: Prisma.PaymentAccountCreateNestedManyWithoutOrganizationInput
+  calls?: Prisma.CallCreateNestedManyWithoutOrganizationInput
+  sitePages?: Prisma.SitePageCreateNestedManyWithoutOrganizationInput
+  pageClicks?: Prisma.PageClickCreateNestedManyWithoutOrganizationInput
+  partnerAccount?: Prisma.PartnerCreateNestedOneWithoutOrganizationInput
+  memberships?: Prisma.MembershipCreateNestedManyWithoutOrganizationInput
+  oauthStates?: Prisma.OAuthStateCreateNestedManyWithoutOrganizationInput
+  metaConnections?: Prisma.MetaConnectionCreateNestedManyWithoutOrganizationInput
+  contactConsents?: Prisma.ContactConsentCreateNestedManyWithoutOrganizationInput
+  messagingUsageEvents?: Prisma.MessagingUsageEventCreateNestedManyWithoutOrganizationInput
+  messageJobs?: Prisma.MessageJobCreateNestedManyWithoutOrganizationInput
+  googleAdsConnection?: Prisma.GoogleAdsConnectionCreateNestedOneWithoutOrganizationInput
+  wabas?: Prisma.WabaCreateNestedManyWithoutOrganizationInput
+  onboarding?: Prisma.OnboardingCreateNestedOneWithoutOrganizationInput
+  subscriptions?: Prisma.SubscriptionCreateNestedManyWithoutOrganizationInput
+  payments?: Prisma.PaymentCreateNestedManyWithoutOrganizationInput
+  invoices?: Prisma.InvoiceCreateNestedManyWithoutOrganizationInput
+  contacts?: Prisma.ContactCreateNestedManyWithoutOrganizationInput
+  conversations?: Prisma.ConversationCreateNestedManyWithoutOrganizationInput
+  campaigns?: Prisma.CampaignCreateNestedManyWithoutOrganizationInput
+  templates?: Prisma.TemplateCreateNestedManyWithoutOrganizationInput
+  workflows?: Prisma.WorkflowCreateNestedManyWithoutOrganizationInput
+  automationExecutions?: Prisma.AutomationExecutionCreateNestedManyWithoutOrganizationInput
+  forms?: Prisma.HostedFormCreateNestedManyWithoutOrganizationInput
+  notifications?: Prisma.NotificationCreateNestedManyWithoutOrganizationInput
+  auditLogs?: Prisma.AuditLogCreateNestedManyWithoutOrganizationInput
+  supportTickets?: Prisma.SupportTicketCreateNestedManyWithoutOrganizationInput
+  webhookEvents?: Prisma.WebhookEventCreateNestedManyWithoutOrganizationInput
+  inboundMessageReceipts?: Prisma.InboundMessageReceiptCreateNestedManyWithoutOrganizationInput
+  quickReplies?: Prisma.QuickReplyCreateNestedManyWithoutOrganizationInput
+  inboxSettings?: Prisma.InboxSettingsCreateNestedOneWithoutOrganizationInput
+  apiKeys?: Prisma.ApiKeyCreateNestedManyWithoutOrganizationInput
+  apiIdempotencyKeys?: Prisma.ApiIdempotencyKeyCreateNestedManyWithoutOrganizationInput
+  webhookEndpoints?: Prisma.WebhookEndpointCreateNestedManyWithoutOrganizationInput
+  adReferrals?: Prisma.AdReferralCreateNestedManyWithoutOrganizationInput
+  segments?: Prisma.SegmentCreateNestedManyWithoutOrganizationInput
+  walletTransactions?: Prisma.WalletTransactionCreateNestedManyWithoutOrganizationInput
+  orders?: Prisma.OrderCreateNestedManyWithoutOrganizationInput
+  integrations?: Prisma.IntegrationCreateNestedManyWithoutOrganizationInput
+  trackedLinks?: Prisma.TrackedLinkCreateNestedManyWithoutOrganizationInput
+  invitations?: Prisma.InvitationCreateNestedManyWithoutOrganizationInput
+  instagramAccounts?: Prisma.InstagramAccountCreateNestedManyWithoutOrganizationInput
+  propertyListings?: Prisma.PropertyListingCreateNestedManyWithoutOrganizationInput
+}
+
+export type OrganizationUncheckedCreateWithoutConversationAssignmentsInput = {
+  id?: string
+  name: string
+  slug: string
+  legalName?: string | null
+  businessType?: string | null
+  industry?: string | null
+  website?: string | null
+  email?: string | null
+  phone?: string | null
+  country?: string
+  timezone?: string
+  currency?: string
+  locale?: string
+  gstin?: string | null
+  state?: string | null
+  billingAddress?: string | null
+  billingCity?: string | null
+  billingPostalCode?: string | null
+  billingStateCode?: string | null
+  walletBalance?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  agencyMonthlyBudget?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  billingExempt?: boolean
+  partnerId?: string | null
+  messagingBillingMode?: string | null
+  lowBalanceAlertAt?: Date | string | null
+  status?: $Enums.OrganizationStatus
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  paymentAccounts?: Prisma.PaymentAccountUncheckedCreateNestedManyWithoutOrganizationInput
+  calls?: Prisma.CallUncheckedCreateNestedManyWithoutOrganizationInput
+  sitePages?: Prisma.SitePageUncheckedCreateNestedManyWithoutOrganizationInput
+  pageClicks?: Prisma.PageClickUncheckedCreateNestedManyWithoutOrganizationInput
+  partnerAccount?: Prisma.PartnerUncheckedCreateNestedOneWithoutOrganizationInput
+  memberships?: Prisma.MembershipUncheckedCreateNestedManyWithoutOrganizationInput
+  oauthStates?: Prisma.OAuthStateUncheckedCreateNestedManyWithoutOrganizationInput
+  metaConnections?: Prisma.MetaConnectionUncheckedCreateNestedManyWithoutOrganizationInput
+  contactConsents?: Prisma.ContactConsentUncheckedCreateNestedManyWithoutOrganizationInput
+  messagingUsageEvents?: Prisma.MessagingUsageEventUncheckedCreateNestedManyWithoutOrganizationInput
+  messageJobs?: Prisma.MessageJobUncheckedCreateNestedManyWithoutOrganizationInput
+  googleAdsConnection?: Prisma.GoogleAdsConnectionUncheckedCreateNestedOneWithoutOrganizationInput
+  wabas?: Prisma.WabaUncheckedCreateNestedManyWithoutOrganizationInput
+  onboarding?: Prisma.OnboardingUncheckedCreateNestedOneWithoutOrganizationInput
+  subscriptions?: Prisma.SubscriptionUncheckedCreateNestedManyWithoutOrganizationInput
+  payments?: Prisma.PaymentUncheckedCreateNestedManyWithoutOrganizationInput
+  invoices?: Prisma.InvoiceUncheckedCreateNestedManyWithoutOrganizationInput
+  contacts?: Prisma.ContactUncheckedCreateNestedManyWithoutOrganizationInput
+  conversations?: Prisma.ConversationUncheckedCreateNestedManyWithoutOrganizationInput
+  campaigns?: Prisma.CampaignUncheckedCreateNestedManyWithoutOrganizationInput
+  templates?: Prisma.TemplateUncheckedCreateNestedManyWithoutOrganizationInput
+  workflows?: Prisma.WorkflowUncheckedCreateNestedManyWithoutOrganizationInput
+  automationExecutions?: Prisma.AutomationExecutionUncheckedCreateNestedManyWithoutOrganizationInput
+  forms?: Prisma.HostedFormUncheckedCreateNestedManyWithoutOrganizationInput
+  notifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutOrganizationInput
+  auditLogs?: Prisma.AuditLogUncheckedCreateNestedManyWithoutOrganizationInput
+  supportTickets?: Prisma.SupportTicketUncheckedCreateNestedManyWithoutOrganizationInput
+  webhookEvents?: Prisma.WebhookEventUncheckedCreateNestedManyWithoutOrganizationInput
+  inboundMessageReceipts?: Prisma.InboundMessageReceiptUncheckedCreateNestedManyWithoutOrganizationInput
+  quickReplies?: Prisma.QuickReplyUncheckedCreateNestedManyWithoutOrganizationInput
+  inboxSettings?: Prisma.InboxSettingsUncheckedCreateNestedOneWithoutOrganizationInput
+  apiKeys?: Prisma.ApiKeyUncheckedCreateNestedManyWithoutOrganizationInput
+  apiIdempotencyKeys?: Prisma.ApiIdempotencyKeyUncheckedCreateNestedManyWithoutOrganizationInput
+  webhookEndpoints?: Prisma.WebhookEndpointUncheckedCreateNestedManyWithoutOrganizationInput
+  adReferrals?: Prisma.AdReferralUncheckedCreateNestedManyWithoutOrganizationInput
+  segments?: Prisma.SegmentUncheckedCreateNestedManyWithoutOrganizationInput
+  walletTransactions?: Prisma.WalletTransactionUncheckedCreateNestedManyWithoutOrganizationInput
+  orders?: Prisma.OrderUncheckedCreateNestedManyWithoutOrganizationInput
+  integrations?: Prisma.IntegrationUncheckedCreateNestedManyWithoutOrganizationInput
+  trackedLinks?: Prisma.TrackedLinkUncheckedCreateNestedManyWithoutOrganizationInput
+  invitations?: Prisma.InvitationUncheckedCreateNestedManyWithoutOrganizationInput
+  instagramAccounts?: Prisma.InstagramAccountUncheckedCreateNestedManyWithoutOrganizationInput
+  propertyListings?: Prisma.PropertyListingUncheckedCreateNestedManyWithoutOrganizationInput
+}
+
+export type OrganizationCreateOrConnectWithoutConversationAssignmentsInput = {
+  where: Prisma.OrganizationWhereUniqueInput
+  create: Prisma.XOR<Prisma.OrganizationCreateWithoutConversationAssignmentsInput, Prisma.OrganizationUncheckedCreateWithoutConversationAssignmentsInput>
+}
+
+export type OrganizationUpsertWithoutConversationAssignmentsInput = {
+  update: Prisma.XOR<Prisma.OrganizationUpdateWithoutConversationAssignmentsInput, Prisma.OrganizationUncheckedUpdateWithoutConversationAssignmentsInput>
+  create: Prisma.XOR<Prisma.OrganizationCreateWithoutConversationAssignmentsInput, Prisma.OrganizationUncheckedCreateWithoutConversationAssignmentsInput>
+  where?: Prisma.OrganizationWhereInput
+}
+
+export type OrganizationUpdateToOneWithWhereWithoutConversationAssignmentsInput = {
+  where?: Prisma.OrganizationWhereInput
+  data: Prisma.XOR<Prisma.OrganizationUpdateWithoutConversationAssignmentsInput, Prisma.OrganizationUncheckedUpdateWithoutConversationAssignmentsInput>
+}
+
+export type OrganizationUpdateWithoutConversationAssignmentsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  slug?: Prisma.StringFieldUpdateOperationsInput | string
+  legalName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  businessType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  industry?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  website?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  country?: Prisma.StringFieldUpdateOperationsInput | string
+  timezone?: Prisma.StringFieldUpdateOperationsInput | string
+  currency?: Prisma.StringFieldUpdateOperationsInput | string
+  locale?: Prisma.StringFieldUpdateOperationsInput | string
+  gstin?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  state?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  billingAddress?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  billingCity?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  billingPostalCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  billingStateCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  walletBalance?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  agencyMonthlyBudget?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  billingExempt?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  partnerId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  messagingBillingMode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  lowBalanceAlertAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  status?: Prisma.EnumOrganizationStatusFieldUpdateOperationsInput | $Enums.OrganizationStatus
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  paymentAccounts?: Prisma.PaymentAccountUpdateManyWithoutOrganizationNestedInput
+  calls?: Prisma.CallUpdateManyWithoutOrganizationNestedInput
+  sitePages?: Prisma.SitePageUpdateManyWithoutOrganizationNestedInput
+  pageClicks?: Prisma.PageClickUpdateManyWithoutOrganizationNestedInput
+  partnerAccount?: Prisma.PartnerUpdateOneWithoutOrganizationNestedInput
+  memberships?: Prisma.MembershipUpdateManyWithoutOrganizationNestedInput
+  oauthStates?: Prisma.OAuthStateUpdateManyWithoutOrganizationNestedInput
+  metaConnections?: Prisma.MetaConnectionUpdateManyWithoutOrganizationNestedInput
+  contactConsents?: Prisma.ContactConsentUpdateManyWithoutOrganizationNestedInput
+  messagingUsageEvents?: Prisma.MessagingUsageEventUpdateManyWithoutOrganizationNestedInput
+  messageJobs?: Prisma.MessageJobUpdateManyWithoutOrganizationNestedInput
+  googleAdsConnection?: Prisma.GoogleAdsConnectionUpdateOneWithoutOrganizationNestedInput
+  wabas?: Prisma.WabaUpdateManyWithoutOrganizationNestedInput
+  onboarding?: Prisma.OnboardingUpdateOneWithoutOrganizationNestedInput
+  subscriptions?: Prisma.SubscriptionUpdateManyWithoutOrganizationNestedInput
+  payments?: Prisma.PaymentUpdateManyWithoutOrganizationNestedInput
+  invoices?: Prisma.InvoiceUpdateManyWithoutOrganizationNestedInput
+  contacts?: Prisma.ContactUpdateManyWithoutOrganizationNestedInput
+  conversations?: Prisma.ConversationUpdateManyWithoutOrganizationNestedInput
+  campaigns?: Prisma.CampaignUpdateManyWithoutOrganizationNestedInput
+  templates?: Prisma.TemplateUpdateManyWithoutOrganizationNestedInput
+  workflows?: Prisma.WorkflowUpdateManyWithoutOrganizationNestedInput
+  automationExecutions?: Prisma.AutomationExecutionUpdateManyWithoutOrganizationNestedInput
+  forms?: Prisma.HostedFormUpdateManyWithoutOrganizationNestedInput
+  notifications?: Prisma.NotificationUpdateManyWithoutOrganizationNestedInput
+  auditLogs?: Prisma.AuditLogUpdateManyWithoutOrganizationNestedInput
+  supportTickets?: Prisma.SupportTicketUpdateManyWithoutOrganizationNestedInput
+  webhookEvents?: Prisma.WebhookEventUpdateManyWithoutOrganizationNestedInput
+  inboundMessageReceipts?: Prisma.InboundMessageReceiptUpdateManyWithoutOrganizationNestedInput
+  quickReplies?: Prisma.QuickReplyUpdateManyWithoutOrganizationNestedInput
+  inboxSettings?: Prisma.InboxSettingsUpdateOneWithoutOrganizationNestedInput
+  apiKeys?: Prisma.ApiKeyUpdateManyWithoutOrganizationNestedInput
+  apiIdempotencyKeys?: Prisma.ApiIdempotencyKeyUpdateManyWithoutOrganizationNestedInput
+  webhookEndpoints?: Prisma.WebhookEndpointUpdateManyWithoutOrganizationNestedInput
+  adReferrals?: Prisma.AdReferralUpdateManyWithoutOrganizationNestedInput
+  segments?: Prisma.SegmentUpdateManyWithoutOrganizationNestedInput
+  walletTransactions?: Prisma.WalletTransactionUpdateManyWithoutOrganizationNestedInput
+  orders?: Prisma.OrderUpdateManyWithoutOrganizationNestedInput
+  integrations?: Prisma.IntegrationUpdateManyWithoutOrganizationNestedInput
+  trackedLinks?: Prisma.TrackedLinkUpdateManyWithoutOrganizationNestedInput
+  invitations?: Prisma.InvitationUpdateManyWithoutOrganizationNestedInput
+  instagramAccounts?: Prisma.InstagramAccountUpdateManyWithoutOrganizationNestedInput
+  propertyListings?: Prisma.PropertyListingUpdateManyWithoutOrganizationNestedInput
+}
+
+export type OrganizationUncheckedUpdateWithoutConversationAssignmentsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  slug?: Prisma.StringFieldUpdateOperationsInput | string
+  legalName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  businessType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  industry?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  website?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  country?: Prisma.StringFieldUpdateOperationsInput | string
+  timezone?: Prisma.StringFieldUpdateOperationsInput | string
+  currency?: Prisma.StringFieldUpdateOperationsInput | string
+  locale?: Prisma.StringFieldUpdateOperationsInput | string
+  gstin?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  state?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  billingAddress?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  billingCity?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  billingPostalCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  billingStateCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  walletBalance?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  agencyMonthlyBudget?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  billingExempt?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  partnerId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  messagingBillingMode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  lowBalanceAlertAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  status?: Prisma.EnumOrganizationStatusFieldUpdateOperationsInput | $Enums.OrganizationStatus
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  paymentAccounts?: Prisma.PaymentAccountUncheckedUpdateManyWithoutOrganizationNestedInput
+  calls?: Prisma.CallUncheckedUpdateManyWithoutOrganizationNestedInput
+  sitePages?: Prisma.SitePageUncheckedUpdateManyWithoutOrganizationNestedInput
+  pageClicks?: Prisma.PageClickUncheckedUpdateManyWithoutOrganizationNestedInput
+  partnerAccount?: Prisma.PartnerUncheckedUpdateOneWithoutOrganizationNestedInput
+  memberships?: Prisma.MembershipUncheckedUpdateManyWithoutOrganizationNestedInput
+  oauthStates?: Prisma.OAuthStateUncheckedUpdateManyWithoutOrganizationNestedInput
+  metaConnections?: Prisma.MetaConnectionUncheckedUpdateManyWithoutOrganizationNestedInput
+  contactConsents?: Prisma.ContactConsentUncheckedUpdateManyWithoutOrganizationNestedInput
+  messagingUsageEvents?: Prisma.MessagingUsageEventUncheckedUpdateManyWithoutOrganizationNestedInput
+  messageJobs?: Prisma.MessageJobUncheckedUpdateManyWithoutOrganizationNestedInput
+  googleAdsConnection?: Prisma.GoogleAdsConnectionUncheckedUpdateOneWithoutOrganizationNestedInput
+  wabas?: Prisma.WabaUncheckedUpdateManyWithoutOrganizationNestedInput
+  onboarding?: Prisma.OnboardingUncheckedUpdateOneWithoutOrganizationNestedInput
+  subscriptions?: Prisma.SubscriptionUncheckedUpdateManyWithoutOrganizationNestedInput
+  payments?: Prisma.PaymentUncheckedUpdateManyWithoutOrganizationNestedInput
+  invoices?: Prisma.InvoiceUncheckedUpdateManyWithoutOrganizationNestedInput
+  contacts?: Prisma.ContactUncheckedUpdateManyWithoutOrganizationNestedInput
+  conversations?: Prisma.ConversationUncheckedUpdateManyWithoutOrganizationNestedInput
+  campaigns?: Prisma.CampaignUncheckedUpdateManyWithoutOrganizationNestedInput
+  templates?: Prisma.TemplateUncheckedUpdateManyWithoutOrganizationNestedInput
+  workflows?: Prisma.WorkflowUncheckedUpdateManyWithoutOrganizationNestedInput
+  automationExecutions?: Prisma.AutomationExecutionUncheckedUpdateManyWithoutOrganizationNestedInput
+  forms?: Prisma.HostedFormUncheckedUpdateManyWithoutOrganizationNestedInput
+  notifications?: Prisma.NotificationUncheckedUpdateManyWithoutOrganizationNestedInput
+  auditLogs?: Prisma.AuditLogUncheckedUpdateManyWithoutOrganizationNestedInput
+  supportTickets?: Prisma.SupportTicketUncheckedUpdateManyWithoutOrganizationNestedInput
+  webhookEvents?: Prisma.WebhookEventUncheckedUpdateManyWithoutOrganizationNestedInput
+  inboundMessageReceipts?: Prisma.InboundMessageReceiptUncheckedUpdateManyWithoutOrganizationNestedInput
+  quickReplies?: Prisma.QuickReplyUncheckedUpdateManyWithoutOrganizationNestedInput
+  inboxSettings?: Prisma.InboxSettingsUncheckedUpdateOneWithoutOrganizationNestedInput
+  apiKeys?: Prisma.ApiKeyUncheckedUpdateManyWithoutOrganizationNestedInput
+  apiIdempotencyKeys?: Prisma.ApiIdempotencyKeyUncheckedUpdateManyWithoutOrganizationNestedInput
+  webhookEndpoints?: Prisma.WebhookEndpointUncheckedUpdateManyWithoutOrganizationNestedInput
+  adReferrals?: Prisma.AdReferralUncheckedUpdateManyWithoutOrganizationNestedInput
+  segments?: Prisma.SegmentUncheckedUpdateManyWithoutOrganizationNestedInput
+  walletTransactions?: Prisma.WalletTransactionUncheckedUpdateManyWithoutOrganizationNestedInput
+  orders?: Prisma.OrderUncheckedUpdateManyWithoutOrganizationNestedInput
+  integrations?: Prisma.IntegrationUncheckedUpdateManyWithoutOrganizationNestedInput
+  trackedLinks?: Prisma.TrackedLinkUncheckedUpdateManyWithoutOrganizationNestedInput
+  invitations?: Prisma.InvitationUncheckedUpdateManyWithoutOrganizationNestedInput
+  instagramAccounts?: Prisma.InstagramAccountUncheckedUpdateManyWithoutOrganizationNestedInput
+  propertyListings?: Prisma.PropertyListingUncheckedUpdateManyWithoutOrganizationNestedInput
+}
+
+export type OrganizationCreateWithoutMessageJobsInput = {
+  id?: string
+  name: string
+  slug: string
+  legalName?: string | null
+  businessType?: string | null
+  industry?: string | null
+  website?: string | null
+  email?: string | null
+  phone?: string | null
+  country?: string
+  timezone?: string
+  currency?: string
+  locale?: string
+  gstin?: string | null
+  state?: string | null
+  billingAddress?: string | null
+  billingCity?: string | null
+  billingPostalCode?: string | null
+  billingStateCode?: string | null
+  walletBalance?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  agencyMonthlyBudget?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  billingExempt?: boolean
+  partnerId?: string | null
+  messagingBillingMode?: string | null
+  lowBalanceAlertAt?: Date | string | null
+  status?: $Enums.OrganizationStatus
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  paymentAccounts?: Prisma.PaymentAccountCreateNestedManyWithoutOrganizationInput
+  calls?: Prisma.CallCreateNestedManyWithoutOrganizationInput
+  sitePages?: Prisma.SitePageCreateNestedManyWithoutOrganizationInput
+  pageClicks?: Prisma.PageClickCreateNestedManyWithoutOrganizationInput
+  partnerAccount?: Prisma.PartnerCreateNestedOneWithoutOrganizationInput
+  memberships?: Prisma.MembershipCreateNestedManyWithoutOrganizationInput
+  oauthStates?: Prisma.OAuthStateCreateNestedManyWithoutOrganizationInput
+  metaConnections?: Prisma.MetaConnectionCreateNestedManyWithoutOrganizationInput
+  contactConsents?: Prisma.ContactConsentCreateNestedManyWithoutOrganizationInput
+  messagingUsageEvents?: Prisma.MessagingUsageEventCreateNestedManyWithoutOrganizationInput
+  googleAdsConnection?: Prisma.GoogleAdsConnectionCreateNestedOneWithoutOrganizationInput
+  wabas?: Prisma.WabaCreateNestedManyWithoutOrganizationInput
+  onboarding?: Prisma.OnboardingCreateNestedOneWithoutOrganizationInput
+  subscriptions?: Prisma.SubscriptionCreateNestedManyWithoutOrganizationInput
+  payments?: Prisma.PaymentCreateNestedManyWithoutOrganizationInput
+  invoices?: Prisma.InvoiceCreateNestedManyWithoutOrganizationInput
+  contacts?: Prisma.ContactCreateNestedManyWithoutOrganizationInput
+  conversations?: Prisma.ConversationCreateNestedManyWithoutOrganizationInput
+  conversationAssignments?: Prisma.ConversationAssignmentCreateNestedManyWithoutOrganizationInput
+  campaigns?: Prisma.CampaignCreateNestedManyWithoutOrganizationInput
+  templates?: Prisma.TemplateCreateNestedManyWithoutOrganizationInput
+  workflows?: Prisma.WorkflowCreateNestedManyWithoutOrganizationInput
+  automationExecutions?: Prisma.AutomationExecutionCreateNestedManyWithoutOrganizationInput
+  forms?: Prisma.HostedFormCreateNestedManyWithoutOrganizationInput
+  notifications?: Prisma.NotificationCreateNestedManyWithoutOrganizationInput
+  auditLogs?: Prisma.AuditLogCreateNestedManyWithoutOrganizationInput
+  supportTickets?: Prisma.SupportTicketCreateNestedManyWithoutOrganizationInput
+  webhookEvents?: Prisma.WebhookEventCreateNestedManyWithoutOrganizationInput
+  inboundMessageReceipts?: Prisma.InboundMessageReceiptCreateNestedManyWithoutOrganizationInput
+  quickReplies?: Prisma.QuickReplyCreateNestedManyWithoutOrganizationInput
+  inboxSettings?: Prisma.InboxSettingsCreateNestedOneWithoutOrganizationInput
+  apiKeys?: Prisma.ApiKeyCreateNestedManyWithoutOrganizationInput
+  apiIdempotencyKeys?: Prisma.ApiIdempotencyKeyCreateNestedManyWithoutOrganizationInput
+  webhookEndpoints?: Prisma.WebhookEndpointCreateNestedManyWithoutOrganizationInput
+  adReferrals?: Prisma.AdReferralCreateNestedManyWithoutOrganizationInput
+  segments?: Prisma.SegmentCreateNestedManyWithoutOrganizationInput
+  walletTransactions?: Prisma.WalletTransactionCreateNestedManyWithoutOrganizationInput
+  orders?: Prisma.OrderCreateNestedManyWithoutOrganizationInput
+  integrations?: Prisma.IntegrationCreateNestedManyWithoutOrganizationInput
+  trackedLinks?: Prisma.TrackedLinkCreateNestedManyWithoutOrganizationInput
+  invitations?: Prisma.InvitationCreateNestedManyWithoutOrganizationInput
+  instagramAccounts?: Prisma.InstagramAccountCreateNestedManyWithoutOrganizationInput
+  propertyListings?: Prisma.PropertyListingCreateNestedManyWithoutOrganizationInput
+}
+
+export type OrganizationUncheckedCreateWithoutMessageJobsInput = {
+  id?: string
+  name: string
+  slug: string
+  legalName?: string | null
+  businessType?: string | null
+  industry?: string | null
+  website?: string | null
+  email?: string | null
+  phone?: string | null
+  country?: string
+  timezone?: string
+  currency?: string
+  locale?: string
+  gstin?: string | null
+  state?: string | null
+  billingAddress?: string | null
+  billingCity?: string | null
+  billingPostalCode?: string | null
+  billingStateCode?: string | null
+  walletBalance?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  agencyMonthlyBudget?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  billingExempt?: boolean
+  partnerId?: string | null
+  messagingBillingMode?: string | null
+  lowBalanceAlertAt?: Date | string | null
+  status?: $Enums.OrganizationStatus
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  paymentAccounts?: Prisma.PaymentAccountUncheckedCreateNestedManyWithoutOrganizationInput
+  calls?: Prisma.CallUncheckedCreateNestedManyWithoutOrganizationInput
+  sitePages?: Prisma.SitePageUncheckedCreateNestedManyWithoutOrganizationInput
+  pageClicks?: Prisma.PageClickUncheckedCreateNestedManyWithoutOrganizationInput
+  partnerAccount?: Prisma.PartnerUncheckedCreateNestedOneWithoutOrganizationInput
+  memberships?: Prisma.MembershipUncheckedCreateNestedManyWithoutOrganizationInput
+  oauthStates?: Prisma.OAuthStateUncheckedCreateNestedManyWithoutOrganizationInput
+  metaConnections?: Prisma.MetaConnectionUncheckedCreateNestedManyWithoutOrganizationInput
+  contactConsents?: Prisma.ContactConsentUncheckedCreateNestedManyWithoutOrganizationInput
+  messagingUsageEvents?: Prisma.MessagingUsageEventUncheckedCreateNestedManyWithoutOrganizationInput
+  googleAdsConnection?: Prisma.GoogleAdsConnectionUncheckedCreateNestedOneWithoutOrganizationInput
+  wabas?: Prisma.WabaUncheckedCreateNestedManyWithoutOrganizationInput
+  onboarding?: Prisma.OnboardingUncheckedCreateNestedOneWithoutOrganizationInput
+  subscriptions?: Prisma.SubscriptionUncheckedCreateNestedManyWithoutOrganizationInput
+  payments?: Prisma.PaymentUncheckedCreateNestedManyWithoutOrganizationInput
+  invoices?: Prisma.InvoiceUncheckedCreateNestedManyWithoutOrganizationInput
+  contacts?: Prisma.ContactUncheckedCreateNestedManyWithoutOrganizationInput
+  conversations?: Prisma.ConversationUncheckedCreateNestedManyWithoutOrganizationInput
+  conversationAssignments?: Prisma.ConversationAssignmentUncheckedCreateNestedManyWithoutOrganizationInput
+  campaigns?: Prisma.CampaignUncheckedCreateNestedManyWithoutOrganizationInput
+  templates?: Prisma.TemplateUncheckedCreateNestedManyWithoutOrganizationInput
+  workflows?: Prisma.WorkflowUncheckedCreateNestedManyWithoutOrganizationInput
+  automationExecutions?: Prisma.AutomationExecutionUncheckedCreateNestedManyWithoutOrganizationInput
+  forms?: Prisma.HostedFormUncheckedCreateNestedManyWithoutOrganizationInput
+  notifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutOrganizationInput
+  auditLogs?: Prisma.AuditLogUncheckedCreateNestedManyWithoutOrganizationInput
+  supportTickets?: Prisma.SupportTicketUncheckedCreateNestedManyWithoutOrganizationInput
+  webhookEvents?: Prisma.WebhookEventUncheckedCreateNestedManyWithoutOrganizationInput
+  inboundMessageReceipts?: Prisma.InboundMessageReceiptUncheckedCreateNestedManyWithoutOrganizationInput
+  quickReplies?: Prisma.QuickReplyUncheckedCreateNestedManyWithoutOrganizationInput
+  inboxSettings?: Prisma.InboxSettingsUncheckedCreateNestedOneWithoutOrganizationInput
+  apiKeys?: Prisma.ApiKeyUncheckedCreateNestedManyWithoutOrganizationInput
+  apiIdempotencyKeys?: Prisma.ApiIdempotencyKeyUncheckedCreateNestedManyWithoutOrganizationInput
+  webhookEndpoints?: Prisma.WebhookEndpointUncheckedCreateNestedManyWithoutOrganizationInput
+  adReferrals?: Prisma.AdReferralUncheckedCreateNestedManyWithoutOrganizationInput
+  segments?: Prisma.SegmentUncheckedCreateNestedManyWithoutOrganizationInput
+  walletTransactions?: Prisma.WalletTransactionUncheckedCreateNestedManyWithoutOrganizationInput
+  orders?: Prisma.OrderUncheckedCreateNestedManyWithoutOrganizationInput
+  integrations?: Prisma.IntegrationUncheckedCreateNestedManyWithoutOrganizationInput
+  trackedLinks?: Prisma.TrackedLinkUncheckedCreateNestedManyWithoutOrganizationInput
+  invitations?: Prisma.InvitationUncheckedCreateNestedManyWithoutOrganizationInput
+  instagramAccounts?: Prisma.InstagramAccountUncheckedCreateNestedManyWithoutOrganizationInput
+  propertyListings?: Prisma.PropertyListingUncheckedCreateNestedManyWithoutOrganizationInput
+}
+
+export type OrganizationCreateOrConnectWithoutMessageJobsInput = {
+  where: Prisma.OrganizationWhereUniqueInput
+  create: Prisma.XOR<Prisma.OrganizationCreateWithoutMessageJobsInput, Prisma.OrganizationUncheckedCreateWithoutMessageJobsInput>
+}
+
+export type OrganizationUpsertWithoutMessageJobsInput = {
+  update: Prisma.XOR<Prisma.OrganizationUpdateWithoutMessageJobsInput, Prisma.OrganizationUncheckedUpdateWithoutMessageJobsInput>
+  create: Prisma.XOR<Prisma.OrganizationCreateWithoutMessageJobsInput, Prisma.OrganizationUncheckedCreateWithoutMessageJobsInput>
+  where?: Prisma.OrganizationWhereInput
+}
+
+export type OrganizationUpdateToOneWithWhereWithoutMessageJobsInput = {
+  where?: Prisma.OrganizationWhereInput
+  data: Prisma.XOR<Prisma.OrganizationUpdateWithoutMessageJobsInput, Prisma.OrganizationUncheckedUpdateWithoutMessageJobsInput>
+}
+
+export type OrganizationUpdateWithoutMessageJobsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  slug?: Prisma.StringFieldUpdateOperationsInput | string
+  legalName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  businessType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  industry?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  website?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  country?: Prisma.StringFieldUpdateOperationsInput | string
+  timezone?: Prisma.StringFieldUpdateOperationsInput | string
+  currency?: Prisma.StringFieldUpdateOperationsInput | string
+  locale?: Prisma.StringFieldUpdateOperationsInput | string
+  gstin?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  state?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  billingAddress?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  billingCity?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  billingPostalCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  billingStateCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  walletBalance?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  agencyMonthlyBudget?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  billingExempt?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  partnerId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  messagingBillingMode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  lowBalanceAlertAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  status?: Prisma.EnumOrganizationStatusFieldUpdateOperationsInput | $Enums.OrganizationStatus
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  paymentAccounts?: Prisma.PaymentAccountUpdateManyWithoutOrganizationNestedInput
+  calls?: Prisma.CallUpdateManyWithoutOrganizationNestedInput
+  sitePages?: Prisma.SitePageUpdateManyWithoutOrganizationNestedInput
+  pageClicks?: Prisma.PageClickUpdateManyWithoutOrganizationNestedInput
+  partnerAccount?: Prisma.PartnerUpdateOneWithoutOrganizationNestedInput
+  memberships?: Prisma.MembershipUpdateManyWithoutOrganizationNestedInput
+  oauthStates?: Prisma.OAuthStateUpdateManyWithoutOrganizationNestedInput
+  metaConnections?: Prisma.MetaConnectionUpdateManyWithoutOrganizationNestedInput
+  contactConsents?: Prisma.ContactConsentUpdateManyWithoutOrganizationNestedInput
+  messagingUsageEvents?: Prisma.MessagingUsageEventUpdateManyWithoutOrganizationNestedInput
+  googleAdsConnection?: Prisma.GoogleAdsConnectionUpdateOneWithoutOrganizationNestedInput
+  wabas?: Prisma.WabaUpdateManyWithoutOrganizationNestedInput
+  onboarding?: Prisma.OnboardingUpdateOneWithoutOrganizationNestedInput
+  subscriptions?: Prisma.SubscriptionUpdateManyWithoutOrganizationNestedInput
+  payments?: Prisma.PaymentUpdateManyWithoutOrganizationNestedInput
+  invoices?: Prisma.InvoiceUpdateManyWithoutOrganizationNestedInput
+  contacts?: Prisma.ContactUpdateManyWithoutOrganizationNestedInput
+  conversations?: Prisma.ConversationUpdateManyWithoutOrganizationNestedInput
+  conversationAssignments?: Prisma.ConversationAssignmentUpdateManyWithoutOrganizationNestedInput
+  campaigns?: Prisma.CampaignUpdateManyWithoutOrganizationNestedInput
+  templates?: Prisma.TemplateUpdateManyWithoutOrganizationNestedInput
+  workflows?: Prisma.WorkflowUpdateManyWithoutOrganizationNestedInput
+  automationExecutions?: Prisma.AutomationExecutionUpdateManyWithoutOrganizationNestedInput
+  forms?: Prisma.HostedFormUpdateManyWithoutOrganizationNestedInput
+  notifications?: Prisma.NotificationUpdateManyWithoutOrganizationNestedInput
+  auditLogs?: Prisma.AuditLogUpdateManyWithoutOrganizationNestedInput
+  supportTickets?: Prisma.SupportTicketUpdateManyWithoutOrganizationNestedInput
+  webhookEvents?: Prisma.WebhookEventUpdateManyWithoutOrganizationNestedInput
+  inboundMessageReceipts?: Prisma.InboundMessageReceiptUpdateManyWithoutOrganizationNestedInput
+  quickReplies?: Prisma.QuickReplyUpdateManyWithoutOrganizationNestedInput
+  inboxSettings?: Prisma.InboxSettingsUpdateOneWithoutOrganizationNestedInput
+  apiKeys?: Prisma.ApiKeyUpdateManyWithoutOrganizationNestedInput
+  apiIdempotencyKeys?: Prisma.ApiIdempotencyKeyUpdateManyWithoutOrganizationNestedInput
+  webhookEndpoints?: Prisma.WebhookEndpointUpdateManyWithoutOrganizationNestedInput
+  adReferrals?: Prisma.AdReferralUpdateManyWithoutOrganizationNestedInput
+  segments?: Prisma.SegmentUpdateManyWithoutOrganizationNestedInput
+  walletTransactions?: Prisma.WalletTransactionUpdateManyWithoutOrganizationNestedInput
+  orders?: Prisma.OrderUpdateManyWithoutOrganizationNestedInput
+  integrations?: Prisma.IntegrationUpdateManyWithoutOrganizationNestedInput
+  trackedLinks?: Prisma.TrackedLinkUpdateManyWithoutOrganizationNestedInput
+  invitations?: Prisma.InvitationUpdateManyWithoutOrganizationNestedInput
+  instagramAccounts?: Prisma.InstagramAccountUpdateManyWithoutOrganizationNestedInput
+  propertyListings?: Prisma.PropertyListingUpdateManyWithoutOrganizationNestedInput
+}
+
+export type OrganizationUncheckedUpdateWithoutMessageJobsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  slug?: Prisma.StringFieldUpdateOperationsInput | string
+  legalName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  businessType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  industry?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  website?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  country?: Prisma.StringFieldUpdateOperationsInput | string
+  timezone?: Prisma.StringFieldUpdateOperationsInput | string
+  currency?: Prisma.StringFieldUpdateOperationsInput | string
+  locale?: Prisma.StringFieldUpdateOperationsInput | string
+  gstin?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  state?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  billingAddress?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  billingCity?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  billingPostalCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  billingStateCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  walletBalance?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  agencyMonthlyBudget?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  billingExempt?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  partnerId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  messagingBillingMode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  lowBalanceAlertAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  status?: Prisma.EnumOrganizationStatusFieldUpdateOperationsInput | $Enums.OrganizationStatus
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  paymentAccounts?: Prisma.PaymentAccountUncheckedUpdateManyWithoutOrganizationNestedInput
+  calls?: Prisma.CallUncheckedUpdateManyWithoutOrganizationNestedInput
+  sitePages?: Prisma.SitePageUncheckedUpdateManyWithoutOrganizationNestedInput
+  pageClicks?: Prisma.PageClickUncheckedUpdateManyWithoutOrganizationNestedInput
+  partnerAccount?: Prisma.PartnerUncheckedUpdateOneWithoutOrganizationNestedInput
+  memberships?: Prisma.MembershipUncheckedUpdateManyWithoutOrganizationNestedInput
+  oauthStates?: Prisma.OAuthStateUncheckedUpdateManyWithoutOrganizationNestedInput
+  metaConnections?: Prisma.MetaConnectionUncheckedUpdateManyWithoutOrganizationNestedInput
+  contactConsents?: Prisma.ContactConsentUncheckedUpdateManyWithoutOrganizationNestedInput
+  messagingUsageEvents?: Prisma.MessagingUsageEventUncheckedUpdateManyWithoutOrganizationNestedInput
+  googleAdsConnection?: Prisma.GoogleAdsConnectionUncheckedUpdateOneWithoutOrganizationNestedInput
+  wabas?: Prisma.WabaUncheckedUpdateManyWithoutOrganizationNestedInput
+  onboarding?: Prisma.OnboardingUncheckedUpdateOneWithoutOrganizationNestedInput
+  subscriptions?: Prisma.SubscriptionUncheckedUpdateManyWithoutOrganizationNestedInput
+  payments?: Prisma.PaymentUncheckedUpdateManyWithoutOrganizationNestedInput
+  invoices?: Prisma.InvoiceUncheckedUpdateManyWithoutOrganizationNestedInput
+  contacts?: Prisma.ContactUncheckedUpdateManyWithoutOrganizationNestedInput
+  conversations?: Prisma.ConversationUncheckedUpdateManyWithoutOrganizationNestedInput
+  conversationAssignments?: Prisma.ConversationAssignmentUncheckedUpdateManyWithoutOrganizationNestedInput
+  campaigns?: Prisma.CampaignUncheckedUpdateManyWithoutOrganizationNestedInput
+  templates?: Prisma.TemplateUncheckedUpdateManyWithoutOrganizationNestedInput
+  workflows?: Prisma.WorkflowUncheckedUpdateManyWithoutOrganizationNestedInput
+  automationExecutions?: Prisma.AutomationExecutionUncheckedUpdateManyWithoutOrganizationNestedInput
+  forms?: Prisma.HostedFormUncheckedUpdateManyWithoutOrganizationNestedInput
+  notifications?: Prisma.NotificationUncheckedUpdateManyWithoutOrganizationNestedInput
+  auditLogs?: Prisma.AuditLogUncheckedUpdateManyWithoutOrganizationNestedInput
+  supportTickets?: Prisma.SupportTicketUncheckedUpdateManyWithoutOrganizationNestedInput
+  webhookEvents?: Prisma.WebhookEventUncheckedUpdateManyWithoutOrganizationNestedInput
+  inboundMessageReceipts?: Prisma.InboundMessageReceiptUncheckedUpdateManyWithoutOrganizationNestedInput
+  quickReplies?: Prisma.QuickReplyUncheckedUpdateManyWithoutOrganizationNestedInput
+  inboxSettings?: Prisma.InboxSettingsUncheckedUpdateOneWithoutOrganizationNestedInput
+  apiKeys?: Prisma.ApiKeyUncheckedUpdateManyWithoutOrganizationNestedInput
+  apiIdempotencyKeys?: Prisma.ApiIdempotencyKeyUncheckedUpdateManyWithoutOrganizationNestedInput
+  webhookEndpoints?: Prisma.WebhookEndpointUncheckedUpdateManyWithoutOrganizationNestedInput
+  adReferrals?: Prisma.AdReferralUncheckedUpdateManyWithoutOrganizationNestedInput
+  segments?: Prisma.SegmentUncheckedUpdateManyWithoutOrganizationNestedInput
+  walletTransactions?: Prisma.WalletTransactionUncheckedUpdateManyWithoutOrganizationNestedInput
+  orders?: Prisma.OrderUncheckedUpdateManyWithoutOrganizationNestedInput
+  integrations?: Prisma.IntegrationUncheckedUpdateManyWithoutOrganizationNestedInput
+  trackedLinks?: Prisma.TrackedLinkUncheckedUpdateManyWithoutOrganizationNestedInput
+  invitations?: Prisma.InvitationUncheckedUpdateManyWithoutOrganizationNestedInput
+  instagramAccounts?: Prisma.InstagramAccountUncheckedUpdateManyWithoutOrganizationNestedInput
+  propertyListings?: Prisma.PropertyListingUncheckedUpdateManyWithoutOrganizationNestedInput
+}
+
+export type OrganizationCreateWithoutContactConsentsInput = {
+  id?: string
+  name: string
+  slug: string
+  legalName?: string | null
+  businessType?: string | null
+  industry?: string | null
+  website?: string | null
+  email?: string | null
+  phone?: string | null
+  country?: string
+  timezone?: string
+  currency?: string
+  locale?: string
+  gstin?: string | null
+  state?: string | null
+  billingAddress?: string | null
+  billingCity?: string | null
+  billingPostalCode?: string | null
+  billingStateCode?: string | null
+  walletBalance?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  agencyMonthlyBudget?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  billingExempt?: boolean
+  partnerId?: string | null
+  messagingBillingMode?: string | null
+  lowBalanceAlertAt?: Date | string | null
+  status?: $Enums.OrganizationStatus
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  paymentAccounts?: Prisma.PaymentAccountCreateNestedManyWithoutOrganizationInput
+  calls?: Prisma.CallCreateNestedManyWithoutOrganizationInput
+  sitePages?: Prisma.SitePageCreateNestedManyWithoutOrganizationInput
+  pageClicks?: Prisma.PageClickCreateNestedManyWithoutOrganizationInput
+  partnerAccount?: Prisma.PartnerCreateNestedOneWithoutOrganizationInput
+  memberships?: Prisma.MembershipCreateNestedManyWithoutOrganizationInput
+  oauthStates?: Prisma.OAuthStateCreateNestedManyWithoutOrganizationInput
+  metaConnections?: Prisma.MetaConnectionCreateNestedManyWithoutOrganizationInput
+  messagingUsageEvents?: Prisma.MessagingUsageEventCreateNestedManyWithoutOrganizationInput
+  messageJobs?: Prisma.MessageJobCreateNestedManyWithoutOrganizationInput
+  googleAdsConnection?: Prisma.GoogleAdsConnectionCreateNestedOneWithoutOrganizationInput
+  wabas?: Prisma.WabaCreateNestedManyWithoutOrganizationInput
+  onboarding?: Prisma.OnboardingCreateNestedOneWithoutOrganizationInput
+  subscriptions?: Prisma.SubscriptionCreateNestedManyWithoutOrganizationInput
+  payments?: Prisma.PaymentCreateNestedManyWithoutOrganizationInput
+  invoices?: Prisma.InvoiceCreateNestedManyWithoutOrganizationInput
+  contacts?: Prisma.ContactCreateNestedManyWithoutOrganizationInput
+  conversations?: Prisma.ConversationCreateNestedManyWithoutOrganizationInput
+  conversationAssignments?: Prisma.ConversationAssignmentCreateNestedManyWithoutOrganizationInput
+  campaigns?: Prisma.CampaignCreateNestedManyWithoutOrganizationInput
+  templates?: Prisma.TemplateCreateNestedManyWithoutOrganizationInput
+  workflows?: Prisma.WorkflowCreateNestedManyWithoutOrganizationInput
+  automationExecutions?: Prisma.AutomationExecutionCreateNestedManyWithoutOrganizationInput
+  forms?: Prisma.HostedFormCreateNestedManyWithoutOrganizationInput
+  notifications?: Prisma.NotificationCreateNestedManyWithoutOrganizationInput
+  auditLogs?: Prisma.AuditLogCreateNestedManyWithoutOrganizationInput
+  supportTickets?: Prisma.SupportTicketCreateNestedManyWithoutOrganizationInput
+  webhookEvents?: Prisma.WebhookEventCreateNestedManyWithoutOrganizationInput
+  inboundMessageReceipts?: Prisma.InboundMessageReceiptCreateNestedManyWithoutOrganizationInput
+  quickReplies?: Prisma.QuickReplyCreateNestedManyWithoutOrganizationInput
+  inboxSettings?: Prisma.InboxSettingsCreateNestedOneWithoutOrganizationInput
+  apiKeys?: Prisma.ApiKeyCreateNestedManyWithoutOrganizationInput
+  apiIdempotencyKeys?: Prisma.ApiIdempotencyKeyCreateNestedManyWithoutOrganizationInput
+  webhookEndpoints?: Prisma.WebhookEndpointCreateNestedManyWithoutOrganizationInput
+  adReferrals?: Prisma.AdReferralCreateNestedManyWithoutOrganizationInput
+  segments?: Prisma.SegmentCreateNestedManyWithoutOrganizationInput
+  walletTransactions?: Prisma.WalletTransactionCreateNestedManyWithoutOrganizationInput
+  orders?: Prisma.OrderCreateNestedManyWithoutOrganizationInput
+  integrations?: Prisma.IntegrationCreateNestedManyWithoutOrganizationInput
+  trackedLinks?: Prisma.TrackedLinkCreateNestedManyWithoutOrganizationInput
+  invitations?: Prisma.InvitationCreateNestedManyWithoutOrganizationInput
+  instagramAccounts?: Prisma.InstagramAccountCreateNestedManyWithoutOrganizationInput
+  propertyListings?: Prisma.PropertyListingCreateNestedManyWithoutOrganizationInput
+}
+
+export type OrganizationUncheckedCreateWithoutContactConsentsInput = {
+  id?: string
+  name: string
+  slug: string
+  legalName?: string | null
+  businessType?: string | null
+  industry?: string | null
+  website?: string | null
+  email?: string | null
+  phone?: string | null
+  country?: string
+  timezone?: string
+  currency?: string
+  locale?: string
+  gstin?: string | null
+  state?: string | null
+  billingAddress?: string | null
+  billingCity?: string | null
+  billingPostalCode?: string | null
+  billingStateCode?: string | null
+  walletBalance?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  agencyMonthlyBudget?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  billingExempt?: boolean
+  partnerId?: string | null
+  messagingBillingMode?: string | null
+  lowBalanceAlertAt?: Date | string | null
+  status?: $Enums.OrganizationStatus
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  paymentAccounts?: Prisma.PaymentAccountUncheckedCreateNestedManyWithoutOrganizationInput
+  calls?: Prisma.CallUncheckedCreateNestedManyWithoutOrganizationInput
+  sitePages?: Prisma.SitePageUncheckedCreateNestedManyWithoutOrganizationInput
+  pageClicks?: Prisma.PageClickUncheckedCreateNestedManyWithoutOrganizationInput
+  partnerAccount?: Prisma.PartnerUncheckedCreateNestedOneWithoutOrganizationInput
+  memberships?: Prisma.MembershipUncheckedCreateNestedManyWithoutOrganizationInput
+  oauthStates?: Prisma.OAuthStateUncheckedCreateNestedManyWithoutOrganizationInput
+  metaConnections?: Prisma.MetaConnectionUncheckedCreateNestedManyWithoutOrganizationInput
+  messagingUsageEvents?: Prisma.MessagingUsageEventUncheckedCreateNestedManyWithoutOrganizationInput
+  messageJobs?: Prisma.MessageJobUncheckedCreateNestedManyWithoutOrganizationInput
+  googleAdsConnection?: Prisma.GoogleAdsConnectionUncheckedCreateNestedOneWithoutOrganizationInput
+  wabas?: Prisma.WabaUncheckedCreateNestedManyWithoutOrganizationInput
+  onboarding?: Prisma.OnboardingUncheckedCreateNestedOneWithoutOrganizationInput
+  subscriptions?: Prisma.SubscriptionUncheckedCreateNestedManyWithoutOrganizationInput
+  payments?: Prisma.PaymentUncheckedCreateNestedManyWithoutOrganizationInput
+  invoices?: Prisma.InvoiceUncheckedCreateNestedManyWithoutOrganizationInput
+  contacts?: Prisma.ContactUncheckedCreateNestedManyWithoutOrganizationInput
+  conversations?: Prisma.ConversationUncheckedCreateNestedManyWithoutOrganizationInput
+  conversationAssignments?: Prisma.ConversationAssignmentUncheckedCreateNestedManyWithoutOrganizationInput
+  campaigns?: Prisma.CampaignUncheckedCreateNestedManyWithoutOrganizationInput
+  templates?: Prisma.TemplateUncheckedCreateNestedManyWithoutOrganizationInput
+  workflows?: Prisma.WorkflowUncheckedCreateNestedManyWithoutOrganizationInput
+  automationExecutions?: Prisma.AutomationExecutionUncheckedCreateNestedManyWithoutOrganizationInput
+  forms?: Prisma.HostedFormUncheckedCreateNestedManyWithoutOrganizationInput
+  notifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutOrganizationInput
+  auditLogs?: Prisma.AuditLogUncheckedCreateNestedManyWithoutOrganizationInput
+  supportTickets?: Prisma.SupportTicketUncheckedCreateNestedManyWithoutOrganizationInput
+  webhookEvents?: Prisma.WebhookEventUncheckedCreateNestedManyWithoutOrganizationInput
+  inboundMessageReceipts?: Prisma.InboundMessageReceiptUncheckedCreateNestedManyWithoutOrganizationInput
+  quickReplies?: Prisma.QuickReplyUncheckedCreateNestedManyWithoutOrganizationInput
+  inboxSettings?: Prisma.InboxSettingsUncheckedCreateNestedOneWithoutOrganizationInput
+  apiKeys?: Prisma.ApiKeyUncheckedCreateNestedManyWithoutOrganizationInput
+  apiIdempotencyKeys?: Prisma.ApiIdempotencyKeyUncheckedCreateNestedManyWithoutOrganizationInput
+  webhookEndpoints?: Prisma.WebhookEndpointUncheckedCreateNestedManyWithoutOrganizationInput
+  adReferrals?: Prisma.AdReferralUncheckedCreateNestedManyWithoutOrganizationInput
+  segments?: Prisma.SegmentUncheckedCreateNestedManyWithoutOrganizationInput
+  walletTransactions?: Prisma.WalletTransactionUncheckedCreateNestedManyWithoutOrganizationInput
+  orders?: Prisma.OrderUncheckedCreateNestedManyWithoutOrganizationInput
+  integrations?: Prisma.IntegrationUncheckedCreateNestedManyWithoutOrganizationInput
+  trackedLinks?: Prisma.TrackedLinkUncheckedCreateNestedManyWithoutOrganizationInput
+  invitations?: Prisma.InvitationUncheckedCreateNestedManyWithoutOrganizationInput
+  instagramAccounts?: Prisma.InstagramAccountUncheckedCreateNestedManyWithoutOrganizationInput
+  propertyListings?: Prisma.PropertyListingUncheckedCreateNestedManyWithoutOrganizationInput
+}
+
+export type OrganizationCreateOrConnectWithoutContactConsentsInput = {
+  where: Prisma.OrganizationWhereUniqueInput
+  create: Prisma.XOR<Prisma.OrganizationCreateWithoutContactConsentsInput, Prisma.OrganizationUncheckedCreateWithoutContactConsentsInput>
+}
+
+export type OrganizationUpsertWithoutContactConsentsInput = {
+  update: Prisma.XOR<Prisma.OrganizationUpdateWithoutContactConsentsInput, Prisma.OrganizationUncheckedUpdateWithoutContactConsentsInput>
+  create: Prisma.XOR<Prisma.OrganizationCreateWithoutContactConsentsInput, Prisma.OrganizationUncheckedCreateWithoutContactConsentsInput>
+  where?: Prisma.OrganizationWhereInput
+}
+
+export type OrganizationUpdateToOneWithWhereWithoutContactConsentsInput = {
+  where?: Prisma.OrganizationWhereInput
+  data: Prisma.XOR<Prisma.OrganizationUpdateWithoutContactConsentsInput, Prisma.OrganizationUncheckedUpdateWithoutContactConsentsInput>
+}
+
+export type OrganizationUpdateWithoutContactConsentsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  slug?: Prisma.StringFieldUpdateOperationsInput | string
+  legalName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  businessType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  industry?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  website?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  country?: Prisma.StringFieldUpdateOperationsInput | string
+  timezone?: Prisma.StringFieldUpdateOperationsInput | string
+  currency?: Prisma.StringFieldUpdateOperationsInput | string
+  locale?: Prisma.StringFieldUpdateOperationsInput | string
+  gstin?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  state?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  billingAddress?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  billingCity?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  billingPostalCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  billingStateCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  walletBalance?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  agencyMonthlyBudget?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  billingExempt?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  partnerId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  messagingBillingMode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  lowBalanceAlertAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  status?: Prisma.EnumOrganizationStatusFieldUpdateOperationsInput | $Enums.OrganizationStatus
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  paymentAccounts?: Prisma.PaymentAccountUpdateManyWithoutOrganizationNestedInput
+  calls?: Prisma.CallUpdateManyWithoutOrganizationNestedInput
+  sitePages?: Prisma.SitePageUpdateManyWithoutOrganizationNestedInput
+  pageClicks?: Prisma.PageClickUpdateManyWithoutOrganizationNestedInput
+  partnerAccount?: Prisma.PartnerUpdateOneWithoutOrganizationNestedInput
+  memberships?: Prisma.MembershipUpdateManyWithoutOrganizationNestedInput
+  oauthStates?: Prisma.OAuthStateUpdateManyWithoutOrganizationNestedInput
+  metaConnections?: Prisma.MetaConnectionUpdateManyWithoutOrganizationNestedInput
+  messagingUsageEvents?: Prisma.MessagingUsageEventUpdateManyWithoutOrganizationNestedInput
+  messageJobs?: Prisma.MessageJobUpdateManyWithoutOrganizationNestedInput
+  googleAdsConnection?: Prisma.GoogleAdsConnectionUpdateOneWithoutOrganizationNestedInput
+  wabas?: Prisma.WabaUpdateManyWithoutOrganizationNestedInput
+  onboarding?: Prisma.OnboardingUpdateOneWithoutOrganizationNestedInput
+  subscriptions?: Prisma.SubscriptionUpdateManyWithoutOrganizationNestedInput
+  payments?: Prisma.PaymentUpdateManyWithoutOrganizationNestedInput
+  invoices?: Prisma.InvoiceUpdateManyWithoutOrganizationNestedInput
+  contacts?: Prisma.ContactUpdateManyWithoutOrganizationNestedInput
+  conversations?: Prisma.ConversationUpdateManyWithoutOrganizationNestedInput
+  conversationAssignments?: Prisma.ConversationAssignmentUpdateManyWithoutOrganizationNestedInput
+  campaigns?: Prisma.CampaignUpdateManyWithoutOrganizationNestedInput
+  templates?: Prisma.TemplateUpdateManyWithoutOrganizationNestedInput
+  workflows?: Prisma.WorkflowUpdateManyWithoutOrganizationNestedInput
+  automationExecutions?: Prisma.AutomationExecutionUpdateManyWithoutOrganizationNestedInput
+  forms?: Prisma.HostedFormUpdateManyWithoutOrganizationNestedInput
+  notifications?: Prisma.NotificationUpdateManyWithoutOrganizationNestedInput
+  auditLogs?: Prisma.AuditLogUpdateManyWithoutOrganizationNestedInput
+  supportTickets?: Prisma.SupportTicketUpdateManyWithoutOrganizationNestedInput
+  webhookEvents?: Prisma.WebhookEventUpdateManyWithoutOrganizationNestedInput
+  inboundMessageReceipts?: Prisma.InboundMessageReceiptUpdateManyWithoutOrganizationNestedInput
+  quickReplies?: Prisma.QuickReplyUpdateManyWithoutOrganizationNestedInput
+  inboxSettings?: Prisma.InboxSettingsUpdateOneWithoutOrganizationNestedInput
+  apiKeys?: Prisma.ApiKeyUpdateManyWithoutOrganizationNestedInput
+  apiIdempotencyKeys?: Prisma.ApiIdempotencyKeyUpdateManyWithoutOrganizationNestedInput
+  webhookEndpoints?: Prisma.WebhookEndpointUpdateManyWithoutOrganizationNestedInput
+  adReferrals?: Prisma.AdReferralUpdateManyWithoutOrganizationNestedInput
+  segments?: Prisma.SegmentUpdateManyWithoutOrganizationNestedInput
+  walletTransactions?: Prisma.WalletTransactionUpdateManyWithoutOrganizationNestedInput
+  orders?: Prisma.OrderUpdateManyWithoutOrganizationNestedInput
+  integrations?: Prisma.IntegrationUpdateManyWithoutOrganizationNestedInput
+  trackedLinks?: Prisma.TrackedLinkUpdateManyWithoutOrganizationNestedInput
+  invitations?: Prisma.InvitationUpdateManyWithoutOrganizationNestedInput
+  instagramAccounts?: Prisma.InstagramAccountUpdateManyWithoutOrganizationNestedInput
+  propertyListings?: Prisma.PropertyListingUpdateManyWithoutOrganizationNestedInput
+}
+
+export type OrganizationUncheckedUpdateWithoutContactConsentsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  slug?: Prisma.StringFieldUpdateOperationsInput | string
+  legalName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  businessType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  industry?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  website?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  country?: Prisma.StringFieldUpdateOperationsInput | string
+  timezone?: Prisma.StringFieldUpdateOperationsInput | string
+  currency?: Prisma.StringFieldUpdateOperationsInput | string
+  locale?: Prisma.StringFieldUpdateOperationsInput | string
+  gstin?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  state?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  billingAddress?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  billingCity?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  billingPostalCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  billingStateCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  walletBalance?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  agencyMonthlyBudget?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  billingExempt?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  partnerId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  messagingBillingMode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  lowBalanceAlertAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  status?: Prisma.EnumOrganizationStatusFieldUpdateOperationsInput | $Enums.OrganizationStatus
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  paymentAccounts?: Prisma.PaymentAccountUncheckedUpdateManyWithoutOrganizationNestedInput
+  calls?: Prisma.CallUncheckedUpdateManyWithoutOrganizationNestedInput
+  sitePages?: Prisma.SitePageUncheckedUpdateManyWithoutOrganizationNestedInput
+  pageClicks?: Prisma.PageClickUncheckedUpdateManyWithoutOrganizationNestedInput
+  partnerAccount?: Prisma.PartnerUncheckedUpdateOneWithoutOrganizationNestedInput
+  memberships?: Prisma.MembershipUncheckedUpdateManyWithoutOrganizationNestedInput
+  oauthStates?: Prisma.OAuthStateUncheckedUpdateManyWithoutOrganizationNestedInput
+  metaConnections?: Prisma.MetaConnectionUncheckedUpdateManyWithoutOrganizationNestedInput
+  messagingUsageEvents?: Prisma.MessagingUsageEventUncheckedUpdateManyWithoutOrganizationNestedInput
+  messageJobs?: Prisma.MessageJobUncheckedUpdateManyWithoutOrganizationNestedInput
+  googleAdsConnection?: Prisma.GoogleAdsConnectionUncheckedUpdateOneWithoutOrganizationNestedInput
+  wabas?: Prisma.WabaUncheckedUpdateManyWithoutOrganizationNestedInput
+  onboarding?: Prisma.OnboardingUncheckedUpdateOneWithoutOrganizationNestedInput
+  subscriptions?: Prisma.SubscriptionUncheckedUpdateManyWithoutOrganizationNestedInput
+  payments?: Prisma.PaymentUncheckedUpdateManyWithoutOrganizationNestedInput
+  invoices?: Prisma.InvoiceUncheckedUpdateManyWithoutOrganizationNestedInput
+  contacts?: Prisma.ContactUncheckedUpdateManyWithoutOrganizationNestedInput
+  conversations?: Prisma.ConversationUncheckedUpdateManyWithoutOrganizationNestedInput
+  conversationAssignments?: Prisma.ConversationAssignmentUncheckedUpdateManyWithoutOrganizationNestedInput
+  campaigns?: Prisma.CampaignUncheckedUpdateManyWithoutOrganizationNestedInput
+  templates?: Prisma.TemplateUncheckedUpdateManyWithoutOrganizationNestedInput
+  workflows?: Prisma.WorkflowUncheckedUpdateManyWithoutOrganizationNestedInput
+  automationExecutions?: Prisma.AutomationExecutionUncheckedUpdateManyWithoutOrganizationNestedInput
+  forms?: Prisma.HostedFormUncheckedUpdateManyWithoutOrganizationNestedInput
+  notifications?: Prisma.NotificationUncheckedUpdateManyWithoutOrganizationNestedInput
+  auditLogs?: Prisma.AuditLogUncheckedUpdateManyWithoutOrganizationNestedInput
+  supportTickets?: Prisma.SupportTicketUncheckedUpdateManyWithoutOrganizationNestedInput
+  webhookEvents?: Prisma.WebhookEventUncheckedUpdateManyWithoutOrganizationNestedInput
+  inboundMessageReceipts?: Prisma.InboundMessageReceiptUncheckedUpdateManyWithoutOrganizationNestedInput
+  quickReplies?: Prisma.QuickReplyUncheckedUpdateManyWithoutOrganizationNestedInput
+  inboxSettings?: Prisma.InboxSettingsUncheckedUpdateOneWithoutOrganizationNestedInput
+  apiKeys?: Prisma.ApiKeyUncheckedUpdateManyWithoutOrganizationNestedInput
+  apiIdempotencyKeys?: Prisma.ApiIdempotencyKeyUncheckedUpdateManyWithoutOrganizationNestedInput
+  webhookEndpoints?: Prisma.WebhookEndpointUncheckedUpdateManyWithoutOrganizationNestedInput
+  adReferrals?: Prisma.AdReferralUncheckedUpdateManyWithoutOrganizationNestedInput
+  segments?: Prisma.SegmentUncheckedUpdateManyWithoutOrganizationNestedInput
+  walletTransactions?: Prisma.WalletTransactionUncheckedUpdateManyWithoutOrganizationNestedInput
+  orders?: Prisma.OrderUncheckedUpdateManyWithoutOrganizationNestedInput
+  integrations?: Prisma.IntegrationUncheckedUpdateManyWithoutOrganizationNestedInput
+  trackedLinks?: Prisma.TrackedLinkUncheckedUpdateManyWithoutOrganizationNestedInput
+  invitations?: Prisma.InvitationUncheckedUpdateManyWithoutOrganizationNestedInput
+  instagramAccounts?: Prisma.InstagramAccountUncheckedUpdateManyWithoutOrganizationNestedInput
+  propertyListings?: Prisma.PropertyListingUncheckedUpdateManyWithoutOrganizationNestedInput
+}
+
+export type OrganizationCreateWithoutMessagingUsageEventsInput = {
+  id?: string
+  name: string
+  slug: string
+  legalName?: string | null
+  businessType?: string | null
+  industry?: string | null
+  website?: string | null
+  email?: string | null
+  phone?: string | null
+  country?: string
+  timezone?: string
+  currency?: string
+  locale?: string
+  gstin?: string | null
+  state?: string | null
+  billingAddress?: string | null
+  billingCity?: string | null
+  billingPostalCode?: string | null
+  billingStateCode?: string | null
+  walletBalance?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  agencyMonthlyBudget?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  billingExempt?: boolean
+  partnerId?: string | null
+  messagingBillingMode?: string | null
+  lowBalanceAlertAt?: Date | string | null
+  status?: $Enums.OrganizationStatus
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  paymentAccounts?: Prisma.PaymentAccountCreateNestedManyWithoutOrganizationInput
+  calls?: Prisma.CallCreateNestedManyWithoutOrganizationInput
+  sitePages?: Prisma.SitePageCreateNestedManyWithoutOrganizationInput
+  pageClicks?: Prisma.PageClickCreateNestedManyWithoutOrganizationInput
+  partnerAccount?: Prisma.PartnerCreateNestedOneWithoutOrganizationInput
+  memberships?: Prisma.MembershipCreateNestedManyWithoutOrganizationInput
+  oauthStates?: Prisma.OAuthStateCreateNestedManyWithoutOrganizationInput
+  metaConnections?: Prisma.MetaConnectionCreateNestedManyWithoutOrganizationInput
+  contactConsents?: Prisma.ContactConsentCreateNestedManyWithoutOrganizationInput
+  messageJobs?: Prisma.MessageJobCreateNestedManyWithoutOrganizationInput
+  googleAdsConnection?: Prisma.GoogleAdsConnectionCreateNestedOneWithoutOrganizationInput
+  wabas?: Prisma.WabaCreateNestedManyWithoutOrganizationInput
+  onboarding?: Prisma.OnboardingCreateNestedOneWithoutOrganizationInput
+  subscriptions?: Prisma.SubscriptionCreateNestedManyWithoutOrganizationInput
+  payments?: Prisma.PaymentCreateNestedManyWithoutOrganizationInput
+  invoices?: Prisma.InvoiceCreateNestedManyWithoutOrganizationInput
+  contacts?: Prisma.ContactCreateNestedManyWithoutOrganizationInput
+  conversations?: Prisma.ConversationCreateNestedManyWithoutOrganizationInput
+  conversationAssignments?: Prisma.ConversationAssignmentCreateNestedManyWithoutOrganizationInput
+  campaigns?: Prisma.CampaignCreateNestedManyWithoutOrganizationInput
+  templates?: Prisma.TemplateCreateNestedManyWithoutOrganizationInput
+  workflows?: Prisma.WorkflowCreateNestedManyWithoutOrganizationInput
+  automationExecutions?: Prisma.AutomationExecutionCreateNestedManyWithoutOrganizationInput
+  forms?: Prisma.HostedFormCreateNestedManyWithoutOrganizationInput
+  notifications?: Prisma.NotificationCreateNestedManyWithoutOrganizationInput
+  auditLogs?: Prisma.AuditLogCreateNestedManyWithoutOrganizationInput
+  supportTickets?: Prisma.SupportTicketCreateNestedManyWithoutOrganizationInput
+  webhookEvents?: Prisma.WebhookEventCreateNestedManyWithoutOrganizationInput
+  inboundMessageReceipts?: Prisma.InboundMessageReceiptCreateNestedManyWithoutOrganizationInput
+  quickReplies?: Prisma.QuickReplyCreateNestedManyWithoutOrganizationInput
+  inboxSettings?: Prisma.InboxSettingsCreateNestedOneWithoutOrganizationInput
+  apiKeys?: Prisma.ApiKeyCreateNestedManyWithoutOrganizationInput
+  apiIdempotencyKeys?: Prisma.ApiIdempotencyKeyCreateNestedManyWithoutOrganizationInput
+  webhookEndpoints?: Prisma.WebhookEndpointCreateNestedManyWithoutOrganizationInput
+  adReferrals?: Prisma.AdReferralCreateNestedManyWithoutOrganizationInput
+  segments?: Prisma.SegmentCreateNestedManyWithoutOrganizationInput
+  walletTransactions?: Prisma.WalletTransactionCreateNestedManyWithoutOrganizationInput
+  orders?: Prisma.OrderCreateNestedManyWithoutOrganizationInput
+  integrations?: Prisma.IntegrationCreateNestedManyWithoutOrganizationInput
+  trackedLinks?: Prisma.TrackedLinkCreateNestedManyWithoutOrganizationInput
+  invitations?: Prisma.InvitationCreateNestedManyWithoutOrganizationInput
+  instagramAccounts?: Prisma.InstagramAccountCreateNestedManyWithoutOrganizationInput
+  propertyListings?: Prisma.PropertyListingCreateNestedManyWithoutOrganizationInput
+}
+
+export type OrganizationUncheckedCreateWithoutMessagingUsageEventsInput = {
+  id?: string
+  name: string
+  slug: string
+  legalName?: string | null
+  businessType?: string | null
+  industry?: string | null
+  website?: string | null
+  email?: string | null
+  phone?: string | null
+  country?: string
+  timezone?: string
+  currency?: string
+  locale?: string
+  gstin?: string | null
+  state?: string | null
+  billingAddress?: string | null
+  billingCity?: string | null
+  billingPostalCode?: string | null
+  billingStateCode?: string | null
+  walletBalance?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  agencyMonthlyBudget?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  billingExempt?: boolean
+  partnerId?: string | null
+  messagingBillingMode?: string | null
+  lowBalanceAlertAt?: Date | string | null
+  status?: $Enums.OrganizationStatus
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  paymentAccounts?: Prisma.PaymentAccountUncheckedCreateNestedManyWithoutOrganizationInput
+  calls?: Prisma.CallUncheckedCreateNestedManyWithoutOrganizationInput
+  sitePages?: Prisma.SitePageUncheckedCreateNestedManyWithoutOrganizationInput
+  pageClicks?: Prisma.PageClickUncheckedCreateNestedManyWithoutOrganizationInput
+  partnerAccount?: Prisma.PartnerUncheckedCreateNestedOneWithoutOrganizationInput
+  memberships?: Prisma.MembershipUncheckedCreateNestedManyWithoutOrganizationInput
+  oauthStates?: Prisma.OAuthStateUncheckedCreateNestedManyWithoutOrganizationInput
+  metaConnections?: Prisma.MetaConnectionUncheckedCreateNestedManyWithoutOrganizationInput
+  contactConsents?: Prisma.ContactConsentUncheckedCreateNestedManyWithoutOrganizationInput
+  messageJobs?: Prisma.MessageJobUncheckedCreateNestedManyWithoutOrganizationInput
+  googleAdsConnection?: Prisma.GoogleAdsConnectionUncheckedCreateNestedOneWithoutOrganizationInput
+  wabas?: Prisma.WabaUncheckedCreateNestedManyWithoutOrganizationInput
+  onboarding?: Prisma.OnboardingUncheckedCreateNestedOneWithoutOrganizationInput
+  subscriptions?: Prisma.SubscriptionUncheckedCreateNestedManyWithoutOrganizationInput
+  payments?: Prisma.PaymentUncheckedCreateNestedManyWithoutOrganizationInput
+  invoices?: Prisma.InvoiceUncheckedCreateNestedManyWithoutOrganizationInput
+  contacts?: Prisma.ContactUncheckedCreateNestedManyWithoutOrganizationInput
+  conversations?: Prisma.ConversationUncheckedCreateNestedManyWithoutOrganizationInput
+  conversationAssignments?: Prisma.ConversationAssignmentUncheckedCreateNestedManyWithoutOrganizationInput
+  campaigns?: Prisma.CampaignUncheckedCreateNestedManyWithoutOrganizationInput
+  templates?: Prisma.TemplateUncheckedCreateNestedManyWithoutOrganizationInput
+  workflows?: Prisma.WorkflowUncheckedCreateNestedManyWithoutOrganizationInput
+  automationExecutions?: Prisma.AutomationExecutionUncheckedCreateNestedManyWithoutOrganizationInput
+  forms?: Prisma.HostedFormUncheckedCreateNestedManyWithoutOrganizationInput
+  notifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutOrganizationInput
+  auditLogs?: Prisma.AuditLogUncheckedCreateNestedManyWithoutOrganizationInput
+  supportTickets?: Prisma.SupportTicketUncheckedCreateNestedManyWithoutOrganizationInput
+  webhookEvents?: Prisma.WebhookEventUncheckedCreateNestedManyWithoutOrganizationInput
+  inboundMessageReceipts?: Prisma.InboundMessageReceiptUncheckedCreateNestedManyWithoutOrganizationInput
+  quickReplies?: Prisma.QuickReplyUncheckedCreateNestedManyWithoutOrganizationInput
+  inboxSettings?: Prisma.InboxSettingsUncheckedCreateNestedOneWithoutOrganizationInput
+  apiKeys?: Prisma.ApiKeyUncheckedCreateNestedManyWithoutOrganizationInput
+  apiIdempotencyKeys?: Prisma.ApiIdempotencyKeyUncheckedCreateNestedManyWithoutOrganizationInput
+  webhookEndpoints?: Prisma.WebhookEndpointUncheckedCreateNestedManyWithoutOrganizationInput
+  adReferrals?: Prisma.AdReferralUncheckedCreateNestedManyWithoutOrganizationInput
+  segments?: Prisma.SegmentUncheckedCreateNestedManyWithoutOrganizationInput
+  walletTransactions?: Prisma.WalletTransactionUncheckedCreateNestedManyWithoutOrganizationInput
+  orders?: Prisma.OrderUncheckedCreateNestedManyWithoutOrganizationInput
+  integrations?: Prisma.IntegrationUncheckedCreateNestedManyWithoutOrganizationInput
+  trackedLinks?: Prisma.TrackedLinkUncheckedCreateNestedManyWithoutOrganizationInput
+  invitations?: Prisma.InvitationUncheckedCreateNestedManyWithoutOrganizationInput
+  instagramAccounts?: Prisma.InstagramAccountUncheckedCreateNestedManyWithoutOrganizationInput
+  propertyListings?: Prisma.PropertyListingUncheckedCreateNestedManyWithoutOrganizationInput
+}
+
+export type OrganizationCreateOrConnectWithoutMessagingUsageEventsInput = {
+  where: Prisma.OrganizationWhereUniqueInput
+  create: Prisma.XOR<Prisma.OrganizationCreateWithoutMessagingUsageEventsInput, Prisma.OrganizationUncheckedCreateWithoutMessagingUsageEventsInput>
+}
+
+export type OrganizationUpsertWithoutMessagingUsageEventsInput = {
+  update: Prisma.XOR<Prisma.OrganizationUpdateWithoutMessagingUsageEventsInput, Prisma.OrganizationUncheckedUpdateWithoutMessagingUsageEventsInput>
+  create: Prisma.XOR<Prisma.OrganizationCreateWithoutMessagingUsageEventsInput, Prisma.OrganizationUncheckedCreateWithoutMessagingUsageEventsInput>
+  where?: Prisma.OrganizationWhereInput
+}
+
+export type OrganizationUpdateToOneWithWhereWithoutMessagingUsageEventsInput = {
+  where?: Prisma.OrganizationWhereInput
+  data: Prisma.XOR<Prisma.OrganizationUpdateWithoutMessagingUsageEventsInput, Prisma.OrganizationUncheckedUpdateWithoutMessagingUsageEventsInput>
+}
+
+export type OrganizationUpdateWithoutMessagingUsageEventsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  slug?: Prisma.StringFieldUpdateOperationsInput | string
+  legalName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  businessType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  industry?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  website?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  country?: Prisma.StringFieldUpdateOperationsInput | string
+  timezone?: Prisma.StringFieldUpdateOperationsInput | string
+  currency?: Prisma.StringFieldUpdateOperationsInput | string
+  locale?: Prisma.StringFieldUpdateOperationsInput | string
+  gstin?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  state?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  billingAddress?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  billingCity?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  billingPostalCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  billingStateCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  walletBalance?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  agencyMonthlyBudget?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  billingExempt?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  partnerId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  messagingBillingMode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  lowBalanceAlertAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  status?: Prisma.EnumOrganizationStatusFieldUpdateOperationsInput | $Enums.OrganizationStatus
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  paymentAccounts?: Prisma.PaymentAccountUpdateManyWithoutOrganizationNestedInput
+  calls?: Prisma.CallUpdateManyWithoutOrganizationNestedInput
+  sitePages?: Prisma.SitePageUpdateManyWithoutOrganizationNestedInput
+  pageClicks?: Prisma.PageClickUpdateManyWithoutOrganizationNestedInput
+  partnerAccount?: Prisma.PartnerUpdateOneWithoutOrganizationNestedInput
+  memberships?: Prisma.MembershipUpdateManyWithoutOrganizationNestedInput
+  oauthStates?: Prisma.OAuthStateUpdateManyWithoutOrganizationNestedInput
+  metaConnections?: Prisma.MetaConnectionUpdateManyWithoutOrganizationNestedInput
+  contactConsents?: Prisma.ContactConsentUpdateManyWithoutOrganizationNestedInput
+  messageJobs?: Prisma.MessageJobUpdateManyWithoutOrganizationNestedInput
+  googleAdsConnection?: Prisma.GoogleAdsConnectionUpdateOneWithoutOrganizationNestedInput
+  wabas?: Prisma.WabaUpdateManyWithoutOrganizationNestedInput
+  onboarding?: Prisma.OnboardingUpdateOneWithoutOrganizationNestedInput
+  subscriptions?: Prisma.SubscriptionUpdateManyWithoutOrganizationNestedInput
+  payments?: Prisma.PaymentUpdateManyWithoutOrganizationNestedInput
+  invoices?: Prisma.InvoiceUpdateManyWithoutOrganizationNestedInput
+  contacts?: Prisma.ContactUpdateManyWithoutOrganizationNestedInput
+  conversations?: Prisma.ConversationUpdateManyWithoutOrganizationNestedInput
+  conversationAssignments?: Prisma.ConversationAssignmentUpdateManyWithoutOrganizationNestedInput
+  campaigns?: Prisma.CampaignUpdateManyWithoutOrganizationNestedInput
+  templates?: Prisma.TemplateUpdateManyWithoutOrganizationNestedInput
+  workflows?: Prisma.WorkflowUpdateManyWithoutOrganizationNestedInput
+  automationExecutions?: Prisma.AutomationExecutionUpdateManyWithoutOrganizationNestedInput
+  forms?: Prisma.HostedFormUpdateManyWithoutOrganizationNestedInput
+  notifications?: Prisma.NotificationUpdateManyWithoutOrganizationNestedInput
+  auditLogs?: Prisma.AuditLogUpdateManyWithoutOrganizationNestedInput
+  supportTickets?: Prisma.SupportTicketUpdateManyWithoutOrganizationNestedInput
+  webhookEvents?: Prisma.WebhookEventUpdateManyWithoutOrganizationNestedInput
+  inboundMessageReceipts?: Prisma.InboundMessageReceiptUpdateManyWithoutOrganizationNestedInput
+  quickReplies?: Prisma.QuickReplyUpdateManyWithoutOrganizationNestedInput
+  inboxSettings?: Prisma.InboxSettingsUpdateOneWithoutOrganizationNestedInput
+  apiKeys?: Prisma.ApiKeyUpdateManyWithoutOrganizationNestedInput
+  apiIdempotencyKeys?: Prisma.ApiIdempotencyKeyUpdateManyWithoutOrganizationNestedInput
+  webhookEndpoints?: Prisma.WebhookEndpointUpdateManyWithoutOrganizationNestedInput
+  adReferrals?: Prisma.AdReferralUpdateManyWithoutOrganizationNestedInput
+  segments?: Prisma.SegmentUpdateManyWithoutOrganizationNestedInput
+  walletTransactions?: Prisma.WalletTransactionUpdateManyWithoutOrganizationNestedInput
+  orders?: Prisma.OrderUpdateManyWithoutOrganizationNestedInput
+  integrations?: Prisma.IntegrationUpdateManyWithoutOrganizationNestedInput
+  trackedLinks?: Prisma.TrackedLinkUpdateManyWithoutOrganizationNestedInput
+  invitations?: Prisma.InvitationUpdateManyWithoutOrganizationNestedInput
+  instagramAccounts?: Prisma.InstagramAccountUpdateManyWithoutOrganizationNestedInput
+  propertyListings?: Prisma.PropertyListingUpdateManyWithoutOrganizationNestedInput
+}
+
+export type OrganizationUncheckedUpdateWithoutMessagingUsageEventsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  slug?: Prisma.StringFieldUpdateOperationsInput | string
+  legalName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  businessType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  industry?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  website?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  country?: Prisma.StringFieldUpdateOperationsInput | string
+  timezone?: Prisma.StringFieldUpdateOperationsInput | string
+  currency?: Prisma.StringFieldUpdateOperationsInput | string
+  locale?: Prisma.StringFieldUpdateOperationsInput | string
+  gstin?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  state?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  billingAddress?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  billingCity?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  billingPostalCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  billingStateCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  walletBalance?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  agencyMonthlyBudget?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  billingExempt?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  partnerId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  messagingBillingMode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  lowBalanceAlertAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  status?: Prisma.EnumOrganizationStatusFieldUpdateOperationsInput | $Enums.OrganizationStatus
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  paymentAccounts?: Prisma.PaymentAccountUncheckedUpdateManyWithoutOrganizationNestedInput
+  calls?: Prisma.CallUncheckedUpdateManyWithoutOrganizationNestedInput
+  sitePages?: Prisma.SitePageUncheckedUpdateManyWithoutOrganizationNestedInput
+  pageClicks?: Prisma.PageClickUncheckedUpdateManyWithoutOrganizationNestedInput
+  partnerAccount?: Prisma.PartnerUncheckedUpdateOneWithoutOrganizationNestedInput
+  memberships?: Prisma.MembershipUncheckedUpdateManyWithoutOrganizationNestedInput
+  oauthStates?: Prisma.OAuthStateUncheckedUpdateManyWithoutOrganizationNestedInput
+  metaConnections?: Prisma.MetaConnectionUncheckedUpdateManyWithoutOrganizationNestedInput
+  contactConsents?: Prisma.ContactConsentUncheckedUpdateManyWithoutOrganizationNestedInput
+  messageJobs?: Prisma.MessageJobUncheckedUpdateManyWithoutOrganizationNestedInput
+  googleAdsConnection?: Prisma.GoogleAdsConnectionUncheckedUpdateOneWithoutOrganizationNestedInput
+  wabas?: Prisma.WabaUncheckedUpdateManyWithoutOrganizationNestedInput
+  onboarding?: Prisma.OnboardingUncheckedUpdateOneWithoutOrganizationNestedInput
+  subscriptions?: Prisma.SubscriptionUncheckedUpdateManyWithoutOrganizationNestedInput
+  payments?: Prisma.PaymentUncheckedUpdateManyWithoutOrganizationNestedInput
+  invoices?: Prisma.InvoiceUncheckedUpdateManyWithoutOrganizationNestedInput
+  contacts?: Prisma.ContactUncheckedUpdateManyWithoutOrganizationNestedInput
+  conversations?: Prisma.ConversationUncheckedUpdateManyWithoutOrganizationNestedInput
+  conversationAssignments?: Prisma.ConversationAssignmentUncheckedUpdateManyWithoutOrganizationNestedInput
   campaigns?: Prisma.CampaignUncheckedUpdateManyWithoutOrganizationNestedInput
   templates?: Prisma.TemplateUncheckedUpdateManyWithoutOrganizationNestedInput
   workflows?: Prisma.WorkflowUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -5624,6 +7164,9 @@ export type OrganizationCreateWithoutCampaignsInput = {
   memberships?: Prisma.MembershipCreateNestedManyWithoutOrganizationInput
   oauthStates?: Prisma.OAuthStateCreateNestedManyWithoutOrganizationInput
   metaConnections?: Prisma.MetaConnectionCreateNestedManyWithoutOrganizationInput
+  contactConsents?: Prisma.ContactConsentCreateNestedManyWithoutOrganizationInput
+  messagingUsageEvents?: Prisma.MessagingUsageEventCreateNestedManyWithoutOrganizationInput
+  messageJobs?: Prisma.MessageJobCreateNestedManyWithoutOrganizationInput
   googleAdsConnection?: Prisma.GoogleAdsConnectionCreateNestedOneWithoutOrganizationInput
   wabas?: Prisma.WabaCreateNestedManyWithoutOrganizationInput
   onboarding?: Prisma.OnboardingCreateNestedOneWithoutOrganizationInput
@@ -5632,6 +7175,7 @@ export type OrganizationCreateWithoutCampaignsInput = {
   invoices?: Prisma.InvoiceCreateNestedManyWithoutOrganizationInput
   contacts?: Prisma.ContactCreateNestedManyWithoutOrganizationInput
   conversations?: Prisma.ConversationCreateNestedManyWithoutOrganizationInput
+  conversationAssignments?: Prisma.ConversationAssignmentCreateNestedManyWithoutOrganizationInput
   templates?: Prisma.TemplateCreateNestedManyWithoutOrganizationInput
   workflows?: Prisma.WorkflowCreateNestedManyWithoutOrganizationInput
   automationExecutions?: Prisma.AutomationExecutionCreateNestedManyWithoutOrganizationInput
@@ -5694,6 +7238,9 @@ export type OrganizationUncheckedCreateWithoutCampaignsInput = {
   memberships?: Prisma.MembershipUncheckedCreateNestedManyWithoutOrganizationInput
   oauthStates?: Prisma.OAuthStateUncheckedCreateNestedManyWithoutOrganizationInput
   metaConnections?: Prisma.MetaConnectionUncheckedCreateNestedManyWithoutOrganizationInput
+  contactConsents?: Prisma.ContactConsentUncheckedCreateNestedManyWithoutOrganizationInput
+  messagingUsageEvents?: Prisma.MessagingUsageEventUncheckedCreateNestedManyWithoutOrganizationInput
+  messageJobs?: Prisma.MessageJobUncheckedCreateNestedManyWithoutOrganizationInput
   googleAdsConnection?: Prisma.GoogleAdsConnectionUncheckedCreateNestedOneWithoutOrganizationInput
   wabas?: Prisma.WabaUncheckedCreateNestedManyWithoutOrganizationInput
   onboarding?: Prisma.OnboardingUncheckedCreateNestedOneWithoutOrganizationInput
@@ -5702,6 +7249,7 @@ export type OrganizationUncheckedCreateWithoutCampaignsInput = {
   invoices?: Prisma.InvoiceUncheckedCreateNestedManyWithoutOrganizationInput
   contacts?: Prisma.ContactUncheckedCreateNestedManyWithoutOrganizationInput
   conversations?: Prisma.ConversationUncheckedCreateNestedManyWithoutOrganizationInput
+  conversationAssignments?: Prisma.ConversationAssignmentUncheckedCreateNestedManyWithoutOrganizationInput
   templates?: Prisma.TemplateUncheckedCreateNestedManyWithoutOrganizationInput
   workflows?: Prisma.WorkflowUncheckedCreateNestedManyWithoutOrganizationInput
   automationExecutions?: Prisma.AutomationExecutionUncheckedCreateNestedManyWithoutOrganizationInput
@@ -5780,6 +7328,9 @@ export type OrganizationUpdateWithoutCampaignsInput = {
   memberships?: Prisma.MembershipUpdateManyWithoutOrganizationNestedInput
   oauthStates?: Prisma.OAuthStateUpdateManyWithoutOrganizationNestedInput
   metaConnections?: Prisma.MetaConnectionUpdateManyWithoutOrganizationNestedInput
+  contactConsents?: Prisma.ContactConsentUpdateManyWithoutOrganizationNestedInput
+  messagingUsageEvents?: Prisma.MessagingUsageEventUpdateManyWithoutOrganizationNestedInput
+  messageJobs?: Prisma.MessageJobUpdateManyWithoutOrganizationNestedInput
   googleAdsConnection?: Prisma.GoogleAdsConnectionUpdateOneWithoutOrganizationNestedInput
   wabas?: Prisma.WabaUpdateManyWithoutOrganizationNestedInput
   onboarding?: Prisma.OnboardingUpdateOneWithoutOrganizationNestedInput
@@ -5788,6 +7339,7 @@ export type OrganizationUpdateWithoutCampaignsInput = {
   invoices?: Prisma.InvoiceUpdateManyWithoutOrganizationNestedInput
   contacts?: Prisma.ContactUpdateManyWithoutOrganizationNestedInput
   conversations?: Prisma.ConversationUpdateManyWithoutOrganizationNestedInput
+  conversationAssignments?: Prisma.ConversationAssignmentUpdateManyWithoutOrganizationNestedInput
   templates?: Prisma.TemplateUpdateManyWithoutOrganizationNestedInput
   workflows?: Prisma.WorkflowUpdateManyWithoutOrganizationNestedInput
   automationExecutions?: Prisma.AutomationExecutionUpdateManyWithoutOrganizationNestedInput
@@ -5850,6 +7402,9 @@ export type OrganizationUncheckedUpdateWithoutCampaignsInput = {
   memberships?: Prisma.MembershipUncheckedUpdateManyWithoutOrganizationNestedInput
   oauthStates?: Prisma.OAuthStateUncheckedUpdateManyWithoutOrganizationNestedInput
   metaConnections?: Prisma.MetaConnectionUncheckedUpdateManyWithoutOrganizationNestedInput
+  contactConsents?: Prisma.ContactConsentUncheckedUpdateManyWithoutOrganizationNestedInput
+  messagingUsageEvents?: Prisma.MessagingUsageEventUncheckedUpdateManyWithoutOrganizationNestedInput
+  messageJobs?: Prisma.MessageJobUncheckedUpdateManyWithoutOrganizationNestedInput
   googleAdsConnection?: Prisma.GoogleAdsConnectionUncheckedUpdateOneWithoutOrganizationNestedInput
   wabas?: Prisma.WabaUncheckedUpdateManyWithoutOrganizationNestedInput
   onboarding?: Prisma.OnboardingUncheckedUpdateOneWithoutOrganizationNestedInput
@@ -5858,6 +7413,7 @@ export type OrganizationUncheckedUpdateWithoutCampaignsInput = {
   invoices?: Prisma.InvoiceUncheckedUpdateManyWithoutOrganizationNestedInput
   contacts?: Prisma.ContactUncheckedUpdateManyWithoutOrganizationNestedInput
   conversations?: Prisma.ConversationUncheckedUpdateManyWithoutOrganizationNestedInput
+  conversationAssignments?: Prisma.ConversationAssignmentUncheckedUpdateManyWithoutOrganizationNestedInput
   templates?: Prisma.TemplateUncheckedUpdateManyWithoutOrganizationNestedInput
   workflows?: Prisma.WorkflowUncheckedUpdateManyWithoutOrganizationNestedInput
   automationExecutions?: Prisma.AutomationExecutionUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -5920,6 +7476,9 @@ export type OrganizationCreateWithoutTemplatesInput = {
   memberships?: Prisma.MembershipCreateNestedManyWithoutOrganizationInput
   oauthStates?: Prisma.OAuthStateCreateNestedManyWithoutOrganizationInput
   metaConnections?: Prisma.MetaConnectionCreateNestedManyWithoutOrganizationInput
+  contactConsents?: Prisma.ContactConsentCreateNestedManyWithoutOrganizationInput
+  messagingUsageEvents?: Prisma.MessagingUsageEventCreateNestedManyWithoutOrganizationInput
+  messageJobs?: Prisma.MessageJobCreateNestedManyWithoutOrganizationInput
   googleAdsConnection?: Prisma.GoogleAdsConnectionCreateNestedOneWithoutOrganizationInput
   wabas?: Prisma.WabaCreateNestedManyWithoutOrganizationInput
   onboarding?: Prisma.OnboardingCreateNestedOneWithoutOrganizationInput
@@ -5928,6 +7487,7 @@ export type OrganizationCreateWithoutTemplatesInput = {
   invoices?: Prisma.InvoiceCreateNestedManyWithoutOrganizationInput
   contacts?: Prisma.ContactCreateNestedManyWithoutOrganizationInput
   conversations?: Prisma.ConversationCreateNestedManyWithoutOrganizationInput
+  conversationAssignments?: Prisma.ConversationAssignmentCreateNestedManyWithoutOrganizationInput
   campaigns?: Prisma.CampaignCreateNestedManyWithoutOrganizationInput
   workflows?: Prisma.WorkflowCreateNestedManyWithoutOrganizationInput
   automationExecutions?: Prisma.AutomationExecutionCreateNestedManyWithoutOrganizationInput
@@ -5990,6 +7550,9 @@ export type OrganizationUncheckedCreateWithoutTemplatesInput = {
   memberships?: Prisma.MembershipUncheckedCreateNestedManyWithoutOrganizationInput
   oauthStates?: Prisma.OAuthStateUncheckedCreateNestedManyWithoutOrganizationInput
   metaConnections?: Prisma.MetaConnectionUncheckedCreateNestedManyWithoutOrganizationInput
+  contactConsents?: Prisma.ContactConsentUncheckedCreateNestedManyWithoutOrganizationInput
+  messagingUsageEvents?: Prisma.MessagingUsageEventUncheckedCreateNestedManyWithoutOrganizationInput
+  messageJobs?: Prisma.MessageJobUncheckedCreateNestedManyWithoutOrganizationInput
   googleAdsConnection?: Prisma.GoogleAdsConnectionUncheckedCreateNestedOneWithoutOrganizationInput
   wabas?: Prisma.WabaUncheckedCreateNestedManyWithoutOrganizationInput
   onboarding?: Prisma.OnboardingUncheckedCreateNestedOneWithoutOrganizationInput
@@ -5998,6 +7561,7 @@ export type OrganizationUncheckedCreateWithoutTemplatesInput = {
   invoices?: Prisma.InvoiceUncheckedCreateNestedManyWithoutOrganizationInput
   contacts?: Prisma.ContactUncheckedCreateNestedManyWithoutOrganizationInput
   conversations?: Prisma.ConversationUncheckedCreateNestedManyWithoutOrganizationInput
+  conversationAssignments?: Prisma.ConversationAssignmentUncheckedCreateNestedManyWithoutOrganizationInput
   campaigns?: Prisma.CampaignUncheckedCreateNestedManyWithoutOrganizationInput
   workflows?: Prisma.WorkflowUncheckedCreateNestedManyWithoutOrganizationInput
   automationExecutions?: Prisma.AutomationExecutionUncheckedCreateNestedManyWithoutOrganizationInput
@@ -6076,6 +7640,9 @@ export type OrganizationUpdateWithoutTemplatesInput = {
   memberships?: Prisma.MembershipUpdateManyWithoutOrganizationNestedInput
   oauthStates?: Prisma.OAuthStateUpdateManyWithoutOrganizationNestedInput
   metaConnections?: Prisma.MetaConnectionUpdateManyWithoutOrganizationNestedInput
+  contactConsents?: Prisma.ContactConsentUpdateManyWithoutOrganizationNestedInput
+  messagingUsageEvents?: Prisma.MessagingUsageEventUpdateManyWithoutOrganizationNestedInput
+  messageJobs?: Prisma.MessageJobUpdateManyWithoutOrganizationNestedInput
   googleAdsConnection?: Prisma.GoogleAdsConnectionUpdateOneWithoutOrganizationNestedInput
   wabas?: Prisma.WabaUpdateManyWithoutOrganizationNestedInput
   onboarding?: Prisma.OnboardingUpdateOneWithoutOrganizationNestedInput
@@ -6084,6 +7651,7 @@ export type OrganizationUpdateWithoutTemplatesInput = {
   invoices?: Prisma.InvoiceUpdateManyWithoutOrganizationNestedInput
   contacts?: Prisma.ContactUpdateManyWithoutOrganizationNestedInput
   conversations?: Prisma.ConversationUpdateManyWithoutOrganizationNestedInput
+  conversationAssignments?: Prisma.ConversationAssignmentUpdateManyWithoutOrganizationNestedInput
   campaigns?: Prisma.CampaignUpdateManyWithoutOrganizationNestedInput
   workflows?: Prisma.WorkflowUpdateManyWithoutOrganizationNestedInput
   automationExecutions?: Prisma.AutomationExecutionUpdateManyWithoutOrganizationNestedInput
@@ -6146,6 +7714,9 @@ export type OrganizationUncheckedUpdateWithoutTemplatesInput = {
   memberships?: Prisma.MembershipUncheckedUpdateManyWithoutOrganizationNestedInput
   oauthStates?: Prisma.OAuthStateUncheckedUpdateManyWithoutOrganizationNestedInput
   metaConnections?: Prisma.MetaConnectionUncheckedUpdateManyWithoutOrganizationNestedInput
+  contactConsents?: Prisma.ContactConsentUncheckedUpdateManyWithoutOrganizationNestedInput
+  messagingUsageEvents?: Prisma.MessagingUsageEventUncheckedUpdateManyWithoutOrganizationNestedInput
+  messageJobs?: Prisma.MessageJobUncheckedUpdateManyWithoutOrganizationNestedInput
   googleAdsConnection?: Prisma.GoogleAdsConnectionUncheckedUpdateOneWithoutOrganizationNestedInput
   wabas?: Prisma.WabaUncheckedUpdateManyWithoutOrganizationNestedInput
   onboarding?: Prisma.OnboardingUncheckedUpdateOneWithoutOrganizationNestedInput
@@ -6154,6 +7725,7 @@ export type OrganizationUncheckedUpdateWithoutTemplatesInput = {
   invoices?: Prisma.InvoiceUncheckedUpdateManyWithoutOrganizationNestedInput
   contacts?: Prisma.ContactUncheckedUpdateManyWithoutOrganizationNestedInput
   conversations?: Prisma.ConversationUncheckedUpdateManyWithoutOrganizationNestedInput
+  conversationAssignments?: Prisma.ConversationAssignmentUncheckedUpdateManyWithoutOrganizationNestedInput
   campaigns?: Prisma.CampaignUncheckedUpdateManyWithoutOrganizationNestedInput
   workflows?: Prisma.WorkflowUncheckedUpdateManyWithoutOrganizationNestedInput
   automationExecutions?: Prisma.AutomationExecutionUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -6216,6 +7788,9 @@ export type OrganizationCreateWithoutWorkflowsInput = {
   memberships?: Prisma.MembershipCreateNestedManyWithoutOrganizationInput
   oauthStates?: Prisma.OAuthStateCreateNestedManyWithoutOrganizationInput
   metaConnections?: Prisma.MetaConnectionCreateNestedManyWithoutOrganizationInput
+  contactConsents?: Prisma.ContactConsentCreateNestedManyWithoutOrganizationInput
+  messagingUsageEvents?: Prisma.MessagingUsageEventCreateNestedManyWithoutOrganizationInput
+  messageJobs?: Prisma.MessageJobCreateNestedManyWithoutOrganizationInput
   googleAdsConnection?: Prisma.GoogleAdsConnectionCreateNestedOneWithoutOrganizationInput
   wabas?: Prisma.WabaCreateNestedManyWithoutOrganizationInput
   onboarding?: Prisma.OnboardingCreateNestedOneWithoutOrganizationInput
@@ -6224,6 +7799,7 @@ export type OrganizationCreateWithoutWorkflowsInput = {
   invoices?: Prisma.InvoiceCreateNestedManyWithoutOrganizationInput
   contacts?: Prisma.ContactCreateNestedManyWithoutOrganizationInput
   conversations?: Prisma.ConversationCreateNestedManyWithoutOrganizationInput
+  conversationAssignments?: Prisma.ConversationAssignmentCreateNestedManyWithoutOrganizationInput
   campaigns?: Prisma.CampaignCreateNestedManyWithoutOrganizationInput
   templates?: Prisma.TemplateCreateNestedManyWithoutOrganizationInput
   automationExecutions?: Prisma.AutomationExecutionCreateNestedManyWithoutOrganizationInput
@@ -6286,6 +7862,9 @@ export type OrganizationUncheckedCreateWithoutWorkflowsInput = {
   memberships?: Prisma.MembershipUncheckedCreateNestedManyWithoutOrganizationInput
   oauthStates?: Prisma.OAuthStateUncheckedCreateNestedManyWithoutOrganizationInput
   metaConnections?: Prisma.MetaConnectionUncheckedCreateNestedManyWithoutOrganizationInput
+  contactConsents?: Prisma.ContactConsentUncheckedCreateNestedManyWithoutOrganizationInput
+  messagingUsageEvents?: Prisma.MessagingUsageEventUncheckedCreateNestedManyWithoutOrganizationInput
+  messageJobs?: Prisma.MessageJobUncheckedCreateNestedManyWithoutOrganizationInput
   googleAdsConnection?: Prisma.GoogleAdsConnectionUncheckedCreateNestedOneWithoutOrganizationInput
   wabas?: Prisma.WabaUncheckedCreateNestedManyWithoutOrganizationInput
   onboarding?: Prisma.OnboardingUncheckedCreateNestedOneWithoutOrganizationInput
@@ -6294,6 +7873,7 @@ export type OrganizationUncheckedCreateWithoutWorkflowsInput = {
   invoices?: Prisma.InvoiceUncheckedCreateNestedManyWithoutOrganizationInput
   contacts?: Prisma.ContactUncheckedCreateNestedManyWithoutOrganizationInput
   conversations?: Prisma.ConversationUncheckedCreateNestedManyWithoutOrganizationInput
+  conversationAssignments?: Prisma.ConversationAssignmentUncheckedCreateNestedManyWithoutOrganizationInput
   campaigns?: Prisma.CampaignUncheckedCreateNestedManyWithoutOrganizationInput
   templates?: Prisma.TemplateUncheckedCreateNestedManyWithoutOrganizationInput
   automationExecutions?: Prisma.AutomationExecutionUncheckedCreateNestedManyWithoutOrganizationInput
@@ -6372,6 +7952,9 @@ export type OrganizationUpdateWithoutWorkflowsInput = {
   memberships?: Prisma.MembershipUpdateManyWithoutOrganizationNestedInput
   oauthStates?: Prisma.OAuthStateUpdateManyWithoutOrganizationNestedInput
   metaConnections?: Prisma.MetaConnectionUpdateManyWithoutOrganizationNestedInput
+  contactConsents?: Prisma.ContactConsentUpdateManyWithoutOrganizationNestedInput
+  messagingUsageEvents?: Prisma.MessagingUsageEventUpdateManyWithoutOrganizationNestedInput
+  messageJobs?: Prisma.MessageJobUpdateManyWithoutOrganizationNestedInput
   googleAdsConnection?: Prisma.GoogleAdsConnectionUpdateOneWithoutOrganizationNestedInput
   wabas?: Prisma.WabaUpdateManyWithoutOrganizationNestedInput
   onboarding?: Prisma.OnboardingUpdateOneWithoutOrganizationNestedInput
@@ -6380,6 +7963,7 @@ export type OrganizationUpdateWithoutWorkflowsInput = {
   invoices?: Prisma.InvoiceUpdateManyWithoutOrganizationNestedInput
   contacts?: Prisma.ContactUpdateManyWithoutOrganizationNestedInput
   conversations?: Prisma.ConversationUpdateManyWithoutOrganizationNestedInput
+  conversationAssignments?: Prisma.ConversationAssignmentUpdateManyWithoutOrganizationNestedInput
   campaigns?: Prisma.CampaignUpdateManyWithoutOrganizationNestedInput
   templates?: Prisma.TemplateUpdateManyWithoutOrganizationNestedInput
   automationExecutions?: Prisma.AutomationExecutionUpdateManyWithoutOrganizationNestedInput
@@ -6442,6 +8026,9 @@ export type OrganizationUncheckedUpdateWithoutWorkflowsInput = {
   memberships?: Prisma.MembershipUncheckedUpdateManyWithoutOrganizationNestedInput
   oauthStates?: Prisma.OAuthStateUncheckedUpdateManyWithoutOrganizationNestedInput
   metaConnections?: Prisma.MetaConnectionUncheckedUpdateManyWithoutOrganizationNestedInput
+  contactConsents?: Prisma.ContactConsentUncheckedUpdateManyWithoutOrganizationNestedInput
+  messagingUsageEvents?: Prisma.MessagingUsageEventUncheckedUpdateManyWithoutOrganizationNestedInput
+  messageJobs?: Prisma.MessageJobUncheckedUpdateManyWithoutOrganizationNestedInput
   googleAdsConnection?: Prisma.GoogleAdsConnectionUncheckedUpdateOneWithoutOrganizationNestedInput
   wabas?: Prisma.WabaUncheckedUpdateManyWithoutOrganizationNestedInput
   onboarding?: Prisma.OnboardingUncheckedUpdateOneWithoutOrganizationNestedInput
@@ -6450,6 +8037,7 @@ export type OrganizationUncheckedUpdateWithoutWorkflowsInput = {
   invoices?: Prisma.InvoiceUncheckedUpdateManyWithoutOrganizationNestedInput
   contacts?: Prisma.ContactUncheckedUpdateManyWithoutOrganizationNestedInput
   conversations?: Prisma.ConversationUncheckedUpdateManyWithoutOrganizationNestedInput
+  conversationAssignments?: Prisma.ConversationAssignmentUncheckedUpdateManyWithoutOrganizationNestedInput
   campaigns?: Prisma.CampaignUncheckedUpdateManyWithoutOrganizationNestedInput
   templates?: Prisma.TemplateUncheckedUpdateManyWithoutOrganizationNestedInput
   automationExecutions?: Prisma.AutomationExecutionUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -6512,6 +8100,9 @@ export type OrganizationCreateWithoutAutomationExecutionsInput = {
   memberships?: Prisma.MembershipCreateNestedManyWithoutOrganizationInput
   oauthStates?: Prisma.OAuthStateCreateNestedManyWithoutOrganizationInput
   metaConnections?: Prisma.MetaConnectionCreateNestedManyWithoutOrganizationInput
+  contactConsents?: Prisma.ContactConsentCreateNestedManyWithoutOrganizationInput
+  messagingUsageEvents?: Prisma.MessagingUsageEventCreateNestedManyWithoutOrganizationInput
+  messageJobs?: Prisma.MessageJobCreateNestedManyWithoutOrganizationInput
   googleAdsConnection?: Prisma.GoogleAdsConnectionCreateNestedOneWithoutOrganizationInput
   wabas?: Prisma.WabaCreateNestedManyWithoutOrganizationInput
   onboarding?: Prisma.OnboardingCreateNestedOneWithoutOrganizationInput
@@ -6520,6 +8111,7 @@ export type OrganizationCreateWithoutAutomationExecutionsInput = {
   invoices?: Prisma.InvoiceCreateNestedManyWithoutOrganizationInput
   contacts?: Prisma.ContactCreateNestedManyWithoutOrganizationInput
   conversations?: Prisma.ConversationCreateNestedManyWithoutOrganizationInput
+  conversationAssignments?: Prisma.ConversationAssignmentCreateNestedManyWithoutOrganizationInput
   campaigns?: Prisma.CampaignCreateNestedManyWithoutOrganizationInput
   templates?: Prisma.TemplateCreateNestedManyWithoutOrganizationInput
   workflows?: Prisma.WorkflowCreateNestedManyWithoutOrganizationInput
@@ -6582,6 +8174,9 @@ export type OrganizationUncheckedCreateWithoutAutomationExecutionsInput = {
   memberships?: Prisma.MembershipUncheckedCreateNestedManyWithoutOrganizationInput
   oauthStates?: Prisma.OAuthStateUncheckedCreateNestedManyWithoutOrganizationInput
   metaConnections?: Prisma.MetaConnectionUncheckedCreateNestedManyWithoutOrganizationInput
+  contactConsents?: Prisma.ContactConsentUncheckedCreateNestedManyWithoutOrganizationInput
+  messagingUsageEvents?: Prisma.MessagingUsageEventUncheckedCreateNestedManyWithoutOrganizationInput
+  messageJobs?: Prisma.MessageJobUncheckedCreateNestedManyWithoutOrganizationInput
   googleAdsConnection?: Prisma.GoogleAdsConnectionUncheckedCreateNestedOneWithoutOrganizationInput
   wabas?: Prisma.WabaUncheckedCreateNestedManyWithoutOrganizationInput
   onboarding?: Prisma.OnboardingUncheckedCreateNestedOneWithoutOrganizationInput
@@ -6590,6 +8185,7 @@ export type OrganizationUncheckedCreateWithoutAutomationExecutionsInput = {
   invoices?: Prisma.InvoiceUncheckedCreateNestedManyWithoutOrganizationInput
   contacts?: Prisma.ContactUncheckedCreateNestedManyWithoutOrganizationInput
   conversations?: Prisma.ConversationUncheckedCreateNestedManyWithoutOrganizationInput
+  conversationAssignments?: Prisma.ConversationAssignmentUncheckedCreateNestedManyWithoutOrganizationInput
   campaigns?: Prisma.CampaignUncheckedCreateNestedManyWithoutOrganizationInput
   templates?: Prisma.TemplateUncheckedCreateNestedManyWithoutOrganizationInput
   workflows?: Prisma.WorkflowUncheckedCreateNestedManyWithoutOrganizationInput
@@ -6668,6 +8264,9 @@ export type OrganizationUpdateWithoutAutomationExecutionsInput = {
   memberships?: Prisma.MembershipUpdateManyWithoutOrganizationNestedInput
   oauthStates?: Prisma.OAuthStateUpdateManyWithoutOrganizationNestedInput
   metaConnections?: Prisma.MetaConnectionUpdateManyWithoutOrganizationNestedInput
+  contactConsents?: Prisma.ContactConsentUpdateManyWithoutOrganizationNestedInput
+  messagingUsageEvents?: Prisma.MessagingUsageEventUpdateManyWithoutOrganizationNestedInput
+  messageJobs?: Prisma.MessageJobUpdateManyWithoutOrganizationNestedInput
   googleAdsConnection?: Prisma.GoogleAdsConnectionUpdateOneWithoutOrganizationNestedInput
   wabas?: Prisma.WabaUpdateManyWithoutOrganizationNestedInput
   onboarding?: Prisma.OnboardingUpdateOneWithoutOrganizationNestedInput
@@ -6676,6 +8275,7 @@ export type OrganizationUpdateWithoutAutomationExecutionsInput = {
   invoices?: Prisma.InvoiceUpdateManyWithoutOrganizationNestedInput
   contacts?: Prisma.ContactUpdateManyWithoutOrganizationNestedInput
   conversations?: Prisma.ConversationUpdateManyWithoutOrganizationNestedInput
+  conversationAssignments?: Prisma.ConversationAssignmentUpdateManyWithoutOrganizationNestedInput
   campaigns?: Prisma.CampaignUpdateManyWithoutOrganizationNestedInput
   templates?: Prisma.TemplateUpdateManyWithoutOrganizationNestedInput
   workflows?: Prisma.WorkflowUpdateManyWithoutOrganizationNestedInput
@@ -6738,6 +8338,9 @@ export type OrganizationUncheckedUpdateWithoutAutomationExecutionsInput = {
   memberships?: Prisma.MembershipUncheckedUpdateManyWithoutOrganizationNestedInput
   oauthStates?: Prisma.OAuthStateUncheckedUpdateManyWithoutOrganizationNestedInput
   metaConnections?: Prisma.MetaConnectionUncheckedUpdateManyWithoutOrganizationNestedInput
+  contactConsents?: Prisma.ContactConsentUncheckedUpdateManyWithoutOrganizationNestedInput
+  messagingUsageEvents?: Prisma.MessagingUsageEventUncheckedUpdateManyWithoutOrganizationNestedInput
+  messageJobs?: Prisma.MessageJobUncheckedUpdateManyWithoutOrganizationNestedInput
   googleAdsConnection?: Prisma.GoogleAdsConnectionUncheckedUpdateOneWithoutOrganizationNestedInput
   wabas?: Prisma.WabaUncheckedUpdateManyWithoutOrganizationNestedInput
   onboarding?: Prisma.OnboardingUncheckedUpdateOneWithoutOrganizationNestedInput
@@ -6746,6 +8349,7 @@ export type OrganizationUncheckedUpdateWithoutAutomationExecutionsInput = {
   invoices?: Prisma.InvoiceUncheckedUpdateManyWithoutOrganizationNestedInput
   contacts?: Prisma.ContactUncheckedUpdateManyWithoutOrganizationNestedInput
   conversations?: Prisma.ConversationUncheckedUpdateManyWithoutOrganizationNestedInput
+  conversationAssignments?: Prisma.ConversationAssignmentUncheckedUpdateManyWithoutOrganizationNestedInput
   campaigns?: Prisma.CampaignUncheckedUpdateManyWithoutOrganizationNestedInput
   templates?: Prisma.TemplateUncheckedUpdateManyWithoutOrganizationNestedInput
   workflows?: Prisma.WorkflowUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -6808,6 +8412,9 @@ export type OrganizationCreateWithoutFormsInput = {
   memberships?: Prisma.MembershipCreateNestedManyWithoutOrganizationInput
   oauthStates?: Prisma.OAuthStateCreateNestedManyWithoutOrganizationInput
   metaConnections?: Prisma.MetaConnectionCreateNestedManyWithoutOrganizationInput
+  contactConsents?: Prisma.ContactConsentCreateNestedManyWithoutOrganizationInput
+  messagingUsageEvents?: Prisma.MessagingUsageEventCreateNestedManyWithoutOrganizationInput
+  messageJobs?: Prisma.MessageJobCreateNestedManyWithoutOrganizationInput
   googleAdsConnection?: Prisma.GoogleAdsConnectionCreateNestedOneWithoutOrganizationInput
   wabas?: Prisma.WabaCreateNestedManyWithoutOrganizationInput
   onboarding?: Prisma.OnboardingCreateNestedOneWithoutOrganizationInput
@@ -6816,6 +8423,7 @@ export type OrganizationCreateWithoutFormsInput = {
   invoices?: Prisma.InvoiceCreateNestedManyWithoutOrganizationInput
   contacts?: Prisma.ContactCreateNestedManyWithoutOrganizationInput
   conversations?: Prisma.ConversationCreateNestedManyWithoutOrganizationInput
+  conversationAssignments?: Prisma.ConversationAssignmentCreateNestedManyWithoutOrganizationInput
   campaigns?: Prisma.CampaignCreateNestedManyWithoutOrganizationInput
   templates?: Prisma.TemplateCreateNestedManyWithoutOrganizationInput
   workflows?: Prisma.WorkflowCreateNestedManyWithoutOrganizationInput
@@ -6878,6 +8486,9 @@ export type OrganizationUncheckedCreateWithoutFormsInput = {
   memberships?: Prisma.MembershipUncheckedCreateNestedManyWithoutOrganizationInput
   oauthStates?: Prisma.OAuthStateUncheckedCreateNestedManyWithoutOrganizationInput
   metaConnections?: Prisma.MetaConnectionUncheckedCreateNestedManyWithoutOrganizationInput
+  contactConsents?: Prisma.ContactConsentUncheckedCreateNestedManyWithoutOrganizationInput
+  messagingUsageEvents?: Prisma.MessagingUsageEventUncheckedCreateNestedManyWithoutOrganizationInput
+  messageJobs?: Prisma.MessageJobUncheckedCreateNestedManyWithoutOrganizationInput
   googleAdsConnection?: Prisma.GoogleAdsConnectionUncheckedCreateNestedOneWithoutOrganizationInput
   wabas?: Prisma.WabaUncheckedCreateNestedManyWithoutOrganizationInput
   onboarding?: Prisma.OnboardingUncheckedCreateNestedOneWithoutOrganizationInput
@@ -6886,6 +8497,7 @@ export type OrganizationUncheckedCreateWithoutFormsInput = {
   invoices?: Prisma.InvoiceUncheckedCreateNestedManyWithoutOrganizationInput
   contacts?: Prisma.ContactUncheckedCreateNestedManyWithoutOrganizationInput
   conversations?: Prisma.ConversationUncheckedCreateNestedManyWithoutOrganizationInput
+  conversationAssignments?: Prisma.ConversationAssignmentUncheckedCreateNestedManyWithoutOrganizationInput
   campaigns?: Prisma.CampaignUncheckedCreateNestedManyWithoutOrganizationInput
   templates?: Prisma.TemplateUncheckedCreateNestedManyWithoutOrganizationInput
   workflows?: Prisma.WorkflowUncheckedCreateNestedManyWithoutOrganizationInput
@@ -6964,6 +8576,9 @@ export type OrganizationUpdateWithoutFormsInput = {
   memberships?: Prisma.MembershipUpdateManyWithoutOrganizationNestedInput
   oauthStates?: Prisma.OAuthStateUpdateManyWithoutOrganizationNestedInput
   metaConnections?: Prisma.MetaConnectionUpdateManyWithoutOrganizationNestedInput
+  contactConsents?: Prisma.ContactConsentUpdateManyWithoutOrganizationNestedInput
+  messagingUsageEvents?: Prisma.MessagingUsageEventUpdateManyWithoutOrganizationNestedInput
+  messageJobs?: Prisma.MessageJobUpdateManyWithoutOrganizationNestedInput
   googleAdsConnection?: Prisma.GoogleAdsConnectionUpdateOneWithoutOrganizationNestedInput
   wabas?: Prisma.WabaUpdateManyWithoutOrganizationNestedInput
   onboarding?: Prisma.OnboardingUpdateOneWithoutOrganizationNestedInput
@@ -6972,6 +8587,7 @@ export type OrganizationUpdateWithoutFormsInput = {
   invoices?: Prisma.InvoiceUpdateManyWithoutOrganizationNestedInput
   contacts?: Prisma.ContactUpdateManyWithoutOrganizationNestedInput
   conversations?: Prisma.ConversationUpdateManyWithoutOrganizationNestedInput
+  conversationAssignments?: Prisma.ConversationAssignmentUpdateManyWithoutOrganizationNestedInput
   campaigns?: Prisma.CampaignUpdateManyWithoutOrganizationNestedInput
   templates?: Prisma.TemplateUpdateManyWithoutOrganizationNestedInput
   workflows?: Prisma.WorkflowUpdateManyWithoutOrganizationNestedInput
@@ -7034,6 +8650,9 @@ export type OrganizationUncheckedUpdateWithoutFormsInput = {
   memberships?: Prisma.MembershipUncheckedUpdateManyWithoutOrganizationNestedInput
   oauthStates?: Prisma.OAuthStateUncheckedUpdateManyWithoutOrganizationNestedInput
   metaConnections?: Prisma.MetaConnectionUncheckedUpdateManyWithoutOrganizationNestedInput
+  contactConsents?: Prisma.ContactConsentUncheckedUpdateManyWithoutOrganizationNestedInput
+  messagingUsageEvents?: Prisma.MessagingUsageEventUncheckedUpdateManyWithoutOrganizationNestedInput
+  messageJobs?: Prisma.MessageJobUncheckedUpdateManyWithoutOrganizationNestedInput
   googleAdsConnection?: Prisma.GoogleAdsConnectionUncheckedUpdateOneWithoutOrganizationNestedInput
   wabas?: Prisma.WabaUncheckedUpdateManyWithoutOrganizationNestedInput
   onboarding?: Prisma.OnboardingUncheckedUpdateOneWithoutOrganizationNestedInput
@@ -7042,6 +8661,7 @@ export type OrganizationUncheckedUpdateWithoutFormsInput = {
   invoices?: Prisma.InvoiceUncheckedUpdateManyWithoutOrganizationNestedInput
   contacts?: Prisma.ContactUncheckedUpdateManyWithoutOrganizationNestedInput
   conversations?: Prisma.ConversationUncheckedUpdateManyWithoutOrganizationNestedInput
+  conversationAssignments?: Prisma.ConversationAssignmentUncheckedUpdateManyWithoutOrganizationNestedInput
   campaigns?: Prisma.CampaignUncheckedUpdateManyWithoutOrganizationNestedInput
   templates?: Prisma.TemplateUncheckedUpdateManyWithoutOrganizationNestedInput
   workflows?: Prisma.WorkflowUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -7104,6 +8724,9 @@ export type OrganizationCreateWithoutNotificationsInput = {
   memberships?: Prisma.MembershipCreateNestedManyWithoutOrganizationInput
   oauthStates?: Prisma.OAuthStateCreateNestedManyWithoutOrganizationInput
   metaConnections?: Prisma.MetaConnectionCreateNestedManyWithoutOrganizationInput
+  contactConsents?: Prisma.ContactConsentCreateNestedManyWithoutOrganizationInput
+  messagingUsageEvents?: Prisma.MessagingUsageEventCreateNestedManyWithoutOrganizationInput
+  messageJobs?: Prisma.MessageJobCreateNestedManyWithoutOrganizationInput
   googleAdsConnection?: Prisma.GoogleAdsConnectionCreateNestedOneWithoutOrganizationInput
   wabas?: Prisma.WabaCreateNestedManyWithoutOrganizationInput
   onboarding?: Prisma.OnboardingCreateNestedOneWithoutOrganizationInput
@@ -7112,6 +8735,7 @@ export type OrganizationCreateWithoutNotificationsInput = {
   invoices?: Prisma.InvoiceCreateNestedManyWithoutOrganizationInput
   contacts?: Prisma.ContactCreateNestedManyWithoutOrganizationInput
   conversations?: Prisma.ConversationCreateNestedManyWithoutOrganizationInput
+  conversationAssignments?: Prisma.ConversationAssignmentCreateNestedManyWithoutOrganizationInput
   campaigns?: Prisma.CampaignCreateNestedManyWithoutOrganizationInput
   templates?: Prisma.TemplateCreateNestedManyWithoutOrganizationInput
   workflows?: Prisma.WorkflowCreateNestedManyWithoutOrganizationInput
@@ -7174,6 +8798,9 @@ export type OrganizationUncheckedCreateWithoutNotificationsInput = {
   memberships?: Prisma.MembershipUncheckedCreateNestedManyWithoutOrganizationInput
   oauthStates?: Prisma.OAuthStateUncheckedCreateNestedManyWithoutOrganizationInput
   metaConnections?: Prisma.MetaConnectionUncheckedCreateNestedManyWithoutOrganizationInput
+  contactConsents?: Prisma.ContactConsentUncheckedCreateNestedManyWithoutOrganizationInput
+  messagingUsageEvents?: Prisma.MessagingUsageEventUncheckedCreateNestedManyWithoutOrganizationInput
+  messageJobs?: Prisma.MessageJobUncheckedCreateNestedManyWithoutOrganizationInput
   googleAdsConnection?: Prisma.GoogleAdsConnectionUncheckedCreateNestedOneWithoutOrganizationInput
   wabas?: Prisma.WabaUncheckedCreateNestedManyWithoutOrganizationInput
   onboarding?: Prisma.OnboardingUncheckedCreateNestedOneWithoutOrganizationInput
@@ -7182,6 +8809,7 @@ export type OrganizationUncheckedCreateWithoutNotificationsInput = {
   invoices?: Prisma.InvoiceUncheckedCreateNestedManyWithoutOrganizationInput
   contacts?: Prisma.ContactUncheckedCreateNestedManyWithoutOrganizationInput
   conversations?: Prisma.ConversationUncheckedCreateNestedManyWithoutOrganizationInput
+  conversationAssignments?: Prisma.ConversationAssignmentUncheckedCreateNestedManyWithoutOrganizationInput
   campaigns?: Prisma.CampaignUncheckedCreateNestedManyWithoutOrganizationInput
   templates?: Prisma.TemplateUncheckedCreateNestedManyWithoutOrganizationInput
   workflows?: Prisma.WorkflowUncheckedCreateNestedManyWithoutOrganizationInput
@@ -7260,6 +8888,9 @@ export type OrganizationUpdateWithoutNotificationsInput = {
   memberships?: Prisma.MembershipUpdateManyWithoutOrganizationNestedInput
   oauthStates?: Prisma.OAuthStateUpdateManyWithoutOrganizationNestedInput
   metaConnections?: Prisma.MetaConnectionUpdateManyWithoutOrganizationNestedInput
+  contactConsents?: Prisma.ContactConsentUpdateManyWithoutOrganizationNestedInput
+  messagingUsageEvents?: Prisma.MessagingUsageEventUpdateManyWithoutOrganizationNestedInput
+  messageJobs?: Prisma.MessageJobUpdateManyWithoutOrganizationNestedInput
   googleAdsConnection?: Prisma.GoogleAdsConnectionUpdateOneWithoutOrganizationNestedInput
   wabas?: Prisma.WabaUpdateManyWithoutOrganizationNestedInput
   onboarding?: Prisma.OnboardingUpdateOneWithoutOrganizationNestedInput
@@ -7268,6 +8899,7 @@ export type OrganizationUpdateWithoutNotificationsInput = {
   invoices?: Prisma.InvoiceUpdateManyWithoutOrganizationNestedInput
   contacts?: Prisma.ContactUpdateManyWithoutOrganizationNestedInput
   conversations?: Prisma.ConversationUpdateManyWithoutOrganizationNestedInput
+  conversationAssignments?: Prisma.ConversationAssignmentUpdateManyWithoutOrganizationNestedInput
   campaigns?: Prisma.CampaignUpdateManyWithoutOrganizationNestedInput
   templates?: Prisma.TemplateUpdateManyWithoutOrganizationNestedInput
   workflows?: Prisma.WorkflowUpdateManyWithoutOrganizationNestedInput
@@ -7330,6 +8962,9 @@ export type OrganizationUncheckedUpdateWithoutNotificationsInput = {
   memberships?: Prisma.MembershipUncheckedUpdateManyWithoutOrganizationNestedInput
   oauthStates?: Prisma.OAuthStateUncheckedUpdateManyWithoutOrganizationNestedInput
   metaConnections?: Prisma.MetaConnectionUncheckedUpdateManyWithoutOrganizationNestedInput
+  contactConsents?: Prisma.ContactConsentUncheckedUpdateManyWithoutOrganizationNestedInput
+  messagingUsageEvents?: Prisma.MessagingUsageEventUncheckedUpdateManyWithoutOrganizationNestedInput
+  messageJobs?: Prisma.MessageJobUncheckedUpdateManyWithoutOrganizationNestedInput
   googleAdsConnection?: Prisma.GoogleAdsConnectionUncheckedUpdateOneWithoutOrganizationNestedInput
   wabas?: Prisma.WabaUncheckedUpdateManyWithoutOrganizationNestedInput
   onboarding?: Prisma.OnboardingUncheckedUpdateOneWithoutOrganizationNestedInput
@@ -7338,6 +8973,7 @@ export type OrganizationUncheckedUpdateWithoutNotificationsInput = {
   invoices?: Prisma.InvoiceUncheckedUpdateManyWithoutOrganizationNestedInput
   contacts?: Prisma.ContactUncheckedUpdateManyWithoutOrganizationNestedInput
   conversations?: Prisma.ConversationUncheckedUpdateManyWithoutOrganizationNestedInput
+  conversationAssignments?: Prisma.ConversationAssignmentUncheckedUpdateManyWithoutOrganizationNestedInput
   campaigns?: Prisma.CampaignUncheckedUpdateManyWithoutOrganizationNestedInput
   templates?: Prisma.TemplateUncheckedUpdateManyWithoutOrganizationNestedInput
   workflows?: Prisma.WorkflowUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -7400,6 +9036,9 @@ export type OrganizationCreateWithoutAuditLogsInput = {
   memberships?: Prisma.MembershipCreateNestedManyWithoutOrganizationInput
   oauthStates?: Prisma.OAuthStateCreateNestedManyWithoutOrganizationInput
   metaConnections?: Prisma.MetaConnectionCreateNestedManyWithoutOrganizationInput
+  contactConsents?: Prisma.ContactConsentCreateNestedManyWithoutOrganizationInput
+  messagingUsageEvents?: Prisma.MessagingUsageEventCreateNestedManyWithoutOrganizationInput
+  messageJobs?: Prisma.MessageJobCreateNestedManyWithoutOrganizationInput
   googleAdsConnection?: Prisma.GoogleAdsConnectionCreateNestedOneWithoutOrganizationInput
   wabas?: Prisma.WabaCreateNestedManyWithoutOrganizationInput
   onboarding?: Prisma.OnboardingCreateNestedOneWithoutOrganizationInput
@@ -7408,6 +9047,7 @@ export type OrganizationCreateWithoutAuditLogsInput = {
   invoices?: Prisma.InvoiceCreateNestedManyWithoutOrganizationInput
   contacts?: Prisma.ContactCreateNestedManyWithoutOrganizationInput
   conversations?: Prisma.ConversationCreateNestedManyWithoutOrganizationInput
+  conversationAssignments?: Prisma.ConversationAssignmentCreateNestedManyWithoutOrganizationInput
   campaigns?: Prisma.CampaignCreateNestedManyWithoutOrganizationInput
   templates?: Prisma.TemplateCreateNestedManyWithoutOrganizationInput
   workflows?: Prisma.WorkflowCreateNestedManyWithoutOrganizationInput
@@ -7470,6 +9110,9 @@ export type OrganizationUncheckedCreateWithoutAuditLogsInput = {
   memberships?: Prisma.MembershipUncheckedCreateNestedManyWithoutOrganizationInput
   oauthStates?: Prisma.OAuthStateUncheckedCreateNestedManyWithoutOrganizationInput
   metaConnections?: Prisma.MetaConnectionUncheckedCreateNestedManyWithoutOrganizationInput
+  contactConsents?: Prisma.ContactConsentUncheckedCreateNestedManyWithoutOrganizationInput
+  messagingUsageEvents?: Prisma.MessagingUsageEventUncheckedCreateNestedManyWithoutOrganizationInput
+  messageJobs?: Prisma.MessageJobUncheckedCreateNestedManyWithoutOrganizationInput
   googleAdsConnection?: Prisma.GoogleAdsConnectionUncheckedCreateNestedOneWithoutOrganizationInput
   wabas?: Prisma.WabaUncheckedCreateNestedManyWithoutOrganizationInput
   onboarding?: Prisma.OnboardingUncheckedCreateNestedOneWithoutOrganizationInput
@@ -7478,6 +9121,7 @@ export type OrganizationUncheckedCreateWithoutAuditLogsInput = {
   invoices?: Prisma.InvoiceUncheckedCreateNestedManyWithoutOrganizationInput
   contacts?: Prisma.ContactUncheckedCreateNestedManyWithoutOrganizationInput
   conversations?: Prisma.ConversationUncheckedCreateNestedManyWithoutOrganizationInput
+  conversationAssignments?: Prisma.ConversationAssignmentUncheckedCreateNestedManyWithoutOrganizationInput
   campaigns?: Prisma.CampaignUncheckedCreateNestedManyWithoutOrganizationInput
   templates?: Prisma.TemplateUncheckedCreateNestedManyWithoutOrganizationInput
   workflows?: Prisma.WorkflowUncheckedCreateNestedManyWithoutOrganizationInput
@@ -7556,6 +9200,9 @@ export type OrganizationUpdateWithoutAuditLogsInput = {
   memberships?: Prisma.MembershipUpdateManyWithoutOrganizationNestedInput
   oauthStates?: Prisma.OAuthStateUpdateManyWithoutOrganizationNestedInput
   metaConnections?: Prisma.MetaConnectionUpdateManyWithoutOrganizationNestedInput
+  contactConsents?: Prisma.ContactConsentUpdateManyWithoutOrganizationNestedInput
+  messagingUsageEvents?: Prisma.MessagingUsageEventUpdateManyWithoutOrganizationNestedInput
+  messageJobs?: Prisma.MessageJobUpdateManyWithoutOrganizationNestedInput
   googleAdsConnection?: Prisma.GoogleAdsConnectionUpdateOneWithoutOrganizationNestedInput
   wabas?: Prisma.WabaUpdateManyWithoutOrganizationNestedInput
   onboarding?: Prisma.OnboardingUpdateOneWithoutOrganizationNestedInput
@@ -7564,6 +9211,7 @@ export type OrganizationUpdateWithoutAuditLogsInput = {
   invoices?: Prisma.InvoiceUpdateManyWithoutOrganizationNestedInput
   contacts?: Prisma.ContactUpdateManyWithoutOrganizationNestedInput
   conversations?: Prisma.ConversationUpdateManyWithoutOrganizationNestedInput
+  conversationAssignments?: Prisma.ConversationAssignmentUpdateManyWithoutOrganizationNestedInput
   campaigns?: Prisma.CampaignUpdateManyWithoutOrganizationNestedInput
   templates?: Prisma.TemplateUpdateManyWithoutOrganizationNestedInput
   workflows?: Prisma.WorkflowUpdateManyWithoutOrganizationNestedInput
@@ -7626,6 +9274,9 @@ export type OrganizationUncheckedUpdateWithoutAuditLogsInput = {
   memberships?: Prisma.MembershipUncheckedUpdateManyWithoutOrganizationNestedInput
   oauthStates?: Prisma.OAuthStateUncheckedUpdateManyWithoutOrganizationNestedInput
   metaConnections?: Prisma.MetaConnectionUncheckedUpdateManyWithoutOrganizationNestedInput
+  contactConsents?: Prisma.ContactConsentUncheckedUpdateManyWithoutOrganizationNestedInput
+  messagingUsageEvents?: Prisma.MessagingUsageEventUncheckedUpdateManyWithoutOrganizationNestedInput
+  messageJobs?: Prisma.MessageJobUncheckedUpdateManyWithoutOrganizationNestedInput
   googleAdsConnection?: Prisma.GoogleAdsConnectionUncheckedUpdateOneWithoutOrganizationNestedInput
   wabas?: Prisma.WabaUncheckedUpdateManyWithoutOrganizationNestedInput
   onboarding?: Prisma.OnboardingUncheckedUpdateOneWithoutOrganizationNestedInput
@@ -7634,6 +9285,7 @@ export type OrganizationUncheckedUpdateWithoutAuditLogsInput = {
   invoices?: Prisma.InvoiceUncheckedUpdateManyWithoutOrganizationNestedInput
   contacts?: Prisma.ContactUncheckedUpdateManyWithoutOrganizationNestedInput
   conversations?: Prisma.ConversationUncheckedUpdateManyWithoutOrganizationNestedInput
+  conversationAssignments?: Prisma.ConversationAssignmentUncheckedUpdateManyWithoutOrganizationNestedInput
   campaigns?: Prisma.CampaignUncheckedUpdateManyWithoutOrganizationNestedInput
   templates?: Prisma.TemplateUncheckedUpdateManyWithoutOrganizationNestedInput
   workflows?: Prisma.WorkflowUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -7696,6 +9348,9 @@ export type OrganizationCreateWithoutSupportTicketsInput = {
   memberships?: Prisma.MembershipCreateNestedManyWithoutOrganizationInput
   oauthStates?: Prisma.OAuthStateCreateNestedManyWithoutOrganizationInput
   metaConnections?: Prisma.MetaConnectionCreateNestedManyWithoutOrganizationInput
+  contactConsents?: Prisma.ContactConsentCreateNestedManyWithoutOrganizationInput
+  messagingUsageEvents?: Prisma.MessagingUsageEventCreateNestedManyWithoutOrganizationInput
+  messageJobs?: Prisma.MessageJobCreateNestedManyWithoutOrganizationInput
   googleAdsConnection?: Prisma.GoogleAdsConnectionCreateNestedOneWithoutOrganizationInput
   wabas?: Prisma.WabaCreateNestedManyWithoutOrganizationInput
   onboarding?: Prisma.OnboardingCreateNestedOneWithoutOrganizationInput
@@ -7704,6 +9359,7 @@ export type OrganizationCreateWithoutSupportTicketsInput = {
   invoices?: Prisma.InvoiceCreateNestedManyWithoutOrganizationInput
   contacts?: Prisma.ContactCreateNestedManyWithoutOrganizationInput
   conversations?: Prisma.ConversationCreateNestedManyWithoutOrganizationInput
+  conversationAssignments?: Prisma.ConversationAssignmentCreateNestedManyWithoutOrganizationInput
   campaigns?: Prisma.CampaignCreateNestedManyWithoutOrganizationInput
   templates?: Prisma.TemplateCreateNestedManyWithoutOrganizationInput
   workflows?: Prisma.WorkflowCreateNestedManyWithoutOrganizationInput
@@ -7766,6 +9422,9 @@ export type OrganizationUncheckedCreateWithoutSupportTicketsInput = {
   memberships?: Prisma.MembershipUncheckedCreateNestedManyWithoutOrganizationInput
   oauthStates?: Prisma.OAuthStateUncheckedCreateNestedManyWithoutOrganizationInput
   metaConnections?: Prisma.MetaConnectionUncheckedCreateNestedManyWithoutOrganizationInput
+  contactConsents?: Prisma.ContactConsentUncheckedCreateNestedManyWithoutOrganizationInput
+  messagingUsageEvents?: Prisma.MessagingUsageEventUncheckedCreateNestedManyWithoutOrganizationInput
+  messageJobs?: Prisma.MessageJobUncheckedCreateNestedManyWithoutOrganizationInput
   googleAdsConnection?: Prisma.GoogleAdsConnectionUncheckedCreateNestedOneWithoutOrganizationInput
   wabas?: Prisma.WabaUncheckedCreateNestedManyWithoutOrganizationInput
   onboarding?: Prisma.OnboardingUncheckedCreateNestedOneWithoutOrganizationInput
@@ -7774,6 +9433,7 @@ export type OrganizationUncheckedCreateWithoutSupportTicketsInput = {
   invoices?: Prisma.InvoiceUncheckedCreateNestedManyWithoutOrganizationInput
   contacts?: Prisma.ContactUncheckedCreateNestedManyWithoutOrganizationInput
   conversations?: Prisma.ConversationUncheckedCreateNestedManyWithoutOrganizationInput
+  conversationAssignments?: Prisma.ConversationAssignmentUncheckedCreateNestedManyWithoutOrganizationInput
   campaigns?: Prisma.CampaignUncheckedCreateNestedManyWithoutOrganizationInput
   templates?: Prisma.TemplateUncheckedCreateNestedManyWithoutOrganizationInput
   workflows?: Prisma.WorkflowUncheckedCreateNestedManyWithoutOrganizationInput
@@ -7852,6 +9512,9 @@ export type OrganizationUpdateWithoutSupportTicketsInput = {
   memberships?: Prisma.MembershipUpdateManyWithoutOrganizationNestedInput
   oauthStates?: Prisma.OAuthStateUpdateManyWithoutOrganizationNestedInput
   metaConnections?: Prisma.MetaConnectionUpdateManyWithoutOrganizationNestedInput
+  contactConsents?: Prisma.ContactConsentUpdateManyWithoutOrganizationNestedInput
+  messagingUsageEvents?: Prisma.MessagingUsageEventUpdateManyWithoutOrganizationNestedInput
+  messageJobs?: Prisma.MessageJobUpdateManyWithoutOrganizationNestedInput
   googleAdsConnection?: Prisma.GoogleAdsConnectionUpdateOneWithoutOrganizationNestedInput
   wabas?: Prisma.WabaUpdateManyWithoutOrganizationNestedInput
   onboarding?: Prisma.OnboardingUpdateOneWithoutOrganizationNestedInput
@@ -7860,6 +9523,7 @@ export type OrganizationUpdateWithoutSupportTicketsInput = {
   invoices?: Prisma.InvoiceUpdateManyWithoutOrganizationNestedInput
   contacts?: Prisma.ContactUpdateManyWithoutOrganizationNestedInput
   conversations?: Prisma.ConversationUpdateManyWithoutOrganizationNestedInput
+  conversationAssignments?: Prisma.ConversationAssignmentUpdateManyWithoutOrganizationNestedInput
   campaigns?: Prisma.CampaignUpdateManyWithoutOrganizationNestedInput
   templates?: Prisma.TemplateUpdateManyWithoutOrganizationNestedInput
   workflows?: Prisma.WorkflowUpdateManyWithoutOrganizationNestedInput
@@ -7922,6 +9586,9 @@ export type OrganizationUncheckedUpdateWithoutSupportTicketsInput = {
   memberships?: Prisma.MembershipUncheckedUpdateManyWithoutOrganizationNestedInput
   oauthStates?: Prisma.OAuthStateUncheckedUpdateManyWithoutOrganizationNestedInput
   metaConnections?: Prisma.MetaConnectionUncheckedUpdateManyWithoutOrganizationNestedInput
+  contactConsents?: Prisma.ContactConsentUncheckedUpdateManyWithoutOrganizationNestedInput
+  messagingUsageEvents?: Prisma.MessagingUsageEventUncheckedUpdateManyWithoutOrganizationNestedInput
+  messageJobs?: Prisma.MessageJobUncheckedUpdateManyWithoutOrganizationNestedInput
   googleAdsConnection?: Prisma.GoogleAdsConnectionUncheckedUpdateOneWithoutOrganizationNestedInput
   wabas?: Prisma.WabaUncheckedUpdateManyWithoutOrganizationNestedInput
   onboarding?: Prisma.OnboardingUncheckedUpdateOneWithoutOrganizationNestedInput
@@ -7930,6 +9597,7 @@ export type OrganizationUncheckedUpdateWithoutSupportTicketsInput = {
   invoices?: Prisma.InvoiceUncheckedUpdateManyWithoutOrganizationNestedInput
   contacts?: Prisma.ContactUncheckedUpdateManyWithoutOrganizationNestedInput
   conversations?: Prisma.ConversationUncheckedUpdateManyWithoutOrganizationNestedInput
+  conversationAssignments?: Prisma.ConversationAssignmentUncheckedUpdateManyWithoutOrganizationNestedInput
   campaigns?: Prisma.CampaignUncheckedUpdateManyWithoutOrganizationNestedInput
   templates?: Prisma.TemplateUncheckedUpdateManyWithoutOrganizationNestedInput
   workflows?: Prisma.WorkflowUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -7992,6 +9660,9 @@ export type OrganizationCreateWithoutQuickRepliesInput = {
   memberships?: Prisma.MembershipCreateNestedManyWithoutOrganizationInput
   oauthStates?: Prisma.OAuthStateCreateNestedManyWithoutOrganizationInput
   metaConnections?: Prisma.MetaConnectionCreateNestedManyWithoutOrganizationInput
+  contactConsents?: Prisma.ContactConsentCreateNestedManyWithoutOrganizationInput
+  messagingUsageEvents?: Prisma.MessagingUsageEventCreateNestedManyWithoutOrganizationInput
+  messageJobs?: Prisma.MessageJobCreateNestedManyWithoutOrganizationInput
   googleAdsConnection?: Prisma.GoogleAdsConnectionCreateNestedOneWithoutOrganizationInput
   wabas?: Prisma.WabaCreateNestedManyWithoutOrganizationInput
   onboarding?: Prisma.OnboardingCreateNestedOneWithoutOrganizationInput
@@ -8000,6 +9671,7 @@ export type OrganizationCreateWithoutQuickRepliesInput = {
   invoices?: Prisma.InvoiceCreateNestedManyWithoutOrganizationInput
   contacts?: Prisma.ContactCreateNestedManyWithoutOrganizationInput
   conversations?: Prisma.ConversationCreateNestedManyWithoutOrganizationInput
+  conversationAssignments?: Prisma.ConversationAssignmentCreateNestedManyWithoutOrganizationInput
   campaigns?: Prisma.CampaignCreateNestedManyWithoutOrganizationInput
   templates?: Prisma.TemplateCreateNestedManyWithoutOrganizationInput
   workflows?: Prisma.WorkflowCreateNestedManyWithoutOrganizationInput
@@ -8062,6 +9734,9 @@ export type OrganizationUncheckedCreateWithoutQuickRepliesInput = {
   memberships?: Prisma.MembershipUncheckedCreateNestedManyWithoutOrganizationInput
   oauthStates?: Prisma.OAuthStateUncheckedCreateNestedManyWithoutOrganizationInput
   metaConnections?: Prisma.MetaConnectionUncheckedCreateNestedManyWithoutOrganizationInput
+  contactConsents?: Prisma.ContactConsentUncheckedCreateNestedManyWithoutOrganizationInput
+  messagingUsageEvents?: Prisma.MessagingUsageEventUncheckedCreateNestedManyWithoutOrganizationInput
+  messageJobs?: Prisma.MessageJobUncheckedCreateNestedManyWithoutOrganizationInput
   googleAdsConnection?: Prisma.GoogleAdsConnectionUncheckedCreateNestedOneWithoutOrganizationInput
   wabas?: Prisma.WabaUncheckedCreateNestedManyWithoutOrganizationInput
   onboarding?: Prisma.OnboardingUncheckedCreateNestedOneWithoutOrganizationInput
@@ -8070,6 +9745,7 @@ export type OrganizationUncheckedCreateWithoutQuickRepliesInput = {
   invoices?: Prisma.InvoiceUncheckedCreateNestedManyWithoutOrganizationInput
   contacts?: Prisma.ContactUncheckedCreateNestedManyWithoutOrganizationInput
   conversations?: Prisma.ConversationUncheckedCreateNestedManyWithoutOrganizationInput
+  conversationAssignments?: Prisma.ConversationAssignmentUncheckedCreateNestedManyWithoutOrganizationInput
   campaigns?: Prisma.CampaignUncheckedCreateNestedManyWithoutOrganizationInput
   templates?: Prisma.TemplateUncheckedCreateNestedManyWithoutOrganizationInput
   workflows?: Prisma.WorkflowUncheckedCreateNestedManyWithoutOrganizationInput
@@ -8148,6 +9824,9 @@ export type OrganizationUpdateWithoutQuickRepliesInput = {
   memberships?: Prisma.MembershipUpdateManyWithoutOrganizationNestedInput
   oauthStates?: Prisma.OAuthStateUpdateManyWithoutOrganizationNestedInput
   metaConnections?: Prisma.MetaConnectionUpdateManyWithoutOrganizationNestedInput
+  contactConsents?: Prisma.ContactConsentUpdateManyWithoutOrganizationNestedInput
+  messagingUsageEvents?: Prisma.MessagingUsageEventUpdateManyWithoutOrganizationNestedInput
+  messageJobs?: Prisma.MessageJobUpdateManyWithoutOrganizationNestedInput
   googleAdsConnection?: Prisma.GoogleAdsConnectionUpdateOneWithoutOrganizationNestedInput
   wabas?: Prisma.WabaUpdateManyWithoutOrganizationNestedInput
   onboarding?: Prisma.OnboardingUpdateOneWithoutOrganizationNestedInput
@@ -8156,6 +9835,7 @@ export type OrganizationUpdateWithoutQuickRepliesInput = {
   invoices?: Prisma.InvoiceUpdateManyWithoutOrganizationNestedInput
   contacts?: Prisma.ContactUpdateManyWithoutOrganizationNestedInput
   conversations?: Prisma.ConversationUpdateManyWithoutOrganizationNestedInput
+  conversationAssignments?: Prisma.ConversationAssignmentUpdateManyWithoutOrganizationNestedInput
   campaigns?: Prisma.CampaignUpdateManyWithoutOrganizationNestedInput
   templates?: Prisma.TemplateUpdateManyWithoutOrganizationNestedInput
   workflows?: Prisma.WorkflowUpdateManyWithoutOrganizationNestedInput
@@ -8218,6 +9898,9 @@ export type OrganizationUncheckedUpdateWithoutQuickRepliesInput = {
   memberships?: Prisma.MembershipUncheckedUpdateManyWithoutOrganizationNestedInput
   oauthStates?: Prisma.OAuthStateUncheckedUpdateManyWithoutOrganizationNestedInput
   metaConnections?: Prisma.MetaConnectionUncheckedUpdateManyWithoutOrganizationNestedInput
+  contactConsents?: Prisma.ContactConsentUncheckedUpdateManyWithoutOrganizationNestedInput
+  messagingUsageEvents?: Prisma.MessagingUsageEventUncheckedUpdateManyWithoutOrganizationNestedInput
+  messageJobs?: Prisma.MessageJobUncheckedUpdateManyWithoutOrganizationNestedInput
   googleAdsConnection?: Prisma.GoogleAdsConnectionUncheckedUpdateOneWithoutOrganizationNestedInput
   wabas?: Prisma.WabaUncheckedUpdateManyWithoutOrganizationNestedInput
   onboarding?: Prisma.OnboardingUncheckedUpdateOneWithoutOrganizationNestedInput
@@ -8226,6 +9909,7 @@ export type OrganizationUncheckedUpdateWithoutQuickRepliesInput = {
   invoices?: Prisma.InvoiceUncheckedUpdateManyWithoutOrganizationNestedInput
   contacts?: Prisma.ContactUncheckedUpdateManyWithoutOrganizationNestedInput
   conversations?: Prisma.ConversationUncheckedUpdateManyWithoutOrganizationNestedInput
+  conversationAssignments?: Prisma.ConversationAssignmentUncheckedUpdateManyWithoutOrganizationNestedInput
   campaigns?: Prisma.CampaignUncheckedUpdateManyWithoutOrganizationNestedInput
   templates?: Prisma.TemplateUncheckedUpdateManyWithoutOrganizationNestedInput
   workflows?: Prisma.WorkflowUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -8288,6 +9972,9 @@ export type OrganizationCreateWithoutInboxSettingsInput = {
   memberships?: Prisma.MembershipCreateNestedManyWithoutOrganizationInput
   oauthStates?: Prisma.OAuthStateCreateNestedManyWithoutOrganizationInput
   metaConnections?: Prisma.MetaConnectionCreateNestedManyWithoutOrganizationInput
+  contactConsents?: Prisma.ContactConsentCreateNestedManyWithoutOrganizationInput
+  messagingUsageEvents?: Prisma.MessagingUsageEventCreateNestedManyWithoutOrganizationInput
+  messageJobs?: Prisma.MessageJobCreateNestedManyWithoutOrganizationInput
   googleAdsConnection?: Prisma.GoogleAdsConnectionCreateNestedOneWithoutOrganizationInput
   wabas?: Prisma.WabaCreateNestedManyWithoutOrganizationInput
   onboarding?: Prisma.OnboardingCreateNestedOneWithoutOrganizationInput
@@ -8296,6 +9983,7 @@ export type OrganizationCreateWithoutInboxSettingsInput = {
   invoices?: Prisma.InvoiceCreateNestedManyWithoutOrganizationInput
   contacts?: Prisma.ContactCreateNestedManyWithoutOrganizationInput
   conversations?: Prisma.ConversationCreateNestedManyWithoutOrganizationInput
+  conversationAssignments?: Prisma.ConversationAssignmentCreateNestedManyWithoutOrganizationInput
   campaigns?: Prisma.CampaignCreateNestedManyWithoutOrganizationInput
   templates?: Prisma.TemplateCreateNestedManyWithoutOrganizationInput
   workflows?: Prisma.WorkflowCreateNestedManyWithoutOrganizationInput
@@ -8358,6 +10046,9 @@ export type OrganizationUncheckedCreateWithoutInboxSettingsInput = {
   memberships?: Prisma.MembershipUncheckedCreateNestedManyWithoutOrganizationInput
   oauthStates?: Prisma.OAuthStateUncheckedCreateNestedManyWithoutOrganizationInput
   metaConnections?: Prisma.MetaConnectionUncheckedCreateNestedManyWithoutOrganizationInput
+  contactConsents?: Prisma.ContactConsentUncheckedCreateNestedManyWithoutOrganizationInput
+  messagingUsageEvents?: Prisma.MessagingUsageEventUncheckedCreateNestedManyWithoutOrganizationInput
+  messageJobs?: Prisma.MessageJobUncheckedCreateNestedManyWithoutOrganizationInput
   googleAdsConnection?: Prisma.GoogleAdsConnectionUncheckedCreateNestedOneWithoutOrganizationInput
   wabas?: Prisma.WabaUncheckedCreateNestedManyWithoutOrganizationInput
   onboarding?: Prisma.OnboardingUncheckedCreateNestedOneWithoutOrganizationInput
@@ -8366,6 +10057,7 @@ export type OrganizationUncheckedCreateWithoutInboxSettingsInput = {
   invoices?: Prisma.InvoiceUncheckedCreateNestedManyWithoutOrganizationInput
   contacts?: Prisma.ContactUncheckedCreateNestedManyWithoutOrganizationInput
   conversations?: Prisma.ConversationUncheckedCreateNestedManyWithoutOrganizationInput
+  conversationAssignments?: Prisma.ConversationAssignmentUncheckedCreateNestedManyWithoutOrganizationInput
   campaigns?: Prisma.CampaignUncheckedCreateNestedManyWithoutOrganizationInput
   templates?: Prisma.TemplateUncheckedCreateNestedManyWithoutOrganizationInput
   workflows?: Prisma.WorkflowUncheckedCreateNestedManyWithoutOrganizationInput
@@ -8444,6 +10136,9 @@ export type OrganizationUpdateWithoutInboxSettingsInput = {
   memberships?: Prisma.MembershipUpdateManyWithoutOrganizationNestedInput
   oauthStates?: Prisma.OAuthStateUpdateManyWithoutOrganizationNestedInput
   metaConnections?: Prisma.MetaConnectionUpdateManyWithoutOrganizationNestedInput
+  contactConsents?: Prisma.ContactConsentUpdateManyWithoutOrganizationNestedInput
+  messagingUsageEvents?: Prisma.MessagingUsageEventUpdateManyWithoutOrganizationNestedInput
+  messageJobs?: Prisma.MessageJobUpdateManyWithoutOrganizationNestedInput
   googleAdsConnection?: Prisma.GoogleAdsConnectionUpdateOneWithoutOrganizationNestedInput
   wabas?: Prisma.WabaUpdateManyWithoutOrganizationNestedInput
   onboarding?: Prisma.OnboardingUpdateOneWithoutOrganizationNestedInput
@@ -8452,6 +10147,7 @@ export type OrganizationUpdateWithoutInboxSettingsInput = {
   invoices?: Prisma.InvoiceUpdateManyWithoutOrganizationNestedInput
   contacts?: Prisma.ContactUpdateManyWithoutOrganizationNestedInput
   conversations?: Prisma.ConversationUpdateManyWithoutOrganizationNestedInput
+  conversationAssignments?: Prisma.ConversationAssignmentUpdateManyWithoutOrganizationNestedInput
   campaigns?: Prisma.CampaignUpdateManyWithoutOrganizationNestedInput
   templates?: Prisma.TemplateUpdateManyWithoutOrganizationNestedInput
   workflows?: Prisma.WorkflowUpdateManyWithoutOrganizationNestedInput
@@ -8514,6 +10210,9 @@ export type OrganizationUncheckedUpdateWithoutInboxSettingsInput = {
   memberships?: Prisma.MembershipUncheckedUpdateManyWithoutOrganizationNestedInput
   oauthStates?: Prisma.OAuthStateUncheckedUpdateManyWithoutOrganizationNestedInput
   metaConnections?: Prisma.MetaConnectionUncheckedUpdateManyWithoutOrganizationNestedInput
+  contactConsents?: Prisma.ContactConsentUncheckedUpdateManyWithoutOrganizationNestedInput
+  messagingUsageEvents?: Prisma.MessagingUsageEventUncheckedUpdateManyWithoutOrganizationNestedInput
+  messageJobs?: Prisma.MessageJobUncheckedUpdateManyWithoutOrganizationNestedInput
   googleAdsConnection?: Prisma.GoogleAdsConnectionUncheckedUpdateOneWithoutOrganizationNestedInput
   wabas?: Prisma.WabaUncheckedUpdateManyWithoutOrganizationNestedInput
   onboarding?: Prisma.OnboardingUncheckedUpdateOneWithoutOrganizationNestedInput
@@ -8522,6 +10221,7 @@ export type OrganizationUncheckedUpdateWithoutInboxSettingsInput = {
   invoices?: Prisma.InvoiceUncheckedUpdateManyWithoutOrganizationNestedInput
   contacts?: Prisma.ContactUncheckedUpdateManyWithoutOrganizationNestedInput
   conversations?: Prisma.ConversationUncheckedUpdateManyWithoutOrganizationNestedInput
+  conversationAssignments?: Prisma.ConversationAssignmentUncheckedUpdateManyWithoutOrganizationNestedInput
   campaigns?: Prisma.CampaignUncheckedUpdateManyWithoutOrganizationNestedInput
   templates?: Prisma.TemplateUncheckedUpdateManyWithoutOrganizationNestedInput
   workflows?: Prisma.WorkflowUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -8584,6 +10284,9 @@ export type OrganizationCreateWithoutApiKeysInput = {
   memberships?: Prisma.MembershipCreateNestedManyWithoutOrganizationInput
   oauthStates?: Prisma.OAuthStateCreateNestedManyWithoutOrganizationInput
   metaConnections?: Prisma.MetaConnectionCreateNestedManyWithoutOrganizationInput
+  contactConsents?: Prisma.ContactConsentCreateNestedManyWithoutOrganizationInput
+  messagingUsageEvents?: Prisma.MessagingUsageEventCreateNestedManyWithoutOrganizationInput
+  messageJobs?: Prisma.MessageJobCreateNestedManyWithoutOrganizationInput
   googleAdsConnection?: Prisma.GoogleAdsConnectionCreateNestedOneWithoutOrganizationInput
   wabas?: Prisma.WabaCreateNestedManyWithoutOrganizationInput
   onboarding?: Prisma.OnboardingCreateNestedOneWithoutOrganizationInput
@@ -8592,6 +10295,7 @@ export type OrganizationCreateWithoutApiKeysInput = {
   invoices?: Prisma.InvoiceCreateNestedManyWithoutOrganizationInput
   contacts?: Prisma.ContactCreateNestedManyWithoutOrganizationInput
   conversations?: Prisma.ConversationCreateNestedManyWithoutOrganizationInput
+  conversationAssignments?: Prisma.ConversationAssignmentCreateNestedManyWithoutOrganizationInput
   campaigns?: Prisma.CampaignCreateNestedManyWithoutOrganizationInput
   templates?: Prisma.TemplateCreateNestedManyWithoutOrganizationInput
   workflows?: Prisma.WorkflowCreateNestedManyWithoutOrganizationInput
@@ -8654,6 +10358,9 @@ export type OrganizationUncheckedCreateWithoutApiKeysInput = {
   memberships?: Prisma.MembershipUncheckedCreateNestedManyWithoutOrganizationInput
   oauthStates?: Prisma.OAuthStateUncheckedCreateNestedManyWithoutOrganizationInput
   metaConnections?: Prisma.MetaConnectionUncheckedCreateNestedManyWithoutOrganizationInput
+  contactConsents?: Prisma.ContactConsentUncheckedCreateNestedManyWithoutOrganizationInput
+  messagingUsageEvents?: Prisma.MessagingUsageEventUncheckedCreateNestedManyWithoutOrganizationInput
+  messageJobs?: Prisma.MessageJobUncheckedCreateNestedManyWithoutOrganizationInput
   googleAdsConnection?: Prisma.GoogleAdsConnectionUncheckedCreateNestedOneWithoutOrganizationInput
   wabas?: Prisma.WabaUncheckedCreateNestedManyWithoutOrganizationInput
   onboarding?: Prisma.OnboardingUncheckedCreateNestedOneWithoutOrganizationInput
@@ -8662,6 +10369,7 @@ export type OrganizationUncheckedCreateWithoutApiKeysInput = {
   invoices?: Prisma.InvoiceUncheckedCreateNestedManyWithoutOrganizationInput
   contacts?: Prisma.ContactUncheckedCreateNestedManyWithoutOrganizationInput
   conversations?: Prisma.ConversationUncheckedCreateNestedManyWithoutOrganizationInput
+  conversationAssignments?: Prisma.ConversationAssignmentUncheckedCreateNestedManyWithoutOrganizationInput
   campaigns?: Prisma.CampaignUncheckedCreateNestedManyWithoutOrganizationInput
   templates?: Prisma.TemplateUncheckedCreateNestedManyWithoutOrganizationInput
   workflows?: Prisma.WorkflowUncheckedCreateNestedManyWithoutOrganizationInput
@@ -8740,6 +10448,9 @@ export type OrganizationUpdateWithoutApiKeysInput = {
   memberships?: Prisma.MembershipUpdateManyWithoutOrganizationNestedInput
   oauthStates?: Prisma.OAuthStateUpdateManyWithoutOrganizationNestedInput
   metaConnections?: Prisma.MetaConnectionUpdateManyWithoutOrganizationNestedInput
+  contactConsents?: Prisma.ContactConsentUpdateManyWithoutOrganizationNestedInput
+  messagingUsageEvents?: Prisma.MessagingUsageEventUpdateManyWithoutOrganizationNestedInput
+  messageJobs?: Prisma.MessageJobUpdateManyWithoutOrganizationNestedInput
   googleAdsConnection?: Prisma.GoogleAdsConnectionUpdateOneWithoutOrganizationNestedInput
   wabas?: Prisma.WabaUpdateManyWithoutOrganizationNestedInput
   onboarding?: Prisma.OnboardingUpdateOneWithoutOrganizationNestedInput
@@ -8748,6 +10459,7 @@ export type OrganizationUpdateWithoutApiKeysInput = {
   invoices?: Prisma.InvoiceUpdateManyWithoutOrganizationNestedInput
   contacts?: Prisma.ContactUpdateManyWithoutOrganizationNestedInput
   conversations?: Prisma.ConversationUpdateManyWithoutOrganizationNestedInput
+  conversationAssignments?: Prisma.ConversationAssignmentUpdateManyWithoutOrganizationNestedInput
   campaigns?: Prisma.CampaignUpdateManyWithoutOrganizationNestedInput
   templates?: Prisma.TemplateUpdateManyWithoutOrganizationNestedInput
   workflows?: Prisma.WorkflowUpdateManyWithoutOrganizationNestedInput
@@ -8810,6 +10522,9 @@ export type OrganizationUncheckedUpdateWithoutApiKeysInput = {
   memberships?: Prisma.MembershipUncheckedUpdateManyWithoutOrganizationNestedInput
   oauthStates?: Prisma.OAuthStateUncheckedUpdateManyWithoutOrganizationNestedInput
   metaConnections?: Prisma.MetaConnectionUncheckedUpdateManyWithoutOrganizationNestedInput
+  contactConsents?: Prisma.ContactConsentUncheckedUpdateManyWithoutOrganizationNestedInput
+  messagingUsageEvents?: Prisma.MessagingUsageEventUncheckedUpdateManyWithoutOrganizationNestedInput
+  messageJobs?: Prisma.MessageJobUncheckedUpdateManyWithoutOrganizationNestedInput
   googleAdsConnection?: Prisma.GoogleAdsConnectionUncheckedUpdateOneWithoutOrganizationNestedInput
   wabas?: Prisma.WabaUncheckedUpdateManyWithoutOrganizationNestedInput
   onboarding?: Prisma.OnboardingUncheckedUpdateOneWithoutOrganizationNestedInput
@@ -8818,6 +10533,7 @@ export type OrganizationUncheckedUpdateWithoutApiKeysInput = {
   invoices?: Prisma.InvoiceUncheckedUpdateManyWithoutOrganizationNestedInput
   contacts?: Prisma.ContactUncheckedUpdateManyWithoutOrganizationNestedInput
   conversations?: Prisma.ConversationUncheckedUpdateManyWithoutOrganizationNestedInput
+  conversationAssignments?: Prisma.ConversationAssignmentUncheckedUpdateManyWithoutOrganizationNestedInput
   campaigns?: Prisma.CampaignUncheckedUpdateManyWithoutOrganizationNestedInput
   templates?: Prisma.TemplateUncheckedUpdateManyWithoutOrganizationNestedInput
   workflows?: Prisma.WorkflowUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -8880,6 +10596,9 @@ export type OrganizationCreateWithoutApiIdempotencyKeysInput = {
   memberships?: Prisma.MembershipCreateNestedManyWithoutOrganizationInput
   oauthStates?: Prisma.OAuthStateCreateNestedManyWithoutOrganizationInput
   metaConnections?: Prisma.MetaConnectionCreateNestedManyWithoutOrganizationInput
+  contactConsents?: Prisma.ContactConsentCreateNestedManyWithoutOrganizationInput
+  messagingUsageEvents?: Prisma.MessagingUsageEventCreateNestedManyWithoutOrganizationInput
+  messageJobs?: Prisma.MessageJobCreateNestedManyWithoutOrganizationInput
   googleAdsConnection?: Prisma.GoogleAdsConnectionCreateNestedOneWithoutOrganizationInput
   wabas?: Prisma.WabaCreateNestedManyWithoutOrganizationInput
   onboarding?: Prisma.OnboardingCreateNestedOneWithoutOrganizationInput
@@ -8888,6 +10607,7 @@ export type OrganizationCreateWithoutApiIdempotencyKeysInput = {
   invoices?: Prisma.InvoiceCreateNestedManyWithoutOrganizationInput
   contacts?: Prisma.ContactCreateNestedManyWithoutOrganizationInput
   conversations?: Prisma.ConversationCreateNestedManyWithoutOrganizationInput
+  conversationAssignments?: Prisma.ConversationAssignmentCreateNestedManyWithoutOrganizationInput
   campaigns?: Prisma.CampaignCreateNestedManyWithoutOrganizationInput
   templates?: Prisma.TemplateCreateNestedManyWithoutOrganizationInput
   workflows?: Prisma.WorkflowCreateNestedManyWithoutOrganizationInput
@@ -8950,6 +10670,9 @@ export type OrganizationUncheckedCreateWithoutApiIdempotencyKeysInput = {
   memberships?: Prisma.MembershipUncheckedCreateNestedManyWithoutOrganizationInput
   oauthStates?: Prisma.OAuthStateUncheckedCreateNestedManyWithoutOrganizationInput
   metaConnections?: Prisma.MetaConnectionUncheckedCreateNestedManyWithoutOrganizationInput
+  contactConsents?: Prisma.ContactConsentUncheckedCreateNestedManyWithoutOrganizationInput
+  messagingUsageEvents?: Prisma.MessagingUsageEventUncheckedCreateNestedManyWithoutOrganizationInput
+  messageJobs?: Prisma.MessageJobUncheckedCreateNestedManyWithoutOrganizationInput
   googleAdsConnection?: Prisma.GoogleAdsConnectionUncheckedCreateNestedOneWithoutOrganizationInput
   wabas?: Prisma.WabaUncheckedCreateNestedManyWithoutOrganizationInput
   onboarding?: Prisma.OnboardingUncheckedCreateNestedOneWithoutOrganizationInput
@@ -8958,6 +10681,7 @@ export type OrganizationUncheckedCreateWithoutApiIdempotencyKeysInput = {
   invoices?: Prisma.InvoiceUncheckedCreateNestedManyWithoutOrganizationInput
   contacts?: Prisma.ContactUncheckedCreateNestedManyWithoutOrganizationInput
   conversations?: Prisma.ConversationUncheckedCreateNestedManyWithoutOrganizationInput
+  conversationAssignments?: Prisma.ConversationAssignmentUncheckedCreateNestedManyWithoutOrganizationInput
   campaigns?: Prisma.CampaignUncheckedCreateNestedManyWithoutOrganizationInput
   templates?: Prisma.TemplateUncheckedCreateNestedManyWithoutOrganizationInput
   workflows?: Prisma.WorkflowUncheckedCreateNestedManyWithoutOrganizationInput
@@ -9036,6 +10760,9 @@ export type OrganizationUpdateWithoutApiIdempotencyKeysInput = {
   memberships?: Prisma.MembershipUpdateManyWithoutOrganizationNestedInput
   oauthStates?: Prisma.OAuthStateUpdateManyWithoutOrganizationNestedInput
   metaConnections?: Prisma.MetaConnectionUpdateManyWithoutOrganizationNestedInput
+  contactConsents?: Prisma.ContactConsentUpdateManyWithoutOrganizationNestedInput
+  messagingUsageEvents?: Prisma.MessagingUsageEventUpdateManyWithoutOrganizationNestedInput
+  messageJobs?: Prisma.MessageJobUpdateManyWithoutOrganizationNestedInput
   googleAdsConnection?: Prisma.GoogleAdsConnectionUpdateOneWithoutOrganizationNestedInput
   wabas?: Prisma.WabaUpdateManyWithoutOrganizationNestedInput
   onboarding?: Prisma.OnboardingUpdateOneWithoutOrganizationNestedInput
@@ -9044,6 +10771,7 @@ export type OrganizationUpdateWithoutApiIdempotencyKeysInput = {
   invoices?: Prisma.InvoiceUpdateManyWithoutOrganizationNestedInput
   contacts?: Prisma.ContactUpdateManyWithoutOrganizationNestedInput
   conversations?: Prisma.ConversationUpdateManyWithoutOrganizationNestedInput
+  conversationAssignments?: Prisma.ConversationAssignmentUpdateManyWithoutOrganizationNestedInput
   campaigns?: Prisma.CampaignUpdateManyWithoutOrganizationNestedInput
   templates?: Prisma.TemplateUpdateManyWithoutOrganizationNestedInput
   workflows?: Prisma.WorkflowUpdateManyWithoutOrganizationNestedInput
@@ -9106,6 +10834,9 @@ export type OrganizationUncheckedUpdateWithoutApiIdempotencyKeysInput = {
   memberships?: Prisma.MembershipUncheckedUpdateManyWithoutOrganizationNestedInput
   oauthStates?: Prisma.OAuthStateUncheckedUpdateManyWithoutOrganizationNestedInput
   metaConnections?: Prisma.MetaConnectionUncheckedUpdateManyWithoutOrganizationNestedInput
+  contactConsents?: Prisma.ContactConsentUncheckedUpdateManyWithoutOrganizationNestedInput
+  messagingUsageEvents?: Prisma.MessagingUsageEventUncheckedUpdateManyWithoutOrganizationNestedInput
+  messageJobs?: Prisma.MessageJobUncheckedUpdateManyWithoutOrganizationNestedInput
   googleAdsConnection?: Prisma.GoogleAdsConnectionUncheckedUpdateOneWithoutOrganizationNestedInput
   wabas?: Prisma.WabaUncheckedUpdateManyWithoutOrganizationNestedInput
   onboarding?: Prisma.OnboardingUncheckedUpdateOneWithoutOrganizationNestedInput
@@ -9114,6 +10845,7 @@ export type OrganizationUncheckedUpdateWithoutApiIdempotencyKeysInput = {
   invoices?: Prisma.InvoiceUncheckedUpdateManyWithoutOrganizationNestedInput
   contacts?: Prisma.ContactUncheckedUpdateManyWithoutOrganizationNestedInput
   conversations?: Prisma.ConversationUncheckedUpdateManyWithoutOrganizationNestedInput
+  conversationAssignments?: Prisma.ConversationAssignmentUncheckedUpdateManyWithoutOrganizationNestedInput
   campaigns?: Prisma.CampaignUncheckedUpdateManyWithoutOrganizationNestedInput
   templates?: Prisma.TemplateUncheckedUpdateManyWithoutOrganizationNestedInput
   workflows?: Prisma.WorkflowUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -9176,6 +10908,9 @@ export type OrganizationCreateWithoutWebhookEndpointsInput = {
   memberships?: Prisma.MembershipCreateNestedManyWithoutOrganizationInput
   oauthStates?: Prisma.OAuthStateCreateNestedManyWithoutOrganizationInput
   metaConnections?: Prisma.MetaConnectionCreateNestedManyWithoutOrganizationInput
+  contactConsents?: Prisma.ContactConsentCreateNestedManyWithoutOrganizationInput
+  messagingUsageEvents?: Prisma.MessagingUsageEventCreateNestedManyWithoutOrganizationInput
+  messageJobs?: Prisma.MessageJobCreateNestedManyWithoutOrganizationInput
   googleAdsConnection?: Prisma.GoogleAdsConnectionCreateNestedOneWithoutOrganizationInput
   wabas?: Prisma.WabaCreateNestedManyWithoutOrganizationInput
   onboarding?: Prisma.OnboardingCreateNestedOneWithoutOrganizationInput
@@ -9184,6 +10919,7 @@ export type OrganizationCreateWithoutWebhookEndpointsInput = {
   invoices?: Prisma.InvoiceCreateNestedManyWithoutOrganizationInput
   contacts?: Prisma.ContactCreateNestedManyWithoutOrganizationInput
   conversations?: Prisma.ConversationCreateNestedManyWithoutOrganizationInput
+  conversationAssignments?: Prisma.ConversationAssignmentCreateNestedManyWithoutOrganizationInput
   campaigns?: Prisma.CampaignCreateNestedManyWithoutOrganizationInput
   templates?: Prisma.TemplateCreateNestedManyWithoutOrganizationInput
   workflows?: Prisma.WorkflowCreateNestedManyWithoutOrganizationInput
@@ -9246,6 +10982,9 @@ export type OrganizationUncheckedCreateWithoutWebhookEndpointsInput = {
   memberships?: Prisma.MembershipUncheckedCreateNestedManyWithoutOrganizationInput
   oauthStates?: Prisma.OAuthStateUncheckedCreateNestedManyWithoutOrganizationInput
   metaConnections?: Prisma.MetaConnectionUncheckedCreateNestedManyWithoutOrganizationInput
+  contactConsents?: Prisma.ContactConsentUncheckedCreateNestedManyWithoutOrganizationInput
+  messagingUsageEvents?: Prisma.MessagingUsageEventUncheckedCreateNestedManyWithoutOrganizationInput
+  messageJobs?: Prisma.MessageJobUncheckedCreateNestedManyWithoutOrganizationInput
   googleAdsConnection?: Prisma.GoogleAdsConnectionUncheckedCreateNestedOneWithoutOrganizationInput
   wabas?: Prisma.WabaUncheckedCreateNestedManyWithoutOrganizationInput
   onboarding?: Prisma.OnboardingUncheckedCreateNestedOneWithoutOrganizationInput
@@ -9254,6 +10993,7 @@ export type OrganizationUncheckedCreateWithoutWebhookEndpointsInput = {
   invoices?: Prisma.InvoiceUncheckedCreateNestedManyWithoutOrganizationInput
   contacts?: Prisma.ContactUncheckedCreateNestedManyWithoutOrganizationInput
   conversations?: Prisma.ConversationUncheckedCreateNestedManyWithoutOrganizationInput
+  conversationAssignments?: Prisma.ConversationAssignmentUncheckedCreateNestedManyWithoutOrganizationInput
   campaigns?: Prisma.CampaignUncheckedCreateNestedManyWithoutOrganizationInput
   templates?: Prisma.TemplateUncheckedCreateNestedManyWithoutOrganizationInput
   workflows?: Prisma.WorkflowUncheckedCreateNestedManyWithoutOrganizationInput
@@ -9332,6 +11072,9 @@ export type OrganizationUpdateWithoutWebhookEndpointsInput = {
   memberships?: Prisma.MembershipUpdateManyWithoutOrganizationNestedInput
   oauthStates?: Prisma.OAuthStateUpdateManyWithoutOrganizationNestedInput
   metaConnections?: Prisma.MetaConnectionUpdateManyWithoutOrganizationNestedInput
+  contactConsents?: Prisma.ContactConsentUpdateManyWithoutOrganizationNestedInput
+  messagingUsageEvents?: Prisma.MessagingUsageEventUpdateManyWithoutOrganizationNestedInput
+  messageJobs?: Prisma.MessageJobUpdateManyWithoutOrganizationNestedInput
   googleAdsConnection?: Prisma.GoogleAdsConnectionUpdateOneWithoutOrganizationNestedInput
   wabas?: Prisma.WabaUpdateManyWithoutOrganizationNestedInput
   onboarding?: Prisma.OnboardingUpdateOneWithoutOrganizationNestedInput
@@ -9340,6 +11083,7 @@ export type OrganizationUpdateWithoutWebhookEndpointsInput = {
   invoices?: Prisma.InvoiceUpdateManyWithoutOrganizationNestedInput
   contacts?: Prisma.ContactUpdateManyWithoutOrganizationNestedInput
   conversations?: Prisma.ConversationUpdateManyWithoutOrganizationNestedInput
+  conversationAssignments?: Prisma.ConversationAssignmentUpdateManyWithoutOrganizationNestedInput
   campaigns?: Prisma.CampaignUpdateManyWithoutOrganizationNestedInput
   templates?: Prisma.TemplateUpdateManyWithoutOrganizationNestedInput
   workflows?: Prisma.WorkflowUpdateManyWithoutOrganizationNestedInput
@@ -9402,6 +11146,9 @@ export type OrganizationUncheckedUpdateWithoutWebhookEndpointsInput = {
   memberships?: Prisma.MembershipUncheckedUpdateManyWithoutOrganizationNestedInput
   oauthStates?: Prisma.OAuthStateUncheckedUpdateManyWithoutOrganizationNestedInput
   metaConnections?: Prisma.MetaConnectionUncheckedUpdateManyWithoutOrganizationNestedInput
+  contactConsents?: Prisma.ContactConsentUncheckedUpdateManyWithoutOrganizationNestedInput
+  messagingUsageEvents?: Prisma.MessagingUsageEventUncheckedUpdateManyWithoutOrganizationNestedInput
+  messageJobs?: Prisma.MessageJobUncheckedUpdateManyWithoutOrganizationNestedInput
   googleAdsConnection?: Prisma.GoogleAdsConnectionUncheckedUpdateOneWithoutOrganizationNestedInput
   wabas?: Prisma.WabaUncheckedUpdateManyWithoutOrganizationNestedInput
   onboarding?: Prisma.OnboardingUncheckedUpdateOneWithoutOrganizationNestedInput
@@ -9410,6 +11157,7 @@ export type OrganizationUncheckedUpdateWithoutWebhookEndpointsInput = {
   invoices?: Prisma.InvoiceUncheckedUpdateManyWithoutOrganizationNestedInput
   contacts?: Prisma.ContactUncheckedUpdateManyWithoutOrganizationNestedInput
   conversations?: Prisma.ConversationUncheckedUpdateManyWithoutOrganizationNestedInput
+  conversationAssignments?: Prisma.ConversationAssignmentUncheckedUpdateManyWithoutOrganizationNestedInput
   campaigns?: Prisma.CampaignUncheckedUpdateManyWithoutOrganizationNestedInput
   templates?: Prisma.TemplateUncheckedUpdateManyWithoutOrganizationNestedInput
   workflows?: Prisma.WorkflowUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -9472,6 +11220,9 @@ export type OrganizationCreateWithoutAdReferralsInput = {
   memberships?: Prisma.MembershipCreateNestedManyWithoutOrganizationInput
   oauthStates?: Prisma.OAuthStateCreateNestedManyWithoutOrganizationInput
   metaConnections?: Prisma.MetaConnectionCreateNestedManyWithoutOrganizationInput
+  contactConsents?: Prisma.ContactConsentCreateNestedManyWithoutOrganizationInput
+  messagingUsageEvents?: Prisma.MessagingUsageEventCreateNestedManyWithoutOrganizationInput
+  messageJobs?: Prisma.MessageJobCreateNestedManyWithoutOrganizationInput
   googleAdsConnection?: Prisma.GoogleAdsConnectionCreateNestedOneWithoutOrganizationInput
   wabas?: Prisma.WabaCreateNestedManyWithoutOrganizationInput
   onboarding?: Prisma.OnboardingCreateNestedOneWithoutOrganizationInput
@@ -9480,6 +11231,7 @@ export type OrganizationCreateWithoutAdReferralsInput = {
   invoices?: Prisma.InvoiceCreateNestedManyWithoutOrganizationInput
   contacts?: Prisma.ContactCreateNestedManyWithoutOrganizationInput
   conversations?: Prisma.ConversationCreateNestedManyWithoutOrganizationInput
+  conversationAssignments?: Prisma.ConversationAssignmentCreateNestedManyWithoutOrganizationInput
   campaigns?: Prisma.CampaignCreateNestedManyWithoutOrganizationInput
   templates?: Prisma.TemplateCreateNestedManyWithoutOrganizationInput
   workflows?: Prisma.WorkflowCreateNestedManyWithoutOrganizationInput
@@ -9542,6 +11294,9 @@ export type OrganizationUncheckedCreateWithoutAdReferralsInput = {
   memberships?: Prisma.MembershipUncheckedCreateNestedManyWithoutOrganizationInput
   oauthStates?: Prisma.OAuthStateUncheckedCreateNestedManyWithoutOrganizationInput
   metaConnections?: Prisma.MetaConnectionUncheckedCreateNestedManyWithoutOrganizationInput
+  contactConsents?: Prisma.ContactConsentUncheckedCreateNestedManyWithoutOrganizationInput
+  messagingUsageEvents?: Prisma.MessagingUsageEventUncheckedCreateNestedManyWithoutOrganizationInput
+  messageJobs?: Prisma.MessageJobUncheckedCreateNestedManyWithoutOrganizationInput
   googleAdsConnection?: Prisma.GoogleAdsConnectionUncheckedCreateNestedOneWithoutOrganizationInput
   wabas?: Prisma.WabaUncheckedCreateNestedManyWithoutOrganizationInput
   onboarding?: Prisma.OnboardingUncheckedCreateNestedOneWithoutOrganizationInput
@@ -9550,6 +11305,7 @@ export type OrganizationUncheckedCreateWithoutAdReferralsInput = {
   invoices?: Prisma.InvoiceUncheckedCreateNestedManyWithoutOrganizationInput
   contacts?: Prisma.ContactUncheckedCreateNestedManyWithoutOrganizationInput
   conversations?: Prisma.ConversationUncheckedCreateNestedManyWithoutOrganizationInput
+  conversationAssignments?: Prisma.ConversationAssignmentUncheckedCreateNestedManyWithoutOrganizationInput
   campaigns?: Prisma.CampaignUncheckedCreateNestedManyWithoutOrganizationInput
   templates?: Prisma.TemplateUncheckedCreateNestedManyWithoutOrganizationInput
   workflows?: Prisma.WorkflowUncheckedCreateNestedManyWithoutOrganizationInput
@@ -9628,6 +11384,9 @@ export type OrganizationUpdateWithoutAdReferralsInput = {
   memberships?: Prisma.MembershipUpdateManyWithoutOrganizationNestedInput
   oauthStates?: Prisma.OAuthStateUpdateManyWithoutOrganizationNestedInput
   metaConnections?: Prisma.MetaConnectionUpdateManyWithoutOrganizationNestedInput
+  contactConsents?: Prisma.ContactConsentUpdateManyWithoutOrganizationNestedInput
+  messagingUsageEvents?: Prisma.MessagingUsageEventUpdateManyWithoutOrganizationNestedInput
+  messageJobs?: Prisma.MessageJobUpdateManyWithoutOrganizationNestedInput
   googleAdsConnection?: Prisma.GoogleAdsConnectionUpdateOneWithoutOrganizationNestedInput
   wabas?: Prisma.WabaUpdateManyWithoutOrganizationNestedInput
   onboarding?: Prisma.OnboardingUpdateOneWithoutOrganizationNestedInput
@@ -9636,6 +11395,7 @@ export type OrganizationUpdateWithoutAdReferralsInput = {
   invoices?: Prisma.InvoiceUpdateManyWithoutOrganizationNestedInput
   contacts?: Prisma.ContactUpdateManyWithoutOrganizationNestedInput
   conversations?: Prisma.ConversationUpdateManyWithoutOrganizationNestedInput
+  conversationAssignments?: Prisma.ConversationAssignmentUpdateManyWithoutOrganizationNestedInput
   campaigns?: Prisma.CampaignUpdateManyWithoutOrganizationNestedInput
   templates?: Prisma.TemplateUpdateManyWithoutOrganizationNestedInput
   workflows?: Prisma.WorkflowUpdateManyWithoutOrganizationNestedInput
@@ -9698,6 +11458,9 @@ export type OrganizationUncheckedUpdateWithoutAdReferralsInput = {
   memberships?: Prisma.MembershipUncheckedUpdateManyWithoutOrganizationNestedInput
   oauthStates?: Prisma.OAuthStateUncheckedUpdateManyWithoutOrganizationNestedInput
   metaConnections?: Prisma.MetaConnectionUncheckedUpdateManyWithoutOrganizationNestedInput
+  contactConsents?: Prisma.ContactConsentUncheckedUpdateManyWithoutOrganizationNestedInput
+  messagingUsageEvents?: Prisma.MessagingUsageEventUncheckedUpdateManyWithoutOrganizationNestedInput
+  messageJobs?: Prisma.MessageJobUncheckedUpdateManyWithoutOrganizationNestedInput
   googleAdsConnection?: Prisma.GoogleAdsConnectionUncheckedUpdateOneWithoutOrganizationNestedInput
   wabas?: Prisma.WabaUncheckedUpdateManyWithoutOrganizationNestedInput
   onboarding?: Prisma.OnboardingUncheckedUpdateOneWithoutOrganizationNestedInput
@@ -9706,6 +11469,7 @@ export type OrganizationUncheckedUpdateWithoutAdReferralsInput = {
   invoices?: Prisma.InvoiceUncheckedUpdateManyWithoutOrganizationNestedInput
   contacts?: Prisma.ContactUncheckedUpdateManyWithoutOrganizationNestedInput
   conversations?: Prisma.ConversationUncheckedUpdateManyWithoutOrganizationNestedInput
+  conversationAssignments?: Prisma.ConversationAssignmentUncheckedUpdateManyWithoutOrganizationNestedInput
   campaigns?: Prisma.CampaignUncheckedUpdateManyWithoutOrganizationNestedInput
   templates?: Prisma.TemplateUncheckedUpdateManyWithoutOrganizationNestedInput
   workflows?: Prisma.WorkflowUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -9768,6 +11532,9 @@ export type OrganizationCreateWithoutSegmentsInput = {
   memberships?: Prisma.MembershipCreateNestedManyWithoutOrganizationInput
   oauthStates?: Prisma.OAuthStateCreateNestedManyWithoutOrganizationInput
   metaConnections?: Prisma.MetaConnectionCreateNestedManyWithoutOrganizationInput
+  contactConsents?: Prisma.ContactConsentCreateNestedManyWithoutOrganizationInput
+  messagingUsageEvents?: Prisma.MessagingUsageEventCreateNestedManyWithoutOrganizationInput
+  messageJobs?: Prisma.MessageJobCreateNestedManyWithoutOrganizationInput
   googleAdsConnection?: Prisma.GoogleAdsConnectionCreateNestedOneWithoutOrganizationInput
   wabas?: Prisma.WabaCreateNestedManyWithoutOrganizationInput
   onboarding?: Prisma.OnboardingCreateNestedOneWithoutOrganizationInput
@@ -9776,6 +11543,7 @@ export type OrganizationCreateWithoutSegmentsInput = {
   invoices?: Prisma.InvoiceCreateNestedManyWithoutOrganizationInput
   contacts?: Prisma.ContactCreateNestedManyWithoutOrganizationInput
   conversations?: Prisma.ConversationCreateNestedManyWithoutOrganizationInput
+  conversationAssignments?: Prisma.ConversationAssignmentCreateNestedManyWithoutOrganizationInput
   campaigns?: Prisma.CampaignCreateNestedManyWithoutOrganizationInput
   templates?: Prisma.TemplateCreateNestedManyWithoutOrganizationInput
   workflows?: Prisma.WorkflowCreateNestedManyWithoutOrganizationInput
@@ -9838,6 +11606,9 @@ export type OrganizationUncheckedCreateWithoutSegmentsInput = {
   memberships?: Prisma.MembershipUncheckedCreateNestedManyWithoutOrganizationInput
   oauthStates?: Prisma.OAuthStateUncheckedCreateNestedManyWithoutOrganizationInput
   metaConnections?: Prisma.MetaConnectionUncheckedCreateNestedManyWithoutOrganizationInput
+  contactConsents?: Prisma.ContactConsentUncheckedCreateNestedManyWithoutOrganizationInput
+  messagingUsageEvents?: Prisma.MessagingUsageEventUncheckedCreateNestedManyWithoutOrganizationInput
+  messageJobs?: Prisma.MessageJobUncheckedCreateNestedManyWithoutOrganizationInput
   googleAdsConnection?: Prisma.GoogleAdsConnectionUncheckedCreateNestedOneWithoutOrganizationInput
   wabas?: Prisma.WabaUncheckedCreateNestedManyWithoutOrganizationInput
   onboarding?: Prisma.OnboardingUncheckedCreateNestedOneWithoutOrganizationInput
@@ -9846,6 +11617,7 @@ export type OrganizationUncheckedCreateWithoutSegmentsInput = {
   invoices?: Prisma.InvoiceUncheckedCreateNestedManyWithoutOrganizationInput
   contacts?: Prisma.ContactUncheckedCreateNestedManyWithoutOrganizationInput
   conversations?: Prisma.ConversationUncheckedCreateNestedManyWithoutOrganizationInput
+  conversationAssignments?: Prisma.ConversationAssignmentUncheckedCreateNestedManyWithoutOrganizationInput
   campaigns?: Prisma.CampaignUncheckedCreateNestedManyWithoutOrganizationInput
   templates?: Prisma.TemplateUncheckedCreateNestedManyWithoutOrganizationInput
   workflows?: Prisma.WorkflowUncheckedCreateNestedManyWithoutOrganizationInput
@@ -9924,6 +11696,9 @@ export type OrganizationUpdateWithoutSegmentsInput = {
   memberships?: Prisma.MembershipUpdateManyWithoutOrganizationNestedInput
   oauthStates?: Prisma.OAuthStateUpdateManyWithoutOrganizationNestedInput
   metaConnections?: Prisma.MetaConnectionUpdateManyWithoutOrganizationNestedInput
+  contactConsents?: Prisma.ContactConsentUpdateManyWithoutOrganizationNestedInput
+  messagingUsageEvents?: Prisma.MessagingUsageEventUpdateManyWithoutOrganizationNestedInput
+  messageJobs?: Prisma.MessageJobUpdateManyWithoutOrganizationNestedInput
   googleAdsConnection?: Prisma.GoogleAdsConnectionUpdateOneWithoutOrganizationNestedInput
   wabas?: Prisma.WabaUpdateManyWithoutOrganizationNestedInput
   onboarding?: Prisma.OnboardingUpdateOneWithoutOrganizationNestedInput
@@ -9932,6 +11707,7 @@ export type OrganizationUpdateWithoutSegmentsInput = {
   invoices?: Prisma.InvoiceUpdateManyWithoutOrganizationNestedInput
   contacts?: Prisma.ContactUpdateManyWithoutOrganizationNestedInput
   conversations?: Prisma.ConversationUpdateManyWithoutOrganizationNestedInput
+  conversationAssignments?: Prisma.ConversationAssignmentUpdateManyWithoutOrganizationNestedInput
   campaigns?: Prisma.CampaignUpdateManyWithoutOrganizationNestedInput
   templates?: Prisma.TemplateUpdateManyWithoutOrganizationNestedInput
   workflows?: Prisma.WorkflowUpdateManyWithoutOrganizationNestedInput
@@ -9994,6 +11770,9 @@ export type OrganizationUncheckedUpdateWithoutSegmentsInput = {
   memberships?: Prisma.MembershipUncheckedUpdateManyWithoutOrganizationNestedInput
   oauthStates?: Prisma.OAuthStateUncheckedUpdateManyWithoutOrganizationNestedInput
   metaConnections?: Prisma.MetaConnectionUncheckedUpdateManyWithoutOrganizationNestedInput
+  contactConsents?: Prisma.ContactConsentUncheckedUpdateManyWithoutOrganizationNestedInput
+  messagingUsageEvents?: Prisma.MessagingUsageEventUncheckedUpdateManyWithoutOrganizationNestedInput
+  messageJobs?: Prisma.MessageJobUncheckedUpdateManyWithoutOrganizationNestedInput
   googleAdsConnection?: Prisma.GoogleAdsConnectionUncheckedUpdateOneWithoutOrganizationNestedInput
   wabas?: Prisma.WabaUncheckedUpdateManyWithoutOrganizationNestedInput
   onboarding?: Prisma.OnboardingUncheckedUpdateOneWithoutOrganizationNestedInput
@@ -10002,6 +11781,7 @@ export type OrganizationUncheckedUpdateWithoutSegmentsInput = {
   invoices?: Prisma.InvoiceUncheckedUpdateManyWithoutOrganizationNestedInput
   contacts?: Prisma.ContactUncheckedUpdateManyWithoutOrganizationNestedInput
   conversations?: Prisma.ConversationUncheckedUpdateManyWithoutOrganizationNestedInput
+  conversationAssignments?: Prisma.ConversationAssignmentUncheckedUpdateManyWithoutOrganizationNestedInput
   campaigns?: Prisma.CampaignUncheckedUpdateManyWithoutOrganizationNestedInput
   templates?: Prisma.TemplateUncheckedUpdateManyWithoutOrganizationNestedInput
   workflows?: Prisma.WorkflowUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -10064,6 +11844,9 @@ export type OrganizationCreateWithoutWalletTransactionsInput = {
   memberships?: Prisma.MembershipCreateNestedManyWithoutOrganizationInput
   oauthStates?: Prisma.OAuthStateCreateNestedManyWithoutOrganizationInput
   metaConnections?: Prisma.MetaConnectionCreateNestedManyWithoutOrganizationInput
+  contactConsents?: Prisma.ContactConsentCreateNestedManyWithoutOrganizationInput
+  messagingUsageEvents?: Prisma.MessagingUsageEventCreateNestedManyWithoutOrganizationInput
+  messageJobs?: Prisma.MessageJobCreateNestedManyWithoutOrganizationInput
   googleAdsConnection?: Prisma.GoogleAdsConnectionCreateNestedOneWithoutOrganizationInput
   wabas?: Prisma.WabaCreateNestedManyWithoutOrganizationInput
   onboarding?: Prisma.OnboardingCreateNestedOneWithoutOrganizationInput
@@ -10072,6 +11855,7 @@ export type OrganizationCreateWithoutWalletTransactionsInput = {
   invoices?: Prisma.InvoiceCreateNestedManyWithoutOrganizationInput
   contacts?: Prisma.ContactCreateNestedManyWithoutOrganizationInput
   conversations?: Prisma.ConversationCreateNestedManyWithoutOrganizationInput
+  conversationAssignments?: Prisma.ConversationAssignmentCreateNestedManyWithoutOrganizationInput
   campaigns?: Prisma.CampaignCreateNestedManyWithoutOrganizationInput
   templates?: Prisma.TemplateCreateNestedManyWithoutOrganizationInput
   workflows?: Prisma.WorkflowCreateNestedManyWithoutOrganizationInput
@@ -10134,6 +11918,9 @@ export type OrganizationUncheckedCreateWithoutWalletTransactionsInput = {
   memberships?: Prisma.MembershipUncheckedCreateNestedManyWithoutOrganizationInput
   oauthStates?: Prisma.OAuthStateUncheckedCreateNestedManyWithoutOrganizationInput
   metaConnections?: Prisma.MetaConnectionUncheckedCreateNestedManyWithoutOrganizationInput
+  contactConsents?: Prisma.ContactConsentUncheckedCreateNestedManyWithoutOrganizationInput
+  messagingUsageEvents?: Prisma.MessagingUsageEventUncheckedCreateNestedManyWithoutOrganizationInput
+  messageJobs?: Prisma.MessageJobUncheckedCreateNestedManyWithoutOrganizationInput
   googleAdsConnection?: Prisma.GoogleAdsConnectionUncheckedCreateNestedOneWithoutOrganizationInput
   wabas?: Prisma.WabaUncheckedCreateNestedManyWithoutOrganizationInput
   onboarding?: Prisma.OnboardingUncheckedCreateNestedOneWithoutOrganizationInput
@@ -10142,6 +11929,7 @@ export type OrganizationUncheckedCreateWithoutWalletTransactionsInput = {
   invoices?: Prisma.InvoiceUncheckedCreateNestedManyWithoutOrganizationInput
   contacts?: Prisma.ContactUncheckedCreateNestedManyWithoutOrganizationInput
   conversations?: Prisma.ConversationUncheckedCreateNestedManyWithoutOrganizationInput
+  conversationAssignments?: Prisma.ConversationAssignmentUncheckedCreateNestedManyWithoutOrganizationInput
   campaigns?: Prisma.CampaignUncheckedCreateNestedManyWithoutOrganizationInput
   templates?: Prisma.TemplateUncheckedCreateNestedManyWithoutOrganizationInput
   workflows?: Prisma.WorkflowUncheckedCreateNestedManyWithoutOrganizationInput
@@ -10220,6 +12008,9 @@ export type OrganizationUpdateWithoutWalletTransactionsInput = {
   memberships?: Prisma.MembershipUpdateManyWithoutOrganizationNestedInput
   oauthStates?: Prisma.OAuthStateUpdateManyWithoutOrganizationNestedInput
   metaConnections?: Prisma.MetaConnectionUpdateManyWithoutOrganizationNestedInput
+  contactConsents?: Prisma.ContactConsentUpdateManyWithoutOrganizationNestedInput
+  messagingUsageEvents?: Prisma.MessagingUsageEventUpdateManyWithoutOrganizationNestedInput
+  messageJobs?: Prisma.MessageJobUpdateManyWithoutOrganizationNestedInput
   googleAdsConnection?: Prisma.GoogleAdsConnectionUpdateOneWithoutOrganizationNestedInput
   wabas?: Prisma.WabaUpdateManyWithoutOrganizationNestedInput
   onboarding?: Prisma.OnboardingUpdateOneWithoutOrganizationNestedInput
@@ -10228,6 +12019,7 @@ export type OrganizationUpdateWithoutWalletTransactionsInput = {
   invoices?: Prisma.InvoiceUpdateManyWithoutOrganizationNestedInput
   contacts?: Prisma.ContactUpdateManyWithoutOrganizationNestedInput
   conversations?: Prisma.ConversationUpdateManyWithoutOrganizationNestedInput
+  conversationAssignments?: Prisma.ConversationAssignmentUpdateManyWithoutOrganizationNestedInput
   campaigns?: Prisma.CampaignUpdateManyWithoutOrganizationNestedInput
   templates?: Prisma.TemplateUpdateManyWithoutOrganizationNestedInput
   workflows?: Prisma.WorkflowUpdateManyWithoutOrganizationNestedInput
@@ -10290,6 +12082,9 @@ export type OrganizationUncheckedUpdateWithoutWalletTransactionsInput = {
   memberships?: Prisma.MembershipUncheckedUpdateManyWithoutOrganizationNestedInput
   oauthStates?: Prisma.OAuthStateUncheckedUpdateManyWithoutOrganizationNestedInput
   metaConnections?: Prisma.MetaConnectionUncheckedUpdateManyWithoutOrganizationNestedInput
+  contactConsents?: Prisma.ContactConsentUncheckedUpdateManyWithoutOrganizationNestedInput
+  messagingUsageEvents?: Prisma.MessagingUsageEventUncheckedUpdateManyWithoutOrganizationNestedInput
+  messageJobs?: Prisma.MessageJobUncheckedUpdateManyWithoutOrganizationNestedInput
   googleAdsConnection?: Prisma.GoogleAdsConnectionUncheckedUpdateOneWithoutOrganizationNestedInput
   wabas?: Prisma.WabaUncheckedUpdateManyWithoutOrganizationNestedInput
   onboarding?: Prisma.OnboardingUncheckedUpdateOneWithoutOrganizationNestedInput
@@ -10298,6 +12093,7 @@ export type OrganizationUncheckedUpdateWithoutWalletTransactionsInput = {
   invoices?: Prisma.InvoiceUncheckedUpdateManyWithoutOrganizationNestedInput
   contacts?: Prisma.ContactUncheckedUpdateManyWithoutOrganizationNestedInput
   conversations?: Prisma.ConversationUncheckedUpdateManyWithoutOrganizationNestedInput
+  conversationAssignments?: Prisma.ConversationAssignmentUncheckedUpdateManyWithoutOrganizationNestedInput
   campaigns?: Prisma.CampaignUncheckedUpdateManyWithoutOrganizationNestedInput
   templates?: Prisma.TemplateUncheckedUpdateManyWithoutOrganizationNestedInput
   workflows?: Prisma.WorkflowUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -10360,6 +12156,9 @@ export type OrganizationCreateWithoutOrdersInput = {
   memberships?: Prisma.MembershipCreateNestedManyWithoutOrganizationInput
   oauthStates?: Prisma.OAuthStateCreateNestedManyWithoutOrganizationInput
   metaConnections?: Prisma.MetaConnectionCreateNestedManyWithoutOrganizationInput
+  contactConsents?: Prisma.ContactConsentCreateNestedManyWithoutOrganizationInput
+  messagingUsageEvents?: Prisma.MessagingUsageEventCreateNestedManyWithoutOrganizationInput
+  messageJobs?: Prisma.MessageJobCreateNestedManyWithoutOrganizationInput
   googleAdsConnection?: Prisma.GoogleAdsConnectionCreateNestedOneWithoutOrganizationInput
   wabas?: Prisma.WabaCreateNestedManyWithoutOrganizationInput
   onboarding?: Prisma.OnboardingCreateNestedOneWithoutOrganizationInput
@@ -10368,6 +12167,7 @@ export type OrganizationCreateWithoutOrdersInput = {
   invoices?: Prisma.InvoiceCreateNestedManyWithoutOrganizationInput
   contacts?: Prisma.ContactCreateNestedManyWithoutOrganizationInput
   conversations?: Prisma.ConversationCreateNestedManyWithoutOrganizationInput
+  conversationAssignments?: Prisma.ConversationAssignmentCreateNestedManyWithoutOrganizationInput
   campaigns?: Prisma.CampaignCreateNestedManyWithoutOrganizationInput
   templates?: Prisma.TemplateCreateNestedManyWithoutOrganizationInput
   workflows?: Prisma.WorkflowCreateNestedManyWithoutOrganizationInput
@@ -10430,6 +12230,9 @@ export type OrganizationUncheckedCreateWithoutOrdersInput = {
   memberships?: Prisma.MembershipUncheckedCreateNestedManyWithoutOrganizationInput
   oauthStates?: Prisma.OAuthStateUncheckedCreateNestedManyWithoutOrganizationInput
   metaConnections?: Prisma.MetaConnectionUncheckedCreateNestedManyWithoutOrganizationInput
+  contactConsents?: Prisma.ContactConsentUncheckedCreateNestedManyWithoutOrganizationInput
+  messagingUsageEvents?: Prisma.MessagingUsageEventUncheckedCreateNestedManyWithoutOrganizationInput
+  messageJobs?: Prisma.MessageJobUncheckedCreateNestedManyWithoutOrganizationInput
   googleAdsConnection?: Prisma.GoogleAdsConnectionUncheckedCreateNestedOneWithoutOrganizationInput
   wabas?: Prisma.WabaUncheckedCreateNestedManyWithoutOrganizationInput
   onboarding?: Prisma.OnboardingUncheckedCreateNestedOneWithoutOrganizationInput
@@ -10438,6 +12241,7 @@ export type OrganizationUncheckedCreateWithoutOrdersInput = {
   invoices?: Prisma.InvoiceUncheckedCreateNestedManyWithoutOrganizationInput
   contacts?: Prisma.ContactUncheckedCreateNestedManyWithoutOrganizationInput
   conversations?: Prisma.ConversationUncheckedCreateNestedManyWithoutOrganizationInput
+  conversationAssignments?: Prisma.ConversationAssignmentUncheckedCreateNestedManyWithoutOrganizationInput
   campaigns?: Prisma.CampaignUncheckedCreateNestedManyWithoutOrganizationInput
   templates?: Prisma.TemplateUncheckedCreateNestedManyWithoutOrganizationInput
   workflows?: Prisma.WorkflowUncheckedCreateNestedManyWithoutOrganizationInput
@@ -10516,6 +12320,9 @@ export type OrganizationUpdateWithoutOrdersInput = {
   memberships?: Prisma.MembershipUpdateManyWithoutOrganizationNestedInput
   oauthStates?: Prisma.OAuthStateUpdateManyWithoutOrganizationNestedInput
   metaConnections?: Prisma.MetaConnectionUpdateManyWithoutOrganizationNestedInput
+  contactConsents?: Prisma.ContactConsentUpdateManyWithoutOrganizationNestedInput
+  messagingUsageEvents?: Prisma.MessagingUsageEventUpdateManyWithoutOrganizationNestedInput
+  messageJobs?: Prisma.MessageJobUpdateManyWithoutOrganizationNestedInput
   googleAdsConnection?: Prisma.GoogleAdsConnectionUpdateOneWithoutOrganizationNestedInput
   wabas?: Prisma.WabaUpdateManyWithoutOrganizationNestedInput
   onboarding?: Prisma.OnboardingUpdateOneWithoutOrganizationNestedInput
@@ -10524,6 +12331,7 @@ export type OrganizationUpdateWithoutOrdersInput = {
   invoices?: Prisma.InvoiceUpdateManyWithoutOrganizationNestedInput
   contacts?: Prisma.ContactUpdateManyWithoutOrganizationNestedInput
   conversations?: Prisma.ConversationUpdateManyWithoutOrganizationNestedInput
+  conversationAssignments?: Prisma.ConversationAssignmentUpdateManyWithoutOrganizationNestedInput
   campaigns?: Prisma.CampaignUpdateManyWithoutOrganizationNestedInput
   templates?: Prisma.TemplateUpdateManyWithoutOrganizationNestedInput
   workflows?: Prisma.WorkflowUpdateManyWithoutOrganizationNestedInput
@@ -10586,6 +12394,9 @@ export type OrganizationUncheckedUpdateWithoutOrdersInput = {
   memberships?: Prisma.MembershipUncheckedUpdateManyWithoutOrganizationNestedInput
   oauthStates?: Prisma.OAuthStateUncheckedUpdateManyWithoutOrganizationNestedInput
   metaConnections?: Prisma.MetaConnectionUncheckedUpdateManyWithoutOrganizationNestedInput
+  contactConsents?: Prisma.ContactConsentUncheckedUpdateManyWithoutOrganizationNestedInput
+  messagingUsageEvents?: Prisma.MessagingUsageEventUncheckedUpdateManyWithoutOrganizationNestedInput
+  messageJobs?: Prisma.MessageJobUncheckedUpdateManyWithoutOrganizationNestedInput
   googleAdsConnection?: Prisma.GoogleAdsConnectionUncheckedUpdateOneWithoutOrganizationNestedInput
   wabas?: Prisma.WabaUncheckedUpdateManyWithoutOrganizationNestedInput
   onboarding?: Prisma.OnboardingUncheckedUpdateOneWithoutOrganizationNestedInput
@@ -10594,6 +12405,7 @@ export type OrganizationUncheckedUpdateWithoutOrdersInput = {
   invoices?: Prisma.InvoiceUncheckedUpdateManyWithoutOrganizationNestedInput
   contacts?: Prisma.ContactUncheckedUpdateManyWithoutOrganizationNestedInput
   conversations?: Prisma.ConversationUncheckedUpdateManyWithoutOrganizationNestedInput
+  conversationAssignments?: Prisma.ConversationAssignmentUncheckedUpdateManyWithoutOrganizationNestedInput
   campaigns?: Prisma.CampaignUncheckedUpdateManyWithoutOrganizationNestedInput
   templates?: Prisma.TemplateUncheckedUpdateManyWithoutOrganizationNestedInput
   workflows?: Prisma.WorkflowUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -10656,6 +12468,9 @@ export type OrganizationCreateWithoutIntegrationsInput = {
   memberships?: Prisma.MembershipCreateNestedManyWithoutOrganizationInput
   oauthStates?: Prisma.OAuthStateCreateNestedManyWithoutOrganizationInput
   metaConnections?: Prisma.MetaConnectionCreateNestedManyWithoutOrganizationInput
+  contactConsents?: Prisma.ContactConsentCreateNestedManyWithoutOrganizationInput
+  messagingUsageEvents?: Prisma.MessagingUsageEventCreateNestedManyWithoutOrganizationInput
+  messageJobs?: Prisma.MessageJobCreateNestedManyWithoutOrganizationInput
   googleAdsConnection?: Prisma.GoogleAdsConnectionCreateNestedOneWithoutOrganizationInput
   wabas?: Prisma.WabaCreateNestedManyWithoutOrganizationInput
   onboarding?: Prisma.OnboardingCreateNestedOneWithoutOrganizationInput
@@ -10664,6 +12479,7 @@ export type OrganizationCreateWithoutIntegrationsInput = {
   invoices?: Prisma.InvoiceCreateNestedManyWithoutOrganizationInput
   contacts?: Prisma.ContactCreateNestedManyWithoutOrganizationInput
   conversations?: Prisma.ConversationCreateNestedManyWithoutOrganizationInput
+  conversationAssignments?: Prisma.ConversationAssignmentCreateNestedManyWithoutOrganizationInput
   campaigns?: Prisma.CampaignCreateNestedManyWithoutOrganizationInput
   templates?: Prisma.TemplateCreateNestedManyWithoutOrganizationInput
   workflows?: Prisma.WorkflowCreateNestedManyWithoutOrganizationInput
@@ -10726,6 +12542,9 @@ export type OrganizationUncheckedCreateWithoutIntegrationsInput = {
   memberships?: Prisma.MembershipUncheckedCreateNestedManyWithoutOrganizationInput
   oauthStates?: Prisma.OAuthStateUncheckedCreateNestedManyWithoutOrganizationInput
   metaConnections?: Prisma.MetaConnectionUncheckedCreateNestedManyWithoutOrganizationInput
+  contactConsents?: Prisma.ContactConsentUncheckedCreateNestedManyWithoutOrganizationInput
+  messagingUsageEvents?: Prisma.MessagingUsageEventUncheckedCreateNestedManyWithoutOrganizationInput
+  messageJobs?: Prisma.MessageJobUncheckedCreateNestedManyWithoutOrganizationInput
   googleAdsConnection?: Prisma.GoogleAdsConnectionUncheckedCreateNestedOneWithoutOrganizationInput
   wabas?: Prisma.WabaUncheckedCreateNestedManyWithoutOrganizationInput
   onboarding?: Prisma.OnboardingUncheckedCreateNestedOneWithoutOrganizationInput
@@ -10734,6 +12553,7 @@ export type OrganizationUncheckedCreateWithoutIntegrationsInput = {
   invoices?: Prisma.InvoiceUncheckedCreateNestedManyWithoutOrganizationInput
   contacts?: Prisma.ContactUncheckedCreateNestedManyWithoutOrganizationInput
   conversations?: Prisma.ConversationUncheckedCreateNestedManyWithoutOrganizationInput
+  conversationAssignments?: Prisma.ConversationAssignmentUncheckedCreateNestedManyWithoutOrganizationInput
   campaigns?: Prisma.CampaignUncheckedCreateNestedManyWithoutOrganizationInput
   templates?: Prisma.TemplateUncheckedCreateNestedManyWithoutOrganizationInput
   workflows?: Prisma.WorkflowUncheckedCreateNestedManyWithoutOrganizationInput
@@ -10812,6 +12632,9 @@ export type OrganizationUpdateWithoutIntegrationsInput = {
   memberships?: Prisma.MembershipUpdateManyWithoutOrganizationNestedInput
   oauthStates?: Prisma.OAuthStateUpdateManyWithoutOrganizationNestedInput
   metaConnections?: Prisma.MetaConnectionUpdateManyWithoutOrganizationNestedInput
+  contactConsents?: Prisma.ContactConsentUpdateManyWithoutOrganizationNestedInput
+  messagingUsageEvents?: Prisma.MessagingUsageEventUpdateManyWithoutOrganizationNestedInput
+  messageJobs?: Prisma.MessageJobUpdateManyWithoutOrganizationNestedInput
   googleAdsConnection?: Prisma.GoogleAdsConnectionUpdateOneWithoutOrganizationNestedInput
   wabas?: Prisma.WabaUpdateManyWithoutOrganizationNestedInput
   onboarding?: Prisma.OnboardingUpdateOneWithoutOrganizationNestedInput
@@ -10820,6 +12643,7 @@ export type OrganizationUpdateWithoutIntegrationsInput = {
   invoices?: Prisma.InvoiceUpdateManyWithoutOrganizationNestedInput
   contacts?: Prisma.ContactUpdateManyWithoutOrganizationNestedInput
   conversations?: Prisma.ConversationUpdateManyWithoutOrganizationNestedInput
+  conversationAssignments?: Prisma.ConversationAssignmentUpdateManyWithoutOrganizationNestedInput
   campaigns?: Prisma.CampaignUpdateManyWithoutOrganizationNestedInput
   templates?: Prisma.TemplateUpdateManyWithoutOrganizationNestedInput
   workflows?: Prisma.WorkflowUpdateManyWithoutOrganizationNestedInput
@@ -10882,6 +12706,9 @@ export type OrganizationUncheckedUpdateWithoutIntegrationsInput = {
   memberships?: Prisma.MembershipUncheckedUpdateManyWithoutOrganizationNestedInput
   oauthStates?: Prisma.OAuthStateUncheckedUpdateManyWithoutOrganizationNestedInput
   metaConnections?: Prisma.MetaConnectionUncheckedUpdateManyWithoutOrganizationNestedInput
+  contactConsents?: Prisma.ContactConsentUncheckedUpdateManyWithoutOrganizationNestedInput
+  messagingUsageEvents?: Prisma.MessagingUsageEventUncheckedUpdateManyWithoutOrganizationNestedInput
+  messageJobs?: Prisma.MessageJobUncheckedUpdateManyWithoutOrganizationNestedInput
   googleAdsConnection?: Prisma.GoogleAdsConnectionUncheckedUpdateOneWithoutOrganizationNestedInput
   wabas?: Prisma.WabaUncheckedUpdateManyWithoutOrganizationNestedInput
   onboarding?: Prisma.OnboardingUncheckedUpdateOneWithoutOrganizationNestedInput
@@ -10890,6 +12717,7 @@ export type OrganizationUncheckedUpdateWithoutIntegrationsInput = {
   invoices?: Prisma.InvoiceUncheckedUpdateManyWithoutOrganizationNestedInput
   contacts?: Prisma.ContactUncheckedUpdateManyWithoutOrganizationNestedInput
   conversations?: Prisma.ConversationUncheckedUpdateManyWithoutOrganizationNestedInput
+  conversationAssignments?: Prisma.ConversationAssignmentUncheckedUpdateManyWithoutOrganizationNestedInput
   campaigns?: Prisma.CampaignUncheckedUpdateManyWithoutOrganizationNestedInput
   templates?: Prisma.TemplateUncheckedUpdateManyWithoutOrganizationNestedInput
   workflows?: Prisma.WorkflowUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -10952,6 +12780,9 @@ export type OrganizationCreateWithoutInstagramAccountsInput = {
   memberships?: Prisma.MembershipCreateNestedManyWithoutOrganizationInput
   oauthStates?: Prisma.OAuthStateCreateNestedManyWithoutOrganizationInput
   metaConnections?: Prisma.MetaConnectionCreateNestedManyWithoutOrganizationInput
+  contactConsents?: Prisma.ContactConsentCreateNestedManyWithoutOrganizationInput
+  messagingUsageEvents?: Prisma.MessagingUsageEventCreateNestedManyWithoutOrganizationInput
+  messageJobs?: Prisma.MessageJobCreateNestedManyWithoutOrganizationInput
   googleAdsConnection?: Prisma.GoogleAdsConnectionCreateNestedOneWithoutOrganizationInput
   wabas?: Prisma.WabaCreateNestedManyWithoutOrganizationInput
   onboarding?: Prisma.OnboardingCreateNestedOneWithoutOrganizationInput
@@ -10960,6 +12791,7 @@ export type OrganizationCreateWithoutInstagramAccountsInput = {
   invoices?: Prisma.InvoiceCreateNestedManyWithoutOrganizationInput
   contacts?: Prisma.ContactCreateNestedManyWithoutOrganizationInput
   conversations?: Prisma.ConversationCreateNestedManyWithoutOrganizationInput
+  conversationAssignments?: Prisma.ConversationAssignmentCreateNestedManyWithoutOrganizationInput
   campaigns?: Prisma.CampaignCreateNestedManyWithoutOrganizationInput
   templates?: Prisma.TemplateCreateNestedManyWithoutOrganizationInput
   workflows?: Prisma.WorkflowCreateNestedManyWithoutOrganizationInput
@@ -11022,6 +12854,9 @@ export type OrganizationUncheckedCreateWithoutInstagramAccountsInput = {
   memberships?: Prisma.MembershipUncheckedCreateNestedManyWithoutOrganizationInput
   oauthStates?: Prisma.OAuthStateUncheckedCreateNestedManyWithoutOrganizationInput
   metaConnections?: Prisma.MetaConnectionUncheckedCreateNestedManyWithoutOrganizationInput
+  contactConsents?: Prisma.ContactConsentUncheckedCreateNestedManyWithoutOrganizationInput
+  messagingUsageEvents?: Prisma.MessagingUsageEventUncheckedCreateNestedManyWithoutOrganizationInput
+  messageJobs?: Prisma.MessageJobUncheckedCreateNestedManyWithoutOrganizationInput
   googleAdsConnection?: Prisma.GoogleAdsConnectionUncheckedCreateNestedOneWithoutOrganizationInput
   wabas?: Prisma.WabaUncheckedCreateNestedManyWithoutOrganizationInput
   onboarding?: Prisma.OnboardingUncheckedCreateNestedOneWithoutOrganizationInput
@@ -11030,6 +12865,7 @@ export type OrganizationUncheckedCreateWithoutInstagramAccountsInput = {
   invoices?: Prisma.InvoiceUncheckedCreateNestedManyWithoutOrganizationInput
   contacts?: Prisma.ContactUncheckedCreateNestedManyWithoutOrganizationInput
   conversations?: Prisma.ConversationUncheckedCreateNestedManyWithoutOrganizationInput
+  conversationAssignments?: Prisma.ConversationAssignmentUncheckedCreateNestedManyWithoutOrganizationInput
   campaigns?: Prisma.CampaignUncheckedCreateNestedManyWithoutOrganizationInput
   templates?: Prisma.TemplateUncheckedCreateNestedManyWithoutOrganizationInput
   workflows?: Prisma.WorkflowUncheckedCreateNestedManyWithoutOrganizationInput
@@ -11108,6 +12944,9 @@ export type OrganizationUpdateWithoutInstagramAccountsInput = {
   memberships?: Prisma.MembershipUpdateManyWithoutOrganizationNestedInput
   oauthStates?: Prisma.OAuthStateUpdateManyWithoutOrganizationNestedInput
   metaConnections?: Prisma.MetaConnectionUpdateManyWithoutOrganizationNestedInput
+  contactConsents?: Prisma.ContactConsentUpdateManyWithoutOrganizationNestedInput
+  messagingUsageEvents?: Prisma.MessagingUsageEventUpdateManyWithoutOrganizationNestedInput
+  messageJobs?: Prisma.MessageJobUpdateManyWithoutOrganizationNestedInput
   googleAdsConnection?: Prisma.GoogleAdsConnectionUpdateOneWithoutOrganizationNestedInput
   wabas?: Prisma.WabaUpdateManyWithoutOrganizationNestedInput
   onboarding?: Prisma.OnboardingUpdateOneWithoutOrganizationNestedInput
@@ -11116,6 +12955,7 @@ export type OrganizationUpdateWithoutInstagramAccountsInput = {
   invoices?: Prisma.InvoiceUpdateManyWithoutOrganizationNestedInput
   contacts?: Prisma.ContactUpdateManyWithoutOrganizationNestedInput
   conversations?: Prisma.ConversationUpdateManyWithoutOrganizationNestedInput
+  conversationAssignments?: Prisma.ConversationAssignmentUpdateManyWithoutOrganizationNestedInput
   campaigns?: Prisma.CampaignUpdateManyWithoutOrganizationNestedInput
   templates?: Prisma.TemplateUpdateManyWithoutOrganizationNestedInput
   workflows?: Prisma.WorkflowUpdateManyWithoutOrganizationNestedInput
@@ -11178,6 +13018,9 @@ export type OrganizationUncheckedUpdateWithoutInstagramAccountsInput = {
   memberships?: Prisma.MembershipUncheckedUpdateManyWithoutOrganizationNestedInput
   oauthStates?: Prisma.OAuthStateUncheckedUpdateManyWithoutOrganizationNestedInput
   metaConnections?: Prisma.MetaConnectionUncheckedUpdateManyWithoutOrganizationNestedInput
+  contactConsents?: Prisma.ContactConsentUncheckedUpdateManyWithoutOrganizationNestedInput
+  messagingUsageEvents?: Prisma.MessagingUsageEventUncheckedUpdateManyWithoutOrganizationNestedInput
+  messageJobs?: Prisma.MessageJobUncheckedUpdateManyWithoutOrganizationNestedInput
   googleAdsConnection?: Prisma.GoogleAdsConnectionUncheckedUpdateOneWithoutOrganizationNestedInput
   wabas?: Prisma.WabaUncheckedUpdateManyWithoutOrganizationNestedInput
   onboarding?: Prisma.OnboardingUncheckedUpdateOneWithoutOrganizationNestedInput
@@ -11186,6 +13029,7 @@ export type OrganizationUncheckedUpdateWithoutInstagramAccountsInput = {
   invoices?: Prisma.InvoiceUncheckedUpdateManyWithoutOrganizationNestedInput
   contacts?: Prisma.ContactUncheckedUpdateManyWithoutOrganizationNestedInput
   conversations?: Prisma.ConversationUncheckedUpdateManyWithoutOrganizationNestedInput
+  conversationAssignments?: Prisma.ConversationAssignmentUncheckedUpdateManyWithoutOrganizationNestedInput
   campaigns?: Prisma.CampaignUncheckedUpdateManyWithoutOrganizationNestedInput
   templates?: Prisma.TemplateUncheckedUpdateManyWithoutOrganizationNestedInput
   workflows?: Prisma.WorkflowUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -11248,6 +13092,9 @@ export type OrganizationCreateWithoutTrackedLinksInput = {
   memberships?: Prisma.MembershipCreateNestedManyWithoutOrganizationInput
   oauthStates?: Prisma.OAuthStateCreateNestedManyWithoutOrganizationInput
   metaConnections?: Prisma.MetaConnectionCreateNestedManyWithoutOrganizationInput
+  contactConsents?: Prisma.ContactConsentCreateNestedManyWithoutOrganizationInput
+  messagingUsageEvents?: Prisma.MessagingUsageEventCreateNestedManyWithoutOrganizationInput
+  messageJobs?: Prisma.MessageJobCreateNestedManyWithoutOrganizationInput
   googleAdsConnection?: Prisma.GoogleAdsConnectionCreateNestedOneWithoutOrganizationInput
   wabas?: Prisma.WabaCreateNestedManyWithoutOrganizationInput
   onboarding?: Prisma.OnboardingCreateNestedOneWithoutOrganizationInput
@@ -11256,6 +13103,7 @@ export type OrganizationCreateWithoutTrackedLinksInput = {
   invoices?: Prisma.InvoiceCreateNestedManyWithoutOrganizationInput
   contacts?: Prisma.ContactCreateNestedManyWithoutOrganizationInput
   conversations?: Prisma.ConversationCreateNestedManyWithoutOrganizationInput
+  conversationAssignments?: Prisma.ConversationAssignmentCreateNestedManyWithoutOrganizationInput
   campaigns?: Prisma.CampaignCreateNestedManyWithoutOrganizationInput
   templates?: Prisma.TemplateCreateNestedManyWithoutOrganizationInput
   workflows?: Prisma.WorkflowCreateNestedManyWithoutOrganizationInput
@@ -11318,6 +13166,9 @@ export type OrganizationUncheckedCreateWithoutTrackedLinksInput = {
   memberships?: Prisma.MembershipUncheckedCreateNestedManyWithoutOrganizationInput
   oauthStates?: Prisma.OAuthStateUncheckedCreateNestedManyWithoutOrganizationInput
   metaConnections?: Prisma.MetaConnectionUncheckedCreateNestedManyWithoutOrganizationInput
+  contactConsents?: Prisma.ContactConsentUncheckedCreateNestedManyWithoutOrganizationInput
+  messagingUsageEvents?: Prisma.MessagingUsageEventUncheckedCreateNestedManyWithoutOrganizationInput
+  messageJobs?: Prisma.MessageJobUncheckedCreateNestedManyWithoutOrganizationInput
   googleAdsConnection?: Prisma.GoogleAdsConnectionUncheckedCreateNestedOneWithoutOrganizationInput
   wabas?: Prisma.WabaUncheckedCreateNestedManyWithoutOrganizationInput
   onboarding?: Prisma.OnboardingUncheckedCreateNestedOneWithoutOrganizationInput
@@ -11326,6 +13177,7 @@ export type OrganizationUncheckedCreateWithoutTrackedLinksInput = {
   invoices?: Prisma.InvoiceUncheckedCreateNestedManyWithoutOrganizationInput
   contacts?: Prisma.ContactUncheckedCreateNestedManyWithoutOrganizationInput
   conversations?: Prisma.ConversationUncheckedCreateNestedManyWithoutOrganizationInput
+  conversationAssignments?: Prisma.ConversationAssignmentUncheckedCreateNestedManyWithoutOrganizationInput
   campaigns?: Prisma.CampaignUncheckedCreateNestedManyWithoutOrganizationInput
   templates?: Prisma.TemplateUncheckedCreateNestedManyWithoutOrganizationInput
   workflows?: Prisma.WorkflowUncheckedCreateNestedManyWithoutOrganizationInput
@@ -11404,6 +13256,9 @@ export type OrganizationUpdateWithoutTrackedLinksInput = {
   memberships?: Prisma.MembershipUpdateManyWithoutOrganizationNestedInput
   oauthStates?: Prisma.OAuthStateUpdateManyWithoutOrganizationNestedInput
   metaConnections?: Prisma.MetaConnectionUpdateManyWithoutOrganizationNestedInput
+  contactConsents?: Prisma.ContactConsentUpdateManyWithoutOrganizationNestedInput
+  messagingUsageEvents?: Prisma.MessagingUsageEventUpdateManyWithoutOrganizationNestedInput
+  messageJobs?: Prisma.MessageJobUpdateManyWithoutOrganizationNestedInput
   googleAdsConnection?: Prisma.GoogleAdsConnectionUpdateOneWithoutOrganizationNestedInput
   wabas?: Prisma.WabaUpdateManyWithoutOrganizationNestedInput
   onboarding?: Prisma.OnboardingUpdateOneWithoutOrganizationNestedInput
@@ -11412,6 +13267,7 @@ export type OrganizationUpdateWithoutTrackedLinksInput = {
   invoices?: Prisma.InvoiceUpdateManyWithoutOrganizationNestedInput
   contacts?: Prisma.ContactUpdateManyWithoutOrganizationNestedInput
   conversations?: Prisma.ConversationUpdateManyWithoutOrganizationNestedInput
+  conversationAssignments?: Prisma.ConversationAssignmentUpdateManyWithoutOrganizationNestedInput
   campaigns?: Prisma.CampaignUpdateManyWithoutOrganizationNestedInput
   templates?: Prisma.TemplateUpdateManyWithoutOrganizationNestedInput
   workflows?: Prisma.WorkflowUpdateManyWithoutOrganizationNestedInput
@@ -11474,6 +13330,9 @@ export type OrganizationUncheckedUpdateWithoutTrackedLinksInput = {
   memberships?: Prisma.MembershipUncheckedUpdateManyWithoutOrganizationNestedInput
   oauthStates?: Prisma.OAuthStateUncheckedUpdateManyWithoutOrganizationNestedInput
   metaConnections?: Prisma.MetaConnectionUncheckedUpdateManyWithoutOrganizationNestedInput
+  contactConsents?: Prisma.ContactConsentUncheckedUpdateManyWithoutOrganizationNestedInput
+  messagingUsageEvents?: Prisma.MessagingUsageEventUncheckedUpdateManyWithoutOrganizationNestedInput
+  messageJobs?: Prisma.MessageJobUncheckedUpdateManyWithoutOrganizationNestedInput
   googleAdsConnection?: Prisma.GoogleAdsConnectionUncheckedUpdateOneWithoutOrganizationNestedInput
   wabas?: Prisma.WabaUncheckedUpdateManyWithoutOrganizationNestedInput
   onboarding?: Prisma.OnboardingUncheckedUpdateOneWithoutOrganizationNestedInput
@@ -11482,6 +13341,7 @@ export type OrganizationUncheckedUpdateWithoutTrackedLinksInput = {
   invoices?: Prisma.InvoiceUncheckedUpdateManyWithoutOrganizationNestedInput
   contacts?: Prisma.ContactUncheckedUpdateManyWithoutOrganizationNestedInput
   conversations?: Prisma.ConversationUncheckedUpdateManyWithoutOrganizationNestedInput
+  conversationAssignments?: Prisma.ConversationAssignmentUncheckedUpdateManyWithoutOrganizationNestedInput
   campaigns?: Prisma.CampaignUncheckedUpdateManyWithoutOrganizationNestedInput
   templates?: Prisma.TemplateUncheckedUpdateManyWithoutOrganizationNestedInput
   workflows?: Prisma.WorkflowUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -11544,6 +13404,9 @@ export type OrganizationCreateWithoutInvitationsInput = {
   memberships?: Prisma.MembershipCreateNestedManyWithoutOrganizationInput
   oauthStates?: Prisma.OAuthStateCreateNestedManyWithoutOrganizationInput
   metaConnections?: Prisma.MetaConnectionCreateNestedManyWithoutOrganizationInput
+  contactConsents?: Prisma.ContactConsentCreateNestedManyWithoutOrganizationInput
+  messagingUsageEvents?: Prisma.MessagingUsageEventCreateNestedManyWithoutOrganizationInput
+  messageJobs?: Prisma.MessageJobCreateNestedManyWithoutOrganizationInput
   googleAdsConnection?: Prisma.GoogleAdsConnectionCreateNestedOneWithoutOrganizationInput
   wabas?: Prisma.WabaCreateNestedManyWithoutOrganizationInput
   onboarding?: Prisma.OnboardingCreateNestedOneWithoutOrganizationInput
@@ -11552,6 +13415,7 @@ export type OrganizationCreateWithoutInvitationsInput = {
   invoices?: Prisma.InvoiceCreateNestedManyWithoutOrganizationInput
   contacts?: Prisma.ContactCreateNestedManyWithoutOrganizationInput
   conversations?: Prisma.ConversationCreateNestedManyWithoutOrganizationInput
+  conversationAssignments?: Prisma.ConversationAssignmentCreateNestedManyWithoutOrganizationInput
   campaigns?: Prisma.CampaignCreateNestedManyWithoutOrganizationInput
   templates?: Prisma.TemplateCreateNestedManyWithoutOrganizationInput
   workflows?: Prisma.WorkflowCreateNestedManyWithoutOrganizationInput
@@ -11614,6 +13478,9 @@ export type OrganizationUncheckedCreateWithoutInvitationsInput = {
   memberships?: Prisma.MembershipUncheckedCreateNestedManyWithoutOrganizationInput
   oauthStates?: Prisma.OAuthStateUncheckedCreateNestedManyWithoutOrganizationInput
   metaConnections?: Prisma.MetaConnectionUncheckedCreateNestedManyWithoutOrganizationInput
+  contactConsents?: Prisma.ContactConsentUncheckedCreateNestedManyWithoutOrganizationInput
+  messagingUsageEvents?: Prisma.MessagingUsageEventUncheckedCreateNestedManyWithoutOrganizationInput
+  messageJobs?: Prisma.MessageJobUncheckedCreateNestedManyWithoutOrganizationInput
   googleAdsConnection?: Prisma.GoogleAdsConnectionUncheckedCreateNestedOneWithoutOrganizationInput
   wabas?: Prisma.WabaUncheckedCreateNestedManyWithoutOrganizationInput
   onboarding?: Prisma.OnboardingUncheckedCreateNestedOneWithoutOrganizationInput
@@ -11622,6 +13489,7 @@ export type OrganizationUncheckedCreateWithoutInvitationsInput = {
   invoices?: Prisma.InvoiceUncheckedCreateNestedManyWithoutOrganizationInput
   contacts?: Prisma.ContactUncheckedCreateNestedManyWithoutOrganizationInput
   conversations?: Prisma.ConversationUncheckedCreateNestedManyWithoutOrganizationInput
+  conversationAssignments?: Prisma.ConversationAssignmentUncheckedCreateNestedManyWithoutOrganizationInput
   campaigns?: Prisma.CampaignUncheckedCreateNestedManyWithoutOrganizationInput
   templates?: Prisma.TemplateUncheckedCreateNestedManyWithoutOrganizationInput
   workflows?: Prisma.WorkflowUncheckedCreateNestedManyWithoutOrganizationInput
@@ -11700,6 +13568,9 @@ export type OrganizationUpdateWithoutInvitationsInput = {
   memberships?: Prisma.MembershipUpdateManyWithoutOrganizationNestedInput
   oauthStates?: Prisma.OAuthStateUpdateManyWithoutOrganizationNestedInput
   metaConnections?: Prisma.MetaConnectionUpdateManyWithoutOrganizationNestedInput
+  contactConsents?: Prisma.ContactConsentUpdateManyWithoutOrganizationNestedInput
+  messagingUsageEvents?: Prisma.MessagingUsageEventUpdateManyWithoutOrganizationNestedInput
+  messageJobs?: Prisma.MessageJobUpdateManyWithoutOrganizationNestedInput
   googleAdsConnection?: Prisma.GoogleAdsConnectionUpdateOneWithoutOrganizationNestedInput
   wabas?: Prisma.WabaUpdateManyWithoutOrganizationNestedInput
   onboarding?: Prisma.OnboardingUpdateOneWithoutOrganizationNestedInput
@@ -11708,6 +13579,7 @@ export type OrganizationUpdateWithoutInvitationsInput = {
   invoices?: Prisma.InvoiceUpdateManyWithoutOrganizationNestedInput
   contacts?: Prisma.ContactUpdateManyWithoutOrganizationNestedInput
   conversations?: Prisma.ConversationUpdateManyWithoutOrganizationNestedInput
+  conversationAssignments?: Prisma.ConversationAssignmentUpdateManyWithoutOrganizationNestedInput
   campaigns?: Prisma.CampaignUpdateManyWithoutOrganizationNestedInput
   templates?: Prisma.TemplateUpdateManyWithoutOrganizationNestedInput
   workflows?: Prisma.WorkflowUpdateManyWithoutOrganizationNestedInput
@@ -11770,6 +13642,9 @@ export type OrganizationUncheckedUpdateWithoutInvitationsInput = {
   memberships?: Prisma.MembershipUncheckedUpdateManyWithoutOrganizationNestedInput
   oauthStates?: Prisma.OAuthStateUncheckedUpdateManyWithoutOrganizationNestedInput
   metaConnections?: Prisma.MetaConnectionUncheckedUpdateManyWithoutOrganizationNestedInput
+  contactConsents?: Prisma.ContactConsentUncheckedUpdateManyWithoutOrganizationNestedInput
+  messagingUsageEvents?: Prisma.MessagingUsageEventUncheckedUpdateManyWithoutOrganizationNestedInput
+  messageJobs?: Prisma.MessageJobUncheckedUpdateManyWithoutOrganizationNestedInput
   googleAdsConnection?: Prisma.GoogleAdsConnectionUncheckedUpdateOneWithoutOrganizationNestedInput
   wabas?: Prisma.WabaUncheckedUpdateManyWithoutOrganizationNestedInput
   onboarding?: Prisma.OnboardingUncheckedUpdateOneWithoutOrganizationNestedInput
@@ -11778,6 +13653,7 @@ export type OrganizationUncheckedUpdateWithoutInvitationsInput = {
   invoices?: Prisma.InvoiceUncheckedUpdateManyWithoutOrganizationNestedInput
   contacts?: Prisma.ContactUncheckedUpdateManyWithoutOrganizationNestedInput
   conversations?: Prisma.ConversationUncheckedUpdateManyWithoutOrganizationNestedInput
+  conversationAssignments?: Prisma.ConversationAssignmentUncheckedUpdateManyWithoutOrganizationNestedInput
   campaigns?: Prisma.CampaignUncheckedUpdateManyWithoutOrganizationNestedInput
   templates?: Prisma.TemplateUncheckedUpdateManyWithoutOrganizationNestedInput
   workflows?: Prisma.WorkflowUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -11839,6 +13715,9 @@ export type OrganizationCreateWithoutPaymentAccountsInput = {
   memberships?: Prisma.MembershipCreateNestedManyWithoutOrganizationInput
   oauthStates?: Prisma.OAuthStateCreateNestedManyWithoutOrganizationInput
   metaConnections?: Prisma.MetaConnectionCreateNestedManyWithoutOrganizationInput
+  contactConsents?: Prisma.ContactConsentCreateNestedManyWithoutOrganizationInput
+  messagingUsageEvents?: Prisma.MessagingUsageEventCreateNestedManyWithoutOrganizationInput
+  messageJobs?: Prisma.MessageJobCreateNestedManyWithoutOrganizationInput
   googleAdsConnection?: Prisma.GoogleAdsConnectionCreateNestedOneWithoutOrganizationInput
   wabas?: Prisma.WabaCreateNestedManyWithoutOrganizationInput
   onboarding?: Prisma.OnboardingCreateNestedOneWithoutOrganizationInput
@@ -11847,6 +13726,7 @@ export type OrganizationCreateWithoutPaymentAccountsInput = {
   invoices?: Prisma.InvoiceCreateNestedManyWithoutOrganizationInput
   contacts?: Prisma.ContactCreateNestedManyWithoutOrganizationInput
   conversations?: Prisma.ConversationCreateNestedManyWithoutOrganizationInput
+  conversationAssignments?: Prisma.ConversationAssignmentCreateNestedManyWithoutOrganizationInput
   campaigns?: Prisma.CampaignCreateNestedManyWithoutOrganizationInput
   templates?: Prisma.TemplateCreateNestedManyWithoutOrganizationInput
   workflows?: Prisma.WorkflowCreateNestedManyWithoutOrganizationInput
@@ -11909,6 +13789,9 @@ export type OrganizationUncheckedCreateWithoutPaymentAccountsInput = {
   memberships?: Prisma.MembershipUncheckedCreateNestedManyWithoutOrganizationInput
   oauthStates?: Prisma.OAuthStateUncheckedCreateNestedManyWithoutOrganizationInput
   metaConnections?: Prisma.MetaConnectionUncheckedCreateNestedManyWithoutOrganizationInput
+  contactConsents?: Prisma.ContactConsentUncheckedCreateNestedManyWithoutOrganizationInput
+  messagingUsageEvents?: Prisma.MessagingUsageEventUncheckedCreateNestedManyWithoutOrganizationInput
+  messageJobs?: Prisma.MessageJobUncheckedCreateNestedManyWithoutOrganizationInput
   googleAdsConnection?: Prisma.GoogleAdsConnectionUncheckedCreateNestedOneWithoutOrganizationInput
   wabas?: Prisma.WabaUncheckedCreateNestedManyWithoutOrganizationInput
   onboarding?: Prisma.OnboardingUncheckedCreateNestedOneWithoutOrganizationInput
@@ -11917,6 +13800,7 @@ export type OrganizationUncheckedCreateWithoutPaymentAccountsInput = {
   invoices?: Prisma.InvoiceUncheckedCreateNestedManyWithoutOrganizationInput
   contacts?: Prisma.ContactUncheckedCreateNestedManyWithoutOrganizationInput
   conversations?: Prisma.ConversationUncheckedCreateNestedManyWithoutOrganizationInput
+  conversationAssignments?: Prisma.ConversationAssignmentUncheckedCreateNestedManyWithoutOrganizationInput
   campaigns?: Prisma.CampaignUncheckedCreateNestedManyWithoutOrganizationInput
   templates?: Prisma.TemplateUncheckedCreateNestedManyWithoutOrganizationInput
   workflows?: Prisma.WorkflowUncheckedCreateNestedManyWithoutOrganizationInput
@@ -11995,6 +13879,9 @@ export type OrganizationUpdateWithoutPaymentAccountsInput = {
   memberships?: Prisma.MembershipUpdateManyWithoutOrganizationNestedInput
   oauthStates?: Prisma.OAuthStateUpdateManyWithoutOrganizationNestedInput
   metaConnections?: Prisma.MetaConnectionUpdateManyWithoutOrganizationNestedInput
+  contactConsents?: Prisma.ContactConsentUpdateManyWithoutOrganizationNestedInput
+  messagingUsageEvents?: Prisma.MessagingUsageEventUpdateManyWithoutOrganizationNestedInput
+  messageJobs?: Prisma.MessageJobUpdateManyWithoutOrganizationNestedInput
   googleAdsConnection?: Prisma.GoogleAdsConnectionUpdateOneWithoutOrganizationNestedInput
   wabas?: Prisma.WabaUpdateManyWithoutOrganizationNestedInput
   onboarding?: Prisma.OnboardingUpdateOneWithoutOrganizationNestedInput
@@ -12003,6 +13890,7 @@ export type OrganizationUpdateWithoutPaymentAccountsInput = {
   invoices?: Prisma.InvoiceUpdateManyWithoutOrganizationNestedInput
   contacts?: Prisma.ContactUpdateManyWithoutOrganizationNestedInput
   conversations?: Prisma.ConversationUpdateManyWithoutOrganizationNestedInput
+  conversationAssignments?: Prisma.ConversationAssignmentUpdateManyWithoutOrganizationNestedInput
   campaigns?: Prisma.CampaignUpdateManyWithoutOrganizationNestedInput
   templates?: Prisma.TemplateUpdateManyWithoutOrganizationNestedInput
   workflows?: Prisma.WorkflowUpdateManyWithoutOrganizationNestedInput
@@ -12065,6 +13953,9 @@ export type OrganizationUncheckedUpdateWithoutPaymentAccountsInput = {
   memberships?: Prisma.MembershipUncheckedUpdateManyWithoutOrganizationNestedInput
   oauthStates?: Prisma.OAuthStateUncheckedUpdateManyWithoutOrganizationNestedInput
   metaConnections?: Prisma.MetaConnectionUncheckedUpdateManyWithoutOrganizationNestedInput
+  contactConsents?: Prisma.ContactConsentUncheckedUpdateManyWithoutOrganizationNestedInput
+  messagingUsageEvents?: Prisma.MessagingUsageEventUncheckedUpdateManyWithoutOrganizationNestedInput
+  messageJobs?: Prisma.MessageJobUncheckedUpdateManyWithoutOrganizationNestedInput
   googleAdsConnection?: Prisma.GoogleAdsConnectionUncheckedUpdateOneWithoutOrganizationNestedInput
   wabas?: Prisma.WabaUncheckedUpdateManyWithoutOrganizationNestedInput
   onboarding?: Prisma.OnboardingUncheckedUpdateOneWithoutOrganizationNestedInput
@@ -12073,6 +13964,7 @@ export type OrganizationUncheckedUpdateWithoutPaymentAccountsInput = {
   invoices?: Prisma.InvoiceUncheckedUpdateManyWithoutOrganizationNestedInput
   contacts?: Prisma.ContactUncheckedUpdateManyWithoutOrganizationNestedInput
   conversations?: Prisma.ConversationUncheckedUpdateManyWithoutOrganizationNestedInput
+  conversationAssignments?: Prisma.ConversationAssignmentUncheckedUpdateManyWithoutOrganizationNestedInput
   campaigns?: Prisma.CampaignUncheckedUpdateManyWithoutOrganizationNestedInput
   templates?: Prisma.TemplateUncheckedUpdateManyWithoutOrganizationNestedInput
   workflows?: Prisma.WorkflowUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -12135,6 +14027,9 @@ export type OrganizationCreateWithoutCallsInput = {
   memberships?: Prisma.MembershipCreateNestedManyWithoutOrganizationInput
   oauthStates?: Prisma.OAuthStateCreateNestedManyWithoutOrganizationInput
   metaConnections?: Prisma.MetaConnectionCreateNestedManyWithoutOrganizationInput
+  contactConsents?: Prisma.ContactConsentCreateNestedManyWithoutOrganizationInput
+  messagingUsageEvents?: Prisma.MessagingUsageEventCreateNestedManyWithoutOrganizationInput
+  messageJobs?: Prisma.MessageJobCreateNestedManyWithoutOrganizationInput
   googleAdsConnection?: Prisma.GoogleAdsConnectionCreateNestedOneWithoutOrganizationInput
   wabas?: Prisma.WabaCreateNestedManyWithoutOrganizationInput
   onboarding?: Prisma.OnboardingCreateNestedOneWithoutOrganizationInput
@@ -12143,6 +14038,7 @@ export type OrganizationCreateWithoutCallsInput = {
   invoices?: Prisma.InvoiceCreateNestedManyWithoutOrganizationInput
   contacts?: Prisma.ContactCreateNestedManyWithoutOrganizationInput
   conversations?: Prisma.ConversationCreateNestedManyWithoutOrganizationInput
+  conversationAssignments?: Prisma.ConversationAssignmentCreateNestedManyWithoutOrganizationInput
   campaigns?: Prisma.CampaignCreateNestedManyWithoutOrganizationInput
   templates?: Prisma.TemplateCreateNestedManyWithoutOrganizationInput
   workflows?: Prisma.WorkflowCreateNestedManyWithoutOrganizationInput
@@ -12205,6 +14101,9 @@ export type OrganizationUncheckedCreateWithoutCallsInput = {
   memberships?: Prisma.MembershipUncheckedCreateNestedManyWithoutOrganizationInput
   oauthStates?: Prisma.OAuthStateUncheckedCreateNestedManyWithoutOrganizationInput
   metaConnections?: Prisma.MetaConnectionUncheckedCreateNestedManyWithoutOrganizationInput
+  contactConsents?: Prisma.ContactConsentUncheckedCreateNestedManyWithoutOrganizationInput
+  messagingUsageEvents?: Prisma.MessagingUsageEventUncheckedCreateNestedManyWithoutOrganizationInput
+  messageJobs?: Prisma.MessageJobUncheckedCreateNestedManyWithoutOrganizationInput
   googleAdsConnection?: Prisma.GoogleAdsConnectionUncheckedCreateNestedOneWithoutOrganizationInput
   wabas?: Prisma.WabaUncheckedCreateNestedManyWithoutOrganizationInput
   onboarding?: Prisma.OnboardingUncheckedCreateNestedOneWithoutOrganizationInput
@@ -12213,6 +14112,7 @@ export type OrganizationUncheckedCreateWithoutCallsInput = {
   invoices?: Prisma.InvoiceUncheckedCreateNestedManyWithoutOrganizationInput
   contacts?: Prisma.ContactUncheckedCreateNestedManyWithoutOrganizationInput
   conversations?: Prisma.ConversationUncheckedCreateNestedManyWithoutOrganizationInput
+  conversationAssignments?: Prisma.ConversationAssignmentUncheckedCreateNestedManyWithoutOrganizationInput
   campaigns?: Prisma.CampaignUncheckedCreateNestedManyWithoutOrganizationInput
   templates?: Prisma.TemplateUncheckedCreateNestedManyWithoutOrganizationInput
   workflows?: Prisma.WorkflowUncheckedCreateNestedManyWithoutOrganizationInput
@@ -12291,6 +14191,9 @@ export type OrganizationUpdateWithoutCallsInput = {
   memberships?: Prisma.MembershipUpdateManyWithoutOrganizationNestedInput
   oauthStates?: Prisma.OAuthStateUpdateManyWithoutOrganizationNestedInput
   metaConnections?: Prisma.MetaConnectionUpdateManyWithoutOrganizationNestedInput
+  contactConsents?: Prisma.ContactConsentUpdateManyWithoutOrganizationNestedInput
+  messagingUsageEvents?: Prisma.MessagingUsageEventUpdateManyWithoutOrganizationNestedInput
+  messageJobs?: Prisma.MessageJobUpdateManyWithoutOrganizationNestedInput
   googleAdsConnection?: Prisma.GoogleAdsConnectionUpdateOneWithoutOrganizationNestedInput
   wabas?: Prisma.WabaUpdateManyWithoutOrganizationNestedInput
   onboarding?: Prisma.OnboardingUpdateOneWithoutOrganizationNestedInput
@@ -12299,6 +14202,7 @@ export type OrganizationUpdateWithoutCallsInput = {
   invoices?: Prisma.InvoiceUpdateManyWithoutOrganizationNestedInput
   contacts?: Prisma.ContactUpdateManyWithoutOrganizationNestedInput
   conversations?: Prisma.ConversationUpdateManyWithoutOrganizationNestedInput
+  conversationAssignments?: Prisma.ConversationAssignmentUpdateManyWithoutOrganizationNestedInput
   campaigns?: Prisma.CampaignUpdateManyWithoutOrganizationNestedInput
   templates?: Prisma.TemplateUpdateManyWithoutOrganizationNestedInput
   workflows?: Prisma.WorkflowUpdateManyWithoutOrganizationNestedInput
@@ -12361,6 +14265,9 @@ export type OrganizationUncheckedUpdateWithoutCallsInput = {
   memberships?: Prisma.MembershipUncheckedUpdateManyWithoutOrganizationNestedInput
   oauthStates?: Prisma.OAuthStateUncheckedUpdateManyWithoutOrganizationNestedInput
   metaConnections?: Prisma.MetaConnectionUncheckedUpdateManyWithoutOrganizationNestedInput
+  contactConsents?: Prisma.ContactConsentUncheckedUpdateManyWithoutOrganizationNestedInput
+  messagingUsageEvents?: Prisma.MessagingUsageEventUncheckedUpdateManyWithoutOrganizationNestedInput
+  messageJobs?: Prisma.MessageJobUncheckedUpdateManyWithoutOrganizationNestedInput
   googleAdsConnection?: Prisma.GoogleAdsConnectionUncheckedUpdateOneWithoutOrganizationNestedInput
   wabas?: Prisma.WabaUncheckedUpdateManyWithoutOrganizationNestedInput
   onboarding?: Prisma.OnboardingUncheckedUpdateOneWithoutOrganizationNestedInput
@@ -12369,6 +14276,7 @@ export type OrganizationUncheckedUpdateWithoutCallsInput = {
   invoices?: Prisma.InvoiceUncheckedUpdateManyWithoutOrganizationNestedInput
   contacts?: Prisma.ContactUncheckedUpdateManyWithoutOrganizationNestedInput
   conversations?: Prisma.ConversationUncheckedUpdateManyWithoutOrganizationNestedInput
+  conversationAssignments?: Prisma.ConversationAssignmentUncheckedUpdateManyWithoutOrganizationNestedInput
   campaigns?: Prisma.CampaignUncheckedUpdateManyWithoutOrganizationNestedInput
   templates?: Prisma.TemplateUncheckedUpdateManyWithoutOrganizationNestedInput
   workflows?: Prisma.WorkflowUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -12431,6 +14339,9 @@ export type OrganizationCreateWithoutPartnerAccountInput = {
   memberships?: Prisma.MembershipCreateNestedManyWithoutOrganizationInput
   oauthStates?: Prisma.OAuthStateCreateNestedManyWithoutOrganizationInput
   metaConnections?: Prisma.MetaConnectionCreateNestedManyWithoutOrganizationInput
+  contactConsents?: Prisma.ContactConsentCreateNestedManyWithoutOrganizationInput
+  messagingUsageEvents?: Prisma.MessagingUsageEventCreateNestedManyWithoutOrganizationInput
+  messageJobs?: Prisma.MessageJobCreateNestedManyWithoutOrganizationInput
   googleAdsConnection?: Prisma.GoogleAdsConnectionCreateNestedOneWithoutOrganizationInput
   wabas?: Prisma.WabaCreateNestedManyWithoutOrganizationInput
   onboarding?: Prisma.OnboardingCreateNestedOneWithoutOrganizationInput
@@ -12439,6 +14350,7 @@ export type OrganizationCreateWithoutPartnerAccountInput = {
   invoices?: Prisma.InvoiceCreateNestedManyWithoutOrganizationInput
   contacts?: Prisma.ContactCreateNestedManyWithoutOrganizationInput
   conversations?: Prisma.ConversationCreateNestedManyWithoutOrganizationInput
+  conversationAssignments?: Prisma.ConversationAssignmentCreateNestedManyWithoutOrganizationInput
   campaigns?: Prisma.CampaignCreateNestedManyWithoutOrganizationInput
   templates?: Prisma.TemplateCreateNestedManyWithoutOrganizationInput
   workflows?: Prisma.WorkflowCreateNestedManyWithoutOrganizationInput
@@ -12501,6 +14413,9 @@ export type OrganizationUncheckedCreateWithoutPartnerAccountInput = {
   memberships?: Prisma.MembershipUncheckedCreateNestedManyWithoutOrganizationInput
   oauthStates?: Prisma.OAuthStateUncheckedCreateNestedManyWithoutOrganizationInput
   metaConnections?: Prisma.MetaConnectionUncheckedCreateNestedManyWithoutOrganizationInput
+  contactConsents?: Prisma.ContactConsentUncheckedCreateNestedManyWithoutOrganizationInput
+  messagingUsageEvents?: Prisma.MessagingUsageEventUncheckedCreateNestedManyWithoutOrganizationInput
+  messageJobs?: Prisma.MessageJobUncheckedCreateNestedManyWithoutOrganizationInput
   googleAdsConnection?: Prisma.GoogleAdsConnectionUncheckedCreateNestedOneWithoutOrganizationInput
   wabas?: Prisma.WabaUncheckedCreateNestedManyWithoutOrganizationInput
   onboarding?: Prisma.OnboardingUncheckedCreateNestedOneWithoutOrganizationInput
@@ -12509,6 +14424,7 @@ export type OrganizationUncheckedCreateWithoutPartnerAccountInput = {
   invoices?: Prisma.InvoiceUncheckedCreateNestedManyWithoutOrganizationInput
   contacts?: Prisma.ContactUncheckedCreateNestedManyWithoutOrganizationInput
   conversations?: Prisma.ConversationUncheckedCreateNestedManyWithoutOrganizationInput
+  conversationAssignments?: Prisma.ConversationAssignmentUncheckedCreateNestedManyWithoutOrganizationInput
   campaigns?: Prisma.CampaignUncheckedCreateNestedManyWithoutOrganizationInput
   templates?: Prisma.TemplateUncheckedCreateNestedManyWithoutOrganizationInput
   workflows?: Prisma.WorkflowUncheckedCreateNestedManyWithoutOrganizationInput
@@ -12587,6 +14503,9 @@ export type OrganizationUpdateWithoutPartnerAccountInput = {
   memberships?: Prisma.MembershipUpdateManyWithoutOrganizationNestedInput
   oauthStates?: Prisma.OAuthStateUpdateManyWithoutOrganizationNestedInput
   metaConnections?: Prisma.MetaConnectionUpdateManyWithoutOrganizationNestedInput
+  contactConsents?: Prisma.ContactConsentUpdateManyWithoutOrganizationNestedInput
+  messagingUsageEvents?: Prisma.MessagingUsageEventUpdateManyWithoutOrganizationNestedInput
+  messageJobs?: Prisma.MessageJobUpdateManyWithoutOrganizationNestedInput
   googleAdsConnection?: Prisma.GoogleAdsConnectionUpdateOneWithoutOrganizationNestedInput
   wabas?: Prisma.WabaUpdateManyWithoutOrganizationNestedInput
   onboarding?: Prisma.OnboardingUpdateOneWithoutOrganizationNestedInput
@@ -12595,6 +14514,7 @@ export type OrganizationUpdateWithoutPartnerAccountInput = {
   invoices?: Prisma.InvoiceUpdateManyWithoutOrganizationNestedInput
   contacts?: Prisma.ContactUpdateManyWithoutOrganizationNestedInput
   conversations?: Prisma.ConversationUpdateManyWithoutOrganizationNestedInput
+  conversationAssignments?: Prisma.ConversationAssignmentUpdateManyWithoutOrganizationNestedInput
   campaigns?: Prisma.CampaignUpdateManyWithoutOrganizationNestedInput
   templates?: Prisma.TemplateUpdateManyWithoutOrganizationNestedInput
   workflows?: Prisma.WorkflowUpdateManyWithoutOrganizationNestedInput
@@ -12657,6 +14577,9 @@ export type OrganizationUncheckedUpdateWithoutPartnerAccountInput = {
   memberships?: Prisma.MembershipUncheckedUpdateManyWithoutOrganizationNestedInput
   oauthStates?: Prisma.OAuthStateUncheckedUpdateManyWithoutOrganizationNestedInput
   metaConnections?: Prisma.MetaConnectionUncheckedUpdateManyWithoutOrganizationNestedInput
+  contactConsents?: Prisma.ContactConsentUncheckedUpdateManyWithoutOrganizationNestedInput
+  messagingUsageEvents?: Prisma.MessagingUsageEventUncheckedUpdateManyWithoutOrganizationNestedInput
+  messageJobs?: Prisma.MessageJobUncheckedUpdateManyWithoutOrganizationNestedInput
   googleAdsConnection?: Prisma.GoogleAdsConnectionUncheckedUpdateOneWithoutOrganizationNestedInput
   wabas?: Prisma.WabaUncheckedUpdateManyWithoutOrganizationNestedInput
   onboarding?: Prisma.OnboardingUncheckedUpdateOneWithoutOrganizationNestedInput
@@ -12665,6 +14588,7 @@ export type OrganizationUncheckedUpdateWithoutPartnerAccountInput = {
   invoices?: Prisma.InvoiceUncheckedUpdateManyWithoutOrganizationNestedInput
   contacts?: Prisma.ContactUncheckedUpdateManyWithoutOrganizationNestedInput
   conversations?: Prisma.ConversationUncheckedUpdateManyWithoutOrganizationNestedInput
+  conversationAssignments?: Prisma.ConversationAssignmentUncheckedUpdateManyWithoutOrganizationNestedInput
   campaigns?: Prisma.CampaignUncheckedUpdateManyWithoutOrganizationNestedInput
   templates?: Prisma.TemplateUncheckedUpdateManyWithoutOrganizationNestedInput
   workflows?: Prisma.WorkflowUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -12727,6 +14651,9 @@ export type OrganizationCreateWithoutSitePagesInput = {
   memberships?: Prisma.MembershipCreateNestedManyWithoutOrganizationInput
   oauthStates?: Prisma.OAuthStateCreateNestedManyWithoutOrganizationInput
   metaConnections?: Prisma.MetaConnectionCreateNestedManyWithoutOrganizationInput
+  contactConsents?: Prisma.ContactConsentCreateNestedManyWithoutOrganizationInput
+  messagingUsageEvents?: Prisma.MessagingUsageEventCreateNestedManyWithoutOrganizationInput
+  messageJobs?: Prisma.MessageJobCreateNestedManyWithoutOrganizationInput
   googleAdsConnection?: Prisma.GoogleAdsConnectionCreateNestedOneWithoutOrganizationInput
   wabas?: Prisma.WabaCreateNestedManyWithoutOrganizationInput
   onboarding?: Prisma.OnboardingCreateNestedOneWithoutOrganizationInput
@@ -12735,6 +14662,7 @@ export type OrganizationCreateWithoutSitePagesInput = {
   invoices?: Prisma.InvoiceCreateNestedManyWithoutOrganizationInput
   contacts?: Prisma.ContactCreateNestedManyWithoutOrganizationInput
   conversations?: Prisma.ConversationCreateNestedManyWithoutOrganizationInput
+  conversationAssignments?: Prisma.ConversationAssignmentCreateNestedManyWithoutOrganizationInput
   campaigns?: Prisma.CampaignCreateNestedManyWithoutOrganizationInput
   templates?: Prisma.TemplateCreateNestedManyWithoutOrganizationInput
   workflows?: Prisma.WorkflowCreateNestedManyWithoutOrganizationInput
@@ -12797,6 +14725,9 @@ export type OrganizationUncheckedCreateWithoutSitePagesInput = {
   memberships?: Prisma.MembershipUncheckedCreateNestedManyWithoutOrganizationInput
   oauthStates?: Prisma.OAuthStateUncheckedCreateNestedManyWithoutOrganizationInput
   metaConnections?: Prisma.MetaConnectionUncheckedCreateNestedManyWithoutOrganizationInput
+  contactConsents?: Prisma.ContactConsentUncheckedCreateNestedManyWithoutOrganizationInput
+  messagingUsageEvents?: Prisma.MessagingUsageEventUncheckedCreateNestedManyWithoutOrganizationInput
+  messageJobs?: Prisma.MessageJobUncheckedCreateNestedManyWithoutOrganizationInput
   googleAdsConnection?: Prisma.GoogleAdsConnectionUncheckedCreateNestedOneWithoutOrganizationInput
   wabas?: Prisma.WabaUncheckedCreateNestedManyWithoutOrganizationInput
   onboarding?: Prisma.OnboardingUncheckedCreateNestedOneWithoutOrganizationInput
@@ -12805,6 +14736,7 @@ export type OrganizationUncheckedCreateWithoutSitePagesInput = {
   invoices?: Prisma.InvoiceUncheckedCreateNestedManyWithoutOrganizationInput
   contacts?: Prisma.ContactUncheckedCreateNestedManyWithoutOrganizationInput
   conversations?: Prisma.ConversationUncheckedCreateNestedManyWithoutOrganizationInput
+  conversationAssignments?: Prisma.ConversationAssignmentUncheckedCreateNestedManyWithoutOrganizationInput
   campaigns?: Prisma.CampaignUncheckedCreateNestedManyWithoutOrganizationInput
   templates?: Prisma.TemplateUncheckedCreateNestedManyWithoutOrganizationInput
   workflows?: Prisma.WorkflowUncheckedCreateNestedManyWithoutOrganizationInput
@@ -12883,6 +14815,9 @@ export type OrganizationUpdateWithoutSitePagesInput = {
   memberships?: Prisma.MembershipUpdateManyWithoutOrganizationNestedInput
   oauthStates?: Prisma.OAuthStateUpdateManyWithoutOrganizationNestedInput
   metaConnections?: Prisma.MetaConnectionUpdateManyWithoutOrganizationNestedInput
+  contactConsents?: Prisma.ContactConsentUpdateManyWithoutOrganizationNestedInput
+  messagingUsageEvents?: Prisma.MessagingUsageEventUpdateManyWithoutOrganizationNestedInput
+  messageJobs?: Prisma.MessageJobUpdateManyWithoutOrganizationNestedInput
   googleAdsConnection?: Prisma.GoogleAdsConnectionUpdateOneWithoutOrganizationNestedInput
   wabas?: Prisma.WabaUpdateManyWithoutOrganizationNestedInput
   onboarding?: Prisma.OnboardingUpdateOneWithoutOrganizationNestedInput
@@ -12891,6 +14826,7 @@ export type OrganizationUpdateWithoutSitePagesInput = {
   invoices?: Prisma.InvoiceUpdateManyWithoutOrganizationNestedInput
   contacts?: Prisma.ContactUpdateManyWithoutOrganizationNestedInput
   conversations?: Prisma.ConversationUpdateManyWithoutOrganizationNestedInput
+  conversationAssignments?: Prisma.ConversationAssignmentUpdateManyWithoutOrganizationNestedInput
   campaigns?: Prisma.CampaignUpdateManyWithoutOrganizationNestedInput
   templates?: Prisma.TemplateUpdateManyWithoutOrganizationNestedInput
   workflows?: Prisma.WorkflowUpdateManyWithoutOrganizationNestedInput
@@ -12953,6 +14889,9 @@ export type OrganizationUncheckedUpdateWithoutSitePagesInput = {
   memberships?: Prisma.MembershipUncheckedUpdateManyWithoutOrganizationNestedInput
   oauthStates?: Prisma.OAuthStateUncheckedUpdateManyWithoutOrganizationNestedInput
   metaConnections?: Prisma.MetaConnectionUncheckedUpdateManyWithoutOrganizationNestedInput
+  contactConsents?: Prisma.ContactConsentUncheckedUpdateManyWithoutOrganizationNestedInput
+  messagingUsageEvents?: Prisma.MessagingUsageEventUncheckedUpdateManyWithoutOrganizationNestedInput
+  messageJobs?: Prisma.MessageJobUncheckedUpdateManyWithoutOrganizationNestedInput
   googleAdsConnection?: Prisma.GoogleAdsConnectionUncheckedUpdateOneWithoutOrganizationNestedInput
   wabas?: Prisma.WabaUncheckedUpdateManyWithoutOrganizationNestedInput
   onboarding?: Prisma.OnboardingUncheckedUpdateOneWithoutOrganizationNestedInput
@@ -12961,6 +14900,7 @@ export type OrganizationUncheckedUpdateWithoutSitePagesInput = {
   invoices?: Prisma.InvoiceUncheckedUpdateManyWithoutOrganizationNestedInput
   contacts?: Prisma.ContactUncheckedUpdateManyWithoutOrganizationNestedInput
   conversations?: Prisma.ConversationUncheckedUpdateManyWithoutOrganizationNestedInput
+  conversationAssignments?: Prisma.ConversationAssignmentUncheckedUpdateManyWithoutOrganizationNestedInput
   campaigns?: Prisma.CampaignUncheckedUpdateManyWithoutOrganizationNestedInput
   templates?: Prisma.TemplateUncheckedUpdateManyWithoutOrganizationNestedInput
   workflows?: Prisma.WorkflowUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -13024,6 +14964,9 @@ export type OrganizationCreateWithoutPropertyListingsInput = {
   memberships?: Prisma.MembershipCreateNestedManyWithoutOrganizationInput
   oauthStates?: Prisma.OAuthStateCreateNestedManyWithoutOrganizationInput
   metaConnections?: Prisma.MetaConnectionCreateNestedManyWithoutOrganizationInput
+  contactConsents?: Prisma.ContactConsentCreateNestedManyWithoutOrganizationInput
+  messagingUsageEvents?: Prisma.MessagingUsageEventCreateNestedManyWithoutOrganizationInput
+  messageJobs?: Prisma.MessageJobCreateNestedManyWithoutOrganizationInput
   googleAdsConnection?: Prisma.GoogleAdsConnectionCreateNestedOneWithoutOrganizationInput
   wabas?: Prisma.WabaCreateNestedManyWithoutOrganizationInput
   onboarding?: Prisma.OnboardingCreateNestedOneWithoutOrganizationInput
@@ -13032,6 +14975,7 @@ export type OrganizationCreateWithoutPropertyListingsInput = {
   invoices?: Prisma.InvoiceCreateNestedManyWithoutOrganizationInput
   contacts?: Prisma.ContactCreateNestedManyWithoutOrganizationInput
   conversations?: Prisma.ConversationCreateNestedManyWithoutOrganizationInput
+  conversationAssignments?: Prisma.ConversationAssignmentCreateNestedManyWithoutOrganizationInput
   campaigns?: Prisma.CampaignCreateNestedManyWithoutOrganizationInput
   templates?: Prisma.TemplateCreateNestedManyWithoutOrganizationInput
   workflows?: Prisma.WorkflowCreateNestedManyWithoutOrganizationInput
@@ -13094,6 +15038,9 @@ export type OrganizationUncheckedCreateWithoutPropertyListingsInput = {
   memberships?: Prisma.MembershipUncheckedCreateNestedManyWithoutOrganizationInput
   oauthStates?: Prisma.OAuthStateUncheckedCreateNestedManyWithoutOrganizationInput
   metaConnections?: Prisma.MetaConnectionUncheckedCreateNestedManyWithoutOrganizationInput
+  contactConsents?: Prisma.ContactConsentUncheckedCreateNestedManyWithoutOrganizationInput
+  messagingUsageEvents?: Prisma.MessagingUsageEventUncheckedCreateNestedManyWithoutOrganizationInput
+  messageJobs?: Prisma.MessageJobUncheckedCreateNestedManyWithoutOrganizationInput
   googleAdsConnection?: Prisma.GoogleAdsConnectionUncheckedCreateNestedOneWithoutOrganizationInput
   wabas?: Prisma.WabaUncheckedCreateNestedManyWithoutOrganizationInput
   onboarding?: Prisma.OnboardingUncheckedCreateNestedOneWithoutOrganizationInput
@@ -13102,6 +15049,7 @@ export type OrganizationUncheckedCreateWithoutPropertyListingsInput = {
   invoices?: Prisma.InvoiceUncheckedCreateNestedManyWithoutOrganizationInput
   contacts?: Prisma.ContactUncheckedCreateNestedManyWithoutOrganizationInput
   conversations?: Prisma.ConversationUncheckedCreateNestedManyWithoutOrganizationInput
+  conversationAssignments?: Prisma.ConversationAssignmentUncheckedCreateNestedManyWithoutOrganizationInput
   campaigns?: Prisma.CampaignUncheckedCreateNestedManyWithoutOrganizationInput
   templates?: Prisma.TemplateUncheckedCreateNestedManyWithoutOrganizationInput
   workflows?: Prisma.WorkflowUncheckedCreateNestedManyWithoutOrganizationInput
@@ -13180,6 +15128,9 @@ export type OrganizationUpdateWithoutPropertyListingsInput = {
   memberships?: Prisma.MembershipUpdateManyWithoutOrganizationNestedInput
   oauthStates?: Prisma.OAuthStateUpdateManyWithoutOrganizationNestedInput
   metaConnections?: Prisma.MetaConnectionUpdateManyWithoutOrganizationNestedInput
+  contactConsents?: Prisma.ContactConsentUpdateManyWithoutOrganizationNestedInput
+  messagingUsageEvents?: Prisma.MessagingUsageEventUpdateManyWithoutOrganizationNestedInput
+  messageJobs?: Prisma.MessageJobUpdateManyWithoutOrganizationNestedInput
   googleAdsConnection?: Prisma.GoogleAdsConnectionUpdateOneWithoutOrganizationNestedInput
   wabas?: Prisma.WabaUpdateManyWithoutOrganizationNestedInput
   onboarding?: Prisma.OnboardingUpdateOneWithoutOrganizationNestedInput
@@ -13188,6 +15139,7 @@ export type OrganizationUpdateWithoutPropertyListingsInput = {
   invoices?: Prisma.InvoiceUpdateManyWithoutOrganizationNestedInput
   contacts?: Prisma.ContactUpdateManyWithoutOrganizationNestedInput
   conversations?: Prisma.ConversationUpdateManyWithoutOrganizationNestedInput
+  conversationAssignments?: Prisma.ConversationAssignmentUpdateManyWithoutOrganizationNestedInput
   campaigns?: Prisma.CampaignUpdateManyWithoutOrganizationNestedInput
   templates?: Prisma.TemplateUpdateManyWithoutOrganizationNestedInput
   workflows?: Prisma.WorkflowUpdateManyWithoutOrganizationNestedInput
@@ -13250,6 +15202,9 @@ export type OrganizationUncheckedUpdateWithoutPropertyListingsInput = {
   memberships?: Prisma.MembershipUncheckedUpdateManyWithoutOrganizationNestedInput
   oauthStates?: Prisma.OAuthStateUncheckedUpdateManyWithoutOrganizationNestedInput
   metaConnections?: Prisma.MetaConnectionUncheckedUpdateManyWithoutOrganizationNestedInput
+  contactConsents?: Prisma.ContactConsentUncheckedUpdateManyWithoutOrganizationNestedInput
+  messagingUsageEvents?: Prisma.MessagingUsageEventUncheckedUpdateManyWithoutOrganizationNestedInput
+  messageJobs?: Prisma.MessageJobUncheckedUpdateManyWithoutOrganizationNestedInput
   googleAdsConnection?: Prisma.GoogleAdsConnectionUncheckedUpdateOneWithoutOrganizationNestedInput
   wabas?: Prisma.WabaUncheckedUpdateManyWithoutOrganizationNestedInput
   onboarding?: Prisma.OnboardingUncheckedUpdateOneWithoutOrganizationNestedInput
@@ -13258,6 +15213,7 @@ export type OrganizationUncheckedUpdateWithoutPropertyListingsInput = {
   invoices?: Prisma.InvoiceUncheckedUpdateManyWithoutOrganizationNestedInput
   contacts?: Prisma.ContactUncheckedUpdateManyWithoutOrganizationNestedInput
   conversations?: Prisma.ConversationUncheckedUpdateManyWithoutOrganizationNestedInput
+  conversationAssignments?: Prisma.ConversationAssignmentUncheckedUpdateManyWithoutOrganizationNestedInput
   campaigns?: Prisma.CampaignUncheckedUpdateManyWithoutOrganizationNestedInput
   templates?: Prisma.TemplateUncheckedUpdateManyWithoutOrganizationNestedInput
   workflows?: Prisma.WorkflowUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -13319,6 +15275,9 @@ export type OrganizationCreateWithoutPageClicksInput = {
   memberships?: Prisma.MembershipCreateNestedManyWithoutOrganizationInput
   oauthStates?: Prisma.OAuthStateCreateNestedManyWithoutOrganizationInput
   metaConnections?: Prisma.MetaConnectionCreateNestedManyWithoutOrganizationInput
+  contactConsents?: Prisma.ContactConsentCreateNestedManyWithoutOrganizationInput
+  messagingUsageEvents?: Prisma.MessagingUsageEventCreateNestedManyWithoutOrganizationInput
+  messageJobs?: Prisma.MessageJobCreateNestedManyWithoutOrganizationInput
   googleAdsConnection?: Prisma.GoogleAdsConnectionCreateNestedOneWithoutOrganizationInput
   wabas?: Prisma.WabaCreateNestedManyWithoutOrganizationInput
   onboarding?: Prisma.OnboardingCreateNestedOneWithoutOrganizationInput
@@ -13327,6 +15286,7 @@ export type OrganizationCreateWithoutPageClicksInput = {
   invoices?: Prisma.InvoiceCreateNestedManyWithoutOrganizationInput
   contacts?: Prisma.ContactCreateNestedManyWithoutOrganizationInput
   conversations?: Prisma.ConversationCreateNestedManyWithoutOrganizationInput
+  conversationAssignments?: Prisma.ConversationAssignmentCreateNestedManyWithoutOrganizationInput
   campaigns?: Prisma.CampaignCreateNestedManyWithoutOrganizationInput
   templates?: Prisma.TemplateCreateNestedManyWithoutOrganizationInput
   workflows?: Prisma.WorkflowCreateNestedManyWithoutOrganizationInput
@@ -13389,6 +15349,9 @@ export type OrganizationUncheckedCreateWithoutPageClicksInput = {
   memberships?: Prisma.MembershipUncheckedCreateNestedManyWithoutOrganizationInput
   oauthStates?: Prisma.OAuthStateUncheckedCreateNestedManyWithoutOrganizationInput
   metaConnections?: Prisma.MetaConnectionUncheckedCreateNestedManyWithoutOrganizationInput
+  contactConsents?: Prisma.ContactConsentUncheckedCreateNestedManyWithoutOrganizationInput
+  messagingUsageEvents?: Prisma.MessagingUsageEventUncheckedCreateNestedManyWithoutOrganizationInput
+  messageJobs?: Prisma.MessageJobUncheckedCreateNestedManyWithoutOrganizationInput
   googleAdsConnection?: Prisma.GoogleAdsConnectionUncheckedCreateNestedOneWithoutOrganizationInput
   wabas?: Prisma.WabaUncheckedCreateNestedManyWithoutOrganizationInput
   onboarding?: Prisma.OnboardingUncheckedCreateNestedOneWithoutOrganizationInput
@@ -13397,6 +15360,7 @@ export type OrganizationUncheckedCreateWithoutPageClicksInput = {
   invoices?: Prisma.InvoiceUncheckedCreateNestedManyWithoutOrganizationInput
   contacts?: Prisma.ContactUncheckedCreateNestedManyWithoutOrganizationInput
   conversations?: Prisma.ConversationUncheckedCreateNestedManyWithoutOrganizationInput
+  conversationAssignments?: Prisma.ConversationAssignmentUncheckedCreateNestedManyWithoutOrganizationInput
   campaigns?: Prisma.CampaignUncheckedCreateNestedManyWithoutOrganizationInput
   templates?: Prisma.TemplateUncheckedCreateNestedManyWithoutOrganizationInput
   workflows?: Prisma.WorkflowUncheckedCreateNestedManyWithoutOrganizationInput
@@ -13475,6 +15439,9 @@ export type OrganizationUpdateWithoutPageClicksInput = {
   memberships?: Prisma.MembershipUpdateManyWithoutOrganizationNestedInput
   oauthStates?: Prisma.OAuthStateUpdateManyWithoutOrganizationNestedInput
   metaConnections?: Prisma.MetaConnectionUpdateManyWithoutOrganizationNestedInput
+  contactConsents?: Prisma.ContactConsentUpdateManyWithoutOrganizationNestedInput
+  messagingUsageEvents?: Prisma.MessagingUsageEventUpdateManyWithoutOrganizationNestedInput
+  messageJobs?: Prisma.MessageJobUpdateManyWithoutOrganizationNestedInput
   googleAdsConnection?: Prisma.GoogleAdsConnectionUpdateOneWithoutOrganizationNestedInput
   wabas?: Prisma.WabaUpdateManyWithoutOrganizationNestedInput
   onboarding?: Prisma.OnboardingUpdateOneWithoutOrganizationNestedInput
@@ -13483,6 +15450,7 @@ export type OrganizationUpdateWithoutPageClicksInput = {
   invoices?: Prisma.InvoiceUpdateManyWithoutOrganizationNestedInput
   contacts?: Prisma.ContactUpdateManyWithoutOrganizationNestedInput
   conversations?: Prisma.ConversationUpdateManyWithoutOrganizationNestedInput
+  conversationAssignments?: Prisma.ConversationAssignmentUpdateManyWithoutOrganizationNestedInput
   campaigns?: Prisma.CampaignUpdateManyWithoutOrganizationNestedInput
   templates?: Prisma.TemplateUpdateManyWithoutOrganizationNestedInput
   workflows?: Prisma.WorkflowUpdateManyWithoutOrganizationNestedInput
@@ -13545,6 +15513,9 @@ export type OrganizationUncheckedUpdateWithoutPageClicksInput = {
   memberships?: Prisma.MembershipUncheckedUpdateManyWithoutOrganizationNestedInput
   oauthStates?: Prisma.OAuthStateUncheckedUpdateManyWithoutOrganizationNestedInput
   metaConnections?: Prisma.MetaConnectionUncheckedUpdateManyWithoutOrganizationNestedInput
+  contactConsents?: Prisma.ContactConsentUncheckedUpdateManyWithoutOrganizationNestedInput
+  messagingUsageEvents?: Prisma.MessagingUsageEventUncheckedUpdateManyWithoutOrganizationNestedInput
+  messageJobs?: Prisma.MessageJobUncheckedUpdateManyWithoutOrganizationNestedInput
   googleAdsConnection?: Prisma.GoogleAdsConnectionUncheckedUpdateOneWithoutOrganizationNestedInput
   wabas?: Prisma.WabaUncheckedUpdateManyWithoutOrganizationNestedInput
   onboarding?: Prisma.OnboardingUncheckedUpdateOneWithoutOrganizationNestedInput
@@ -13553,6 +15524,7 @@ export type OrganizationUncheckedUpdateWithoutPageClicksInput = {
   invoices?: Prisma.InvoiceUncheckedUpdateManyWithoutOrganizationNestedInput
   contacts?: Prisma.ContactUncheckedUpdateManyWithoutOrganizationNestedInput
   conversations?: Prisma.ConversationUncheckedUpdateManyWithoutOrganizationNestedInput
+  conversationAssignments?: Prisma.ConversationAssignmentUncheckedUpdateManyWithoutOrganizationNestedInput
   campaigns?: Prisma.CampaignUncheckedUpdateManyWithoutOrganizationNestedInput
   templates?: Prisma.TemplateUncheckedUpdateManyWithoutOrganizationNestedInput
   workflows?: Prisma.WorkflowUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -13592,12 +15564,16 @@ export type OrganizationCountOutputType = {
   memberships: number
   oauthStates: number
   metaConnections: number
+  contactConsents: number
+  messagingUsageEvents: number
+  messageJobs: number
   wabas: number
   subscriptions: number
   payments: number
   invoices: number
   contacts: number
   conversations: number
+  conversationAssignments: number
   campaigns: number
   templates: number
   workflows: number
@@ -13631,12 +15607,16 @@ export type OrganizationCountOutputTypeSelect<ExtArgs extends runtime.Types.Exte
   memberships?: boolean | OrganizationCountOutputTypeCountMembershipsArgs
   oauthStates?: boolean | OrganizationCountOutputTypeCountOauthStatesArgs
   metaConnections?: boolean | OrganizationCountOutputTypeCountMetaConnectionsArgs
+  contactConsents?: boolean | OrganizationCountOutputTypeCountContactConsentsArgs
+  messagingUsageEvents?: boolean | OrganizationCountOutputTypeCountMessagingUsageEventsArgs
+  messageJobs?: boolean | OrganizationCountOutputTypeCountMessageJobsArgs
   wabas?: boolean | OrganizationCountOutputTypeCountWabasArgs
   subscriptions?: boolean | OrganizationCountOutputTypeCountSubscriptionsArgs
   payments?: boolean | OrganizationCountOutputTypeCountPaymentsArgs
   invoices?: boolean | OrganizationCountOutputTypeCountInvoicesArgs
   contacts?: boolean | OrganizationCountOutputTypeCountContactsArgs
   conversations?: boolean | OrganizationCountOutputTypeCountConversationsArgs
+  conversationAssignments?: boolean | OrganizationCountOutputTypeCountConversationAssignmentsArgs
   campaigns?: boolean | OrganizationCountOutputTypeCountCampaignsArgs
   templates?: boolean | OrganizationCountOutputTypeCountTemplatesArgs
   workflows?: boolean | OrganizationCountOutputTypeCountWorkflowsArgs
@@ -13724,6 +15704,27 @@ export type OrganizationCountOutputTypeCountMetaConnectionsArgs<ExtArgs extends 
 /**
  * OrganizationCountOutputType without action
  */
+export type OrganizationCountOutputTypeCountContactConsentsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.ContactConsentWhereInput
+}
+
+/**
+ * OrganizationCountOutputType without action
+ */
+export type OrganizationCountOutputTypeCountMessagingUsageEventsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.MessagingUsageEventWhereInput
+}
+
+/**
+ * OrganizationCountOutputType without action
+ */
+export type OrganizationCountOutputTypeCountMessageJobsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.MessageJobWhereInput
+}
+
+/**
+ * OrganizationCountOutputType without action
+ */
 export type OrganizationCountOutputTypeCountWabasArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   where?: Prisma.WabaWhereInput
 }
@@ -13761,6 +15762,13 @@ export type OrganizationCountOutputTypeCountContactsArgs<ExtArgs extends runtime
  */
 export type OrganizationCountOutputTypeCountConversationsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   where?: Prisma.ConversationWhereInput
+}
+
+/**
+ * OrganizationCountOutputType without action
+ */
+export type OrganizationCountOutputTypeCountConversationAssignmentsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.ConversationAssignmentWhereInput
 }
 
 /**
@@ -13962,6 +15970,9 @@ export type OrganizationSelect<ExtArgs extends runtime.Types.Extensions.Internal
   memberships?: boolean | Prisma.Organization$membershipsArgs<ExtArgs>
   oauthStates?: boolean | Prisma.Organization$oauthStatesArgs<ExtArgs>
   metaConnections?: boolean | Prisma.Organization$metaConnectionsArgs<ExtArgs>
+  contactConsents?: boolean | Prisma.Organization$contactConsentsArgs<ExtArgs>
+  messagingUsageEvents?: boolean | Prisma.Organization$messagingUsageEventsArgs<ExtArgs>
+  messageJobs?: boolean | Prisma.Organization$messageJobsArgs<ExtArgs>
   googleAdsConnection?: boolean | Prisma.Organization$googleAdsConnectionArgs<ExtArgs>
   wabas?: boolean | Prisma.Organization$wabasArgs<ExtArgs>
   onboarding?: boolean | Prisma.Organization$onboardingArgs<ExtArgs>
@@ -13970,6 +15981,7 @@ export type OrganizationSelect<ExtArgs extends runtime.Types.Extensions.Internal
   invoices?: boolean | Prisma.Organization$invoicesArgs<ExtArgs>
   contacts?: boolean | Prisma.Organization$contactsArgs<ExtArgs>
   conversations?: boolean | Prisma.Organization$conversationsArgs<ExtArgs>
+  conversationAssignments?: boolean | Prisma.Organization$conversationAssignmentsArgs<ExtArgs>
   campaigns?: boolean | Prisma.Organization$campaignsArgs<ExtArgs>
   templates?: boolean | Prisma.Organization$templatesArgs<ExtArgs>
   workflows?: boolean | Prisma.Organization$workflowsArgs<ExtArgs>
@@ -14100,6 +16112,9 @@ export type OrganizationInclude<ExtArgs extends runtime.Types.Extensions.Interna
   memberships?: boolean | Prisma.Organization$membershipsArgs<ExtArgs>
   oauthStates?: boolean | Prisma.Organization$oauthStatesArgs<ExtArgs>
   metaConnections?: boolean | Prisma.Organization$metaConnectionsArgs<ExtArgs>
+  contactConsents?: boolean | Prisma.Organization$contactConsentsArgs<ExtArgs>
+  messagingUsageEvents?: boolean | Prisma.Organization$messagingUsageEventsArgs<ExtArgs>
+  messageJobs?: boolean | Prisma.Organization$messageJobsArgs<ExtArgs>
   googleAdsConnection?: boolean | Prisma.Organization$googleAdsConnectionArgs<ExtArgs>
   wabas?: boolean | Prisma.Organization$wabasArgs<ExtArgs>
   onboarding?: boolean | Prisma.Organization$onboardingArgs<ExtArgs>
@@ -14108,6 +16123,7 @@ export type OrganizationInclude<ExtArgs extends runtime.Types.Extensions.Interna
   invoices?: boolean | Prisma.Organization$invoicesArgs<ExtArgs>
   contacts?: boolean | Prisma.Organization$contactsArgs<ExtArgs>
   conversations?: boolean | Prisma.Organization$conversationsArgs<ExtArgs>
+  conversationAssignments?: boolean | Prisma.Organization$conversationAssignmentsArgs<ExtArgs>
   campaigns?: boolean | Prisma.Organization$campaignsArgs<ExtArgs>
   templates?: boolean | Prisma.Organization$templatesArgs<ExtArgs>
   workflows?: boolean | Prisma.Organization$workflowsArgs<ExtArgs>
@@ -14148,6 +16164,9 @@ export type $OrganizationPayload<ExtArgs extends runtime.Types.Extensions.Intern
     memberships: Prisma.$MembershipPayload<ExtArgs>[]
     oauthStates: Prisma.$OAuthStatePayload<ExtArgs>[]
     metaConnections: Prisma.$MetaConnectionPayload<ExtArgs>[]
+    contactConsents: Prisma.$ContactConsentPayload<ExtArgs>[]
+    messagingUsageEvents: Prisma.$MessagingUsageEventPayload<ExtArgs>[]
+    messageJobs: Prisma.$MessageJobPayload<ExtArgs>[]
     googleAdsConnection: Prisma.$GoogleAdsConnectionPayload<ExtArgs> | null
     wabas: Prisma.$WabaPayload<ExtArgs>[]
     onboarding: Prisma.$OnboardingPayload<ExtArgs> | null
@@ -14156,6 +16175,7 @@ export type $OrganizationPayload<ExtArgs extends runtime.Types.Extensions.Intern
     invoices: Prisma.$InvoicePayload<ExtArgs>[]
     contacts: Prisma.$ContactPayload<ExtArgs>[]
     conversations: Prisma.$ConversationPayload<ExtArgs>[]
+    conversationAssignments: Prisma.$ConversationAssignmentPayload<ExtArgs>[]
     campaigns: Prisma.$CampaignPayload<ExtArgs>[]
     templates: Prisma.$TemplatePayload<ExtArgs>[]
     workflows: Prisma.$WorkflowPayload<ExtArgs>[]
@@ -14612,6 +16632,9 @@ export interface Prisma__OrganizationClient<T, Null = never, ExtArgs extends run
   memberships<T extends Prisma.Organization$membershipsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Organization$membershipsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$MembershipPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   oauthStates<T extends Prisma.Organization$oauthStatesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Organization$oauthStatesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$OAuthStatePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   metaConnections<T extends Prisma.Organization$metaConnectionsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Organization$metaConnectionsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$MetaConnectionPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  contactConsents<T extends Prisma.Organization$contactConsentsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Organization$contactConsentsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$ContactConsentPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  messagingUsageEvents<T extends Prisma.Organization$messagingUsageEventsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Organization$messagingUsageEventsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$MessagingUsageEventPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  messageJobs<T extends Prisma.Organization$messageJobsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Organization$messageJobsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$MessageJobPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   googleAdsConnection<T extends Prisma.Organization$googleAdsConnectionArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Organization$googleAdsConnectionArgs<ExtArgs>>): Prisma.Prisma__GoogleAdsConnectionClient<runtime.Types.Result.GetResult<Prisma.$GoogleAdsConnectionPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
   wabas<T extends Prisma.Organization$wabasArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Organization$wabasArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$WabaPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   onboarding<T extends Prisma.Organization$onboardingArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Organization$onboardingArgs<ExtArgs>>): Prisma.Prisma__OnboardingClient<runtime.Types.Result.GetResult<Prisma.$OnboardingPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
@@ -14620,6 +16643,7 @@ export interface Prisma__OrganizationClient<T, Null = never, ExtArgs extends run
   invoices<T extends Prisma.Organization$invoicesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Organization$invoicesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$InvoicePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   contacts<T extends Prisma.Organization$contactsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Organization$contactsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$ContactPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   conversations<T extends Prisma.Organization$conversationsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Organization$conversationsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$ConversationPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  conversationAssignments<T extends Prisma.Organization$conversationAssignmentsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Organization$conversationAssignmentsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$ConversationAssignmentPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   campaigns<T extends Prisma.Organization$campaignsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Organization$campaignsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$CampaignPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   templates<T extends Prisma.Organization$templatesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Organization$templatesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$TemplatePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   workflows<T extends Prisma.Organization$workflowsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Organization$workflowsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$WorkflowPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
@@ -15281,6 +17305,78 @@ export type Organization$metaConnectionsArgs<ExtArgs extends runtime.Types.Exten
 }
 
 /**
+ * Organization.contactConsents
+ */
+export type Organization$contactConsentsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the ContactConsent
+   */
+  select?: Prisma.ContactConsentSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the ContactConsent
+   */
+  omit?: Prisma.ContactConsentOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.ContactConsentInclude<ExtArgs> | null
+  where?: Prisma.ContactConsentWhereInput
+  orderBy?: Prisma.ContactConsentOrderByWithRelationInput | Prisma.ContactConsentOrderByWithRelationInput[]
+  cursor?: Prisma.ContactConsentWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.ContactConsentScalarFieldEnum | Prisma.ContactConsentScalarFieldEnum[]
+}
+
+/**
+ * Organization.messagingUsageEvents
+ */
+export type Organization$messagingUsageEventsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the MessagingUsageEvent
+   */
+  select?: Prisma.MessagingUsageEventSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the MessagingUsageEvent
+   */
+  omit?: Prisma.MessagingUsageEventOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.MessagingUsageEventInclude<ExtArgs> | null
+  where?: Prisma.MessagingUsageEventWhereInput
+  orderBy?: Prisma.MessagingUsageEventOrderByWithRelationInput | Prisma.MessagingUsageEventOrderByWithRelationInput[]
+  cursor?: Prisma.MessagingUsageEventWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.MessagingUsageEventScalarFieldEnum | Prisma.MessagingUsageEventScalarFieldEnum[]
+}
+
+/**
+ * Organization.messageJobs
+ */
+export type Organization$messageJobsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the MessageJob
+   */
+  select?: Prisma.MessageJobSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the MessageJob
+   */
+  omit?: Prisma.MessageJobOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.MessageJobInclude<ExtArgs> | null
+  where?: Prisma.MessageJobWhereInput
+  orderBy?: Prisma.MessageJobOrderByWithRelationInput | Prisma.MessageJobOrderByWithRelationInput[]
+  cursor?: Prisma.MessageJobWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.MessageJobScalarFieldEnum | Prisma.MessageJobScalarFieldEnum[]
+}
+
+/**
  * Organization.googleAdsConnection
  */
 export type Organization$googleAdsConnectionArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -15460,6 +17556,30 @@ export type Organization$conversationsArgs<ExtArgs extends runtime.Types.Extensi
   take?: number
   skip?: number
   distinct?: Prisma.ConversationScalarFieldEnum | Prisma.ConversationScalarFieldEnum[]
+}
+
+/**
+ * Organization.conversationAssignments
+ */
+export type Organization$conversationAssignmentsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the ConversationAssignment
+   */
+  select?: Prisma.ConversationAssignmentSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the ConversationAssignment
+   */
+  omit?: Prisma.ConversationAssignmentOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.ConversationAssignmentInclude<ExtArgs> | null
+  where?: Prisma.ConversationAssignmentWhereInput
+  orderBy?: Prisma.ConversationAssignmentOrderByWithRelationInput | Prisma.ConversationAssignmentOrderByWithRelationInput[]
+  cursor?: Prisma.ConversationAssignmentWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.ConversationAssignmentScalarFieldEnum | Prisma.ConversationAssignmentScalarFieldEnum[]
 }
 
 /**
