@@ -34,7 +34,7 @@ const permissionLabels: Record<string, string> = {
 }
 
 export type SetupStatus = {
-  account: { name: string; email: string; workspace: string; role: string; isPlatformAdmin: boolean }
+  account: { name: string; email: string; workspace: string; role: string; isPlatformAdmin: boolean; isSuperAdmin: boolean; providerAdminConfigured: boolean }
   onboardingRequest: {
     wabaIntent: "CREATE_OR_SELECT" | "MIGRATE" | "ISSUE_HELP"
     hasMetaPortfolio: string | null
@@ -92,9 +92,6 @@ export function useSetupStatus() {
   return { status, loading, error, reload }
 }
 
-const InstagramIcon = () => <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
-  <rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1" fill="currentColor" stroke="none"/></svg>
-
 const FacebookIcon = () => <svg width="20" height="20" viewBox="0 0 24 24" fill="#fff" aria-hidden="true"><path d="M24 12.073c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.99 4.388 10.954 10.125 11.854v-8.385H7.078v-3.47h3.047V9.43c0-3.007 1.792-4.669 4.533-4.669 1.312 0 2.686.235 2.686.235v2.953H15.83c-1.491 0-1.956.925-1.956 1.874v2.25h3.328l-.532 3.47h-2.796v8.385C19.612 23.027 24 18.062 24 12.073z"/></svg>
 
 // Connect Meta: Embedded Signup (new businesses) or Facebook login (existing accounts), plus the connected state.
@@ -117,6 +114,12 @@ export function MetaConnectStep({ status, reload, returnTo, onDone, showAccount 
       if (event.origin !== window.location.origin || event.data?.type !== "zk-meta-oauth") return
       oauthCompletedRef.current = true
       setWaiting(false)
+      if (event.data.ok && status?.account.isSuperAdmin && !status.metaLogin.ready) {
+        setError("")
+        setNotice("Facebook OAuth succeeded. Return to Super Admin Meta setup to confirm the test account is not an app role.")
+        window.location.assign("/admin/meta-setup")
+        return
+      }
       if (event.data.ok) {
         setError(""); setNotice("Facebook connected. Loading your WhatsApp accounts…")
         reload().then(() => onDoneRef.current("/onboarding/waba-setup"))
@@ -127,7 +130,7 @@ export function MetaConnectStep({ status, reload, returnTo, onDone, showAccount 
     }
     window.addEventListener("message", onMessage)
     return () => window.removeEventListener("message", onMessage)
-  }, [reload])
+  }, [reload, status?.account.isSuperAdmin, status?.metaLogin.ready])
 
   useEffect(() => {
     const params = new URLSearchParams(window.location.search)
@@ -162,8 +165,12 @@ export function MetaConnectStep({ status, reload, returnTo, onDone, showAccount 
   // Ask for the WhatsApp bundle at signup. Ads and Instagram have their own
   // connection controls and request their additional scopes when enabled.
   const oauthParams = new URLSearchParams({ capability: "whatsapp" })
-  if (returnTo) oauthParams.set("returnTo", returnTo)
+  if (!ready && status.account.isSuperAdmin) {
+    oauthParams.set("returnTo", "/admin/meta-setup")
+    oauthParams.set("readinessTest", "1")
+  } else if (returnTo) oauthParams.set("returnTo", returnTo)
   const oauthHref = `/api/meta/oauth/start?${oauthParams.toString()}`
+  const facebookButtonLabel = waiting ? "Waiting for Facebook..." : !ready && status.account.isSuperAdmin ? "Run provider OAuth readiness test" : status.metaError ? "Reconnect with Facebook" : "Continue with Facebook"
 
   // Opens Facebook login in a centred popup; falls back to a full-page redirect if popups are blocked.
   function openFacebook() {
@@ -199,12 +206,15 @@ export function MetaConnectStep({ status, reload, returnTo, onDone, showAccount 
       ? ` This token was issued for Meta app ${tokenAppId}, but this environment is configured for app ${status.metaLogin.appId}. Reconnect with the configured app after Meta activates it.`
       : " Connect Facebook again after confirming that the configured Meta app is active and approved for customer access."} Google sign-in does not grant Meta permissions.</Notice>}
     {!status.metaLogin.ready && <Notice tone="warning">
-      <strong>{status.metaLogin.credentialsReady && !status.metaLogin.customerOAuthTested ? "Customer access to this Meta app has not been verified." : "Facebook login is not configured on this server yet."}</strong>{" "}
-      {status.account.isPlatformAdmin
-        ? <>{status.metaLogin.credentialsReady && !status.metaLogin.customerOAuthTested
-            ? "Customer OAuth is blocked until Meta access is verified. The latest attempt in this environment returned ‘App not active’; reactivate the app in Meta Developer Console and confirm Tech Provider verification and Advanced Access before testing again. Do not ask client workspaces to retry while this remains unresolved."
-            : `Missing or placeholder: ${status.metaLogin.missing.join(", ")}.`} <a href="/admin/meta-setup" style={{ color: "#b45309", fontWeight: 700 }}>Open Meta app setup →</a></>
-        : <>{status.metaLogin.credentialsReady ? "Meta customer access has not been verified for this app. It may be inactive for customer accounts, so setup is paused. Contact your ZKWAConnect administrator; retry after they activate the app and verify customer access." : "Meta login is not configured yet. Please try again later."}</>}
+      <strong>{status.metaLogin.credentialsReady ? "Provider Meta access is not ready for customer onboarding." : "Meta login configuration is incomplete."}</strong>{" "}
+      {status.account.isSuperAdmin
+        ? <>Customer OAuth remains closed until the listed provider checks pass: {status.metaLogin.missing.join("; ") || "review the Meta setup checks"}. Run the provider OAuth readiness test from this page or open <a href="/admin/meta-setup" style={{ color: "#b45309", fontWeight: 700 }}>Super Admin / Meta app setup</a>.</>
+        : status.account.isPlatformAdmin
+        ? <>The SaaS Super Admin must complete the provider checks: {status.metaLogin.missing.join("; ") || "review the Meta setup checks"}. Escalate this to the platform owner; tenant users cannot authorize the shared provider app.</>
+        : <>{status.account.providerAdminConfigured
+          ? "Your workspace is not the cause. The ZKWAConnect provider connection is still being verified, so retrying Facebook login will not help yet. Continue into your workspace while the platform owner resolves the provider gate."
+          : "Your workspace is saved, but ZKWAConnect's platform owner setup has not been completed. The platform owner must finish the one-time Super Admin setup and configure the Meta provider connection. You can still continue into your workspace."}
+          {!status.account.isPlatformAdmin && <div style={{ marginTop: 10 }}><a href="/app/dashboard" style={{ display: "inline-block", background: "#075E54", color: "#fff", padding: "9px 14px", borderRadius: 8, fontWeight: 800, textDecoration: "none" }}>Continue to workspace</a></div>}</>}
     </Notice>}
 
     {status.metaConnected && status.meta ? (
@@ -246,20 +256,18 @@ export function MetaConnectStep({ status, reload, returnTo, onDone, showAccount 
           <div style={{ display: "flex", alignItems: "center", gap: 10, marginBottom: 6 }}>
             <span style={{ width: 34, height: 34, borderRadius: 9, background: "linear-gradient(145deg,#128C7E,#075E54)", display: "grid", placeItems: "center",
               fontFamily: "Arial", fontWeight: 900, fontSize: 13, flexShrink: 0 }}><span><span style={{ color: "#fff" }}>Z</span><span style={{ color: "#25D366" }}>K</span></span></span>
-            <div style={{ fontFamily: "Sora,sans-serif", fontSize: 17, fontWeight: 700 }}>Log in to connect an existing Meta business</div>
+            <div style={{ fontFamily: "Sora,sans-serif", fontSize: 17, fontWeight: 700 }}>{!ready && status.account.isSuperAdmin ? "Test customer access for the Meta provider app" : "Connect WhatsApp with Facebook"}</div>
           </div>
           <p style={{ fontSize: 12, color: "#64748b", lineHeight: 1.6, margin: "0 0 18px" }}>
             Use the account that manages your Meta Business Suite. Facebook opens in a popup — ZKWAConnect never sees your password.</p>
           <div style={{ display: "grid", gap: 10 }}>
-            <button type="button" onClick={openFacebook} disabled={!ready || waiting}
-              style={{ ...primaryButton, width: "100%", background: ready ? "#1877F2" : "#94a3b8", cursor: ready ? "pointer" : "not-allowed", opacity: waiting ? .75 : 1 }}>
-              <FacebookIcon />{waiting ? "Waiting for Facebook…" : !ready ? "Facebook login unavailable — Meta access unverified" : status.metaError ? "Reconnect with Facebook" : "Log in with Facebook"}
-            </button>
-            <button type="button" disabled title="Coming soon — WhatsApp Business API connects through Facebook"
-              style={{ ...primaryButton, width: "100%", background: "#fff", color: "#94a3b8", border: "1.5px solid #e2e8f0", cursor: "not-allowed" }}>
-              <InstagramIcon />Log in with Instagram
-              <span style={{ fontSize: 10, fontWeight: 700, background: "#f1f5f9", color: "#64748b", borderRadius: 20, padding: "2px 8px" }}>Coming soon</span>
-            </button>
+            {(ready || status.account.isSuperAdmin) ? <button type="button" onClick={openFacebook} disabled={waiting}
+              style={{ ...primaryButton, width: "100%", background: ready ? "#1877F2" : "#b45309", cursor: "pointer", opacity: waiting ? .75 : 1 }}>
+              <FacebookIcon />{facebookButtonLabel}
+            </button> : <div role="status" style={{ display: "flex", alignItems: "center", gap: 10, width: "100%", boxSizing: "border-box", borderRadius: 10, padding: "13px 15px", background: "#fff7ed", border: "1px solid #fed7aa", color: "#9a3412", fontSize: 12, lineHeight: 1.5 }}>
+              <span aria-hidden="true" style={{ fontSize: 18 }}>!</span>
+              <span><strong>Facebook connection is pending.</strong> ZKWAConnect will enable this after its provider Meta access is ready. Use Continue to workspace above for now.</span>
+            </div>}
           </div>
           {waiting && <p style={{ fontSize: 12, color: "#475569", margin: "12px 0 0" }}>Finish logging in in the Facebook window. Don&apos;t see it?{" "}
             <a href={oauthHref} style={{ color: "#1877F2", fontWeight: 700 }}>Continue in this tab</a></p>}

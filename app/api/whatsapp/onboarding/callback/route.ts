@@ -50,7 +50,7 @@ export async function POST(request: Request) {
       return NextResponse.json({ error: "Unauthorized. Please sign in to continue." }, { status: 401 })
     }
 
-    if (!metaLoginConfig().ready) {
+    if (!(await metaLoginConfig()).ready) {
       return NextResponse.json({ error: "Facebook Login is not configured on this server." }, { status: 409 })
     }
 

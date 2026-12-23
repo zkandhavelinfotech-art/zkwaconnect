@@ -29,7 +29,7 @@ export async function GET() {
     const connection = connections.find(item => item.authorizationPurpose === "META_ADS")
       || connections.find(item => Array.isArray(item.grantedScopes) && item.grantedScopes.includes("ads_read"))
       || connections.find(item => !item.authorizationPurpose || item.authorizationPurpose === "META")
-    const config = metaLoginConfig()
+    const config = await metaLoginConfig()
     const base = {
       appReady: config.ready,
       canAttemptOAuth: config.credentialsReady && (config.ready || session?.user.adminRole === "SUPER_ADMIN"),

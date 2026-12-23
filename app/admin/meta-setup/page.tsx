@@ -21,6 +21,7 @@ type Result = {
     graphVersion: string
     appSecretSet: boolean
     customerOAuthTestedId: string
+    customerOAuthProof: { oauthSucceeded: boolean; nonAppRoleConfirmed: boolean; testedAt: string | null; metaUserIdLast4: string | null } | null
     appLiveConfirmedId: string
     techProviderVerifiedId: string
     advancedAccessApprovedId: string
@@ -185,6 +186,13 @@ export default function MetaSetupPage() {
   useEffect(() => {
     run()
     loadTenants()
+    const params = new URLSearchParams(window.location.search)
+    const oauthError = params.get("error")
+    const oauthReason = params.get("reason")
+    if (oauthError || oauthReason) {
+      setError([oauthError, oauthReason].filter(Boolean).join(": "))
+      window.history.replaceState({}, "", window.location.pathname)
+    }
   }, [run, loadTenants])
 
   async function handleSwitchToClientPortal(orgId: string) {
@@ -1754,7 +1762,6 @@ function CredentialsForm({ values, onSaved }: { values: Result["values"]; onSave
   const [appLiveConfirmed, setAppLiveConfirmed] = useState(values.appLiveConfirmedId === values.appId && Boolean(values.appId))
   const [techProviderVerified, setTechProviderVerified] = useState(values.techProviderVerifiedId === values.appId && Boolean(values.appId))
   const [advancedAccessApproved, setAdvancedAccessApproved] = useState(values.advancedAccessApprovedId === values.appId && Boolean(values.appId))
-  const [customerOAuthTested, setCustomerOAuthTested] = useState(values.customerOAuthTestedId === values.appId && Boolean(values.appId))
   const [appSecret, setAppSecret] = useState("")
   const [verifyToken, setVerifyToken] = useState("")
   const [generateVerifyToken, setGenerateVerifyToken] = useState(!values.verifyToken)
@@ -1776,7 +1783,6 @@ function CredentialsForm({ values, onSaved }: { values: Result["values"]; onSave
           appLiveConfirmed,
           techProviderVerified,
           advancedAccessApproved,
-          customerOAuthTested,
           appSecret,
           verifyToken: generateVerifyToken ? "" : verifyToken,
           generateVerifyToken,
@@ -1821,7 +1827,7 @@ function CredentialsForm({ values, onSaved }: { values: Result["values"]; onSave
           <span style={kvLabel}>Meta App ID *</span>
           <input required value={appId} onChange={event => {
             setAppId(event.target.value.replace(/\D/g, ""))
-            setAppLiveConfirmed(false); setTechProviderVerified(false); setAdvancedAccessApproved(false); setCustomerOAuthTested(false)
+            setAppLiveConfirmed(false); setTechProviderVerified(false); setAdvancedAccessApproved(false)
           }} placeholder="1234567890123456" style={darkInput} />
         </label>
         <label>
@@ -1865,10 +1871,25 @@ function CredentialsForm({ values, onSaved }: { values: Result["values"]; onSave
             <label style={{ display: "flex", gap: 8, color: "#e2e8f0", fontSize: 12 }}><input type="checkbox" checked={advancedAccessApproved} onChange={event => setAdvancedAccessApproved(event.target.checked)} /> I confirmed Advanced Access is approved for each required permission used by this release.</label>
           </div>
         </div>
-        <label style={{ display: "flex", alignItems: "flex-start", gap: 9, gridColumn: "1 / -1", padding: 12, background: "rgba(251,191,36,.08)", border: "1px solid rgba(251,191,36,.25)", borderRadius: 8, color: "#fde68a", fontSize: 12, lineHeight: 1.5 }}>
-          <input type="checkbox" checked={customerOAuthTested} onChange={event => setCustomerOAuthTested(event.target.checked)} style={{ marginTop: 2 }} />
-          <span><strong>I completed a successful end-to-end WhatsApp login using a customer account that is not an app role.</strong> I confirmed the customer could grant the required access and see their intended Business Portfolio/WABA. This records an operator test; Meta does not expose this eligibility as a reliable API check.</span>
-        </label>
+        <div style={{ gridColumn: "1 / -1", padding: 12, background: "rgba(251,191,36,.08)", border: "1px solid rgba(251,191,36,.25)", borderRadius: 8, color: "#fde68a", fontSize: 12, lineHeight: 1.5 }}>
+          <strong style={{ display: "block", marginBottom: 7 }}>Customer OAuth test - real evidence required</strong>
+          <p style={{ margin: "0 0 10px" }}>Run Facebook OAuth using a customer Facebook account that is not assigned as an app role. ZKWAConnect records the successful token exchange and granted WhatsApp scopes; then confirm the account is not an app-role account. This test never saves the diagnostic token to a tenant.</p>
+          <a href="/api/meta/oauth/start?capability=whatsapp&returnTo=%2Fadmin%2Fmeta-setup&readinessTest=1" style={{ display: "inline-block", background: "#1877F2", color: "white", fontWeight: 800, textDecoration: "none", borderRadius: 7, padding: "9px 13px" }}>Run Facebook customer-access test</a>
+          {values.customerOAuthProof?.oauthSucceeded && !values.customerOAuthProof.nonAppRoleConfirmed && <div style={{ marginTop: 12 }}>
+            <p style={{ margin: "0 0 8px" }}>Facebook OAuth succeeded on {values.customerOAuthProof.testedAt ? new Date(values.customerOAuthProof.testedAt).toLocaleString() : "this app"}. Meta account ending {values.customerOAuthProof.metaUserIdLast4 || "????"}. Confirm the account was not assigned an app role:</p>
+            <button type="button" onClick={async () => {
+              if (!window.confirm("Confirm that the Facebook account used in the successful test is not assigned as an Admin, Developer, Tester, or other app role in Meta?")) return
+              try {
+                const response = await fetch("/api/admin/meta-setup/customer-oauth-test", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ confirmNonAppRole: true }) })
+                const body = await response.json()
+                if (!response.ok) throw new Error(body.error || "Could not record test confirmation.")
+                setMessage({ tone: "ok", text: body.message })
+                await onSaved()
+              } catch (reason) { setMessage({ tone: "error", text: reason instanceof Error ? reason.message : "Could not record test confirmation." }) }
+            }} style={{ background: "#25D366", color: "#053d36", border: 0, borderRadius: 7, padding: "8px 12px", fontWeight: 800, cursor: "pointer" }}>Confirm non-app-role test account</button>
+          </div>}
+          {values.customerOAuthProof?.nonAppRoleConfirmed && <p style={{ color: "#86efac", margin: "10px 0 0", fontWeight: 700 }}>Successful customer OAuth and non-app-role confirmation recorded for this app.</p>}
+        </div>
         <label>
           <span style={kvLabel}>Graph API Version</span>
           <input value={graphVersion} onChange={event => setGraphVersion(event.target.value.trim())} placeholder="v27.0" style={darkInput} />

@@ -97,7 +97,13 @@ export async function GET(request: NextRequest) {
     }
   }
 
-  const customerOAuthTested = Boolean(appIdOk && env.META_APP_CUSTOMER_OAUTH_TESTED_ID === appId)
+  const customerOAuthKey = appIdOk ? `meta_customer_oauth_test:${appId}` : ""
+  const customerOAuthRow = customerOAuthKey
+    ? await prisma.platformSetting.findUnique({ where: { key: customerOAuthKey }, select: { value: true } }).catch(() => null)
+    : null
+  let customerOAuthProof: { appId?: string; oauthSucceeded?: boolean; nonAppRoleConfirmed?: boolean; testedAt?: string; metaUserId?: string } | null = null
+  try { customerOAuthProof = customerOAuthRow?.value ? JSON.parse(String(customerOAuthRow.value)) : null } catch { customerOAuthProof = null }
+  const customerOAuthTested = Boolean(customerOAuthProof?.appId === appId && customerOAuthProof.oauthSucceeded && customerOAuthProof.nonAppRoleConfirmed)
   const approvalGates = [
     { id: "app_live_mode", title: "Meta app Live mode", envKey: "META_APP_LIVE_CONFIRMED_ID", detail: "Confirm the app is in Live mode in Meta Developer Console." },
     { id: "tech_provider_access", title: "Tech Provider access verification", envKey: "META_TECH_PROVIDER_VERIFIED_ID", detail: "Confirm Meta verified the app-owning business as a Tech Provider." },
@@ -114,8 +120,8 @@ export async function GET(request: NextRequest) {
     title: "Customer OAuth access test",
     status: customerOAuthTested ? "pass" : "warn",
     detail: customerOAuthTested
-      ? "A Super Admin recorded a successful end-to-end WhatsApp OAuth test with an account that is not a role on this app. This is an operator attestation, not a Meta API status check."
-      : "Not verified. Meta app status, Tech Provider access and Advanced Access are separate checks. Test with a non-app-role customer account only after the three Meta approval gates are confirmed.",
+      ? "A successful OAuth code exchange returned the required WhatsApp scopes, and a Super Admin confirmed the tested Facebook account is not an app role. The diagnostic token was discarded."
+      : "Not verified. Run the OAuth test from this page with a non-app-role Facebook account, then confirm the account role. Meta app status, Tech Provider access and Advanced Access are separate gates.",
   })
 
   const publicId = env.NEXT_PUBLIC_META_APP_ID || ""
@@ -442,7 +448,13 @@ export async function GET(request: NextRequest) {
       configId: /^\d{5,25}$/.test(env.NEXT_PUBLIC_META_CONFIG_ID || "") ? env.NEXT_PUBLIC_META_CONFIG_ID : "",
       graphVersion: version(),
       appSecretSet: Boolean(appSecret && !PLACEHOLDER.test(appSecret)),
-      customerOAuthTestedId: env.META_APP_CUSTOMER_OAUTH_TESTED_ID || "",
+      customerOAuthTestedId: customerOAuthTested ? appId : "",
+      customerOAuthProof: customerOAuthProof?.appId === appId ? {
+        oauthSucceeded: customerOAuthProof.oauthSucceeded === true,
+        nonAppRoleConfirmed: customerOAuthProof.nonAppRoleConfirmed === true,
+        testedAt: customerOAuthProof.testedAt || null,
+        metaUserIdLast4: customerOAuthProof.metaUserId?.slice(-4) || null,
+      } : null,
       appLiveConfirmedId: env.META_APP_LIVE_CONFIRMED_ID || "",
       techProviderVerifiedId: env.META_TECH_PROVIDER_VERIFIED_ID || "",
       advancedAccessApprovedId: env.META_ADVANCED_ACCESS_APPROVED_ID || "",
@@ -607,7 +619,6 @@ export async function POST(request: NextRequest) {
       appLiveConfirmed: z.boolean().default(false),
       techProviderVerified: z.boolean().default(false),
       advancedAccessApproved: z.boolean().default(false),
-      customerOAuthTested: z.boolean().default(false),
       appSecret: z.string().trim().regex(/^[a-f0-9]{32}$/i, "App secret is 32 letters and numbers from App settings → Basic.").optional().or(z.literal("")),
       verifyToken: z.string().trim().regex(/^[\w.~-]{8,100}$/, "Verify token: 8–100 letters, numbers, dot, dash or underscore.").optional().or(z.literal("")),
       generateVerifyToken: z.boolean().default(false),
@@ -650,7 +661,6 @@ export async function POST(request: NextRequest) {
       META_APP_LIVE_CONFIRMED_ID: input.appLiveConfirmed ? input.appId : "",
       META_TECH_PROVIDER_VERIFIED_ID: input.techProviderVerified ? input.appId : "",
       META_ADVANCED_ACCESS_APPROVED_ID: input.advancedAccessApproved ? input.appId : "",
-      META_APP_CUSTOMER_OAUTH_TESTED_ID: input.customerOAuthTested ? input.appId : "",
     }
     if (input.configId !== undefined) values.NEXT_PUBLIC_META_CONFIG_ID = input.configId
     const encryptionKey = env.ENCRYPTION_KEY || ""
@@ -693,7 +703,7 @@ export async function POST(request: NextRequest) {
       backup: written.backup,
       generatedVerifyToken: !input.verifyToken && verifyToken !== currentVerify,
       generatedEncryptionKey: generatedKey,
-      message: `Saved credentials for “${appName}” to the active ${env.NODE_ENV === "production" ? "production" : "development"} environment file. ${input.customerOAuthTested ? "A successful non-app-role customer OAuth test was recorded for this App ID." : "Meta login remains blocked until a non-app-role customer OAuth test succeeds."} Restart the app if your host overrides environment variables.`,
+      message: `Saved credentials for “${appName}” to the active ${env.NODE_ENV === "production" ? "production" : "development"} environment file. Customer OAuth readiness is recorded only after a successful test flow in this app setup page. Restart the app if your host overrides environment variables.`,
     })
   } catch (error) {
     const message = error instanceof z.ZodError ? error.issues[0]?.message : error instanceof Error ? error.message : "Could not process request."

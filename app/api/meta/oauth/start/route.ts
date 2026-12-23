@@ -19,29 +19,33 @@ export async function GET(request: NextRequest) {
     return NextResponse.json({ error: "Only a Super Admin can connect Meta for a tenant workspace." }, { status: 403 })
   const organizationId = delegatedOrganizationId || await getOnboardingOrganizationId()
   const popup = request.nextUrl.searchParams.get("popup") === "1"
+  const readinessTest = request.nextUrl.searchParams.get("readinessTest") === "1"
+  if (readinessTest && !isSuperAdmin)
+    return NextResponse.json({ error: "Only the SaaS Super Admin can run the provider OAuth readiness test." }, { status: 403 })
   const origin = requestOrigin(request)
   if (!organizationId)
     return popup ? popupResult(origin, { ok: false, error: "session_expired" }, "/login")
       : NextResponse.redirect(requestUrl(request, "/login"))
 
   const requested = request.nextUrl.searchParams.get("returnTo") || ""
-  const returnTo = (requested.startsWith("/onboarding") || requested.startsWith("/app") || (isSuperAdmin && requested.startsWith("/admin/onboarding"))) && !requested.startsWith("//") ? requested.split("?")[0] : ""
+  const returnTo = (requested.startsWith("/onboarding") || requested.startsWith("/app") || (isSuperAdmin && (requested.startsWith("/admin/onboarding") || requested === "/admin/meta-setup"))) && !requested.startsWith("//") ? requested.split("?")[0] : ""
   // Permit a real OAuth attempt with configured credentials: a successful
   // non-role customer test is what the operator records after this flow.
   // The checklist remains unverified until that test succeeds and is recorded.
-  if (!metaLoginConfig().credentialsReady)
+  const platformConfig = await metaLoginConfig()
+  if (!platformConfig.credentialsReady)
     return popup ? popupResult(origin, { ok: false, error: "meta_config_missing" }, returnTo || "/onboarding/meta-connect")
       : NextResponse.redirect(requestUrl(request, `${returnTo || "/onboarding/meta-connect"}?error=meta_config_missing`))
   // A Super Admin may run a controlled, tenant-scoped diagnostic/repair OAuth
   // even before customer access is attested. Customer workspaces remain blocked.
-  if (!metaLoginConfig().ready && !isSuperAdmin)
+  if (!platformConfig.ready && !isSuperAdmin)
     return popup ? popupResult(origin, { ok: false, error: "meta_app_unavailable" }, returnTo || "/onboarding/meta-connect")
       : NextResponse.redirect(requestUrl(request, `${returnTo || "/onboarding/meta-connect"}?error=meta_app_unavailable`))
   const appId = process.env.META_APP_ID!
   const supported = new Set<MetaCapability>(["whatsapp", "instagram", "pages", "ads", "commerce"])
   const capabilities = (request.nextUrl.searchParams.get("capability") || "whatsapp")
     .split(",").filter((item): item is MetaCapability => supported.has(item as MetaCapability))
-  const authorizationPurpose = capabilities.includes("ads") ? "META_ADS"
+  const authorizationPurpose = readinessTest ? "META_READINESS_TEST" : capabilities.includes("ads") ? "META_ADS"
     : capabilities.some(capability => capability === "instagram" || capability === "pages") ? "META_SOCIAL"
     : capabilities.includes("commerce") ? "META_COMMERCE" : "WHATSAPP"
 

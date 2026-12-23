@@ -8,6 +8,7 @@ import {
   validateRegistrationForm,
   type RegisterFormValues,
 } from "@/lib/auth/register-validation"
+import { BUSINESS_LOCATIONS, findLocationOption, OTHER_LOCATION } from "@/lib/auth/business-locations"
 
 type FieldStatus = "neutral" | "error" | "valid"
 
@@ -174,6 +175,13 @@ export default function RegisterPage() {
   }, [form, step, draftReady])
 
   const validation = validateRegistrationForm(form, submittedMode || "password")
+  const countryLocation = BUSINESS_LOCATIONS.find(country => country.code === form.country) ?? BUSINESS_LOCATIONS[0]
+  const subdivisionNames = Object.keys(countryLocation.subdivisions)
+  const selectedSubdivision = findLocationOption(subdivisionNames, form.state)
+  const subdivisionSelection = selectedSubdivision ?? (form.state ? OTHER_LOCATION : "")
+  const cityNames = selectedSubdivision ? countryLocation.subdivisions[selectedSubdivision] ?? [] : []
+  const selectedCity = findLocationOption(cityNames, form.billingCity)
+  const citySelection = selectedCity ?? (form.billingCity ? OTHER_LOCATION : "")
 
   function fieldState(key: keyof RegisterFormValues): { status: FieldStatus; error: string } {
     if (serverErrors[key]) {
@@ -516,18 +524,36 @@ export default function RegisterPage() {
                 <Field label="Country" name="country" state={fieldState("country")}>
                   <select
                     value={form.country}
-                    onChange={e => set("country", e.target.value)}
+                    onChange={e => setForm(current => ({ ...current, country: e.target.value, state: "", billingCity: "" }))}
                     onBlur={() => blur("country")}
                     style={fieldBoxStyle(fieldState("country").status)}
                   >
-                    <option value="IN">India</option>
-                    <option value="AE">United Arab Emirates</option>
-                    <option value="US">United States</option>
-                    <option value="GB">United Kingdom</option>
-                    <option value="SG">Singapore</option>
+                    {BUSINESS_LOCATIONS.map(country => <option key={country.code} value={country.code}>{country.name}</option>)}
                   </select>
                 </Field>
                 <Field label="State / region" name="state" state={fieldState("state")}>
+                  <select
+                    value={subdivisionSelection}
+                    onChange={e => {
+                      const value = e.target.value
+                      setForm(current => ({
+                        ...current,
+                        state: value === OTHER_LOCATION ? (selectedSubdivision ? "" : current.state) : value,
+                        billingCity: "",
+                      }))
+                      setTouched(current => ({ ...current, state: true, billingCity: false }))
+                    }}
+                    onBlur={() => blur("state")}
+                    style={fieldBoxStyle(fieldState("state").status)}
+                  >
+                    <option value="">Select a state or region</option>
+                    {subdivisionNames.map(name => <option key={name} value={name}>{name}</option>)}
+                    <option value={OTHER_LOCATION}>Other / not listed</option>
+                  </select>
+                </Field>
+              </div>
+              {subdivisionSelection === OTHER_LOCATION && (
+                <Field label="Enter state / region" name="state" state={fieldState("state")}>
                   <input
                     value={form.state}
                     onChange={e => set("state", e.target.value)}
@@ -535,7 +561,7 @@ export default function RegisterPage() {
                     style={fieldBoxStyle(fieldState("state").status)}
                   />
                 </Field>
-              </div>
+              )}
               <Field label="Registered business address" name="billingAddress" state={fieldState("billingAddress")}>
                 <input
                   value={form.billingAddress}
@@ -546,13 +572,31 @@ export default function RegisterPage() {
               </Field>
               <div style={grid}>
                 <Field label="City" name="billingCity" state={fieldState("billingCity")}>
-                  <input
-                    value={form.billingCity}
-                    onChange={e => set("billingCity", e.target.value)}
+                  <select
+                    value={citySelection}
+                    disabled={subdivisionSelection !== OTHER_LOCATION && !selectedSubdivision}
+                    onChange={e => {
+                      const value = e.target.value
+                      set("billingCity", value === OTHER_LOCATION ? (selectedCity ? "" : form.billingCity) : value)
+                    }}
                     onBlur={() => blur("billingCity")}
                     style={fieldBoxStyle(fieldState("billingCity").status)}
-                  />
+                  >
+                    <option value="">{selectedSubdivision ? "Select a city" : "Select a state first"}</option>
+                    {cityNames.map(name => <option key={name} value={name}>{name}</option>)}
+                    <option value={OTHER_LOCATION}>Other / not listed</option>
+                  </select>
                 </Field>
+                {citySelection === OTHER_LOCATION && (
+                  <Field label="Enter city" name="billingCity" state={fieldState("billingCity")}>
+                    <input
+                      value={form.billingCity}
+                      onChange={e => set("billingCity", e.target.value)}
+                      onBlur={() => blur("billingCity")}
+                      style={fieldBoxStyle(fieldState("billingCity").status)}
+                    />
+                  </Field>
+                )}
                 <Field label="Postal code" name="billingPostalCode" state={fieldState("billingPostalCode")}>
                   <input
                     value={form.billingPostalCode}

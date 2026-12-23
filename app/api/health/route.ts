@@ -18,7 +18,7 @@ export async function GET() {
   try {
     await prisma.$queryRaw`SELECT 1`
     const googleReady = Boolean(cleanPublicConfig(process.env.GOOGLE_CLIENT_ID || process.env.NEXT_PUBLIC_GOOGLE_CLIENT_ID) && cleanPublicConfig(process.env.GOOGLE_CLIENT_SECRET) && cleanPublicConfig(process.env.GOOGLE_OAUTH_REDIRECT_URI))
-    const metaConfig = metaLoginConfig()
+    const metaConfig = await metaLoginConfig()
     const metaReady = Boolean(metaConfig.ready && metaConfig.embeddedSignupReady && cleanPublicConfig(process.env.META_AGENCY_BUSINESS_ID))
     const emailReady = emailConfigured()
     const verificationRequired = ownerEmailVerificationRequired()

@@ -43,7 +43,7 @@ export async function GET(request: NextRequest) {
 
     // Token type, expiry and granted permissions come from Meta's debug_token, which needs the app's own token.
     let debug: { type?: string; scopes?: string[]; expires_at?: number; data_access_expires_at?: number } | null = null
-    if (token && metaLoginConfig().ready) {
+    if (token && (await metaLoginConfig()).ready) {
       const appToken = `${process.env.META_APP_ID}|${process.env.META_APP_SECRET}`
       debug = await fetch(`https://graph.facebook.com/${graphVersion()}/debug_token?input_token=${encodeURIComponent(token)}&access_token=${encodeURIComponent(appToken)}`,
         { cache: "no-store", signal: AbortSignal.timeout(15000) }).then(response => response.json()).then(body => body.data || null).catch(() => null)

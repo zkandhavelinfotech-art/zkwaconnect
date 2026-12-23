@@ -18,7 +18,19 @@ if (isProduction) {
   require("../server.js")
 } else {
   // Use one profile for the local process, Next.js and the Admin env editor.
-  require("dotenv").config({ path: devEnvFile(), override: false })
+  // Local development must use the selected local env file even when the
+  // terminal inherited a stale DATABASE_URL from another project/database.
+  // Production startup uses server.js and does not pass through this branch.
+  const dotenv = require("dotenv")
+  const selectedEnvFile = devEnvFile()
+  let selectedEnv = {}
+  try { selectedEnv = dotenv.parse(require("node:fs").readFileSync(selectedEnvFile)) } catch {}
+  // Remove database overrides inherited from a shell when the chosen local
+  // env file intentionally relies on DATABASE_URL instead of split DB_* vars.
+  for (const key of ["DB_CLIENT", "DB_HOST", "DB_PORT", "DB_NAME", "DB_USER", "DB_PASSWORD", "DB_SSL"]) {
+    if (!(key in selectedEnv)) delete process.env[key]
+  }
+  dotenv.config({ path: selectedEnvFile, override: true })
   process.env.APP_ENV = "development"
   process.env.NODE_ENV = "development"
   const { spawn, execSync } = require("node:child_process")

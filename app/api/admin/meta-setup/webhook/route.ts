@@ -17,7 +17,7 @@ export async function POST(request: NextRequest) {
   if (!session?.user || !["SUPER_ADMIN", "ADMIN"].includes(session.user.adminRole))
     return NextResponse.json({ error: "Only super admins and admins can change the Meta webhook." }, { status: 403 })
   try {
-    if (!metaLoginConfig().ready) return NextResponse.json({ error: "Save the Meta App ID and secret first." }, { status: 409 })
+    if (!(await metaLoginConfig()).ready) return NextResponse.json({ error: "Save the Meta App ID and secret first." }, { status: 409 })
     const verifyToken = process.env.META_VERIFY_TOKEN || ""
     if (verifyToken.length < 8 || /your-|replace-with|example/i.test(verifyToken))
       return NextResponse.json({ error: "Set a META_VERIFY_TOKEN first (Meta app credentials form → Generate a secure token)." }, { status: 409 })

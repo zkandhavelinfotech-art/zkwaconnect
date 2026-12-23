@@ -19,7 +19,7 @@ The application intentionally refuses production credential registration when SM
 - Create separate development and production Meta apps, each with its own matching app secret, callback, activation/review state, and WhatsApp-only Embedded Signup configuration. Put each configuration ID in that environment's `NEXT_PUBLIC_META_CONFIG_ID`.
 - Start with WhatsApp permissions. Request Ads/Instagram permissions only when those products are enabled.
 - Confirm Live mode, Tech Provider verification, and Advanced Access for each required permission in Meta, then record those app-ID-scoped manual attestations in Super Admin → Meta App Setup. Meta does not expose these gates through the app credentials API.
-- Test login and portfolio/WABA selection with a customer Facebook user who is not an app role. Only then set `META_APP_CUSTOMER_OAUTH_TESTED_ID` to that environment's app ID. Customer OAuth is blocked until all four records match the current environment's app.
+- Test login and portfolio/WABA selection with a customer Facebook user who is not an app role. Then confirm the actual test in Super Admin ? Meta App Setup. The OAuth test evidence is stored in PlatformSetting for the exact app and cannot be replaced with a manually set environment flag.
 - OAuth callback: `https://watsapp.zkwaconnect.in/api/meta/oauth/callback`
 - Webhook callback: `https://watsapp.zkwaconnect.in/api/webhooks/whatsapp` (use the deployed app domain)
 - Set a unique `META_VERIFY_TOKEN` and subscribe the required WhatsApp fields.

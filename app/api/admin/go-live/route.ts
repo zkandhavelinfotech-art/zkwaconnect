@@ -26,7 +26,7 @@ export async function GET() {
   try {
     await superAdmin()
     const appUrl = (process.env.APP_URL || "").replace(/\/+$/, "")
-    const meta = metaLoginConfig()
+    const meta = await metaLoginConfig()
     const otp = await platformWhatsApp()
     const otpNumber = otp ? await prisma.phoneNumber.findUnique({ where: { id: otp.phoneNumberId }, select: { phoneNumber: true, displayName: true, status: true } }) : null
     const admins = await prisma.user.findMany({ where: { adminRole: "SUPER_ADMIN" }, select: { email: true, passwordHash: true, twoFactorEnabledAt: true } })

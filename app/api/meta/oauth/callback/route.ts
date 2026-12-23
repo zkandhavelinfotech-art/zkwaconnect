@@ -13,7 +13,7 @@ import { scopesForCapabilities } from "@/lib/meta/scopes"
 export const runtime = "nodejs"
 
 function safePath(value: string | undefined) {
-  return value && (value.startsWith("/onboarding") || value.startsWith("/app") || value.startsWith("/admin/onboarding")) && !value.startsWith("//") ? value : null
+  return value && (value.startsWith("/onboarding") || value.startsWith("/app") || value.startsWith("/admin/onboarding") || value === "/admin/meta-setup") && !value.startsWith("//") ? value : null
 }
 
 function returnToSetup(request: NextRequest, error?: string, reason?: string | null) {
@@ -73,6 +73,40 @@ export async function GET(request: NextRequest) {
     if (missingRequired.length) {
       return returnToSetup(request, "oauth_required_permissions_missing",
         `Meta did not grant ${missingRequired.join(", ")} for this connection. The existing connection was kept.`)
+    }
+    if (storedState.authorizationPurpose === "META_READINESS_TEST") {
+      const admin = await getSession()
+      if (admin?.user.adminRole !== "SUPER_ADMIN") return returnToSetup(request, "meta_readiness_test_forbidden")
+      const appId = process.env.META_APP_ID || ""
+      const key = `meta_customer_oauth_test:${appId}`
+      await prisma.platformSetting.upsert({
+        where: { key },
+        update: { value: JSON.stringify({
+          appId,
+          oauthSucceeded: true,
+          nonAppRoleConfirmed: false,
+          metaUserId: newProfile.id,
+          grantedScopes: [...newGranted].sort(),
+          testedAt: new Date().toISOString(),
+        }) },
+        create: { key, value: JSON.stringify({
+          appId,
+          oauthSucceeded: true,
+          nonAppRoleConfirmed: false,
+          metaUserId: newProfile.id,
+          grantedScopes: [...newGranted].sort(),
+          testedAt: new Date().toISOString(),
+        }) },
+      })
+      await prisma.auditLog.create({ data: {
+        userId: admin.user.id,
+        actorType: "ADMIN",
+        action: "META_CUSTOMER_OAUTH_TEST_SUCCEEDED",
+        resource: "platform",
+        metadata: { appId, metaUserId: newProfile.id, grantedScopes: [...newGranted].sort(), nonAppRoleConfirmed: false },
+      } }).catch(() => null)
+      // Never save the diagnostic access token as a tenant connection.
+      return returnToSetup(request)
     }
     const existing = await prisma.metaConnection.findFirst({
       where: { organizationId: storedState.organizationId, authorizationPurpose: storedState.authorizationPurpose, status: "CONNECTED", accessTokenEncrypted: { not: null } },

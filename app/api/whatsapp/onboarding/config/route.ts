@@ -9,7 +9,7 @@ export const runtime = "nodejs"
 // GET /api/whatsapp/onboarding/config
 // Supplies client SDK with Embedded Signup v5 launch parameters without exposing secrets.
 export async function GET(request: NextRequest) {
-  const config = metaLoginConfig()
+  const config = await metaLoginConfig()
   // The browser SDK must use the same app whose secret is used by the server
   // to exchange the authorization code. Treat META_APP_ID as canonical.
   const appId = process.env.META_APP_ID || process.env.NEXT_PUBLIC_META_APP_ID || ""

@@ -108,6 +108,7 @@ function makeClient(): PrismaClient {
   const url = connectionString
   const isPostgres = url.startsWith("postgres://") || url.startsWith("postgresql://")
   const isMysql = url.startsWith("mysql://") || url.startsWith("mariadb://")
+  let adapterInitializationError: unknown = null
 
   // CI builds compile provider-specific artifacts without opening a database socket.
   if (process.env.PRISMA_BUILD_MOCK === "1") {
@@ -123,6 +124,7 @@ function makeClient(): PrismaClient {
         log: process.env.NODE_ENV === "development" ? ["error", "warn"] : ["error"],
       })
     } catch (err: any) {
+      adapterInitializationError = err
       if (err?.message?.includes("not compatible with the provider")) {
         console.error("❌ [Prisma Configuration Error] DATABASE_URL is PostgreSQL, but the generated client expects MySQL!")
         console.error("👉 Run 'npm run db:switch postgres && npm run db:generate' to synchronize.")
@@ -141,6 +143,7 @@ function makeClient(): PrismaClient {
         log: process.env.NODE_ENV === "development" ? ["error", "warn"] : ["error"],
       })
     } catch (err: any) {
+      adapterInitializationError = err
       if (err?.message?.includes("not compatible with the provider")) {
         console.error("❌ [Prisma Configuration Error] DATABASE_URL is MySQL, but the generated client expects PostgreSQL!")
         console.error("👉 Run 'npm run db:switch mysql && npm run db:generate' to synchronize.")
@@ -148,6 +151,14 @@ function makeClient(): PrismaClient {
         console.error("⚠️ [Prisma] Failed to initialize MySQL adapter:", err?.message || err)
       }
     }
+  }
+
+  // The mock adapter is for build-time collection only. In development a
+  // fallback mock causes noisy, misleading queryRaw/startTransaction errors
+  // from background workers instead of reporting the actual configuration.
+  if (process.env.NODE_ENV === "development") {
+    const reason = adapterInitializationError instanceof Error ? ` ${adapterInitializationError.message}` : ""
+    throw new Error(`Prisma could not initialize a real development database adapter. Check that the selected .env.local provider matches the generated Prisma client, then run the matching db:generate command.${reason}`)
   }
 
   // Safe mock fallback for Next.js build-time static page collection or when DB is not configured

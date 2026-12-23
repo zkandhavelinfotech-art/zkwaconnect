@@ -151,7 +151,7 @@ export async function runDeploymentChecklist(options?: { probeLiveRoutes?: boole
   const googleOk = googleClientOk && googleRedirectOk && googleClientProbe === "accepted"
 
   // 4. Configure Meta Embedded Signup configuration IDs
-  const metaLogin = metaLoginConfig()
+  const metaLogin = await metaLoginConfig()
   const metaBizOk = /^\d{5,30}$/.test((process.env.META_AGENCY_BUSINESS_ID || "").trim())
   const metaConfigId = (process.env.NEXT_PUBLIC_META_CONFIG_ID || "").trim()
   const metaSignupOk = metaLogin.ready && metaBizOk && metaLogin.embeddedSignupReady

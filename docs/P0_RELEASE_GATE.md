@@ -36,3 +36,21 @@ an owner and attached evidence.
 
 Items in the operations and Meta sections require production-account action;
 they cannot be truthfully completed by a source-code change alone.
+
+## Current evidence and blockers (2026-12-23)
+
+| Gate | Status | Evidence / remaining action |
+|---|---|---|
+| TypeScript | **Pass** | `npm run typecheck` passed after the current local development database-adapter fix. |
+| Release-safety scan | **Pass** | `npm run test:release-safety` passed. |
+| Schema validation/parity | **Pass** | `npm run db:validate:schemas` passed for PostgreSQL and MySQL. |
+| Unit regressions | **Pass** | `npm run test:unit`: 49 passed, 0 failed. These tests cover selected policy helpers, not every HTTP route. |
+| Production build | **Pass** | Clean Next.js production build completed with `DOTENV_CONFIG_PATH=.env.local` so Prisma generated for local MySQL. |
+| Database migration and restore rehearsal | **Pass locally** | Disposable PostgreSQL 18.6 and MySQL 5.7.24 clean install, previous-baseline upgrade, and restore evidence are recorded in the provider verification files and [BACKUP_RESTORE_RUNBOOK.md](BACKUP_RESTORE_RUNBOOK.md). Production-compatible staging remains unverified. |
+| Tenant isolation | **Partial** | Static review and 49 unit regressions pass. Direct negative HTTP requests across all listed resource IDs and owner/agency/client roles have not been completed in a deployed-like environment. |
+| Meta customer access | **Blocked externally** | App activation, Tech Provider status, Advanced Access/App Review, domains, redirect URIs, and real Embedded Signup configuration require Meta-console evidence. |
+| End-to-end WhatsApp onboarding | **Blocked externally** | Real new/existing WABA journeys, approved-template sync, delivered test, inbound webhook, and recovery need an approved active Meta app and staging assets. |
+| Deployment operations | **Unverified** | Deployed cron execution, alert delivery, automatic backup retention, off-host encryption/key recovery, and staging restore are still unchecked. See the production release checklist in [BACKUP_RESTORE_RUNBOOK.md](BACKUP_RESTORE_RUNBOOK.md). |
+| Operator security | **Action required** | Rotate credentials previously exposed during development and verify authenticator-based 2FA for every Super Admin. This requires authorized operator access. |
+
+**Release decision:** source-controlled checks and local database rehearsals pass. P0 is **not complete for public production launch** until the blocked and unverified rows above have evidence. P1 implementation may continue in parallel, but this gate must remain open before customer-wide launch.

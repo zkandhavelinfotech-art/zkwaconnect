@@ -14,12 +14,13 @@ export async function GET() {
   if (!session || !membership) return NextResponse.json({ error: "Sign in to continue." }, { status: 401 })
   const organizationId = membership.organizationId
 
-  const [onboarding, connection, waba, organization] = await Promise.all([
+  const [onboarding, connection, waba, organization, providerAdminCount] = await Promise.all([
     prisma.onboarding.findUnique({ where: { organizationId } }),
     prisma.metaConnection.findFirst({ where: { organizationId, status: "CONNECTED", accessTokenEncrypted: { not: null } },
       orderBy: { updatedAt: "desc" } }),
     prisma.waba.findFirst({ where: { organizationId, status: "CONNECTED" }, include: { phoneNumbers: true } }),
     prisma.organization.findUnique({ where: { id: organizationId }, select: { name: true, legalName: true, businessType: true, industry: true, phone: true, country: true } }),
+    prisma.user.count({ where: { adminRole: "SUPER_ADMIN", status: "ACTIVE" } }),
   ])
 
   // "Connected" means Meta still accepts the stored token right now, not just that we once saved one.
@@ -37,7 +38,7 @@ export async function GET() {
     }
   }
   const phone = waba?.phoneNumbers.find(item => item.status === "CONNECTED") || waba?.phoneNumbers[0]
-  const metaLogin = metaLoginConfig()
+  const metaLogin = await metaLoginConfig()
   const onboardingChecklist = await getWhatsAppOnboardingChecklist(organizationId)
   const coexistenceRequested = onboarding?.coexistenceStatus === "READY_FOR_EMBEDDED_SIGNUP"
   const configId = coexistenceRequested
@@ -46,7 +47,8 @@ export async function GET() {
 
   return NextResponse.json({
     account: { name: session.user.name, email: session.user.email, workspace: membership.organization.name, role: membership.role,
-      isPlatformAdmin: session.user.adminRole !== "NONE" },
+      isPlatformAdmin: session.user.adminRole !== "NONE", isSuperAdmin: session.user.adminRole === "SUPER_ADMIN",
+      providerAdminConfigured: providerAdminCount > 0 },
     onboardingRequest: {
       wabaIntent: onboarding?.wabaIntent || "CREATE_OR_SELECT",
       hasMetaPortfolio: onboarding?.hasMetaPortfolio || null,

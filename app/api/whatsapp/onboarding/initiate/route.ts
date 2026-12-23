@@ -29,7 +29,7 @@ export async function POST(request: Request) {
       return NextResponse.json({ error: "Organization workspace not found." }, { status: 404 })
     }
 
-    const platformConfig = metaLoginConfig()
+    const platformConfig = await metaLoginConfig()
     const existingWaba = org.wabas[0] || null
     const existingPhone = existingWaba?.phoneNumbers[0] || null
 

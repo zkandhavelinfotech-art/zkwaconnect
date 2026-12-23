@@ -30,7 +30,7 @@ export default function SetupWizardPage() {
   async function advance() { await reload(); setOpen(null); window.scrollTo({ top: 0, behavior: "smooth" }) }
 
   const steps: { id: StepId; title: string; summary: string | null; locked: boolean }[] = [
-    { id: "meta", title: "Connect Meta Business Manager", locked: false,
+    { id: "meta", title: "Connect WhatsApp to Meta", locked: false,
       summary: done.meta ? `Connected as ${status?.meta?.name || "your Facebook account"}` : null },
     { id: "waba", title: intent === "MIGRATE" ? "Migrate WhatsApp Business Account" : "Choose WhatsApp Business Account", locked: !done.meta,
       summary: done.waba && status?.waba ? `${status.waba.name} · WABA ${status.waba.wabaId}` : null },
@@ -72,7 +72,7 @@ export default function SetupWizardPage() {
             summary={step.summary} expanded={isOpen}
             onToggle={step.locked ? undefined : () => setOpen(isOpen ? (isDone ? current : null) : step.id)}>
             {isOpen && step.id === "meta" && <MetaConnectStep status={status} reload={reload} returnTo="/onboarding" showAccount={false}
-              onDone={() => advance()} />}
+              onDone={redirect => redirect === "/app/dashboard" ? window.location.assign(redirect) : advance()} />}
             {isOpen && step.id === "waba" && (intent === "MIGRATE"
               ? <ZeroDowntimeMigrationWizard
                   initialClientName={status.onboardingRequest.businessName}

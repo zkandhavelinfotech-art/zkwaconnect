@@ -28,7 +28,7 @@ export async function POST(request: Request) {
   try {
     const organizationId = await getOnboardingOrganizationId()
     if (!organizationId) return NextResponse.json({ error: "Sign in to continue." }, { status: 401 })
-    if (!metaLoginConfig().ready) return NextResponse.json({ error: "Facebook login isn't set up on this server yet." }, { status: 409 })
+    if (!(await metaLoginConfig()).ready) return NextResponse.json({ error: "Facebook login isn't set up on this server yet." }, { status: 409 })
     const input = schema.parse(await request.json())
     if (!input.phoneNumberId) return NextResponse.json({
       error: "Meta did not return a verified phone number for this signup. Your existing connection was kept. Restart Embedded Signup and complete phone verification.",
