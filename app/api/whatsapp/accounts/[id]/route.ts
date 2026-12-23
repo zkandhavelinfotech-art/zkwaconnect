@@ -2,7 +2,6 @@ import { NextResponse } from "next/server"
 import { prisma } from "@/lib/db/prisma"
 import { getOnboardingOrganizationId } from "@/lib/onboarding/context"
 import { getAdminSession } from "@/lib/auth/admin"
-import { getSession } from "@/lib/auth/session"
 
 export const runtime = "nodejs"
 
@@ -15,7 +14,6 @@ export async function DELETE(
   try {
     const { id } = await params
     const admin = await getAdminSession()
-    const session = await getSession()
 
     let organizationId = await getOnboardingOrganizationId()
     if (!organizationId && admin) {
@@ -23,14 +21,16 @@ export async function DELETE(
       organizationId = url.searchParams.get("organizationId") || null
     }
 
-    if (!organizationId && !admin && !session) {
+    // An authenticated user without an active workspace is not an admin bypass.
+    // Every WABA lookup below must retain an explicit tenant boundary.
+    if (!organizationId) {
       return NextResponse.json({ error: "Unauthorized." }, { status: 401 })
     }
 
     const waba = await prisma.waba.findFirst({
       where: {
         OR: [{ id }, { wabaId: id }],
-        ...(organizationId ? { organizationId } : {}),
+        organizationId,
       },
       include: {
         phoneNumbers: true,

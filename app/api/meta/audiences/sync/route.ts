@@ -4,6 +4,7 @@ import { getOnboardingOrganizationId } from "@/lib/onboarding/context"
 import { requireMember } from "@/lib/auth/member"
 import { getMetaAccessToken } from "@/lib/onboarding/context"
 import { getScopedAdAccounts } from "@/lib/meta/ad-account-scope"
+import { segmentWhere } from "@/lib/contacts/filters"
 import { metaGraph } from "@/lib/meta/graph"
 import {
   getOrCreateCustomAudience,
@@ -61,6 +62,10 @@ export async function POST(req: NextRequest) {
     if (action === "create_lookalike") {
       const seedAudienceId = String(body.seedAudienceId || "").trim()
       if (!/^\d+$/.test(seedAudienceId)) return NextResponse.json({ error: "Select a real Meta Custom Audience as the Lookalike source." }, { status: 400 })
+      const seed = await metaGraph<{ id: string; account_id?: string }>(`${seedAudienceId}?fields=id,account_id`, token)
+      const normalizeAccountId = (value: string) => value.replace(/^act_/, "")
+      if (seed.id !== seedAudienceId || normalizeAccountId(seed.account_id || "") !== normalizeAccountId(adAccountId))
+        return NextResponse.json({ error: "The Lookalike source audience must belong to the selected workspace ad account." }, { status: 403 })
       const ratio = Number(body.ratio) || 0.01 // 1% Lookalike default
       const country = String(body.country || "IN").trim().toUpperCase()
       const percentage = Math.round(ratio * 100)
@@ -95,18 +100,26 @@ export async function POST(req: NextRequest) {
     let contacts: Array<{ phone: string; email: string | null; name: string | null }> = []
 
     if (syncType === "SELECTED" && Array.isArray(body.contactIds) && body.contactIds.length > 0) {
+      if (body.contactIds.length > 10_000 || body.contactIds.some((id: unknown) => typeof id !== "string" || id.length > 191))
+        return NextResponse.json({ error: "Select up to 10,000 valid contacts from this workspace." }, { status: 400 })
       contacts = await prisma.contact.findMany({
         where: { organizationId, id: { in: body.contactIds } },
         select: { phone: true, email: true, name: true },
       })
     } else if (syncType === "SEGMENT" && body.segmentId) {
-      // Find segment
-      const segment = await prisma.segment.findUnique({ where: { id: body.segmentId } })
-      // For simplicity, pull all contacts or filtered tags
       contacts = await prisma.contact.findMany({
-        where: { organizationId },
+        // Resolve the segment inside this tenant and apply its actual filters.
+        // An unscoped findUnique here allowed IDs from another tenant to be
+        // accepted, then silently uploaded every contact in the active tenant.
+        where: await segmentWhere(organizationId, String(body.segmentId)),
         select: { phone: true, email: true, name: true },
       })
+    } else if (syncType === "SEGMENT") {
+      return NextResponse.json({ error: "Select a saved segment in this workspace." }, { status: 400 })
+    } else if (syncType === "SELECTED") {
+      return NextResponse.json({ error: "Select at least one contact from this workspace." }, { status: 400 })
+    } else if (syncType !== "ALL_CONTACTS") {
+      return NextResponse.json({ error: "Choose a supported contact audience source." }, { status: 400 })
     } else {
       // ALL_CONTACTS
       contacts = await prisma.contact.findMany({

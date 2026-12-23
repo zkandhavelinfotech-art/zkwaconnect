@@ -302,6 +302,7 @@ export type MessagingUsageEventOrderByWithRelationInput = {
   occurredAt?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   organization?: Prisma.OrganizationOrderByWithRelationInput
+  _relevance?: Prisma.MessagingUsageEventOrderByRelevanceInput
 }
 
 export type MessagingUsageEventWhereUniqueInput = Prisma.AtLeast<{
@@ -483,6 +484,12 @@ export type MessagingUsageEventListRelationFilter = {
 
 export type MessagingUsageEventOrderByRelationAggregateInput = {
   _count?: Prisma.SortOrder
+}
+
+export type MessagingUsageEventOrderByRelevanceInput = {
+  fields: Prisma.MessagingUsageEventOrderByRelevanceFieldEnum | Prisma.MessagingUsageEventOrderByRelevanceFieldEnum[]
+  sort: Prisma.SortOrder
+  search: string
 }
 
 export type MessagingUsageEventCountOrderByAggregateInput = {
@@ -739,39 +746,7 @@ export type MessagingUsageEventSelect<ExtArgs extends runtime.Types.Extensions.I
   organization?: boolean | Prisma.OrganizationDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["messagingUsageEvent"]>
 
-export type MessagingUsageEventSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
-  id?: boolean
-  organizationId?: boolean
-  providerMessageId?: boolean
-  dedupeKey?: boolean
-  eventType?: boolean
-  category?: boolean
-  pricingModel?: boolean
-  currency?: boolean
-  metaCost?: boolean
-  platformFee?: boolean
-  rateCardVersion?: boolean
-  occurredAt?: boolean
-  createdAt?: boolean
-  organization?: boolean | Prisma.OrganizationDefaultArgs<ExtArgs>
-}, ExtArgs["result"]["messagingUsageEvent"]>
 
-export type MessagingUsageEventSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
-  id?: boolean
-  organizationId?: boolean
-  providerMessageId?: boolean
-  dedupeKey?: boolean
-  eventType?: boolean
-  category?: boolean
-  pricingModel?: boolean
-  currency?: boolean
-  metaCost?: boolean
-  platformFee?: boolean
-  rateCardVersion?: boolean
-  occurredAt?: boolean
-  createdAt?: boolean
-  organization?: boolean | Prisma.OrganizationDefaultArgs<ExtArgs>
-}, ExtArgs["result"]["messagingUsageEvent"]>
 
 export type MessagingUsageEventSelectScalar = {
   id?: boolean
@@ -791,12 +766,6 @@ export type MessagingUsageEventSelectScalar = {
 
 export type MessagingUsageEventOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "organizationId" | "providerMessageId" | "dedupeKey" | "eventType" | "category" | "pricingModel" | "currency" | "metaCost" | "platformFee" | "rateCardVersion" | "occurredAt" | "createdAt", ExtArgs["result"]["messagingUsageEvent"]>
 export type MessagingUsageEventInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
-  organization?: boolean | Prisma.OrganizationDefaultArgs<ExtArgs>
-}
-export type MessagingUsageEventIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
-  organization?: boolean | Prisma.OrganizationDefaultArgs<ExtArgs>
-}
-export type MessagingUsageEventIncludeUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   organization?: boolean | Prisma.OrganizationDefaultArgs<ExtArgs>
 }
 
@@ -937,30 +906,6 @@ export interface MessagingUsageEventDelegate<ExtArgs extends runtime.Types.Exten
   createMany<T extends MessagingUsageEventCreateManyArgs>(args?: Prisma.SelectSubset<T, MessagingUsageEventCreateManyArgs<ExtArgs>>): Prisma.PrismaPromise<Prisma.BatchPayload>
 
   /**
-   * Create many MessagingUsageEvents and returns the data saved in the database.
-   * @param {MessagingUsageEventCreateManyAndReturnArgs} args - Arguments to create many MessagingUsageEvents.
-   * @example
-   * // Create many MessagingUsageEvents
-   * const messagingUsageEvent = await prisma.messagingUsageEvent.createManyAndReturn({
-   *   data: [
-   *     // ... provide data here
-   *   ]
-   * })
-   * 
-   * // Create many MessagingUsageEvents and only return the `id`
-   * const messagingUsageEventWithIdOnly = await prisma.messagingUsageEvent.createManyAndReturn({
-   *   select: { id: true },
-   *   data: [
-   *     // ... provide data here
-   *   ]
-   * })
-   * Note, that providing `undefined` is treated as the value not being there.
-   * Read more here: https://pris.ly/d/null-undefined
-   * 
-   */
-  createManyAndReturn<T extends MessagingUsageEventCreateManyAndReturnArgs>(args?: Prisma.SelectSubset<T, MessagingUsageEventCreateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$MessagingUsageEventPayload<ExtArgs>, T, "createManyAndReturn", GlobalOmitOptions>>
-
-  /**
    * Delete a MessagingUsageEvent.
    * @param {MessagingUsageEventDeleteArgs} args - Arguments to delete one MessagingUsageEvent.
    * @example
@@ -1023,36 +968,6 @@ export interface MessagingUsageEventDelegate<ExtArgs extends runtime.Types.Exten
    * 
    */
   updateMany<T extends MessagingUsageEventUpdateManyArgs>(args: Prisma.SelectSubset<T, MessagingUsageEventUpdateManyArgs<ExtArgs>>): Prisma.PrismaPromise<Prisma.BatchPayload>
-
-  /**
-   * Update zero or more MessagingUsageEvents and returns the data updated in the database.
-   * @param {MessagingUsageEventUpdateManyAndReturnArgs} args - Arguments to update many MessagingUsageEvents.
-   * @example
-   * // Update many MessagingUsageEvents
-   * const messagingUsageEvent = await prisma.messagingUsageEvent.updateManyAndReturn({
-   *   where: {
-   *     // ... provide filter here
-   *   },
-   *   data: [
-   *     // ... provide data here
-   *   ]
-   * })
-   * 
-   * // Update zero or more MessagingUsageEvents and only return the `id`
-   * const messagingUsageEventWithIdOnly = await prisma.messagingUsageEvent.updateManyAndReturn({
-   *   select: { id: true },
-   *   where: {
-   *     // ... provide filter here
-   *   },
-   *   data: [
-   *     // ... provide data here
-   *   ]
-   * })
-   * Note, that providing `undefined` is treated as the value not being there.
-   * Read more here: https://pris.ly/d/null-undefined
-   * 
-   */
-  updateManyAndReturn<T extends MessagingUsageEventUpdateManyAndReturnArgs>(args: Prisma.SelectSubset<T, MessagingUsageEventUpdateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$MessagingUsageEventPayload<ExtArgs>, T, "updateManyAndReturn", GlobalOmitOptions>>
 
   /**
    * Create or update one MessagingUsageEvent.
@@ -1494,29 +1409,6 @@ export type MessagingUsageEventCreateManyArgs<ExtArgs extends runtime.Types.Exte
 }
 
 /**
- * MessagingUsageEvent createManyAndReturn
- */
-export type MessagingUsageEventCreateManyAndReturnArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
-  /**
-   * Select specific fields to fetch from the MessagingUsageEvent
-   */
-  select?: Prisma.MessagingUsageEventSelectCreateManyAndReturn<ExtArgs> | null
-  /**
-   * Omit specific fields from the MessagingUsageEvent
-   */
-  omit?: Prisma.MessagingUsageEventOmit<ExtArgs> | null
-  /**
-   * The data used to create many MessagingUsageEvents.
-   */
-  data: Prisma.MessagingUsageEventCreateManyInput | Prisma.MessagingUsageEventCreateManyInput[]
-  skipDuplicates?: boolean
-  /**
-   * Choose, which related nodes to fetch as well
-   */
-  include?: Prisma.MessagingUsageEventIncludeCreateManyAndReturn<ExtArgs> | null
-}
-
-/**
  * MessagingUsageEvent update
  */
 export type MessagingUsageEventUpdateArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -1558,36 +1450,6 @@ export type MessagingUsageEventUpdateManyArgs<ExtArgs extends runtime.Types.Exte
    * Limit how many MessagingUsageEvents to update.
    */
   limit?: number
-}
-
-/**
- * MessagingUsageEvent updateManyAndReturn
- */
-export type MessagingUsageEventUpdateManyAndReturnArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
-  /**
-   * Select specific fields to fetch from the MessagingUsageEvent
-   */
-  select?: Prisma.MessagingUsageEventSelectUpdateManyAndReturn<ExtArgs> | null
-  /**
-   * Omit specific fields from the MessagingUsageEvent
-   */
-  omit?: Prisma.MessagingUsageEventOmit<ExtArgs> | null
-  /**
-   * The data used to update MessagingUsageEvents.
-   */
-  data: Prisma.XOR<Prisma.MessagingUsageEventUpdateManyMutationInput, Prisma.MessagingUsageEventUncheckedUpdateManyInput>
-  /**
-   * Filter which MessagingUsageEvents to update
-   */
-  where?: Prisma.MessagingUsageEventWhereInput
-  /**
-   * Limit how many MessagingUsageEvents to update.
-   */
-  limit?: number
-  /**
-   * Choose, which related nodes to fetch as well
-   */
-  include?: Prisma.MessagingUsageEventIncludeUpdateManyAndReturn<ExtArgs> | null
 }
 
 /**

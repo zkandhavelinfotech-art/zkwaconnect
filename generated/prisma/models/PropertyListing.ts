@@ -323,6 +323,7 @@ export type PropertyListingOrderByWithRelationInput = {
   updatedAt?: Prisma.SortOrder
   organization?: Prisma.OrganizationOrderByWithRelationInput
   page?: Prisma.SitePageOrderByWithRelationInput
+  _relevance?: Prisma.PropertyListingOrderByRelevanceInput
 }
 
 export type PropertyListingWhereUniqueInput = Prisma.AtLeast<{
@@ -534,6 +535,12 @@ export type PropertyListingListRelationFilter = {
 
 export type PropertyListingOrderByRelationAggregateInput = {
   _count?: Prisma.SortOrder
+}
+
+export type PropertyListingOrderByRelevanceInput = {
+  fields: Prisma.PropertyListingOrderByRelevanceFieldEnum | Prisma.PropertyListingOrderByRelevanceFieldEnum[]
+  sort: Prisma.SortOrder
+  search: string
 }
 
 export type PropertyListingCountOrderByAggregateInput = {
@@ -996,47 +1003,7 @@ export type PropertyListingSelect<ExtArgs extends runtime.Types.Extensions.Inter
   page?: boolean | Prisma.PropertyListing$pageArgs<ExtArgs>
 }, ExtArgs["result"]["propertyListing"]>
 
-export type PropertyListingSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
-  id?: boolean
-  organizationId?: boolean
-  pageId?: boolean
-  role?: boolean
-  intent?: boolean
-  title?: boolean
-  location?: boolean
-  propertyType?: boolean
-  price?: boolean
-  bedrooms?: boolean
-  details?: boolean
-  images?: boolean
-  status?: boolean
-  publishedAt?: boolean
-  createdAt?: boolean
-  updatedAt?: boolean
-  organization?: boolean | Prisma.OrganizationDefaultArgs<ExtArgs>
-  page?: boolean | Prisma.PropertyListing$pageArgs<ExtArgs>
-}, ExtArgs["result"]["propertyListing"]>
 
-export type PropertyListingSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
-  id?: boolean
-  organizationId?: boolean
-  pageId?: boolean
-  role?: boolean
-  intent?: boolean
-  title?: boolean
-  location?: boolean
-  propertyType?: boolean
-  price?: boolean
-  bedrooms?: boolean
-  details?: boolean
-  images?: boolean
-  status?: boolean
-  publishedAt?: boolean
-  createdAt?: boolean
-  updatedAt?: boolean
-  organization?: boolean | Prisma.OrganizationDefaultArgs<ExtArgs>
-  page?: boolean | Prisma.PropertyListing$pageArgs<ExtArgs>
-}, ExtArgs["result"]["propertyListing"]>
 
 export type PropertyListingSelectScalar = {
   id?: boolean
@@ -1059,14 +1026,6 @@ export type PropertyListingSelectScalar = {
 
 export type PropertyListingOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "organizationId" | "pageId" | "role" | "intent" | "title" | "location" | "propertyType" | "price" | "bedrooms" | "details" | "images" | "status" | "publishedAt" | "createdAt" | "updatedAt", ExtArgs["result"]["propertyListing"]>
 export type PropertyListingInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
-  organization?: boolean | Prisma.OrganizationDefaultArgs<ExtArgs>
-  page?: boolean | Prisma.PropertyListing$pageArgs<ExtArgs>
-}
-export type PropertyListingIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
-  organization?: boolean | Prisma.OrganizationDefaultArgs<ExtArgs>
-  page?: boolean | Prisma.PropertyListing$pageArgs<ExtArgs>
-}
-export type PropertyListingIncludeUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   organization?: boolean | Prisma.OrganizationDefaultArgs<ExtArgs>
   page?: boolean | Prisma.PropertyListing$pageArgs<ExtArgs>
 }
@@ -1212,30 +1171,6 @@ export interface PropertyListingDelegate<ExtArgs extends runtime.Types.Extension
   createMany<T extends PropertyListingCreateManyArgs>(args?: Prisma.SelectSubset<T, PropertyListingCreateManyArgs<ExtArgs>>): Prisma.PrismaPromise<Prisma.BatchPayload>
 
   /**
-   * Create many PropertyListings and returns the data saved in the database.
-   * @param {PropertyListingCreateManyAndReturnArgs} args - Arguments to create many PropertyListings.
-   * @example
-   * // Create many PropertyListings
-   * const propertyListing = await prisma.propertyListing.createManyAndReturn({
-   *   data: [
-   *     // ... provide data here
-   *   ]
-   * })
-   * 
-   * // Create many PropertyListings and only return the `id`
-   * const propertyListingWithIdOnly = await prisma.propertyListing.createManyAndReturn({
-   *   select: { id: true },
-   *   data: [
-   *     // ... provide data here
-   *   ]
-   * })
-   * Note, that providing `undefined` is treated as the value not being there.
-   * Read more here: https://pris.ly/d/null-undefined
-   * 
-   */
-  createManyAndReturn<T extends PropertyListingCreateManyAndReturnArgs>(args?: Prisma.SelectSubset<T, PropertyListingCreateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$PropertyListingPayload<ExtArgs>, T, "createManyAndReturn", GlobalOmitOptions>>
-
-  /**
    * Delete a PropertyListing.
    * @param {PropertyListingDeleteArgs} args - Arguments to delete one PropertyListing.
    * @example
@@ -1298,36 +1233,6 @@ export interface PropertyListingDelegate<ExtArgs extends runtime.Types.Extension
    * 
    */
   updateMany<T extends PropertyListingUpdateManyArgs>(args: Prisma.SelectSubset<T, PropertyListingUpdateManyArgs<ExtArgs>>): Prisma.PrismaPromise<Prisma.BatchPayload>
-
-  /**
-   * Update zero or more PropertyListings and returns the data updated in the database.
-   * @param {PropertyListingUpdateManyAndReturnArgs} args - Arguments to update many PropertyListings.
-   * @example
-   * // Update many PropertyListings
-   * const propertyListing = await prisma.propertyListing.updateManyAndReturn({
-   *   where: {
-   *     // ... provide filter here
-   *   },
-   *   data: [
-   *     // ... provide data here
-   *   ]
-   * })
-   * 
-   * // Update zero or more PropertyListings and only return the `id`
-   * const propertyListingWithIdOnly = await prisma.propertyListing.updateManyAndReturn({
-   *   select: { id: true },
-   *   where: {
-   *     // ... provide filter here
-   *   },
-   *   data: [
-   *     // ... provide data here
-   *   ]
-   * })
-   * Note, that providing `undefined` is treated as the value not being there.
-   * Read more here: https://pris.ly/d/null-undefined
-   * 
-   */
-  updateManyAndReturn<T extends PropertyListingUpdateManyAndReturnArgs>(args: Prisma.SelectSubset<T, PropertyListingUpdateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$PropertyListingPayload<ExtArgs>, T, "updateManyAndReturn", GlobalOmitOptions>>
 
   /**
    * Create or update one PropertyListing.
@@ -1773,29 +1678,6 @@ export type PropertyListingCreateManyArgs<ExtArgs extends runtime.Types.Extensio
 }
 
 /**
- * PropertyListing createManyAndReturn
- */
-export type PropertyListingCreateManyAndReturnArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
-  /**
-   * Select specific fields to fetch from the PropertyListing
-   */
-  select?: Prisma.PropertyListingSelectCreateManyAndReturn<ExtArgs> | null
-  /**
-   * Omit specific fields from the PropertyListing
-   */
-  omit?: Prisma.PropertyListingOmit<ExtArgs> | null
-  /**
-   * The data used to create many PropertyListings.
-   */
-  data: Prisma.PropertyListingCreateManyInput | Prisma.PropertyListingCreateManyInput[]
-  skipDuplicates?: boolean
-  /**
-   * Choose, which related nodes to fetch as well
-   */
-  include?: Prisma.PropertyListingIncludeCreateManyAndReturn<ExtArgs> | null
-}
-
-/**
  * PropertyListing update
  */
 export type PropertyListingUpdateArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -1837,36 +1719,6 @@ export type PropertyListingUpdateManyArgs<ExtArgs extends runtime.Types.Extensio
    * Limit how many PropertyListings to update.
    */
   limit?: number
-}
-
-/**
- * PropertyListing updateManyAndReturn
- */
-export type PropertyListingUpdateManyAndReturnArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
-  /**
-   * Select specific fields to fetch from the PropertyListing
-   */
-  select?: Prisma.PropertyListingSelectUpdateManyAndReturn<ExtArgs> | null
-  /**
-   * Omit specific fields from the PropertyListing
-   */
-  omit?: Prisma.PropertyListingOmit<ExtArgs> | null
-  /**
-   * The data used to update PropertyListings.
-   */
-  data: Prisma.XOR<Prisma.PropertyListingUpdateManyMutationInput, Prisma.PropertyListingUncheckedUpdateManyInput>
-  /**
-   * Filter which PropertyListings to update
-   */
-  where?: Prisma.PropertyListingWhereInput
-  /**
-   * Limit how many PropertyListings to update.
-   */
-  limit?: number
-  /**
-   * Choose, which related nodes to fetch as well
-   */
-  include?: Prisma.PropertyListingIncludeUpdateManyAndReturn<ExtArgs> | null
 }
 
 /**

@@ -251,6 +251,7 @@ export type IntegrationOrderByWithRelationInput = {
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
   organization?: Prisma.OrganizationOrderByWithRelationInput
+  _relevance?: Prisma.IntegrationOrderByRelevanceInput
 }
 
 export type IntegrationWhereUniqueInput = Prisma.AtLeast<{
@@ -420,6 +421,12 @@ export type IntegrationListRelationFilter = {
 
 export type IntegrationOrderByRelationAggregateInput = {
   _count?: Prisma.SortOrder
+}
+
+export type IntegrationOrderByRelevanceInput = {
+  fields: Prisma.IntegrationOrderByRelevanceFieldEnum | Prisma.IntegrationOrderByRelevanceFieldEnum[]
+  sort: Prisma.SortOrder
+  search: string
 }
 
 export type IntegrationCountOrderByAggregateInput = {
@@ -653,37 +660,7 @@ export type IntegrationSelect<ExtArgs extends runtime.Types.Extensions.InternalA
   organization?: boolean | Prisma.OrganizationDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["integration"]>
 
-export type IntegrationSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
-  id?: boolean
-  organizationId?: boolean
-  type?: boolean
-  name?: boolean
-  status?: boolean
-  config?: boolean
-  secretEncrypted?: boolean
-  token?: boolean
-  lastEventAt?: boolean
-  lastError?: boolean
-  createdAt?: boolean
-  updatedAt?: boolean
-  organization?: boolean | Prisma.OrganizationDefaultArgs<ExtArgs>
-}, ExtArgs["result"]["integration"]>
 
-export type IntegrationSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
-  id?: boolean
-  organizationId?: boolean
-  type?: boolean
-  name?: boolean
-  status?: boolean
-  config?: boolean
-  secretEncrypted?: boolean
-  token?: boolean
-  lastEventAt?: boolean
-  lastError?: boolean
-  createdAt?: boolean
-  updatedAt?: boolean
-  organization?: boolean | Prisma.OrganizationDefaultArgs<ExtArgs>
-}, ExtArgs["result"]["integration"]>
 
 export type IntegrationSelectScalar = {
   id?: boolean
@@ -702,12 +679,6 @@ export type IntegrationSelectScalar = {
 
 export type IntegrationOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "organizationId" | "type" | "name" | "status" | "config" | "secretEncrypted" | "token" | "lastEventAt" | "lastError" | "createdAt" | "updatedAt", ExtArgs["result"]["integration"]>
 export type IntegrationInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
-  organization?: boolean | Prisma.OrganizationDefaultArgs<ExtArgs>
-}
-export type IntegrationIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
-  organization?: boolean | Prisma.OrganizationDefaultArgs<ExtArgs>
-}
-export type IntegrationIncludeUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   organization?: boolean | Prisma.OrganizationDefaultArgs<ExtArgs>
 }
 
@@ -847,30 +818,6 @@ export interface IntegrationDelegate<ExtArgs extends runtime.Types.Extensions.In
   createMany<T extends IntegrationCreateManyArgs>(args?: Prisma.SelectSubset<T, IntegrationCreateManyArgs<ExtArgs>>): Prisma.PrismaPromise<Prisma.BatchPayload>
 
   /**
-   * Create many Integrations and returns the data saved in the database.
-   * @param {IntegrationCreateManyAndReturnArgs} args - Arguments to create many Integrations.
-   * @example
-   * // Create many Integrations
-   * const integration = await prisma.integration.createManyAndReturn({
-   *   data: [
-   *     // ... provide data here
-   *   ]
-   * })
-   * 
-   * // Create many Integrations and only return the `id`
-   * const integrationWithIdOnly = await prisma.integration.createManyAndReturn({
-   *   select: { id: true },
-   *   data: [
-   *     // ... provide data here
-   *   ]
-   * })
-   * Note, that providing `undefined` is treated as the value not being there.
-   * Read more here: https://pris.ly/d/null-undefined
-   * 
-   */
-  createManyAndReturn<T extends IntegrationCreateManyAndReturnArgs>(args?: Prisma.SelectSubset<T, IntegrationCreateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$IntegrationPayload<ExtArgs>, T, "createManyAndReturn", GlobalOmitOptions>>
-
-  /**
    * Delete a Integration.
    * @param {IntegrationDeleteArgs} args - Arguments to delete one Integration.
    * @example
@@ -933,36 +880,6 @@ export interface IntegrationDelegate<ExtArgs extends runtime.Types.Extensions.In
    * 
    */
   updateMany<T extends IntegrationUpdateManyArgs>(args: Prisma.SelectSubset<T, IntegrationUpdateManyArgs<ExtArgs>>): Prisma.PrismaPromise<Prisma.BatchPayload>
-
-  /**
-   * Update zero or more Integrations and returns the data updated in the database.
-   * @param {IntegrationUpdateManyAndReturnArgs} args - Arguments to update many Integrations.
-   * @example
-   * // Update many Integrations
-   * const integration = await prisma.integration.updateManyAndReturn({
-   *   where: {
-   *     // ... provide filter here
-   *   },
-   *   data: [
-   *     // ... provide data here
-   *   ]
-   * })
-   * 
-   * // Update zero or more Integrations and only return the `id`
-   * const integrationWithIdOnly = await prisma.integration.updateManyAndReturn({
-   *   select: { id: true },
-   *   where: {
-   *     // ... provide filter here
-   *   },
-   *   data: [
-   *     // ... provide data here
-   *   ]
-   * })
-   * Note, that providing `undefined` is treated as the value not being there.
-   * Read more here: https://pris.ly/d/null-undefined
-   * 
-   */
-  updateManyAndReturn<T extends IntegrationUpdateManyAndReturnArgs>(args: Prisma.SelectSubset<T, IntegrationUpdateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$IntegrationPayload<ExtArgs>, T, "updateManyAndReturn", GlobalOmitOptions>>
 
   /**
    * Create or update one Integration.
@@ -1403,29 +1320,6 @@ export type IntegrationCreateManyArgs<ExtArgs extends runtime.Types.Extensions.I
 }
 
 /**
- * Integration createManyAndReturn
- */
-export type IntegrationCreateManyAndReturnArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
-  /**
-   * Select specific fields to fetch from the Integration
-   */
-  select?: Prisma.IntegrationSelectCreateManyAndReturn<ExtArgs> | null
-  /**
-   * Omit specific fields from the Integration
-   */
-  omit?: Prisma.IntegrationOmit<ExtArgs> | null
-  /**
-   * The data used to create many Integrations.
-   */
-  data: Prisma.IntegrationCreateManyInput | Prisma.IntegrationCreateManyInput[]
-  skipDuplicates?: boolean
-  /**
-   * Choose, which related nodes to fetch as well
-   */
-  include?: Prisma.IntegrationIncludeCreateManyAndReturn<ExtArgs> | null
-}
-
-/**
  * Integration update
  */
 export type IntegrationUpdateArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -1467,36 +1361,6 @@ export type IntegrationUpdateManyArgs<ExtArgs extends runtime.Types.Extensions.I
    * Limit how many Integrations to update.
    */
   limit?: number
-}
-
-/**
- * Integration updateManyAndReturn
- */
-export type IntegrationUpdateManyAndReturnArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
-  /**
-   * Select specific fields to fetch from the Integration
-   */
-  select?: Prisma.IntegrationSelectUpdateManyAndReturn<ExtArgs> | null
-  /**
-   * Omit specific fields from the Integration
-   */
-  omit?: Prisma.IntegrationOmit<ExtArgs> | null
-  /**
-   * The data used to update Integrations.
-   */
-  data: Prisma.XOR<Prisma.IntegrationUpdateManyMutationInput, Prisma.IntegrationUncheckedUpdateManyInput>
-  /**
-   * Filter which Integrations to update
-   */
-  where?: Prisma.IntegrationWhereInput
-  /**
-   * Limit how many Integrations to update.
-   */
-  limit?: number
-  /**
-   * Choose, which related nodes to fetch as well
-   */
-  include?: Prisma.IntegrationIncludeUpdateManyAndReturn<ExtArgs> | null
 }
 
 /**

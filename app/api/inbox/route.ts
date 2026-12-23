@@ -137,7 +137,7 @@ export async function GET(request: Request) {
         }),
         refreshOnly ? Promise.resolve([]) : prisma.quickReply.findMany({ where: { organizationId }, select: { id: true, shortcut: true, content: true }, orderBy: { shortcut: "asc" } }),
         refreshOnly ? Promise.resolve(null) : prisma.adReferral.findFirst({
-          where: { conversationId: conversation.id },
+          where: { organizationId, conversationId: conversation.id },
           orderBy: { createdAt: "desc" },
           select: { sourceType: true, sourceId: true, sourceUrl: true, headline: true, body: true, createdAt: true },
         }),

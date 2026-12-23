@@ -75,7 +75,11 @@ async function main() {
     } finally { globalThis.fetch = originalFetch }
   } finally {
     await prisma.user.delete({ where: { id: user.id } }).catch(() => undefined)
-    await prisma.organization.delete({ where: { id: organization.id } }).catch(() => undefined)
+    // MySQL's organization cascade can reach contacts before conversations;
+    // conversations_contactId is RESTRICT in the schema. Delete conversations
+    // first so the disposable smoke fixture is fully removed on both providers.
+    await prisma.conversation.deleteMany({ where: { organizationId: organization.id } })
+    await prisma.organization.delete({ where: { id: organization.id } })
   }
 }
 

@@ -3,6 +3,7 @@ import { z } from "zod"
 import { prisma } from "@/lib/db/prisma"
 import { getSession } from "@/lib/auth/session"
 import { compareCosts, creditWallet, effectiveMode, getMessagingSettings, MODES, saveMessagingSettings, settingsSchema, templateUsage } from "@/lib/billing/messaging"
+import { isDemoWorkspaceSlug } from "@/lib/workspaces/demo"
 
 async function admin(roles: string[]) {
   const session = await getSession()
@@ -20,14 +21,15 @@ export async function GET() {
     const orgs = await prisma.organization.findMany({ orderBy: { createdAt: "desc" }, take: 200,
       select: { id: true, name: true, slug: true, messagingBillingMode: true, walletBalance: true, currency: true } })
     const usage = await Promise.all(orgs.map(org => templateUsage(org.id, 30)))
-    const total = usage.reduce((sum, item) => ({ MARKETING: sum.MARKETING + item.MARKETING, UTILITY: sum.UTILITY + item.UTILITY, AUTHENTICATION: sum.AUTHENTICATION + item.AUTHENTICATION }),
+    const total = usage.filter((_, index) => !isDemoWorkspaceSlug(orgs[index].slug)).reduce((sum, item) => ({ MARKETING: sum.MARKETING + item.MARKETING, UTILITY: sum.UTILITY + item.UTILITY, AUTHENTICATION: sum.AUTHENTICATION + item.AUTHENTICATION }),
       { MARKETING: 0, UTILITY: 0, AUTHENTICATION: 0 })
-    const revenue = await prisma.walletTransaction.groupBy({ by: ["mode"], where: { type: { in: ["DEBIT", "REFUND"] }, createdAt: { gte: new Date(Date.now() - 30 * 86_400_000) } },
+    const productionOrgIds = orgs.filter(org => !isDemoWorkspaceSlug(org.slug)).map(org => org.id)
+    const revenue = await prisma.walletTransaction.groupBy({ by: ["mode"], where: { organizationId: { in: productionOrgIds.length ? productionOrgIds : ["__no_production_workspaces__"] }, type: { in: ["DEBIT", "REFUND"] }, createdAt: { gte: new Date(Date.now() - 30 * 86_400_000) } },
       _sum: { amount: true, metaCost: true } })
     return NextResponse.json({
       settings, modes: MODES,
       workspaces: orgs.map((org, index) => ({ ...org, walletBalance: Number(org.walletBalance), override: org.messagingBillingMode,
-        mode: effectiveMode(settings, org.messagingBillingMode), usage: usage[index] })),
+        mode: effectiveMode(settings, org.messagingBillingMode), usage: usage[index], isDemo: isDemoWorkspaceSlug(org.slug) })),
       platformUsage: total, comparison: compareCosts(settings, total),
       walletRevenue30d: revenue.map(row => ({ mode: row.mode, charged: -Number(row._sum.amount || 0), metaCost: Number(row._sum.metaCost || 0) })),
     })

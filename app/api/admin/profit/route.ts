@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server"
 import { prisma } from "@/lib/db/prisma"
 import { getSession } from "@/lib/auth/session"
+import { DEMO_WORKSPACE_SLUGS } from "@/lib/workspaces/demo"
 
 async function requireAdmin() {
   const session = await getSession()
@@ -33,6 +34,7 @@ export async function GET(request: Request) {
 
     // 1. Fetch all organizations
     const orgs = await prisma.organization.findMany({
+      where: { slug: { notIn: [...DEMO_WORKSPACE_SLUGS] } },
       select: {
         id: true,
         name: true,
@@ -51,10 +53,12 @@ export async function GET(request: Request) {
       },
       orderBy: { createdAt: "desc" },
     })
+    const productionOrganizationIds = orgs.map(org => org.id)
 
     // 2. Fetch paid invoices within date range
     const paidInvoices = await prisma.invoice.findMany({
       where: {
+        organizationId: { in: productionOrganizationIds.length ? productionOrganizationIds : ["__no_production_workspaces__"] },
         status: "PAID",
         paidAt: { gte: startDate },
       },
@@ -71,6 +75,7 @@ export async function GET(request: Request) {
     // 3. Fetch message wallet debits within date range
     const messageDebits = await prisma.walletTransaction.findMany({
       where: {
+        organizationId: { in: productionOrganizationIds.length ? productionOrganizationIds : ["__no_production_workspaces__"] },
         type: { in: ["DEBIT", "REFUND"] },
         createdAt: { gte: startDate },
       },

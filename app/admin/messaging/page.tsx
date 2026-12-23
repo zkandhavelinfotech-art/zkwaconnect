@@ -6,7 +6,7 @@ type Mode = "DIRECT" | "PLATFORM_FEE" | "RESELLER"
 type Category = "MARKETING" | "UTILITY" | "AUTHENTICATION"
 type Settings = { enabledModes: Mode[]; defaultMode: Mode; currency: string; metaRates: Record<Category, number>; platformFee: Record<Category, number>
   resellerMarkupPercent: number; minTopup: number; lowBalanceThreshold: number; welcomeCredit: number; showComparisonToCustomers: boolean; rateCardReviewedAt: string; rateCardSource: string; ratesNote: string }
-type Workspace = { id: string; name: string; slug: string; mode: Mode; override: Mode | null; walletBalance: number; currency: string; usage: Record<Category, number> }
+type Workspace = { id: string; name: string; slug: string; mode: Mode; override: Mode | null; walletBalance: number; currency: string; usage: Record<Category, number>; isDemo?: boolean }
 type Data = { settings: Settings; workspaces: Workspace[]; platformUsage: Record<Category, number>; walletRevenue30d: { mode: string | null; charged: number; metaCost: number }[] }
 
 const INFO: Record<Mode, { label: string; summary: string }> = {
@@ -122,7 +122,7 @@ export default function AdminMessagingPage() {
         <div style={{ overflowX: "auto" }}><table style={{ width: "100%", minWidth: 820, borderCollapse: "collapse", fontSize: 12, textAlign: "left" }}>
           <thead style={{ color: muted }}><tr>{["Workspace", "Charging option", "Wallet", "Templates (30 days)", ""].map(text => <th key={text} style={{ padding: "8px 14px", fontWeight: 600 }}>{text}</th>)}</tr></thead>
           <tbody>{data.workspaces.map(ws => <tr key={ws.id} style={{ borderTop: "1px solid rgba(255,255,255,.07)", verticalAlign: "top" }}>
-            <td style={{ padding: "10px 14px" }}><div style={{ fontWeight: 700 }}>{ws.name}</div><div style={{ color: muted }}>{ws.slug}</div></td>
+            <td style={{ padding: "10px 14px" }}><div style={{ fontWeight: 700 }}>{ws.name}{ws.isDemo && <span style={{ marginLeft: 6, color: "#fcd34d", border: "1px solid #b45309", borderRadius: 8, padding: "1px 6px", fontSize: 9 }}>DEMO DATA</span>}</div><div style={{ color: muted }}>{ws.slug}</div></td>
             <td style={{ padding: "10px 14px" }}><select value={ws.override || ""} onChange={event => call("PATCH", { organizationId: ws.id, mode: event.target.value || null })} style={input}>
               <option value="">Default ({INFO[data.settings.defaultMode].label})</option>
               {data.settings.enabledModes.map(mode => <option key={mode} value={mode}>{INFO[mode].label}</option>)}</select></td>

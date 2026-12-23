@@ -7,6 +7,7 @@ import { createGstInvoice } from "@/lib/billing/invoices"
 import { hashPassword } from "@/lib/auth/password"
 import { createWorkspace } from "@/lib/workspaces"
 import { setActiveWorkspace } from "@/lib/auth/session"
+import { isDemoWorkspaceSlug } from "@/lib/workspaces/demo"
 
 async function assertAdmin() {
   const s = await getSession()
@@ -70,7 +71,8 @@ export async function GET(req: Request) {
     ])
     const withUsage = await Promise.all(organizations.map(async organization => {
       const state = await planState(organization.id)
-      return { ...organization, planUsage: { planName: state.planName, status: state.status, limits: state.limits, usage: state.usage } }
+      return { ...organization, isDemo: isDemoWorkspaceSlug(organization.slug),
+        planUsage: { planName: state.planName, status: state.status, limits: state.limits, usage: state.usage } }
     }))
     return NextResponse.json({ organizations: withUsage, plans, signupRequests, total, page, pages: Math.ceil(total / limit) })
   } catch (e) {

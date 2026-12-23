@@ -25,17 +25,16 @@ export async function GET(request: Request) {
     let timezone = org.timezone || "Asia/Kolkata"
     try { new Intl.DateTimeFormat("en", { timeZone: timezone }) } catch { timezone = "Asia/Kolkata" }
     const since = new Date(Date.now() - days * 86_400_000)
-    const [messages, conversations, recentContacts, contactSourceGroups, totalContacts, optedIn, clicks, conversationGroups, campaigns, ads] = await Promise.all([
+    const [messages, conversations, recentContacts, contactSourceGroups, totalContacts, optedIn, clicks, campaigns, ads] = await Promise.all([
       prisma.message.findMany({ where: { createdAt: { gte: since }, direction: { in: ["INBOUND", "OUTBOUND"] }, conversation: { organizationId } },
         select: { conversationId: true, direction: true, type: true, status: true, senderUserId: true, metadata: true, createdAt: true },
         orderBy: { createdAt: "asc" }, take: 100000 }),
-      prisma.conversation.findMany({ where: { organizationId, createdAt: { gte: since } }, select: { createdAt: true }, take: 100000 }),
+      prisma.conversation.findMany({ where: { organizationId, createdAt: { gte: since } }, select: { id: true, createdAt: true }, take: 100000 }),
       prisma.contact.findMany({ where: { organizationId, createdAt: { gte: since } }, select: { createdAt: true }, take: 100000 }),
       prisma.contact.groupBy({ by: ["source"], where: { organizationId, createdAt: { gte: since } }, _count: { _all: true } }),
       prisma.contact.count({ where: { organizationId } }),
       prisma.contact.count({ where: { organizationId, optedIn: true } }),
       prisma.trackedLink.aggregate({ where: { organizationId, firstClickedAt: { gte: since } }, _count: { _all: true }, _sum: { clicks: true } }),
-      prisma.conversation.groupBy({ by: ["status"], where: { organizationId }, _count: { _all: true } }),
       prisma.campaign.findMany({ where: { organizationId, startedAt: { gte: since } }, orderBy: { startedAt: "desc" }, take: 10,
         select: { id: true, name: true, status: true, startedAt: true, template: { select: { name: true } } } }),
       prisma.adReferral.findMany({ where: { organizationId, createdAt: { gte: since } }, orderBy: { createdAt: "desc" }, take: 10000,
@@ -48,7 +47,11 @@ export async function GET(request: Request) {
     const statuses = new Map<string, number>()
     const senders = new Map<string, number>()
     const categoryIds = new Set<string>()
-    for (const message of messages) {
+    // Setup test sends verify delivery but are not business traffic.
+    const businessMessages = messages.filter(message => record(message.metadata).setupTest !== true)
+    const setupTestConversationIds = [...new Set(messages.filter(message => record(message.metadata).setupTest === true).map(message => message.conversationId))]
+    const businessConversations = conversations.filter(conversation => !setupTestConversationIds.includes(conversation.id))
+    for (const message of businessMessages) {
       const day = formatDay.format(message.createdAt)
       const daily = messageDays.get(day) || { day, inbound: 0, outbound: 0 }
       if (message.direction === "INBOUND") daily.inbound++
@@ -64,7 +67,7 @@ export async function GET(request: Request) {
       }
       messageDays.set(day, daily)
     }
-    for (const conversation of conversations) {
+    for (const conversation of businessConversations) {
       const day = formatDay.format(conversation.createdAt)
       conversationDays.set(day, (conversationDays.get(day) || 0) + 1)
     }
@@ -72,12 +75,12 @@ export async function GET(request: Request) {
       const day = formatDay.format(contact.createdAt)
       contactDays.set(day, (contactDays.get(day) || 0) + 1)
     }
-    const { byAgent: responseByAgent, allSeconds: allResponseSeconds } = calculateFirstHumanResponses(messages)
+    const { byAgent: responseByAgent, allSeconds: allResponseSeconds } = calculateFirstHumanResponses(businessMessages)
     const templateIds = [...categoryIds]
     const templates = templateIds.length ? await prisma.template.findMany({ where: { organizationId, id: { in: templateIds } }, select: { id: true, category: true } }) : []
     const templateCategory = new Map(templates.map(template => [template.id, template.category || "UNKNOWN"]))
     const categories: Record<string, number> = {}
-    for (const message of messages) {
+    for (const message of businessMessages) {
       if (message.direction !== "OUTBOUND" || message.type !== "TEMPLATE") continue
       const templateId = record(message.metadata).templateId
       if (typeof templateId === "string") {
@@ -85,14 +88,18 @@ export async function GET(request: Request) {
         categories[category] = (categories[category] || 0) + 1
       }
     }
-    const [members, openByAgent, sentByAgent, assignmentsToAgent, handoffsFromAgent, stats] = await Promise.all([
+    const [members, openByAgent, conversationGroups, assignmentsToAgent, handoffsFromAgent, stats] = await Promise.all([
       prisma.membership.findMany({ where: { organizationId, status: "ACTIVE" }, select: { user: { select: { id: true, name: true } } } }),
-      prisma.conversation.groupBy({ by: ["assignedUserId"], where: { organizationId, status: { in: ["OPEN", "PENDING"] }, assignedUserId: { not: null } }, _count: { _all: true } }),
-      prisma.message.groupBy({ by: ["senderUserId"], where: { direction: "OUTBOUND", senderUserId: { not: null }, createdAt: { gte: since }, conversation: { organizationId } }, _count: { _all: true } }),
+      prisma.conversation.groupBy({ by: ["assignedUserId"], where: { organizationId, status: { in: ["OPEN", "PENDING"] }, assignedUserId: { not: null }, ...(setupTestConversationIds.length ? { id: { notIn: setupTestConversationIds } } : {}) }, _count: { _all: true } }),
+      prisma.conversation.groupBy({ by: ["status"], where: { organizationId, ...(setupTestConversationIds.length ? { id: { notIn: setupTestConversationIds } } : {}) }, _count: { _all: true } }),
       prisma.conversationAssignment.groupBy({ by: ["toUserId"], where: { organizationId, createdAt: { gte: since }, toUserId: { not: null } }, _count: { _all: true } }),
       prisma.conversationAssignment.groupBy({ by: ["fromUserId"], where: { organizationId, createdAt: { gte: since }, fromUserId: { not: null }, toUserId: { not: null } }, _count: { _all: true } }),
       campaignStats(campaigns.map(campaign => campaign.id)),
     ])
+    const sentByAgent = [...businessMessages.reduce((counts, message) => {
+      if (message.direction === "OUTBOUND" && message.senderUserId) counts.set(message.senderUserId, (counts.get(message.senderUserId) || 0) + 1)
+      return counts
+    }, new Map<string, number>())].map(([senderUserId, count]) => ({ senderUserId, _count: { _all: count } }))
     const userIds = [...new Set([...members.map(member => member.user.id), ...responseByAgent.keys(), ...sentByAgent.map(row => row.senderUserId).filter((id): id is string => Boolean(id)),
       ...assignmentsToAgent.map(row => row.toUserId).filter((id): id is string => Boolean(id)), ...handoffsFromAgent.map(row => row.fromUserId).filter((id): id is string => Boolean(id))])]
     const users = await prisma.user.findMany({ where: { id: { in: userIds.length ? userIds : ["-"] } }, select: { id: true, name: true } })
@@ -119,8 +126,8 @@ export async function GET(request: Request) {
       series: { messages: [...messageDays.values()].sort((a, b) => a.day.localeCompare(b.day)),
         conversations: [...conversationDays].map(([day, count]) => ({ day, count })).sort((a, b) => a.day.localeCompare(b.day)),
         contacts: [...contactDays].map(([day, count]) => ({ day, count })).sort((a, b) => a.day.localeCompare(b.day)) },
-      totals: { inbound: messages.filter(message => message.direction === "INBOUND").length, outbound, delivered: count("DELIVERED", "READ"), read: count("READ"), failed: count("FAILED"),
-        newConversations: conversations.length, newContacts: recentContacts.length, contacts: totalContacts, optedIn,
+      totals: { inbound: businessMessages.filter(message => message.direction === "INBOUND").length, outbound, delivered: count("DELIVERED", "READ"), read: count("READ"), failed: count("FAILED"),
+        newConversations: businessConversations.length, newContacts: recentContacts.length, contacts: totalContacts, optedIn,
         avgFirstResponseSeconds: allResponseSeconds.length ? allResponseSeconds.reduce((sum, value) => sum + value, 0) / allResponseSeconds.length : null,
         linksClicked: clicks._count._all, linkClicks: clicks._sum.clicks || 0 },
       senders: Object.fromEntries(senders), categories,

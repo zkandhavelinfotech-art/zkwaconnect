@@ -121,7 +121,7 @@ export async function POST(request: Request) {
     // 4. Dispatch Payment Link to customer via WhatsApp
     if (input.dispatchWhatsApp && order.conversationId) {
       const conversation = await prisma.conversation.findUnique({
-        where: { id: order.conversationId },
+        where: { id: order.conversationId, organizationId },
         include: { contact: true, phoneNumber: true },
       })
 

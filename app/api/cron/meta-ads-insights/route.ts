@@ -40,7 +40,7 @@ export async function GET(request: Request) {
       if (!scoped.accounts.some(account => account.id === defaults.adAccountId)) { skipped++; continue }
 
       const response = await metaGraph<Edge<Insight> & { paging?: { cursors?: { after?: string } } }>(
-        `${defaults.adAccountId}/insights?level=campaign&fields=campaign_id,impressions,clicks,spend,reach,frequency,cpc,cpm,ctr,actions,date_start,date_stop&date_preset=last_30d&limit=500`,
+        `${defaults.adAccountId}/insights?level=campaign&fields=campaign_id,campaign_name,impressions,clicks,spend,reach,frequency,cpc,cpm,ctr,actions,date_start,date_stop&date_preset=last_30d&limit=500`,
         token,
         { signal: AbortSignal.timeout(30_000) },
       )

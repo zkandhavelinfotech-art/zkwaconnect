@@ -212,6 +212,7 @@ export type PartnerMemberOrderByWithRelationInput = {
   alertPreferences?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   partner?: Prisma.PartnerOrderByWithRelationInput
+  _relevance?: Prisma.PartnerMemberOrderByRelevanceInput
 }
 
 export type PartnerMemberWhereUniqueInput = Prisma.AtLeast<{
@@ -352,6 +353,12 @@ export type PartnerMemberListRelationFilter = {
 
 export type PartnerMemberOrderByRelationAggregateInput = {
   _count?: Prisma.SortOrder
+}
+
+export type PartnerMemberOrderByRelevanceInput = {
+  fields: Prisma.PartnerMemberOrderByRelevanceFieldEnum | Prisma.PartnerMemberOrderByRelevanceFieldEnum[]
+  sort: Prisma.SortOrder
+  search: string
 }
 
 export type PartnerMemberPartnerIdUserIdCompoundUniqueInput = {
@@ -551,31 +558,7 @@ export type PartnerMemberSelect<ExtArgs extends runtime.Types.Extensions.Interna
   partner?: boolean | Prisma.PartnerDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["partnerMember"]>
 
-export type PartnerMemberSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
-  id?: boolean
-  partnerId?: boolean
-  userId?: boolean
-  role?: boolean
-  clientScope?: boolean
-  accountScope?: boolean
-  permissions?: boolean
-  alertPreferences?: boolean
-  createdAt?: boolean
-  partner?: boolean | Prisma.PartnerDefaultArgs<ExtArgs>
-}, ExtArgs["result"]["partnerMember"]>
 
-export type PartnerMemberSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
-  id?: boolean
-  partnerId?: boolean
-  userId?: boolean
-  role?: boolean
-  clientScope?: boolean
-  accountScope?: boolean
-  permissions?: boolean
-  alertPreferences?: boolean
-  createdAt?: boolean
-  partner?: boolean | Prisma.PartnerDefaultArgs<ExtArgs>
-}, ExtArgs["result"]["partnerMember"]>
 
 export type PartnerMemberSelectScalar = {
   id?: boolean
@@ -591,12 +574,6 @@ export type PartnerMemberSelectScalar = {
 
 export type PartnerMemberOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "partnerId" | "userId" | "role" | "clientScope" | "accountScope" | "permissions" | "alertPreferences" | "createdAt", ExtArgs["result"]["partnerMember"]>
 export type PartnerMemberInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
-  partner?: boolean | Prisma.PartnerDefaultArgs<ExtArgs>
-}
-export type PartnerMemberIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
-  partner?: boolean | Prisma.PartnerDefaultArgs<ExtArgs>
-}
-export type PartnerMemberIncludeUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   partner?: boolean | Prisma.PartnerDefaultArgs<ExtArgs>
 }
 
@@ -733,30 +710,6 @@ export interface PartnerMemberDelegate<ExtArgs extends runtime.Types.Extensions.
   createMany<T extends PartnerMemberCreateManyArgs>(args?: Prisma.SelectSubset<T, PartnerMemberCreateManyArgs<ExtArgs>>): Prisma.PrismaPromise<Prisma.BatchPayload>
 
   /**
-   * Create many PartnerMembers and returns the data saved in the database.
-   * @param {PartnerMemberCreateManyAndReturnArgs} args - Arguments to create many PartnerMembers.
-   * @example
-   * // Create many PartnerMembers
-   * const partnerMember = await prisma.partnerMember.createManyAndReturn({
-   *   data: [
-   *     // ... provide data here
-   *   ]
-   * })
-   * 
-   * // Create many PartnerMembers and only return the `id`
-   * const partnerMemberWithIdOnly = await prisma.partnerMember.createManyAndReturn({
-   *   select: { id: true },
-   *   data: [
-   *     // ... provide data here
-   *   ]
-   * })
-   * Note, that providing `undefined` is treated as the value not being there.
-   * Read more here: https://pris.ly/d/null-undefined
-   * 
-   */
-  createManyAndReturn<T extends PartnerMemberCreateManyAndReturnArgs>(args?: Prisma.SelectSubset<T, PartnerMemberCreateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$PartnerMemberPayload<ExtArgs>, T, "createManyAndReturn", GlobalOmitOptions>>
-
-  /**
    * Delete a PartnerMember.
    * @param {PartnerMemberDeleteArgs} args - Arguments to delete one PartnerMember.
    * @example
@@ -819,36 +772,6 @@ export interface PartnerMemberDelegate<ExtArgs extends runtime.Types.Extensions.
    * 
    */
   updateMany<T extends PartnerMemberUpdateManyArgs>(args: Prisma.SelectSubset<T, PartnerMemberUpdateManyArgs<ExtArgs>>): Prisma.PrismaPromise<Prisma.BatchPayload>
-
-  /**
-   * Update zero or more PartnerMembers and returns the data updated in the database.
-   * @param {PartnerMemberUpdateManyAndReturnArgs} args - Arguments to update many PartnerMembers.
-   * @example
-   * // Update many PartnerMembers
-   * const partnerMember = await prisma.partnerMember.updateManyAndReturn({
-   *   where: {
-   *     // ... provide filter here
-   *   },
-   *   data: [
-   *     // ... provide data here
-   *   ]
-   * })
-   * 
-   * // Update zero or more PartnerMembers and only return the `id`
-   * const partnerMemberWithIdOnly = await prisma.partnerMember.updateManyAndReturn({
-   *   select: { id: true },
-   *   where: {
-   *     // ... provide filter here
-   *   },
-   *   data: [
-   *     // ... provide data here
-   *   ]
-   * })
-   * Note, that providing `undefined` is treated as the value not being there.
-   * Read more here: https://pris.ly/d/null-undefined
-   * 
-   */
-  updateManyAndReturn<T extends PartnerMemberUpdateManyAndReturnArgs>(args: Prisma.SelectSubset<T, PartnerMemberUpdateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$PartnerMemberPayload<ExtArgs>, T, "updateManyAndReturn", GlobalOmitOptions>>
 
   /**
    * Create or update one PartnerMember.
@@ -1286,29 +1209,6 @@ export type PartnerMemberCreateManyArgs<ExtArgs extends runtime.Types.Extensions
 }
 
 /**
- * PartnerMember createManyAndReturn
- */
-export type PartnerMemberCreateManyAndReturnArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
-  /**
-   * Select specific fields to fetch from the PartnerMember
-   */
-  select?: Prisma.PartnerMemberSelectCreateManyAndReturn<ExtArgs> | null
-  /**
-   * Omit specific fields from the PartnerMember
-   */
-  omit?: Prisma.PartnerMemberOmit<ExtArgs> | null
-  /**
-   * The data used to create many PartnerMembers.
-   */
-  data: Prisma.PartnerMemberCreateManyInput | Prisma.PartnerMemberCreateManyInput[]
-  skipDuplicates?: boolean
-  /**
-   * Choose, which related nodes to fetch as well
-   */
-  include?: Prisma.PartnerMemberIncludeCreateManyAndReturn<ExtArgs> | null
-}
-
-/**
  * PartnerMember update
  */
 export type PartnerMemberUpdateArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -1350,36 +1250,6 @@ export type PartnerMemberUpdateManyArgs<ExtArgs extends runtime.Types.Extensions
    * Limit how many PartnerMembers to update.
    */
   limit?: number
-}
-
-/**
- * PartnerMember updateManyAndReturn
- */
-export type PartnerMemberUpdateManyAndReturnArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
-  /**
-   * Select specific fields to fetch from the PartnerMember
-   */
-  select?: Prisma.PartnerMemberSelectUpdateManyAndReturn<ExtArgs> | null
-  /**
-   * Omit specific fields from the PartnerMember
-   */
-  omit?: Prisma.PartnerMemberOmit<ExtArgs> | null
-  /**
-   * The data used to update PartnerMembers.
-   */
-  data: Prisma.XOR<Prisma.PartnerMemberUpdateManyMutationInput, Prisma.PartnerMemberUncheckedUpdateManyInput>
-  /**
-   * Filter which PartnerMembers to update
-   */
-  where?: Prisma.PartnerMemberWhereInput
-  /**
-   * Limit how many PartnerMembers to update.
-   */
-  limit?: number
-  /**
-   * Choose, which related nodes to fetch as well
-   */
-  include?: Prisma.PartnerMemberIncludeUpdateManyAndReturn<ExtArgs> | null
 }
 
 /**

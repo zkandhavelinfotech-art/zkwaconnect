@@ -253,6 +253,7 @@ export type ContactConsentOrderByWithRelationInput = {
   createdAt?: Prisma.SortOrder
   organization?: Prisma.OrganizationOrderByWithRelationInput
   contact?: Prisma.ContactOrderByWithRelationInput
+  _relevance?: Prisma.ContactConsentOrderByRelevanceInput
 }
 
 export type ContactConsentWhereUniqueInput = Prisma.AtLeast<{
@@ -422,6 +423,12 @@ export type ContactConsentListRelationFilter = {
 
 export type ContactConsentOrderByRelationAggregateInput = {
   _count?: Prisma.SortOrder
+}
+
+export type ContactConsentOrderByRelevanceInput = {
+  fields: Prisma.ContactConsentOrderByRelevanceFieldEnum | Prisma.ContactConsentOrderByRelevanceFieldEnum[]
+  sort: Prisma.SortOrder
+  search: string
 }
 
 export type ContactConsentCountOrderByAggregateInput = {
@@ -808,39 +815,7 @@ export type ContactConsentSelect<ExtArgs extends runtime.Types.Extensions.Intern
   contact?: boolean | Prisma.ContactDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["contactConsent"]>
 
-export type ContactConsentSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
-  id?: boolean
-  organizationId?: boolean
-  contactId?: boolean
-  channel?: boolean
-  purpose?: boolean
-  action?: boolean
-  source?: boolean
-  disclosureVersion?: boolean
-  evidenceRef?: boolean
-  details?: boolean
-  capturedAt?: boolean
-  createdAt?: boolean
-  organization?: boolean | Prisma.OrganizationDefaultArgs<ExtArgs>
-  contact?: boolean | Prisma.ContactDefaultArgs<ExtArgs>
-}, ExtArgs["result"]["contactConsent"]>
 
-export type ContactConsentSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
-  id?: boolean
-  organizationId?: boolean
-  contactId?: boolean
-  channel?: boolean
-  purpose?: boolean
-  action?: boolean
-  source?: boolean
-  disclosureVersion?: boolean
-  evidenceRef?: boolean
-  details?: boolean
-  capturedAt?: boolean
-  createdAt?: boolean
-  organization?: boolean | Prisma.OrganizationDefaultArgs<ExtArgs>
-  contact?: boolean | Prisma.ContactDefaultArgs<ExtArgs>
-}, ExtArgs["result"]["contactConsent"]>
 
 export type ContactConsentSelectScalar = {
   id?: boolean
@@ -859,14 +834,6 @@ export type ContactConsentSelectScalar = {
 
 export type ContactConsentOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "organizationId" | "contactId" | "channel" | "purpose" | "action" | "source" | "disclosureVersion" | "evidenceRef" | "details" | "capturedAt" | "createdAt", ExtArgs["result"]["contactConsent"]>
 export type ContactConsentInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
-  organization?: boolean | Prisma.OrganizationDefaultArgs<ExtArgs>
-  contact?: boolean | Prisma.ContactDefaultArgs<ExtArgs>
-}
-export type ContactConsentIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
-  organization?: boolean | Prisma.OrganizationDefaultArgs<ExtArgs>
-  contact?: boolean | Prisma.ContactDefaultArgs<ExtArgs>
-}
-export type ContactConsentIncludeUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   organization?: boolean | Prisma.OrganizationDefaultArgs<ExtArgs>
   contact?: boolean | Prisma.ContactDefaultArgs<ExtArgs>
 }
@@ -1008,30 +975,6 @@ export interface ContactConsentDelegate<ExtArgs extends runtime.Types.Extensions
   createMany<T extends ContactConsentCreateManyArgs>(args?: Prisma.SelectSubset<T, ContactConsentCreateManyArgs<ExtArgs>>): Prisma.PrismaPromise<Prisma.BatchPayload>
 
   /**
-   * Create many ContactConsents and returns the data saved in the database.
-   * @param {ContactConsentCreateManyAndReturnArgs} args - Arguments to create many ContactConsents.
-   * @example
-   * // Create many ContactConsents
-   * const contactConsent = await prisma.contactConsent.createManyAndReturn({
-   *   data: [
-   *     // ... provide data here
-   *   ]
-   * })
-   * 
-   * // Create many ContactConsents and only return the `id`
-   * const contactConsentWithIdOnly = await prisma.contactConsent.createManyAndReturn({
-   *   select: { id: true },
-   *   data: [
-   *     // ... provide data here
-   *   ]
-   * })
-   * Note, that providing `undefined` is treated as the value not being there.
-   * Read more here: https://pris.ly/d/null-undefined
-   * 
-   */
-  createManyAndReturn<T extends ContactConsentCreateManyAndReturnArgs>(args?: Prisma.SelectSubset<T, ContactConsentCreateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$ContactConsentPayload<ExtArgs>, T, "createManyAndReturn", GlobalOmitOptions>>
-
-  /**
    * Delete a ContactConsent.
    * @param {ContactConsentDeleteArgs} args - Arguments to delete one ContactConsent.
    * @example
@@ -1094,36 +1037,6 @@ export interface ContactConsentDelegate<ExtArgs extends runtime.Types.Extensions
    * 
    */
   updateMany<T extends ContactConsentUpdateManyArgs>(args: Prisma.SelectSubset<T, ContactConsentUpdateManyArgs<ExtArgs>>): Prisma.PrismaPromise<Prisma.BatchPayload>
-
-  /**
-   * Update zero or more ContactConsents and returns the data updated in the database.
-   * @param {ContactConsentUpdateManyAndReturnArgs} args - Arguments to update many ContactConsents.
-   * @example
-   * // Update many ContactConsents
-   * const contactConsent = await prisma.contactConsent.updateManyAndReturn({
-   *   where: {
-   *     // ... provide filter here
-   *   },
-   *   data: [
-   *     // ... provide data here
-   *   ]
-   * })
-   * 
-   * // Update zero or more ContactConsents and only return the `id`
-   * const contactConsentWithIdOnly = await prisma.contactConsent.updateManyAndReturn({
-   *   select: { id: true },
-   *   where: {
-   *     // ... provide filter here
-   *   },
-   *   data: [
-   *     // ... provide data here
-   *   ]
-   * })
-   * Note, that providing `undefined` is treated as the value not being there.
-   * Read more here: https://pris.ly/d/null-undefined
-   * 
-   */
-  updateManyAndReturn<T extends ContactConsentUpdateManyAndReturnArgs>(args: Prisma.SelectSubset<T, ContactConsentUpdateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$ContactConsentPayload<ExtArgs>, T, "updateManyAndReturn", GlobalOmitOptions>>
 
   /**
    * Create or update one ContactConsent.
@@ -1565,29 +1478,6 @@ export type ContactConsentCreateManyArgs<ExtArgs extends runtime.Types.Extension
 }
 
 /**
- * ContactConsent createManyAndReturn
- */
-export type ContactConsentCreateManyAndReturnArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
-  /**
-   * Select specific fields to fetch from the ContactConsent
-   */
-  select?: Prisma.ContactConsentSelectCreateManyAndReturn<ExtArgs> | null
-  /**
-   * Omit specific fields from the ContactConsent
-   */
-  omit?: Prisma.ContactConsentOmit<ExtArgs> | null
-  /**
-   * The data used to create many ContactConsents.
-   */
-  data: Prisma.ContactConsentCreateManyInput | Prisma.ContactConsentCreateManyInput[]
-  skipDuplicates?: boolean
-  /**
-   * Choose, which related nodes to fetch as well
-   */
-  include?: Prisma.ContactConsentIncludeCreateManyAndReturn<ExtArgs> | null
-}
-
-/**
  * ContactConsent update
  */
 export type ContactConsentUpdateArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -1629,36 +1519,6 @@ export type ContactConsentUpdateManyArgs<ExtArgs extends runtime.Types.Extension
    * Limit how many ContactConsents to update.
    */
   limit?: number
-}
-
-/**
- * ContactConsent updateManyAndReturn
- */
-export type ContactConsentUpdateManyAndReturnArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
-  /**
-   * Select specific fields to fetch from the ContactConsent
-   */
-  select?: Prisma.ContactConsentSelectUpdateManyAndReturn<ExtArgs> | null
-  /**
-   * Omit specific fields from the ContactConsent
-   */
-  omit?: Prisma.ContactConsentOmit<ExtArgs> | null
-  /**
-   * The data used to update ContactConsents.
-   */
-  data: Prisma.XOR<Prisma.ContactConsentUpdateManyMutationInput, Prisma.ContactConsentUncheckedUpdateManyInput>
-  /**
-   * Filter which ContactConsents to update
-   */
-  where?: Prisma.ContactConsentWhereInput
-  /**
-   * Limit how many ContactConsents to update.
-   */
-  limit?: number
-  /**
-   * Choose, which related nodes to fetch as well
-   */
-  include?: Prisma.ContactConsentIncludeUpdateManyAndReturn<ExtArgs> | null
 }
 
 /**

@@ -20,9 +20,11 @@ export async function GET(request: NextRequest) {
 
   return NextResponse.json({
     ok: true,
-    // This endpoint also supports the actual customer OAuth test; Meta
-    // validates app status and permission access during login.
-    ready: config.credentialsReady && config.embeddedSignupReady,
+    // Do not send customers into Meta until all app-ID-scoped release gates
+    // and the non-app-role OAuth test are recorded for this exact app.
+    ready: config.ready && config.embeddedSignupReady,
+    credentialsReady: config.credentialsReady,
+    customerAccessVerified: config.ready,
     missing: [...config.missing, ...(!config.embeddedSignupReady ? ["valid WhatsApp Embedded Signup configuration ID"] : [])],
     appId,
     configId,

@@ -37,7 +37,7 @@ Use **one production database** for all hosts you run in parallel. PostgreSQL an
 | `NEXT_PUBLIC_META_APP_ID` | your Meta app ID |
 | `NEXT_PUBLIC_META_CONFIG_ID` | WhatsApp-only Embedded Signup configuration ID created for this same environment's Meta app |
 
-Keep development and production Meta app IDs, app secrets, Embedded Signup configuration IDs, and callback URLs paired within their own environments. Set `META_APP_CUSTOMER_OAUTH_TESTED_ID` to the environment's app ID only after an operator has successfully completed WhatsApp OAuth and selected a portfolio/WABA using an account that is not an app role. This is an operator-recorded test, not a programmatic check of Meta app activation or Advanced Access. Without the Embedded Signup configuration ID, customers can connect an existing WABA through scoped OAuth, but new-business Embedded Signup is unavailable.
+Keep development and production Meta app IDs, app secrets, Embedded Signup configuration IDs, and callback URLs paired within their own environments. The Super Admin Meta setup screen records separate attestations in `META_APP_LIVE_CONFIRMED_ID`, `META_TECH_PROVIDER_VERIFIED_ID`, and `META_ADVANCED_ACCESS_APPROVED_ID`; set each to that environment's exact `META_APP_ID` only after checking current evidence in Meta. These are operator attestations, not API verification. Then set `META_APP_CUSTOMER_OAUTH_TESTED_ID` only after a non-app-role customer completes WhatsApp OAuth and selects the expected portfolio/WABA. Customer OAuth remains blocked until all four app-ID-scoped attestations match. Without `NEXT_PUBLIC_META_CONFIG_ID` for the same app, existing-account OAuth may work, but new-business Embedded Signup is unavailable. Add the exact OAuth callback shown by Super Admin to that app's Valid OAuth Redirect URIs.
 
 Every host also needs the **runtime variables** from `.env.example` (DATABASE_URL, SESSION_SECRET, ENCRYPTION_KEY, APP_URL, META_*, UPI/GST, …) set **on the host itself** (Railway Variables, Vercel Environment Variables, or a `.env` file in the cPanel app folder). Use the same `ENCRYPTION_KEY` everywhere — it decrypts stored Meta tokens.
 
@@ -59,7 +59,7 @@ Every host also needs the **runtime variables** from `.env.example` (DATABASE_UR
 2. Turn **off** Vercel's own Git auto-deploy if you only want the workflow to deploy (Settings → Git → Ignored Build Step: `exit 0`).
 3. GitHub secrets: `VERCEL_TOKEN` (Account → Tokens), `VERCEL_ORG_ID`, `VERCEL_PROJECT_ID` (from `.vercel/project.json` after `vercel link`). Variable: `VERCEL_APP_URL`.
 
-`vercel.json` schedules `/api/cron/campaigns` every minute, `/api/cron/meta-ads-insights` hourly, and agency report delivery hourly. All use `CRON_SECRET` authorization. The Meta Ads sync updates the selected default account per workspace and records its own last-successful-sync timestamp.
+`vercel.json` schedules `/api/cron/campaigns` every minute, `/api/cron/meta-token-health` daily at 05:15 UTC, `/api/cron/meta-ads-insights` hourly, and agency report delivery hourly. All routes use `CRON_SECRET` authorization. The Meta token-health job writes a heartbeat visible in Super Admin health and emits tenant notifications for connection problems. The Ads sync updates the selected default account per workspace and records its last-successful-sync timestamp. A schedule in `vercel.json` proves configuration only; after deployment, verify the cron invocation and heartbeat in Vercel function logs and Super Admin health.
 
 ## GoDaddy / HostGator (cPanel "Setup Node.js App")
 
@@ -69,10 +69,19 @@ Do this once per host:
 2. Copy the **"Enter to the virtual environment"** command shown at the top — the path after `source` (e.g. `/home/USER/nodevenv/zkwaconnect/20/bin/activate`) is `*_NODE_ENV_ACTIVATE`.
 3. In the application root create **`.env`** with the runtime variables (File Manager). The workflow never overwrites it.
 4. cPanel → **SSH Access → Manage SSH Keys → Generate a new key** (no passphrase), **Authorize** it, and copy the **private key**.
-5. cPanel → **Cron Jobs**, every minute (keeps broadcasts/webhooks moving when the app sleeps):
-   `curl -s -H "Authorization: Bearer YOUR_CRON_SECRET" https://YOUR_DOMAIN/api/cron/campaigns > /dev/null`
-   Add a separate hourly job for Meta Ads Insights: `curl -s -H "Authorization: Bearer YOUR_CRON_SECRET" https://YOUR_DOMAIN/api/cron/meta-ads-insights > /dev/null`
-   and add `CRON_SECRET=YOUR_CRON_SECRET` to the app's `.env`.
+5. Add these cPanel **Cron Jobs** and set `CRON_SECRET` in the app environment. Use the host's actual timezone or select UTC when available. The Meta token-health schedule is 05:15 UTC; convert that time if cPanel uses another timezone.
+
+| Route | Schedule | Purpose |
+|---|---|---|
+| `/api/cron/campaigns` | Every minute | Process queued campaign work |
+| `/api/cron/meta-ads-insights` | Hourly | Sync selected Meta Ads account insights |
+| `/api/cron/agency-reports` | Hourly | Deliver due agency reports |
+| `/api/cron/meta-token-health` | Daily at 05:15 UTC | Reconcile saved Meta connections and notify tenants |
+
+Example command (change the route and log filename for each row):
+`curl --fail --silent --show-error --max-time 200 -H "Authorization: Bearer YOUR_CRON_SECRET" https://YOUR_DOMAIN/api/cron/meta-token-health >> "$HOME/logs/meta-token-health.log" 2>&1`
+
+Keep logs outside the public web root, rotate them, and do not discard all output to `/dev/null` during release verification. Confirm successful timestamps in Super Admin health and inspect the cron response/log for failures. A configured cPanel row is not evidence that the job ran; confirm at least two consecutive executions. The daily token-health job checks configured batches (up to 40 Meta connections and bounded asset lists), so monitor its failure count and duration if tenant volume grows.
 
 GitHub secrets (use the `GODADDY_` or `HOSTGATOR_` prefix):
 

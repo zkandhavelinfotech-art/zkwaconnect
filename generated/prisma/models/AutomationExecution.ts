@@ -284,6 +284,7 @@ export type AutomationExecutionOrderByWithRelationInput = {
   organization?: Prisma.OrganizationOrderByWithRelationInput
   workflow?: Prisma.WorkflowOrderByWithRelationInput
   conversation?: Prisma.ConversationOrderByWithRelationInput
+  _relevance?: Prisma.AutomationExecutionOrderByRelevanceInput
 }
 
 export type AutomationExecutionWhereUniqueInput = Prisma.AtLeast<{
@@ -445,6 +446,12 @@ export type AutomationExecutionListRelationFilter = {
 
 export type AutomationExecutionOrderByRelationAggregateInput = {
   _count?: Prisma.SortOrder
+}
+
+export type AutomationExecutionOrderByRelevanceInput = {
+  fields: Prisma.AutomationExecutionOrderByRelevanceFieldEnum | Prisma.AutomationExecutionOrderByRelevanceFieldEnum[]
+  sort: Prisma.SortOrder
+  search: string
 }
 
 export type AutomationExecutionCountOrderByAggregateInput = {
@@ -971,39 +978,7 @@ export type AutomationExecutionSelect<ExtArgs extends runtime.Types.Extensions.I
   conversation?: boolean | Prisma.ConversationDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["automationExecution"]>
 
-export type AutomationExecutionSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
-  id?: boolean
-  organizationId?: boolean
-  workflowId?: boolean
-  conversationId?: boolean
-  triggerType?: boolean
-  status?: boolean
-  error?: boolean
-  startedAt?: boolean
-  finishedAt?: boolean
-  durationMs?: boolean
-  retrySafe?: boolean
-  organization?: boolean | Prisma.OrganizationDefaultArgs<ExtArgs>
-  workflow?: boolean | Prisma.WorkflowDefaultArgs<ExtArgs>
-  conversation?: boolean | Prisma.ConversationDefaultArgs<ExtArgs>
-}, ExtArgs["result"]["automationExecution"]>
 
-export type AutomationExecutionSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
-  id?: boolean
-  organizationId?: boolean
-  workflowId?: boolean
-  conversationId?: boolean
-  triggerType?: boolean
-  status?: boolean
-  error?: boolean
-  startedAt?: boolean
-  finishedAt?: boolean
-  durationMs?: boolean
-  retrySafe?: boolean
-  organization?: boolean | Prisma.OrganizationDefaultArgs<ExtArgs>
-  workflow?: boolean | Prisma.WorkflowDefaultArgs<ExtArgs>
-  conversation?: boolean | Prisma.ConversationDefaultArgs<ExtArgs>
-}, ExtArgs["result"]["automationExecution"]>
 
 export type AutomationExecutionSelectScalar = {
   id?: boolean
@@ -1021,16 +996,6 @@ export type AutomationExecutionSelectScalar = {
 
 export type AutomationExecutionOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "organizationId" | "workflowId" | "conversationId" | "triggerType" | "status" | "error" | "startedAt" | "finishedAt" | "durationMs" | "retrySafe", ExtArgs["result"]["automationExecution"]>
 export type AutomationExecutionInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
-  organization?: boolean | Prisma.OrganizationDefaultArgs<ExtArgs>
-  workflow?: boolean | Prisma.WorkflowDefaultArgs<ExtArgs>
-  conversation?: boolean | Prisma.ConversationDefaultArgs<ExtArgs>
-}
-export type AutomationExecutionIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
-  organization?: boolean | Prisma.OrganizationDefaultArgs<ExtArgs>
-  workflow?: boolean | Prisma.WorkflowDefaultArgs<ExtArgs>
-  conversation?: boolean | Prisma.ConversationDefaultArgs<ExtArgs>
-}
-export type AutomationExecutionIncludeUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   organization?: boolean | Prisma.OrganizationDefaultArgs<ExtArgs>
   workflow?: boolean | Prisma.WorkflowDefaultArgs<ExtArgs>
   conversation?: boolean | Prisma.ConversationDefaultArgs<ExtArgs>
@@ -1173,30 +1138,6 @@ export interface AutomationExecutionDelegate<ExtArgs extends runtime.Types.Exten
   createMany<T extends AutomationExecutionCreateManyArgs>(args?: Prisma.SelectSubset<T, AutomationExecutionCreateManyArgs<ExtArgs>>): Prisma.PrismaPromise<Prisma.BatchPayload>
 
   /**
-   * Create many AutomationExecutions and returns the data saved in the database.
-   * @param {AutomationExecutionCreateManyAndReturnArgs} args - Arguments to create many AutomationExecutions.
-   * @example
-   * // Create many AutomationExecutions
-   * const automationExecution = await prisma.automationExecution.createManyAndReturn({
-   *   data: [
-   *     // ... provide data here
-   *   ]
-   * })
-   * 
-   * // Create many AutomationExecutions and only return the `id`
-   * const automationExecutionWithIdOnly = await prisma.automationExecution.createManyAndReturn({
-   *   select: { id: true },
-   *   data: [
-   *     // ... provide data here
-   *   ]
-   * })
-   * Note, that providing `undefined` is treated as the value not being there.
-   * Read more here: https://pris.ly/d/null-undefined
-   * 
-   */
-  createManyAndReturn<T extends AutomationExecutionCreateManyAndReturnArgs>(args?: Prisma.SelectSubset<T, AutomationExecutionCreateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$AutomationExecutionPayload<ExtArgs>, T, "createManyAndReturn", GlobalOmitOptions>>
-
-  /**
    * Delete a AutomationExecution.
    * @param {AutomationExecutionDeleteArgs} args - Arguments to delete one AutomationExecution.
    * @example
@@ -1259,36 +1200,6 @@ export interface AutomationExecutionDelegate<ExtArgs extends runtime.Types.Exten
    * 
    */
   updateMany<T extends AutomationExecutionUpdateManyArgs>(args: Prisma.SelectSubset<T, AutomationExecutionUpdateManyArgs<ExtArgs>>): Prisma.PrismaPromise<Prisma.BatchPayload>
-
-  /**
-   * Update zero or more AutomationExecutions and returns the data updated in the database.
-   * @param {AutomationExecutionUpdateManyAndReturnArgs} args - Arguments to update many AutomationExecutions.
-   * @example
-   * // Update many AutomationExecutions
-   * const automationExecution = await prisma.automationExecution.updateManyAndReturn({
-   *   where: {
-   *     // ... provide filter here
-   *   },
-   *   data: [
-   *     // ... provide data here
-   *   ]
-   * })
-   * 
-   * // Update zero or more AutomationExecutions and only return the `id`
-   * const automationExecutionWithIdOnly = await prisma.automationExecution.updateManyAndReturn({
-   *   select: { id: true },
-   *   where: {
-   *     // ... provide filter here
-   *   },
-   *   data: [
-   *     // ... provide data here
-   *   ]
-   * })
-   * Note, that providing `undefined` is treated as the value not being there.
-   * Read more here: https://pris.ly/d/null-undefined
-   * 
-   */
-  updateManyAndReturn<T extends AutomationExecutionUpdateManyAndReturnArgs>(args: Prisma.SelectSubset<T, AutomationExecutionUpdateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$AutomationExecutionPayload<ExtArgs>, T, "updateManyAndReturn", GlobalOmitOptions>>
 
   /**
    * Create or update one AutomationExecution.
@@ -1730,29 +1641,6 @@ export type AutomationExecutionCreateManyArgs<ExtArgs extends runtime.Types.Exte
 }
 
 /**
- * AutomationExecution createManyAndReturn
- */
-export type AutomationExecutionCreateManyAndReturnArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
-  /**
-   * Select specific fields to fetch from the AutomationExecution
-   */
-  select?: Prisma.AutomationExecutionSelectCreateManyAndReturn<ExtArgs> | null
-  /**
-   * Omit specific fields from the AutomationExecution
-   */
-  omit?: Prisma.AutomationExecutionOmit<ExtArgs> | null
-  /**
-   * The data used to create many AutomationExecutions.
-   */
-  data: Prisma.AutomationExecutionCreateManyInput | Prisma.AutomationExecutionCreateManyInput[]
-  skipDuplicates?: boolean
-  /**
-   * Choose, which related nodes to fetch as well
-   */
-  include?: Prisma.AutomationExecutionIncludeCreateManyAndReturn<ExtArgs> | null
-}
-
-/**
  * AutomationExecution update
  */
 export type AutomationExecutionUpdateArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -1794,36 +1682,6 @@ export type AutomationExecutionUpdateManyArgs<ExtArgs extends runtime.Types.Exte
    * Limit how many AutomationExecutions to update.
    */
   limit?: number
-}
-
-/**
- * AutomationExecution updateManyAndReturn
- */
-export type AutomationExecutionUpdateManyAndReturnArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
-  /**
-   * Select specific fields to fetch from the AutomationExecution
-   */
-  select?: Prisma.AutomationExecutionSelectUpdateManyAndReturn<ExtArgs> | null
-  /**
-   * Omit specific fields from the AutomationExecution
-   */
-  omit?: Prisma.AutomationExecutionOmit<ExtArgs> | null
-  /**
-   * The data used to update AutomationExecutions.
-   */
-  data: Prisma.XOR<Prisma.AutomationExecutionUpdateManyMutationInput, Prisma.AutomationExecutionUncheckedUpdateManyInput>
-  /**
-   * Filter which AutomationExecutions to update
-   */
-  where?: Prisma.AutomationExecutionWhereInput
-  /**
-   * Limit how many AutomationExecutions to update.
-   */
-  limit?: number
-  /**
-   * Choose, which related nodes to fetch as well
-   */
-  include?: Prisma.AutomationExecutionIncludeUpdateManyAndReturn<ExtArgs> | null
 }
 
 /**

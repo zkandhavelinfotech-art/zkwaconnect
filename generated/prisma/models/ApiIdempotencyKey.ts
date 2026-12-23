@@ -249,6 +249,7 @@ export type ApiIdempotencyKeyOrderByWithRelationInput = {
   expiresAt?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   organization?: Prisma.OrganizationOrderByWithRelationInput
+  _relevance?: Prisma.ApiIdempotencyKeyOrderByRelevanceInput
 }
 
 export type ApiIdempotencyKeyWhereUniqueInput = Prisma.AtLeast<{
@@ -381,6 +382,12 @@ export type ApiIdempotencyKeyListRelationFilter = {
 
 export type ApiIdempotencyKeyOrderByRelationAggregateInput = {
   _count?: Prisma.SortOrder
+}
+
+export type ApiIdempotencyKeyOrderByRelevanceInput = {
+  fields: Prisma.ApiIdempotencyKeyOrderByRelevanceFieldEnum | Prisma.ApiIdempotencyKeyOrderByRelevanceFieldEnum[]
+  sort: Prisma.SortOrder
+  search: string
 }
 
 export type ApiIdempotencyKeyOrganizationIdKeyCompoundUniqueInput = {
@@ -583,29 +590,7 @@ export type ApiIdempotencyKeySelect<ExtArgs extends runtime.Types.Extensions.Int
   organization?: boolean | Prisma.OrganizationDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["apiIdempotencyKey"]>
 
-export type ApiIdempotencyKeySelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
-  id?: boolean
-  organizationId?: boolean
-  key?: boolean
-  requestHash?: boolean
-  statusCode?: boolean
-  response?: boolean
-  expiresAt?: boolean
-  createdAt?: boolean
-  organization?: boolean | Prisma.OrganizationDefaultArgs<ExtArgs>
-}, ExtArgs["result"]["apiIdempotencyKey"]>
 
-export type ApiIdempotencyKeySelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
-  id?: boolean
-  organizationId?: boolean
-  key?: boolean
-  requestHash?: boolean
-  statusCode?: boolean
-  response?: boolean
-  expiresAt?: boolean
-  createdAt?: boolean
-  organization?: boolean | Prisma.OrganizationDefaultArgs<ExtArgs>
-}, ExtArgs["result"]["apiIdempotencyKey"]>
 
 export type ApiIdempotencyKeySelectScalar = {
   id?: boolean
@@ -620,12 +605,6 @@ export type ApiIdempotencyKeySelectScalar = {
 
 export type ApiIdempotencyKeyOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "organizationId" | "key" | "requestHash" | "statusCode" | "response" | "expiresAt" | "createdAt", ExtArgs["result"]["apiIdempotencyKey"]>
 export type ApiIdempotencyKeyInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
-  organization?: boolean | Prisma.OrganizationDefaultArgs<ExtArgs>
-}
-export type ApiIdempotencyKeyIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
-  organization?: boolean | Prisma.OrganizationDefaultArgs<ExtArgs>
-}
-export type ApiIdempotencyKeyIncludeUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   organization?: boolean | Prisma.OrganizationDefaultArgs<ExtArgs>
 }
 
@@ -761,30 +740,6 @@ export interface ApiIdempotencyKeyDelegate<ExtArgs extends runtime.Types.Extensi
   createMany<T extends ApiIdempotencyKeyCreateManyArgs>(args?: Prisma.SelectSubset<T, ApiIdempotencyKeyCreateManyArgs<ExtArgs>>): Prisma.PrismaPromise<Prisma.BatchPayload>
 
   /**
-   * Create many ApiIdempotencyKeys and returns the data saved in the database.
-   * @param {ApiIdempotencyKeyCreateManyAndReturnArgs} args - Arguments to create many ApiIdempotencyKeys.
-   * @example
-   * // Create many ApiIdempotencyKeys
-   * const apiIdempotencyKey = await prisma.apiIdempotencyKey.createManyAndReturn({
-   *   data: [
-   *     // ... provide data here
-   *   ]
-   * })
-   * 
-   * // Create many ApiIdempotencyKeys and only return the `id`
-   * const apiIdempotencyKeyWithIdOnly = await prisma.apiIdempotencyKey.createManyAndReturn({
-   *   select: { id: true },
-   *   data: [
-   *     // ... provide data here
-   *   ]
-   * })
-   * Note, that providing `undefined` is treated as the value not being there.
-   * Read more here: https://pris.ly/d/null-undefined
-   * 
-   */
-  createManyAndReturn<T extends ApiIdempotencyKeyCreateManyAndReturnArgs>(args?: Prisma.SelectSubset<T, ApiIdempotencyKeyCreateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$ApiIdempotencyKeyPayload<ExtArgs>, T, "createManyAndReturn", GlobalOmitOptions>>
-
-  /**
    * Delete a ApiIdempotencyKey.
    * @param {ApiIdempotencyKeyDeleteArgs} args - Arguments to delete one ApiIdempotencyKey.
    * @example
@@ -847,36 +802,6 @@ export interface ApiIdempotencyKeyDelegate<ExtArgs extends runtime.Types.Extensi
    * 
    */
   updateMany<T extends ApiIdempotencyKeyUpdateManyArgs>(args: Prisma.SelectSubset<T, ApiIdempotencyKeyUpdateManyArgs<ExtArgs>>): Prisma.PrismaPromise<Prisma.BatchPayload>
-
-  /**
-   * Update zero or more ApiIdempotencyKeys and returns the data updated in the database.
-   * @param {ApiIdempotencyKeyUpdateManyAndReturnArgs} args - Arguments to update many ApiIdempotencyKeys.
-   * @example
-   * // Update many ApiIdempotencyKeys
-   * const apiIdempotencyKey = await prisma.apiIdempotencyKey.updateManyAndReturn({
-   *   where: {
-   *     // ... provide filter here
-   *   },
-   *   data: [
-   *     // ... provide data here
-   *   ]
-   * })
-   * 
-   * // Update zero or more ApiIdempotencyKeys and only return the `id`
-   * const apiIdempotencyKeyWithIdOnly = await prisma.apiIdempotencyKey.updateManyAndReturn({
-   *   select: { id: true },
-   *   where: {
-   *     // ... provide filter here
-   *   },
-   *   data: [
-   *     // ... provide data here
-   *   ]
-   * })
-   * Note, that providing `undefined` is treated as the value not being there.
-   * Read more here: https://pris.ly/d/null-undefined
-   * 
-   */
-  updateManyAndReturn<T extends ApiIdempotencyKeyUpdateManyAndReturnArgs>(args: Prisma.SelectSubset<T, ApiIdempotencyKeyUpdateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$ApiIdempotencyKeyPayload<ExtArgs>, T, "updateManyAndReturn", GlobalOmitOptions>>
 
   /**
    * Create or update one ApiIdempotencyKey.
@@ -1313,29 +1238,6 @@ export type ApiIdempotencyKeyCreateManyArgs<ExtArgs extends runtime.Types.Extens
 }
 
 /**
- * ApiIdempotencyKey createManyAndReturn
- */
-export type ApiIdempotencyKeyCreateManyAndReturnArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
-  /**
-   * Select specific fields to fetch from the ApiIdempotencyKey
-   */
-  select?: Prisma.ApiIdempotencyKeySelectCreateManyAndReturn<ExtArgs> | null
-  /**
-   * Omit specific fields from the ApiIdempotencyKey
-   */
-  omit?: Prisma.ApiIdempotencyKeyOmit<ExtArgs> | null
-  /**
-   * The data used to create many ApiIdempotencyKeys.
-   */
-  data: Prisma.ApiIdempotencyKeyCreateManyInput | Prisma.ApiIdempotencyKeyCreateManyInput[]
-  skipDuplicates?: boolean
-  /**
-   * Choose, which related nodes to fetch as well
-   */
-  include?: Prisma.ApiIdempotencyKeyIncludeCreateManyAndReturn<ExtArgs> | null
-}
-
-/**
  * ApiIdempotencyKey update
  */
 export type ApiIdempotencyKeyUpdateArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -1377,36 +1279,6 @@ export type ApiIdempotencyKeyUpdateManyArgs<ExtArgs extends runtime.Types.Extens
    * Limit how many ApiIdempotencyKeys to update.
    */
   limit?: number
-}
-
-/**
- * ApiIdempotencyKey updateManyAndReturn
- */
-export type ApiIdempotencyKeyUpdateManyAndReturnArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
-  /**
-   * Select specific fields to fetch from the ApiIdempotencyKey
-   */
-  select?: Prisma.ApiIdempotencyKeySelectUpdateManyAndReturn<ExtArgs> | null
-  /**
-   * Omit specific fields from the ApiIdempotencyKey
-   */
-  omit?: Prisma.ApiIdempotencyKeyOmit<ExtArgs> | null
-  /**
-   * The data used to update ApiIdempotencyKeys.
-   */
-  data: Prisma.XOR<Prisma.ApiIdempotencyKeyUpdateManyMutationInput, Prisma.ApiIdempotencyKeyUncheckedUpdateManyInput>
-  /**
-   * Filter which ApiIdempotencyKeys to update
-   */
-  where?: Prisma.ApiIdempotencyKeyWhereInput
-  /**
-   * Limit how many ApiIdempotencyKeys to update.
-   */
-  limit?: number
-  /**
-   * Choose, which related nodes to fetch as well
-   */
-  include?: Prisma.ApiIdempotencyKeyIncludeUpdateManyAndReturn<ExtArgs> | null
 }
 
 /**

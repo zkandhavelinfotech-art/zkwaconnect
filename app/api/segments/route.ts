@@ -167,8 +167,10 @@ export async function GET() {
     if (rawCamp) {
       const parsed = typeof rawCamp === "string" ? JSON.parse(rawCamp) : rawCamp
       if (Array.isArray(parsed)) {
-        metaAdCampaigns = parsed.map((c: any) => ({
-          id: c.id,
+        // This legacy workspace cache can include local drafts. Only expose
+        // numeric Meta IDs and return provenance so the UI can label it as cached.
+        metaAdCampaigns = parsed.filter((c: any) => /^\d+$/.test(String(c?.id || c?.campaignId || ""))).map((c: any) => ({
+          id: String(c.id || c.campaignId),
           name: c.name,
           type: c.campaignType || "CTWA",
         }))
@@ -202,6 +204,7 @@ export async function GET() {
       segments: withCounts,
       campaigns,
       metaAdCampaigns,
+      metaAdCampaignCache: metaAdCampaigns.length ? { source: "WORKSPACE_CACHE", updatedAt: syncedCampOrg?.updatedAt || null } : null,
       attributeKeys: attributeKeys.map(row => row.key),
       sources: sources.map(row => row.source || "MANUAL").filter((value, index, all) => all.indexOf(value) === index),
     })

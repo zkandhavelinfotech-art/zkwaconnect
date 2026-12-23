@@ -83,6 +83,7 @@ export default function SegmentsPage() {
   const [segments, setSegments] = useState<Segment[]>([])
   const [campaigns, setCampaigns] = useState<{ id: string; name: string }[]>([])
   const [metaAdCampaigns, setMetaAdCampaigns] = useState<{ id: string; name: string; type: string }[]>([])
+  const [metaAdCampaignCache, setMetaAdCampaignCache] = useState<{ source: string; updatedAt: string | null } | null>(null)
   const [attributeKeys, setAttributeKeys] = useState<string[]>([])
   const [sources, setSources] = useState<string[]>([])
   const [tags, setTags] = useState<string[]>([])
@@ -100,6 +101,7 @@ export default function SegmentsPage() {
     setSegments(body.segments || [])
     setCampaigns(body.campaigns || [])
     setMetaAdCampaigns(body.metaAdCampaigns || [])
+    setMetaAdCampaignCache(body.metaAdCampaignCache || null)
     setAttributeKeys(body.attributeKeys || [])
     setSources(body.sources || [])
     setTags((contacts.tags || []).map((item: { tag: string }) => item.tag))
@@ -390,6 +392,9 @@ export default function SegmentsPage() {
 
                   <div>
                     <label style={{ ...label, marginTop: 0 }}>Specific Meta Ad Campaign</label>
+                    {metaAdCampaignCache && <div style={{ fontSize: 10, color: "#92400e", marginBottom: 4 }}>
+                      Previously saved workspace list; it may be stale. {metaAdCampaignCache.updatedAt ? `Last changed ${new Date(metaAdCampaignCache.updatedAt).toLocaleString()}.` : "Refresh campaigns in Meta Ads to update it."}
+                    </div>}
                     <select
                       value={f.metaAdCampaignId || ""}
                       onChange={e => setF({ metaAdCampaignId: e.target.value || null })}

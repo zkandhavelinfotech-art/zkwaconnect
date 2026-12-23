@@ -233,6 +233,7 @@ export type GoogleAdsConnectionOrderByWithRelationInput = {
   lastSuccessfulSyncAt?: Prisma.SortOrderInput | Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
   organization?: Prisma.OrganizationOrderByWithRelationInput
+  _relevance?: Prisma.GoogleAdsConnectionOrderByRelevanceInput
 }
 
 export type GoogleAdsConnectionWhereUniqueInput = Prisma.AtLeast<{
@@ -377,6 +378,12 @@ export type GoogleAdsConnectionUncheckedUpdateManyInput = {
 export type GoogleAdsConnectionNullableScalarRelationFilter = {
   is?: Prisma.GoogleAdsConnectionWhereInput | null
   isNot?: Prisma.GoogleAdsConnectionWhereInput | null
+}
+
+export type GoogleAdsConnectionOrderByRelevanceInput = {
+  fields: Prisma.GoogleAdsConnectionOrderByRelevanceFieldEnum | Prisma.GoogleAdsConnectionOrderByRelevanceFieldEnum[]
+  sort: Prisma.SortOrder
+  search: string
 }
 
 export type GoogleAdsConnectionCountOrderByAggregateInput = {
@@ -528,33 +535,7 @@ export type GoogleAdsConnectionSelect<ExtArgs extends runtime.Types.Extensions.I
   organization?: boolean | Prisma.OrganizationDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["googleAdsConnection"]>
 
-export type GoogleAdsConnectionSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
-  id?: boolean
-  organizationId?: boolean
-  googleEmail?: boolean
-  loginCustomerId?: boolean
-  refreshTokenEncrypted?: boolean
-  customerIds?: boolean
-  status?: boolean
-  connectedAt?: boolean
-  lastSuccessfulSyncAt?: boolean
-  updatedAt?: boolean
-  organization?: boolean | Prisma.OrganizationDefaultArgs<ExtArgs>
-}, ExtArgs["result"]["googleAdsConnection"]>
 
-export type GoogleAdsConnectionSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
-  id?: boolean
-  organizationId?: boolean
-  googleEmail?: boolean
-  loginCustomerId?: boolean
-  refreshTokenEncrypted?: boolean
-  customerIds?: boolean
-  status?: boolean
-  connectedAt?: boolean
-  lastSuccessfulSyncAt?: boolean
-  updatedAt?: boolean
-  organization?: boolean | Prisma.OrganizationDefaultArgs<ExtArgs>
-}, ExtArgs["result"]["googleAdsConnection"]>
 
 export type GoogleAdsConnectionSelectScalar = {
   id?: boolean
@@ -571,12 +552,6 @@ export type GoogleAdsConnectionSelectScalar = {
 
 export type GoogleAdsConnectionOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "organizationId" | "googleEmail" | "loginCustomerId" | "refreshTokenEncrypted" | "customerIds" | "status" | "connectedAt" | "lastSuccessfulSyncAt" | "updatedAt", ExtArgs["result"]["googleAdsConnection"]>
 export type GoogleAdsConnectionInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
-  organization?: boolean | Prisma.OrganizationDefaultArgs<ExtArgs>
-}
-export type GoogleAdsConnectionIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
-  organization?: boolean | Prisma.OrganizationDefaultArgs<ExtArgs>
-}
-export type GoogleAdsConnectionIncludeUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   organization?: boolean | Prisma.OrganizationDefaultArgs<ExtArgs>
 }
 
@@ -714,30 +689,6 @@ export interface GoogleAdsConnectionDelegate<ExtArgs extends runtime.Types.Exten
   createMany<T extends GoogleAdsConnectionCreateManyArgs>(args?: Prisma.SelectSubset<T, GoogleAdsConnectionCreateManyArgs<ExtArgs>>): Prisma.PrismaPromise<Prisma.BatchPayload>
 
   /**
-   * Create many GoogleAdsConnections and returns the data saved in the database.
-   * @param {GoogleAdsConnectionCreateManyAndReturnArgs} args - Arguments to create many GoogleAdsConnections.
-   * @example
-   * // Create many GoogleAdsConnections
-   * const googleAdsConnection = await prisma.googleAdsConnection.createManyAndReturn({
-   *   data: [
-   *     // ... provide data here
-   *   ]
-   * })
-   * 
-   * // Create many GoogleAdsConnections and only return the `id`
-   * const googleAdsConnectionWithIdOnly = await prisma.googleAdsConnection.createManyAndReturn({
-   *   select: { id: true },
-   *   data: [
-   *     // ... provide data here
-   *   ]
-   * })
-   * Note, that providing `undefined` is treated as the value not being there.
-   * Read more here: https://pris.ly/d/null-undefined
-   * 
-   */
-  createManyAndReturn<T extends GoogleAdsConnectionCreateManyAndReturnArgs>(args?: Prisma.SelectSubset<T, GoogleAdsConnectionCreateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$GoogleAdsConnectionPayload<ExtArgs>, T, "createManyAndReturn", GlobalOmitOptions>>
-
-  /**
    * Delete a GoogleAdsConnection.
    * @param {GoogleAdsConnectionDeleteArgs} args - Arguments to delete one GoogleAdsConnection.
    * @example
@@ -800,36 +751,6 @@ export interface GoogleAdsConnectionDelegate<ExtArgs extends runtime.Types.Exten
    * 
    */
   updateMany<T extends GoogleAdsConnectionUpdateManyArgs>(args: Prisma.SelectSubset<T, GoogleAdsConnectionUpdateManyArgs<ExtArgs>>): Prisma.PrismaPromise<Prisma.BatchPayload>
-
-  /**
-   * Update zero or more GoogleAdsConnections and returns the data updated in the database.
-   * @param {GoogleAdsConnectionUpdateManyAndReturnArgs} args - Arguments to update many GoogleAdsConnections.
-   * @example
-   * // Update many GoogleAdsConnections
-   * const googleAdsConnection = await prisma.googleAdsConnection.updateManyAndReturn({
-   *   where: {
-   *     // ... provide filter here
-   *   },
-   *   data: [
-   *     // ... provide data here
-   *   ]
-   * })
-   * 
-   * // Update zero or more GoogleAdsConnections and only return the `id`
-   * const googleAdsConnectionWithIdOnly = await prisma.googleAdsConnection.updateManyAndReturn({
-   *   select: { id: true },
-   *   where: {
-   *     // ... provide filter here
-   *   },
-   *   data: [
-   *     // ... provide data here
-   *   ]
-   * })
-   * Note, that providing `undefined` is treated as the value not being there.
-   * Read more here: https://pris.ly/d/null-undefined
-   * 
-   */
-  updateManyAndReturn<T extends GoogleAdsConnectionUpdateManyAndReturnArgs>(args: Prisma.SelectSubset<T, GoogleAdsConnectionUpdateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$GoogleAdsConnectionPayload<ExtArgs>, T, "updateManyAndReturn", GlobalOmitOptions>>
 
   /**
    * Create or update one GoogleAdsConnection.
@@ -1268,29 +1189,6 @@ export type GoogleAdsConnectionCreateManyArgs<ExtArgs extends runtime.Types.Exte
 }
 
 /**
- * GoogleAdsConnection createManyAndReturn
- */
-export type GoogleAdsConnectionCreateManyAndReturnArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
-  /**
-   * Select specific fields to fetch from the GoogleAdsConnection
-   */
-  select?: Prisma.GoogleAdsConnectionSelectCreateManyAndReturn<ExtArgs> | null
-  /**
-   * Omit specific fields from the GoogleAdsConnection
-   */
-  omit?: Prisma.GoogleAdsConnectionOmit<ExtArgs> | null
-  /**
-   * The data used to create many GoogleAdsConnections.
-   */
-  data: Prisma.GoogleAdsConnectionCreateManyInput | Prisma.GoogleAdsConnectionCreateManyInput[]
-  skipDuplicates?: boolean
-  /**
-   * Choose, which related nodes to fetch as well
-   */
-  include?: Prisma.GoogleAdsConnectionIncludeCreateManyAndReturn<ExtArgs> | null
-}
-
-/**
  * GoogleAdsConnection update
  */
 export type GoogleAdsConnectionUpdateArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -1332,36 +1230,6 @@ export type GoogleAdsConnectionUpdateManyArgs<ExtArgs extends runtime.Types.Exte
    * Limit how many GoogleAdsConnections to update.
    */
   limit?: number
-}
-
-/**
- * GoogleAdsConnection updateManyAndReturn
- */
-export type GoogleAdsConnectionUpdateManyAndReturnArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
-  /**
-   * Select specific fields to fetch from the GoogleAdsConnection
-   */
-  select?: Prisma.GoogleAdsConnectionSelectUpdateManyAndReturn<ExtArgs> | null
-  /**
-   * Omit specific fields from the GoogleAdsConnection
-   */
-  omit?: Prisma.GoogleAdsConnectionOmit<ExtArgs> | null
-  /**
-   * The data used to update GoogleAdsConnections.
-   */
-  data: Prisma.XOR<Prisma.GoogleAdsConnectionUpdateManyMutationInput, Prisma.GoogleAdsConnectionUncheckedUpdateManyInput>
-  /**
-   * Filter which GoogleAdsConnections to update
-   */
-  where?: Prisma.GoogleAdsConnectionWhereInput
-  /**
-   * Limit how many GoogleAdsConnections to update.
-   */
-  limit?: number
-  /**
-   * Choose, which related nodes to fetch as well
-   */
-  include?: Prisma.GoogleAdsConnectionIncludeUpdateManyAndReturn<ExtArgs> | null
 }
 
 /**

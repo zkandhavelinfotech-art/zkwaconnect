@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server"
 import { prisma }        from "@/lib/db/prisma"
 import { getSession }    from "@/lib/auth/session"
+import { DEMO_WORKSPACE_SLUGS } from "@/lib/workspaces/demo"
 
 export async function GET() {
   try {
@@ -12,11 +13,11 @@ export async function GET() {
     // Return safe fallbacks and expose a degraded state if a legacy database is
     // temporarily missing one non-critical table/column during an upgrade.
     const checks = await Promise.allSettled([
-      prisma.organization.count(),
-      prisma.organization.count({ where: { status: "ACTIVE" } }),
-      prisma.organization.count({ where: { status: "TRIAL" } }),
+      prisma.organization.count({ where: { slug: { notIn: [...DEMO_WORKSPACE_SLUGS] } } }),
+      prisma.organization.count({ where: { slug: { notIn: [...DEMO_WORKSPACE_SLUGS] }, status: "ACTIVE" } }),
+      prisma.organization.count({ where: { slug: { notIn: [...DEMO_WORKSPACE_SLUGS] }, status: "TRIAL" } }),
       prisma.payment.count({ where: { status: "PENDING" } }),
-      prisma.message.count(),
+      prisma.message.count({ where: { conversation: { organization: { slug: { notIn: [...DEMO_WORKSPACE_SLUGS] } } } } }),
       prisma.webhookEvent.findMany({
         orderBy: { createdAt: "desc" }, take: 5,
         select: { id:true, eventType:true, status:true, createdAt:true, wabaId:true },

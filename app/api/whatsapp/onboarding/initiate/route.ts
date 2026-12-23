@@ -37,7 +37,8 @@ export async function POST(request: Request) {
 
     // Pre-flight readiness checks
     const readiness = {
-      platformReady: platformConfig.credentialsReady,
+      platformReady: platformConfig.ready,
+      credentialsReady: platformConfig.credentialsReady,
       platformMissing: platformConfig.missing,
       embeddedSignupReady: platformConfig.embeddedSignupReady,
       // Keep the browser preflight consistent with the server-side OAuth app.
@@ -78,7 +79,7 @@ export async function POST(request: Request) {
           id: "meta_platform",
           title: "Verified WhatsApp integration",
           description: "Server credentials and a successful non-app-role customer login test are required. Meta Tech Provider verification and Advanced Access remain separate Meta console requirements.",
-          passed: platformConfig.credentialsReady,
+          passed: platformConfig.ready,
         },
         {
           id: "embedded_signup_config",

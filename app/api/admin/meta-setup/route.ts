@@ -98,14 +98,24 @@ export async function GET(request: NextRequest) {
   }
 
   const customerOAuthTested = Boolean(appIdOk && env.META_APP_CUSTOMER_OAUTH_TESTED_ID === appId)
+  const approvalGates = [
+    { id: "app_live_mode", title: "Meta app Live mode", envKey: "META_APP_LIVE_CONFIRMED_ID", detail: "Confirm the app is in Live mode in Meta Developer Console." },
+    { id: "tech_provider_access", title: "Tech Provider access verification", envKey: "META_TECH_PROVIDER_VERIFIED_ID", detail: "Confirm Meta verified the app-owning business as a Tech Provider." },
+    { id: "advanced_access", title: "Advanced Access for required permissions", envKey: "META_ADVANCED_ACCESS_APPROVED_ID", detail: "Confirm Advanced Access for the permissions this release requests, including WhatsApp management and messaging." },
+  ] as const
+  for (const gate of approvalGates) {
+    const confirmed = appIdOk && env[gate.envKey] === appId
+    add({ id: gate.id, step: 2, title: gate.title, status: confirmed ? "pass" : "warn",
+      detail: confirmed ? `Operator-recorded for App ID ${appId}; compare with current Meta evidence.` : `Not verified. ${gate.detail} This cannot be confirmed through the app credentials API.` })
+  }
   add({
     id: "customer_oauth_test",
     step: 2,
     title: "Customer OAuth access test",
-    status: customerOAuthTested ? "pass" : "fail",
+    status: customerOAuthTested ? "pass" : "warn",
     detail: customerOAuthTested
       ? "A Super Admin recorded a successful end-to-end WhatsApp OAuth test with an account that is not a role on this app. This is an operator attestation, not a Meta API status check."
-      : "Not verified. Meta app status, Tech Provider access and Advanced Access cannot be confirmed by credentials alone. Test with a non-app-role customer account before enabling customer login.",
+      : "Not verified. Meta app status, Tech Provider access and Advanced Access are separate checks. Test with a non-app-role customer account only after the three Meta approval gates are confirmed.",
   })
 
   const publicId = env.NEXT_PUBLIC_META_APP_ID || ""
@@ -433,6 +443,9 @@ export async function GET(request: NextRequest) {
       graphVersion: version(),
       appSecretSet: Boolean(appSecret && !PLACEHOLDER.test(appSecret)),
       customerOAuthTestedId: env.META_APP_CUSTOMER_OAUTH_TESTED_ID || "",
+      appLiveConfirmedId: env.META_APP_LIVE_CONFIRMED_ID || "",
+      techProviderVerifiedId: env.META_TECH_PROVIDER_VERIFIED_ID || "",
+      advancedAccessApprovedId: env.META_ADVANCED_ACCESS_APPROVED_ID || "",
       environment: process.env.NODE_ENV === "production" ? "production" : "development",
       encryptionKeySet: encryptionKey.length >= 32 && !PLACEHOLDER.test(encryptionKey),
       canWriteEnv: canWriteEnvFile(),
@@ -591,6 +604,9 @@ export async function POST(request: NextRequest) {
     // 6. Default Fallback: Save .env Credentials (existing saveSchema)
     const saveSchema = z.object({
       appId: z.string().trim().regex(/^\d{10,20}$/, "App ID is the numeric ID from App settings → Basic."),
+      appLiveConfirmed: z.boolean().default(false),
+      techProviderVerified: z.boolean().default(false),
+      advancedAccessApproved: z.boolean().default(false),
       customerOAuthTested: z.boolean().default(false),
       appSecret: z.string().trim().regex(/^[a-f0-9]{32}$/i, "App secret is 32 letters and numbers from App settings → Basic.").optional().or(z.literal("")),
       verifyToken: z.string().trim().regex(/^[\w.~-]{8,100}$/, "Verify token: 8–100 letters, numbers, dot, dash or underscore.").optional().or(z.literal("")),
@@ -631,6 +647,9 @@ export async function POST(request: NextRequest) {
       META_APP_SECRET: appSecret,
       META_VERIFY_TOKEN: verifyToken,
       META_GRAPH_API_VERSION: input.graphVersion,
+      META_APP_LIVE_CONFIRMED_ID: input.appLiveConfirmed ? input.appId : "",
+      META_TECH_PROVIDER_VERIFIED_ID: input.techProviderVerified ? input.appId : "",
+      META_ADVANCED_ACCESS_APPROVED_ID: input.advancedAccessApproved ? input.appId : "",
       META_APP_CUSTOMER_OAUTH_TESTED_ID: input.customerOAuthTested ? input.appId : "",
     }
     if (input.configId !== undefined) values.NEXT_PUBLIC_META_CONFIG_ID = input.configId

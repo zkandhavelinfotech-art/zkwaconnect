@@ -603,7 +603,7 @@ export function WhatsAppOnboardingManagementModule() {
       .then(res => res.json())
       .then(cfg => {
         setMetaConfig(cfg)
-        if (cfg.appId && typeof window !== "undefined") {
+        if (cfg.appId && cfg.ready && typeof window !== "undefined") {
           window.fbAsyncInit = function () {
             window.FB?.init({
               appId: cfg.appId,
@@ -649,6 +649,13 @@ export function WhatsAppOnboardingManagementModule() {
   const launchMetaEmbeddedSignup = () => {
     setShowPreflight(false)
     setBusy(true)
+
+    if (!metaConfig?.ready) {
+      const reasons = Array.isArray(metaConfig?.missing) ? metaConfig.missing.join("; ") : "Meta customer access is not verified for this app."
+      setBusy(false)
+      setErrorMessage(`Meta onboarding is blocked until Super Admin verifies the app is active, Tech Provider access and required Advanced Access, then completes a non-app-role customer OAuth test. ${reasons}`)
+      return
+    }
 
     const rawConfigId = metaConfig?.configId || ""
     const hasValidConfigId = /^\d{5,25}$/.test(rawConfigId) && !/your-|replace-|example|changeme/i.test(rawConfigId)

@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server"
 import { prisma } from "@/lib/db/prisma"
 import { getAdminSession } from "@/lib/auth/admin"
+import { DEMO_WORKSPACE_SLUGS } from "@/lib/workspaces/demo"
 
 export const dynamic = "force-dynamic"
 export const runtime = "nodejs"
@@ -17,7 +18,7 @@ export async function GET() {
     const admin = await getAdminSession()
     if (!admin || (admin.adminRole !== "SUPER_ADMIN" && admin.adminRole !== "ADMIN")) return NextResponse.json({ error: "SaaS admin access required." }, { status: 403 })
     const now = new Date(), since = new Date(now.getTime() - 30 * 86_400_000), cohortEnd = new Date(now.getTime() - 30 * 86_400_000)
-    const organizations = await prisma.organization.findMany({ where: { createdAt: { gte: since } }, select: { id: true, createdAt: true } })
+    const organizations = await prisma.organization.findMany({ where: { createdAt: { gte: since }, slug: { notIn: [...DEMO_WORKSPACE_SLUGS] } }, select: { id: true, createdAt: true } })
     const ids = organizations.map(org => org.id), orgById = new Map(organizations.map(org => [org.id, org]))
     const [connectedPhones, paidSubscriptions, deliveredMessages, referrals, qualifiedEvents, tickets, signupEvents, firstLoginEvent] = await Promise.all([
       ids.length ? prisma.phoneNumber.findMany({ where: { status: "CONNECTED", waba: { organizationId: { in: ids } } }, select: { waba: { select: { organizationId: true } } } }) : [],
@@ -56,7 +57,7 @@ export async function GET() {
 
     // M1 retention is only reported for cohorts whose full day-30-to-day-60 window
     // began after workspace-login event tracking started.
-    const retentionCohort = await prisma.organization.findMany({ where: { createdAt: { lte: cohortEnd, ...(firstLoginEvent ? { gte: new Date(firstLoginEvent.createdAt.getTime() - 60 * 86_400_000) } : {}) } }, select: { id: true, createdAt: true } })
+    const retentionCohort = await prisma.organization.findMany({ where: { slug: { notIn: [...DEMO_WORKSPACE_SLUGS] }, createdAt: { lte: cohortEnd, ...(firstLoginEvent ? { gte: new Date(firstLoginEvent.createdAt.getTime() - 60 * 86_400_000) } : {}) } }, select: { id: true, createdAt: true } })
     const retentionEligible = firstLoginEvent ? retentionCohort.filter(org => org.createdAt.getTime() + 30 * 86_400_000 >= firstLoginEvent.createdAt.getTime() && org.createdAt.getTime() + 60 * 86_400_000 <= now.getTime()) : []
     const retentionLogins = retentionEligible.length ? await prisma.auditLog.findMany({ where: { action: "WORKSPACE_LOGIN", organizationId: { in: retentionEligible.map(org => org.id) }, createdAt: { gte: firstLoginEvent!.createdAt } }, select: { organizationId: true, createdAt: true } }) : []
     const retainedIds = new Set(retentionLogins.filter(login => {

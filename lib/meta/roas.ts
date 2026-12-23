@@ -1,5 +1,6 @@
 import { prisma } from "@/lib/db/prisma"
 import { isCancelledOrder, isRevenueOrder, lastTouchReferralBefore } from "@/lib/meta/attribution"
+import { getWorkspaceDefaultMetaAssets } from "@/lib/meta/workspace-default-assets"
 
 export interface AttributedOrder {
   id: string
@@ -33,6 +34,8 @@ export interface CampaignRoasMetric {
 
 export interface ClosedLoopRoasSummary {
   adAccountId: string
+  dataSource: "META_LIVE_CRON" | "UNAVAILABLE"
+  lastSyncedAt: string | null
   totalSpend: number
   totalAttributedRevenue: number
   blendedRoas: number
@@ -59,17 +62,38 @@ export interface ClosedLoopRoasSummary {
  * Calculates closed-loop ROAS by matching Meta Campaign Ad Referrals with WhatsApp Commerce Orders.
  */
 export async function getClosedLoopRoasMetrics(organizationId: string): Promise<ClosedLoopRoasSummary> {
-  // 1. Fetch campaigns from platform_settings
+  // Use only recent campaign metrics captured by a successful, scoped live Meta sync.
+  // The legacy synced_campaigns setting also contains local drafts and edits, so it
+  // cannot establish that campaign spend or delivery came from Meta.
   let campaignsList: any[] = []
+  let adAccountId = ""
+  let lastSyncedAt: string | null = null
   try {
-    const syncedKey = `synced_campaigns_${organizationId}`
-    const syncedOrgSetting = await prisma.platformSetting.findUnique({ where: { key: syncedKey } }).catch(() => null)
-    const val = syncedOrgSetting?.value
-    if (val) {
-      campaignsList = typeof val === "string" ? JSON.parse(val) : val
+    const defaults = await getWorkspaceDefaultMetaAssets(organizationId)
+    adAccountId = defaults?.adAccountId || ""
+    if (adAccountId) {
+      const setting = await prisma.platformSetting.findUnique({ where: { key: `meta_ads_insights_sync_${adAccountId}_${organizationId}` } })
+      let parsedValue: unknown = setting?.value
+      if (typeof parsedValue === "string") {
+        try { parsedValue = JSON.parse(parsedValue) } catch { parsedValue = null }
+      }
+      const value = parsedValue && typeof parsedValue === "object" && !Array.isArray(parsedValue) ? parsedValue as Record<string, unknown> : {}
+      const fetchedAt = typeof value.fetchedAt === "string" ? new Date(value.fetchedAt) : null
+      const isRecentLiveSync = value.source === "META_LIVE_CRON" && fetchedAt && Number.isFinite(fetchedAt.getTime())
+        && Date.now() - fetchedAt.getTime() <= 36 * 60 * 60 * 1000
+      if (isRecentLiveSync && Array.isArray(value.rows)) {
+        lastSyncedAt = fetchedAt!.toISOString()
+        campaignsList = value.rows.filter(row => row && typeof row === "object" && /^\d+$/.test(String((row as Record<string, unknown>).campaign_id || "")))
+          .map((row: any) => ({ id: String(row.campaign_id), name: String(row.campaign_name || `Meta campaign ${row.campaign_id}`),
+            campaignType: "META", deliveryStatus: "UNKNOWN", metrics: { spend: row.spend, clicks: row.clicks, reach: row.reach, impressions: row.impressions } }))
+      } else {
+        adAccountId = ""
+      }
     }
   } catch (err) {
-    console.warn("[ROAS] Failed to load campaigns from platform_settings:", err)
+    console.warn("[ROAS] Failed to load verified Meta insights cache:", err)
+    campaignsList = []
+    adAccountId = ""
   }
 
   // 2. Fetch all orders and ad_referrals for the organization
@@ -212,7 +236,9 @@ export async function getClosedLoopRoasMetrics(organizationId: string): Promise<
   const conversionRate = totalClicks > 0 ? Math.round((totalOrdersCount / totalClicks) * 10000) / 100 : 0
 
   return {
-    adAccountId: "",
+    adAccountId,
+    dataSource: lastSyncedAt ? "META_LIVE_CRON" : "UNAVAILABLE",
+    lastSyncedAt,
     totalSpend: Math.round(totalSpend * 100) / 100,
     totalAttributedRevenue: Math.round(totalAttributedRevenue * 100) / 100,
     blendedRoas,

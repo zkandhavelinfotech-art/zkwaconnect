@@ -287,6 +287,7 @@ export type WorkflowOrderByWithRelationInput = {
   updatedAt?: Prisma.SortOrder
   organization?: Prisma.OrganizationOrderByWithRelationInput
   executions?: Prisma.AutomationExecutionOrderByRelationAggregateInput
+  _relevance?: Prisma.WorkflowOrderByRelevanceInput
 }
 
 export type WorkflowWhereUniqueInput = Prisma.AtLeast<{
@@ -463,6 +464,12 @@ export type WorkflowListRelationFilter = {
 
 export type WorkflowOrderByRelationAggregateInput = {
   _count?: Prisma.SortOrder
+}
+
+export type WorkflowOrderByRelevanceInput = {
+  fields: Prisma.WorkflowOrderByRelevanceFieldEnum | Prisma.WorkflowOrderByRelevanceFieldEnum[]
+  sort: Prisma.SortOrder
+  search: string
 }
 
 export type WorkflowCountOrderByAggregateInput = {
@@ -834,37 +841,7 @@ export type WorkflowSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs
   _count?: boolean | Prisma.WorkflowCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["workflow"]>
 
-export type WorkflowSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
-  id?: boolean
-  organizationId?: boolean
-  name?: boolean
-  triggerType?: boolean
-  triggerValue?: boolean
-  replyText?: boolean
-  flow?: boolean
-  handoffToHuman?: boolean
-  status?: boolean
-  priority?: boolean
-  createdAt?: boolean
-  updatedAt?: boolean
-  organization?: boolean | Prisma.OrganizationDefaultArgs<ExtArgs>
-}, ExtArgs["result"]["workflow"]>
 
-export type WorkflowSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
-  id?: boolean
-  organizationId?: boolean
-  name?: boolean
-  triggerType?: boolean
-  triggerValue?: boolean
-  replyText?: boolean
-  flow?: boolean
-  handoffToHuman?: boolean
-  status?: boolean
-  priority?: boolean
-  createdAt?: boolean
-  updatedAt?: boolean
-  organization?: boolean | Prisma.OrganizationDefaultArgs<ExtArgs>
-}, ExtArgs["result"]["workflow"]>
 
 export type WorkflowSelectScalar = {
   id?: boolean
@@ -886,12 +863,6 @@ export type WorkflowInclude<ExtArgs extends runtime.Types.Extensions.InternalArg
   organization?: boolean | Prisma.OrganizationDefaultArgs<ExtArgs>
   executions?: boolean | Prisma.Workflow$executionsArgs<ExtArgs>
   _count?: boolean | Prisma.WorkflowCountOutputTypeDefaultArgs<ExtArgs>
-}
-export type WorkflowIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
-  organization?: boolean | Prisma.OrganizationDefaultArgs<ExtArgs>
-}
-export type WorkflowIncludeUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
-  organization?: boolean | Prisma.OrganizationDefaultArgs<ExtArgs>
 }
 
 export type $WorkflowPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -1031,30 +1002,6 @@ export interface WorkflowDelegate<ExtArgs extends runtime.Types.Extensions.Inter
   createMany<T extends WorkflowCreateManyArgs>(args?: Prisma.SelectSubset<T, WorkflowCreateManyArgs<ExtArgs>>): Prisma.PrismaPromise<Prisma.BatchPayload>
 
   /**
-   * Create many Workflows and returns the data saved in the database.
-   * @param {WorkflowCreateManyAndReturnArgs} args - Arguments to create many Workflows.
-   * @example
-   * // Create many Workflows
-   * const workflow = await prisma.workflow.createManyAndReturn({
-   *   data: [
-   *     // ... provide data here
-   *   ]
-   * })
-   * 
-   * // Create many Workflows and only return the `id`
-   * const workflowWithIdOnly = await prisma.workflow.createManyAndReturn({
-   *   select: { id: true },
-   *   data: [
-   *     // ... provide data here
-   *   ]
-   * })
-   * Note, that providing `undefined` is treated as the value not being there.
-   * Read more here: https://pris.ly/d/null-undefined
-   * 
-   */
-  createManyAndReturn<T extends WorkflowCreateManyAndReturnArgs>(args?: Prisma.SelectSubset<T, WorkflowCreateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$WorkflowPayload<ExtArgs>, T, "createManyAndReturn", GlobalOmitOptions>>
-
-  /**
    * Delete a Workflow.
    * @param {WorkflowDeleteArgs} args - Arguments to delete one Workflow.
    * @example
@@ -1117,36 +1064,6 @@ export interface WorkflowDelegate<ExtArgs extends runtime.Types.Extensions.Inter
    * 
    */
   updateMany<T extends WorkflowUpdateManyArgs>(args: Prisma.SelectSubset<T, WorkflowUpdateManyArgs<ExtArgs>>): Prisma.PrismaPromise<Prisma.BatchPayload>
-
-  /**
-   * Update zero or more Workflows and returns the data updated in the database.
-   * @param {WorkflowUpdateManyAndReturnArgs} args - Arguments to update many Workflows.
-   * @example
-   * // Update many Workflows
-   * const workflow = await prisma.workflow.updateManyAndReturn({
-   *   where: {
-   *     // ... provide filter here
-   *   },
-   *   data: [
-   *     // ... provide data here
-   *   ]
-   * })
-   * 
-   * // Update zero or more Workflows and only return the `id`
-   * const workflowWithIdOnly = await prisma.workflow.updateManyAndReturn({
-   *   select: { id: true },
-   *   where: {
-   *     // ... provide filter here
-   *   },
-   *   data: [
-   *     // ... provide data here
-   *   ]
-   * })
-   * Note, that providing `undefined` is treated as the value not being there.
-   * Read more here: https://pris.ly/d/null-undefined
-   * 
-   */
-  updateManyAndReturn<T extends WorkflowUpdateManyAndReturnArgs>(args: Prisma.SelectSubset<T, WorkflowUpdateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$WorkflowPayload<ExtArgs>, T, "updateManyAndReturn", GlobalOmitOptions>>
 
   /**
    * Create or update one Workflow.
@@ -1588,29 +1505,6 @@ export type WorkflowCreateManyArgs<ExtArgs extends runtime.Types.Extensions.Inte
 }
 
 /**
- * Workflow createManyAndReturn
- */
-export type WorkflowCreateManyAndReturnArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
-  /**
-   * Select specific fields to fetch from the Workflow
-   */
-  select?: Prisma.WorkflowSelectCreateManyAndReturn<ExtArgs> | null
-  /**
-   * Omit specific fields from the Workflow
-   */
-  omit?: Prisma.WorkflowOmit<ExtArgs> | null
-  /**
-   * The data used to create many Workflows.
-   */
-  data: Prisma.WorkflowCreateManyInput | Prisma.WorkflowCreateManyInput[]
-  skipDuplicates?: boolean
-  /**
-   * Choose, which related nodes to fetch as well
-   */
-  include?: Prisma.WorkflowIncludeCreateManyAndReturn<ExtArgs> | null
-}
-
-/**
  * Workflow update
  */
 export type WorkflowUpdateArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -1652,36 +1546,6 @@ export type WorkflowUpdateManyArgs<ExtArgs extends runtime.Types.Extensions.Inte
    * Limit how many Workflows to update.
    */
   limit?: number
-}
-
-/**
- * Workflow updateManyAndReturn
- */
-export type WorkflowUpdateManyAndReturnArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
-  /**
-   * Select specific fields to fetch from the Workflow
-   */
-  select?: Prisma.WorkflowSelectUpdateManyAndReturn<ExtArgs> | null
-  /**
-   * Omit specific fields from the Workflow
-   */
-  omit?: Prisma.WorkflowOmit<ExtArgs> | null
-  /**
-   * The data used to update Workflows.
-   */
-  data: Prisma.XOR<Prisma.WorkflowUpdateManyMutationInput, Prisma.WorkflowUncheckedUpdateManyInput>
-  /**
-   * Filter which Workflows to update
-   */
-  where?: Prisma.WorkflowWhereInput
-  /**
-   * Limit how many Workflows to update.
-   */
-  limit?: number
-  /**
-   * Choose, which related nodes to fetch as well
-   */
-  include?: Prisma.WorkflowIncludeUpdateManyAndReturn<ExtArgs> | null
 }
 
 /**

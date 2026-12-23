@@ -191,7 +191,7 @@ export async function getWhatsAppOnboardingChecklist(organizationId: string) {
   const portfolioId = waba?.metaBusinessId || connection?.businessManagerId || null
   const portfolioToken = assetToken || metaToken
 
-  const [liveWaba, livePortfolio, livePhone, subscription, approvedTemplateCount, templateCount, pendingTemplateCount, inboundEvent, latestSetupTest] = await Promise.all([
+  const [liveWaba, livePortfolio, livePhone, subscription, approvedTemplateCount, templateCount, pendingTemplateCount, inboundEvent, recentOutboundMessages] = await Promise.all([
     waba && assetToken
       ? metaGraph<{ id: string }>(`${waba.wabaId}?fields=id`, assetToken, { signal: AbortSignal.timeout(12_000) }).catch(() => null)
       : Promise.resolve(null),
@@ -212,16 +212,21 @@ export async function getWhatsAppOnboardingChecklist(organizationId: string) {
       orderBy: { createdAt: "desc" },
       select: { eventType: true, createdAt: true },
     }) : Promise.resolve(null),
-    phone ? prisma.message.findFirst({
+    phone ? prisma.message.findMany({
       where: {
         direction: "OUTBOUND",
         conversation: { organizationId, phoneNumberId: phone.id },
-        metadata: { path: ["setupTest"], equals: true },
       },
       orderBy: { createdAt: "desc" },
+      take: 50,
       select: { status: true, deliveredAt: true, createdAt: true, metadata: true },
     }) : Promise.resolve(null),
   ])
+  // Prisma's JSON path filter differs between PostgreSQL and MySQL. Fetch a
+  // bounded, tenant-scoped recent set and identify the setup probe in JS.
+  const latestSetupTest = Array.isArray(recentOutboundMessages)
+    ? recentOutboundMessages.find((message) => Boolean(message.metadata && typeof message.metadata === "object" && !Array.isArray(message.metadata) && "setupTest" in message.metadata && message.metadata.setupTest === true)) || null
+    : null
   const portfolioAccessible = Boolean(portfolioId && livePortfolio?.id === portfolioId)
   const wabaAccessible = Boolean(waba && liveWaba?.id === waba.wabaId)
   // Successful local registration is recorded only after Meta accepts /register.

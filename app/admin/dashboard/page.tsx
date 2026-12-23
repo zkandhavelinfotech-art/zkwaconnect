@@ -29,6 +29,7 @@ type AdminTenant = {
   id: string
   name: string
   slug: string
+  isDemo?: boolean
   status: string
   memberships: { user: { name: string; email: string } }[]
   subscriptions: { id: string; status: string; plan: AdminPlan }[]
@@ -478,7 +479,7 @@ export default function AdminDashboard() {
                   <th key={label as string} style={{width:width as number,padding:"11px 14px",fontWeight:600}}>{label}</th>)}
               </tr></thead>
               <tbody>{tenants.map(tenant => <tr key={tenant.id} style={{borderTop:"1px solid rgba(255,255,255,.07)"}}>
-                <td style={{padding:14}}><div style={{fontWeight:700}}>{tenant.name}{tenant.billingExempt && <span style={{marginLeft:6,fontSize:10,color:"#93c5fd",border:"1px solid #3b82f6",borderRadius:8,padding:"1px 6px"}}>INTERNAL</span>}</div>
+                <td style={{padding:14}}><div style={{fontWeight:700}}>{tenant.name}{tenant.isDemo && <span title="Seeded demonstration workspace; exclude from customer and platform performance reporting" style={{marginLeft:6,fontSize:10,color:"#fcd34d",border:"1px solid #b45309",borderRadius:8,padding:"1px 6px"}}>DEMO DATA</span>}{tenant.billingExempt && <span style={{marginLeft:6,fontSize:10,color:"#93c5fd",border:"1px solid #3b82f6",borderRadius:8,padding:"1px 6px"}}>INTERNAL</span>}</div>
                   <div style={{color:"rgba(255,255,255,.4)",marginTop:3}}>{tenant.slug} Â· {tenant.status}</div></td>
                 <td style={{padding:14}}>{tenant.memberships[0]?.user.name || "-"}<div style={{color:"rgba(255,255,255,.4)",marginTop:3}}>{tenant.memberships[0]?.user.email || "No owner"}</div></td>
                 <td style={{padding:14,color:"rgba(255,255,255,.65)"}}>{tenant.onboarding?.currentStep || "NOT_STARTED"}</td>

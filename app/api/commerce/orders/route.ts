@@ -62,7 +62,7 @@ export async function PATCH(request: Request) {
     let notice = "Order updated."
     // Optional WhatsApp update to the customer (free-form, so only inside the 24-hour window).
     if (input.notify && MESSAGES[input.status] && updated.conversationId) {
-      const conversation = await prisma.conversation.findUnique({ where: { id: updated.conversationId }, include: { contact: true, phoneNumber: true } })
+      const conversation = await prisma.conversation.findFirst({ where: { id: updated.conversationId, organizationId }, include: { contact: true, phoneNumber: true } })
       const token = await getMetaAccessToken(organizationId)
       if (!conversation?.phoneNumber || !token) notice = "Order updated. Couldn't message the customer (WhatsApp not connected)."
       else if (!(await serviceWindowOpen(conversation.id))) notice = "Order updated. The 24-hour window is closed, so send an order-update template from the inbox."

@@ -21,6 +21,9 @@ type Result = {
     graphVersion: string
     appSecretSet: boolean
     customerOAuthTestedId: string
+    appLiveConfirmedId: string
+    techProviderVerifiedId: string
+    advancedAccessApprovedId: string
     environment: "production" | "development"
     encryptionKeySet: boolean
     canWriteEnv: boolean
@@ -1748,6 +1751,9 @@ const darkInput: React.CSSProperties = { width: "100%", boxSizing: "border-box",
 
 function CredentialsForm({ values, onSaved }: { values: Result["values"]; onSaved: () => Promise<void> }) {
   const [appId, setAppId] = useState(values.appId)
+  const [appLiveConfirmed, setAppLiveConfirmed] = useState(values.appLiveConfirmedId === values.appId && Boolean(values.appId))
+  const [techProviderVerified, setTechProviderVerified] = useState(values.techProviderVerifiedId === values.appId && Boolean(values.appId))
+  const [advancedAccessApproved, setAdvancedAccessApproved] = useState(values.advancedAccessApprovedId === values.appId && Boolean(values.appId))
   const [customerOAuthTested, setCustomerOAuthTested] = useState(values.customerOAuthTestedId === values.appId && Boolean(values.appId))
   const [appSecret, setAppSecret] = useState("")
   const [verifyToken, setVerifyToken] = useState("")
@@ -1767,6 +1773,9 @@ function CredentialsForm({ values, onSaved }: { values: Result["values"]; onSave
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           appId,
+          appLiveConfirmed,
+          techProviderVerified,
+          advancedAccessApproved,
           customerOAuthTested,
           appSecret,
           verifyToken: generateVerifyToken ? "" : verifyToken,
@@ -1810,7 +1819,10 @@ function CredentialsForm({ values, onSaved }: { values: Result["values"]; onSave
       <form onSubmit={save} style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(min(100%,240px),1fr))", gap: 12 }}>
         <label>
           <span style={kvLabel}>Meta App ID *</span>
-          <input required value={appId} onChange={event => { setAppId(event.target.value.replace(/\D/g, "")); setCustomerOAuthTested(false) }} placeholder="1234567890123456" style={darkInput} />
+          <input required value={appId} onChange={event => {
+            setAppId(event.target.value.replace(/\D/g, ""))
+            setAppLiveConfirmed(false); setTechProviderVerified(false); setAdvancedAccessApproved(false); setCustomerOAuthTested(false)
+          }} placeholder="1234567890123456" style={darkInput} />
         </label>
         <label>
           <span style={kvLabel}>App Secret {values.appSecretSet && <span style={{ textTransform: "none", color: "#86efac" }}>· saved</span>}</span>
@@ -1842,6 +1854,17 @@ function CredentialsForm({ values, onSaved }: { values: Result["values"]; onSave
           <input value={configId} onChange={event => setConfigId(event.target.value.replace(/\D/g, ""))} placeholder="Numeric Configuration ID" style={darkInput} />
           <span style={{ display: "block", fontSize: 11, color: "rgba(255,255,255,.55)", marginTop: 4 }}>Create a WhatsApp-only configuration in Meta. It must belong to the app above; this form can validate the numeric format only.</span>
         </label>
+        <div style={{ gridColumn: "1 / -1", padding: 12, background: "rgba(248,113,113,.08)", border: "1px solid rgba(248,113,113,.24)", borderRadius: 8 }}>
+          <strong style={{ display: "block", fontSize: 12, color: "#fecaca", marginBottom: 4 }}>Meta approval evidence · manual operator attestations</strong>
+          <p style={{ margin: "0 0 10px", fontSize: 11, color: "rgba(255,255,255,.65)", lineHeight: 1.5 }}>
+            The Graph API cannot reliably confirm these release gates. Check each only after verifying this exact app in Meta Developer Console / Business Manager. The app ID is saved with each attestation; changing the app ID clears them.
+          </p>
+          <div style={{ display: "grid", gap: 8 }}>
+            <label style={{ display: "flex", gap: 8, color: "#e2e8f0", fontSize: 12 }}><input type="checkbox" checked={appLiveConfirmed} onChange={event => setAppLiveConfirmed(event.target.checked)} /> I confirmed this exact app is in Live mode and is accessible in Meta.</label>
+            <label style={{ display: "flex", gap: 8, color: "#e2e8f0", fontSize: 12 }}><input type="checkbox" checked={techProviderVerified} onChange={event => setTechProviderVerified(event.target.checked)} /> I confirmed the owning business has completed Meta Tech Provider access verification.</label>
+            <label style={{ display: "flex", gap: 8, color: "#e2e8f0", fontSize: 12 }}><input type="checkbox" checked={advancedAccessApproved} onChange={event => setAdvancedAccessApproved(event.target.checked)} /> I confirmed Advanced Access is approved for each required permission used by this release.</label>
+          </div>
+        </div>
         <label style={{ display: "flex", alignItems: "flex-start", gap: 9, gridColumn: "1 / -1", padding: 12, background: "rgba(251,191,36,.08)", border: "1px solid rgba(251,191,36,.25)", borderRadius: 8, color: "#fde68a", fontSize: 12, lineHeight: 1.5 }}>
           <input type="checkbox" checked={customerOAuthTested} onChange={event => setCustomerOAuthTested(event.target.checked)} style={{ marginTop: 2 }} />
           <span><strong>I completed a successful end-to-end WhatsApp login using a customer account that is not an app role.</strong> I confirmed the customer could grant the required access and see their intended Business Portfolio/WABA. This records an operator test; Meta does not expose this eligibility as a reliable API check.</span>
