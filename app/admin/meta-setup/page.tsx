@@ -859,8 +859,10 @@ export default function MetaSetupPage() {
               return (
                 <button
                   key={step.n}
+                  type="button"
                   onClick={() => {
                     setActiveStep(step.n)
+                    setViewMode("wizard")
                     setExpandedMode(false)
                   }}
                   style={{
