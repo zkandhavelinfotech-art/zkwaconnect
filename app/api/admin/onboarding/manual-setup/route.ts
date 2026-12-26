@@ -15,7 +15,7 @@ const schema = z.object({
   phoneNumberId: z.string().regex(/^\d{5,30}$/),
   phoneNumber: z.string().min(8),
   displayName: z.string().optional(),
-  pin: z.string().regex(/^\d{6}$/).default("123456"),
+  pin: z.string().regex(/^\d{6}$/).refine(value => !/^(\d)\1{5}$/.test(value), "Choose a non-repeating 6-digit PIN."),
 })
 
 // POST /api/admin/onboarding/manual-setup
@@ -25,6 +25,9 @@ export async function POST(request: Request) {
     const admin = await getAdminSession()
     if (!admin) {
       return NextResponse.json({ error: "Admin authentication required." }, { status: 401 })
+    }
+    if (admin.adminRole !== "SUPER_ADMIN") {
+      return NextResponse.json({ error: "Only a Super Admin can run delegated WhatsApp setup." }, { status: 403 })
     }
 
     const body = await request.json()
@@ -44,93 +47,58 @@ export async function POST(request: Request) {
       return NextResponse.json({ error: "Customer organization not found." }, { status: 404 })
     }
 
-    // Upsert WABA against tenant
-    const waba = await prisma.waba.upsert({
-      where: { wabaId: input.wabaId },
-      create: {
-        organizationId: org.id,
-        wabaId: input.wabaId,
-        name: input.displayName || `${org.name} WhatsApp`,
-        status: "CONNECTED",
-      },
-      update: {
-        organizationId: org.id,
-        name: input.displayName || `${org.name} WhatsApp`,
-        status: "CONNECTED",
-      },
-    })
+    const metaAccessToken = await getMetaAccessToken(org.id)
+    if (!metaAccessToken) {
+      return NextResponse.json({ error: "This tenant has no active Meta authorization. Connect its Meta Business Portfolio before delegated setup." }, { status: 409 })
+    }
 
-    // Upsert Phone Number
-    const phone = await prisma.phoneNumber.upsert({
-      where: { phoneNumberId: input.phoneNumberId },
-      create: {
-        wabaId: waba.id,
-        phoneNumberId: input.phoneNumberId,
-        phoneNumber: input.phoneNumber,
-        displayName: input.displayName || org.name,
-        status: "CONNECTED",
-        verificationStatus: "VERIFIED",
-      },
-      update: {
-        wabaId: waba.id,
-        phoneNumber: input.phoneNumber,
-        displayName: input.displayName || org.name,
-        status: "CONNECTED",
-        verificationStatus: "VERIFIED",
-      },
-    })
+    // Prove both supplied assets are visible together under Meta before any DB
+    // write. A caller-provided ID alone is not evidence of tenant ownership.
+    const metaWaba = await metaGraph<{ id: string; name?: string }>(`${input.wabaId}?fields=id,name`, metaAccessToken)
+    const metaPhones = await metaGraph<{ data: { id: string }[] }>(`${input.wabaId}/phone_numbers?fields=id&limit=100`, metaAccessToken)
+    if (metaWaba.id !== input.wabaId || !metaPhones.data.some(item => item.id === input.phoneNumberId)) {
+      return NextResponse.json({ error: "Meta did not confirm that this phone number belongs to the selected WhatsApp Business Account." }, { status: 403 })
+    }
 
-    // Update Onboarding Record
-    await prisma.onboarding.upsert({
-      where: { organizationId: org.id },
-      create: {
-        organizationId: org.id,
-        metaConnected: true,
-        wabaCreated: true,
-        phoneRegistered: true,
-        phoneVerified: true,
-        currentStep: "COMPLETED",
-        status: "COMPLETED",
-        completedAt: new Date(),
-      },
-      update: {
-        metaConnected: true,
-        wabaCreated: true,
-        phoneRegistered: true,
-        phoneVerified: true,
-        currentStep: "COMPLETED",
-        status: "COMPLETED",
-        completedAt: new Date(),
-      },
+    const existingWaba = await prisma.waba.findUnique({ where: { wabaId: input.wabaId }, select: { id: true, organizationId: true } })
+    if (existingWaba && existingWaba.organizationId !== org.id) {
+      return NextResponse.json({ error: "This WhatsApp Business Account is already assigned to another workspace. Use the Super Admin asset reassignment workflow." }, { status: 409 })
+    }
+    const existingPhone = await prisma.phoneNumber.findUnique({ where: { phoneNumberId: input.phoneNumberId }, select: { id: true, wabaId: true } })
+    if (existingPhone && (!existingWaba || existingPhone.wabaId !== existingWaba.id)) {
+      return NextResponse.json({ error: "This phone number is already assigned to another WhatsApp Business Account. Review its assignment before onboarding." }, { status: 409 })
+    }
+
+    // Do not persist a successful/connected state unless Meta confirms register.
+    try {
+      await metaGraph<{ success?: boolean }>(`${input.phoneNumberId}/register`, metaAccessToken, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ messaging_product: "whatsapp", pin: input.pin }),
+      })
+    } catch (error: any) {
+      return NextResponse.json({ error: `Meta did not confirm phone registration. No assets were changed. ${error?.message || "Check the number and PIN."}` }, { status: 502 })
+    }
+
+    const { waba, phone } = await prisma.$transaction(async tx => {
+      const savedWaba = existingWaba
+        ? await tx.waba.update({ where: { id: existingWaba.id, organizationId: org.id }, data: { name: input.displayName || metaWaba.name || `${org.name} WhatsApp`, status: "CONNECTED" } })
+        : await tx.waba.create({ data: { organizationId: org.id, wabaId: input.wabaId, name: input.displayName || metaWaba.name || `${org.name} WhatsApp`, status: "CONNECTED" } })
+      const savedPhone = existingPhone
+        ? await tx.phoneNumber.update({ where: { id: existingPhone.id, wabaId: savedWaba.id }, data: { phoneNumber: input.phoneNumber, displayName: input.displayName || org.name, status: "CONNECTED", verificationStatus: "VERIFIED" } })
+        : await tx.phoneNumber.create({ data: { wabaId: savedWaba.id, phoneNumberId: input.phoneNumberId, phoneNumber: input.phoneNumber, displayName: input.displayName || org.name, status: "CONNECTED", verificationStatus: "VERIFIED" } })
+      await tx.onboarding.upsert({
+        where: { organizationId: org.id },
+        create: { organizationId: org.id, metaConnected: true, wabaCreated: true, phoneRegistered: true, phoneVerified: true, currentStep: "COMPLETED", status: "COMPLETED", completedAt: new Date() },
+        update: { metaConnected: true, wabaCreated: true, phoneRegistered: true, phoneVerified: true, currentStep: "COMPLETED", status: "COMPLETED", completedAt: new Date() },
+      })
+      return { waba: savedWaba, phone: savedPhone }
     })
 
     // Attempt registration & webhook subscription if token available
-    let registrationMessage = "Assets saved in database."
-    const metaAccessToken = await getMetaAccessToken(org.id)
-    if (metaAccessToken) {
-      try {
-        await metaGraph<{ success?: boolean }>(
-          `${phone.phoneNumberId}/register`,
-          metaAccessToken,
-          {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({
-              messaging_product: "whatsapp",
-              pin: input.pin,
-            }),
-          }
-        )
-        registrationMessage = "Registered with Meta Cloud API and 6-digit PIN provisioned!"
-      } catch (err: any) {
-        registrationMessage = `Assets saved. Cloud API registration note: ${err.message}`
-      }
-
-      // Auto-subscribe webhooks
-      try {
-        await subscribeWaba(waba.wabaId, metaAccessToken)
-      } catch {}
-    }
+    const registrationMessage = "Meta confirmed phone registration and the assets were saved."
+    // Auto-subscribe webhooks; subscription failure remains visible in health.
+    try { await subscribeWaba(waba.wabaId, metaAccessToken) } catch {}
 
     // Auto-resolve any open Assisted Onboarding tickets for this tenant
     await prisma.supportTicket.updateMany({

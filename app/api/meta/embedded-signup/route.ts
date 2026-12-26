@@ -92,12 +92,16 @@ export async function POST(request: Request) {
       if (current?.status !== "CONNECTED") {
         // CODE_VERIFIED: Meta verified ownership in the popup; it still needs registering with a PIN.
         const verificationStatus = phone.code_verification_status === "VERIFIED" ? "CODE_VERIFIED" : null
-        await prisma.phoneNumber.upsert({
-          where: { phoneNumberId: phone.id },
-          create: { wabaId: saved.id, phoneNumberId: phone.id, phoneNumber: phone.display_phone_number, displayName: phone.verified_name,
-            status: "PENDING", verificationStatus },
-          update: { phoneNumber: phone.display_phone_number, displayName: phone.verified_name, status: "PENDING", verificationStatus },
-        })
+        if (current) {
+          const changed = await prisma.phoneNumber.updateMany({
+            where: { id: current.id, wabaId: saved.id, waba: { organizationId } },
+            data: { phoneNumber: phone.display_phone_number, displayName: phone.verified_name, status: "PENDING", verificationStatus },
+          })
+          if (changed.count !== 1) return NextResponse.json({ error: "Phone ownership changed while finishing Meta signup. Refresh and reconnect the selected account." }, { status: 409 })
+        } else {
+          await prisma.phoneNumber.create({ data: { wabaId: saved.id, phoneNumberId: phone.id, phoneNumber: phone.display_phone_number,
+            displayName: phone.verified_name, status: "PENDING", verificationStatus } })
+        }
       }
     }
 

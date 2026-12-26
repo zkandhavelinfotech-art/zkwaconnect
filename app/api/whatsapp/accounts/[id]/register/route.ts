@@ -7,7 +7,7 @@ import { metaGraph } from "@/lib/meta/graph"
 export const runtime = "nodejs"
 
 const schema = z.object({
-  pin: z.string().regex(/^\d{6}$/).default("123456"),
+  pin: z.string().regex(/^\d{6}$/).refine(value => !/^(\d)\1{5}$/.test(value), "Choose a non-repeating 6-digit PIN."),
 })
 
 // POST /api/whatsapp/accounts/[id]/register
@@ -84,13 +84,11 @@ export async function POST(
 
       if (isAlreadyRegistered) {
         // Phone is already verified and registered on Meta Cloud API
-        await prisma.phoneNumber.update({
-          where: { id: phone.id },
-          data: {
-            status: "CONNECTED",
-            verificationStatus: "VERIFIED",
-          },
+        const updated = await prisma.phoneNumber.updateMany({
+          where: { id: phone.id, waba: { organizationId } },
+          data: { status: "CONNECTED", verificationStatus: "VERIFIED" },
         })
+        if (updated.count !== 1) return NextResponse.json({ error: "Phone ownership changed during registration. Refresh and retry." }, { status: 409 })
         await prisma.onboarding.updateMany({
           where: { organizationId },
           data: {
@@ -116,13 +114,11 @@ export async function POST(
     }
 
     // Update phone status in database
-    await prisma.phoneNumber.update({
-      where: { id: phone.id },
-      data: {
-        status: "CONNECTED",
-        verificationStatus: "VERIFIED",
-      },
+    const updated = await prisma.phoneNumber.updateMany({
+      where: { id: phone.id, waba: { organizationId } },
+      data: { status: "CONNECTED", verificationStatus: "VERIFIED" },
     })
+    if (updated.count !== 1) return NextResponse.json({ error: "Phone ownership changed during registration. Refresh and retry." }, { status: 409 })
 
     // Mark onboarding complete
     await prisma.onboarding.updateMany({

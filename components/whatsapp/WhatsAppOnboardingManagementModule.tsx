@@ -103,7 +103,7 @@ export function WhatsAppOnboardingManagementModule() {
     wabaId: "",
     phoneNumber: "",
     displayName: "",
-    pin: "123456",
+    pin: "",
     phoneNumberId: "",
     countryCode: "91",
   })
@@ -139,7 +139,7 @@ export function WhatsAppOnboardingManagementModule() {
   })
 
   // PIN Form state
-  const [pinInput, setPinInput] = useState("123456")
+  const [pinInput, setPinInput] = useState("")
 
   // Live Outbound Test state
   const [testRecipient, setTestRecipient] = useState("")
@@ -232,6 +232,10 @@ export function WhatsAppOnboardingManagementModule() {
       setErrorMessage("Please enter a valid WhatsApp phone number.")
       return
     }
+    if (!/^\d{6}$/.test(directPhoneForm.pin) || /^(\d)\1{5}$/.test(directPhoneForm.pin)) {
+      setErrorMessage("Enter a non-repeating 6-digit WhatsApp two-step PIN.")
+      return
+    }
     try {
       setAddingPhone(true)
       setErrorMessage(null)
@@ -242,7 +246,7 @@ export function WhatsAppOnboardingManagementModule() {
         body: JSON.stringify({
           phoneNumber: directPhoneForm.phoneNumber,
           displayName: directPhoneForm.displayName || "WhatsApp Business",
-          pin: directPhoneForm.pin || "123456",
+          pin: directPhoneForm.pin,
           phoneNumberId: directPhoneForm.phoneNumberId || undefined,
           countryCode: directPhoneForm.countryCode || "91",
         }),
@@ -257,7 +261,7 @@ export function WhatsAppOnboardingManagementModule() {
         wabaId: "",
         phoneNumber: "",
         displayName: "",
-        pin: "123456",
+        pin: "",
         phoneNumberId: "",
         countryCode: "91",
       })
@@ -1854,7 +1858,7 @@ export function WhatsAppOnboardingManagementModule() {
                     maxLength={6}
                     value={pinInput}
                     onChange={e => setPinInput(e.target.value.replace(/\D/g, ""))}
-                    placeholder="123456"
+                    placeholder="Enter 6-digit PIN"
                     style={{ ...formInput, width: 140, letterSpacing: "0.2em", fontSize: 16, textAlign: "center", fontWeight: 800 }}
                   />
                   <button
@@ -3065,8 +3069,8 @@ export function WhatsAppOnboardingManagementModule() {
                       maxLength={6}
                       required
                       value={directPhoneForm.pin}
-                      onChange={e => setDirectPhoneForm({ ...directPhoneForm, pin: e.target.value.replace(/\D/g, "") })}
-                      placeholder="123456"
+                    onChange={e => setDirectPhoneForm({ ...directPhoneForm, pin: e.target.value.replace(/\D/g, "") })}
+                      placeholder="Enter 6-digit PIN"
                       style={{ ...formInput, textAlign: "center", letterSpacing: "0.2em", fontWeight: 800 }}
                     />
                   </div>
@@ -3081,6 +3085,10 @@ export function WhatsAppOnboardingManagementModule() {
                     />
                   </div>
                 </div>
+
+                <p style={{ fontSize: 11, color: "#64748b", margin: "-6px 0 0" }}>
+                  Choose a private PIN that is not six repeated digits. ZKWAConnect does not provide a default PIN.
+                </p>
 
                 <div style={{ background: "#f8fafc", border: "1px solid #e2e8f0", borderRadius: 8, padding: "10px 12px", fontSize: 11, color: "#475569", lineHeight: 1.5 }}>
                   💡 <strong>Direct Cloud API Binding:</strong> This sends a registration command straight to Meta Cloud API and provisions the channel inside ZKWAConnect immediately.

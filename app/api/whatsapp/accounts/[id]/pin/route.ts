@@ -8,9 +8,13 @@ export const runtime = "nodejs"
 
 const pinSchema = z.object({
   action: z.enum(["set_pin", "request_reset_code", "verify_reset_code"]).default("set_pin"),
-  pin: z.string().regex(/^\d{6}$/, "PIN must be exactly 6 digits").optional().default("123456"),
+  pin: z.string().regex(/^\d{6}$/, "PIN must be exactly 6 digits").refine(value => !/^(\d)\1{5}$/.test(value), "Choose a non-repeating 6-digit PIN.").optional(),
   codeMethod: z.enum(["SMS", "VOICE"]).optional().default("SMS"),
   resetCode: z.string().min(4).max(10).optional(),
+}).superRefine((value, context) => {
+  if (value.action !== "request_reset_code" && !value.pin) {
+    context.addIssue({ code: z.ZodIssueCode.custom, path: ["pin"], message: "A new 6-digit PIN is required." })
+  }
 })
 
 // POST /api/whatsapp/accounts/[id]/pin
@@ -95,18 +99,16 @@ export async function POST(
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({
             messaging_product: "whatsapp",
-            pin: input.pin || "123456",
+            pin: input.pin!,
           }),
         }
       )
 
-      await prisma.phoneNumber.update({
-        where: { id: phone.id },
-        data: {
-          verificationStatus: "VERIFIED",
-          status: "CONNECTED",
-        },
+      const updated = await prisma.phoneNumber.updateMany({
+        where: { id: phone.id, waba: { organizationId } },
+        data: { verificationStatus: "VERIFIED", status: "CONNECTED" },
       })
+      if (updated.count !== 1) return NextResponse.json({ error: "Phone ownership changed during PIN verification. Refresh and retry." }, { status: 409 })
 
       return NextResponse.json({
         ok: true,
@@ -124,18 +126,16 @@ export async function POST(
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
-          pin: input.pin,
+          pin: input.pin!,
         }),
       }
     )
 
-    await prisma.phoneNumber.update({
-      where: { id: phone.id },
-      data: {
-        verificationStatus: "VERIFIED",
-        status: "CONNECTED",
-      },
+    const updated = await prisma.phoneNumber.updateMany({
+      where: { id: phone.id, waba: { organizationId } },
+      data: { verificationStatus: "VERIFIED", status: "CONNECTED" },
     })
+    if (updated.count !== 1) return NextResponse.json({ error: "Phone ownership changed during PIN update. Refresh and retry." }, { status: 409 })
 
     return NextResponse.json({
       ok: true,

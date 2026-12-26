@@ -9,8 +9,8 @@ export const runtime = "nodejs"
 const addPhoneSchema = z.object({
   phoneNumber: z.string().min(8).max(20),
   displayName: z.string().min(2).max(100),
-  pin: z.string().length(6).default("123456"),
-  phoneNumberId: z.string().optional(),
+  pin: z.string().regex(/^\d{6}$/).refine(value => !/^(\d)\1{5}$/.test(value), "Choose a non-repeating 6-digit PIN."),
+  phoneNumberId: z.string().regex(/^\d{5,30}$/).optional(),
   countryCode: z.string().default("91"),
 })
 
@@ -92,6 +92,18 @@ export async function POST(
       return NextResponse.json({ error: "Failed to obtain a Phone Number ID from Meta." }, { status: 400 })
     }
 
+    // A caller-supplied Meta phone ID must be proven to belong to this exact
+    // WABA before registration or persistence. Never let an upsert move a
+    // phone asset from another workspace into the selected WABA.
+    if (input.phoneNumberId) {
+      const phones = await metaGraph<{ data: { id: string }[] }>(`${waba.wabaId}/phone_numbers?fields=id&limit=100`, accessToken)
+      if (!phones.data.some(item => item.id === resolvedPhoneId))
+        return NextResponse.json({ error: "That phone number is not part of the selected WhatsApp Business Account." }, { status: 403 })
+    }
+    const priorPhone = await prisma.phoneNumber.findUnique({ where: { phoneNumberId: resolvedPhoneId }, select: { id: true, wabaId: true } })
+    if (priorPhone && priorPhone.wabaId !== waba.id)
+      return NextResponse.json({ error: "This phone number is already linked to another WhatsApp account. Ask a Super Admin to review its assignment." }, { status: 409 })
+
     // Register phone number on Meta Cloud API with 2-Step PIN
     try {
       await metaGraph(
@@ -108,12 +120,19 @@ export async function POST(
       )
     } catch (regErr: any) {
       console.warn("[PHONE_REGISTER_NOTE]", regErr.message)
+      return NextResponse.json({
+        error: "Meta did not confirm phone registration. No connected phone was saved. Check the number, PIN, and WhatsApp Business Account permissions, then retry.",
+      }, { status: 502 })
     }
 
     // Upsert into local database
-    const phone = await prisma.phoneNumber.upsert({
-      where: { phoneNumberId: resolvedPhoneId },
-      create: {
+    const phone = priorPhone
+      ? await prisma.phoneNumber.update({ where: { id: priorPhone.id, wabaId: waba.id }, data: {
+          phoneNumber: cleanNumber,
+          displayName: input.displayName,
+          status: "CONNECTED",
+        } })
+      : await prisma.phoneNumber.create({ data: {
         wabaId: waba.id,
         phoneNumberId: resolvedPhoneId,
         phoneNumber: cleanNumber,
@@ -121,14 +140,7 @@ export async function POST(
         status: "CONNECTED",
         verificationStatus: "VERIFIED",
         qualityRating: "GREEN",
-      },
-      update: {
-        wabaId: waba.id,
-        phoneNumber: cleanNumber,
-        displayName: input.displayName,
-        status: "CONNECTED",
-      },
-    })
+      } })
 
     return NextResponse.json({
       ok: true,

@@ -25,7 +25,7 @@ export async function POST(request: Request) {
       `${waba.wabaId}/phone_numbers?fields=id,display_phone_number,verified_name&limit=100`, accessToken)
     const phone = phones.data.find(item => item.id === input.phoneNumberId)
     if (!phone) return NextResponse.json({ error: "That phone number is not part of the selected WABA." }, { status: 404 })
-    const existing = await prisma.phoneNumber.findUnique({ where: { phoneNumberId: phone.id } })
+    const existing = await prisma.phoneNumber.findUnique({ where: { phoneNumberId: phone.id }, select: { id: true, wabaId: true } })
     if (existing && existing.wabaId !== waba.id)
       return NextResponse.json({ error: "This phone number is linked to another workspace." }, { status: 409 })
 
@@ -33,11 +33,15 @@ export async function POST(request: Request) {
     await metaGraph(`${phone.id}/request_code`, accessToken, {
       method: "POST", headers: { "Content-Type": "application/x-www-form-urlencoded" }, body,
     })
-    await prisma.phoneNumber.upsert({
-      where: { phoneNumberId: phone.id },
-      create: { wabaId: waba.id, phoneNumberId: phone.id, phoneNumber: phone.display_phone_number, displayName: phone.verified_name, status: "PENDING", verificationStatus: "CODE_SENT" },
-      update: { phoneNumber: phone.display_phone_number, displayName: phone.verified_name, status: "PENDING", verificationStatus: "CODE_SENT" },
-    })
+    if (existing) {
+      const changed = await prisma.phoneNumber.updateMany({
+        where: { id: existing.id, wabaId: waba.id, waba: { organizationId } },
+        data: { phoneNumber: phone.display_phone_number, displayName: phone.verified_name, status: "PENDING", verificationStatus: "CODE_SENT" },
+      })
+      if (changed.count !== 1) return NextResponse.json({ error: "Phone ownership changed while requesting its verification code. Refresh and retry." }, { status: 409 })
+    } else {
+      await prisma.phoneNumber.create({ data: { wabaId: waba.id, phoneNumberId: phone.id, phoneNumber: phone.display_phone_number, displayName: phone.verified_name, status: "PENDING", verificationStatus: "CODE_SENT" } })
+    }
     await prisma.onboarding.upsert({
       where: { organizationId },
       create: { organizationId, metaConnected: true, wabaCreated: true, currentStep: "PHONE_VERIFICATION_PENDING", status: "PHONE_VERIFICATION_PENDING" },

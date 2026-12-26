@@ -11,7 +11,7 @@ export const runtime = "nodejs"
 const verifySchema = z.object({
   phoneNumberId: z.string().regex(/^\d{5,30}$/),
   code: z.string().regex(/^\d{6}$/).optional().or(z.literal("")),
-  pin: z.string().regex(/^\d{6}$/),
+  pin: z.string().regex(/^\d{6}$/).refine(value => !/^(\d)\1{5}$/.test(value), "Choose a non-repeating 6-digit PIN."),
 })
 
 type MetaPhone = { id: string; display_phone_number: string; verified_name?: string; code_verification_status?: string }
@@ -47,25 +47,29 @@ export async function POST(request: Request) {
         method: "POST", headers: { "Content-Type": "application/x-www-form-urlencoded" },
         body: new URLSearchParams({ code: input.code }),
       })
-      await prisma.phoneNumber.update({ where: { id: phone.id }, data: { verificationStatus: "CODE_VERIFIED" } })
+      const changed = await prisma.phoneNumber.updateMany({ where: { id: phone.id, wabaId: waba.id, waba: { organizationId } }, data: { verificationStatus: "CODE_VERIFIED" } })
+      if (changed.count !== 1) return NextResponse.json({ error: "Phone ownership changed during code verification. Refresh and retry." }, { status: 409 })
     }
     await metaGraph(`${phone.phoneNumberId}/register`, accessToken, {
       method: "POST", headers: { "Content-Type": "application/x-www-form-urlencoded" },
       body: new URLSearchParams({ messaging_product: "whatsapp", pin: input.pin }),
     })
 
-    await prisma.$transaction([
-      prisma.phoneNumber.update({
-        where: { id: phone.id },
+    const saved = await prisma.$transaction(async tx => {
+      const changed = await tx.phoneNumber.updateMany({
+        where: { id: phone.id, wabaId: waba.id, waba: { organizationId } },
         data: { status: "CONNECTED", verificationStatus: "VERIFIED" },
-      }),
-      prisma.onboarding.upsert({
+      })
+      if (changed.count !== 1) return false
+      await tx.onboarding.upsert({
         where: { organizationId },
         create: { organizationId, metaConnected: true, wabaCreated: true, phoneRegistered: true,
           phoneVerified: true, currentStep: "COMPLETED", status: "COMPLETED", completedAt: new Date() },
         update: { phoneRegistered: true, phoneVerified: true, currentStep: "COMPLETED", status: "COMPLETED", completedAt: new Date() },
-      }),
-    ])
+      })
+      return true
+    })
+    if (!saved) return NextResponse.json({ error: "Phone ownership changed during registration. Refresh and retry." }, { status: 409 })
 
     return NextResponse.json({ ok: true, redirect: "/onboarding/complete" })
   } catch (error) {

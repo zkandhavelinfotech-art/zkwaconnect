@@ -4,6 +4,7 @@ import { prisma } from "@/lib/db/prisma"
 import { decryptMetaToken } from "@/lib/meta/token"
 import { graphVersion, metaGraph } from "@/lib/meta/graph"
 import { resolveMetaError } from "@/lib/meta/access"
+import { ConnectionStatus } from "@/generated/prisma/enums"
 
 export const runtime = "nodejs"
 
@@ -216,17 +217,21 @@ export async function POST(request: NextRequest) {
           const existing = await prisma.phoneNumber.findUnique({ where: { phoneNumberId: phone.id } })
           if (existing && existing.wabaId !== waba.id) continue
           const verified = phone.code_verification_status === "VERIFIED" || phone.status === "CONNECTED"
-          await prisma.phoneNumber.upsert({
-            where: { phoneNumberId: phone.id },
-            create: { wabaId: waba.id, phoneNumberId: phone.id, phoneNumber: phone.display_phone_number || phone.id, displayName: phone.verified_name, status: verified ? "CONNECTED" : "PENDING", verificationStatus: verified ? "VERIFIED" : phone.code_verification_status, qualityRating: phone.quality_rating },
-            update: { phoneNumber: phone.display_phone_number || phone.id, displayName: phone.verified_name, status: verified ? "CONNECTED" : "PENDING", verificationStatus: verified ? "VERIFIED" : phone.code_verification_status, qualityRating: phone.quality_rating },
-          })
-          synced++
+          const data = { phoneNumber: phone.display_phone_number || phone.id, displayName: phone.verified_name,
+            status: verified ? ConnectionStatus.CONNECTED : ConnectionStatus.PENDING, verificationStatus: verified ? "VERIFIED" : phone.code_verification_status,
+            qualityRating: phone.quality_rating }
+          if (existing) {
+            const changed = await prisma.phoneNumber.updateMany({ where: { id: existing.id, wabaId: waba.id, waba: { organizationId: auth.organizationId! } }, data })
+            if (changed.count === 1) synced++
+          } else {
+            await prisma.phoneNumber.create({ data: { ...data, wabaId: waba.id, phoneNumberId: phone.id } })
+            synced++
+          }
         }
         const syncedAt = new Date()
         await prisma.$transaction([
-          prisma.metaConnection.update({ where: { id: connection.id }, data: { lastSyncedAt: syncedAt } }),
-          prisma.waba.update({ where: { id: waba.id }, data: { lastSuccessfulSyncAt: syncedAt } }),
+          prisma.metaConnection.updateMany({ where: { id: connection.id, organizationId: auth.organizationId! }, data: { lastSyncedAt: syncedAt } }),
+          prisma.waba.updateMany({ where: { id: waba.id, organizationId: auth.organizationId! }, data: { lastSuccessfulSyncAt: syncedAt } }),
         ])
         steps.push({ id: "phones", status: "success", message: `${synced} phone number${synced === 1 ? "" : "s"} synchronized.` })
       } catch (error) { steps.push({ id: "phones", status: "failed", message: errorText(error), resolution: resolveMetaError(error) }) }

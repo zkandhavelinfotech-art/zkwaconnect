@@ -16,6 +16,10 @@ Review date: 2026-12-26
 6. Session loading accepted still-valid session rows for users whose account had since been suspended or deactivated. Session resolution now rejects any user whose status is not `ACTIVE`, so route handlers cannot keep using a stale authenticated session after account suspension.
 7. WhatsApp COD prepayment callbacks and store automation loaded orders by global ID after resolving a tenant-scoped trigger. Those order and contact reads now also include the owning organization in the query.
 8. Page draft edits, publishing, attributed click updates, and deletion now keep the workspace predicate in the write/read query after ownership checks.
+9. Direct phone registration no longer accepts a caller-supplied phone ID without confirming it is listed under the selected WABA. The global phone upsert that could move a number between WABAs was removed; existing records update only while they still belong to the selected WABA.
+10. Delegated manual setup is now Super Admin only, requires the tenant's own active Meta connection, verifies that Meta returns the WABA and requested phone under that connection, rejects assets already assigned elsewhere, and performs local asset/onboarding writes in one transaction. It no longer globally upserts or silently moves an asset.
+11. Phone registration, verification, status refresh, default-sender selection, Meta asset sync, and embedded signup writes now include the tenant/WABA ownership in their mutation predicates. Registration endpoints require a customer-selected non-repeating PIN; the diagnostic retry no longer submits the hard-coded `123456` PIN.
+12. Local phone records are not marked connected by direct registration or delegated setup when Meta rejects registration. The endpoint returns an actionable failure instead of preserving a false connected state.
 
 ## Areas reviewed
 
@@ -25,6 +29,7 @@ Review date: 2026-12-26
 - Store integration webhooks and WhatsApp webhooks: integration signatures or Meta webhook signatures are checked before processing; persisted events are attributed to the integration/WABA organization.
 - Partner campaigns/team/reports: client and account operations use partner client/account scopes.
 - Super Admin onboarding asset controls: cross-tenant operations are behind explicit Super Admin checks.
+- WhatsApp phone registration, ownership verification, delegated setup, asset reconciliation, connection status refresh, and default sender selection.
 
 ## Still required before release
 

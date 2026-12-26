@@ -75,33 +75,16 @@ export async function POST(
       diagnostics.push({ step: "Webhook Subscription", success: false, detail: `Subscription warning: ${err.message}` })
     }
 
-    // Step 3: Phone Number Registration on Cloud API
-    let phoneRegistered = false
-    if (primaryPhone) {
-      try {
-        await metaGraph<{ success?: boolean }>(
-          `${primaryPhone.phoneNumberId}/register`,
-          accessToken,
-          {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({
-              messaging_product: "whatsapp",
-              pin: "123456",
-            }),
-          }
-        )
-        phoneRegistered = true
-        await prisma.phoneNumber.update({
-          where: { id: primaryPhone.id },
-          data: { status: "CONNECTED", verificationStatus: "VERIFIED" },
-        })
-        diagnostics.push({ step: "Phone Registration", success: true, detail: `Phone ${primaryPhone.phoneNumber} registered with 6-digit PIN.` })
-      } catch (err: any) {
-        const s = sanitizeMetaError(err)
-        diagnostics.push({ step: "Phone Registration", success: false, detail: s.clientMessage })
-      }
-    }
+    // Never attempt registration from a retry job: it must not guess or reuse
+    // a customer PIN. Registration is a customer action on the scoped route.
+    const phoneRegistered = Boolean(primaryPhone && primaryPhone.status === "CONNECTED" && primaryPhone.verificationStatus === "VERIFIED")
+    diagnostics.push({
+      step: "Phone Registration",
+      success: phoneRegistered,
+      detail: phoneRegistered
+        ? `Phone ${primaryPhone?.phoneNumber} is recorded as registered.`
+        : "Registration needs the customer's private 6-digit PIN. Open the phone setup step to complete it.",
+    })
 
     // Step 4: Zero-copy Agency Partner Linking
     const agencyPartnerId = process.env.META_AGENCY_BUSINESS_ID || ""

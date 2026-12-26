@@ -20,7 +20,7 @@ const schema = z.object({
   businessId: z.string().regex(/^\d{5,30}$/).nullable().optional(),
   isOnBizApp: z.boolean().optional(),
   messagingAccountIds: z.array(z.string().regex(/^\d{5,30}$/)).max(10).optional(),
-  registrationPin: z.string().regex(/^\d{6}$/).optional(),
+  registrationPin: z.string().regex(/^\d{6}$/).refine(value => !/^(\d)\1{5}$/.test(value), "Choose a non-repeating 6-digit PIN.").optional(),
   sessionId: z.string().optional(),
 })
 
@@ -199,47 +199,41 @@ export async function POST(request: Request) {
           const phoneStatus = registeredSuccess ? "CONNECTED" : "PENDING"
           const verificationStatus = phoneRecord.code_verification_status === "VERIFIED" ? "VERIFIED" : "CODE_VERIFIED"
 
-          await prisma.phoneNumber.upsert({
-            where: { phoneNumberId: phoneRecord.id },
-            create: {
-              wabaId: savedWaba.id,
-              phoneNumberId: phoneRecord.id,
-              phoneNumber: phoneRecord.display_phone_number,
-              displayName: phoneRecord.verified_name || waba.name,
-              status: phoneStatus,
-              verificationStatus,
-              qualityRating: phoneRecord.quality_rating || "UNKNOWN",
-            },
-            update: {
-              phoneNumber: phoneRecord.display_phone_number,
-              displayName: phoneRecord.verified_name || waba.name,
-              status: phoneStatus,
-              verificationStatus,
-              qualityRating: phoneRecord.quality_rating || "UNKNOWN",
-            },
-          })
+          const currentPhone = await prisma.phoneNumber.findUnique({ where: { phoneNumberId: phoneRecord.id }, select: { id: true, wabaId: true } })
+          if (currentPhone && currentPhone.wabaId !== savedWaba.id) {
+            warnings.push("Phone number is already assigned to another workspace or WABA. No local phone changes were made.")
+          } else {
+            let phoneSaved = true
+            if (currentPhone) {
+              const changed = await prisma.phoneNumber.updateMany({
+                where: { id: currentPhone.id, wabaId: savedWaba.id, waba: { organizationId } },
+                data: { phoneNumber: phoneRecord.display_phone_number, displayName: phoneRecord.verified_name || waba.name,
+                  status: phoneStatus, verificationStatus, qualityRating: phoneRecord.quality_rating || "UNKNOWN" },
+              })
+              phoneSaved = changed.count === 1
+            } else {
+              await prisma.phoneNumber.create({ data: { wabaId: savedWaba.id, phoneNumberId: phoneRecord.id,
+                phoneNumber: phoneRecord.display_phone_number, displayName: phoneRecord.verified_name || waba.name,
+                status: phoneStatus, verificationStatus, qualityRating: phoneRecord.quality_rating || "UNKNOWN" } })
+            }
+            if (!phoneSaved) warnings.push("Phone ownership changed during Meta onboarding. Refresh and check the phone assignment.")
 
-          if (registeredSuccess) {
-            await prisma.onboarding.updateMany({
-              where: { organizationId },
-              data: {
-                phoneRegistered: true,
-                phoneVerified: true,
-                currentStep: "COMPLETED",
-                status: "COMPLETED",
-                completedAt: new Date(),
-              },
+            if (phoneSaved && registeredSuccess) {
+              await prisma.onboarding.updateMany({
+                where: { organizationId },
+                data: { phoneRegistered: true, phoneVerified: true, currentStep: "COMPLETED", status: "COMPLETED", completedAt: new Date() },
+              })
+            }
+
+            if (phoneSaved) await recordLifecycleLog({
+              organizationId,
+              eventType: registeredSuccess ? "PHONE_REGISTERED" : "REGISTRATION_PENDING",
+              statusTo: registeredSuccess ? "CONNECTED" : "REGISTRATION_PENDING",
+              sanitizedMessage: registeredSuccess
+                ? `Phone ${phoneRecord.display_phone_number} successfully registered via Cloud API.`
+                : `Phone ${phoneRecord.display_phone_number} verified via OTP. Final PIN activation pending.`,
             })
           }
-
-          await recordLifecycleLog({
-            organizationId,
-            eventType: registeredSuccess ? "PHONE_REGISTERED" : "REGISTRATION_PENDING",
-            statusTo: registeredSuccess ? "CONNECTED" : "REGISTRATION_PENDING",
-            sanitizedMessage: registeredSuccess
-              ? `Phone ${phoneRecord.display_phone_number} successfully registered via Cloud API.`
-              : `Phone ${phoneRecord.display_phone_number} verified via OTP. Final PIN activation pending.`,
-          })
         }
       } catch (err: any) {
         warnings.push(`Phone number sync note: ${err?.message || "requires manual registration PIN"}`)

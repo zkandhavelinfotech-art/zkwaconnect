@@ -489,12 +489,17 @@ export async function POST(request: NextRequest) {
 
     // 1. Register 6-Digit PIN on Phone Number (Fixes Meta #133010 Account not registered)
     if (action === "register_waba_phone_pin") {
-      const { phoneNumberId, pin = "123456", organizationId } = body
-      if (!phoneNumberId) return NextResponse.json({ error: "Phone number ID is required." }, { status: 400 })
+      if (session.user.adminRole !== "SUPER_ADMIN") return NextResponse.json({ error: "Super Admin access required." }, { status: 403 })
+      const { phoneNumberId, pin, organizationId } = body
+      if (typeof phoneNumberId !== "string" || !/^\d{5,30}$/.test(phoneNumberId) || typeof organizationId !== "string")
+        return NextResponse.json({ error: "A valid phone number ID and tenant workspace are required." }, { status: 400 })
+      if (typeof pin !== "string" || !/^\d{6}$/.test(pin) || /^(\d)\1{5}$/.test(pin))
+        return NextResponse.json({ error: "Enter a private, non-repeating 6-digit PIN." }, { status: 400 })
 
-      let token = organizationId ? await getMetaTokenForOrg(organizationId) : null
-      if (!token) token = process.env.META_SYSTEM_USER_TOKEN || (await getAnyActiveToken())
-      if (!token) return NextResponse.json({ error: "No active Meta token found to register PIN." }, { status: 409 })
+      const phone = await prisma.phoneNumber.findFirst({ where: { phoneNumberId, waba: { organizationId } }, select: { id: true } })
+      if (!phone) return NextResponse.json({ error: "Phone number not found in the selected workspace." }, { status: 404 })
+      const token = await getMetaTokenForOrg(organizationId)
+      if (!token) return NextResponse.json({ error: "The selected tenant has no active Meta authorization." }, { status: 409 })
 
       const res = await fetch(`https://graph.facebook.com/${version()}/${phoneNumberId}/register`, {
         method: "POST",

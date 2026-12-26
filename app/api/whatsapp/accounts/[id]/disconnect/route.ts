@@ -33,25 +33,16 @@ export async function POST(
     }
 
     // Safely park statuses
-    await prisma.$transaction([
-      prisma.waba.update({
-        where: { id: waba.id },
-        data: { status: "DISCONNECTED" },
-      }),
-      prisma.phoneNumber.updateMany({
-        where: { wabaId: waba.id },
-        data: { status: "DISCONNECTED" },
-      }),
-      prisma.onboarding.updateMany({
-        where: { organizationId },
-        data: {
-          phoneRegistered: false,
-          currentStep: "NOT_STARTED",
-          status: "NOT_STARTED",
-          completedAt: null,
-        },
-      }),
-    ])
+    const disconnected = await prisma.$transaction(async tx => {
+      const changed = await tx.waba.updateMany({ where: { id: waba.id, organizationId }, data: { status: "DISCONNECTED" } })
+      if (changed.count !== 1) return false
+      await tx.phoneNumber.updateMany({ where: { wabaId: waba.id, waba: { organizationId } }, data: { status: "DISCONNECTED" } })
+      await tx.onboarding.updateMany({ where: { organizationId }, data: {
+        phoneRegistered: false, currentStep: "NOT_STARTED", status: "NOT_STARTED", completedAt: null,
+      } })
+      return true
+    })
+    if (!disconnected) return NextResponse.json({ error: "WhatsApp account changed while it was being disconnected. Refresh and try again." }, { status: 409 })
 
     return NextResponse.json({
       ok: true,

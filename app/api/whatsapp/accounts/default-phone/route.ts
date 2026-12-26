@@ -42,11 +42,11 @@ export async function POST(request: Request) {
     // Touch this phone number and its parent WABA to make it top priority in queries
     await prisma.$transaction([
       prisma.phoneNumber.update({
-        where: { id: phone.id },
+        where: { id: phone.id, waba: { organizationId } },
         data: { updatedAt: now },
       }),
       prisma.waba.update({
-        where: { id: phone.wabaId },
+        where: { id: phone.wabaId, organizationId },
         data: { updatedAt: now },
       }),
     ])

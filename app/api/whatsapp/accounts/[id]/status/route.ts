@@ -58,8 +58,8 @@ export async function GET(
           }
 
           if (Object.keys(updateData).length > 0) {
-            await prisma.phoneNumber.update({
-              where: { id: primaryPhone.id },
+            await prisma.phoneNumber.updateMany({
+              where: { id: primaryPhone.id, waba: { organizationId } },
               data: updateData,
             })
           }
