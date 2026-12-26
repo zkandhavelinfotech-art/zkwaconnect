@@ -21,7 +21,8 @@ export async function GET(request: NextRequest) {
     const session = await getSession()
     if (!session) return NextResponse.json({ error: "Sign in to continue." }, { status: 401 })
     const requested = request.nextUrl.searchParams.get("organizationId")
-    const isAdmin = session.user.adminRole !== "NONE"
+    const isAdmin = session.user.adminRole === "SUPER_ADMIN"
+    if (requested && !isAdmin) return NextResponse.json({ error: "Super Admin access required to view another workspace." }, { status: 403 })
     const organizationId = requested && isAdmin ? requested : session.user.memberships[0]?.organizationId
     if (!organizationId) return NextResponse.json({ error: requested ? "Admin access required." : "No workspace found." }, { status: requested ? 403 : 404 })
 

@@ -50,7 +50,7 @@ export async function GET(request: NextRequest) {
     // Keep client-facing asset discovery pinned to this workspace's selected portfolio.
     const linkedWaba = await prisma.waba.findFirst({ where: { organizationId, metaBusinessId: { not: null } }, orderBy: { updatedAt: "desc" }, select: { metaBusinessId: true } })
     const storedBizId = conn?.businessManagerId || linkedWaba?.metaBusinessId || null
-    const isClientWorkspace = session.user.adminRole === "NONE"
+    const isClientWorkspace = session.user.adminRole !== "SUPER_ADMIN"
     if (isClientWorkspace) rawBusinesses = rawBusinesses.filter(b => b.id === storedBizId)
 
     // Include stored workspace portfolio if Meta omitted it from me/businesses.
@@ -328,8 +328,8 @@ export async function POST(request: NextRequest) {
     if (!organizationId) {
       return NextResponse.json({ error: "No organization found." }, { status: 400 })
     }
-    if (session.user.adminRole === "NONE")
-      return NextResponse.json({ error: "Only the SaaS administrator can change connected Meta profiles." }, { status: 403 })
+    if (session.user.adminRole !== "SUPER_ADMIN")
+      return NextResponse.json({ error: "Only the SaaS Super Admin can change connected Meta profiles." }, { status: 403 })
 
     const conn = await getConnection(organizationId)
     const token = conn?.accessTokenEncrypted ? decryptMetaToken(conn.accessTokenEncrypted) : null

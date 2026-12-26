@@ -13,6 +13,9 @@ export async function POST(req: Request) {
     if (!session?.user) {
       return NextResponse.json({ error: "Please sign in to continue." }, { status: 401 })
     }
+    if (session.user.adminRole !== "SUPER_ADMIN") {
+      return NextResponse.json({ error: "Only the SaaS Super Admin can deploy the ZK master workflow." }, { status: 403 })
+    }
 
     const membership = session.user.memberships[0]
     if (!membership?.organizationId) {
@@ -21,13 +24,13 @@ export async function POST(req: Request) {
 
     let organizationId = membership.organizationId
 
-    // Try parsing optional body for custom org target
-    try {
-      const body = await req.json()
-      if (body?.organizationId && session.user.adminRole !== "NONE") {
-        organizationId = body.organizationId
-      }
-    } catch {}
+    // This endpoint deploys ZK-branded content. Only use the Super Admin's
+    // selected workspace and verify it is the ZK master workspace; never accept
+    // a caller-supplied tenant ID for branded seed content.
+    const organization = await prisma.organization.findUnique({ where: { id: organizationId }, select: { slug: true } })
+    if (organization?.slug !== "zkandavel-infotech") {
+      return NextResponse.json({ error: "The ZK master workflow can only be deployed in the ZKandavel Infotech workspace." }, { status: 403 })
+    }
 
     const workflowName = "Zkandhavel Infotech — Master Multi-Product Ecosystem"
     const triggerValue = "hi, hello, hey, start, menu, products, services, demo, pricing, zk, zkwa, info"
@@ -46,7 +49,7 @@ export async function POST(req: Request) {
     if (workflow) {
       // Update and activate
       workflow = await prisma.workflow.update({
-        where: { id: workflow.id },
+        where: { id: workflow.id, organizationId },
         data: {
           name: workflowName,
           status: "ACTIVE",

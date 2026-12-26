@@ -1,8 +1,7 @@
 import { NextResponse } from "next/server"
 import { prisma } from "@/lib/db/prisma"
-import { getOnboardingOrganizationId } from "@/lib/onboarding/context"
-import { getAdminSession } from "@/lib/auth/admin"
 import { getSession } from "@/lib/auth/session"
+import { requireMember } from "@/lib/auth/member"
 
 export const runtime = "nodejs"
 
@@ -14,23 +13,16 @@ export async function DELETE(
 ) {
   try {
     const { phoneId } = await params
-    const admin = await getAdminSession()
     const session = await getSession()
-
-    let organizationId = await getOnboardingOrganizationId()
-    if (!organizationId && admin) {
-      const url = new URL(request.url)
-      organizationId = url.searchParams.get("organizationId") || null
-    }
-
-    if (!organizationId && !admin && !session) {
-      return NextResponse.json({ error: "Unauthorized." }, { status: 401 })
-    }
+    const requestedOrganizationId = new URL(request.url).searchParams.get("organizationId")
+    if (requestedOrganizationId && session?.user.adminRole !== "SUPER_ADMIN")
+      return NextResponse.json({ error: "Only the SaaS Super Admin can manage another workspace's phone number." }, { status: 403 })
+    const organizationId = requestedOrganizationId || (await requireMember({ manager: true })).organizationId
 
     const phone = await prisma.phoneNumber.findFirst({
       where: {
         OR: [{ id: phoneId }, { phoneNumberId: phoneId }],
-        ...(organizationId ? { waba: { organizationId } } : {}),
+        waba: { organizationId },
       },
       include: {
         waba: true,
@@ -51,9 +43,8 @@ export async function DELETE(
     }
 
     // Delete phone number from database
-    await prisma.phoneNumber.delete({
-      where: { id: phone.id },
-    })
+    const deleted = await prisma.phoneNumber.deleteMany({ where: { id: phone.id, waba: { organizationId }, status: { not: "CONNECTED" } } })
+    if (deleted.count !== 1) return NextResponse.json({ error: "Phone number changed while it was being removed. Refresh and try again." }, { status: 409 })
 
     return NextResponse.json({
       ok: true,
@@ -63,7 +54,7 @@ export async function DELETE(
   } catch (err: any) {
     return NextResponse.json(
       { error: err?.message || "Failed to delete phone number." },
-      { status: 500 }
+      { status: err?.status || 500 }
     )
   }
 }

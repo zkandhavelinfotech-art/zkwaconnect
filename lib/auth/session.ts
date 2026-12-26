@@ -91,7 +91,7 @@ export async function getSession() {
     }
   })
 
-  if (!session || session.expiresAt < new Date()) return null
+  if (!session || session.expiresAt < new Date() || session.user.status !== "ACTIVE") return null
   const active = jar.get(WORKSPACE_COOKIE)?.value
   const list = session.user.memberships
   const index = active ? list.findIndex(membership => membership.organizationId === active) : -1

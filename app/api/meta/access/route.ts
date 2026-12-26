@@ -26,7 +26,8 @@ async function context(request: NextRequest) {
   const session = await getSession()
   if (!session) return { error: NextResponse.json({ error: "Sign in to continue." }, { status: 401 }) }
   const requested = request.nextUrl.searchParams.get("organizationId")
-  const isAdmin = session.user.adminRole !== "NONE"
+  const isAdmin = session.user.adminRole === "SUPER_ADMIN"
+  if (requested && !isAdmin) return { error: NextResponse.json({ error: "Super Admin access required to inspect another workspace." }, { status: 403 }) }
   const membership = session.user.memberships.find(item => item.organizationId === requested)
     || session.user.memberships.find(item => item.status === "ACTIVE")
   const organizationId = requested && isAdmin ? requested : membership?.organizationId

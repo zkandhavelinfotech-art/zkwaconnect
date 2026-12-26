@@ -117,7 +117,7 @@ export async function GET(request: NextRequest) {
         businesses = []
       }
 
-      if (session.user.adminRole === "NONE") {
+      if (session.user.adminRole !== "SUPER_ADMIN") {
         const selectedBusinessId = await workspaceBusinessId(organizationId)
         businesses = selectedBusinessId ? businesses.filter(business => business.id === selectedBusinessId) : []
       }

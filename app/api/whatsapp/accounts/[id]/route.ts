@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server"
 import { prisma } from "@/lib/db/prisma"
-import { getOnboardingOrganizationId } from "@/lib/onboarding/context"
-import { getAdminSession } from "@/lib/auth/admin"
+import { getSession } from "@/lib/auth/session"
+import { requireMember } from "@/lib/auth/member"
 
 export const runtime = "nodejs"
 
@@ -13,16 +13,11 @@ export async function DELETE(
 ) {
   try {
     const { id } = await params
-    const admin = await getAdminSession()
-
-    let organizationId = await getOnboardingOrganizationId()
-    if (!organizationId && admin) {
-      const url = new URL(request.url)
-      organizationId = url.searchParams.get("organizationId") || null
-    }
-
-    // An authenticated user without an active workspace is not an admin bypass.
-    // Every WABA lookup below must retain an explicit tenant boundary.
+    const requestedOrganizationId = new URL(request.url).searchParams.get("organizationId")
+    const session = await getSession()
+    if (requestedOrganizationId && session?.user.adminRole !== "SUPER_ADMIN")
+      return NextResponse.json({ error: "Only the SaaS Super Admin can manage another workspace's WhatsApp account." }, { status: 403 })
+    const organizationId = requestedOrganizationId || (await requireMember({ manager: true })).organizationId
     if (!organizationId) {
       return NextResponse.json({ error: "Unauthorized." }, { status: 401 })
     }
@@ -51,10 +46,11 @@ export async function DELETE(
     }
 
     // Remove phone numbers and WABA from the workspace
-    await prisma.$transaction([
-      prisma.phoneNumber.deleteMany({ where: { wabaId: waba.id } }),
-      prisma.waba.delete({ where: { id: waba.id } }),
-    ])
+    const deleted = await prisma.$transaction(async tx => {
+      await tx.phoneNumber.deleteMany({ where: { wabaId: waba.id, waba: { organizationId } } })
+      return tx.waba.deleteMany({ where: { id: waba.id, organizationId, status: { not: "CONNECTED" } } })
+    })
+    if (deleted.count !== 1) return NextResponse.json({ error: "WhatsApp account changed while it was being removed. Refresh and try again." }, { status: 409 })
 
     return NextResponse.json({
       ok: true,
@@ -64,7 +60,7 @@ export async function DELETE(
   } catch (err: any) {
     return NextResponse.json(
       { error: err?.message || "Failed to delete account from workspace." },
-      { status: 500 }
+      { status: err?.status || 500 }
     )
   }
 }

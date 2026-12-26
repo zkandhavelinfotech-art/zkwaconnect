@@ -163,7 +163,9 @@ export async function PATCH(req: Request) {
       const existing=await prisma.platformSetting.findUnique({where:{key}})
       const approval={campaignId:id,organizationId,requestedBy:userId,requestedAt:new Date().toISOString(),expiresAt:new Date(Date.now()+24*60*60_000).toISOString(),status:"PENDING"}
       await prisma.platformSetting.upsert({where:{key},create:{key,value:approval},update:{value:approval}})
-      const updated=await prisma.campaign.update({where:{id},data:{status:"PENDING_APPROVAL",pausedReason:"Awaiting approval from a different workspace owner or admin."}})
+      const changed=await prisma.campaign.updateMany({where:{id,organizationId,status:campaign.status},data:{status:"PENDING_APPROVAL",pausedReason:"Awaiting approval from a different workspace owner or admin."}})
+      if(changed.count!==1)return NextResponse.json({error:"Broadcast changed while submitting it for approval. Refresh and try again."},{status:409})
+      const updated=await prisma.campaign.findFirst({where:{id,organizationId}})
       await prisma.auditLog.create({data:{organizationId,userId,actorType:"USER",action:"WHATSAPP_BROADCAST_APPROVAL_REQUESTED",resource:"Campaign",resourceId:id,metadata:{previousApproval:existing?.updatedAt?.toISOString()||null}}})
       return NextResponse.json({campaign:updated,message:"Broadcast submitted for approval. An owner or admin must approve it before any messages are queued."})
     }
@@ -209,7 +211,8 @@ export async function PATCH(req: Request) {
       await materializeRecipients(id)
       const queued=await prisma.campaignRecipient.count({where:{campaignId:id,status:"QUEUED"}})
       if(!queued)return NextResponse.json({error:"No queued recipients remain. Review the campaign report or create a new campaign to target these contacts again."},{status:409})
-      await prisma.campaign.update({where:{id},data:{status:"RUNNING",startedAt:campaign.startedAt||new Date(),completedAt:null,pausedReason:null}})
+      const started=await prisma.campaign.updateMany({where:{id,organizationId,status:campaign.status},data:{status:"RUNNING",startedAt:campaign.startedAt||new Date(),completedAt:null,pausedReason:null}})
+      if(started.count!==1)return NextResponse.json({error:"Broadcast changed while it was being queued. Review its status before retrying."},{status:409})
       if(isApprovalSend){
         const key=`wa_broadcast_approval_${organizationId}_${id}`
         const row=await prisma.platformSetting.findUnique({where:{key}})
@@ -218,7 +221,8 @@ export async function PATCH(req: Request) {
         await prisma.auditLog.create({data:{organizationId,userId,actorType:"USER",action:"WHATSAPP_BROADCAST_APPROVED_AND_QUEUED",resource:"Campaign",resourceId:id}})
       }
       await syncCampaignCounts(id)
-      const updated=await prisma.campaign.findUniqueOrThrow({where:{id}})
+      const updated=await prisma.campaign.findFirst({where:{id,organizationId}})
+      if(!updated)return NextResponse.json({error:"Broadcast is no longer available in this workspace."},{status:404})
       return NextResponse.json({campaign:updated,message:`Campaign queued for ${queued} recipient(s). Delivery status will update as the worker processes the queue.`})
     }
 
@@ -227,13 +231,15 @@ export async function PATCH(req: Request) {
     }
     if (!newStatus[action]) return NextResponse.json({ error: "Invalid action" }, { status: 400 })
 
-    const updated = await prisma.campaign.update({
-      where: { id },
+    const changed = await prisma.campaign.updateMany({
+      where: { id, organizationId, status: campaign.status },
       data:  {
         status: newStatus[action],
         ...(action === "cancel" ? { completedAt: new Date() } : {}),
       },
     })
+    if (changed.count !== 1) return NextResponse.json({ error: "Campaign changed while you were updating it. Refresh and try again." }, { status: 409 })
+    const updated = await prisma.campaign.findFirst({ where: { id, organizationId } })
     return NextResponse.json({ campaign: updated })
   } catch (e) {
     return NextResponse.json({ error: e instanceof Error ? e.message : "Failed" }, { status: 400 })
@@ -249,7 +255,8 @@ export async function DELETE(req: Request) {
     if (!campaign) return NextResponse.json({ error: "Campaign not found." }, { status: 404 })
     if (["RUNNING", "STARTING"].includes(campaign.status))
       return NextResponse.json({ error: "Pause or cancel a running campaign before deleting it." }, { status: 400 })
-    await prisma.campaign.delete({ where: { id } })
+    const deleted = await prisma.campaign.deleteMany({ where: { id, organizationId, status: { notIn: ["RUNNING", "STARTING"] } } })
+    if (deleted.count !== 1) return NextResponse.json({ error: "Campaign changed while you were deleting it. Refresh and try again." }, { status: 409 })
     return NextResponse.json({ ok: true, message: `Campaign "${campaign.name}" deleted.` })
   } catch (e) {
     return NextResponse.json({ error: e instanceof Error ? e.message : "Could not delete campaign." }, { status: 400 })

@@ -1,28 +1,32 @@
-# P0 tenant isolation review
+# P0 tenant-isolation review
 
-Date: 2026-12-23
+Review date: 2026-12-26
 
-## Review scope
+## Status
 
-Static review of API routes that accept workspace or resource identifiers for contacts, conversations, WABAs, phone numbers, Meta ad accounts/campaigns, segments, and commerce orders. The review traced authenticated workspace resolution, tenant predicates on database reads/writes, and live Meta asset ownership checks. Super Admin and verified webhook paths were considered separately because they intentionally cross tenant boundaries.
+**In progress; not release evidence.** This was a source review of high-risk routes and query patterns. It did not execute adversarial requests against every API, database, tenant role, or provider account. Do not mark the P0 tenant-isolation gate complete from this review alone.
 
-## Fixes made
+## Findings fixed in this change
 
-- Meta audience sync now resolves saved segments with `segmentWhere(organizationId, segmentId)` and applies the saved segment’s actual filters. It no longer performs an unscoped segment lookup and then uploads every contact in the current workspace.
-- WABA cleanup now requires an explicit active workspace scope even when a user session exists. The prior conditional omitted `organizationId` from the WABA lookup when no workspace was resolved, allowing a signed-in user without an active membership to address an arbitrary WABA ID.
-- Inbox ad-referral lookup now includes the active `organizationId` predicate.
-- Commerce payment-link and order-notification paths now require the linked conversation to belong to the same organization as the scoped order before using its contact or phone number.
+1. Campaign mutations checked a campaign's organization before writing, but then wrote by campaign ID alone. Campaign edits, approval submission, launch, status changes, and deletes now include `organizationId` in their mutation predicates. Stale state returns `409`.
+2. Meta account and access diagnostics accepted any platform-admin role for caller-supplied tenant IDs. Cross-workspace inspection is now limited to `SUPER_ADMIN`.
+3. Meta profile, asset audit, and business-verification views treated every non-customer platform role as globally scoped. Only `SUPER_ADMIN` now gets the unfiltered Meta asset view; other viewers are restricted to the workspace's selected portfolio. Profile mutation also requires `SUPER_ADMIN`.
+4. WhatsApp account and phone cleanup could reach a global ID lookup when the request had no active tenant membership, and accepted a requested workspace for any platform admin. Cleanup now requires a Manager+ tenant membership or an explicit workspace selected by `SUPER_ADMIN`; read and delete predicates retain that workspace scope.
+5. The ZK-branded master workflow endpoint accepted a caller-selected tenant and any platform-admin role. It now requires `SUPER_ADMIN`, uses the selected workspace only, and refuses to deploy outside the ZK master workspace.
+6. Session loading accepted still-valid session rows for users whose account had since been suspended or deactivated. Session resolution now rejects any user whose status is not `ACTIVE`, so route handlers cannot keep using a stale authenticated session after account suspension.
 
-## Controls confirmed in the reviewed paths
+## Areas reviewed
 
-- Contacts, saved segments, broadcasts, quick replies, workflows, and local campaign records are queried with the active `organizationId`.
-- Broadcast IDs are resolved with both broadcast ID and organization ID before recipient/report access.
-- Inbox conversation IDs are resolved with both conversation ID and organization ID. Phone numbers and templates used for sends are checked against that workspace.
-- Meta ad accounts are filtered through the workspace’s explicit account assignment or owned Business Portfolio. Campaign, ad-set, Page, and lead-form IDs are checked against that account or Page before supported operations.
-- Custom Audience uploads resolve contacts inside the active workspace; selected contact IDs are tenant-filtered, saved segments are tenant-resolved, and a Lookalike seed must belong to the selected assigned ad account.
-- WABA/phone onboarding validates that the phone belongs to the selected WABA and rejects an asset already linked to another workspace.
-- Public and webhook routes use scoped tokens or provider identity to resolve tenant ownership; they do not accept a caller-selected organization as authority.
+- Campaign reports and mutations: campaign ownership is checked before reading recipients; mutations now also scope the write by organization.
+- Contacts, inbox conversations/messages, workflow retry, and lead document routes: identifier lookups reviewed for organization or parent-resource scoping.
+- Meta OAuth callback and Embedded Signup: OAuth state carries the target organization; WABA and phone ownership are checked before saving tenant connections.
+- Store integration webhooks and WhatsApp webhooks: integration signatures or Meta webhook signatures are checked before processing; persisted events are attributed to the integration/WABA organization.
+- Partner campaigns/team/reports: client and account operations use partner client/account scopes.
+- Super Admin onboarding asset controls: cross-tenant operations are behind explicit Super Admin checks.
 
-## Remaining verification
+## Still required before release
 
-This is a source review, not a penetration test. Cross-tenant negative cases still need automated regression coverage and runtime checks using two disposable workspaces, including owner, agency, and client roles. In particular, verify direct API attempts using another workspace’s conversation, contact, WABA, phone, broadcast, ad account, campaign, and saved segment IDs. Confirm signed webhook tenant resolution and super-admin override auditing in a deployed-like environment.
+- Review all API route handlers, including less-used exports, billing, public links, developer keys, ads, catalog, pages, flows, and admin tools, against a complete endpoint inventory.
+- Run cross-tenant negative tests for each resource family using two ordinary tenants, an agency with two clients, a client role, and each platform-admin role. Verify reads, writes, deletes, exports, and webhook callbacks.
+- Check races where Super Admin asset moves overlap with tenant writes and verify database constraints or transactions prevent mixed ownership.
+- Preserve the test results with release artifacts. TypeScript compilation does not demonstrate tenant isolation.

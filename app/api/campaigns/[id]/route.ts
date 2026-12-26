@@ -142,8 +142,8 @@ export async function PATCH(request: Request, { params }: { params: Promise<{ id
     }
     const totalCount = await prisma.contact.count({ where: audienceWhere })
 
-    const updated = await prisma.campaign.update({
-      where: { id },
+    const updated = await prisma.campaign.updateMany({
+      where: { id, organizationId, status: campaign.status },
       data: {
         ...(input.name ? { name: input.name } : {}),
         phoneNumberId: newPhoneId,
@@ -154,13 +154,15 @@ export async function PATCH(request: Request, { params }: { params: Promise<{ id
         ...(input.scheduledAt !== undefined ? { scheduledAt: input.scheduledAt ? new Date(input.scheduledAt) : null } : {}),
         totalCount,
       },
-      include: {
-        phoneNumber: { select: { displayName: true, phoneNumber: true } },
-        template: { select: { name: true, language: true, status: true, content: true } },
-      },
     })
 
-    return NextResponse.json({ ok: true, campaign: updated, message: "Campaign updated successfully." })
+    if (updated.count !== 1) return NextResponse.json({ error: "Campaign changed while you were editing it. Refresh and try again." }, { status: 409 })
+    const saved = await prisma.campaign.findFirst({ where: { id, organizationId }, include: {
+      phoneNumber: { select: { displayName: true, phoneNumber: true } },
+      template: { select: { name: true, language: true, status: true, content: true } },
+    } })
+
+    return NextResponse.json({ ok: true, campaign: saved, message: "Campaign updated successfully." })
   } catch (err: any) {
     return NextResponse.json({ error: err.message || "Could not update campaign." }, { status: 400 })
   }
@@ -181,7 +183,8 @@ export async function DELETE(request: Request, { params }: { params: Promise<{ i
       return NextResponse.json({ error: "Cannot delete an actively running campaign. Please pause or cancel it first." }, { status: 400 })
     }
 
-    await prisma.campaign.delete({ where: { id } })
+    const deleted = await prisma.campaign.deleteMany({ where: { id, organizationId, status: { notIn: ["RUNNING", "STARTING"] } } })
+    if (deleted.count !== 1) return NextResponse.json({ error: "Campaign changed while you were deleting it. Refresh and try again." }, { status: 409 })
     return NextResponse.json({ ok: true, message: `Campaign "${campaign.name}" was deleted.` })
   } catch (err: any) {
     return NextResponse.json({ error: err.message || "Could not delete campaign." }, { status: 400 })

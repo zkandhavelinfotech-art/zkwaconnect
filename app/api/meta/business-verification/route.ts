@@ -67,7 +67,7 @@ export async function GET(request: NextRequest) {
     }
 
     // Client workspaces can inspect only the Business Portfolio linked to that workspace.
-    if (session.user.adminRole === "NONE") {
+    if (session.user.adminRole !== "SUPER_ADMIN") {
       const selectedBusinessId = await workspaceBusinessId(organizationId)
       businesses = selectedBusinessId ? businesses.filter(business => business.id === selectedBusinessId) : []
       if (selectedBusinessId && businesses.length === 0) {
