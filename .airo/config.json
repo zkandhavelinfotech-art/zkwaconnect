@@ -1,5 +1,5 @@
 {
-  "buildCommand": "node scripts/clean-next-build.mjs && npx prisma generate && npx next build",
+  "buildCommand": "node scripts/clean-next-build.mjs && node scripts/generate-prisma-client.mjs && npx next build && node scripts/verify-next-build.mjs",
   "serveCommand": "node server.js",
   "startCommand": "node server.js",
   "cleanAppDirBeforeExtract": false

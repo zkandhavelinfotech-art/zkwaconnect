@@ -1,7 +1,7 @@
 // Production server: `npm start` (local, Railway, cPanel, and GoDaddy PaaS / Phusion Passenger hosting)
 const fs = require("node:fs")
 const path = require("node:path")
-const { spawn, execSync } = require("node:child_process")
+const { spawn, execFileSync } = require("node:child_process")
 const { createServer } = require("node:http")
 const { loadEnvConfig } = require("@next/env")
 const dotenv = require("dotenv")
@@ -114,19 +114,37 @@ async function startAppBootstrap() {
       console.log("⚙️  [ZKWAConnect] Generating Prisma Client...")
       buildLogs.push("⚙️ Generating Prisma Client...")
       try {
-        execSync("npx prisma generate", { stdio: "inherit", cwd: __dirname })
+        execFileSync(process.execPath, [path.join(__dirname, "scripts", "generate-prisma-client.mjs")], { stdio: "inherit", cwd: __dirname, env: process.env })
         buildLogs.push("✅ Prisma Client ready")
       } catch (e) {
         console.warn("Notice: Prisma generate skipped:", e?.message || e)
       }
     }
 
-    // Step B: Check for production Next.js build (.next/BUILD_ID)
-    const buildIdFile = path.join(__dirname, ".next", "BUILD_ID")
-    if (!fs.existsSync(buildIdFile)) {
+    // A BUILD_ID alone does not prove the deployed artifact is usable. PaaS
+    // preview archives can retain it while omitting manifests read by Next.
+    const { inspectNextBuild } = await import("./scripts/verify-next-build.mjs")
+    let buildHealth = inspectNextBuild(__dirname)
+    if (!buildHealth.ok) {
       appState = "building"
+      const problem = `Incomplete Next.js production artifact. Missing: ${buildHealth.missing.join(", ") || "none"}; invalid: ${buildHealth.invalid.join(", ") || "none"}.`
+      console.warn(`[ZKWAConnect] ${problem} Rebuilding before serving traffic.`)
+      buildLogs.push(`${problem} Rebuilding cleanly...`)
+      const cleanScript = path.join(__dirname, "scripts", "clean-next-build.mjs")
+      if (fs.existsSync(cleanScript)) {
+        execFileSync(process.execPath, [cleanScript], { cwd: __dirname, stdio: "inherit" })
+      } else {
+        fs.rmSync(path.join(__dirname, ".next"), { recursive: true, force: true })
+      }
       console.log("⚠️ [ZKWAConnect] No pre-compiled build found. Running 'next build'...")
       buildLogs.push("⚠️ Compiling production Next.js bundle on server...")
+
+      console.log("[ZKWAConnect] Regenerating Prisma Client for the active database provider before rebuilding.")
+      execFileSync(process.execPath, [path.join(__dirname, "scripts", "generate-prisma-client.mjs")], {
+        cwd: __dirname,
+        stdio: "inherit",
+        env: process.env,
+      })
 
       await new Promise((resolve, reject) => {
         const buildProc = spawn("npx", ["next", "build"], {
@@ -151,6 +169,11 @@ async function startAppBootstrap() {
 
         buildProc.on("close", code => {
           if (code === 0) {
+            buildHealth = inspectNextBuild(__dirname)
+            if (!buildHealth.ok) {
+              reject(new Error(`next build exited successfully but production output is incomplete. Missing: ${buildHealth.missing.join(", ") || "none"}; invalid: ${buildHealth.invalid.join(", ") || "none"}.`))
+              return
+            }
             console.log("✅ [ZKWAConnect] Production build finished successfully!")
             resolve(true)
           } else {

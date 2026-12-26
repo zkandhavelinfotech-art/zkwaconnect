@@ -51,6 +51,10 @@ try {
     cwd: rootDir,
     env: { ...process.env, DATABASE_URL: packageDatabaseUrl, PRISMA_BUILD_MOCK: "1", NODE_ENV: "production", NODE_OPTIONS: "--max-old-space-size=4096" },
   })
+  execSync("node scripts/verify-next-build.mjs", {
+    stdio: "inherit", cwd: rootDir,
+    env: { ...process.env, DATABASE_URL: packageDatabaseUrl },
+  })
   console.log("✅ MySQL production Next.js build completed!")
 } catch (buildErr) {
   console.error("❌ MySQL production build failed:", buildErr?.message || buildErr)
@@ -120,6 +124,15 @@ const stagingNextDir = path.join(stagingDir, ".next")
 if (fs.existsSync(path.join(localNextDir, "BUILD_ID"))) {
   console.log("Including compiled .next production build in release package...")
   copyDirRecursive(localNextDir, stagingNextDir, ["cache"])
+  try {
+    execSync("node scripts/verify-next-build.mjs", {
+      stdio: "inherit", cwd: stagingDir,
+      env: { ...process.env, DATABASE_URL: packageDatabaseUrl },
+    })
+  } catch {
+    console.error("Release staging is missing required Next.js production manifests.")
+    process.exit(1)
+  }
 } else {
   console.log("Notice: Local .next/BUILD_ID not found. Release bundle will self-build via server.js on startup.")
 }
