@@ -15,6 +15,7 @@ Review date: 2026-12-26
 5. The ZK-branded master workflow endpoint accepted a caller-selected tenant and any platform-admin role. It now requires `SUPER_ADMIN`, uses the selected workspace only, and refuses to deploy outside the ZK master workspace.
 6. Session loading accepted still-valid session rows for users whose account had since been suspended or deactivated. Session resolution now rejects any user whose status is not `ACTIVE`, so route handlers cannot keep using a stale authenticated session after account suspension.
 7. WhatsApp COD prepayment callbacks and store automation loaded orders by global ID after resolving a tenant-scoped trigger. Those order and contact reads now also include the owning organization in the query.
+8. Page draft edits, publishing, attributed click updates, and deletion now keep the workspace predicate in the write/read query after ownership checks.
 
 ## Areas reviewed
 

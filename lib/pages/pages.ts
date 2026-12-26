@@ -96,7 +96,7 @@ export async function publishPage(organizationId: string, id: string) {
   const page = await prisma.sitePage.findFirst({ where: { id, organizationId } })
   if (!page) throw Object.assign(new Error("Page not found."), { status: 404 })
   if (!page.whatsappNumber) throw new Error("Add the WhatsApp number customers should chat with (Page settings), then publish.")
-  return prisma.sitePage.update({ where: { id }, data: { status: "PUBLISHED", publishedSections: page.sections as Prisma.InputJsonValue, publishedTheme: page.theme as Prisma.InputJsonValue, publishedAt: new Date() } })
+  return prisma.sitePage.update({ where: { id, organizationId }, data: { status: "PUBLISHED", publishedSections: page.sections as Prisma.InputJsonValue, publishedTheme: page.theme as Prisma.InputJsonValue, publishedAt: new Date() } })
 }
 
 // ── Public side ───────────────────────────────────────────────────────────
@@ -135,8 +135,8 @@ export async function attributePageRef(organizationId: string, contactId: string
   if (!match) return null
   const click = await prisma.pageClick.findFirst({ where: { ref: match[1], organizationId, chattedAt: null } })
   if (!click) return null
-  await prisma.pageClick.update({ where: { id: click.id }, data: { contactId, chattedAt: new Date() } })
-  const page = await prisma.sitePage.findUnique({ where: { id: click.pageId }, select: { slug: true } })
+  await prisma.pageClick.update({ where: { id: click.id, organizationId }, data: { contactId, chattedAt: new Date() } })
+  const page = await prisma.sitePage.findFirst({ where: { id: click.pageId, organizationId }, select: { slug: true } })
   if (page) await tagContact(contactId, `page:${page.slug}`)
   return click
 }

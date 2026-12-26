@@ -44,7 +44,7 @@ export async function PUT(request: Request, { params }: Context) {
     const page = await own(organizationId, id)
     const input = draftSchema.parse(await request.json())
     if (input.slug && input.slug !== page.slug && await prisma.sitePage.findUnique({ where: { slug: input.slug } })) throw new Error("That address is taken — choose another.")
-    const updated = await prisma.sitePage.update({ where: { id }, data: {
+    const updated = await prisma.sitePage.update({ where: { id, organizationId }, data: {
       ...(input.title !== undefined ? { title: input.title } : {}), ...(input.slug ? { slug: input.slug } : {}),
       ...(input.whatsappNumber !== undefined ? { whatsappNumber: input.whatsappNumber.replace(/\D/g, "") || null } : {}),
       ...(input.seoTitle !== undefined ? { seoTitle: input.seoTitle } : {}), ...(input.seoDescription !== undefined ? { seoDescription: input.seoDescription } : {}),
@@ -61,7 +61,7 @@ export async function POST(request: Request, { params }: Context) {
     const { action } = z.object({ action: z.enum(["publish", "unpublish", "duplicate"]) }).parse(await request.json())
     const page = await own(organizationId, id)
     if (action === "publish") { const published = await publishPage(organizationId, id); return NextResponse.json({ ok: true, publishedAt: published.publishedAt, message: "Published — your page is live." }) }
-    if (action === "unpublish") { await prisma.sitePage.update({ where: { id }, data: { status: "DRAFT" } }); return NextResponse.json({ ok: true, message: "Unpublished — the address now shows “page not found”." }) }
+    if (action === "unpublish") { await prisma.sitePage.update({ where: { id, organizationId }, data: { status: "DRAFT" } }); return NextResponse.json({ ok: true, message: "Page unpublished." }) }
     const allowance = await pageAllowance(organizationId)
     if (!allowance.canCreate) throw Object.assign(new Error(`Your plan includes ${allowance.limit} page${allowance.limit === 1 ? "" : "s"}. Upgrade to create more.`), { status: 402 })
     let slug = `${page.slug}-copy`.slice(0, 60)
@@ -77,7 +77,7 @@ export async function DELETE(_request: Request, { params }: Context) {
     const { organizationId } = await requireMember()
     const { id } = await params
     await own(organizationId, id)
-    await prisma.$transaction([prisma.pageClick.deleteMany({ where: { pageId: id } }), prisma.sitePage.delete({ where: { id } })])
+    await prisma.$transaction([prisma.pageClick.deleteMany({ where: { pageId: id, organizationId } }), prisma.sitePage.delete({ where: { id, organizationId } })])
     return NextResponse.json({ ok: true, message: "Page deleted." })
   } catch (error) { return fail(error) }
 }
