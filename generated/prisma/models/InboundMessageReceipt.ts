@@ -219,7 +219,6 @@ export type InboundMessageReceiptOrderByWithRelationInput = {
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
   organization?: Prisma.OrganizationOrderByWithRelationInput
-  _relevance?: Prisma.InboundMessageReceiptOrderByRelevanceInput
 }
 
 export type InboundMessageReceiptWhereUniqueInput = Prisma.AtLeast<{
@@ -350,12 +349,6 @@ export type InboundMessageReceiptListRelationFilter = {
 
 export type InboundMessageReceiptOrderByRelationAggregateInput = {
   _count?: Prisma.SortOrder
-}
-
-export type InboundMessageReceiptOrderByRelevanceInput = {
-  fields: Prisma.InboundMessageReceiptOrderByRelevanceFieldEnum | Prisma.InboundMessageReceiptOrderByRelevanceFieldEnum[]
-  sort: Prisma.SortOrder
-  search: string
 }
 
 export type InboundMessageReceiptOrganizationIdExternalMessageIdCompoundUniqueInput = {
@@ -552,7 +545,29 @@ export type InboundMessageReceiptSelect<ExtArgs extends runtime.Types.Extensions
   organization?: boolean | Prisma.OrganizationDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["inboundMessageReceipt"]>
 
+export type InboundMessageReceiptSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
+  id?: boolean
+  organizationId?: boolean
+  externalMessageId?: boolean
+  status?: boolean
+  error?: boolean
+  processedAt?: boolean
+  createdAt?: boolean
+  updatedAt?: boolean
+  organization?: boolean | Prisma.OrganizationDefaultArgs<ExtArgs>
+}, ExtArgs["result"]["inboundMessageReceipt"]>
 
+export type InboundMessageReceiptSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
+  id?: boolean
+  organizationId?: boolean
+  externalMessageId?: boolean
+  status?: boolean
+  error?: boolean
+  processedAt?: boolean
+  createdAt?: boolean
+  updatedAt?: boolean
+  organization?: boolean | Prisma.OrganizationDefaultArgs<ExtArgs>
+}, ExtArgs["result"]["inboundMessageReceipt"]>
 
 export type InboundMessageReceiptSelectScalar = {
   id?: boolean
@@ -567,6 +582,12 @@ export type InboundMessageReceiptSelectScalar = {
 
 export type InboundMessageReceiptOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "organizationId" | "externalMessageId" | "status" | "error" | "processedAt" | "createdAt" | "updatedAt", ExtArgs["result"]["inboundMessageReceipt"]>
 export type InboundMessageReceiptInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  organization?: boolean | Prisma.OrganizationDefaultArgs<ExtArgs>
+}
+export type InboundMessageReceiptIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  organization?: boolean | Prisma.OrganizationDefaultArgs<ExtArgs>
+}
+export type InboundMessageReceiptIncludeUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   organization?: boolean | Prisma.OrganizationDefaultArgs<ExtArgs>
 }
 
@@ -702,6 +723,30 @@ export interface InboundMessageReceiptDelegate<ExtArgs extends runtime.Types.Ext
   createMany<T extends InboundMessageReceiptCreateManyArgs>(args?: Prisma.SelectSubset<T, InboundMessageReceiptCreateManyArgs<ExtArgs>>): Prisma.PrismaPromise<Prisma.BatchPayload>
 
   /**
+   * Create many InboundMessageReceipts and returns the data saved in the database.
+   * @param {InboundMessageReceiptCreateManyAndReturnArgs} args - Arguments to create many InboundMessageReceipts.
+   * @example
+   * // Create many InboundMessageReceipts
+   * const inboundMessageReceipt = await prisma.inboundMessageReceipt.createManyAndReturn({
+   *   data: [
+   *     // ... provide data here
+   *   ]
+   * })
+   * 
+   * // Create many InboundMessageReceipts and only return the `id`
+   * const inboundMessageReceiptWithIdOnly = await prisma.inboundMessageReceipt.createManyAndReturn({
+   *   select: { id: true },
+   *   data: [
+   *     // ... provide data here
+   *   ]
+   * })
+   * Note, that providing `undefined` is treated as the value not being there.
+   * Read more here: https://pris.ly/d/null-undefined
+   * 
+   */
+  createManyAndReturn<T extends InboundMessageReceiptCreateManyAndReturnArgs>(args?: Prisma.SelectSubset<T, InboundMessageReceiptCreateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$InboundMessageReceiptPayload<ExtArgs>, T, "createManyAndReturn", GlobalOmitOptions>>
+
+  /**
    * Delete a InboundMessageReceipt.
    * @param {InboundMessageReceiptDeleteArgs} args - Arguments to delete one InboundMessageReceipt.
    * @example
@@ -764,6 +809,36 @@ export interface InboundMessageReceiptDelegate<ExtArgs extends runtime.Types.Ext
    * 
    */
   updateMany<T extends InboundMessageReceiptUpdateManyArgs>(args: Prisma.SelectSubset<T, InboundMessageReceiptUpdateManyArgs<ExtArgs>>): Prisma.PrismaPromise<Prisma.BatchPayload>
+
+  /**
+   * Update zero or more InboundMessageReceipts and returns the data updated in the database.
+   * @param {InboundMessageReceiptUpdateManyAndReturnArgs} args - Arguments to update many InboundMessageReceipts.
+   * @example
+   * // Update many InboundMessageReceipts
+   * const inboundMessageReceipt = await prisma.inboundMessageReceipt.updateManyAndReturn({
+   *   where: {
+   *     // ... provide filter here
+   *   },
+   *   data: [
+   *     // ... provide data here
+   *   ]
+   * })
+   * 
+   * // Update zero or more InboundMessageReceipts and only return the `id`
+   * const inboundMessageReceiptWithIdOnly = await prisma.inboundMessageReceipt.updateManyAndReturn({
+   *   select: { id: true },
+   *   where: {
+   *     // ... provide filter here
+   *   },
+   *   data: [
+   *     // ... provide data here
+   *   ]
+   * })
+   * Note, that providing `undefined` is treated as the value not being there.
+   * Read more here: https://pris.ly/d/null-undefined
+   * 
+   */
+  updateManyAndReturn<T extends InboundMessageReceiptUpdateManyAndReturnArgs>(args: Prisma.SelectSubset<T, InboundMessageReceiptUpdateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$InboundMessageReceiptPayload<ExtArgs>, T, "updateManyAndReturn", GlobalOmitOptions>>
 
   /**
    * Create or update one InboundMessageReceipt.
@@ -1200,6 +1275,29 @@ export type InboundMessageReceiptCreateManyArgs<ExtArgs extends runtime.Types.Ex
 }
 
 /**
+ * InboundMessageReceipt createManyAndReturn
+ */
+export type InboundMessageReceiptCreateManyAndReturnArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the InboundMessageReceipt
+   */
+  select?: Prisma.InboundMessageReceiptSelectCreateManyAndReturn<ExtArgs> | null
+  /**
+   * Omit specific fields from the InboundMessageReceipt
+   */
+  omit?: Prisma.InboundMessageReceiptOmit<ExtArgs> | null
+  /**
+   * The data used to create many InboundMessageReceipts.
+   */
+  data: Prisma.InboundMessageReceiptCreateManyInput | Prisma.InboundMessageReceiptCreateManyInput[]
+  skipDuplicates?: boolean
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.InboundMessageReceiptIncludeCreateManyAndReturn<ExtArgs> | null
+}
+
+/**
  * InboundMessageReceipt update
  */
 export type InboundMessageReceiptUpdateArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -1241,6 +1339,36 @@ export type InboundMessageReceiptUpdateManyArgs<ExtArgs extends runtime.Types.Ex
    * Limit how many InboundMessageReceipts to update.
    */
   limit?: number
+}
+
+/**
+ * InboundMessageReceipt updateManyAndReturn
+ */
+export type InboundMessageReceiptUpdateManyAndReturnArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the InboundMessageReceipt
+   */
+  select?: Prisma.InboundMessageReceiptSelectUpdateManyAndReturn<ExtArgs> | null
+  /**
+   * Omit specific fields from the InboundMessageReceipt
+   */
+  omit?: Prisma.InboundMessageReceiptOmit<ExtArgs> | null
+  /**
+   * The data used to update InboundMessageReceipts.
+   */
+  data: Prisma.XOR<Prisma.InboundMessageReceiptUpdateManyMutationInput, Prisma.InboundMessageReceiptUncheckedUpdateManyInput>
+  /**
+   * Filter which InboundMessageReceipts to update
+   */
+  where?: Prisma.InboundMessageReceiptWhereInput
+  /**
+   * Limit how many InboundMessageReceipts to update.
+   */
+  limit?: number
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.InboundMessageReceiptIncludeUpdateManyAndReturn<ExtArgs> | null
 }
 
 /**

@@ -18,10 +18,12 @@ export const dynamic = "force-dynamic"
 
 const runFile = promisify(execFile)
 const setupInput = z.object({
+  action: z.enum(["install", "syncSchema"]).default("install"),
   installationKey: z.string().max(512).optional(),
   name: z.string().trim().max(120).optional(),
   email: z.string().trim().max(191).optional(),
   password: z.string().max(200).optional(),
+  backupConfirmed: z.boolean().optional(),
   database: z.object({ host: z.string().trim().min(1).max(253), port: z.number().int().min(1).max(65535), database: z.string().trim().min(1).max(191), user: z.string().trim().min(1).max(191), password: z.string().max(512) }).optional(),
 })
 const ownerInput = z.object({
@@ -50,15 +52,15 @@ function hasValidMySqlDatabaseUrl() {
   }
 }
 
-async function ensureMySqlSchema() {
-  const databaseUrl = (process.env.DATABASE_URL || "").trim()
-  if (!databaseUrl.toLowerCase().startsWith("mysql://")) {
+async function ensureMySqlSchema(databaseUrl: string) {
+  const target = databaseUrl.trim()
+  if (!target.toLowerCase().startsWith("mysql://")) {
     throw new Error("The installer requires a MySQL/MariaDB DATABASE_URL on this production server.")
   }
   const script = path.join(process.cwd(), "scripts", "migrate-mysql.mjs")
   await runFile(process.execPath, [script], {
     cwd: process.cwd(),
-    env: process.env,
+    env: { ...process.env, DATABASE_URL: target },
     timeout: 120_000,
     maxBuffer: 1024 * 1024,
   })
@@ -159,15 +161,24 @@ export async function POST(request: NextRequest) {
       const failure = mysqlConnectionFailure(error)
       return NextResponse.json({ error: failure.message, databaseStatus: failure.status }, { status: 503 })
     }
-    const owner = ownerInput.safeParse({
+    if (input.action === "syncSchema" && !input.backupConfirmed) {
+      return NextResponse.json({ error: "Confirm that you have a current, restorable MySQL backup before syncing the current release schema." }, { status: 400 })
+    }
+    const owner = input.action === "install" ? ownerInput.safeParse({
       name: input.name || process.env.OWNER_NAME || process.env.SUPER_ADMIN_NAME || "",
       email: input.email || process.env.SUPER_ADMIN_EMAIL || "",
       // Prefer a password typed in the form; otherwise consume the protected
       // server environment value without returning it to the browser.
       password: normalizedInputPassword || configuredPassword,
-    })
-    if (!owner.success) return NextResponse.json({ error: owner.error.issues[0]?.message || "Enter valid owner details and a password of at least 12 characters." }, { status: 400 })
-
+    }) : null
+    if (owner && !owner.success) return NextResponse.json({ error: owner.error.issues[0]?.message || "Enter valid owner details and a password of at least 12 characters." }, { status: 400 })
+    // Apply the current checked-in MySQL Prisma schema on every authorized setup
+    // action, not only when the first user-table query fails. This also repairs
+    // an installation whose older schema happens to answer that query.
+    await ensureMySqlSchema(databaseUrl.toString())
+    if (input.action === "syncSchema") {
+      return NextResponse.json({ ok: true, schemaUpdated: true, message: "MySQL schema synchronized to the current release." }, { headers: { "Cache-Control": "no-store" } })
+    }
     const setupPrisma = new PrismaClient({
       adapter: new PrismaMariaDb({
         host: database.host === "localhost" ? "127.0.0.1" : database.host,
@@ -182,13 +193,8 @@ export async function POST(request: NextRequest) {
       }),
     })
     try {
-      try {
-        if (await setupPrisma.user.count({ where: { adminRole: "SUPER_ADMIN" } })) return NextResponse.json({ error: "Initial setup is already complete. Use the administrator login." }, { status: 409 })
-      } catch {
-        await runFile(process.execPath, [path.join(process.cwd(), "scripts", "migrate-mysql.mjs")], { cwd: process.cwd(), env: { ...process.env, DATABASE_URL: databaseUrl.toString() }, timeout: 120_000, maxBuffer: 1024 * 1024 })
-      }
       if (await setupPrisma.user.count({ where: { adminRole: "SUPER_ADMIN" } })) return NextResponse.json({ error: "Initial setup is already complete. Use the administrator login." }, { status: 409 })
-      await createInitialPlatform(setupPrisma, owner.data)
+      await createInitialPlatform(setupPrisma, owner!.data)
       return NextResponse.json({ ok: true, next: "/admin/login" })
     } finally { await setupPrisma.$disconnect() }
   } catch (error) {

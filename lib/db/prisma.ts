@@ -158,7 +158,7 @@ function makeClient(): PrismaClient {
   // from background workers instead of reporting the actual configuration.
   if (process.env.NODE_ENV === "development") {
     const reason = adapterInitializationError instanceof Error ? ` ${adapterInitializationError.message}` : ""
-    throw new Error(`Prisma could not initialize a real development database adapter. Check that the selected .env.local provider matches the generated Prisma client, then run the matching db:generate command.${reason}`)
+    throw new Error(`Prisma could not initialize a real development database adapter. Check that the selected local env file provider matches the generated Prisma client, then run the matching db:generate command.${reason}`)
   }
 
   // Safe mock fallback for Next.js build-time static page collection or when DB is not configured

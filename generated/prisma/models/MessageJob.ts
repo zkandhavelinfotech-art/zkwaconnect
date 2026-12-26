@@ -370,7 +370,6 @@ export type MessageJobOrderByWithRelationInput = {
   organization?: Prisma.OrganizationOrderByWithRelationInput
   conversation?: Prisma.ConversationOrderByWithRelationInput
   phoneNumber?: Prisma.PhoneNumberOrderByWithRelationInput
-  _relevance?: Prisma.MessageJobOrderByRelevanceInput
 }
 
 export type MessageJobWhereUniqueInput = Prisma.AtLeast<{
@@ -632,12 +631,6 @@ export type MessageJobListRelationFilter = {
 
 export type MessageJobOrderByRelationAggregateInput = {
   _count?: Prisma.SortOrder
-}
-
-export type MessageJobOrderByRelevanceInput = {
-  fields: Prisma.MessageJobOrderByRelevanceFieldEnum | Prisma.MessageJobOrderByRelevanceFieldEnum[]
-  sort: Prisma.SortOrder
-  search: string
 }
 
 export type MessageJobCountOrderByAggregateInput = {
@@ -1392,7 +1385,59 @@ export type MessageJobSelect<ExtArgs extends runtime.Types.Extensions.InternalAr
   phoneNumber?: boolean | Prisma.PhoneNumberDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["messageJob"]>
 
+export type MessageJobSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
+  id?: boolean
+  organizationId?: boolean
+  conversationId?: boolean
+  phoneNumberId?: boolean
+  idempotencyKey?: boolean
+  dedupeKey?: boolean
+  payload?: boolean
+  summary?: boolean
+  metadata?: boolean
+  mediaUrl?: boolean
+  status?: boolean
+  attempts?: boolean
+  maxAttempts?: boolean
+  scheduledAt?: boolean
+  nextAttemptAt?: boolean
+  lockedAt?: boolean
+  externalMessageId?: boolean
+  lastError?: boolean
+  sentAt?: boolean
+  createdAt?: boolean
+  updatedAt?: boolean
+  organization?: boolean | Prisma.OrganizationDefaultArgs<ExtArgs>
+  conversation?: boolean | Prisma.ConversationDefaultArgs<ExtArgs>
+  phoneNumber?: boolean | Prisma.PhoneNumberDefaultArgs<ExtArgs>
+}, ExtArgs["result"]["messageJob"]>
 
+export type MessageJobSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
+  id?: boolean
+  organizationId?: boolean
+  conversationId?: boolean
+  phoneNumberId?: boolean
+  idempotencyKey?: boolean
+  dedupeKey?: boolean
+  payload?: boolean
+  summary?: boolean
+  metadata?: boolean
+  mediaUrl?: boolean
+  status?: boolean
+  attempts?: boolean
+  maxAttempts?: boolean
+  scheduledAt?: boolean
+  nextAttemptAt?: boolean
+  lockedAt?: boolean
+  externalMessageId?: boolean
+  lastError?: boolean
+  sentAt?: boolean
+  createdAt?: boolean
+  updatedAt?: boolean
+  organization?: boolean | Prisma.OrganizationDefaultArgs<ExtArgs>
+  conversation?: boolean | Prisma.ConversationDefaultArgs<ExtArgs>
+  phoneNumber?: boolean | Prisma.PhoneNumberDefaultArgs<ExtArgs>
+}, ExtArgs["result"]["messageJob"]>
 
 export type MessageJobSelectScalar = {
   id?: boolean
@@ -1420,6 +1465,16 @@ export type MessageJobSelectScalar = {
 
 export type MessageJobOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "organizationId" | "conversationId" | "phoneNumberId" | "idempotencyKey" | "dedupeKey" | "payload" | "summary" | "metadata" | "mediaUrl" | "status" | "attempts" | "maxAttempts" | "scheduledAt" | "nextAttemptAt" | "lockedAt" | "externalMessageId" | "lastError" | "sentAt" | "createdAt" | "updatedAt", ExtArgs["result"]["messageJob"]>
 export type MessageJobInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  organization?: boolean | Prisma.OrganizationDefaultArgs<ExtArgs>
+  conversation?: boolean | Prisma.ConversationDefaultArgs<ExtArgs>
+  phoneNumber?: boolean | Prisma.PhoneNumberDefaultArgs<ExtArgs>
+}
+export type MessageJobIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  organization?: boolean | Prisma.OrganizationDefaultArgs<ExtArgs>
+  conversation?: boolean | Prisma.ConversationDefaultArgs<ExtArgs>
+  phoneNumber?: boolean | Prisma.PhoneNumberDefaultArgs<ExtArgs>
+}
+export type MessageJobIncludeUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   organization?: boolean | Prisma.OrganizationDefaultArgs<ExtArgs>
   conversation?: boolean | Prisma.ConversationDefaultArgs<ExtArgs>
   phoneNumber?: boolean | Prisma.PhoneNumberDefaultArgs<ExtArgs>
@@ -1572,6 +1627,30 @@ export interface MessageJobDelegate<ExtArgs extends runtime.Types.Extensions.Int
   createMany<T extends MessageJobCreateManyArgs>(args?: Prisma.SelectSubset<T, MessageJobCreateManyArgs<ExtArgs>>): Prisma.PrismaPromise<Prisma.BatchPayload>
 
   /**
+   * Create many MessageJobs and returns the data saved in the database.
+   * @param {MessageJobCreateManyAndReturnArgs} args - Arguments to create many MessageJobs.
+   * @example
+   * // Create many MessageJobs
+   * const messageJob = await prisma.messageJob.createManyAndReturn({
+   *   data: [
+   *     // ... provide data here
+   *   ]
+   * })
+   * 
+   * // Create many MessageJobs and only return the `id`
+   * const messageJobWithIdOnly = await prisma.messageJob.createManyAndReturn({
+   *   select: { id: true },
+   *   data: [
+   *     // ... provide data here
+   *   ]
+   * })
+   * Note, that providing `undefined` is treated as the value not being there.
+   * Read more here: https://pris.ly/d/null-undefined
+   * 
+   */
+  createManyAndReturn<T extends MessageJobCreateManyAndReturnArgs>(args?: Prisma.SelectSubset<T, MessageJobCreateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$MessageJobPayload<ExtArgs>, T, "createManyAndReturn", GlobalOmitOptions>>
+
+  /**
    * Delete a MessageJob.
    * @param {MessageJobDeleteArgs} args - Arguments to delete one MessageJob.
    * @example
@@ -1634,6 +1713,36 @@ export interface MessageJobDelegate<ExtArgs extends runtime.Types.Extensions.Int
    * 
    */
   updateMany<T extends MessageJobUpdateManyArgs>(args: Prisma.SelectSubset<T, MessageJobUpdateManyArgs<ExtArgs>>): Prisma.PrismaPromise<Prisma.BatchPayload>
+
+  /**
+   * Update zero or more MessageJobs and returns the data updated in the database.
+   * @param {MessageJobUpdateManyAndReturnArgs} args - Arguments to update many MessageJobs.
+   * @example
+   * // Update many MessageJobs
+   * const messageJob = await prisma.messageJob.updateManyAndReturn({
+   *   where: {
+   *     // ... provide filter here
+   *   },
+   *   data: [
+   *     // ... provide data here
+   *   ]
+   * })
+   * 
+   * // Update zero or more MessageJobs and only return the `id`
+   * const messageJobWithIdOnly = await prisma.messageJob.updateManyAndReturn({
+   *   select: { id: true },
+   *   where: {
+   *     // ... provide filter here
+   *   },
+   *   data: [
+   *     // ... provide data here
+   *   ]
+   * })
+   * Note, that providing `undefined` is treated as the value not being there.
+   * Read more here: https://pris.ly/d/null-undefined
+   * 
+   */
+  updateManyAndReturn<T extends MessageJobUpdateManyAndReturnArgs>(args: Prisma.SelectSubset<T, MessageJobUpdateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$MessageJobPayload<ExtArgs>, T, "updateManyAndReturn", GlobalOmitOptions>>
 
   /**
    * Create or update one MessageJob.
@@ -2085,6 +2194,29 @@ export type MessageJobCreateManyArgs<ExtArgs extends runtime.Types.Extensions.In
 }
 
 /**
+ * MessageJob createManyAndReturn
+ */
+export type MessageJobCreateManyAndReturnArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the MessageJob
+   */
+  select?: Prisma.MessageJobSelectCreateManyAndReturn<ExtArgs> | null
+  /**
+   * Omit specific fields from the MessageJob
+   */
+  omit?: Prisma.MessageJobOmit<ExtArgs> | null
+  /**
+   * The data used to create many MessageJobs.
+   */
+  data: Prisma.MessageJobCreateManyInput | Prisma.MessageJobCreateManyInput[]
+  skipDuplicates?: boolean
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.MessageJobIncludeCreateManyAndReturn<ExtArgs> | null
+}
+
+/**
  * MessageJob update
  */
 export type MessageJobUpdateArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -2126,6 +2258,36 @@ export type MessageJobUpdateManyArgs<ExtArgs extends runtime.Types.Extensions.In
    * Limit how many MessageJobs to update.
    */
   limit?: number
+}
+
+/**
+ * MessageJob updateManyAndReturn
+ */
+export type MessageJobUpdateManyAndReturnArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the MessageJob
+   */
+  select?: Prisma.MessageJobSelectUpdateManyAndReturn<ExtArgs> | null
+  /**
+   * Omit specific fields from the MessageJob
+   */
+  omit?: Prisma.MessageJobOmit<ExtArgs> | null
+  /**
+   * The data used to update MessageJobs.
+   */
+  data: Prisma.XOR<Prisma.MessageJobUpdateManyMutationInput, Prisma.MessageJobUncheckedUpdateManyInput>
+  /**
+   * Filter which MessageJobs to update
+   */
+  where?: Prisma.MessageJobWhereInput
+  /**
+   * Limit how many MessageJobs to update.
+   */
+  limit?: number
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.MessageJobIncludeUpdateManyAndReturn<ExtArgs> | null
 }
 
 /**

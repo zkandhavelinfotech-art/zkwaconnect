@@ -197,7 +197,6 @@ export type SegmentOrderByWithRelationInput = {
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
   organization?: Prisma.OrganizationOrderByWithRelationInput
-  _relevance?: Prisma.SegmentOrderByRelevanceInput
 }
 
 export type SegmentWhereUniqueInput = Prisma.AtLeast<{
@@ -308,12 +307,6 @@ export type SegmentListRelationFilter = {
 
 export type SegmentOrderByRelationAggregateInput = {
   _count?: Prisma.SortOrder
-}
-
-export type SegmentOrderByRelevanceInput = {
-  fields: Prisma.SegmentOrderByRelevanceFieldEnum | Prisma.SegmentOrderByRelevanceFieldEnum[]
-  sort: Prisma.SortOrder
-  search: string
 }
 
 export type SegmentOrganizationIdNameCompoundUniqueInput = {
@@ -486,7 +479,25 @@ export type SegmentSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs 
   organization?: boolean | Prisma.OrganizationDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["segment"]>
 
+export type SegmentSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
+  id?: boolean
+  organizationId?: boolean
+  name?: boolean
+  filters?: boolean
+  createdAt?: boolean
+  updatedAt?: boolean
+  organization?: boolean | Prisma.OrganizationDefaultArgs<ExtArgs>
+}, ExtArgs["result"]["segment"]>
 
+export type SegmentSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
+  id?: boolean
+  organizationId?: boolean
+  name?: boolean
+  filters?: boolean
+  createdAt?: boolean
+  updatedAt?: boolean
+  organization?: boolean | Prisma.OrganizationDefaultArgs<ExtArgs>
+}, ExtArgs["result"]["segment"]>
 
 export type SegmentSelectScalar = {
   id?: boolean
@@ -499,6 +510,12 @@ export type SegmentSelectScalar = {
 
 export type SegmentOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "organizationId" | "name" | "filters" | "createdAt" | "updatedAt", ExtArgs["result"]["segment"]>
 export type SegmentInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  organization?: boolean | Prisma.OrganizationDefaultArgs<ExtArgs>
+}
+export type SegmentIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  organization?: boolean | Prisma.OrganizationDefaultArgs<ExtArgs>
+}
+export type SegmentIncludeUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   organization?: boolean | Prisma.OrganizationDefaultArgs<ExtArgs>
 }
 
@@ -632,6 +649,30 @@ export interface SegmentDelegate<ExtArgs extends runtime.Types.Extensions.Intern
   createMany<T extends SegmentCreateManyArgs>(args?: Prisma.SelectSubset<T, SegmentCreateManyArgs<ExtArgs>>): Prisma.PrismaPromise<Prisma.BatchPayload>
 
   /**
+   * Create many Segments and returns the data saved in the database.
+   * @param {SegmentCreateManyAndReturnArgs} args - Arguments to create many Segments.
+   * @example
+   * // Create many Segments
+   * const segment = await prisma.segment.createManyAndReturn({
+   *   data: [
+   *     // ... provide data here
+   *   ]
+   * })
+   * 
+   * // Create many Segments and only return the `id`
+   * const segmentWithIdOnly = await prisma.segment.createManyAndReturn({
+   *   select: { id: true },
+   *   data: [
+   *     // ... provide data here
+   *   ]
+   * })
+   * Note, that providing `undefined` is treated as the value not being there.
+   * Read more here: https://pris.ly/d/null-undefined
+   * 
+   */
+  createManyAndReturn<T extends SegmentCreateManyAndReturnArgs>(args?: Prisma.SelectSubset<T, SegmentCreateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$SegmentPayload<ExtArgs>, T, "createManyAndReturn", GlobalOmitOptions>>
+
+  /**
    * Delete a Segment.
    * @param {SegmentDeleteArgs} args - Arguments to delete one Segment.
    * @example
@@ -694,6 +735,36 @@ export interface SegmentDelegate<ExtArgs extends runtime.Types.Extensions.Intern
    * 
    */
   updateMany<T extends SegmentUpdateManyArgs>(args: Prisma.SelectSubset<T, SegmentUpdateManyArgs<ExtArgs>>): Prisma.PrismaPromise<Prisma.BatchPayload>
+
+  /**
+   * Update zero or more Segments and returns the data updated in the database.
+   * @param {SegmentUpdateManyAndReturnArgs} args - Arguments to update many Segments.
+   * @example
+   * // Update many Segments
+   * const segment = await prisma.segment.updateManyAndReturn({
+   *   where: {
+   *     // ... provide filter here
+   *   },
+   *   data: [
+   *     // ... provide data here
+   *   ]
+   * })
+   * 
+   * // Update zero or more Segments and only return the `id`
+   * const segmentWithIdOnly = await prisma.segment.updateManyAndReturn({
+   *   select: { id: true },
+   *   where: {
+   *     // ... provide filter here
+   *   },
+   *   data: [
+   *     // ... provide data here
+   *   ]
+   * })
+   * Note, that providing `undefined` is treated as the value not being there.
+   * Read more here: https://pris.ly/d/null-undefined
+   * 
+   */
+  updateManyAndReturn<T extends SegmentUpdateManyAndReturnArgs>(args: Prisma.SelectSubset<T, SegmentUpdateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$SegmentPayload<ExtArgs>, T, "updateManyAndReturn", GlobalOmitOptions>>
 
   /**
    * Create or update one Segment.
@@ -1128,6 +1199,29 @@ export type SegmentCreateManyArgs<ExtArgs extends runtime.Types.Extensions.Inter
 }
 
 /**
+ * Segment createManyAndReturn
+ */
+export type SegmentCreateManyAndReturnArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the Segment
+   */
+  select?: Prisma.SegmentSelectCreateManyAndReturn<ExtArgs> | null
+  /**
+   * Omit specific fields from the Segment
+   */
+  omit?: Prisma.SegmentOmit<ExtArgs> | null
+  /**
+   * The data used to create many Segments.
+   */
+  data: Prisma.SegmentCreateManyInput | Prisma.SegmentCreateManyInput[]
+  skipDuplicates?: boolean
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.SegmentIncludeCreateManyAndReturn<ExtArgs> | null
+}
+
+/**
  * Segment update
  */
 export type SegmentUpdateArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -1169,6 +1263,36 @@ export type SegmentUpdateManyArgs<ExtArgs extends runtime.Types.Extensions.Inter
    * Limit how many Segments to update.
    */
   limit?: number
+}
+
+/**
+ * Segment updateManyAndReturn
+ */
+export type SegmentUpdateManyAndReturnArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the Segment
+   */
+  select?: Prisma.SegmentSelectUpdateManyAndReturn<ExtArgs> | null
+  /**
+   * Omit specific fields from the Segment
+   */
+  omit?: Prisma.SegmentOmit<ExtArgs> | null
+  /**
+   * The data used to update Segments.
+   */
+  data: Prisma.XOR<Prisma.SegmentUpdateManyMutationInput, Prisma.SegmentUncheckedUpdateManyInput>
+  /**
+   * Filter which Segments to update
+   */
+  where?: Prisma.SegmentWhereInput
+  /**
+   * Limit how many Segments to update.
+   */
+  limit?: number
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.SegmentIncludeUpdateManyAndReturn<ExtArgs> | null
 }
 
 /**

@@ -300,7 +300,6 @@ export type InboxSettingsOrderByWithRelationInput = {
   optInMessage?: Prisma.SortOrderInput | Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
   organization?: Prisma.OrganizationOrderByWithRelationInput
-  _relevance?: Prisma.InboxSettingsOrderByRelevanceInput
 }
 
 export type InboxSettingsWhereUniqueInput = Prisma.AtLeast<{
@@ -499,12 +498,6 @@ export type InboxSettingsNullableScalarRelationFilter = {
   isNot?: Prisma.InboxSettingsWhereInput | null
 }
 
-export type InboxSettingsOrderByRelevanceInput = {
-  fields: Prisma.InboxSettingsOrderByRelevanceFieldEnum | Prisma.InboxSettingsOrderByRelevanceFieldEnum[]
-  sort: Prisma.SortOrder
-  search: string
-}
-
 export type InboxSettingsCountOrderByAggregateInput = {
   organizationId?: Prisma.SortOrder
   autoAssign?: Prisma.SortOrder
@@ -696,7 +689,43 @@ export type InboxSettingsSelect<ExtArgs extends runtime.Types.Extensions.Interna
   organization?: boolean | Prisma.OrganizationDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["inboxSettings"]>
 
+export type InboxSettingsSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
+  organizationId?: boolean
+  autoAssign?: boolean
+  agentIds?: boolean
+  lastAssignedUserId?: boolean
+  businessHoursEnabled?: boolean
+  timezone?: boolean
+  hours?: boolean
+  awayMessage?: boolean
+  awayCooldownMinutes?: boolean
+  optOutEnabled?: boolean
+  optOutKeywords?: boolean
+  optOutMessage?: boolean
+  optInKeywords?: boolean
+  optInMessage?: boolean
+  updatedAt?: boolean
+  organization?: boolean | Prisma.OrganizationDefaultArgs<ExtArgs>
+}, ExtArgs["result"]["inboxSettings"]>
 
+export type InboxSettingsSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
+  organizationId?: boolean
+  autoAssign?: boolean
+  agentIds?: boolean
+  lastAssignedUserId?: boolean
+  businessHoursEnabled?: boolean
+  timezone?: boolean
+  hours?: boolean
+  awayMessage?: boolean
+  awayCooldownMinutes?: boolean
+  optOutEnabled?: boolean
+  optOutKeywords?: boolean
+  optOutMessage?: boolean
+  optInKeywords?: boolean
+  optInMessage?: boolean
+  updatedAt?: boolean
+  organization?: boolean | Prisma.OrganizationDefaultArgs<ExtArgs>
+}, ExtArgs["result"]["inboxSettings"]>
 
 export type InboxSettingsSelectScalar = {
   organizationId?: boolean
@@ -718,6 +747,12 @@ export type InboxSettingsSelectScalar = {
 
 export type InboxSettingsOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"organizationId" | "autoAssign" | "agentIds" | "lastAssignedUserId" | "businessHoursEnabled" | "timezone" | "hours" | "awayMessage" | "awayCooldownMinutes" | "optOutEnabled" | "optOutKeywords" | "optOutMessage" | "optInKeywords" | "optInMessage" | "updatedAt", ExtArgs["result"]["inboxSettings"]>
 export type InboxSettingsInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  organization?: boolean | Prisma.OrganizationDefaultArgs<ExtArgs>
+}
+export type InboxSettingsIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  organization?: boolean | Prisma.OrganizationDefaultArgs<ExtArgs>
+}
+export type InboxSettingsIncludeUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   organization?: boolean | Prisma.OrganizationDefaultArgs<ExtArgs>
 }
 
@@ -860,6 +895,30 @@ export interface InboxSettingsDelegate<ExtArgs extends runtime.Types.Extensions.
   createMany<T extends InboxSettingsCreateManyArgs>(args?: Prisma.SelectSubset<T, InboxSettingsCreateManyArgs<ExtArgs>>): Prisma.PrismaPromise<Prisma.BatchPayload>
 
   /**
+   * Create many InboxSettings and returns the data saved in the database.
+   * @param {InboxSettingsCreateManyAndReturnArgs} args - Arguments to create many InboxSettings.
+   * @example
+   * // Create many InboxSettings
+   * const inboxSettings = await prisma.inboxSettings.createManyAndReturn({
+   *   data: [
+   *     // ... provide data here
+   *   ]
+   * })
+   * 
+   * // Create many InboxSettings and only return the `organizationId`
+   * const inboxSettingsWithOrganizationIdOnly = await prisma.inboxSettings.createManyAndReturn({
+   *   select: { organizationId: true },
+   *   data: [
+   *     // ... provide data here
+   *   ]
+   * })
+   * Note, that providing `undefined` is treated as the value not being there.
+   * Read more here: https://pris.ly/d/null-undefined
+   * 
+   */
+  createManyAndReturn<T extends InboxSettingsCreateManyAndReturnArgs>(args?: Prisma.SelectSubset<T, InboxSettingsCreateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$InboxSettingsPayload<ExtArgs>, T, "createManyAndReturn", GlobalOmitOptions>>
+
+  /**
    * Delete a InboxSettings.
    * @param {InboxSettingsDeleteArgs} args - Arguments to delete one InboxSettings.
    * @example
@@ -922,6 +981,36 @@ export interface InboxSettingsDelegate<ExtArgs extends runtime.Types.Extensions.
    * 
    */
   updateMany<T extends InboxSettingsUpdateManyArgs>(args: Prisma.SelectSubset<T, InboxSettingsUpdateManyArgs<ExtArgs>>): Prisma.PrismaPromise<Prisma.BatchPayload>
+
+  /**
+   * Update zero or more InboxSettings and returns the data updated in the database.
+   * @param {InboxSettingsUpdateManyAndReturnArgs} args - Arguments to update many InboxSettings.
+   * @example
+   * // Update many InboxSettings
+   * const inboxSettings = await prisma.inboxSettings.updateManyAndReturn({
+   *   where: {
+   *     // ... provide filter here
+   *   },
+   *   data: [
+   *     // ... provide data here
+   *   ]
+   * })
+   * 
+   * // Update zero or more InboxSettings and only return the `organizationId`
+   * const inboxSettingsWithOrganizationIdOnly = await prisma.inboxSettings.updateManyAndReturn({
+   *   select: { organizationId: true },
+   *   where: {
+   *     // ... provide filter here
+   *   },
+   *   data: [
+   *     // ... provide data here
+   *   ]
+   * })
+   * Note, that providing `undefined` is treated as the value not being there.
+   * Read more here: https://pris.ly/d/null-undefined
+   * 
+   */
+  updateManyAndReturn<T extends InboxSettingsUpdateManyAndReturnArgs>(args: Prisma.SelectSubset<T, InboxSettingsUpdateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$InboxSettingsPayload<ExtArgs>, T, "updateManyAndReturn", GlobalOmitOptions>>
 
   /**
    * Create or update one InboxSettings.
@@ -1365,6 +1454,29 @@ export type InboxSettingsCreateManyArgs<ExtArgs extends runtime.Types.Extensions
 }
 
 /**
+ * InboxSettings createManyAndReturn
+ */
+export type InboxSettingsCreateManyAndReturnArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the InboxSettings
+   */
+  select?: Prisma.InboxSettingsSelectCreateManyAndReturn<ExtArgs> | null
+  /**
+   * Omit specific fields from the InboxSettings
+   */
+  omit?: Prisma.InboxSettingsOmit<ExtArgs> | null
+  /**
+   * The data used to create many InboxSettings.
+   */
+  data: Prisma.InboxSettingsCreateManyInput | Prisma.InboxSettingsCreateManyInput[]
+  skipDuplicates?: boolean
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.InboxSettingsIncludeCreateManyAndReturn<ExtArgs> | null
+}
+
+/**
  * InboxSettings update
  */
 export type InboxSettingsUpdateArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -1406,6 +1518,36 @@ export type InboxSettingsUpdateManyArgs<ExtArgs extends runtime.Types.Extensions
    * Limit how many InboxSettings to update.
    */
   limit?: number
+}
+
+/**
+ * InboxSettings updateManyAndReturn
+ */
+export type InboxSettingsUpdateManyAndReturnArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the InboxSettings
+   */
+  select?: Prisma.InboxSettingsSelectUpdateManyAndReturn<ExtArgs> | null
+  /**
+   * Omit specific fields from the InboxSettings
+   */
+  omit?: Prisma.InboxSettingsOmit<ExtArgs> | null
+  /**
+   * The data used to update InboxSettings.
+   */
+  data: Prisma.XOR<Prisma.InboxSettingsUpdateManyMutationInput, Prisma.InboxSettingsUncheckedUpdateManyInput>
+  /**
+   * Filter which InboxSettings to update
+   */
+  where?: Prisma.InboxSettingsWhereInput
+  /**
+   * Limit how many InboxSettings to update.
+   */
+  limit?: number
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.InboxSettingsIncludeUpdateManyAndReturn<ExtArgs> | null
 }
 
 /**

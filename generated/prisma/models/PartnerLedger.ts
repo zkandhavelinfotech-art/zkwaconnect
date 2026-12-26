@@ -266,7 +266,6 @@ export type PartnerLedgerOrderByWithRelationInput = {
   reference?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   partner?: Prisma.PartnerOrderByWithRelationInput
-  _relevance?: Prisma.PartnerLedgerOrderByRelevanceInput
 }
 
 export type PartnerLedgerWhereUniqueInput = Prisma.AtLeast<{
@@ -408,12 +407,6 @@ export type PartnerLedgerListRelationFilter = {
 
 export type PartnerLedgerOrderByRelationAggregateInput = {
   _count?: Prisma.SortOrder
-}
-
-export type PartnerLedgerOrderByRelevanceInput = {
-  fields: Prisma.PartnerLedgerOrderByRelevanceFieldEnum | Prisma.PartnerLedgerOrderByRelevanceFieldEnum[]
-  sort: Prisma.SortOrder
-  search: string
 }
 
 export type PartnerLedgerCountOrderByAggregateInput = {
@@ -626,7 +619,31 @@ export type PartnerLedgerSelect<ExtArgs extends runtime.Types.Extensions.Interna
   partner?: boolean | Prisma.PartnerDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["partnerLedger"]>
 
+export type PartnerLedgerSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
+  id?: boolean
+  partnerId?: boolean
+  organizationId?: boolean
+  type?: boolean
+  amount?: boolean
+  balanceAfter?: boolean
+  description?: boolean
+  reference?: boolean
+  createdAt?: boolean
+  partner?: boolean | Prisma.PartnerDefaultArgs<ExtArgs>
+}, ExtArgs["result"]["partnerLedger"]>
 
+export type PartnerLedgerSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
+  id?: boolean
+  partnerId?: boolean
+  organizationId?: boolean
+  type?: boolean
+  amount?: boolean
+  balanceAfter?: boolean
+  description?: boolean
+  reference?: boolean
+  createdAt?: boolean
+  partner?: boolean | Prisma.PartnerDefaultArgs<ExtArgs>
+}, ExtArgs["result"]["partnerLedger"]>
 
 export type PartnerLedgerSelectScalar = {
   id?: boolean
@@ -642,6 +659,12 @@ export type PartnerLedgerSelectScalar = {
 
 export type PartnerLedgerOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "partnerId" | "organizationId" | "type" | "amount" | "balanceAfter" | "description" | "reference" | "createdAt", ExtArgs["result"]["partnerLedger"]>
 export type PartnerLedgerInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  partner?: boolean | Prisma.PartnerDefaultArgs<ExtArgs>
+}
+export type PartnerLedgerIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  partner?: boolean | Prisma.PartnerDefaultArgs<ExtArgs>
+}
+export type PartnerLedgerIncludeUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   partner?: boolean | Prisma.PartnerDefaultArgs<ExtArgs>
 }
 
@@ -778,6 +801,30 @@ export interface PartnerLedgerDelegate<ExtArgs extends runtime.Types.Extensions.
   createMany<T extends PartnerLedgerCreateManyArgs>(args?: Prisma.SelectSubset<T, PartnerLedgerCreateManyArgs<ExtArgs>>): Prisma.PrismaPromise<Prisma.BatchPayload>
 
   /**
+   * Create many PartnerLedgers and returns the data saved in the database.
+   * @param {PartnerLedgerCreateManyAndReturnArgs} args - Arguments to create many PartnerLedgers.
+   * @example
+   * // Create many PartnerLedgers
+   * const partnerLedger = await prisma.partnerLedger.createManyAndReturn({
+   *   data: [
+   *     // ... provide data here
+   *   ]
+   * })
+   * 
+   * // Create many PartnerLedgers and only return the `id`
+   * const partnerLedgerWithIdOnly = await prisma.partnerLedger.createManyAndReturn({
+   *   select: { id: true },
+   *   data: [
+   *     // ... provide data here
+   *   ]
+   * })
+   * Note, that providing `undefined` is treated as the value not being there.
+   * Read more here: https://pris.ly/d/null-undefined
+   * 
+   */
+  createManyAndReturn<T extends PartnerLedgerCreateManyAndReturnArgs>(args?: Prisma.SelectSubset<T, PartnerLedgerCreateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$PartnerLedgerPayload<ExtArgs>, T, "createManyAndReturn", GlobalOmitOptions>>
+
+  /**
    * Delete a PartnerLedger.
    * @param {PartnerLedgerDeleteArgs} args - Arguments to delete one PartnerLedger.
    * @example
@@ -840,6 +887,36 @@ export interface PartnerLedgerDelegate<ExtArgs extends runtime.Types.Extensions.
    * 
    */
   updateMany<T extends PartnerLedgerUpdateManyArgs>(args: Prisma.SelectSubset<T, PartnerLedgerUpdateManyArgs<ExtArgs>>): Prisma.PrismaPromise<Prisma.BatchPayload>
+
+  /**
+   * Update zero or more PartnerLedgers and returns the data updated in the database.
+   * @param {PartnerLedgerUpdateManyAndReturnArgs} args - Arguments to update many PartnerLedgers.
+   * @example
+   * // Update many PartnerLedgers
+   * const partnerLedger = await prisma.partnerLedger.updateManyAndReturn({
+   *   where: {
+   *     // ... provide filter here
+   *   },
+   *   data: [
+   *     // ... provide data here
+   *   ]
+   * })
+   * 
+   * // Update zero or more PartnerLedgers and only return the `id`
+   * const partnerLedgerWithIdOnly = await prisma.partnerLedger.updateManyAndReturn({
+   *   select: { id: true },
+   *   where: {
+   *     // ... provide filter here
+   *   },
+   *   data: [
+   *     // ... provide data here
+   *   ]
+   * })
+   * Note, that providing `undefined` is treated as the value not being there.
+   * Read more here: https://pris.ly/d/null-undefined
+   * 
+   */
+  updateManyAndReturn<T extends PartnerLedgerUpdateManyAndReturnArgs>(args: Prisma.SelectSubset<T, PartnerLedgerUpdateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$PartnerLedgerPayload<ExtArgs>, T, "updateManyAndReturn", GlobalOmitOptions>>
 
   /**
    * Create or update one PartnerLedger.
@@ -1277,6 +1354,29 @@ export type PartnerLedgerCreateManyArgs<ExtArgs extends runtime.Types.Extensions
 }
 
 /**
+ * PartnerLedger createManyAndReturn
+ */
+export type PartnerLedgerCreateManyAndReturnArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the PartnerLedger
+   */
+  select?: Prisma.PartnerLedgerSelectCreateManyAndReturn<ExtArgs> | null
+  /**
+   * Omit specific fields from the PartnerLedger
+   */
+  omit?: Prisma.PartnerLedgerOmit<ExtArgs> | null
+  /**
+   * The data used to create many PartnerLedgers.
+   */
+  data: Prisma.PartnerLedgerCreateManyInput | Prisma.PartnerLedgerCreateManyInput[]
+  skipDuplicates?: boolean
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.PartnerLedgerIncludeCreateManyAndReturn<ExtArgs> | null
+}
+
+/**
  * PartnerLedger update
  */
 export type PartnerLedgerUpdateArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -1318,6 +1418,36 @@ export type PartnerLedgerUpdateManyArgs<ExtArgs extends runtime.Types.Extensions
    * Limit how many PartnerLedgers to update.
    */
   limit?: number
+}
+
+/**
+ * PartnerLedger updateManyAndReturn
+ */
+export type PartnerLedgerUpdateManyAndReturnArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the PartnerLedger
+   */
+  select?: Prisma.PartnerLedgerSelectUpdateManyAndReturn<ExtArgs> | null
+  /**
+   * Omit specific fields from the PartnerLedger
+   */
+  omit?: Prisma.PartnerLedgerOmit<ExtArgs> | null
+  /**
+   * The data used to update PartnerLedgers.
+   */
+  data: Prisma.XOR<Prisma.PartnerLedgerUpdateManyMutationInput, Prisma.PartnerLedgerUncheckedUpdateManyInput>
+  /**
+   * Filter which PartnerLedgers to update
+   */
+  where?: Prisma.PartnerLedgerWhereInput
+  /**
+   * Limit how many PartnerLedgers to update.
+   */
+  limit?: number
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.PartnerLedgerIncludeUpdateManyAndReturn<ExtArgs> | null
 }
 
 /**

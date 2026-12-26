@@ -334,7 +334,6 @@ export type CallOrderByWithRelationInput = {
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
   organization?: Prisma.OrganizationOrderByWithRelationInput
-  _relevance?: Prisma.CallOrderByRelevanceInput
 }
 
 export type CallWhereUniqueInput = Prisma.AtLeast<{
@@ -556,12 +555,6 @@ export type CallListRelationFilter = {
 
 export type CallOrderByRelationAggregateInput = {
   _count?: Prisma.SortOrder
-}
-
-export type CallOrderByRelevanceInput = {
-  fields: Prisma.CallOrderByRelevanceFieldEnum | Prisma.CallOrderByRelevanceFieldEnum[]
-  sort: Prisma.SortOrder
-  search: string
 }
 
 export type CallCountOrderByAggregateInput = {
@@ -860,7 +853,47 @@ export type CallSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = r
   organization?: boolean | Prisma.OrganizationDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["call"]>
 
+export type CallSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
+  id?: boolean
+  organizationId?: boolean
+  phoneNumberId?: boolean
+  contactId?: boolean
+  metaCallId?: boolean
+  direction?: boolean
+  status?: boolean
+  offerSdp?: boolean
+  answerSdp?: boolean
+  answeredById?: boolean
+  startedById?: boolean
+  answeredAt?: boolean
+  endedAt?: boolean
+  durationSeconds?: boolean
+  error?: boolean
+  createdAt?: boolean
+  updatedAt?: boolean
+  organization?: boolean | Prisma.OrganizationDefaultArgs<ExtArgs>
+}, ExtArgs["result"]["call"]>
 
+export type CallSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
+  id?: boolean
+  organizationId?: boolean
+  phoneNumberId?: boolean
+  contactId?: boolean
+  metaCallId?: boolean
+  direction?: boolean
+  status?: boolean
+  offerSdp?: boolean
+  answerSdp?: boolean
+  answeredById?: boolean
+  startedById?: boolean
+  answeredAt?: boolean
+  endedAt?: boolean
+  durationSeconds?: boolean
+  error?: boolean
+  createdAt?: boolean
+  updatedAt?: boolean
+  organization?: boolean | Prisma.OrganizationDefaultArgs<ExtArgs>
+}, ExtArgs["result"]["call"]>
 
 export type CallSelectScalar = {
   id?: boolean
@@ -884,6 +917,12 @@ export type CallSelectScalar = {
 
 export type CallOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "organizationId" | "phoneNumberId" | "contactId" | "metaCallId" | "direction" | "status" | "offerSdp" | "answerSdp" | "answeredById" | "startedById" | "answeredAt" | "endedAt" | "durationSeconds" | "error" | "createdAt" | "updatedAt", ExtArgs["result"]["call"]>
 export type CallInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  organization?: boolean | Prisma.OrganizationDefaultArgs<ExtArgs>
+}
+export type CallIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  organization?: boolean | Prisma.OrganizationDefaultArgs<ExtArgs>
+}
+export type CallIncludeUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   organization?: boolean | Prisma.OrganizationDefaultArgs<ExtArgs>
 }
 
@@ -1028,6 +1067,30 @@ export interface CallDelegate<ExtArgs extends runtime.Types.Extensions.InternalA
   createMany<T extends CallCreateManyArgs>(args?: Prisma.SelectSubset<T, CallCreateManyArgs<ExtArgs>>): Prisma.PrismaPromise<Prisma.BatchPayload>
 
   /**
+   * Create many Calls and returns the data saved in the database.
+   * @param {CallCreateManyAndReturnArgs} args - Arguments to create many Calls.
+   * @example
+   * // Create many Calls
+   * const call = await prisma.call.createManyAndReturn({
+   *   data: [
+   *     // ... provide data here
+   *   ]
+   * })
+   * 
+   * // Create many Calls and only return the `id`
+   * const callWithIdOnly = await prisma.call.createManyAndReturn({
+   *   select: { id: true },
+   *   data: [
+   *     // ... provide data here
+   *   ]
+   * })
+   * Note, that providing `undefined` is treated as the value not being there.
+   * Read more here: https://pris.ly/d/null-undefined
+   * 
+   */
+  createManyAndReturn<T extends CallCreateManyAndReturnArgs>(args?: Prisma.SelectSubset<T, CallCreateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$CallPayload<ExtArgs>, T, "createManyAndReturn", GlobalOmitOptions>>
+
+  /**
    * Delete a Call.
    * @param {CallDeleteArgs} args - Arguments to delete one Call.
    * @example
@@ -1090,6 +1153,36 @@ export interface CallDelegate<ExtArgs extends runtime.Types.Extensions.InternalA
    * 
    */
   updateMany<T extends CallUpdateManyArgs>(args: Prisma.SelectSubset<T, CallUpdateManyArgs<ExtArgs>>): Prisma.PrismaPromise<Prisma.BatchPayload>
+
+  /**
+   * Update zero or more Calls and returns the data updated in the database.
+   * @param {CallUpdateManyAndReturnArgs} args - Arguments to update many Calls.
+   * @example
+   * // Update many Calls
+   * const call = await prisma.call.updateManyAndReturn({
+   *   where: {
+   *     // ... provide filter here
+   *   },
+   *   data: [
+   *     // ... provide data here
+   *   ]
+   * })
+   * 
+   * // Update zero or more Calls and only return the `id`
+   * const callWithIdOnly = await prisma.call.updateManyAndReturn({
+   *   select: { id: true },
+   *   where: {
+   *     // ... provide filter here
+   *   },
+   *   data: [
+   *     // ... provide data here
+   *   ]
+   * })
+   * Note, that providing `undefined` is treated as the value not being there.
+   * Read more here: https://pris.ly/d/null-undefined
+   * 
+   */
+  updateManyAndReturn<T extends CallUpdateManyAndReturnArgs>(args: Prisma.SelectSubset<T, CallUpdateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$CallPayload<ExtArgs>, T, "updateManyAndReturn", GlobalOmitOptions>>
 
   /**
    * Create or update one Call.
@@ -1535,6 +1628,29 @@ export type CallCreateManyArgs<ExtArgs extends runtime.Types.Extensions.Internal
 }
 
 /**
+ * Call createManyAndReturn
+ */
+export type CallCreateManyAndReturnArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the Call
+   */
+  select?: Prisma.CallSelectCreateManyAndReturn<ExtArgs> | null
+  /**
+   * Omit specific fields from the Call
+   */
+  omit?: Prisma.CallOmit<ExtArgs> | null
+  /**
+   * The data used to create many Calls.
+   */
+  data: Prisma.CallCreateManyInput | Prisma.CallCreateManyInput[]
+  skipDuplicates?: boolean
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.CallIncludeCreateManyAndReturn<ExtArgs> | null
+}
+
+/**
  * Call update
  */
 export type CallUpdateArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -1576,6 +1692,36 @@ export type CallUpdateManyArgs<ExtArgs extends runtime.Types.Extensions.Internal
    * Limit how many Calls to update.
    */
   limit?: number
+}
+
+/**
+ * Call updateManyAndReturn
+ */
+export type CallUpdateManyAndReturnArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the Call
+   */
+  select?: Prisma.CallSelectUpdateManyAndReturn<ExtArgs> | null
+  /**
+   * Omit specific fields from the Call
+   */
+  omit?: Prisma.CallOmit<ExtArgs> | null
+  /**
+   * The data used to update Calls.
+   */
+  data: Prisma.XOR<Prisma.CallUpdateManyMutationInput, Prisma.CallUncheckedUpdateManyInput>
+  /**
+   * Filter which Calls to update
+   */
+  where?: Prisma.CallWhereInput
+  /**
+   * Limit how many Calls to update.
+   */
+  limit?: number
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.CallIncludeUpdateManyAndReturn<ExtArgs> | null
 }
 
 /**

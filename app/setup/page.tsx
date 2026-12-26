@@ -14,6 +14,8 @@ export default function InitialSetupPage() {
   const [dbForm, setDbForm] = useState({ host: "", port: "3306", database: "", user: "", password: "" })
   const [serverPasswordConfigured, setServerPasswordConfigured] = useState(false)
   const [dbTest, setDbTest] = useState({ busy: false, message: "", ok: false })
+  const [backupConfirmed, setBackupConfirmed] = useState(false)
+  const [schemaUpdate, setSchemaUpdate] = useState({ busy: false, message: "", ok: false })
   const [error, setError] = useState("")
   const [saving, setSaving] = useState(false)
 
@@ -59,7 +61,37 @@ export default function InitialSetupPage() {
     } catch (reason) { setError(reason instanceof Error ? reason.message : "Installation failed."); setSaving(false) }
   }
 
-  if (status && !status.setupRequired) return <main style={{ minHeight: "100vh", display: "grid", placeItems: "center", fontFamily: "system-ui", background: "#f8fafc", padding: 20 }}><section style={{ maxWidth: 500, background: "white", padding: 30, borderRadius: 14, boxShadow: "0 10px 35px #0f172a18" }}><h1>Installation already complete</h1><p>The first Super Admin has already been created. Database changes are available after administrator sign-in.</p><a href="/admin/login">Open administrator login →</a></section></main>
+  async function syncCurrentSchema(event: React.FormEvent) {
+    event.preventDefault()
+    setSchemaUpdate({ busy: true, message: "Synchronizing the current MySQL schema…", ok: false })
+    try {
+      const response = await fetch("/api/setup", { method: "POST", headers: { "Content-Type": "application/json" }, cache: "no-store",
+        body: JSON.stringify({ action: "syncSchema", installationKey: form.installationKey, password: form.password, backupConfirmed }) })
+      const body = await response.json()
+      if (!response.ok) throw new Error(body.error || "Schema synchronization failed.")
+      setSchemaUpdate({ busy: false, message: body.message || "MySQL schema synchronized to the current release.", ok: true })
+      await checkStatus()
+    } catch (reason) {
+      setSchemaUpdate({ busy: false, message: reason instanceof Error ? reason.message : "Schema synchronization failed.", ok: false })
+    }
+  }
+
+  if (status && !status.setupRequired) return <main style={{ minHeight: "100vh", display: "grid", placeItems: "center", fontFamily: "system-ui", background: "#f8fafc", padding: 20 }}><section style={{ width: "100%", maxWidth: 560, background: "white", padding: 30, borderRadius: 14, boxShadow: "0 10px 35px #0f172a18" }}>
+    <h1>Installation already complete</h1>
+    <p>The first Super Admin has already been created. You can sign in, or synchronize the existing MySQL database to the current release schema below.</p>
+    <a href="/admin/login">Open administrator login →</a>
+    <form onSubmit={syncCurrentSchema} style={{ display: "grid", gap: 12, marginTop: 24, paddingTop: 18, borderTop: "1px solid #e2e8f0" }}>
+      <h2 style={{ fontSize: 16, margin: 0 }}>Update database schema</h2>
+      <p style={{ fontSize: 12, lineHeight: 1.5, color: "#64748b", margin: 0 }}>This synchronizes the current MySQL Prisma schema using the release updater. It refuses destructive changes and does not create or change user accounts. It does not rewrite Prisma migration history.</p>
+      {status.setupKeyConfigured && <label>Installation key<input type="password" autoComplete="off" value={form.installationKey} onChange={event => setForm({ ...form, installationKey: event.target.value })} style={field} /></label>}
+      {status.superAdminPasswordConfigured && <label>Configured Super Admin password<input type="password" autoComplete="current-password" value={form.password} onChange={event => setForm({ ...form, password: event.target.value })} style={field} /></label>}
+      {!status.setupKeyConfigured && !status.superAdminPasswordConfigured && <p style={{ margin: 0, color: "#9a3412", fontSize: 12 }}>Configure an installation key or protected Super Admin password on the server to authorize schema updates.</p>}
+      <label style={{ display: "flex", gap: 8, alignItems: "flex-start", color: "#334155", fontSize: 12 }}><input type="checkbox" checked={backupConfirmed} onChange={event => setBackupConfirmed(event.target.checked)} />I have a current MySQL backup and know how to restore it.</label>
+      {schemaUpdate.message && <p role="status" style={{ color: schemaUpdate.ok ? "#166534" : schemaUpdate.busy ? "#475569" : "#991b1b", fontSize: 12, margin: 0 }}>{schemaUpdate.message}</p>}
+      <button type="submit" disabled={schemaUpdate.busy || !backupConfirmed || (!status.setupKeyConfigured && !status.superAdminPasswordConfigured)} style={{ justifySelf: "start", border: 0, borderRadius: 8, background: "#075e54", color: "white", padding: "10px 14px", fontWeight: 800, cursor: schemaUpdate.busy ? "wait" : "pointer" }}>{schemaUpdate.busy ? "Updating schema…" : "Sync current MySQL schema"}</button>
+      <a href="/admin/database" style={{ color: "#075e54", fontSize: 12, fontWeight: 700 }}>Open database release status →</a>
+    </form>
+  </section></main>
 
   return <main style={{ minHeight: "100vh", background: "linear-gradient(145deg,#081c32,#075e54)", display: "grid", placeItems: "center", padding: 20, fontFamily: "DM Sans,system-ui,sans-serif" }}><section style={{ width: "100%", maxWidth: 560, background: "white", padding: 30, borderRadius: 16, boxShadow: "0 24px 64px #0005" }}>
     <div style={{ fontWeight: 900, fontSize: 11, color: "#075e54", letterSpacing: ".08em" }}>ZKWACONNECT · FIRST-RUN INSTALLER</div>

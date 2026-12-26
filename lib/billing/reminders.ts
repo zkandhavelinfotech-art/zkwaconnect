@@ -1,4 +1,4 @@
-import { prisma } from "@/lib/db/prisma"
+import { isMysqlDatabase, prisma } from "@/lib/db/prisma"
 import { sendPush } from "@/lib/push"
 
 // Upgrade reminders for customer workspaces: the trial (or a paid plan) ends in 3 days, ends tomorrow, and has ended.
@@ -35,7 +35,9 @@ export async function sendPlanReminders(now = new Date(), force = false) {
       status: { in: ["ACTIVE", "PENDING_PAYMENT", "TRIAL"] } } })
     if (replaced) continue
     const type = `${trial ? "TRIAL" : "PLAN"}_${stage.key}`
-    const already = await prisma.notification.count({ where: { organizationId: subscription.organizationId, type, metadata: { path: "$.subscriptionId", equals: subscription.id } as any } })
+    // Prisma expects a JSON path array for PostgreSQL and a JSON path string for MySQL.
+    const subscriptionIdPath = isMysqlDatabase() ? "$.subscriptionId" : ["subscriptionId"]
+    const already = await prisma.notification.count({ where: { organizationId: subscription.organizationId, type, metadata: { path: subscriptionIdPath, equals: subscription.id } as any } })
     if (already) continue
     const day = subscription.currentPeriodEnd!.toLocaleDateString("en-IN", { day: "numeric", month: "short" })
     const what = trial ? `Your ${TRIAL_DAYS}-day ${subscription.plan.name} trial` : `Your ${subscription.plan.name} plan`

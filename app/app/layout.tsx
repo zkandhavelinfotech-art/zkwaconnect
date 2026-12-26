@@ -111,6 +111,7 @@ type Me = {
   plan: { name: string; status: string; interval: string; renewsOn: string | null; trialEndsAt: string | null } | null
   whatsapp: { connected: boolean; phoneNumber: string | null }
   brand?: { name: string; logoUrl: string | null; primaryColor: string | null; hidePoweredBy: boolean } | null
+  faviconUrl?: string | null
   partner?: { status: string; model: string } | null
   access?: {
     active: boolean; onFree: boolean; internal?: boolean; status: string; endsAt: string | null; planName: string | null; features: FeatureKey[]; messagesUsed: number; messagesLimit: number | null;
@@ -155,6 +156,18 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
   }, [isAppRoute])
   // White-label: the partner's name in the browser tab.
   useEffect(() => { if (isAppRoute && me?.brand?.name) document.title = me.brand.name }, [isAppRoute, me?.brand?.name])
+  // Use the active workspace's published store logo (or partner logo) in the
+  // merchant workspace tab. Reset to the ZKWAConnect icon when no client logo exists.
+  useEffect(() => {
+    if (!isAppRoute || !me) return
+    const href = me.faviconUrl || "/icons/favicon.ico"
+    const links = document.querySelectorAll<HTMLLinkElement>('link[rel~="icon"]')
+    if (links.length) links.forEach(link => { link.href = href })
+    else {
+      const link = document.createElement("link")
+      link.rel = "icon"; link.href = href; document.head.appendChild(link)
+    }
+  }, [isAppRoute, me?.faviconUrl])
 
   // Keep the current page's group open; close the drawer and flyout after navigating.
   useEffect(() => {

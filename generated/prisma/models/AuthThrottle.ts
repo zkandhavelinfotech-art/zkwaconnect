@@ -215,7 +215,6 @@ export type AuthThrottleOrderByWithRelationInput = {
   failures?: Prisma.SortOrder
   windowStart?: Prisma.SortOrder
   lockedUntil?: Prisma.SortOrderInput | Prisma.SortOrder
-  _relevance?: Prisma.AuthThrottleOrderByRelevanceInput
 }
 
 export type AuthThrottleWhereUniqueInput = Prisma.AtLeast<{
@@ -299,12 +298,6 @@ export type AuthThrottleUncheckedUpdateManyInput = {
   lockedUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
 }
 
-export type AuthThrottleOrderByRelevanceInput = {
-  fields: Prisma.AuthThrottleOrderByRelevanceFieldEnum | Prisma.AuthThrottleOrderByRelevanceFieldEnum[]
-  sort: Prisma.SortOrder
-  search: string
-}
-
 export type AuthThrottleCountOrderByAggregateInput = {
   key?: Prisma.SortOrder
   failures?: Prisma.SortOrder
@@ -343,7 +336,19 @@ export type AuthThrottleSelect<ExtArgs extends runtime.Types.Extensions.Internal
   lockedUntil?: boolean
 }, ExtArgs["result"]["authThrottle"]>
 
+export type AuthThrottleSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
+  key?: boolean
+  failures?: boolean
+  windowStart?: boolean
+  lockedUntil?: boolean
+}, ExtArgs["result"]["authThrottle"]>
 
+export type AuthThrottleSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
+  key?: boolean
+  failures?: boolean
+  windowStart?: boolean
+  lockedUntil?: boolean
+}, ExtArgs["result"]["authThrottle"]>
 
 export type AuthThrottleSelectScalar = {
   key?: boolean
@@ -480,6 +485,30 @@ export interface AuthThrottleDelegate<ExtArgs extends runtime.Types.Extensions.I
   createMany<T extends AuthThrottleCreateManyArgs>(args?: Prisma.SelectSubset<T, AuthThrottleCreateManyArgs<ExtArgs>>): Prisma.PrismaPromise<Prisma.BatchPayload>
 
   /**
+   * Create many AuthThrottles and returns the data saved in the database.
+   * @param {AuthThrottleCreateManyAndReturnArgs} args - Arguments to create many AuthThrottles.
+   * @example
+   * // Create many AuthThrottles
+   * const authThrottle = await prisma.authThrottle.createManyAndReturn({
+   *   data: [
+   *     // ... provide data here
+   *   ]
+   * })
+   * 
+   * // Create many AuthThrottles and only return the `key`
+   * const authThrottleWithKeyOnly = await prisma.authThrottle.createManyAndReturn({
+   *   select: { key: true },
+   *   data: [
+   *     // ... provide data here
+   *   ]
+   * })
+   * Note, that providing `undefined` is treated as the value not being there.
+   * Read more here: https://pris.ly/d/null-undefined
+   * 
+   */
+  createManyAndReturn<T extends AuthThrottleCreateManyAndReturnArgs>(args?: Prisma.SelectSubset<T, AuthThrottleCreateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$AuthThrottlePayload<ExtArgs>, T, "createManyAndReturn", GlobalOmitOptions>>
+
+  /**
    * Delete a AuthThrottle.
    * @param {AuthThrottleDeleteArgs} args - Arguments to delete one AuthThrottle.
    * @example
@@ -542,6 +571,36 @@ export interface AuthThrottleDelegate<ExtArgs extends runtime.Types.Extensions.I
    * 
    */
   updateMany<T extends AuthThrottleUpdateManyArgs>(args: Prisma.SelectSubset<T, AuthThrottleUpdateManyArgs<ExtArgs>>): Prisma.PrismaPromise<Prisma.BatchPayload>
+
+  /**
+   * Update zero or more AuthThrottles and returns the data updated in the database.
+   * @param {AuthThrottleUpdateManyAndReturnArgs} args - Arguments to update many AuthThrottles.
+   * @example
+   * // Update many AuthThrottles
+   * const authThrottle = await prisma.authThrottle.updateManyAndReturn({
+   *   where: {
+   *     // ... provide filter here
+   *   },
+   *   data: [
+   *     // ... provide data here
+   *   ]
+   * })
+   * 
+   * // Update zero or more AuthThrottles and only return the `key`
+   * const authThrottleWithKeyOnly = await prisma.authThrottle.updateManyAndReturn({
+   *   select: { key: true },
+   *   where: {
+   *     // ... provide filter here
+   *   },
+   *   data: [
+   *     // ... provide data here
+   *   ]
+   * })
+   * Note, that providing `undefined` is treated as the value not being there.
+   * Read more here: https://pris.ly/d/null-undefined
+   * 
+   */
+  updateManyAndReturn<T extends AuthThrottleUpdateManyAndReturnArgs>(args: Prisma.SelectSubset<T, AuthThrottleUpdateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$AuthThrottlePayload<ExtArgs>, T, "updateManyAndReturn", GlobalOmitOptions>>
 
   /**
    * Create or update one AuthThrottle.
@@ -949,6 +1008,25 @@ export type AuthThrottleCreateManyArgs<ExtArgs extends runtime.Types.Extensions.
 }
 
 /**
+ * AuthThrottle createManyAndReturn
+ */
+export type AuthThrottleCreateManyAndReturnArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the AuthThrottle
+   */
+  select?: Prisma.AuthThrottleSelectCreateManyAndReturn<ExtArgs> | null
+  /**
+   * Omit specific fields from the AuthThrottle
+   */
+  omit?: Prisma.AuthThrottleOmit<ExtArgs> | null
+  /**
+   * The data used to create many AuthThrottles.
+   */
+  data: Prisma.AuthThrottleCreateManyInput | Prisma.AuthThrottleCreateManyInput[]
+  skipDuplicates?: boolean
+}
+
+/**
  * AuthThrottle update
  */
 export type AuthThrottleUpdateArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -974,6 +1052,32 @@ export type AuthThrottleUpdateArgs<ExtArgs extends runtime.Types.Extensions.Inte
  * AuthThrottle updateMany
  */
 export type AuthThrottleUpdateManyArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * The data used to update AuthThrottles.
+   */
+  data: Prisma.XOR<Prisma.AuthThrottleUpdateManyMutationInput, Prisma.AuthThrottleUncheckedUpdateManyInput>
+  /**
+   * Filter which AuthThrottles to update
+   */
+  where?: Prisma.AuthThrottleWhereInput
+  /**
+   * Limit how many AuthThrottles to update.
+   */
+  limit?: number
+}
+
+/**
+ * AuthThrottle updateManyAndReturn
+ */
+export type AuthThrottleUpdateManyAndReturnArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the AuthThrottle
+   */
+  select?: Prisma.AuthThrottleSelectUpdateManyAndReturn<ExtArgs> | null
+  /**
+   * Omit specific fields from the AuthThrottle
+   */
+  omit?: Prisma.AuthThrottleOmit<ExtArgs> | null
   /**
    * The data used to update AuthThrottles.
    */

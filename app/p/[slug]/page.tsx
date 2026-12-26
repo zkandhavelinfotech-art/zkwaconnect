@@ -12,8 +12,9 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params
   const page = await publicPage(slug)
   if (!page) return { title: "Page not found" }
-  const image = page.theme.logo?.startsWith("https://") ? page.theme.logo : undefined
+  const image = page.theme.logo && (page.theme.logo.startsWith("https://") || /^\/api\/public\/page-asset\/[\w.-]+$/.test(page.theme.logo)) ? page.theme.logo : undefined
   return { title: page.seoTitle || page.title, description: page.seoDescription || undefined,
+    icons: image ? { icon: [{ url: image }], shortcut: image } : undefined,
     openGraph: { title: page.seoTitle || page.title, description: page.seoDescription || undefined, images: image ? [image] : undefined } }
 }
 

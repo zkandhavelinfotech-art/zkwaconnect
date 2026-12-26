@@ -201,7 +201,6 @@ export type QuickReplyOrderByWithRelationInput = {
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
   organization?: Prisma.OrganizationOrderByWithRelationInput
-  _relevance?: Prisma.QuickReplyOrderByRelevanceInput
 }
 
 export type QuickReplyWhereUniqueInput = Prisma.AtLeast<{
@@ -312,12 +311,6 @@ export type QuickReplyListRelationFilter = {
 
 export type QuickReplyOrderByRelationAggregateInput = {
   _count?: Prisma.SortOrder
-}
-
-export type QuickReplyOrderByRelevanceInput = {
-  fields: Prisma.QuickReplyOrderByRelevanceFieldEnum | Prisma.QuickReplyOrderByRelevanceFieldEnum[]
-  sort: Prisma.SortOrder
-  search: string
 }
 
 export type QuickReplyOrganizationIdShortcutCompoundUniqueInput = {
@@ -492,7 +485,25 @@ export type QuickReplySelect<ExtArgs extends runtime.Types.Extensions.InternalAr
   organization?: boolean | Prisma.OrganizationDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["quickReply"]>
 
+export type QuickReplySelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
+  id?: boolean
+  organizationId?: boolean
+  shortcut?: boolean
+  content?: boolean
+  createdAt?: boolean
+  updatedAt?: boolean
+  organization?: boolean | Prisma.OrganizationDefaultArgs<ExtArgs>
+}, ExtArgs["result"]["quickReply"]>
 
+export type QuickReplySelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
+  id?: boolean
+  organizationId?: boolean
+  shortcut?: boolean
+  content?: boolean
+  createdAt?: boolean
+  updatedAt?: boolean
+  organization?: boolean | Prisma.OrganizationDefaultArgs<ExtArgs>
+}, ExtArgs["result"]["quickReply"]>
 
 export type QuickReplySelectScalar = {
   id?: boolean
@@ -505,6 +516,12 @@ export type QuickReplySelectScalar = {
 
 export type QuickReplyOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "organizationId" | "shortcut" | "content" | "createdAt" | "updatedAt", ExtArgs["result"]["quickReply"]>
 export type QuickReplyInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  organization?: boolean | Prisma.OrganizationDefaultArgs<ExtArgs>
+}
+export type QuickReplyIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  organization?: boolean | Prisma.OrganizationDefaultArgs<ExtArgs>
+}
+export type QuickReplyIncludeUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   organization?: boolean | Prisma.OrganizationDefaultArgs<ExtArgs>
 }
 
@@ -638,6 +655,30 @@ export interface QuickReplyDelegate<ExtArgs extends runtime.Types.Extensions.Int
   createMany<T extends QuickReplyCreateManyArgs>(args?: Prisma.SelectSubset<T, QuickReplyCreateManyArgs<ExtArgs>>): Prisma.PrismaPromise<Prisma.BatchPayload>
 
   /**
+   * Create many QuickReplies and returns the data saved in the database.
+   * @param {QuickReplyCreateManyAndReturnArgs} args - Arguments to create many QuickReplies.
+   * @example
+   * // Create many QuickReplies
+   * const quickReply = await prisma.quickReply.createManyAndReturn({
+   *   data: [
+   *     // ... provide data here
+   *   ]
+   * })
+   * 
+   * // Create many QuickReplies and only return the `id`
+   * const quickReplyWithIdOnly = await prisma.quickReply.createManyAndReturn({
+   *   select: { id: true },
+   *   data: [
+   *     // ... provide data here
+   *   ]
+   * })
+   * Note, that providing `undefined` is treated as the value not being there.
+   * Read more here: https://pris.ly/d/null-undefined
+   * 
+   */
+  createManyAndReturn<T extends QuickReplyCreateManyAndReturnArgs>(args?: Prisma.SelectSubset<T, QuickReplyCreateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$QuickReplyPayload<ExtArgs>, T, "createManyAndReturn", GlobalOmitOptions>>
+
+  /**
    * Delete a QuickReply.
    * @param {QuickReplyDeleteArgs} args - Arguments to delete one QuickReply.
    * @example
@@ -700,6 +741,36 @@ export interface QuickReplyDelegate<ExtArgs extends runtime.Types.Extensions.Int
    * 
    */
   updateMany<T extends QuickReplyUpdateManyArgs>(args: Prisma.SelectSubset<T, QuickReplyUpdateManyArgs<ExtArgs>>): Prisma.PrismaPromise<Prisma.BatchPayload>
+
+  /**
+   * Update zero or more QuickReplies and returns the data updated in the database.
+   * @param {QuickReplyUpdateManyAndReturnArgs} args - Arguments to update many QuickReplies.
+   * @example
+   * // Update many QuickReplies
+   * const quickReply = await prisma.quickReply.updateManyAndReturn({
+   *   where: {
+   *     // ... provide filter here
+   *   },
+   *   data: [
+   *     // ... provide data here
+   *   ]
+   * })
+   * 
+   * // Update zero or more QuickReplies and only return the `id`
+   * const quickReplyWithIdOnly = await prisma.quickReply.updateManyAndReturn({
+   *   select: { id: true },
+   *   where: {
+   *     // ... provide filter here
+   *   },
+   *   data: [
+   *     // ... provide data here
+   *   ]
+   * })
+   * Note, that providing `undefined` is treated as the value not being there.
+   * Read more here: https://pris.ly/d/null-undefined
+   * 
+   */
+  updateManyAndReturn<T extends QuickReplyUpdateManyAndReturnArgs>(args: Prisma.SelectSubset<T, QuickReplyUpdateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$QuickReplyPayload<ExtArgs>, T, "updateManyAndReturn", GlobalOmitOptions>>
 
   /**
    * Create or update one QuickReply.
@@ -1134,6 +1205,29 @@ export type QuickReplyCreateManyArgs<ExtArgs extends runtime.Types.Extensions.In
 }
 
 /**
+ * QuickReply createManyAndReturn
+ */
+export type QuickReplyCreateManyAndReturnArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the QuickReply
+   */
+  select?: Prisma.QuickReplySelectCreateManyAndReturn<ExtArgs> | null
+  /**
+   * Omit specific fields from the QuickReply
+   */
+  omit?: Prisma.QuickReplyOmit<ExtArgs> | null
+  /**
+   * The data used to create many QuickReplies.
+   */
+  data: Prisma.QuickReplyCreateManyInput | Prisma.QuickReplyCreateManyInput[]
+  skipDuplicates?: boolean
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.QuickReplyIncludeCreateManyAndReturn<ExtArgs> | null
+}
+
+/**
  * QuickReply update
  */
 export type QuickReplyUpdateArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -1175,6 +1269,36 @@ export type QuickReplyUpdateManyArgs<ExtArgs extends runtime.Types.Extensions.In
    * Limit how many QuickReplies to update.
    */
   limit?: number
+}
+
+/**
+ * QuickReply updateManyAndReturn
+ */
+export type QuickReplyUpdateManyAndReturnArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the QuickReply
+   */
+  select?: Prisma.QuickReplySelectUpdateManyAndReturn<ExtArgs> | null
+  /**
+   * Omit specific fields from the QuickReply
+   */
+  omit?: Prisma.QuickReplyOmit<ExtArgs> | null
+  /**
+   * The data used to update QuickReplies.
+   */
+  data: Prisma.XOR<Prisma.QuickReplyUpdateManyMutationInput, Prisma.QuickReplyUncheckedUpdateManyInput>
+  /**
+   * Filter which QuickReplies to update
+   */
+  where?: Prisma.QuickReplyWhereInput
+  /**
+   * Limit how many QuickReplies to update.
+   */
+  limit?: number
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.QuickReplyIncludeUpdateManyAndReturn<ExtArgs> | null
 }
 
 /**

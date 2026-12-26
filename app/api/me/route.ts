@@ -40,6 +40,12 @@ export async function GET() {
   const partner = await partnerForUser(session.user.id)
   const brand = await brandForOrganization(org.id) || await brandForHost(list.get("x-forwarded-host") || list.get("host"))
     || (partner && partner.organizationId === org.id ? await brandForPartner(partner.id) : null)
+  const publishedPages = await prisma.sitePage.findMany({ where: { organizationId: org.id, status: "PUBLISHED" },
+    orderBy: { publishedAt: "desc" }, take: 20, select: { publishedTheme: true } })
+  const faviconUrl = publishedPages.map(page => {
+    const theme = page.publishedTheme
+    return theme && typeof theme === "object" && !Array.isArray(theme) ? (theme as Record<string, unknown>).logo : null
+  }).find((logo): logo is string => typeof logo === "string" && (logo.startsWith("https://") || /^\/api\/public\/page-asset\/[\w.-]+$/.test(logo))) || brand?.logoUrl || null
   return NextResponse.json({
     user: { name: session.user.name, email: session.user.email, isPlatformAdmin: session.user.adminRole !== "NONE" },
     workspace: { id: org.id, name: org.name, role: membership.role, walletBalance: Number(org.walletBalance), currency: regional?.currency || org.currency,
@@ -56,7 +62,7 @@ export async function GET() {
     plan: subscription ? { name: subscription.plan.name, status: subscription.status, interval: subscription.billingInterval === "ANNUAL" ? "yearly" : "monthly",
       renewsOn: subscription.currentPeriodEnd, trialEndsAt: subscription.trialEndsAt } : null,
     whatsapp: { connected: Boolean(phone), phoneNumber: phone?.phoneNumber || null },
-    brand, partner: partner ? { status: partner.status, model: partner.model } : null,
+    brand, faviconUrl, partner: partner ? { status: partner.status, model: partner.model } : null,
     managedBy: org.partnerId ? await prisma.partner.findUnique({ where: { id: org.partnerId }, select: { model: true, brandName: true, name: true, supportEmail: true, supportPhone: true } }) : null,
   })
 }

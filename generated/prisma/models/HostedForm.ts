@@ -255,7 +255,6 @@ export type HostedFormOrderByWithRelationInput = {
   organization?: Prisma.OrganizationOrderByWithRelationInput
   waba?: Prisma.WabaOrderByWithRelationInput
   submissions?: Prisma.FormSubmissionOrderByRelationAggregateInput
-  _relevance?: Prisma.HostedFormOrderByRelevanceInput
 }
 
 export type HostedFormWhereUniqueInput = Prisma.AtLeast<{
@@ -431,12 +430,6 @@ export type HostedFormListRelationFilter = {
 
 export type HostedFormOrderByRelationAggregateInput = {
   _count?: Prisma.SortOrder
-}
-
-export type HostedFormOrderByRelevanceInput = {
-  fields: Prisma.HostedFormOrderByRelevanceFieldEnum | Prisma.HostedFormOrderByRelevanceFieldEnum[]
-  sort: Prisma.SortOrder
-  search: string
 }
 
 export type HostedFormOrganizationIdSlugCompoundUniqueInput = {
@@ -962,7 +955,39 @@ export type HostedFormSelect<ExtArgs extends runtime.Types.Extensions.InternalAr
   _count?: boolean | Prisma.HostedFormCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["hostedForm"]>
 
+export type HostedFormSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
+  id?: boolean
+  organizationId?: boolean
+  wabaId?: boolean
+  slug?: boolean
+  name?: boolean
+  title?: boolean
+  description?: boolean
+  fields?: boolean
+  status?: boolean
+  metaFlowId?: boolean
+  createdAt?: boolean
+  updatedAt?: boolean
+  organization?: boolean | Prisma.OrganizationDefaultArgs<ExtArgs>
+  waba?: boolean | Prisma.HostedForm$wabaArgs<ExtArgs>
+}, ExtArgs["result"]["hostedForm"]>
 
+export type HostedFormSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
+  id?: boolean
+  organizationId?: boolean
+  wabaId?: boolean
+  slug?: boolean
+  name?: boolean
+  title?: boolean
+  description?: boolean
+  fields?: boolean
+  status?: boolean
+  metaFlowId?: boolean
+  createdAt?: boolean
+  updatedAt?: boolean
+  organization?: boolean | Prisma.OrganizationDefaultArgs<ExtArgs>
+  waba?: boolean | Prisma.HostedForm$wabaArgs<ExtArgs>
+}, ExtArgs["result"]["hostedForm"]>
 
 export type HostedFormSelectScalar = {
   id?: boolean
@@ -985,6 +1010,14 @@ export type HostedFormInclude<ExtArgs extends runtime.Types.Extensions.InternalA
   waba?: boolean | Prisma.HostedForm$wabaArgs<ExtArgs>
   submissions?: boolean | Prisma.HostedForm$submissionsArgs<ExtArgs>
   _count?: boolean | Prisma.HostedFormCountOutputTypeDefaultArgs<ExtArgs>
+}
+export type HostedFormIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  organization?: boolean | Prisma.OrganizationDefaultArgs<ExtArgs>
+  waba?: boolean | Prisma.HostedForm$wabaArgs<ExtArgs>
+}
+export type HostedFormIncludeUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  organization?: boolean | Prisma.OrganizationDefaultArgs<ExtArgs>
+  waba?: boolean | Prisma.HostedForm$wabaArgs<ExtArgs>
 }
 
 export type $HostedFormPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -1125,6 +1158,30 @@ export interface HostedFormDelegate<ExtArgs extends runtime.Types.Extensions.Int
   createMany<T extends HostedFormCreateManyArgs>(args?: Prisma.SelectSubset<T, HostedFormCreateManyArgs<ExtArgs>>): Prisma.PrismaPromise<Prisma.BatchPayload>
 
   /**
+   * Create many HostedForms and returns the data saved in the database.
+   * @param {HostedFormCreateManyAndReturnArgs} args - Arguments to create many HostedForms.
+   * @example
+   * // Create many HostedForms
+   * const hostedForm = await prisma.hostedForm.createManyAndReturn({
+   *   data: [
+   *     // ... provide data here
+   *   ]
+   * })
+   * 
+   * // Create many HostedForms and only return the `id`
+   * const hostedFormWithIdOnly = await prisma.hostedForm.createManyAndReturn({
+   *   select: { id: true },
+   *   data: [
+   *     // ... provide data here
+   *   ]
+   * })
+   * Note, that providing `undefined` is treated as the value not being there.
+   * Read more here: https://pris.ly/d/null-undefined
+   * 
+   */
+  createManyAndReturn<T extends HostedFormCreateManyAndReturnArgs>(args?: Prisma.SelectSubset<T, HostedFormCreateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$HostedFormPayload<ExtArgs>, T, "createManyAndReturn", GlobalOmitOptions>>
+
+  /**
    * Delete a HostedForm.
    * @param {HostedFormDeleteArgs} args - Arguments to delete one HostedForm.
    * @example
@@ -1187,6 +1244,36 @@ export interface HostedFormDelegate<ExtArgs extends runtime.Types.Extensions.Int
    * 
    */
   updateMany<T extends HostedFormUpdateManyArgs>(args: Prisma.SelectSubset<T, HostedFormUpdateManyArgs<ExtArgs>>): Prisma.PrismaPromise<Prisma.BatchPayload>
+
+  /**
+   * Update zero or more HostedForms and returns the data updated in the database.
+   * @param {HostedFormUpdateManyAndReturnArgs} args - Arguments to update many HostedForms.
+   * @example
+   * // Update many HostedForms
+   * const hostedForm = await prisma.hostedForm.updateManyAndReturn({
+   *   where: {
+   *     // ... provide filter here
+   *   },
+   *   data: [
+   *     // ... provide data here
+   *   ]
+   * })
+   * 
+   * // Update zero or more HostedForms and only return the `id`
+   * const hostedFormWithIdOnly = await prisma.hostedForm.updateManyAndReturn({
+   *   select: { id: true },
+   *   where: {
+   *     // ... provide filter here
+   *   },
+   *   data: [
+   *     // ... provide data here
+   *   ]
+   * })
+   * Note, that providing `undefined` is treated as the value not being there.
+   * Read more here: https://pris.ly/d/null-undefined
+   * 
+   */
+  updateManyAndReturn<T extends HostedFormUpdateManyAndReturnArgs>(args: Prisma.SelectSubset<T, HostedFormUpdateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$HostedFormPayload<ExtArgs>, T, "updateManyAndReturn", GlobalOmitOptions>>
 
   /**
    * Create or update one HostedForm.
@@ -1629,6 +1716,29 @@ export type HostedFormCreateManyArgs<ExtArgs extends runtime.Types.Extensions.In
 }
 
 /**
+ * HostedForm createManyAndReturn
+ */
+export type HostedFormCreateManyAndReturnArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the HostedForm
+   */
+  select?: Prisma.HostedFormSelectCreateManyAndReturn<ExtArgs> | null
+  /**
+   * Omit specific fields from the HostedForm
+   */
+  omit?: Prisma.HostedFormOmit<ExtArgs> | null
+  /**
+   * The data used to create many HostedForms.
+   */
+  data: Prisma.HostedFormCreateManyInput | Prisma.HostedFormCreateManyInput[]
+  skipDuplicates?: boolean
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.HostedFormIncludeCreateManyAndReturn<ExtArgs> | null
+}
+
+/**
  * HostedForm update
  */
 export type HostedFormUpdateArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -1670,6 +1780,36 @@ export type HostedFormUpdateManyArgs<ExtArgs extends runtime.Types.Extensions.In
    * Limit how many HostedForms to update.
    */
   limit?: number
+}
+
+/**
+ * HostedForm updateManyAndReturn
+ */
+export type HostedFormUpdateManyAndReturnArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the HostedForm
+   */
+  select?: Prisma.HostedFormSelectUpdateManyAndReturn<ExtArgs> | null
+  /**
+   * Omit specific fields from the HostedForm
+   */
+  omit?: Prisma.HostedFormOmit<ExtArgs> | null
+  /**
+   * The data used to update HostedForms.
+   */
+  data: Prisma.XOR<Prisma.HostedFormUpdateManyMutationInput, Prisma.HostedFormUncheckedUpdateManyInput>
+  /**
+   * Filter which HostedForms to update
+   */
+  where?: Prisma.HostedFormWhereInput
+  /**
+   * Limit how many HostedForms to update.
+   */
+  limit?: number
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.HostedFormIncludeUpdateManyAndReturn<ExtArgs> | null
 }
 
 /**

@@ -221,7 +221,6 @@ export type ConversationAssignmentOrderByWithRelationInput = {
   createdAt?: Prisma.SortOrder
   organization?: Prisma.OrganizationOrderByWithRelationInput
   conversation?: Prisma.ConversationOrderByWithRelationInput
-  _relevance?: Prisma.ConversationAssignmentOrderByRelevanceInput
 }
 
 export type ConversationAssignmentWhereUniqueInput = Prisma.AtLeast<{
@@ -351,12 +350,6 @@ export type ConversationAssignmentListRelationFilter = {
 
 export type ConversationAssignmentOrderByRelationAggregateInput = {
   _count?: Prisma.SortOrder
-}
-
-export type ConversationAssignmentOrderByRelevanceInput = {
-  fields: Prisma.ConversationAssignmentOrderByRelevanceFieldEnum | Prisma.ConversationAssignmentOrderByRelevanceFieldEnum[]
-  sort: Prisma.SortOrder
-  search: string
 }
 
 export type ConversationAssignmentCountOrderByAggregateInput = {
@@ -677,7 +670,31 @@ export type ConversationAssignmentSelect<ExtArgs extends runtime.Types.Extension
   conversation?: boolean | Prisma.ConversationDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["conversationAssignment"]>
 
+export type ConversationAssignmentSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
+  id?: boolean
+  organizationId?: boolean
+  conversationId?: boolean
+  fromUserId?: boolean
+  toUserId?: boolean
+  changedByUserId?: boolean
+  reason?: boolean
+  createdAt?: boolean
+  organization?: boolean | Prisma.OrganizationDefaultArgs<ExtArgs>
+  conversation?: boolean | Prisma.ConversationDefaultArgs<ExtArgs>
+}, ExtArgs["result"]["conversationAssignment"]>
 
+export type ConversationAssignmentSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
+  id?: boolean
+  organizationId?: boolean
+  conversationId?: boolean
+  fromUserId?: boolean
+  toUserId?: boolean
+  changedByUserId?: boolean
+  reason?: boolean
+  createdAt?: boolean
+  organization?: boolean | Prisma.OrganizationDefaultArgs<ExtArgs>
+  conversation?: boolean | Prisma.ConversationDefaultArgs<ExtArgs>
+}, ExtArgs["result"]["conversationAssignment"]>
 
 export type ConversationAssignmentSelectScalar = {
   id?: boolean
@@ -692,6 +709,14 @@ export type ConversationAssignmentSelectScalar = {
 
 export type ConversationAssignmentOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "organizationId" | "conversationId" | "fromUserId" | "toUserId" | "changedByUserId" | "reason" | "createdAt", ExtArgs["result"]["conversationAssignment"]>
 export type ConversationAssignmentInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  organization?: boolean | Prisma.OrganizationDefaultArgs<ExtArgs>
+  conversation?: boolean | Prisma.ConversationDefaultArgs<ExtArgs>
+}
+export type ConversationAssignmentIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  organization?: boolean | Prisma.OrganizationDefaultArgs<ExtArgs>
+  conversation?: boolean | Prisma.ConversationDefaultArgs<ExtArgs>
+}
+export type ConversationAssignmentIncludeUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   organization?: boolean | Prisma.OrganizationDefaultArgs<ExtArgs>
   conversation?: boolean | Prisma.ConversationDefaultArgs<ExtArgs>
 }
@@ -829,6 +854,30 @@ export interface ConversationAssignmentDelegate<ExtArgs extends runtime.Types.Ex
   createMany<T extends ConversationAssignmentCreateManyArgs>(args?: Prisma.SelectSubset<T, ConversationAssignmentCreateManyArgs<ExtArgs>>): Prisma.PrismaPromise<Prisma.BatchPayload>
 
   /**
+   * Create many ConversationAssignments and returns the data saved in the database.
+   * @param {ConversationAssignmentCreateManyAndReturnArgs} args - Arguments to create many ConversationAssignments.
+   * @example
+   * // Create many ConversationAssignments
+   * const conversationAssignment = await prisma.conversationAssignment.createManyAndReturn({
+   *   data: [
+   *     // ... provide data here
+   *   ]
+   * })
+   * 
+   * // Create many ConversationAssignments and only return the `id`
+   * const conversationAssignmentWithIdOnly = await prisma.conversationAssignment.createManyAndReturn({
+   *   select: { id: true },
+   *   data: [
+   *     // ... provide data here
+   *   ]
+   * })
+   * Note, that providing `undefined` is treated as the value not being there.
+   * Read more here: https://pris.ly/d/null-undefined
+   * 
+   */
+  createManyAndReturn<T extends ConversationAssignmentCreateManyAndReturnArgs>(args?: Prisma.SelectSubset<T, ConversationAssignmentCreateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$ConversationAssignmentPayload<ExtArgs>, T, "createManyAndReturn", GlobalOmitOptions>>
+
+  /**
    * Delete a ConversationAssignment.
    * @param {ConversationAssignmentDeleteArgs} args - Arguments to delete one ConversationAssignment.
    * @example
@@ -891,6 +940,36 @@ export interface ConversationAssignmentDelegate<ExtArgs extends runtime.Types.Ex
    * 
    */
   updateMany<T extends ConversationAssignmentUpdateManyArgs>(args: Prisma.SelectSubset<T, ConversationAssignmentUpdateManyArgs<ExtArgs>>): Prisma.PrismaPromise<Prisma.BatchPayload>
+
+  /**
+   * Update zero or more ConversationAssignments and returns the data updated in the database.
+   * @param {ConversationAssignmentUpdateManyAndReturnArgs} args - Arguments to update many ConversationAssignments.
+   * @example
+   * // Update many ConversationAssignments
+   * const conversationAssignment = await prisma.conversationAssignment.updateManyAndReturn({
+   *   where: {
+   *     // ... provide filter here
+   *   },
+   *   data: [
+   *     // ... provide data here
+   *   ]
+   * })
+   * 
+   * // Update zero or more ConversationAssignments and only return the `id`
+   * const conversationAssignmentWithIdOnly = await prisma.conversationAssignment.updateManyAndReturn({
+   *   select: { id: true },
+   *   where: {
+   *     // ... provide filter here
+   *   },
+   *   data: [
+   *     // ... provide data here
+   *   ]
+   * })
+   * Note, that providing `undefined` is treated as the value not being there.
+   * Read more here: https://pris.ly/d/null-undefined
+   * 
+   */
+  updateManyAndReturn<T extends ConversationAssignmentUpdateManyAndReturnArgs>(args: Prisma.SelectSubset<T, ConversationAssignmentUpdateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$ConversationAssignmentPayload<ExtArgs>, T, "updateManyAndReturn", GlobalOmitOptions>>
 
   /**
    * Create or update one ConversationAssignment.
@@ -1328,6 +1407,29 @@ export type ConversationAssignmentCreateManyArgs<ExtArgs extends runtime.Types.E
 }
 
 /**
+ * ConversationAssignment createManyAndReturn
+ */
+export type ConversationAssignmentCreateManyAndReturnArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the ConversationAssignment
+   */
+  select?: Prisma.ConversationAssignmentSelectCreateManyAndReturn<ExtArgs> | null
+  /**
+   * Omit specific fields from the ConversationAssignment
+   */
+  omit?: Prisma.ConversationAssignmentOmit<ExtArgs> | null
+  /**
+   * The data used to create many ConversationAssignments.
+   */
+  data: Prisma.ConversationAssignmentCreateManyInput | Prisma.ConversationAssignmentCreateManyInput[]
+  skipDuplicates?: boolean
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.ConversationAssignmentIncludeCreateManyAndReturn<ExtArgs> | null
+}
+
+/**
  * ConversationAssignment update
  */
 export type ConversationAssignmentUpdateArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -1369,6 +1471,36 @@ export type ConversationAssignmentUpdateManyArgs<ExtArgs extends runtime.Types.E
    * Limit how many ConversationAssignments to update.
    */
   limit?: number
+}
+
+/**
+ * ConversationAssignment updateManyAndReturn
+ */
+export type ConversationAssignmentUpdateManyAndReturnArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the ConversationAssignment
+   */
+  select?: Prisma.ConversationAssignmentSelectUpdateManyAndReturn<ExtArgs> | null
+  /**
+   * Omit specific fields from the ConversationAssignment
+   */
+  omit?: Prisma.ConversationAssignmentOmit<ExtArgs> | null
+  /**
+   * The data used to update ConversationAssignments.
+   */
+  data: Prisma.XOR<Prisma.ConversationAssignmentUpdateManyMutationInput, Prisma.ConversationAssignmentUncheckedUpdateManyInput>
+  /**
+   * Filter which ConversationAssignments to update
+   */
+  where?: Prisma.ConversationAssignmentWhereInput
+  /**
+   * Limit how many ConversationAssignments to update.
+   */
+  limit?: number
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.ConversationAssignmentIncludeUpdateManyAndReturn<ExtArgs> | null
 }
 
 /**

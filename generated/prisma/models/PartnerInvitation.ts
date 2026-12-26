@@ -234,7 +234,6 @@ export type PartnerInvitationOrderByWithRelationInput = {
   acceptedAt?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   partner?: Prisma.PartnerOrderByWithRelationInput
-  _relevance?: Prisma.PartnerInvitationOrderByRelevanceInput
 }
 
 export type PartnerInvitationWhereUniqueInput = Prisma.AtLeast<{
@@ -394,12 +393,6 @@ export type PartnerInvitationListRelationFilter = {
 
 export type PartnerInvitationOrderByRelationAggregateInput = {
   _count?: Prisma.SortOrder
-}
-
-export type PartnerInvitationOrderByRelevanceInput = {
-  fields: Prisma.PartnerInvitationOrderByRelevanceFieldEnum | Prisma.PartnerInvitationOrderByRelevanceFieldEnum[]
-  sort: Prisma.SortOrder
-  search: string
 }
 
 export type PartnerInvitationCountOrderByAggregateInput = {
@@ -618,7 +611,35 @@ export type PartnerInvitationSelect<ExtArgs extends runtime.Types.Extensions.Int
   partner?: boolean | Prisma.PartnerDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["partnerInvitation"]>
 
+export type PartnerInvitationSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
+  id?: boolean
+  partnerId?: boolean
+  email?: boolean
+  role?: boolean
+  permissions?: boolean
+  tokenHash?: boolean
+  clientScope?: boolean
+  accountScope?: boolean
+  expiresAt?: boolean
+  acceptedAt?: boolean
+  createdAt?: boolean
+  partner?: boolean | Prisma.PartnerDefaultArgs<ExtArgs>
+}, ExtArgs["result"]["partnerInvitation"]>
 
+export type PartnerInvitationSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
+  id?: boolean
+  partnerId?: boolean
+  email?: boolean
+  role?: boolean
+  permissions?: boolean
+  tokenHash?: boolean
+  clientScope?: boolean
+  accountScope?: boolean
+  expiresAt?: boolean
+  acceptedAt?: boolean
+  createdAt?: boolean
+  partner?: boolean | Prisma.PartnerDefaultArgs<ExtArgs>
+}, ExtArgs["result"]["partnerInvitation"]>
 
 export type PartnerInvitationSelectScalar = {
   id?: boolean
@@ -636,6 +657,12 @@ export type PartnerInvitationSelectScalar = {
 
 export type PartnerInvitationOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "partnerId" | "email" | "role" | "permissions" | "tokenHash" | "clientScope" | "accountScope" | "expiresAt" | "acceptedAt" | "createdAt", ExtArgs["result"]["partnerInvitation"]>
 export type PartnerInvitationInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  partner?: boolean | Prisma.PartnerDefaultArgs<ExtArgs>
+}
+export type PartnerInvitationIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  partner?: boolean | Prisma.PartnerDefaultArgs<ExtArgs>
+}
+export type PartnerInvitationIncludeUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   partner?: boolean | Prisma.PartnerDefaultArgs<ExtArgs>
 }
 
@@ -774,6 +801,30 @@ export interface PartnerInvitationDelegate<ExtArgs extends runtime.Types.Extensi
   createMany<T extends PartnerInvitationCreateManyArgs>(args?: Prisma.SelectSubset<T, PartnerInvitationCreateManyArgs<ExtArgs>>): Prisma.PrismaPromise<Prisma.BatchPayload>
 
   /**
+   * Create many PartnerInvitations and returns the data saved in the database.
+   * @param {PartnerInvitationCreateManyAndReturnArgs} args - Arguments to create many PartnerInvitations.
+   * @example
+   * // Create many PartnerInvitations
+   * const partnerInvitation = await prisma.partnerInvitation.createManyAndReturn({
+   *   data: [
+   *     // ... provide data here
+   *   ]
+   * })
+   * 
+   * // Create many PartnerInvitations and only return the `id`
+   * const partnerInvitationWithIdOnly = await prisma.partnerInvitation.createManyAndReturn({
+   *   select: { id: true },
+   *   data: [
+   *     // ... provide data here
+   *   ]
+   * })
+   * Note, that providing `undefined` is treated as the value not being there.
+   * Read more here: https://pris.ly/d/null-undefined
+   * 
+   */
+  createManyAndReturn<T extends PartnerInvitationCreateManyAndReturnArgs>(args?: Prisma.SelectSubset<T, PartnerInvitationCreateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$PartnerInvitationPayload<ExtArgs>, T, "createManyAndReturn", GlobalOmitOptions>>
+
+  /**
    * Delete a PartnerInvitation.
    * @param {PartnerInvitationDeleteArgs} args - Arguments to delete one PartnerInvitation.
    * @example
@@ -836,6 +887,36 @@ export interface PartnerInvitationDelegate<ExtArgs extends runtime.Types.Extensi
    * 
    */
   updateMany<T extends PartnerInvitationUpdateManyArgs>(args: Prisma.SelectSubset<T, PartnerInvitationUpdateManyArgs<ExtArgs>>): Prisma.PrismaPromise<Prisma.BatchPayload>
+
+  /**
+   * Update zero or more PartnerInvitations and returns the data updated in the database.
+   * @param {PartnerInvitationUpdateManyAndReturnArgs} args - Arguments to update many PartnerInvitations.
+   * @example
+   * // Update many PartnerInvitations
+   * const partnerInvitation = await prisma.partnerInvitation.updateManyAndReturn({
+   *   where: {
+   *     // ... provide filter here
+   *   },
+   *   data: [
+   *     // ... provide data here
+   *   ]
+   * })
+   * 
+   * // Update zero or more PartnerInvitations and only return the `id`
+   * const partnerInvitationWithIdOnly = await prisma.partnerInvitation.updateManyAndReturn({
+   *   select: { id: true },
+   *   where: {
+   *     // ... provide filter here
+   *   },
+   *   data: [
+   *     // ... provide data here
+   *   ]
+   * })
+   * Note, that providing `undefined` is treated as the value not being there.
+   * Read more here: https://pris.ly/d/null-undefined
+   * 
+   */
+  updateManyAndReturn<T extends PartnerInvitationUpdateManyAndReturnArgs>(args: Prisma.SelectSubset<T, PartnerInvitationUpdateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$PartnerInvitationPayload<ExtArgs>, T, "updateManyAndReturn", GlobalOmitOptions>>
 
   /**
    * Create or update one PartnerInvitation.
@@ -1275,6 +1356,29 @@ export type PartnerInvitationCreateManyArgs<ExtArgs extends runtime.Types.Extens
 }
 
 /**
+ * PartnerInvitation createManyAndReturn
+ */
+export type PartnerInvitationCreateManyAndReturnArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the PartnerInvitation
+   */
+  select?: Prisma.PartnerInvitationSelectCreateManyAndReturn<ExtArgs> | null
+  /**
+   * Omit specific fields from the PartnerInvitation
+   */
+  omit?: Prisma.PartnerInvitationOmit<ExtArgs> | null
+  /**
+   * The data used to create many PartnerInvitations.
+   */
+  data: Prisma.PartnerInvitationCreateManyInput | Prisma.PartnerInvitationCreateManyInput[]
+  skipDuplicates?: boolean
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.PartnerInvitationIncludeCreateManyAndReturn<ExtArgs> | null
+}
+
+/**
  * PartnerInvitation update
  */
 export type PartnerInvitationUpdateArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -1316,6 +1420,36 @@ export type PartnerInvitationUpdateManyArgs<ExtArgs extends runtime.Types.Extens
    * Limit how many PartnerInvitations to update.
    */
   limit?: number
+}
+
+/**
+ * PartnerInvitation updateManyAndReturn
+ */
+export type PartnerInvitationUpdateManyAndReturnArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the PartnerInvitation
+   */
+  select?: Prisma.PartnerInvitationSelectUpdateManyAndReturn<ExtArgs> | null
+  /**
+   * Omit specific fields from the PartnerInvitation
+   */
+  omit?: Prisma.PartnerInvitationOmit<ExtArgs> | null
+  /**
+   * The data used to update PartnerInvitations.
+   */
+  data: Prisma.XOR<Prisma.PartnerInvitationUpdateManyMutationInput, Prisma.PartnerInvitationUncheckedUpdateManyInput>
+  /**
+   * Filter which PartnerInvitations to update
+   */
+  where?: Prisma.PartnerInvitationWhereInput
+  /**
+   * Limit how many PartnerInvitations to update.
+   */
+  limit?: number
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.PartnerInvitationIncludeUpdateManyAndReturn<ExtArgs> | null
 }
 
 /**

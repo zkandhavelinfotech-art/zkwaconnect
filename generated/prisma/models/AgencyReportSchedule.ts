@@ -333,7 +333,6 @@ export type AgencyReportScheduleOrderByWithRelationInput = {
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
   partner?: Prisma.PartnerOrderByWithRelationInput
-  _relevance?: Prisma.AgencyReportScheduleOrderByRelevanceInput
 }
 
 export type AgencyReportScheduleWhereUniqueInput = Prisma.AtLeast<{
@@ -545,12 +544,6 @@ export type AgencyReportScheduleListRelationFilter = {
 
 export type AgencyReportScheduleOrderByRelationAggregateInput = {
   _count?: Prisma.SortOrder
-}
-
-export type AgencyReportScheduleOrderByRelevanceInput = {
-  fields: Prisma.AgencyReportScheduleOrderByRelevanceFieldEnum | Prisma.AgencyReportScheduleOrderByRelevanceFieldEnum[]
-  sort: Prisma.SortOrder
-  search: string
 }
 
 export type AgencyReportScheduleCountOrderByAggregateInput = {
@@ -842,7 +835,45 @@ export type AgencyReportScheduleSelect<ExtArgs extends runtime.Types.Extensions.
   partner?: boolean | Prisma.PartnerDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["agencyReportSchedule"]>
 
+export type AgencyReportScheduleSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
+  id?: boolean
+  partnerId?: boolean
+  email?: boolean
+  format?: boolean
+  frequency?: boolean
+  hourUtc?: boolean
+  dayOfWeek?: boolean
+  dayOfMonth?: boolean
+  clientId?: boolean
+  platform?: boolean
+  status?: boolean
+  nextRunAt?: boolean
+  lastRunAt?: boolean
+  lastError?: boolean
+  createdAt?: boolean
+  updatedAt?: boolean
+  partner?: boolean | Prisma.PartnerDefaultArgs<ExtArgs>
+}, ExtArgs["result"]["agencyReportSchedule"]>
 
+export type AgencyReportScheduleSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
+  id?: boolean
+  partnerId?: boolean
+  email?: boolean
+  format?: boolean
+  frequency?: boolean
+  hourUtc?: boolean
+  dayOfWeek?: boolean
+  dayOfMonth?: boolean
+  clientId?: boolean
+  platform?: boolean
+  status?: boolean
+  nextRunAt?: boolean
+  lastRunAt?: boolean
+  lastError?: boolean
+  createdAt?: boolean
+  updatedAt?: boolean
+  partner?: boolean | Prisma.PartnerDefaultArgs<ExtArgs>
+}, ExtArgs["result"]["agencyReportSchedule"]>
 
 export type AgencyReportScheduleSelectScalar = {
   id?: boolean
@@ -865,6 +896,12 @@ export type AgencyReportScheduleSelectScalar = {
 
 export type AgencyReportScheduleOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "partnerId" | "email" | "format" | "frequency" | "hourUtc" | "dayOfWeek" | "dayOfMonth" | "clientId" | "platform" | "status" | "nextRunAt" | "lastRunAt" | "lastError" | "createdAt" | "updatedAt", ExtArgs["result"]["agencyReportSchedule"]>
 export type AgencyReportScheduleInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  partner?: boolean | Prisma.PartnerDefaultArgs<ExtArgs>
+}
+export type AgencyReportScheduleIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  partner?: boolean | Prisma.PartnerDefaultArgs<ExtArgs>
+}
+export type AgencyReportScheduleIncludeUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   partner?: boolean | Prisma.PartnerDefaultArgs<ExtArgs>
 }
 
@@ -1008,6 +1045,30 @@ export interface AgencyReportScheduleDelegate<ExtArgs extends runtime.Types.Exte
   createMany<T extends AgencyReportScheduleCreateManyArgs>(args?: Prisma.SelectSubset<T, AgencyReportScheduleCreateManyArgs<ExtArgs>>): Prisma.PrismaPromise<Prisma.BatchPayload>
 
   /**
+   * Create many AgencyReportSchedules and returns the data saved in the database.
+   * @param {AgencyReportScheduleCreateManyAndReturnArgs} args - Arguments to create many AgencyReportSchedules.
+   * @example
+   * // Create many AgencyReportSchedules
+   * const agencyReportSchedule = await prisma.agencyReportSchedule.createManyAndReturn({
+   *   data: [
+   *     // ... provide data here
+   *   ]
+   * })
+   * 
+   * // Create many AgencyReportSchedules and only return the `id`
+   * const agencyReportScheduleWithIdOnly = await prisma.agencyReportSchedule.createManyAndReturn({
+   *   select: { id: true },
+   *   data: [
+   *     // ... provide data here
+   *   ]
+   * })
+   * Note, that providing `undefined` is treated as the value not being there.
+   * Read more here: https://pris.ly/d/null-undefined
+   * 
+   */
+  createManyAndReturn<T extends AgencyReportScheduleCreateManyAndReturnArgs>(args?: Prisma.SelectSubset<T, AgencyReportScheduleCreateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$AgencyReportSchedulePayload<ExtArgs>, T, "createManyAndReturn", GlobalOmitOptions>>
+
+  /**
    * Delete a AgencyReportSchedule.
    * @param {AgencyReportScheduleDeleteArgs} args - Arguments to delete one AgencyReportSchedule.
    * @example
@@ -1070,6 +1131,36 @@ export interface AgencyReportScheduleDelegate<ExtArgs extends runtime.Types.Exte
    * 
    */
   updateMany<T extends AgencyReportScheduleUpdateManyArgs>(args: Prisma.SelectSubset<T, AgencyReportScheduleUpdateManyArgs<ExtArgs>>): Prisma.PrismaPromise<Prisma.BatchPayload>
+
+  /**
+   * Update zero or more AgencyReportSchedules and returns the data updated in the database.
+   * @param {AgencyReportScheduleUpdateManyAndReturnArgs} args - Arguments to update many AgencyReportSchedules.
+   * @example
+   * // Update many AgencyReportSchedules
+   * const agencyReportSchedule = await prisma.agencyReportSchedule.updateManyAndReturn({
+   *   where: {
+   *     // ... provide filter here
+   *   },
+   *   data: [
+   *     // ... provide data here
+   *   ]
+   * })
+   * 
+   * // Update zero or more AgencyReportSchedules and only return the `id`
+   * const agencyReportScheduleWithIdOnly = await prisma.agencyReportSchedule.updateManyAndReturn({
+   *   select: { id: true },
+   *   where: {
+   *     // ... provide filter here
+   *   },
+   *   data: [
+   *     // ... provide data here
+   *   ]
+   * })
+   * Note, that providing `undefined` is treated as the value not being there.
+   * Read more here: https://pris.ly/d/null-undefined
+   * 
+   */
+  updateManyAndReturn<T extends AgencyReportScheduleUpdateManyAndReturnArgs>(args: Prisma.SelectSubset<T, AgencyReportScheduleUpdateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$AgencyReportSchedulePayload<ExtArgs>, T, "updateManyAndReturn", GlobalOmitOptions>>
 
   /**
    * Create or update one AgencyReportSchedule.
@@ -1514,6 +1605,29 @@ export type AgencyReportScheduleCreateManyArgs<ExtArgs extends runtime.Types.Ext
 }
 
 /**
+ * AgencyReportSchedule createManyAndReturn
+ */
+export type AgencyReportScheduleCreateManyAndReturnArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the AgencyReportSchedule
+   */
+  select?: Prisma.AgencyReportScheduleSelectCreateManyAndReturn<ExtArgs> | null
+  /**
+   * Omit specific fields from the AgencyReportSchedule
+   */
+  omit?: Prisma.AgencyReportScheduleOmit<ExtArgs> | null
+  /**
+   * The data used to create many AgencyReportSchedules.
+   */
+  data: Prisma.AgencyReportScheduleCreateManyInput | Prisma.AgencyReportScheduleCreateManyInput[]
+  skipDuplicates?: boolean
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.AgencyReportScheduleIncludeCreateManyAndReturn<ExtArgs> | null
+}
+
+/**
  * AgencyReportSchedule update
  */
 export type AgencyReportScheduleUpdateArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -1555,6 +1669,36 @@ export type AgencyReportScheduleUpdateManyArgs<ExtArgs extends runtime.Types.Ext
    * Limit how many AgencyReportSchedules to update.
    */
   limit?: number
+}
+
+/**
+ * AgencyReportSchedule updateManyAndReturn
+ */
+export type AgencyReportScheduleUpdateManyAndReturnArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the AgencyReportSchedule
+   */
+  select?: Prisma.AgencyReportScheduleSelectUpdateManyAndReturn<ExtArgs> | null
+  /**
+   * Omit specific fields from the AgencyReportSchedule
+   */
+  omit?: Prisma.AgencyReportScheduleOmit<ExtArgs> | null
+  /**
+   * The data used to update AgencyReportSchedules.
+   */
+  data: Prisma.XOR<Prisma.AgencyReportScheduleUpdateManyMutationInput, Prisma.AgencyReportScheduleUncheckedUpdateManyInput>
+  /**
+   * Filter which AgencyReportSchedules to update
+   */
+  where?: Prisma.AgencyReportScheduleWhereInput
+  /**
+   * Limit how many AgencyReportSchedules to update.
+   */
+  limit?: number
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.AgencyReportScheduleIncludeUpdateManyAndReturn<ExtArgs> | null
 }
 
 /**

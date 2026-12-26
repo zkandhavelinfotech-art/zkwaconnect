@@ -26,7 +26,11 @@ function resolveAppProfile(defaultProfile = "production") {
 }
 
 function devEnvFile() {
-  for (const name of [".env.development.local", ".env.local", ".env"]) {
+  // This workspace's canonical local database configuration lives in .env.
+  // A dedicated development override can still be selected explicitly.
+  const configured = (process.env.ZKWA_DEV_ENV_FILE || "").trim()
+  const names = configured ? [configured] : [".env.development.local", ".env", ".env.local"]
+  for (const name of names) {
     const candidate = path.join(__dirname, "..", name)
     if (fs.existsSync(candidate)) return candidate
   }

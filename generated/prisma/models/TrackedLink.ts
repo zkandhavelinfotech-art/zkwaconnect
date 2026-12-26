@@ -298,7 +298,6 @@ export type TrackedLinkOrderByWithRelationInput = {
   lastClickedAt?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   organization?: Prisma.OrganizationOrderByWithRelationInput
-  _relevance?: Prisma.TrackedLinkOrderByRelevanceInput
 }
 
 export type TrackedLinkWhereUniqueInput = Prisma.AtLeast<{
@@ -480,12 +479,6 @@ export type TrackedLinkListRelationFilter = {
 
 export type TrackedLinkOrderByRelationAggregateInput = {
   _count?: Prisma.SortOrder
-}
-
-export type TrackedLinkOrderByRelevanceInput = {
-  fields: Prisma.TrackedLinkOrderByRelevanceFieldEnum | Prisma.TrackedLinkOrderByRelevanceFieldEnum[]
-  sort: Prisma.SortOrder
-  search: string
 }
 
 export type TrackedLinkCountOrderByAggregateInput = {
@@ -740,7 +733,39 @@ export type TrackedLinkSelect<ExtArgs extends runtime.Types.Extensions.InternalA
   organization?: boolean | Prisma.OrganizationDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["trackedLink"]>
 
+export type TrackedLinkSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
+  id?: boolean
+  code?: boolean
+  organizationId?: boolean
+  destination?: boolean
+  templateId?: boolean
+  campaignId?: boolean
+  recipientId?: boolean
+  contactId?: boolean
+  conversationId?: boolean
+  clicks?: boolean
+  firstClickedAt?: boolean
+  lastClickedAt?: boolean
+  createdAt?: boolean
+  organization?: boolean | Prisma.OrganizationDefaultArgs<ExtArgs>
+}, ExtArgs["result"]["trackedLink"]>
 
+export type TrackedLinkSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
+  id?: boolean
+  code?: boolean
+  organizationId?: boolean
+  destination?: boolean
+  templateId?: boolean
+  campaignId?: boolean
+  recipientId?: boolean
+  contactId?: boolean
+  conversationId?: boolean
+  clicks?: boolean
+  firstClickedAt?: boolean
+  lastClickedAt?: boolean
+  createdAt?: boolean
+  organization?: boolean | Prisma.OrganizationDefaultArgs<ExtArgs>
+}, ExtArgs["result"]["trackedLink"]>
 
 export type TrackedLinkSelectScalar = {
   id?: boolean
@@ -760,6 +785,12 @@ export type TrackedLinkSelectScalar = {
 
 export type TrackedLinkOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "code" | "organizationId" | "destination" | "templateId" | "campaignId" | "recipientId" | "contactId" | "conversationId" | "clicks" | "firstClickedAt" | "lastClickedAt" | "createdAt", ExtArgs["result"]["trackedLink"]>
 export type TrackedLinkInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  organization?: boolean | Prisma.OrganizationDefaultArgs<ExtArgs>
+}
+export type TrackedLinkIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  organization?: boolean | Prisma.OrganizationDefaultArgs<ExtArgs>
+}
+export type TrackedLinkIncludeUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   organization?: boolean | Prisma.OrganizationDefaultArgs<ExtArgs>
 }
 
@@ -900,6 +931,30 @@ export interface TrackedLinkDelegate<ExtArgs extends runtime.Types.Extensions.In
   createMany<T extends TrackedLinkCreateManyArgs>(args?: Prisma.SelectSubset<T, TrackedLinkCreateManyArgs<ExtArgs>>): Prisma.PrismaPromise<Prisma.BatchPayload>
 
   /**
+   * Create many TrackedLinks and returns the data saved in the database.
+   * @param {TrackedLinkCreateManyAndReturnArgs} args - Arguments to create many TrackedLinks.
+   * @example
+   * // Create many TrackedLinks
+   * const trackedLink = await prisma.trackedLink.createManyAndReturn({
+   *   data: [
+   *     // ... provide data here
+   *   ]
+   * })
+   * 
+   * // Create many TrackedLinks and only return the `id`
+   * const trackedLinkWithIdOnly = await prisma.trackedLink.createManyAndReturn({
+   *   select: { id: true },
+   *   data: [
+   *     // ... provide data here
+   *   ]
+   * })
+   * Note, that providing `undefined` is treated as the value not being there.
+   * Read more here: https://pris.ly/d/null-undefined
+   * 
+   */
+  createManyAndReturn<T extends TrackedLinkCreateManyAndReturnArgs>(args?: Prisma.SelectSubset<T, TrackedLinkCreateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$TrackedLinkPayload<ExtArgs>, T, "createManyAndReturn", GlobalOmitOptions>>
+
+  /**
    * Delete a TrackedLink.
    * @param {TrackedLinkDeleteArgs} args - Arguments to delete one TrackedLink.
    * @example
@@ -962,6 +1017,36 @@ export interface TrackedLinkDelegate<ExtArgs extends runtime.Types.Extensions.In
    * 
    */
   updateMany<T extends TrackedLinkUpdateManyArgs>(args: Prisma.SelectSubset<T, TrackedLinkUpdateManyArgs<ExtArgs>>): Prisma.PrismaPromise<Prisma.BatchPayload>
+
+  /**
+   * Update zero or more TrackedLinks and returns the data updated in the database.
+   * @param {TrackedLinkUpdateManyAndReturnArgs} args - Arguments to update many TrackedLinks.
+   * @example
+   * // Update many TrackedLinks
+   * const trackedLink = await prisma.trackedLink.updateManyAndReturn({
+   *   where: {
+   *     // ... provide filter here
+   *   },
+   *   data: [
+   *     // ... provide data here
+   *   ]
+   * })
+   * 
+   * // Update zero or more TrackedLinks and only return the `id`
+   * const trackedLinkWithIdOnly = await prisma.trackedLink.updateManyAndReturn({
+   *   select: { id: true },
+   *   where: {
+   *     // ... provide filter here
+   *   },
+   *   data: [
+   *     // ... provide data here
+   *   ]
+   * })
+   * Note, that providing `undefined` is treated as the value not being there.
+   * Read more here: https://pris.ly/d/null-undefined
+   * 
+   */
+  updateManyAndReturn<T extends TrackedLinkUpdateManyAndReturnArgs>(args: Prisma.SelectSubset<T, TrackedLinkUpdateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$TrackedLinkPayload<ExtArgs>, T, "updateManyAndReturn", GlobalOmitOptions>>
 
   /**
    * Create or update one TrackedLink.
@@ -1403,6 +1488,29 @@ export type TrackedLinkCreateManyArgs<ExtArgs extends runtime.Types.Extensions.I
 }
 
 /**
+ * TrackedLink createManyAndReturn
+ */
+export type TrackedLinkCreateManyAndReturnArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the TrackedLink
+   */
+  select?: Prisma.TrackedLinkSelectCreateManyAndReturn<ExtArgs> | null
+  /**
+   * Omit specific fields from the TrackedLink
+   */
+  omit?: Prisma.TrackedLinkOmit<ExtArgs> | null
+  /**
+   * The data used to create many TrackedLinks.
+   */
+  data: Prisma.TrackedLinkCreateManyInput | Prisma.TrackedLinkCreateManyInput[]
+  skipDuplicates?: boolean
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.TrackedLinkIncludeCreateManyAndReturn<ExtArgs> | null
+}
+
+/**
  * TrackedLink update
  */
 export type TrackedLinkUpdateArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -1444,6 +1552,36 @@ export type TrackedLinkUpdateManyArgs<ExtArgs extends runtime.Types.Extensions.I
    * Limit how many TrackedLinks to update.
    */
   limit?: number
+}
+
+/**
+ * TrackedLink updateManyAndReturn
+ */
+export type TrackedLinkUpdateManyAndReturnArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the TrackedLink
+   */
+  select?: Prisma.TrackedLinkSelectUpdateManyAndReturn<ExtArgs> | null
+  /**
+   * Omit specific fields from the TrackedLink
+   */
+  omit?: Prisma.TrackedLinkOmit<ExtArgs> | null
+  /**
+   * The data used to update TrackedLinks.
+   */
+  data: Prisma.XOR<Prisma.TrackedLinkUpdateManyMutationInput, Prisma.TrackedLinkUncheckedUpdateManyInput>
+  /**
+   * Filter which TrackedLinks to update
+   */
+  where?: Prisma.TrackedLinkWhereInput
+  /**
+   * Limit how many TrackedLinks to update.
+   */
+  limit?: number
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.TrackedLinkIncludeUpdateManyAndReturn<ExtArgs> | null
 }
 
 /**

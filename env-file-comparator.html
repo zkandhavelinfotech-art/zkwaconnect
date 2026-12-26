@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>.env File Comparator & Editor</title>
+<style>
+:root{--bg:#f4f6fb;--panel:#fff;--ink:#172033;--muted:#687386;--line:#dce2ec;--brand:#3157d5;--green:#16834a;--red:#c43c4b;--amber:#a76508;--shadow:0 8px 28px #17203312}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.5 Inter,system-ui,-apple-system,Segoe UI,Arial,sans-serif}
+header{background:#101a32;color:white;padding:24px clamp(16px,4vw,48px)}header h1{margin:0 0 5px;font-size:clamp(22px,3vw,30px)}header p{margin:0;color:#c4cde0}
+main{max-width:1400px;margin:24px auto;padding:0 18px 40px}.toolbar,.panel,.summary{background:var(--panel);border:1px solid var(--line);border-radius:14px;box-shadow:var(--shadow)}
+.toolbar{padding:14px;display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:16px}
+button,.file-label{border:0;border-radius:9px;padding:10px 14px;font-weight:650;cursor:pointer;background:var(--brand);color:white}
+button.secondary,.file-label.secondary{background:#e9edf8;color:#26375f}button.dark{background:#25324d}button:disabled{opacity:.45;cursor:not-allowed}
+input[type=file]{display:none}.toggle{display:flex;align-items:center;gap:8px;color:var(--muted);margin-left:auto}
+.summary{padding:14px 16px;display:flex;gap:12px;flex-wrap:wrap;margin-bottom:16px}.metric{min-width:105px}.metric strong{display:block;font-size:22px}.metric span{color:var(--muted);font-size:12px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}.panel{overflow:hidden}.panel-head{padding:14px 16px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:center;gap:10px}.panel-head h2{font-size:16px;margin:0}.panel-head small{color:var(--muted)}
+.editor{width:100%;height:340px;border:0;resize:vertical;padding:14px;background:#fbfcff;color:#1c2940;font:13px/1.6 ui-monospace,SFMono-Regular,Consolas,monospace;outline:none;white-space:pre;overflow:auto}
+.diff-panel{margin-top:16px}.filters{display:flex;gap:7px;flex-wrap:wrap;padding:12px 16px;border-bottom:1px solid var(--line)}.filter{background:#eef1f7;color:#34415a;padding:7px 10px;font-size:12px}.filter.active{background:#25324d;color:white}
+.table-wrap{overflow:auto}table{width:100%;border-collapse:collapse;min-width:820px}th,td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--line);vertical-align:top}th{font-size:12px;color:var(--muted);background:#fafbfe;position:sticky;top:0}td.key{font-family:ui-monospace,monospace;font-weight:700;white-space:nowrap}.serial{width:56px;color:var(--muted);font:12px ui-monospace,monospace}.row-added{background:#effaf3}.row-removed{background:#fff1f2}.row-changed{background:#fff8e9}.row-same{background:#fff}.value{font-family:ui-monospace,monospace;max-width:340px;overflow-wrap:anywhere;white-space:pre-wrap}.status{font-size:11px;font-weight:750;text-transform:uppercase;letter-spacing:.04em}.added{color:var(--green)}.removed{color:var(--red)}.changed{color:var(--amber)}.same{color:var(--muted)}.empty{padding:24px;text-align:center;color:var(--muted)}
+.edit-input{width:100%;min-width:160px;padding:7px;border:1px solid var(--line);border-radius:6px;font:12px ui-monospace,monospace}
+.note{color:var(--muted);font-size:12px;margin:14px 2px}.notice{padding:10px 12px;border-radius:8px;background:#fff6e5;color:#75500e;margin-bottom:14px;font-size:12px}
+@media(max-width:800px){.grid{grid-template-columns:1fr}.toggle{margin-left:0}.editor{height:260px}}
+</style>
+</head>
+<body>
+<header><h1>.env File Comparator & Editor</h1><p>Compare old and new environment files, edit values, and export the result.</p></header>
+<main>
+<div class="notice"><strong>Privacy:</strong> Files are read and compared locally in this browser. Nothing is uploaded. Avoid sharing screenshots or exported files containing secrets.</div>
+<section class="toolbar">
+<label class="file-label" for="oldFile">Choose OLD .env</label><input id="oldFile" type="file" accept=".env,.txt,text/plain">
+<label class="file-label" for="newFile">Choose NEW .env</label><input id="newFile" type="file" accept=".env,.txt,text/plain">
+<button class="secondary" id="compareBtn">Compare files</button>
+<button class="secondary" id="loadExample">Load example</button>
+<button class="dark" id="downloadMerged">Download edited NEW .env</button>
+<button class="secondary" id="downloadReport">Download comparison CSV</button>
+<label class="toggle"><input id="maskSecrets" type="checkbox" checked> Mask likely secrets</label>
+</section>
+<section class="summary" aria-live="polite">
+<div class="metric"><strong id="oldKeyCount">0</strong><span>OLD file keys</span></div>
+<div class="metric"><strong id="newKeyCount">0</strong><span>NEW file keys</span></div>
+<div class="metric"><strong id="totalCount">0</strong><span>Compared unique keys</span></div>
+<div class="metric"><strong class="added" id="addedCount">0</strong><span>Added</span></div>
+<div class="metric"><strong class="removed" id="removedCount">0</strong><span>Removed</span></div>
+<div class="metric"><strong class="changed" id="changedCount">0</strong><span>Changed</span></div>
+<div class="metric"><strong id="sameCount">0</strong><span>Unchanged</span></div>
+</section>
+<div class="grid">
+<section class="panel"><div class="panel-head"><div><h2>OLD environment</h2><small id="oldName">No file loaded</small></div><button class="secondary" id="downloadOld">Download OLD</button></div><textarea class="editor" id="oldText" spellcheck="false" placeholder="Paste your old .env content here..."></textarea></section>
+<section class="panel"><div class="panel-head"><div><h2>NEW environment</h2><small id="newName">No file loaded</small></div><button class="secondary" id="downloadNew">Download NEW</button></div><textarea class="editor" id="newText" spellcheck="false" placeholder="Paste your new .env content here..."></textarea></section>
+</div>
+<section class="panel diff-panel">
+<div class="panel-head"><div><h2>Comparison results</h2><small>Edit a NEW value directly in the table. Changes update the NEW editor.</small></div><input id="search" class="edit-input" style="max-width:240px" placeholder="Filter by key..."></div>
+<div class="filters">
+<button class="filter active" data-filter="all">All</button><button class="filter" data-filter="added">Added</button><button class="filter" data-filter="removed">Removed</button><button class="filter" data-filter="changed">Changed</button><button class="filter" data-filter="same">Unchanged</button>
+</div>
+<div class="table-wrap"><table><thead><tr><th>No.</th><th>Status</th><th>Key</th><th>OLD value</th><th>NEW value (editable)</th></tr></thead><tbody id="results"><tr><td colspan="5" class="empty">Load or paste two .env files, then click Compare files.</td></tr></tbody></table></div>
+</section>
+<p class="note">Parsing supports KEY=value, quoted values, blank lines, and comments. Export preserves the NEW file's original line layout where possible. Duplicate keys are compared using their last occurrence.</p>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+let activeFilter='all', rows=[];
+function parseEnv(text){
+ const map=new Map(), lines=text.replace(/\r\n/g,'\n').split('\n');
+ lines.forEach((line,index)=>{
+  const m=line.match(/^\s*(?:export\s+)?([A-Za-z_][A-Za-z0-9_.-]*)\s*=(.*)$/);
+  if(m){let v=m[2].trim();if((v.startsWith('"')&&v.endsWith('"'))||(v.startsWith("'")&&v.endsWith("'")))v=v.slice(1,-1);map.set(m[1],{value:v,line:index});}
+ });
+ return {map,lines};
+}
+function likelySecret(key){return /(KEY|SECRET|TOKEN|PASSWORD|PASSWD|PRIVATE|CREDENTIAL|AUTH)/i.test(key)}
+function display(value,key){if(value===undefined)return '—';return $('maskSecrets').checked&&likelySecret(key)&&value!==''?'•••••••• (masked)':value}
+function escapeHtml(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function compare(){
+ const old=parseEnv($('oldText').value).map, neu=parseEnv($('newText').value).map;
+ $('oldKeyCount').textContent=old.size;$('newKeyCount').textContent=neu.size;
+ const keys=[...new Set([...old.keys(),...neu.keys()])].sort((a,b)=>a.localeCompare(b));
+ rows=keys.map(key=>{const o=old.get(key)?.value,n=neu.get(key)?.value;let status=o===undefined?'added':n===undefined?'removed':o===n?'same':'changed';return {key,old:o,new:n,status}});
+ render();
+}
+function render(){
+ const counts={added:0,removed:0,changed:0,same:0};rows.forEach(r=>counts[r.status]++);
+ $('totalCount').textContent=rows.length;$('addedCount').textContent=counts.added;$('removedCount').textContent=counts.removed;$('changedCount').textContent=counts.changed;$('sameCount').textContent=counts.same;
+ const q=$('search').value.trim().toLowerCase();
+ const shown=rows.filter(r=>(activeFilter==='all'||r.status===activeFilter)&&r.key.toLowerCase().includes(q));
+ $('results').innerHTML=shown.length?shown.map((r,index)=>`<tr class="row-${r.status}">
+ <td class="serial">${index+1}</td><td><span class="status ${r.status}">${r.status}</span></td><td class="key">${escapeHtml(r.key)}</td>
+ <td class="value">${escapeHtml(display(r.old,r.key))}</td>
+ <td>${r.status==='removed'?'<span class="value">— removed —</span>':`<input class="edit-input" data-key="${escapeHtml(r.key)}" value="${escapeHtml(r.new??'')}" aria-label="New value for ${escapeHtml(r.key)}">`}</td>
+ </tr>`).join(''):'<tr><td colspan="5" class="empty">No matching keys.</td></tr>';
+ document.querySelectorAll('[data-key]').forEach(input=>input.addEventListener('change',()=>updateValue(input.dataset.key,input.value)));
+}
+function updateValue(key,value){
+ let lines=$('newText').value.replace(/\r\n/g,'\n').split('\n'), found=false;
+ const re=new RegExp('^(\\s*(?:export\\s+)?'+key.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+'\\s*=)(.*)$');
+ for(let i=lines.length-1;i>=0;i--){if(re.test(lines[i])){lines[i]=lines[i].replace(re,(_,prefix)=>prefix+value);found=true;break}}
+ if(!found)lines.push(key+'='+value);
+ $('newText').value=lines.join('\n');compare();
+}
+function download(name,content,type='text/plain'){
+ const blob=new Blob([content],{type}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=name;a.click();URL.revokeObjectURL(url);
+}
+function csvCell(v){return '"'+String(v??'').replace(/"/g,'""')+'"'}
+$('oldFile').addEventListener('change',async e=>{const f=e.target.files[0];if(f){$('oldText').value=await f.text();$('oldName').textContent=f.name;compare()}});
+$('newFile').addEventListener('change',async e=>{const f=e.target.files[0];if(f){$('newText').value=await f.text();$('newName').textContent=f.name;compare()}});
+$('compareBtn').onclick=compare;$('oldText').addEventListener('input',compare);$('newText').addEventListener('input',compare);
+$('maskSecrets').onchange=render;$('search').oninput=render;
+document.querySelectorAll('.filter').forEach(b=>b.onclick=()=>{activeFilter=b.dataset.filter;document.querySelectorAll('.filter').forEach(x=>x.classList.toggle('active',x===b));render()});
+$('downloadMerged').onclick=()=>download('.env.new', $('newText').value);
+$('downloadOld').onclick=()=>download('.env.old',$('oldText').value);
+$('downloadNew').onclick=()=>download('.env.new',$('newText').value);
+$('downloadReport').onclick=()=>{const data=[['No.','Status','Key','OLD value','NEW value'],...rows.map((r,index)=>[index+1,r.status,r.key,display(r.old,r.key),display(r.new,r.key)])].map(row=>row.map(csvCell).join(',')).join('\r\n');download('env-comparison.csv',data,'text/csv')};
+$('loadExample').onclick=()=>{$('oldText').value='# OLD configuration\nAPP_NAME=ZKWAConnect\nAPP_ENV=staging\nDB_HOST=localhost\nDB_PASSWORD=old-password\nGOOGLE_CLIENT_ID=old-client-id\n';$('newText').value='# NEW configuration\nAPP_NAME=ZKWAConnect\nAPP_ENV=production\nDB_HOST=db.example.com\nDB_PASSWORD=new-password\nGOOGLE_CLIENT_ID=new-client-id\nNEW_FEATURE=true\n';$('oldName').textContent='Example OLD';$('newName').textContent='Example NEW';compare()};
+compare();
+</script>
+</body></html>
