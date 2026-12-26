@@ -32,7 +32,7 @@ async function sendHomecareQuotation(organizationId: string, contact: { id: stri
   const windowOpen = Boolean(inbound && Date.now() - (inbound.sentAt || inbound.createdAt).getTime() < 24 * 60 * 60 * 1000)
   const token = await getMetaAccessTokenForWaba(organizationId, conversation.phoneNumber.waba.wabaId) || await getMetaAccessToken(organizationId)
   if (!token) throw Object.assign(new Error("Connect this workspace's WhatsApp account before sending the quotation."), { status: 409 })
-  const attributes = record(record((await prisma.contact.findUnique({ where: { id: contact.id }, select: { metadata: true } }))?.metadata).attributes)
+  const attributes = record(record((await prisma.contact.findFirst({ where: { id: contact.id, organizationId }, select: { metadata: true } }))?.metadata).attributes)
   const service = String(attributes.service_subcategory || attributes.job_role || "homecare service")
   const amount = Number(quote.amount || 0)
   const details = String(quote.details || "").trim()
@@ -153,7 +153,7 @@ export async function PATCH(request: Request) {
       } } : {}),
       ...(quotation ? { quotation } : {}) } as Prisma.InputJsonValue }
     if (input.marketingConsent !== undefined) updateData.optedIn = input.marketingConsent
-    await prisma.contact.update({ where: { id: contact.id }, data: {
+    await prisma.contact.updateMany({ where: { id: contact.id, organizationId: active.organizationId }, data: {
       ...updateData,
     } })
     let quotationSend: { messageId?: string; summary: string } | null = null
@@ -165,14 +165,14 @@ export async function PATCH(request: Request) {
       const fresh = await prisma.contact.findFirst({ where: { id: contact.id, organizationId: active.organizationId }, select: { metadata: true } })
       const freshMetadata = record(fresh?.metadata)
       const freshAttrs = record(freshMetadata.attributes)
-      await prisma.contact.update({ where: { id: contact.id }, data: { metadata: { ...freshMetadata,
+      await prisma.contact.updateMany({ where: { id: contact.id, organizationId: active.organizationId }, data: { metadata: { ...freshMetadata,
         attributes: { ...freshAttrs, lead_status: "Quotation Sent" },
         quotation: { ...quoteToSend, currency: "INR", status: "SENT", sentAt, updatedAt: sentAt },
       } as Prisma.InputJsonValue } })
     }
     if (input.assignedUserId !== undefined) {
       const conversation = await prisma.conversation.findFirst({ where: { organizationId: active.organizationId, contactId: contact.id }, orderBy: { lastMessageAt: "desc" } })
-      if (conversation) await prisma.conversation.update({ where: { id: conversation.id }, data: { assignedUserId: input.assignedUserId || null } })
+      if (conversation) await prisma.conversation.updateMany({ where: { id: conversation.id, organizationId: active.organizationId }, data: { assignedUserId: input.assignedUserId || null } })
     }
     return NextResponse.json({ ok: true, quotationSend })
   } catch (error) {

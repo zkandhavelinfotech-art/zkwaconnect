@@ -107,7 +107,7 @@ export async function GET(request: Request) {
 
       // Auto-heal: If conversation has contact phone but channel was marked INSTAGRAM, heal it to WHATSAPP
       if (conversation.channel === "INSTAGRAM" && conversation.contact?.phone) {
-        await prisma.conversation.update({ where: { id: conversation.id }, data: { channel: "WHATSAPP" } }).catch(() => {})
+        await prisma.conversation.updateMany({ where: { id: conversation.id, organizationId }, data: { channel: "WHATSAPP" } }).catch(() => {})
         conversation = { ...conversation, channel: "WHATSAPP" }
       }
 
@@ -118,15 +118,15 @@ export async function GET(request: Request) {
           select: { id: true, phoneNumber: true, displayName: true, wabaId: true }
         })
         if (activePhone) {
-          await prisma.conversation.update({
-            where: { id: conversation.id },
+          await prisma.conversation.updateMany({
+            where: { id: conversation.id, organizationId },
             data: { phoneNumberId: activePhone.id }
           }).catch(() => {})
           conversation = { ...conversation, phoneNumber: activePhone, phoneNumberId: activePhone.id }
         }
       }
 
-      if (conversation.unreadCount) await prisma.conversation.update({ where:{ id:conversation.id }, data:{ unreadCount:0 } })
+      if (conversation.unreadCount) await prisma.conversation.updateMany({ where:{ id:conversation.id, organizationId }, data:{ unreadCount:0 } })
       const [inboundAt, responseMetric, templates, quickReplies, adReferral, assignmentHistory] = await Promise.all([
         lastInboundAt(conversation.id),
         latestResponseMetric(conversation.id),
@@ -436,14 +436,14 @@ export async function POST(request: Request) {
     if (conversation.channel === "INSTAGRAM") {
       // Auto-heal if contact has a phone number or conversation has a linked phone number
       if (conversation.phoneNumberId || conversation.contact?.phone) {
-        await prisma.conversation.update({ where: { id: conversation.id }, data: { channel: "WHATSAPP" } }).catch(() => {})
+        await prisma.conversation.updateMany({ where: { id: conversation.id, organizationId }, data: { channel: "WHATSAPP" } }).catch(() => {})
         conversation.channel = "WHATSAPP"
       } else if ("templateId" in input) {
         return NextResponse.json({ error:"WhatsApp templates require a recipient phone number, but this contact has no phone number linked." }, { status:400 })
       } else {
         if (!("text" in input)) return NextResponse.json({ error:"Templates are WhatsApp-only. Send a text reply on Instagram." }, { status:400 })
         await sendInstagramText(conversation.id, input.text, member.userId)
-        await prisma.conversation.update({ where:{ id:conversation.id }, data:{ ...(conversation.assignedUserId ? {} : { assignedUserId:member.userId }) } })
+        await prisma.conversation.updateMany({ where:{ id:conversation.id, organizationId }, data:{ ...(conversation.assignedUserId ? {} : { assignedUserId:member.userId }) } })
         return NextResponse.json({ ok:true }, { status:201 })
       }
     }
@@ -462,8 +462,8 @@ export async function POST(request: Request) {
 
     // Auto-heal missing or detached phoneNumberId on the conversation
     if (!conversation.phoneNumberId && phone.id) {
-      await prisma.conversation.update({
-        where: { id: conversation.id },
+      await prisma.conversation.updateMany({
+        where: { id: conversation.id, organizationId },
         data: { phoneNumberId: phone.id }
       }).catch(() => {})
     }
@@ -487,7 +487,7 @@ export async function POST(request: Request) {
         : { type:"list", body:{ text:input.body }, action:{ button:input.buttonText || "View options", sections:[{ title:input.listTitle || "Options", rows:(input.options || []).map((title,index)=>({ id:`inbox_${nonce}_${index+1}`, title })) }] } }
       const summary = input.interactiveKind === "LOCATION_REQUEST" ? `📍 ${input.body}` : `${input.body}\n${(input.options || []).map((title,index)=>`${index+1}. ${title}`).join("\n")}`
       await sendAndRecord(target,{ type:"interactive", interactive },summary,{ source:"INBOX_INTERACTIVE", interactiveKind:input.interactiveKind, options:input.options || [] })
-      await prisma.conversation.update({ where:{ id:conversation.id }, data:{ flowState:Prisma.JsonNull,
+      await prisma.conversation.updateMany({ where:{ id:conversation.id, organizationId }, data:{ flowState:Prisma.JsonNull,
         ...(conversation.assignedUserId ? {} : { assignedUserId:member.userId }) } })
       return NextResponse.json({ ok:true },{ status:201 })
     }
@@ -519,8 +519,8 @@ export async function POST(request: Request) {
               msg.content || `[Template: ${templateName}]`,
               { source: "INBOX_RETRY", templateId: tpl.id, templateName: tpl.name, parameters: resolvedParams }
             )
-            await prisma.message.update({
-              where: { id: msg.id },
+              await prisma.message.updateMany({
+                where: { id: msg.id, conversationId: conversation.id },
               data: {
                 status: "SENT",
                 sentAt: new Date(),
@@ -535,8 +535,8 @@ export async function POST(request: Request) {
             return NextResponse.json({ ok: true, messageId: msg.id, status: "SENT" })
           } catch (tErr: any) {
             const tErrMsg = tErr.message || "Template retry delivery failed."
-            await prisma.message.update({
-              where: { id: msg.id },
+            await prisma.message.updateMany({
+              where: { id: msg.id, conversationId: conversation.id },
               data: {
                 status: "FAILED",
                 metadata: {
@@ -582,8 +582,8 @@ export async function POST(request: Request) {
         )
 
         const extId = metaRes.messages?.[0]?.id || `wamid.retry_${Date.now()}`
-        await prisma.message.update({
-          where: { id: msg.id },
+        await prisma.message.updateMany({
+          where: { id: msg.id, conversationId: conversation.id },
           data: {
             status: "SENT",
             sentAt: new Date(),
@@ -601,8 +601,8 @@ export async function POST(request: Request) {
       } catch (err: any) {
         const errMsg = err.message || "Meta API retry failed."
         const resolution = resolveMetaError(err)
-        await prisma.message.update({
-          where: { id: msg.id },
+        await prisma.message.updateMany({
+          where: { id: msg.id, conversationId: conversation.id },
           data: {
             status: "FAILED",
             metadata: {
@@ -700,7 +700,7 @@ export async function POST(request: Request) {
       }
     }
     // A person replied, so stop any chatbot flow waiting on this customer.
-    await prisma.conversation.update({ where:{ id:conversation.id }, data:{ flowState:Prisma.JsonNull,
+    await prisma.conversation.updateMany({ where:{ id:conversation.id, organizationId }, data:{ flowState:Prisma.JsonNull,
       ...(conversation.assignedUserId ? {} : { assignedUserId:member.userId }) } })
     return NextResponse.json({ ok:true, status: deliveryQueued ? "queued" : "sent" }, { status: deliveryQueued ? 202 : 201 })
   } catch (error) {
@@ -732,8 +732,8 @@ async function sendAttachment(request: Request, member: { organizationId: string
   if (!phone) return NextResponse.json({ error:"File sending is available for WhatsApp chats." }, { status:400 })
 
   if (!conversation.phoneNumberId && phone.id) {
-    await prisma.conversation.update({
-      where: { id: conversation.id },
+    await prisma.conversation.updateMany({
+      where: { id: conversation.id, organizationId: member.organizationId },
       data: { phoneNumberId: phone.id }
     }).catch(() => {})
   }
@@ -754,7 +754,7 @@ async function sendAttachment(request: Request, member: { organizationId: string
     { type:rule.kind, [rule.kind]:{ id:mediaId, ...(caption && rule.kind !== "audio" ? { caption } : {}),
       ...(rule.kind === "document" ? { filename } : {}) } },
     caption, { source:"INBOX", mime:file.type, filename }, { mediaUrl })
-  await prisma.conversation.update({ where:{ id:conversation.id }, data:{ flowState:Prisma.JsonNull,
+  await prisma.conversation.updateMany({ where:{ id:conversation.id, organizationId:member.organizationId }, data:{ flowState:Prisma.JsonNull,
     ...(conversation.assignedUserId ? {} : { assignedUserId:member.userId }) } })
   return NextResponse.json({ ok:true, id:result, status: result ? "sent" : "queued" }, { status: result ? 201 : 202 })
 }

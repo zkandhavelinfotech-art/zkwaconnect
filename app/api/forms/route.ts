@@ -105,13 +105,15 @@ export async function PATCH(request:Request){
         method:"POST",headers:{"Content-Type":"application/json"},
         body:JSON.stringify({name:form.name,categories:["OTHER"],flow_json:JSON.stringify(flowJson)}),
       })
-      const updated=await prisma.hostedForm.update({where:{id:form.id},data:{metaFlowId:created.id,status:"META_DRAFT"}})
-      return NextResponse.json({form:updated,metaFlowId:created.id,message:"Native Flow draft created in Meta. Publish it after reviewing in WhatsApp Manager."})
+      const updated=await prisma.hostedForm.updateMany({where:{id:form.id,organizationId:organization.id},data:{metaFlowId:created.id,status:"META_DRAFT"}})
+      if (!updated.count) return NextResponse.json({error:"Form ownership changed. Refresh and retry."},{status:409})
+      return NextResponse.json({form:{...form,metaFlowId:created.id,status:"META_DRAFT"},metaFlowId:created.id,message:"Native Flow draft created in Meta. Publish it after reviewing in WhatsApp Manager."})
     }
 
     if(!form.metaFlowId)return NextResponse.json({error:"Create the Meta Flow before publishing."},{status:400})
     await metaGraph(`${form.metaFlowId}/publish`,accessToken,{method:"POST"})
-    const updated=await prisma.hostedForm.update({where:{id:form.id},data:{status:"PUBLISHED"}})
-    return NextResponse.json({form:updated,message:"Native Meta Flow published."})
+    const updated=await prisma.hostedForm.updateMany({where:{id:form.id,organizationId:organization.id},data:{status:"PUBLISHED"}})
+    if (!updated.count) return NextResponse.json({error:"Form ownership changed. Refresh and retry."},{status:409})
+    return NextResponse.json({form:{...form,status:"PUBLISHED"},message:"Native Meta Flow published."})
   }catch(error){return NextResponse.json({error:error instanceof Error?error.message:"Meta Flow operation failed."},{status:400})}
 }

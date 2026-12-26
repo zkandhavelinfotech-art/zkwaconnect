@@ -83,12 +83,12 @@ export async function POST(request: Request) {
       secretEncrypted: sealSecrets(secrets), status: "ACTIVE" } })
     try {
       const result = await connectStore(input.type, config, secrets, `${baseUrl(request)}/api/integrations/${integration.id}/webhook`)
-      await prisma.integration.update({ where: { id: integration.id }, data: { name: result.storeName,
+      await prisma.integration.updateMany({ where: { id: integration.id, organizationId }, data: { name: result.storeName,
         config: { ...config, storeName: result.storeName, webhookIds: result.webhookIds, webhookError: result.webhookError } as Prisma.InputJsonValue } })
       return NextResponse.json({ id: integration.id, message: result.webhookError ? `Connected to ${result.storeName}, but store events aren't set up yet: ${result.webhookError}`
         : `Connected to ${result.storeName}. Now pick templates for the automations below.` }, { status: 201 })
     } catch (error) {
-      await prisma.integration.delete({ where: { id: integration.id } })
+      await prisma.integration.deleteMany({ where: { id: integration.id, organizationId } })
       throw new Error(`Couldn't connect to the store: ${(error as Error).message}. Check the address and credentials.`)
     }
   } catch (error) { return fail(error) }
@@ -106,7 +106,7 @@ export async function PATCH(request: Request) {
       merchantNotifyNumber: z.string().optional(), merchantNotifyEnabled: z.boolean().optional() }).parse(body)
     for (const [key, automation] of Object.entries(patch.automations || {}))
       if (automation?.enabled && !automation.templateId) throw new Error(`Pick a template for “${AUTOMATIONS[key as keyof typeof AUTOMATIONS].label}” or turn it off.`)
-    await prisma.integration.update({ where: { id: integration.id }, data: { ...(patch.status ? { status: patch.status } : {}), lastError: null,
+    await prisma.integration.updateMany({ where: { id: integration.id, organizationId }, data: { ...(patch.status ? { status: patch.status } : {}), lastError: null,
       config: { ...current, ...(patch.automations ? { automations: patch.automations } : {}), ...(patch.phoneNumberId !== undefined ? { phoneNumberId: patch.phoneNumberId || undefined } : {}),
         ...(patch.countryCode ? { countryCode: patch.countryCode } : {}), ...(patch.abandonedNeedsConsent !== undefined ? { abandonedNeedsConsent: patch.abandonedNeedsConsent } : {}),
         ...(patch.merchantNotifyNumber !== undefined ? { merchantNotifyNumber: patch.merchantNotifyNumber || undefined } : {}),
@@ -126,7 +126,7 @@ export async function DELETE(request: Request) {
     const integration = await prisma.integration.findFirst({ where: { id: url.searchParams.get("id") || "", organizationId } })
     if (!integration) return NextResponse.json({ error: "Integration not found." }, { status: 404 })
     if (integration.type !== "INBOUND_HOOK") await disconnectStore(integration.type, readConfig(integration.config), openSecrets(integration.secretEncrypted)).catch(() => null)
-    await prisma.integration.delete({ where: { id: integration.id } })
+    await prisma.integration.deleteMany({ where: { id: integration.id, organizationId } })
     return NextResponse.json({ ok: true, message: "Disconnected." })
   } catch (error) { return fail(error) }
 }

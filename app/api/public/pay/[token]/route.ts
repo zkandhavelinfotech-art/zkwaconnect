@@ -22,7 +22,8 @@ export async function POST(request: Request, { params }: { params: Promise<{ tok
     // The same UTR can't be used for two payments of one business.
     const reused = await prisma.payment.findFirst({ where: { organizationId: payment.organizationId, utr, id: { not: payment.id } } })
     if (reused) return NextResponse.json({ error: "This UTR was already submitted for another payment." }, { status: 409 })
-    await prisma.payment.update({ where: { id: payment.id }, data: { utr, submittedAt: new Date() } })
+    const submitted = await prisma.payment.updateMany({ where: { id: payment.id, organizationId: payment.organizationId, status: "PENDING" }, data: { utr, submittedAt: new Date() } })
+    if (submitted.count !== 1) return NextResponse.json({ error: "This payment request changed while you submitted the UTR. Refresh the page and check its current status." }, { status: 409 })
     await notifyWorkspace(payment.organizationId, "PAYMENT_UTR", `Check UPI payment of ₹${Number(payment.amount).toFixed(2)}`,
       `${payment.contact?.name || payment.contact?.phone || "A customer"} says they paid${payment.description ? ` for ${payment.description}` : ""}. UTR ${utr} — confirm it under Payments.`, "/app/payments", { paymentId: payment.id })
     return NextResponse.json({ ok: true, status: "SUBMITTED", message: "Thanks! The business will confirm your payment shortly and message you on WhatsApp." })

@@ -106,14 +106,16 @@ export async function POST(request: Request) {
     }
 
     // 3. Update Order with payment details
-    const updatedOrder = await prisma.order.update({
-      where: { id: order.id },
+    const changedOrder = await prisma.order.updateMany({
+      where: { id: order.id, organizationId },
       data: {
         checkoutUrl: paymentUrl,
         paymentMethod: providerUsed,
         ...(input.amount && input.amount > 0 ? { total: input.amount } : {}),
       },
     })
+    if (changedOrder.count !== 1) return NextResponse.json({ error: "Order ownership changed. Refresh and retry." }, { status: 409 })
+    const updatedOrder = await prisma.order.findFirst({ where: { id: order.id, organizationId } })
 
     let messageDispatched = false
     let dispatchNotice = "Payment link generated."

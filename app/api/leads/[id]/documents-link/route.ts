@@ -20,9 +20,10 @@ export async function POST(request: Request, context: { params: Promise<{ id: st
     if (!tags.includes("job-seeker")) return NextResponse.json({ error: "Only job seeker records can receive document upload links." }, { status: 400 })
     const issued = issueCandidateDocumentToken(organizationId, contact.id)
     const metadata = objectRecord(contact.metadata)
-    await prisma.contact.update({ where: { id: contact.id }, data: { metadata: {
+    const updated = await prisma.contact.updateMany({ where: { id: contact.id, organizationId }, data: { metadata: {
       ...metadata, candidateDocumentUpload: { tokenHash: issued.tokenHash, expiresAt: new Date(issued.expiresAt).toISOString(), issuedBy: userId },
     } as Prisma.InputJsonValue } })
+    if (!updated.count) return NextResponse.json({ error: "Lead ownership changed. Refresh and retry." }, { status: 409 })
     const origin = process.env.APP_URL || process.env.NEXT_PUBLIC_APP_URL || new URL(request.url).origin
     return NextResponse.json({ ok: true, url: `${origin.replace(/\/+$/, "")}/candidate-documents/${issued.token}`,
       expiresAt: new Date(issued.expiresAt).toISOString(), businessName: organization?.name || "Homecare Service Agency" })

@@ -30,12 +30,12 @@ export async function POST(request: Request, { params }: { params: Promise<{ id:
   try {
     const result = await processStoreEvent(integration.id, topic, payload)
     await prisma.webhookEvent.update({ where: { id: event.id }, data: { status: "PROCESSED", processedAt: new Date(), error: result } })
-    await prisma.integration.update({ where: { id: integration.id }, data: { lastEventAt: new Date() } })
+    await prisma.integration.updateMany({ where: { id: integration.id, organizationId: integration.organizationId }, data: { lastEventAt: new Date() } })
     return NextResponse.json({ ok: true, result })
   } catch (error) {
     const message = error instanceof Error ? error.message : "Processing failed"
     await prisma.webhookEvent.update({ where: { id: event.id }, data: { status: "FAILED", error: message.slice(0, 500) } })
-    await prisma.integration.update({ where: { id: integration.id }, data: { lastError: message.slice(0, 300), lastEventAt: new Date() } })
+    await prisma.integration.updateMany({ where: { id: integration.id, organizationId: integration.organizationId }, data: { lastError: message.slice(0, 300), lastEventAt: new Date() } })
     // 200 so the store doesn't retry forever on a data problem; the error is shown on the Integrations page.
     return NextResponse.json({ ok: false, error: message })
   }

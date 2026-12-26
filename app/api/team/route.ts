@@ -69,7 +69,8 @@ export async function PATCH(request: Request) {
       if (owners <= 1) return NextResponse.json({ error: "A workspace needs at least one active owner." }, { status: 400 })
     }
     if (input.status === "ACTIVE" && target.status !== "ACTIVE") await assertSeatAvailable(organizationId)
-    await prisma.membership.update({ where: { id: target.id }, data: { ...(input.role ? { role: input.role } : {}), ...(input.status ? { status: input.status } : {}) } })
+    const changed = await prisma.membership.updateMany({ where: { id: target.id, organizationId }, data: { ...(input.role ? { role: input.role } : {}), ...(input.status ? { status: input.status } : {}) } })
+    if (changed.count !== 1) return NextResponse.json({ error: "Membership changed while you were editing it. Refresh and retry." }, { status: 409 })
     if (input.status === "SUSPENDED") await prisma.conversation.updateMany({ where: { organizationId, assignedUserId: input.userId, status: { in: ["OPEN", "PENDING"] } }, data: { assignedUserId: null } })
     return NextResponse.json({ ok: true, message: input.status === "SUSPENDED" ? "Access suspended. Their open chats were unassigned." : input.status === "ACTIVE" ? "Access restored." : `Role changed to ${ROLE_INFO[input.role as Role].label}.` })
   } catch (error) { return fail(error) }
@@ -84,7 +85,7 @@ export async function DELETE(request: Request) {
     if (inviteId) {
       const invite = await prisma.invitation.findFirst({ where: { id: inviteId, organizationId } })
       if (!invite || !canManage(role, invite.role)) return NextResponse.json({ error: "Invite not found." }, { status: 404 })
-      await prisma.invitation.update({ where: { id: invite.id }, data: { revokedAt: new Date() } })
+      await prisma.invitation.updateMany({ where: { id: invite.id, organizationId }, data: { revokedAt: new Date() } })
       return NextResponse.json({ ok: true, message: "Invite revoked — the link no longer works." })
     }
     const memberId = url.searchParams.get("userId") || ""
@@ -95,7 +96,7 @@ export async function DELETE(request: Request) {
       return NextResponse.json({ error: "A workspace needs at least one active owner." }, { status: 400 })
     await prisma.$transaction([
       prisma.conversation.updateMany({ where: { organizationId, assignedUserId: memberId, status: { in: ["OPEN", "PENDING"] } }, data: { assignedUserId: null } }),
-      prisma.membership.delete({ where: { id: target.id } }),
+      prisma.membership.deleteMany({ where: { id: target.id, organizationId } }),
     ])
     return NextResponse.json({ ok: true, message: "Removed from the workspace. Their open chats were unassigned." })
   } catch (error) { return fail(error) }

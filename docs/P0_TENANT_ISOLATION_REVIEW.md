@@ -20,6 +20,10 @@ Review date: 2026-12-26
 10. Delegated manual setup is now Super Admin only, requires the tenant's own active Meta connection, verifies that Meta returns the WABA and requested phone under that connection, rejects assets already assigned elsewhere, and performs local asset/onboarding writes in one transaction. It no longer globally upserts or silently moves an asset.
 11. Phone registration, verification, status refresh, default-sender selection, Meta asset sync, and embedded signup writes now include the tenant/WABA ownership in their mutation predicates. Registration endpoints require a customer-selected non-repeating PIN; the diagnostic retry no longer submits the hard-coded `123456` PIN.
 12. Local phone records are not marked connected by direct registration or delegated setup when Meta rejects registration. The endpoint returns an actionable failure instead of preserving a false connected state.
+13. Contact bulk updates, lead edits/assignment, candidate upload-link metadata, and form Meta Flow updates now include the workspace in the final mutation predicate after their ownership reads.
+14. Integration setup/update/delete and signed store webhook health writes now retain the integration's organization scope on mutations. Inbox media caching and conversation/message state writes now retain the owning workspace or conversation in the write predicate.
+15. Team membership and invitation changes now retain their organization scope during the final write, including suspension, removal, and invite revocation.
+16. API key regeneration and public UPI payment submission now use conditional tenant-scoped writes. Commerce payment-link writes also retain the order's organization.
 
 ## Areas reviewed
 
@@ -30,6 +34,7 @@ Review date: 2026-12-26
 - Partner campaigns/team/reports: client and account operations use partner client/account scopes.
 - Super Admin onboarding asset controls: cross-tenant operations are behind explicit Super Admin checks.
 - WhatsApp phone registration, ownership verification, delegated setup, asset reconciliation, connection status refresh, and default sender selection.
+- Contact import and bulk actions, lead assignment and metadata, candidate-document link issuance, Meta Flow form publish, team membership changes, store integrations, and inbox conversation/message updates.
 
 ## Still required before release
 

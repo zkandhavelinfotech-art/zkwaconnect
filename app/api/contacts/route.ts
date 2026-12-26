@@ -155,7 +155,7 @@ export async function POST(request: Request) {
       const current = Array.isArray(contact.tags) ? contact.tags.filter((tag): tag is string => typeof tag === "string") : []
       const metadata=contact.metadata && typeof contact.metadata === "object" && !Array.isArray(contact.metadata)
         ? contact.metadata as Record<string,unknown> : {}
-      return prisma.contact.update({ where:{ id:contact.id }, data:{ tags:[...new Set([...current, ...row.tags])],
+      return prisma.contact.updateMany({ where:{ id:contact.id, organizationId }, data:{ tags:[...new Set([...current, ...row.tags])],
         ...(row.name ? { name:row.name } : {}), ...(row.email ? { email:row.email } : {}), ...(input.optedIn ? { optedIn:true,
           metadata:{ ...metadata, marketingConsent:{ status:"GRANTED", source:input.action === "import" ? "CSV_IMPORT" : "MANUAL_CONTACT_ENTRY",
             purpose:"MARKETING", capturedAt:new Date().toISOString() } } as Prisma.InputJsonValue } : {}) } })
@@ -216,7 +216,7 @@ export async function PATCH(request: Request) {
     await prisma.$transaction(contacts.map(contact => {
       const current = Array.isArray(contact.tags) ? contact.tags.filter((item): item is string => typeof item === "string") : []
       const tags = action === "addTag" ? [...new Set([...current, tag])] : current.filter(item => item !== tag)
-      return prisma.contact.update({ where:{ id:contact.id }, data:{ tags } })
+      return prisma.contact.updateMany({ where:{ id:contact.id, organizationId }, data:{ tags } })
     }))
 
     if (action === "addTag" && tag.trim().toLowerCase() === "qualified") {

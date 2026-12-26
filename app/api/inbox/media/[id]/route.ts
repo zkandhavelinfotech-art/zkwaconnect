@@ -34,7 +34,7 @@ export async function GET(_request: Request, { params }: { params: Promise<{ id:
       const downloaded = await downloadWhatsAppMedia(part.id, token)
       bytes = downloaded.bytes
       mime = downloaded.mime
-      await prisma.message.update({ where: { id: message.id }, data: { mediaUrl: await storeMedia(bytes, mime),
+      await prisma.message.updateMany({ where: { id: message.id, conversation: { organizationId: membership.organizationId } }, data: { mediaUrl: await storeMedia(bytes, mime),
         metadata: { ...meta, mime } } })
     }
     const filename = (typeof meta.filename === "string" ? meta.filename : mediaPart(message.metadata)?.filename) || ""

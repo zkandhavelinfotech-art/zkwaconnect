@@ -58,8 +58,8 @@ export async function POST(request: Request) {
         scopes: Array.isArray(existing.scopes) ? (existing.scopes as string[]) : undefined,
         rateLimit: existing.rateLimit,
       })
-      const updated = await prisma.apiKey.update({
-        where: { id: existing.id },
+      const updated = await prisma.apiKey.updateMany({
+        where: { id: existing.id, organizationId, revokedAt: null },
         data: {
           prefix: generated.prefix,
           keyHash: generated.keyHash,
@@ -67,9 +67,10 @@ export async function POST(request: Request) {
           lastUsedAt: null,
         },
       })
+      if (updated.count !== 1) return NextResponse.json({ error: "API key changed while it was being regenerated. Refresh and retry." }, { status: 409 })
       return NextResponse.json({
-        id: updated.id,
-        name: updated.name,
+        id: existing.id,
+        name: existing.name,
         apiKey: generated.apiKey,
         secretKey: generated.secretKey,
         prefix: generated.prefix,
