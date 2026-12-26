@@ -532,7 +532,7 @@ async function processInboundMessage(
   // Handle Convert to Online Payment (Get ₹50 Off)
   if (codAction === "prepay" && codOrderId) {
     try {
-      const order = await prisma.order.findUnique({ where: { id: codOrderId } })
+      const order = await prisma.order.findFirst({ where: { id: codOrderId, organizationId } })
       if (order) {
         const originalTotal = Number(order.total)
         const discountedTotal = Math.max(1, originalTotal - 50)

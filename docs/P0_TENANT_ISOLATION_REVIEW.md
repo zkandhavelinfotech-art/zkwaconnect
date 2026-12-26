@@ -14,6 +14,7 @@ Review date: 2026-12-26
 4. WhatsApp account and phone cleanup could reach a global ID lookup when the request had no active tenant membership, and accepted a requested workspace for any platform admin. Cleanup now requires a Manager+ tenant membership or an explicit workspace selected by `SUPER_ADMIN`; read and delete predicates retain that workspace scope.
 5. The ZK-branded master workflow endpoint accepted a caller-selected tenant and any platform-admin role. It now requires `SUPER_ADMIN`, uses the selected workspace only, and refuses to deploy outside the ZK master workspace.
 6. Session loading accepted still-valid session rows for users whose account had since been suspended or deactivated. Session resolution now rejects any user whose status is not `ACTIVE`, so route handlers cannot keep using a stale authenticated session after account suspension.
+7. WhatsApp COD prepayment callbacks and store automation loaded orders by global ID after resolving a tenant-scoped trigger. Those order and contact reads now also include the owning organization in the query.
 
 ## Areas reviewed
 

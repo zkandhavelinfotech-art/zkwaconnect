@@ -230,7 +230,7 @@ export async function sendAutomation(integrationId: string, orderId: string, key
   const integration = await prisma.integration.findUniqueOrThrow({ where: { id: integrationId } })
   const config = readConfig(integration.config)
   const automation = config.automations[key]
-  const order = await prisma.order.findUniqueOrThrow({ where: { id: orderId } })
+  const order = await prisma.order.findFirstOrThrow({ where: { id: orderId, organizationId: integration.organizationId } })
   const notified = (order.notified && typeof order.notified === "object" ? order.notified : {}) as Record<string, string>
   if (!automation?.enabled || !automation.templateId || notified[key] || !order.customerPhone || integration.status !== "ACTIVE") return false
   if (!(await hasFeature(integration.organizationId, "integrations"))) return false
@@ -239,7 +239,7 @@ export async function sendAutomation(integrationId: string, orderId: string, key
   const token = key === "codConfirmation" && phone?.waba ? await getMetaAccessTokenForWaba(integration.organizationId, phone.waba.wabaId) : null
   if (!phone || !template || (key === "codConfirmation" && !token)) throw new Error(!phone ? "No connected WhatsApp number." : !template ? `The ${AUTOMATIONS[key].label} template isn't approved any more.` : "Reconnect the Meta Business Portfolio that owns this WhatsApp number.")
   if (template.wabaId !== phone.wabaId) throw new Error("The template belongs to a different WhatsApp account than the sending number.")
-  const contact = await prisma.contact.findUniqueOrThrow({ where: { id: order.contactId! } })
+  const contact = await prisma.contact.findFirstOrThrow({ where: { id: order.contactId!, organizationId: integration.organizationId } })
   const conversation = await findOrCreateConversation({ organizationId: integration.organizationId, phoneNumberId: phone.id, contactId: contact.id, reopen: false })
   const needed = new Set([...(template.content || "").matchAll(/\{\{(\d+)\}\}/g)].map(match => match[1])).size
   const values = Array.from({ length: needed }, (_, index) => fieldValue(order, config.storeName || integration.name, automation.variables[index] || "customer_name").replace(/[\r\n\t]+/g, " ").trim() || "-")
