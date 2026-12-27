@@ -17,24 +17,33 @@ input[type=file]{display:none}.toggle{display:flex;align-items:center;gap:8px;co
 .grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}.panel{overflow:hidden}.panel-head{padding:14px 16px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:center;gap:10px}.panel-head h2{font-size:16px;margin:0}.panel-head small{color:var(--muted)}
 .editor{width:100%;height:340px;border:0;resize:vertical;padding:14px;background:#fbfcff;color:#1c2940;font:13px/1.6 ui-monospace,SFMono-Regular,Consolas,monospace;outline:none;white-space:pre;overflow:auto}
 .diff-panel{margin-top:16px}.filters{display:flex;gap:7px;flex-wrap:wrap;padding:12px 16px;border-bottom:1px solid var(--line)}.filter{background:#eef1f7;color:#34415a;padding:7px 10px;font-size:12px}.filter.active{background:#25324d;color:white}
-.table-wrap{overflow:auto}table{width:100%;border-collapse:collapse;min-width:820px}th,td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--line);vertical-align:top}th{font-size:12px;color:var(--muted);background:#fafbfe;position:sticky;top:0}td.key{font-family:ui-monospace,monospace;font-weight:700;white-space:nowrap}.serial{width:56px;color:var(--muted);font:12px ui-monospace,monospace}.row-added{background:#effaf3}.row-removed{background:#fff1f2}.row-changed{background:#fff8e9}.row-same{background:#fff}.value{font-family:ui-monospace,monospace;max-width:340px;overflow-wrap:anywhere;white-space:pre-wrap}.status{font-size:11px;font-weight:750;text-transform:uppercase;letter-spacing:.04em}.added{color:var(--green)}.removed{color:var(--red)}.changed{color:var(--amber)}.same{color:var(--muted)}.empty{padding:24px;text-align:center;color:var(--muted)}
-.edit-input{width:100%;min-width:160px;padding:7px;border:1px solid var(--line);border-radius:6px;font:12px ui-monospace,monospace}
+.table-wrap{overflow:auto}table{width:100%;border-collapse:collapse;min-width:820px;table-layout:fixed}th,td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--line);vertical-align:top}th{font-size:12px;color:var(--muted);background:#fafbfe;position:sticky;top:0}td.key{font-family:ui-monospace,monospace;font-weight:700;white-space:nowrap}.serial{width:56px;color:var(--muted);font:12px ui-monospace,monospace}.row-added,.row-removed,.row-changed{background:#fff1f2}.row-same{background:#effaf3}.value-col{width:32%}.value{font-family:ui-monospace,monospace;overflow-wrap:anywhere;white-space:pre-wrap}.status{font-size:11px;font-weight:750;text-transform:uppercase;letter-spacing:.04em}.status.equal{color:var(--green)}.status.not-equal{color:var(--red)}.added{color:var(--green)}.removed{color:var(--red)}.changed{color:var(--amber)}.same{color:var(--muted)}.empty{padding:24px;text-align:center;color:var(--muted)}
+.edit-input{width:100%;min-width:0;padding:7px;border:1px solid var(--line);border-radius:6px;font:12px ui-monospace,monospace}
 .note{color:var(--muted);font-size:12px;margin:14px 2px}.notice{padding:10px 12px;border-radius:8px;background:#fff6e5;color:#75500e;margin-bottom:14px;font-size:12px}
+.reports{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-bottom:16px}.report-card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px;box-shadow:var(--shadow);color:var(--ink);text-align:left}.report-card.active{border:2px solid var(--brand);padding:13px}.report-card strong{display:block;margin-bottom:4px}.report-card small{display:block;color:var(--muted);margin-bottom:10px}.report-stats{display:flex;gap:12px;flex-wrap:wrap;font-size:12px}.report-stats b{color:var(--ink)}.load-status{color:var(--muted);font-size:12px}
+@media(max-width:800px){.reports{grid-template-columns:1fr}}
 @media(max-width:800px){.grid{grid-template-columns:1fr}.toggle{margin-left:0}.editor{height:260px}}
 </style>
 </head>
 <body>
 <header><h1>.env File Comparator & Editor</h1><p>Compare old and new environment files, edit values, and export the result.</p></header>
 <main>
-<div class="notice"><strong>Privacy:</strong> Files are read and compared locally in this browser. Nothing is uploaded. Avoid sharing screenshots or exported files containing secrets.</div>
+<div class="notice"><strong>Privacy:</strong> Files are read and compared locally in this browser. Nothing is uploaded. Values are shown as-is, including secrets. Avoid sharing screenshots or exported files.</div>
 <section class="toolbar">
+<button id="loadProject">Load folder and build all 3 reports</button><input id="projectFolder" type="file" webkitdirectory directory multiple><input id="projectPairs" type="file" multiple>
+<span class="load-status" id="loadStatus">Click a report to select its two files, or load a folder to build all reports.</span>
 <label class="file-label" for="oldFile">Choose OLD .env</label><input id="oldFile" type="file" accept=".env,.txt,text/plain">
 <label class="file-label" for="newFile">Choose NEW .env</label><input id="newFile" type="file" accept=".env,.txt,text/plain">
 <button class="secondary" id="compareBtn">Compare files</button>
 <button class="secondary" id="loadExample">Load example</button>
-<button class="dark" id="downloadMerged">Download edited NEW .env</button>
+<button class="dark" id="downloadMerged">Save edited NEW file</button>
 <button class="secondary" id="downloadReport">Download comparison CSV</button>
-<label class="toggle"><input id="maskSecrets" type="checkbox" checked> Mask likely secrets</label>
+<button class="secondary" id="downloadAllReports">Download all 3 reports CSV</button>
+</section>
+<section class="reports" id="reports" aria-label="Environment comparison reports">
+<button class="report-card" data-report="0"><strong>Report 1</strong><small>.env vs .env.live</small><span class="report-stats">Compare these files</span></button>
+<button class="report-card" data-report="1"><strong>Report 2</strong><small>.env.live vs .env.prod</small><span class="report-stats">Compare these files</span></button>
+<button class="report-card" data-report="2"><strong>Report 3</strong><small>.env.prod vs .env.production.example1</small><span class="report-stats">Compare these files</span></button>
 </section>
 <section class="summary" aria-live="polite">
 <div class="metric"><strong id="oldKeyCount">0</strong><span>OLD file keys</span></div>
@@ -50,17 +59,19 @@ input[type=file]{display:none}.toggle{display:flex;align-items:center;gap:8px;co
 <section class="panel"><div class="panel-head"><div><h2>NEW environment</h2><small id="newName">No file loaded</small></div><button class="secondary" id="downloadNew">Download NEW</button></div><textarea class="editor" id="newText" spellcheck="false" placeholder="Paste your new .env content here..."></textarea></section>
 </div>
 <section class="panel diff-panel">
-<div class="panel-head"><div><h2>Comparison results</h2><small>Edit a NEW value directly in the table. Changes update the NEW editor.</small></div><input id="search" class="edit-input" style="max-width:240px" placeholder="Filter by key..."></div>
+<div class="panel-head"><div><h2 id="resultsTitle">Comparison results</h2><small>Edit a NEW value directly in the table. Changes update the NEW editor.</small></div><input id="search" class="edit-input" style="max-width:240px" placeholder="Filter by key..."></div>
 <div class="filters">
 <button class="filter active" data-filter="all">All</button><button class="filter" data-filter="added">Added</button><button class="filter" data-filter="removed">Removed</button><button class="filter" data-filter="changed">Changed</button><button class="filter" data-filter="same">Unchanged</button>
 </div>
-<div class="table-wrap"><table><thead><tr><th>No.</th><th>Status</th><th>Key</th><th>OLD value</th><th>NEW value (editable)</th></tr></thead><tbody id="results"><tr><td colspan="5" class="empty">Load or paste two .env files, then click Compare files.</td></tr></tbody></table></div>
+<div class="table-wrap"><table><thead><tr><th style="width:56px">No.</th><th style="width:120px">Equality</th><th style="width:180px">Key</th><th class="value-col">OLD value</th><th class="value-col">NEW value (editable)</th></tr></thead><tbody id="results"><tr><td colspan="5" class="empty">Load or paste two .env files, then click Compare files.</td></tr></tbody></table></div>
 </section>
 <p class="note">Parsing supports KEY=value, quoted values, blank lines, and comments. Export preserves the NEW file's original line layout where possible. Duplicate keys are compared using their last occurrence.</p>
 </main>
 <script>
 const $=id=>document.getElementById(id);
-let activeFilter='all', rows=[];
+const reportPairs=[['.env','.env.live'],['.env.live','.env.prod'],['.env.prod','.env.production.example1']];
+let activeFilter='all', rows=[], projectReports=[], activeReport=-1, pendingReport=-1;
+const loadedFileHandles=new Map();
 function parseEnv(text){
  const map=new Map(), lines=text.replace(/\r\n/g,'\n').split('\n');
  lines.forEach((line,index)=>{
@@ -69,15 +80,37 @@ function parseEnv(text){
  });
  return {map,lines};
 }
-function likelySecret(key){return /(KEY|SECRET|TOKEN|PASSWORD|PASSWD|PRIVATE|CREDENTIAL|AUTH)/i.test(key)}
-function display(value,key){if(value===undefined)return '—';return $('maskSecrets').checked&&likelySecret(key)&&value!==''?'•••••••• (masked)':value}
+function display(value,key){return value===undefined?'—':value}
 function escapeHtml(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 function compare(){
  const old=parseEnv($('oldText').value).map, neu=parseEnv($('newText').value).map;
  $('oldKeyCount').textContent=old.size;$('newKeyCount').textContent=neu.size;
  const keys=[...new Set([...old.keys(),...neu.keys()])].sort((a,b)=>a.localeCompare(b));
  rows=keys.map(key=>{const o=old.get(key)?.value,n=neu.get(key)?.value;let status=o===undefined?'added':n===undefined?'removed':o===n?'same':'changed';return {key,old:o,new:n,status}});
+ if(activeReport>=0&&projectReports[activeReport]){projectReports[activeReport].rows=rows.slice();renderReportCards()}
  render();
+}
+function countsFor(items){return items.reduce((c,r)=>(c[r.status]++,c),{added:0,removed:0,changed:0,same:0})}
+function renderReportCards(){
+ const host=$('reports');host.hidden=false;
+ host.innerHTML=reportPairs.map(([left,right],index)=>{const report=projectReports[index];if(!report)return `<button class="report-card" data-report="${index}"><strong>Report ${index+1}</strong><small>${escapeHtml(left)} vs ${escapeHtml(right)}</small><span class="report-stats">Click to select these two files</span></button>`;const counts=countsFor(report.rows);return `<button class="report-card ${index===activeReport?'active':''}" data-report="${index}"><strong>Report ${index+1}</strong><small>${escapeHtml(report.leftName)} → ${escapeHtml(report.rightName)}</small><span class="report-stats"><span>Keys <b>${report.rows.length}</b></span><span class="added">Added <b>${counts.added}</b></span><span class="removed">Removed <b>${counts.removed}</b></span><span class="changed">Changed <b>${counts.changed}</b></span></span></button>`}).join('');
+ host.querySelectorAll('[data-report]').forEach(card=>card.onclick=()=>openReport(Number(card.dataset.report)));
+}
+function openReport(index){
+ const report=projectReports[index];if(!report){chooseProjectFiles(index);return}activeReport=index;
+ $('oldText').value=report.leftText;$('newText').value=report.rightText;$('oldName').textContent=report.leftName;$('newName').textContent=report.rightName;$('resultsTitle').textContent=report.title;
+ compare();
+}
+async function loadProjectFiles(fileEntries,reportIndex=-1,fileHandles=[]){
+ const expected=['.env','.env.live','.env.prod','.env.production.example1'];const found=new Map();
+ for(const entry of fileEntries){const name=entry.name;if(expected.includes(name))found.set(name,entry);else if(name==='.env.productionexample1'&&!found.has('.env.production.example1'))found.set('.env.production.example1',entry)}
+ for(const handle of fileHandles){const name=handle.name;if(expected.includes(name))loadedFileHandles.set(name,handle);else if(name==='.env.productionexample1')loadedFileHandles.set('.env.production.example1',handle)}
+ const required=reportIndex>=0?reportPairs[reportIndex]:expected;const missing=required.filter(name=>!found.has(name));if(missing.length){$('loadStatus').textContent=`Could not find ${missing.join(', ')}. Select both files for this report.`;return}
+ try{
+  const contents=new Map();for(const [name,file]of found)contents.set(name,await file.text());
+  projectReports=reportPairs.map(([left,right],index)=>{if(!contents.has(left)||!contents.has(right))return null;const leftText=contents.get(left),rightText=contents.get(right),a=parseEnv(leftText).map,b=parseEnv(rightText).map,keys=[...new Set([...a.keys(),...b.keys()])].sort((x,y)=>x.localeCompare(y));const report={title:`Report ${index+1}: ${left} vs ${right}`,leftName:left,rightName:right,leftText,rightText,rows:keys.map(key=>{const old=a.get(key)?.value,neu=b.get(key)?.value;return {key,old,new:neu,status:old===undefined?'added':neu===undefined?'removed':old===neu?'same':'changed'}})};return report});
+  $('loadStatus').textContent=reportIndex<0?'Loaded all four files locally. Three reports are ready.':`Loaded the two files for report ${reportIndex+1}.`;renderReportCards();const requested=pendingReport>=0?pendingReport:Math.max(0,reportIndex);pendingReport=-1;openReport(requested);
+ }catch(error){$('loadStatus').textContent=`Could not read selected files: ${error.message||error}`}
 }
 function render(){
  const counts={added:0,removed:0,changed:0,same:0};rows.forEach(r=>counts[r.status]++);
@@ -85,8 +118,8 @@ function render(){
  const q=$('search').value.trim().toLowerCase();
  const shown=rows.filter(r=>(activeFilter==='all'||r.status===activeFilter)&&r.key.toLowerCase().includes(q));
  $('results').innerHTML=shown.length?shown.map((r,index)=>`<tr class="row-${r.status}">
- <td class="serial">${index+1}</td><td><span class="status ${r.status}">${r.status}</span></td><td class="key">${escapeHtml(r.key)}</td>
- <td class="value">${escapeHtml(display(r.old,r.key))}</td>
+ <td class="serial">${index+1}</td><td><span class="status ${r.status==='same'?'equal':'not-equal'}">${r.status==='same'?'EQUAL':'NOT EQUAL'}</span></td><td class="key">${escapeHtml(r.key)}</td>
+ <td class="value value-col">${escapeHtml(display(r.old,r.key))}</td>
  <td>${r.status==='removed'?'<span class="value">— removed —</span>':`<input class="edit-input" data-key="${escapeHtml(r.key)}" value="${escapeHtml(r.new??'')}" aria-label="New value for ${escapeHtml(r.key)}">`}</td>
  </tr>`).join(''):'<tr><td colspan="5" class="empty">No matching keys.</td></tr>';
  document.querySelectorAll('[data-key]').forEach(input=>input.addEventListener('change',()=>updateValue(input.dataset.key,input.value)));
@@ -101,16 +134,38 @@ function updateValue(key,value){
 function download(name,content,type='text/plain'){
  const blob=new Blob([content],{type}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=name;a.click();URL.revokeObjectURL(url);
 }
+async function saveEditedNewFile(){
+ const content=$('newText').value;const name=$('newName').textContent||'.env.new';const handle=loadedFileHandles.get(name);
+ try{
+  if(handle?.createWritable){const permission=await handle.requestPermission({mode:'readwrite'});if(permission!=='granted')throw new Error('Write permission was not granted.');const writable=await handle.createWritable();await writable.write(content);await writable.close();$('loadStatus').textContent=`Saved changes to ${name}.`;return}
+  if(window.showSaveFilePicker){const target=await window.showSaveFilePicker({suggestedName:name});const writable=await target.createWritable();await writable.write(content);await writable.close();$('loadStatus').textContent=`Saved edited file as ${target.name}.`;return}
+  download(name,content);$('loadStatus').textContent=`Downloaded edited ${name}. Choose a save location in the browser.`
+ }catch(error){if(error.name!=='AbortError')$('loadStatus').textContent=`Could not save ${name}: ${error.message||error}`}
+}
 function csvCell(v){return '"'+String(v??'').replace(/"/g,'""')+'"'}
 $('oldFile').addEventListener('change',async e=>{const f=e.target.files[0];if(f){$('oldText').value=await f.text();$('oldName').textContent=f.name;compare()}});
 $('newFile').addEventListener('change',async e=>{const f=e.target.files[0];if(f){$('newText').value=await f.text();$('newName').textContent=f.name;compare()}});
+async function chooseProjectFiles(reportIndex=-1){
+ pendingReport=reportIndex;
+ if(reportIndex>=0&&projectReports[reportIndex]){pendingReport=-1;openReport(reportIndex);return}
+ if(reportIndex>=0&&window.showOpenFilePicker){try{const handles=await window.showOpenFilePicker({multiple:true});const entries=await Promise.all(handles.map(handle=>handle.getFile()));await loadProjectFiles(entries,reportIndex,handles);return}catch(error){if(error.name==='AbortError')return;$('loadStatus').textContent=`File selection unavailable (${error.message||error}). Choose the project folder instead.`}}
+ if(reportIndex>=0){$('projectPairs').click();return}
+ if(window.showDirectoryPicker){try{const directory=await window.showDirectoryPicker({mode:'readwrite'});const entries=[],handles=[];for(const name of ['.env','.env.live','.env.prod','.env.production.example1','.env.productionexample1']){try{const handle=await directory.getFileHandle(name);entries.push(await handle.getFile());handles.push(handle)}catch{}}await loadProjectFiles(entries,-1,handles);return}catch(error){if(error.name==='AbortError')return;$('loadStatus').textContent=`Folder access unavailable (${error.message||error}). Use the folder picker below.`}}
+ $('projectFolder').click();
+}
+$('loadProject').onclick=()=>chooseProjectFiles();
+$('reports').querySelectorAll('[data-report]').forEach(button=>button.onclick=()=>chooseProjectFiles(Number(button.dataset.report)));
+$('projectFolder').addEventListener('change',e=>loadProjectFiles(Array.from(e.target.files||[]),-1));
+$('projectPairs').addEventListener('change',e=>{const requested=pendingReport;loadProjectFiles(Array.from(e.target.files||[]),requested);e.target.value=''});
 $('compareBtn').onclick=compare;$('oldText').addEventListener('input',compare);$('newText').addEventListener('input',compare);
-$('maskSecrets').onchange=render;$('search').oninput=render;
+$('search').oninput=render;
 document.querySelectorAll('.filter').forEach(b=>b.onclick=()=>{activeFilter=b.dataset.filter;document.querySelectorAll('.filter').forEach(x=>x.classList.toggle('active',x===b));render()});
-$('downloadMerged').onclick=()=>download('.env.new', $('newText').value);
+$('downloadMerged').onclick=saveEditedNewFile;
 $('downloadOld').onclick=()=>download('.env.old',$('oldText').value);
 $('downloadNew').onclick=()=>download('.env.new',$('newText').value);
 $('downloadReport').onclick=()=>{const data=[['No.','Status','Key','OLD value','NEW value'],...rows.map((r,index)=>[index+1,r.status,r.key,display(r.old,r.key),display(r.new,r.key)])].map(row=>row.map(csvCell).join(',')).join('\r\n');download('env-comparison.csv',data,'text/csv')};
+$('downloadAllReports').onclick=()=>{if(!projectReports.some(Boolean)){$('loadStatus').textContent='Load a project folder first to create reports.';return}const data=[['Report','No.','Status','Key','OLD value','NEW value']];for(const report of projectReports.filter(Boolean))for(const [index,row]of report.rows.entries())data.push([report.title,index+1,row.status,row.key,display(row.old,row.key),display(row.new,row.key)]);download('env-comparison-all-reports.csv',data.map(row=>row.map(csvCell).join(',')).join('\r\n'),'text/csv')};
+$('downloadMerged').textContent='Download edited NEW .env';
 $('loadExample').onclick=()=>{$('oldText').value='# OLD configuration\nAPP_NAME=ZKWAConnect\nAPP_ENV=staging\nDB_HOST=localhost\nDB_PASSWORD=old-password\nGOOGLE_CLIENT_ID=old-client-id\n';$('newText').value='# NEW configuration\nAPP_NAME=ZKWAConnect\nAPP_ENV=production\nDB_HOST=db.example.com\nDB_PASSWORD=new-password\nGOOGLE_CLIENT_ID=new-client-id\nNEW_FEATURE=true\n';$('oldName').textContent='Example OLD';$('newName').textContent='Example NEW';compare()};
 compare();
 </script>
