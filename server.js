@@ -149,7 +149,7 @@ async function startAppBootstrap() {
       await new Promise((resolve, reject) => {
         const buildProc = spawn("npx", ["next", "build"], {
           cwd: __dirname,
-          env: { ...process.env, NODE_ENV: "production", NODE_OPTIONS: "--max-old-space-size=2048" },
+          env: { ...process.env, NODE_ENV: "production", PRISMA_BUILD_MOCK: "1", NODE_OPTIONS: "--max-old-space-size=2048" },
           shell: true,
         })
 
