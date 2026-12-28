@@ -9,6 +9,8 @@ node_modules/
 .env.live
 .env.prod
 .env.prod.local
+.env.preview
+.env.preview.local
 .env.production.example*
 *.log
 dist/
